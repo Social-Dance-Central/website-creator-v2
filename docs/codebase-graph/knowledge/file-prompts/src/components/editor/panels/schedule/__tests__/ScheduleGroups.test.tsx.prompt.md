@@ -20,6 +20,7 @@
 - src/components/editor/panels/schedule/ScheduleStructureGroups.tsx
 - src/components/editor/panels/schedule/ScheduleTeamsGroup.tsx
 - src/lib/editor/schedule-editing.ts
+- src/lib/public/organizer-api.ts
 <!-- AUTO:END covers -->
 </covers>
 

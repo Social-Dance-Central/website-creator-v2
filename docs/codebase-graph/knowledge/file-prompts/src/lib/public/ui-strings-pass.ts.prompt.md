@@ -6,7 +6,7 @@
   "path": "src/lib/public/ui-strings-pass.ts",
   "purpose": "8-language strings of the account sheet's festival pass, kept out of the preloaded ui-strings table; tp() translates with English fallback.",
   "confidence": "verified",
-  "reviewed_hash": "b7a34e3ad433",
+  "reviewed_hash": "a1308eb17831",
   "symbols": {
     "tp": {
       "purpose": "Translate a pass string (English fallback, base subtag for locales) and fill {placeholders}.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/ui-strings-pass.ts" language="ts" blast_radius="medium" current_hash="b7a34e3ad433" review_status="verified">
+<file_context path="src/lib/public/ui-strings-pass.ts" language="ts" blast_radius="medium" current_hash="a1308eb17831" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -45,6 +45,7 @@
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/account/AccountHome.tsx::AccountHome (calls, medium)
 - <- src/components/public/account/AccountHome.tsx::ProfileRow (calls, medium)
+- <- src/components/public/account/AccountHome.tsx::TeamGroupCard (calls, medium)
 - <- src/components/public/account/AccountHome.tsx::TeamPassCard (calls, medium)
 - <- src/components/public/account/FriendTicketsView.tsx::FriendRow (calls, medium)
 - <- src/components/public/account/FriendTicketsView.tsx::FriendTicketsView (calls, medium)

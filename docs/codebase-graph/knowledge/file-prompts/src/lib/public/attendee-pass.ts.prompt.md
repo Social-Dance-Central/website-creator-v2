@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/public/attendee-pass.ts",
-  "purpose": "Attendee festival pass client (schema 14+): my_festival_pass / choose_my_ticket / update_my_profile / friends' tickets through the account's authed request, plus formatRef.",
+  "purpose": "Attendee festival pass client (schema 14+): my_festival_pass / choose_my_ticket / update_my_profile / friends' tickets through the account's authed request (pass carries the own team's group link, schema 24), plus formatRef.",
   "confidence": "verified",
-  "reviewed_hash": "9793e0982fc6",
+  "reviewed_hash": "96c0eed5c73a",
   "symbols": {
     "createPassApi": {
       "purpose": "Build load/choose/updateProfile/friends/setFriendEmail over an authed request; 404 (function missing on an older project) answers null. No unlink: only admins unlink (schema 17).",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/attendee-pass.ts" language="ts" blast_radius="high" current_hash="9793e0982fc6" review_status="verified">
+<file_context path="src/lib/public/attendee-pass.ts" language="ts" blast_radius="high" current_hash="96c0eed5c73a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

@@ -6,7 +6,7 @@
   "path": "src/lib/editor/organizer-errors.ts",
   "purpose": "Turn a festival-project (organizer API) error into one sentence in the editor's language: by the client's stable reason, then by error kind; client input checks without a reason keep their message. Shared by Publish scores and the Notifications panel.",
   "confidence": "verified",
-  "reviewed_hash": "4fc70b1dec17",
+  "reviewed_hash": "c694d566e5cf",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/organizer-errors.ts" language="ts" blast_radius="medium" current_hash="4fc70b1dec17" review_status="verified">
+<file_context path="src/lib/editor/organizer-errors.ts" language="ts" blast_radius="medium" current_hash="c694d566e5cf" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -41,9 +41,11 @@ OrganizerApiError messages are English (written for the exported /manage screens
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/notifications/Announcements.tsx::describeError (calls, medium)
 - <- src/components/editor/panels/notifications/FestivalSignIn.tsx::FestivalSignIn (calls, medium)
+- <- src/components/editor/panels/schedule/ScheduleTeamsGroup.tsx::TeamGroupField (calls, medium)
 - <- src/hooks/editor/use-publish-scores.ts::usePublishScores (calls, medium)
 - <- src/components/editor/panels/notifications/Announcements.tsx (imports, medium)
 - <- src/components/editor/panels/notifications/FestivalSignIn.tsx (imports, medium)
+- <- src/components/editor/panels/schedule/ScheduleTeamsGroup.tsx (imports, medium)
 - <- src/hooks/editor/use-publish-scores.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

@@ -402,6 +402,25 @@ describe("AccountSheet: the account home, team card and public profile (schemas 
     expect(screen.queryByTestId("profile-open")).not.toBeInTheDocument();
   });
 
+  it("shows their own team's WhatsApp group under the points, only when there is one (schema 24)", async () => {
+    const api = fakeApi(SIGNED);
+    api.pass.load.mockResolvedValueOnce({ pass: pass({ team_group_url: "https://chat.whatsapp.com/AbCdEfGhIj123" }), candidates: [], newLink: false });
+    const { unmount } = render(<AccountSheet api={api as unknown as AccountApi} account={SIGNED} teams={TEAMS} onClose={() => {}} />);
+    const group = await screen.findByTestId("team-group");
+    expect(group).toHaveAttribute("href", "https://chat.whatsapp.com/AbCdEfGhIj123");
+    expect(group).toHaveAttribute("target", "_blank");
+    expect(group).toHaveAttribute("rel", "noopener noreferrer");
+    expect(group).toHaveTextContent("Your team's WhatsApp group");
+    // Right under the points card.
+    expect(screen.getByTestId("team-pass").nextElementSibling).toBe(group);
+    unmount();
+
+    api.pass.load.mockResolvedValueOnce({ pass: pass({ team_group_url: null }), candidates: [], newLink: false });
+    render(<AccountSheet api={api as unknown as AccountApi} account={SIGNED} teams={TEAMS} onClose={() => {}} />);
+    await screen.findByTestId("team-pass");
+    expect(screen.queryByTestId("team-group")).not.toBeInTheDocument();
+  });
+
   it("cheers a person without points yet", async () => {
     const api = fakeApi(SIGNED);
     api.pass.load.mockResolvedValueOnce({ pass: pass({ points: 0 }), candidates: [], newLink: false });
