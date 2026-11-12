@@ -6,7 +6,7 @@
   "path": "src/dev/fake-festival-backend.ts",
   "purpose": "In-memory fake of a festival project (Auth + REST, one typed announcement of each kind; session-less reads get published ones only) and the published app push routes for the dev harnesses.",
   "confidence": "verified",
-  "reviewed_hash": "4fd6f1d0a03a",
+  "reviewed_hash": "80eb13e649a3",
   "symbols": {
     "installFakeFestivalBackend": {
       "purpose": "Wraps window.fetch for the fake origins; returns the restore function.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/dev/fake-festival-backend.ts" language="ts" blast_radius="medium" current_hash="4fd6f1d0a03a" review_status="verified">
+<file_context path="src/dev/fake-festival-backend.ts" language="ts" blast_radius="medium" current_hash="80eb13e649a3" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -34,7 +34,9 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-(none detected)
+- -> src/lib/storage.ts::readStorageString (calls, medium)
+- -> src/lib/storage.ts::writeStorageString (calls, medium)
+- -> src/lib/storage.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

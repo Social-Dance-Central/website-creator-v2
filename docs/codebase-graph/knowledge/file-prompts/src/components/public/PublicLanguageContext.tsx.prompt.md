@@ -52,6 +52,7 @@
 - <- src/components/public/account/AccountButton.tsx::AccountButton (calls, medium)
 - <- src/components/public/account/AccountHome.tsx::AccountHome (calls, medium)
 - <- src/components/public/account/AccountHome.tsx::ProfileRow (calls, medium)
+- <- src/components/public/account/AccountHome.tsx::TeamGroupCard (calls, medium)
 - <- src/components/public/account/AccountHome.tsx::TeamPassCard (calls, medium)
 - <- src/components/public/account/AccountSheet.tsx::AccountSheet (calls, medium)
 - <- src/components/public/account/AppAccount.tsx::AppAccount (calls, medium)
@@ -88,8 +89,7 @@
 - <- src/components/public/notifications/NotificationPrompt.tsx::NotificationPrompt (calls, medium)
 - <- src/components/public/PageChrome.tsx::PageChrome (calls, medium)
 - <- src/components/public/sections/BlogSection.tsx::BlogCard (calls, medium)
-- <- src/components/public/sections/BlogSection.tsx::BlogListCard (calls, medium)
-- …and 75 more — query the graph parts for the full list
+- …and 76 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

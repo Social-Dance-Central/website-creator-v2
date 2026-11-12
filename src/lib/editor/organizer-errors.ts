@@ -38,6 +38,10 @@ function byReason(error: OrganizerApiError): string | undefined {
       return i18nextEditor.t("Give the batch a name (up to 80 characters).");
     case "code_count":
       return i18nextEditor.t("Choose between 1 and {{max}} codes.", { max: error.params.max ?? String(MAX_CODES_PER_BATCH) });
+    case "bad_group_link":
+      return i18nextEditor.t("That isn't a WhatsApp group invite (https://chat.whatsapp.com/…).");
+    case "needs_setup":
+      return i18nextEditor.t("This festival backend is out of date: run the latest setup SQL (Admin → App backend).");
     case "base_url":
       return i18nextEditor.t("Use only the address, without a path: https://app.festival.com");
     default:

@@ -4,13 +4,14 @@
  * schemas 14–16): the person under an avatar ringed in their team's colour; their team as a
  * festival card (artwork, emblem, THEIR OWN points big with an encouraging line — only they
  * see them, never the public profile; no team points — the pass kind and the wristband);
+ * under it, their team's private WhatsApp group when the organizers added one (schema 24);
  * the choice when several tickets share the email (only admins unlink a ticket, in /manage)
  * and, once chosen, "Add emails to your friends' tickets" for the others (schema 18); the
  * public profile switch with "Edit profile"; sign out. Tapping the team and points opens the
  * full-screen profile page (`/<wristband id>`) when it is public, else "Edit profile". Little text: a short line only where the attendee must act. Without a
  * pass on the project (before schema 14) it shows just the name. Export-safe.
  */
-import { ChevronRight, QrCode, Users } from "lucide-react";
+import { ChevronRight, MessageCircle, QrCode, Users } from "lucide-react";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
 import type { AttendeeAccount } from "@/lib/public/attendee-account";
 import type { FestivalPass, PassApi, PassState } from "@/lib/public/attendee-pass";
@@ -103,6 +104,30 @@ function TeamPassCard({ pass, team, onShowPass, onEditProfile }: { pass: Festiva
         </span>
       </button>
     </div>
+  );
+}
+
+/** Schema 24: the private WhatsApp group of the person's own team, under their points. */
+function TeamGroupCard({ url, color }: { url: string; color: string }) {
+  const lang = usePublicLanguageCode();
+  return (
+    <a
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="flex w-full items-center gap-4 rounded-3xl border-2 px-5 py-4 text-left"
+      style={{ borderColor: color, boxShadow: glow(color, 12, 40) }}
+      data-testid="team-group"
+    >
+      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#25D366] text-white" aria-hidden>
+        <MessageCircle className="h-7 w-7" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-base font-bold">{tp("passTeamGroup", lang)}</span>
+        <span className="block text-base opacity-75">{tp("passTeamGroupJoin", lang)}</span>
+      </span>
+      <ChevronRight className="h-6 w-6 shrink-0 opacity-80" aria-hidden />
+    </a>
   );
 }
 
@@ -201,6 +226,7 @@ export function AccountHome({
       {failed && <p className="text-base" role="alert">{tp("passError", lang)}</p>}
 
       {pass && <TeamPassCard pass={pass} team={found} onShowPass={onShowPass} onEditProfile={onEditProfile} />}
+      {pass?.team_group_url && <TeamGroupCard url={pass.team_group_url} color={color} />}
       {pass && friendTickets > 0 && onFriendTickets && (
         <button type="button" onClick={onFriendTickets} className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left text-base font-semibold" style={FIELD_STYLE} data-testid="friend-tickets-button">
           <Users className="h-5 w-5 shrink-0" aria-hidden />

@@ -157,4 +157,46 @@ SELECT test_support.assert_true(public.award_points(test_support.person('Tia Twi
 RESET ROLE;
 SELECT test_support.assert_true((SELECT kind = 'manual' FROM public.points_awards WHERE reason = 'Helped'), 'a hand-given award is manual');
 
-SELECT 'app door + score roles (schema 21) tests passed';
+-- ── Team WhatsApp groups (schema 24): admins set them; a person sees only their own ──
+DO $$
+DECLARE
+  f text;
+BEGIN
+  FOREACH f IN ARRAY ARRAY['public.set_team_group(text,text[],text)', 'public.team_groups()'] LOOP
+    PERFORM test_support.assert_true(NOT has_function_privilege('anon', f, 'EXECUTE') AND has_function_privilege('authenticated', f, 'EXECUTE'), f || ' is for signed-in sessions only');
+  END LOOP;
+  PERFORM test_support.assert_true(NOT has_table_privilege('authenticated', 'public.team_groups', 'SELECT') AND NOT has_table_privilege('anon', 'public.team_groups', 'SELECT'),
+    'the links are read through the pass and team_groups() only');
+END;
+$$;
+UPDATE public.attendees SET team = ' blue HOUSE ' WHERE id = test_support.person('Pat Buyer');
+SET ROLE authenticated;
+SELECT test_support.act('b0000000-0000-4000-8000-000000000002', false);
+SELECT test_support.assert_true(public.my_festival_pass() -> 'pass' -> 'team_group_url' = 'null'::jsonb, 'no link yet: null');
+SELECT test_support.assert_error($q$SELECT public.set_team_group('blue', ARRAY['Blue House'], 'https://chat.whatsapp.com/AbCdEfGhIj123')$q$, '42501', 'organizers only');
+SELECT test_support.assert_error($q$SELECT public.team_groups()$q$, '42501', 'organizers only');
+SELECT test_support.assert_denied($q$SELECT * FROM public.team_groups$q$);
+SELECT test_support.act('b0000000-0000-4000-8000-000000000014', false);
+SELECT test_support.assert_error($q$SELECT public.set_team_group('blue', ARRAY['Blue House'], 'https://chat.whatsapp.com/AbCdEfGhIj123')$q$, '42501', 'organizers only');
+SELECT test_support.act_org();
+SELECT test_support.assert_error($q$SELECT public.set_team_group('blue', ARRAY['Blue House'], 'https://evil.test/chat.whatsapp.com/AbCdEfGhIj123')$q$, '22023', 'bad_group_link');
+SELECT test_support.assert_error($q$SELECT public.set_team_group('blue', ARRAY['Blue House'], 'javascript:alert(1)')$q$, '22023', 'bad_group_link');
+SELECT test_support.assert_error($q$SELECT public.set_team_group(' ', ARRAY['Blue House'], 'https://chat.whatsapp.com/AbCdEfGhIj123')$q$, '22023', 'bad_team');
+SELECT test_support.assert_true(
+  public.set_team_group('blue', ARRAY['Blue House', 'The Blue House'], ' https://chat.whatsapp.com/AbCdEfGhIj123?mode=ems_copy_t ')
+    = '{"team_id": "blue", "url": "https://chat.whatsapp.com/AbCdEfGhIj123"}'::jsonb,
+  'the admin saves the invite without its query string');
+SELECT public.set_team_group('red', ARRAY['Red House'], 'https://chat.whatsapp.com/invite/ZyXwVuTsRq987');
+SELECT test_support.assert_true(jsonb_array_length(public.team_groups()) = 2, 'the admin lists the links');
+SELECT test_support.act('b0000000-0000-4000-8000-000000000002', false);
+SELECT test_support.assert_true(public.my_festival_pass() -> 'pass' ->> 'team_group_url' = 'https://chat.whatsapp.com/AbCdEfGhIj123',
+  'the person sees their own team group (team name matched trimmed, any case)');
+SELECT test_support.assert_true(position('ZyXwVuTsRq987' in public.my_festival_pass()::text) = 0, 'never another team''s group');
+SELECT test_support.act_org();
+SELECT public.set_team_group('blue', ARRAY['Blue House'], '');
+SELECT test_support.assert_true(jsonb_array_length(public.team_groups()) = 1, 'an empty link clears it');
+SELECT test_support.act('b0000000-0000-4000-8000-000000000002', false);
+SELECT test_support.assert_true(public.my_festival_pass() -> 'pass' -> 'team_group_url' = 'null'::jsonb, 'a cleared link is gone from the pass');
+RESET ROLE;
+
+SELECT 'app door + score roles (schema 21) and team groups (schema 24) tests passed';
