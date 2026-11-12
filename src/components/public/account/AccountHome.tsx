@@ -107,26 +107,21 @@ function TeamPassCard({ pass, team, onShowPass, onEditProfile }: { pass: Festiva
   );
 }
 
-/** The WhatsApp group of the person's own team (its Schedule → Teams link), under their points. */
-function TeamGroupCard({ url, color }: { url: string; color: string }) {
+/** The WhatsApp group of the person's own team (its Schedule → Teams link), under their points: a row like the friends' tickets one. */
+function TeamGroupRow({ url, team }: { url: string; team: string }) {
   const lang = usePublicLanguageCode();
   return (
     <a
       href={url}
       target="_blank"
       rel="noopener noreferrer"
-      className="flex w-full items-center gap-4 rounded-3xl border-2 px-5 py-4 text-left"
-      style={{ borderColor: color, boxShadow: glow(color, 12, 40) }}
+      className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left text-base font-semibold"
+      style={FIELD_STYLE}
       data-testid="team-group"
     >
-      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#25D366] text-white" aria-hidden>
-        <MessageCircle className="h-7 w-7" />
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block text-base font-bold">{tp("passTeamGroup", lang)}</span>
-        <span className="block text-base opacity-75">{tp("passTeamGroupJoin", lang)}</span>
-      </span>
-      <ChevronRight className="h-6 w-6 shrink-0 opacity-80" aria-hidden />
+      <MessageCircle className="h-5 w-5 shrink-0" aria-hidden />
+      <span className="min-w-0 flex-1">{tp("passTeamGroup", lang, { team })}</span>
+      <ChevronRight className="h-5 w-5 shrink-0 opacity-75" aria-hidden />
     </a>
   );
 }
@@ -226,7 +221,7 @@ export function AccountHome({
       {failed && <p className="text-base" role="alert">{tp("passError", lang)}</p>}
 
       {pass && <TeamPassCard pass={pass} team={found} onShowPass={onShowPass} onEditProfile={onEditProfile} />}
-      {pass && found?.groupUrl && <TeamGroupCard url={found.groupUrl} color={color} />}
+      {pass && found?.groupUrl && <TeamGroupRow url={found.groupUrl} team={found.name || found.fullName} />}
       {pass && friendTickets > 0 && onFriendTickets && (
         <button type="button" onClick={onFriendTickets} className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left text-base font-semibold" style={FIELD_STYLE} data-testid="friend-tickets-button">
           <Users className="h-5 w-5 shrink-0" aria-hidden />

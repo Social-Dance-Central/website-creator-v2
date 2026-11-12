@@ -52,7 +52,7 @@
 - <- src/components/public/account/AccountButton.tsx::AccountButton (calls, medium)
 - <- src/components/public/account/AccountHome.tsx::AccountHome (calls, medium)
 - <- src/components/public/account/AccountHome.tsx::ProfileRow (calls, medium)
-- <- src/components/public/account/AccountHome.tsx::TeamGroupCard (calls, medium)
+- <- src/components/public/account/AccountHome.tsx::TeamGroupRow (calls, medium)
 - <- src/components/public/account/AccountHome.tsx::TeamPassCard (calls, medium)
 - <- src/components/public/account/AccountSheet.tsx::AccountSheet (calls, medium)
 - <- src/components/public/account/AppAccount.tsx::AppAccount (calls, medium)

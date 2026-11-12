@@ -60,7 +60,6 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/account/AccountHome.tsx::AccountHome (calls, medium)
-- <- src/components/public/account/AccountHome.tsx::TeamGroupCard (calls, medium)
 - <- src/components/public/account/AccountHome.tsx::TeamPassCard (calls, medium)
 - <- src/components/public/account/PublicProfileCard.tsx::PublicProfileCard (calls, medium)
 - <- src/components/public/AppScoreboard.tsx::TeamCard (calls, medium)
