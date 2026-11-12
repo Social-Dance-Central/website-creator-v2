@@ -6,7 +6,7 @@
   "path": "src/components/public/manage/AttendeeForm.tsx",
   "purpose": "Add/edit one attendee on /manage: name, ticket, email, wristband, team (from the list's teams) and dance role, Instagram, notes; profile flag read-only.",
   "confidence": "verified",
-  "reviewed_hash": "eecf9fa3e653",
+  "reviewed_hash": "cfca7a3e6f9a",
   "symbols": {
     "AttendeeForm": {
       "purpose": "Validates the wristband code locally, saves or deletes through the organizer API.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/AttendeeForm.tsx" language="tsx" blast_radius="medium" current_hash="eecf9fa3e653" review_status="verified">
+<file_context path="src/components/public/manage/AttendeeForm.tsx" language="tsx" blast_radius="medium" current_hash="cfca7a3e6f9a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

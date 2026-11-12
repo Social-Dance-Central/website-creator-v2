@@ -98,6 +98,27 @@ export function ticketPassKind(ticket: Ticket): string {
   return fullPassRoleOf(ticket) && !/full/i.test(kind) ? FULL_PASS : kind;
 }
 
+/** The passes an admin adding someone by hand chooses from (the list's own spelling wins). */
+const MANUAL_PASSES = [[/full/i, FULL_PASS], [/battle/i, "Battle pass"]] as const;
+
+/**
+ * The passes to choose from when adding someone by hand: Full pass or Battle pass, spelled as
+ * the list spells them. Empty on a project before schema 15 (tickets without the column),
+ * which cannot store a pass.
+ */
+export function passChoices(tickets: Iterable<Ticket>): string[] {
+  const kinds: string[] = [];
+  let schema15 = false;
+  for (const t of tickets) {
+    if (t.pass_kind === undefined) continue;
+    schema15 = true;
+    const kind = t.pass_kind?.trim();
+    if (kind) kinds.push(kind);
+  }
+  if (!schema15) return [];
+  return MANUAL_PASSES.map(([pattern, fallback]) => kinds.find((k) => pattern.test(k)) ?? fallback);
+}
+
 /** The pass kinds of a person's valid tickets (schema 15), as labelled, without repeats. */
 export function passKindsOf(tickets: readonly Ticket[]): string[] {
   const seen = new Map<string, string>();

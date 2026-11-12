@@ -18,7 +18,7 @@
  * band, found in the list) and passes everything else to the project. Export-safe.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { OrganizerApiError, PAGE_SIZE, POINTS_AWARD_MAX, type Attendee, type OrganizerApi, type WristbandReplaceReason } from "@/lib/public/organizer-api";
+import { OrganizerApiError, PAGE_SIZE, POINTS_AWARD_MAX, type Attendee, type OrganizerApi, type Ticket, type WristbandReplaceReason } from "@/lib/public/organizer-api";
 import {
   applyPending,
   isRetryable,
@@ -324,6 +324,14 @@ export function useManageData(api: OrganizerApi, email: string, device: ManageDe
     },
     [commit],
   );
+  /** A ticket added here (a pass given by hand) shows at once, before the next poll. */
+  const upsertTicket = useCallback(
+    (row: Ticket) => {
+      const current = baseRef.current;
+      if (current) commit({ ...current, tickets: mergeTickets(current.tickets, [row]) });
+    },
+    [commit],
+  );
   const remove = useCallback(
     (id: string) => {
       const current = baseRef.current;
@@ -349,6 +357,7 @@ export function useManageData(api: OrganizerApi, email: string, device: ManageDe
     reload,
     refreshAwards: pollChanges,
     upsert,
+    upsertTicket,
     remove,
   };
 }

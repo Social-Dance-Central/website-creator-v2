@@ -249,6 +249,8 @@ const MANAGE_STRINGS = {
   attachAnyway: { en: "Attach anyway", es: "Asignar igualmente", ca: "Assigna igualment" },
   team: { en: "Team", es: "Equipo", ca: "Equip" },
   noTeam: { en: "No team", es: "Sin equipo", ca: "Sense equip" },
+  pass: { en: "Pass", es: "Pase", ca: "Passi" },
+  noPass: { en: "No pass", es: "Sin pase", ca: "Sense passi" },
   teamName: { en: "Team {team}", es: "Equipo {team}", ca: "Equip {team}" },
   danceRole: { en: "Dance role", es: "Rol de baile", ca: "Rol de ball" },
   withoutTeam: { en: "No team yet ({count})", es: "Sin equipo aún ({count})", ca: "Encara sense equip ({count})" },

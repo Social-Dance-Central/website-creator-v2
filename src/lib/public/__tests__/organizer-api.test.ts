@@ -897,6 +897,21 @@ describe("schema 18: a ticket given to a friend's email", () => {
   });
 });
 
+describe("a pass given by hand", () => {
+  it("posts a manual ticket with the pass as its type and pass kind", async () => {
+    signedIn();
+    const { fn, calls } = fetchMock(() => json([{ id: "t9", attendee_id: "a1", source: "manual", external_id: "K7QX3M9", pass_kind: "Battle pass" }]));
+    const api = createOrganizerApi(backend, { fetch: fn });
+    expect((await api.addManualTicket("a1", { externalId: " K7QX3M9 ", passKind: " Battle pass ", holderName: "Dani" })).id).toBe("t9");
+    expect(calls[0]?.url).toContain(`${URL_}/rest/v1/tickets?select=`);
+    expect(calls[0]?.url).toContain(",pass_kind,");
+    expect(calls[0]?.init.method).toBe("POST");
+    expect(JSON.parse(calls[0]?.init.body ?? "{}")).toEqual({
+      attendee_id: "a1", source: "manual", external_id: "K7QX3M9", ticket_type: "Battle pass", pass_kind: "Battle pass", holder_name: "Dani",
+    });
+  });
+});
+
 describe("schema 19: an admin handles the email a ticket was given to", () => {
   it("sets or clears it through organizer_set_assigned_email, and refuses a malformed email first", async () => {
     signedIn();

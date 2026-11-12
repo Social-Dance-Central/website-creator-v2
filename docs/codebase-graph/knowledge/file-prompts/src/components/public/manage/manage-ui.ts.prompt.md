@@ -6,7 +6,7 @@
   "path": "src/components/public/manage/manage-ui.ts",
   "purpose": "Shared bits of the /manage screens: control classes, the site-language translator, the person search (incl. codes and tickets), pass kinds (Artist / Quest Dancer tickets count as a full pass), shared ticket emails, subtitles and formatRef.",
   "confidence": "verified",
-  "reviewed_hash": "75109c68de16",
+  "reviewed_hash": "ed7889e01335",
   "symbols": {
     "attendeeSubtitle": {
       "purpose": "Ticket types (or ids) of valid tickets, else the legacy ticket id, then the email.",
@@ -71,7 +71,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/manage-ui.ts" language="ts" blast_radius="high" current_hash="75109c68de16" review_status="verified">
+<file_context path="src/components/public/manage/manage-ui.ts" language="ts" blast_radius="high" current_hash="ed7889e01335" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -86,6 +86,7 @@
 - [fn] findByTicketCode (exported) — The person a scanned/typed ticket code belongs to: exact match, then ignoring case/spaces/hyphens; valid beats cancelled; legacy ticket_id counts. [verified]
 - [fn] fullPassRoleOf (exported) — 'Artist' or 'Quest Dancer' (also Guest Dancer) as the ticket type or pass kind writes it, else null. [verified]
 - [fn] ticketPassKind (exported) — A valid ticket's pass kind; an Artist or Quest Dancer ticket not labelled full counts as FULL_PASS. [verified]
+- [fn] passChoices (exported) — The passes to choose from when adding someone by hand: Full pass or Battle pass, spelled as the list spells them. [docstring]
 - [fn] passKindsOf (exported) — Distinct pass kinds of a person's valid tickets (via ticketPassKind). [verified]
 - [fn] sharedTicketEmails (exported) — Ticket emails on more than one valid ticket (one buyer, several passes). [verified]
 - [fn] canGiveTicket (exported) — Schema 23: the door may give this person's ticket to a friend's email (no app account, a valid ticket whose email is on another valid ticket). [verified]
