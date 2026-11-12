@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/app-surface.tsx",
-  "purpose": "Holds the shared look of the Notifications floating UI (page background, heading colour, hairline, glass shadow) and the announcement type icons.",
+  "purpose": "Holds the shared look of the Notifications floating UI (page background, heading colour, hairline, glass shadow), the announcement type icons and the mark naming each announcement (type, or a house in its colour).",
   "confidence": "verified",
-  "reviewed_hash": "a8a0e576230d",
+  "reviewed_hash": "7d3663c40233",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/app-surface.tsx" language="tsx" blast_radius="high" current_hash="a8a0e576230d" review_status="verified">
+<file_context path="src/components/public/app-surface.tsx" language="tsx" blast_radius="high" current_hash="7d3663c40233" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -24,12 +24,15 @@ Used by NotificationBell's outcome bubble, AnnouncementInbox, InAppBanners and N
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] AnnouncementKindIcon (exported) — The icon of an announcement type (decorative: the type is also written out where it matters). [docstring]
+- [fn] announcementMark (exported) — How an announcement is named above its title: nothing for info, the type's name (urgent in red), or the house's name in the house's colour (the theme accent when it has none). [docstring]
+- [fn] AnnouncementKindIcon (exported) — The icon of an announcement type (decorative: the type is also written out where it matters); a house's shield in its colour. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/announcement-kinds.ts::announcementTeamColor (calls, medium)
+- -> src/lib/public/ui-strings.ts::t (calls, medium)
 - -> server/shared/announcement-kinds.ts (imports, medium)
 - -> src/lib/public/ui-strings.ts (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -60,6 +63,7 @@ Used by NotificationBell's outcome bubble, AnnouncementInbox, InAppBanners and N
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- announcementMark(): info → nothing; urgent → its label in URGENT_COLOR; team → the house's name in its colour (announcementTeamColor, else var(--accent)); AnnouncementKindIcon draws a house as a Shield in that colour. The inbox, banner and popup all name announcements through it.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

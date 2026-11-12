@@ -4,9 +4,11 @@
  * original festival app's admin notifications page), rendered as sections of the
  * Notifications group in NotificationsPanel once the plugin is on and the
  * organizer is logged in to the festival project: subscriber count with a
- * stale clean-up, a compose form (type — info, schedule change or urgent, schema 10 —
- * title, message, optional link; send now or schedule) and the history with delivery
- * counts and each announcement's type. Any announcement in the history can be deleted
+ * stale clean-up, a compose form (type — info, schedule change or urgent, schema 10, or
+ * a house of Teams & scores, schema 25, offered while that plugin is on and has teams:
+ * the house's name and colour stand in for the type, and "Only this house" sends it to
+ * the house's members only — title, message, optional link; send now or schedule) and
+ * the history with delivery counts and each announcement's type or house. Any announcement in the history can be deleted
  * (after a confirmation): the row leaves the festival project, so every phone's inbox
  * drops it on its next read (use-announcement-inbox.ts); push notifications already
  * shown on a phone can't be taken back. Announcements are rows in the
@@ -30,7 +32,10 @@ import { FieldRow } from "@/components/editor/shared/FieldRow";
 import type { Announcement, OrganizerApi, PushStats } from "@/lib/public/organizer-api";
 import { organizerErrorMessage } from "@/lib/editor/organizer-errors";
 import { parsePublishedAppUrl } from "@shared/app-backend";
-import { ANNOUNCEMENT_KINDS, DEFAULT_ANNOUNCEMENT_KIND, type AnnouncementKind } from "@shared/announcement-kinds";
+import { ANNOUNCEMENT_KINDS, DEFAULT_ANNOUNCEMENT_KIND, announcementTeamColor, teamMatchKeys, type AnnouncementKind } from "@shared/announcement-kinds";
+import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import type { PublicScheduleTeam } from "@/lib/public/schedule";
 import { useAuthStore } from "@/store/auth-store";
 import { i18nextEditor } from "@/i18n/i18n";
 import { PanelNote } from "@/components/editor/shared/PanelNote";
@@ -110,7 +115,15 @@ export function describeError(error: unknown, fallback: string = i18nextEditor.t
 /** The composer's and history's name of each announcement type (the app shows its own, translated, labels). */
 function useKindLabels(): Record<AnnouncementKind, string> {
   const { t } = useTranslation("editor");
-  return { info: t("Info"), schedule: t("Schedule change"), urgent: t("Urgent") };
+  return { info: t("Info"), schedule: t("Schedule change"), urgent: t("Urgent"), team: t("House") };
+}
+
+/** A house's name as the app shows it (the scoreboard's rule). */
+const houseName = (team: PublicScheduleTeam): string => team.name || team.fullName;
+
+/** The house's colour swatch (decorative: the name is always written). */
+function HouseSwatch({ color }: { color: string | null | undefined }) {
+  return <span className="inline-block h-3 w-3 shrink-0 rounded-full border border-chrome-line" style={{ backgroundColor: announcementTeamColor(color) ?? "transparent" }} aria-hidden />;
 }
 
 /** A timestamp as a short date and time in the editor language (toasts and the history list). */
@@ -220,13 +233,29 @@ export function Subscribers({ api, state, target }: { api: OrganizerApi; state: 
   );
 }
 
-export function Compose({ api, state, target, when, onWhenChange }: { api: OrganizerApi; state: AnnouncementsState; target: SendTarget; when: "now" | "later"; onWhenChange: (when: "now" | "later") => void }) {
+const NO_TEAMS: readonly PublicScheduleTeam[] = [];
+
+export function Compose({ api, state, target, when, onWhenChange, teams = NO_TEAMS }: {
+  api: OrganizerApi;
+  state: AnnouncementsState;
+  target: SendTarget;
+  when: "now" | "later";
+  onWhenChange: (when: "now" | "later") => void;
+  /** The festival's houses while Teams & scores is on (empty otherwise): the House type is offered with them. */
+  teams?: readonly PublicScheduleTeam[];
+}) {
   const { t, i18n } = useTranslation("editor");
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [url, setUrl] = useState("");
-  const [kind, setKind] = useState<AnnouncementKind>(DEFAULT_ANNOUNCEMENT_KIND);
+  const [chosenKind, setKind] = useState<AnnouncementKind>(DEFAULT_ANNOUNCEMENT_KIND);
+  const [teamId, setTeamId] = useState("");
+  const [teamOnly, setTeamOnly] = useState(false);
   const kindLabels = useKindLabels();
+  const kinds: readonly AnnouncementKind[] = teams.length > 0 ? ANNOUNCEMENT_KINDS : ANNOUNCEMENT_KINDS.filter((k) => k !== "team");
+  // Teams switched off (or emptied) while House was picked: back to info.
+  const kind = kinds.includes(chosenKind) ? chosenKind : DEFAULT_ANNOUNCEMENT_KIND;
+  const team = kind === "team" ? teams.find((x) => x.id === teamId) ?? teams[0] : undefined;
   const [at, setAt] = useState(() => toLocalInput(new Date(Date.now() + DEFAULT_SCHEDULE_OFFSET_MS)));
   const [sending, setSending] = useState(false);
   const unsetMessage = useUnsetTargetMessage();
@@ -244,11 +273,15 @@ export function Compose({ api, state, target, when, onWhenChange }: { api: Organ
     }
     setSending(true);
     try {
-      await api.createAnnouncement({ title, body, url, kind, publish_at: publishAt ? publishAt.toISOString() : undefined });
+      await api.createAnnouncement({
+        title, body, url, kind, publish_at: publishAt ? publishAt.toISOString() : undefined,
+        team: team ? { name: houseName(team), color: team.color, keys: teamMatchKeys(team), only: teamOnly } : undefined,
+      });
       setTitle("");
       setBody("");
       setUrl("");
       setKind(DEFAULT_ANNOUNCEMENT_KIND);
+      setTeamOnly(false);
       if (publishAt) {
         toast.success(t("Scheduled for {{time}}. The app sends it then.", { time: formatDate(publishAt.toISOString(), i18n.language) }));
       } else if (target.status === "ready") {
@@ -281,10 +314,48 @@ export function Compose({ api, state, target, when, onWhenChange }: { api: Organ
           ariaLabel={t("Announcement type")}
           value={kind}
           onChange={setKind}
-          options={ANNOUNCEMENT_KINDS.map((k) => ({ value: k, label: kindLabels[k] }))}
+          options={kinds.map((k) => ({ value: k, label: kindLabels[k] }))}
         />
-        <PanelNote>{t("Shown in the app's inbox and on the notification: a schedule change or an urgent announcement is named before its title.")}</PanelNote>
+        <PanelNote>{kind === "team"
+          ? t("The house's name comes before the title on the notification, and the app shows it in the house's colour.")
+          : t("Shown in the app's inbox and on the notification: a schedule change or an urgent announcement is named before its title.")}</PanelNote>
       </div>
+      {team && (
+        <div className="space-y-1" data-announcement-house>
+          <FieldRow label={t("House")}>
+            <Select value={team.id} onValueChange={(v) => { if (v) setTeamId(v); }}>
+              <SelectTrigger className="h-9 w-full" aria-label={t("House")}>
+                <SelectValue>
+                  {() => (
+                    <span className="flex items-center gap-2">
+                      <HouseSwatch color={team.color} />
+                      {houseName(team)}
+                    </span>
+                  )}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                {teams.map((x) => (
+                  <SelectItem key={x.id} value={x.id}>
+                    <span className="flex items-center gap-2">
+                      <HouseSwatch color={x.color} />
+                      {houseName(x)}
+                    </span>
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </FieldRow>
+          <ChromeSwitchRow
+            label={t("Only this house")}
+            checked={teamOnly}
+            onChange={setTeamOnly}
+            help={teamOnly
+              ? t("Only attendees signed in to an account whose ticket is in {{house}} get it and see it in the app. Phones without an account don't.", { house: houseName(team) })
+              : t("Everyone gets it, named after {{house}}.", { house: houseName(team) })}
+          />
+        </div>
+      )}
       <FieldRow label={t("Title")}>
         <Input value={title} maxLength={200} onChange={(e) => { setTitle(e.target.value); }} placeholder={t("Doors open at 8")} />
       </FieldRow>
@@ -307,7 +378,10 @@ export function Compose({ api, state, target, when, onWhenChange }: { api: Organ
       )}
       <Button type="submit" size="sm" className="w-full" disabled={sending}>
         <Send className="mr-1 h-4 w-4" />
-        {sending ? t("Sending…") : when === "now" ? t("Send to all subscribers") : t("Schedule announcement")}
+        {sending
+          ? t("Sending…")
+          : when === "later" ? t("Schedule announcement")
+            : team && teamOnly ? t("Send to {{house}}", { house: houseName(team) }) : t("Send to all subscribers")}
       </Button>
       {when === "now" && <SendTargetNotice target={target} />}
     </form>
@@ -348,7 +422,12 @@ export function History({ api, state }: { api: OrganizerApi; state: Announcement
             <div className="flex items-start gap-2">
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[12.5px] font-bold text-chrome-ink">
-                  {a.kind !== DEFAULT_ANNOUNCEMENT_KIND && <span data-history-kind={a.kind} className="mr-1.5 font-semibold text-chrome-accent">{kindLabels[a.kind]} ·</span>}
+                  {a.kind === "team" && a.team ? (
+                    <span data-history-kind={a.kind} className="mr-1.5 inline-flex items-center gap-1 font-semibold" style={{ color: announcementTeamColor(a.team_color) }}>
+                      <HouseSwatch color={a.team_color} />
+                      {a.team_only ? t("{{house}} only", { house: a.team }) : a.team} ·
+                    </span>
+                  ) : a.kind !== DEFAULT_ANNOUNCEMENT_KIND && <span data-history-kind={a.kind} className="mr-1.5 font-semibold text-chrome-accent">{kindLabels[a.kind]} ·</span>}
                   {a.title}
                 </p>
                 {a.body && <PanelNote tone="strong" className="line-clamp-3 whitespace-pre-line">{a.body}</PanelNote>}

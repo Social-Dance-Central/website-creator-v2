@@ -6,7 +6,7 @@
   "path": "src/components/public/notifications/AnnouncementInbox.tsx",
   "purpose": "Renders the announcements inbox popover: push on/off row with outcome messages, then published announcements with type, relative time, message and link.",
   "confidence": "verified",
-  "reviewed_hash": "11509c64265f",
+  "reviewed_hash": "38848a028ffe",
   "symbols": {
     "AnnouncementInbox": {
       "purpose": "Controlled Base UI Popover anchored to the bell (top from the footer, bottom from the floating bell, flips with collision) or a virtual top-centre anchor without a bell; portalled into the themed root.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/notifications/AnnouncementInbox.tsx" language="tsx" blast_radius="medium" current_hash="11509c64265f" review_status="verified">
+<file_context path="src/components/public/notifications/AnnouncementInbox.tsx" language="tsx" blast_radius="medium" current_hash="38848a028ffe" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -43,6 +43,7 @@ Opened by the bell (home) or by tapping the new-announcement banner (any screen)
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/public/app-surface.tsx::AnnouncementKindIcon (calls, medium)
+- -> src/components/public/app-surface.tsx::announcementMark (calls, medium)
 - -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
 - -> src/components/public/SiteNavigateContext.tsx::useSiteNavigate (calls, medium)
 - -> src/hooks/public/use-push-notifications.ts (calls, medium)
@@ -86,6 +87,7 @@ Opened by the bell (home) or by tapping the new-announcement banner (any screen)
 - iPhone Safari (isIosNonStandalone): shows the install-first hint and keeps the Turn on button (enable() answers install_first); other unsupported browsers get no button.
 - Toggle state is shown by Bell/BellOff icons; buttons are outlined, never bg-primary; 16px text.
 - Titles use APP_TITLE_CLASS/APP_TITLE_STYLE (festival-style.ts): the page-title look (heading font, black, upper case, wide) with the Title-glow neon via --app-title-glow; list titles use APP_ITEM_TITLE_* (no glow). Owner 2026-11-08; don't hand-roll title classes.
+- A row's type mark comes from announcementMark (a house announcement: the house name in its colour, `data-inbox-mark`).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

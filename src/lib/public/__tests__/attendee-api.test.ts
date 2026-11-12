@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { applicationServerKey, attendeeSessionKey, createAttendeeApi, fetchPublishedAnnouncement, isAllowedPushEndpoint, listPublishedAnnouncements, resetProjectsWithoutKind } from "../attendee-api";
+import { applicationServerKey, attendeeSessionKey, createAttendeeApi, fetchPublishedAnnouncement, isAllowedPushEndpoint, listPublishedAnnouncements, resetProjectsWithoutKind, sharedAttendeeApi } from "../attendee-api";
 
 const backend = { url: "https://abcdefghijklmnopqrst.supabase.co", anonKey: "sb_publishable_anon" };
 const href = (input: string | URL | Request): string => (typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url);
@@ -125,7 +125,7 @@ describe("fetchPublishedAnnouncement", () => {
       id, title: "Doors open", body: "Now", url: "/schedule", publishAt: "2026-11-05T10:00:00Z", kind: "schedule",
     });
     const [url, init] = (fetchFn as unknown as ReturnType<typeof vi.fn>).mock.calls[0] as [string, RequestInit];
-    expect(url).toBe(`${backend.url}/rest/v1/announcements?select=id,title,body,url,publish_at,kind&id=eq.${id}&limit=1`);
+    expect(url).toBe(`${backend.url}/rest/v1/announcements?select=id,title,body,url,publish_at,kind,team,team_color&id=eq.${id}&limit=1`);
     expect(init.headers).toEqual({ apikey: "sb_publishable_anon", Accept: "application/json" });
   });
 
@@ -159,7 +159,7 @@ describe("listPublishedAnnouncements (the inbox)", () => {
       ["a1", "info", "/schedule?day=fri", "2026-11-05T09:00:00Z"],
     ]);
     const [url, init] = (fetchFn as unknown as ReturnType<typeof vi.fn>).mock.calls[0] as [string, RequestInit];
-    expect(url).toBe(`${backend.url}/rest/v1/announcements?select=id,title,body,url,publish_at,kind&order=publish_at.desc,id.desc&limit=50`);
+    expect(url).toBe(`${backend.url}/rest/v1/announcements?select=id,title,body,url,publish_at,kind,team,team_color&order=publish_at.desc,id.desc&limit=50`);
     expect(init.headers).toEqual({ apikey: "sb_publishable_anon", Accept: "application/json" });
   });
 
@@ -191,10 +191,23 @@ describe("listPublishedAnnouncements (the inbox)", () => {
     await expect(listPublishedAnnouncements(legacy, { fetch: fetchFn })).resolves.toMatchObject([{ id: "a1", kind: "info" }]);
     await listPublishedAnnouncements(legacy, { fetch: fetchFn });
     expect(urls).toEqual([
+      "/rest/v1/announcements?select=id,title,body,url,publish_at,kind,team,team_color&order=publish_at.desc,id.desc&limit=50",
       "/rest/v1/announcements?select=id,title,body,url,publish_at,kind&order=publish_at.desc,id.desc&limit=50",
       "/rest/v1/announcements?select=id,title,body,url,publish_at&order=publish_at.desc,id.desc&limit=50",
       "/rest/v1/announcements?select=id,title,body,url,publish_at&order=publish_at.desc,id.desc&limit=50",
     ]);
+  });
+
+  it("reads a project before schema 25 without the house columns, and remembers it", async () => {
+    const urls: string[] = [];
+    const fetchFn = vi.fn(async (input: string | URL | Request) => {
+      const url = href(input);
+      urls.push(url.includes(",team") ? "house" : url.includes(",kind") ? "typed" : "untyped");
+      return url.includes(",team") ? json({ code: "42703" }, 400) : json([]);
+    }) as unknown as typeof fetch;
+    await listPublishedAnnouncements(backend, { fetch: fetchFn });
+    await listPublishedAnnouncements(backend, { fetch: fetchFn });
+    expect(urls).toEqual(["house", "typed", "typed"]);
   });
 
   it("forgets a project's missing column when reset, as a fresh page load does (the project may have been upgraded)", async () => {
@@ -207,11 +220,55 @@ describe("listPublishedAnnouncements (the inbox)", () => {
     }) as unknown as typeof fetch;
     await listPublishedAnnouncements(backend, { fetch: fetchFn });
     await listPublishedAnnouncements(backend, { fetch: fetchFn });
-    expect(urls).toEqual(["typed", "untyped", "untyped"]);
+    expect(urls).toEqual(["typed", "typed", "untyped", "untyped"]);
     upgraded = true;
     resetProjectsWithoutKind();
     await listPublishedAnnouncements(backend, { fetch: fetchFn });
     expect(urls.at(-1)).toBe("typed");
+  });
+
+  it("reads a house announcement's house and safe colour (schema 25); one without its house reads as info", async () => {
+    const fetchFn = vi.fn(async () => json([
+      { id: "h1", title: "Meet at the bar", publish_at: "2026-11-05T09:00:00Z", kind: "team", team: " Casa Fuego ", team_color: "#E5484D" },
+      { id: "h2", title: "Odd colour", publish_at: "2026-11-05T09:00:00Z", kind: "team", team: "Agua", team_color: "red;background:url(x)" },
+      { id: "h3", title: "No house", publish_at: "2026-11-05T09:00:00Z", kind: "team", team: null },
+      { id: "h4", title: "House on info", publish_at: "2026-11-05T09:00:00Z", kind: "info", team: "Agua" },
+    ])) as unknown as typeof fetch;
+    const list = await listPublishedAnnouncements(backend, { fetch: fetchFn });
+    expect(list.map((a) => [a.id, a.kind, a.team, a.teamColor])).toEqual([
+      ["h1", "team", "Casa Fuego", "#E5484D"],
+      ["h2", "team", "Agua", undefined],
+      ["h3", "info", undefined, undefined],
+      ["h4", "info", undefined, undefined],
+    ]);
+  });
+
+  it("reads with the phone's attendee ACCOUNT token (a house's members see its announcements), never an anonymous one; a refused token reads without", async () => {
+    const token = (claims: Record<string, unknown>) => `h.${Buffer.from(JSON.stringify(claims)).toString("base64url")}.s`;
+    const later = Math.floor(Date.now() / 1000) + 3600;
+    const shared = sharedAttendeeApi(backend);
+    const seen: (string | null)[] = [];
+    let refuse = false;
+    const fetchFn = vi.fn(async (_input: string | URL | Request, init?: RequestInit) => {
+      const auth = (init?.headers as Record<string, string> | undefined)?.Authorization ?? null;
+      seen.push(auth);
+      return refuse && auth ? json({ message: "JWT expired" }, 401) : json([]);
+    }) as unknown as typeof fetch;
+    try {
+      shared.replaceSession({ accessToken: token({ sub: "u1", is_anonymous: false }), refreshToken: "r", expiresAt: later, userId: "u1" });
+      await listPublishedAnnouncements(backend, { fetch: fetchFn });
+      refuse = true;
+      await listPublishedAnnouncements(backend, { fetch: fetchFn });
+      shared.replaceSession({ accessToken: token({ sub: "u2", is_anonymous: true }), refreshToken: "r", expiresAt: later, userId: "u2" });
+      await listPublishedAnnouncements(backend, { fetch: fetchFn });
+      shared.replaceSession({ accessToken: token({ sub: "u1", is_anonymous: false }), refreshToken: "r", expiresAt: 1, userId: "u1" });
+      await listPublishedAnnouncements(backend, { fetch: fetchFn });
+    } finally {
+      shared.replaceSession(null);
+    }
+    const account = "Bearer " + token({ sub: "u1", is_anonymous: false });
+    // Account; account refused then anon; anonymous session = anon; expired account token = anon.
+    expect(seen).toEqual([account, account, null, null, null]);
   });
 
   it("answers an unreachable project with the client's own error (status 0), like every other call", async () => {

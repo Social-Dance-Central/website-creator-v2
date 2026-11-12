@@ -60,10 +60,12 @@ const PUSH_PASS_DEADLINE_MS = 5 * 60 * 1000;
 // Web Push caps the encrypted record at 4096 bytes (FCM: 4 KB of payload); the JSON
 // payload stays well below that after encryption overhead. The body is cut by BYTES.
 const PUSH_PAYLOAD_MAX_BYTES = 3000;
-// The due-announcement read. Schema 10 adds the type (info / schedule / urgent); a project
-// still at schema 9 refuses a select naming it, so the pass then reads without it and
-// sends every announcement untyped instead of none.
-const ANNOUNCEMENT_COLUMNS = "id,title,body,url,publish_at,kind";
+// The due-announcement read. Schema 10 adds the type (info / schedule / urgent), schema 25
+// the house (team, its colour, the names it goes by, "only this house"); an older project
+// refuses a select naming a column it lacks, so the pass then reads the columns it has
+// and sends every announcement with what it knows instead of none.
+const ANNOUNCEMENT_COLUMNS = "id,title,body,url,publish_at,kind,team,team_color,team_keys,team_only";
+const ANNOUNCEMENT_COLUMNS_SCHEMA_10 = "id,title,body,url,publish_at,kind";
 const ANNOUNCEMENT_COLUMNS_SCHEMA_9 = "id,title,body,url,publish_at";
 // At most one "[push] … failed" log line per this interval (the timer runs every minute).
 const PUSH_ERROR_LOG_INTERVAL_MS = 10 * 60 * 1000;
@@ -112,10 +114,16 @@ function subscriptionKeyState(sub, currentKey) {
 /** The push message as JSON, at most PUSH_PAYLOAD_MAX_BYTES (UTF-8): the body is cut with "…". */
 /** @param {Announcement} announcement @returns {string} */
 export function buildPushPayload(announcement) {
-  /** @type {{ id: string, title: string, body: string, url: string, kind?: string }} */
+  /** @type {{ id: string, title: string, body: string, url: string, kind?: string, team?: string, color?: string }} */
   const message = { id: announcement.id, title: announcement.title, body: announcement.body || "", url: announcement.url || "/" };
   // Schema 10: the type travels for the worker's title prefix and the in-app popup; untyped (info) adds nothing.
   if (announcement.kind === "schedule" || announcement.kind === "urgent") message.kind = announcement.kind;
+  // Schema 25: a house announcement carries the house's name (the title prefix) and colour (the in-app label).
+  if (announcement.kind === "team" && typeof announcement.team === "string" && announcement.team.trim()) {
+    message.kind = "team";
+    message.team = announcement.team.trim().slice(0, 80);
+    if (typeof announcement.team_color === "string" && announcement.team_color) message.color = announcement.team_color.slice(0, 80);
+  }
   /** @param {object} m @returns {number} */
   const size = function (m) { return Buffer.byteLength(JSON.stringify(m), "utf8"); };
   if (size(message) <= PUSH_PAYLOAD_MAX_BYTES) return JSON.stringify(message);
@@ -221,15 +229,27 @@ async function verifyOrganizer(config, token, deps) {
  * ERROR, never "the last page": read as an empty page it would mean "nobody to send to",
  * and the announcement would be marked sent with no phone reached.
  */
-/** @param {AppBackendConfig} config @param {string} serviceKey @param {PushDeps} deps @returns {Promise<PushSubscriptionRow[]>} */
-async function loadSubscriptions(config, serviceKey, deps) {
+/**
+ * With `teamKeys` (a house announcement for that house only, schema 25) only the phones of
+ * the house's members, through team_push_subscriptions(); no keys, nobody.
+ */
+/** @param {AppBackendConfig} config @param {string} serviceKey @param {PushDeps} deps @param {string[]} [teamKeys] @returns {Promise<PushSubscriptionRow[]>} */
+async function loadSubscriptions(config, serviceKey, deps, teamKeys) {
   /** @type {PushSubscriptionRow[]} */
   const rows = [];
+  if (teamKeys && teamKeys.length === 0) return rows;
   let after = "";
   for (;;) {
-    const r = await pushCall(deps, config.url + "/rest/v1/push_subscriptions?select=id,endpoint,p256dh,auth,failed_count,push_public_key&order=id.asc&limit=" + PUSH_PAGE_SIZE + (after ? "&id=gt." + encodeURIComponent(after) : ""), {
-      headers: pushHeaders(serviceKey),
-    });
+    const range = "order=id.asc&limit=" + PUSH_PAGE_SIZE + (after ? "&id=gt." + encodeURIComponent(after) : "");
+    const r = teamKeys
+      ? await pushCall(deps, config.url + "/rest/v1/rpc/team_push_subscriptions?" + range, {
+        method: "POST",
+        headers: pushHeaders(serviceKey),
+        body: JSON.stringify({ p_keys: teamKeys }),
+      })
+      : await pushCall(deps, config.url + "/rest/v1/push_subscriptions?select=id,endpoint,p256dh,auth,failed_count,push_public_key&" + range, {
+        headers: pushHeaders(serviceKey),
+      });
     if (r.status !== 200 && r.status !== 206) throw new Error("subscriptions_" + (r.status === 0 ? r.error : "http_" + r.status));
     if (!Array.isArray(r.json)) throw new Error("subscriptions_bad_page");
     /** @type {PushSubscriptionRow[]} */
@@ -395,9 +415,13 @@ async function dispatchDueAnnouncements(config, env, deps) {
       headers: pushHeaders(serviceKey),
     });
   };
+  /** @param {PushCallResult} r */
+  const missingColumn = function (r) { return r.status === 400 && r.json !== null && typeof r.json === "object" && r.json.code === "42703"; };
   let due = await dueWith(ANNOUNCEMENT_COLUMNS);
-  // A project still at schema 9 has no kind (PostgREST: 400, Postgres 42703): send untyped.
-  if (due.status === 400 && due.json && due.json.code === "42703") due = await dueWith(ANNOUNCEMENT_COLUMNS_SCHEMA_9);
+  // A project before schema 25 has no house columns, one at schema 9 no kind (PostgREST: 400,
+  // Postgres 42703): read what it has.
+  if (missingColumn(due)) due = await dueWith(ANNOUNCEMENT_COLUMNS_SCHEMA_10);
+  if (missingColumn(due)) due = await dueWith(ANNOUNCEMENT_COLUMNS_SCHEMA_9);
   if (due.status !== 200 || !Array.isArray(due.json)) return { ok: false, error: pushErrorCode("announcements", due), results: [] };
   /** @type {AnnouncementResult[]} */
   const results = [];
@@ -405,17 +429,37 @@ async function dispatchDueAnnouncements(config, env, deps) {
   const errors = [];
   /** @type {PushSubscriptionRow[] | null} */
   let subscriptions = null;
+  /** @param {unknown} error */
+  const loadError = function (error) {
+    const message = error && typeof error === "object" && "message" in error ? error.message : "";
+    return typeof message === "string" && /^subscriptions_[a-z0-9_]+$/.test(message) ? message : "subscriptions_failed";
+  };
   for (const announcement of due.json) {
-    // Loaded once per pass, before the first claim; read again only after a fan-out
-    // removed rows (dead endpoints), so the next announcement never targets them.
-    if (subscriptions === null) {
+    /** @type {PushSubscriptionRow[]} */
+    let audience;
+    if (announcement.team_only === true) {
+      // For one house only (schema 25): its members' phones, read for this announcement.
+      const keys = Array.isArray(announcement.team_keys) ? announcement.team_keys.filter(/** @param {unknown} k @returns {k is string} */ function (k) { return typeof k === "string" && k !== ""; }) : [];
       try {
-        subscriptions = await loadSubscriptions(config, serviceKey, deps);
+        audience = await loadSubscriptions(config, serviceKey, deps, keys);
       } catch (error) {
-        // Not claimed: the next pass tries again (the next announcement would fail the same way).
-        errors.push(error && typeof error.message === "string" && /^subscriptions_[a-z0-9_]+$/.test(error.message) ? error.message : "subscriptions_failed");
-        break;
+        // Not claimed: the next pass tries again.
+        errors.push(loadError(error));
+        continue;
       }
+    } else {
+      // Everyone: loaded once per pass, before the first claim; read again only after a
+      // fan-out removed rows (dead endpoints), so the next announcement never targets them.
+      if (subscriptions === null) {
+        try {
+          subscriptions = await loadSubscriptions(config, serviceKey, deps);
+        } catch (error) {
+          // Not claimed: the next pass tries again (the next announcement would fail the same way).
+          errors.push(loadError(error));
+          break;
+        }
+      }
+      audience = subscriptions;
     }
     const claim = await pushCall(deps, config.url + "/rest/v1/announcements?id=eq." + encodeURIComponent(announcement.id) + "&sent_at=is.null", {
       method: "PATCH",
@@ -428,7 +472,7 @@ async function dispatchDueAnnouncements(config, env, deps) {
     /** @type {SendSummary} */
     let summary;
     try {
-      summary = await sendToAll(config, env, announcement, subscriptions, deps);
+      summary = await sendToAll(config, env, announcement, audience, deps);
     } catch {
       errors.push("send_failed");
       summary = { total: 0, sent: 0, failed: 0, removed: 0 };

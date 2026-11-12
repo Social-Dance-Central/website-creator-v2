@@ -6,7 +6,7 @@
   "path": "src/components/public/notifications/InAppBanners.tsx",
   "purpose": "Renders the Notifications plugin's top banners: in-app session reminders (tap opens the schedule page) and the one new-announcement banner (tap opens the inbox).",
   "confidence": "verified",
-  "reviewed_hash": "b675b2cf8d90",
+  "reviewed_hash": "6036de0fe0b7",
   "symbols": {
     "InAppBanners": {
       "purpose": "Fixed top stack in the app surface look: reminder rows (Starting soon · title · Starts at … · place) and the newest-unread announcement row, each with its own Close button.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/notifications/InAppBanners.tsx" language="tsx" blast_radius="medium" current_hash="b675b2cf8d90" review_status="verified">
+<file_context path="src/components/public/notifications/InAppBanners.tsx" language="tsx" blast_radius="medium" current_hash="6036de0fe0b7" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -36,6 +36,7 @@ Pure view: AppNotifications feeds it useInAppReminders().visible and useAnnounce
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/public/app-surface.tsx::AnnouncementKindIcon (calls, medium)
+- -> src/components/public/app-surface.tsx::announcementMark (calls, medium)
 - -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
 - -> src/components/public/SiteNavigateContext.tsx::useSiteNavigate (calls, medium)
 - -> src/lib/public/ui-strings.ts::t (calls, medium)
@@ -70,6 +71,7 @@ Pure view: AppNotifications feeds it useInAppReminders().visible and useAnnounce
 - 16px text, page background + heading colour + hairline border (APP_SURFACE_STYLE); never a primary fill.
 - A reminder tap navigates through useSiteNavigate (react-router) or location.assign, and not at all when already on that page.
 - Titles use APP_TITLE_CLASS/APP_TITLE_STYLE (festival-style.ts): the page-title look (heading font, black, upper case, wide) with the Title-glow neon via --app-title-glow; list titles use APP_ITEM_TITLE_* (no glow). Owner 2026-11-08; don't hand-roll title classes.
+- The announcement banner's first line is announcementMark's label in its colour (a house: its name), else the generic 'new announcement' line.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

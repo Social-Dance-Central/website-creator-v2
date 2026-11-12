@@ -6,7 +6,7 @@
   "path": "src/dev/fake-festival-backend.ts",
   "purpose": "In-memory fake of a festival project (Auth + REST, one typed announcement of each kind; session-less reads get published ones only) and the published app push routes for the dev harnesses.",
   "confidence": "verified",
-  "reviewed_hash": "80eb13e649a3",
+  "reviewed_hash": "7f63b90965e3",
   "symbols": {
     "installFakeFestivalBackend": {
       "purpose": "Wraps window.fetch for the fake origins; returns the restore function.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/dev/fake-festival-backend.ts" language="ts" blast_radius="medium" current_hash="80eb13e649a3" review_status="verified">
+<file_context path="src/dev/fake-festival-backend.ts" language="ts" blast_radius="medium" current_hash="7f63b90965e3" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -63,6 +63,7 @@
 - `installFakeFestivalBackend()` must be called from an effect and its return value used as the cleanup, so the global fetch patch never outlives the preview; the restore is a no-op if something else wrapped fetch afterwards.
 - No unlink_my_pass route: attendees cannot unlink (schema 17).
 - Friends' tickets: the unchosen candidates plus Sam (in the app) and Uma; set_friend_ticket_email refuses a malformed email (bad_email) and dancer@festival.test (own_email).
+- Two Piroufae house announcements (schema 25): one to everyone, one house-only, which session-less reads never get (as RLS).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

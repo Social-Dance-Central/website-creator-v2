@@ -1844,14 +1844,14 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=0
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=0",
   "app=1 teams=0 my=0 notif=1 wrist=0 acc=1 be=1 push=1 tz=0": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey=<87 chars> notifications=true liveScores=false expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[23]}
-  sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
+  sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent","team":"House"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=false
   pageData: app_mode=true app_teams=false app_wristbands=false app_my_schedule=false app_notifications=true app_accounts=true app_backend_url="https://abcdefghijklmnopqrst.supabase.co" app_backend_anon_key="sb_publishable_abc" app_push_public_key=<87 chars>
   App.tsx: manageRoute=0
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=0",
   "app=1 teams=0 my=0 notif=1 wrist=0 acc=1 be=1 push=1 tz=1": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey=<87 chars> notifications=true liveScores=false expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[23]}
-  sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
+  sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent","team":"House"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=false
   pageData: app_mode=true app_teams=false app_wristbands=false app_my_schedule=false app_notifications=true app_accounts=true app_timezone="Europe/Madrid" app_backend_url="https://abcdefghijklmnopqrst.supabase.co" app_backend_anon_key="sb_publishable_abc" app_push_public_key=<87 chars>
@@ -1900,14 +1900,14 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=0
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=0",
   "app=1 teams=0 my=0 notif=1 wrist=0 acc=u be=1 push=1 tz=0": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey=<87 chars> notifications=true liveScores=false expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[23]}
-  sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
+  sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent","team":"House"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=false
   pageData: app_mode=true app_teams=false app_wristbands=false app_my_schedule=false app_notifications=true app_backend_url="https://abcdefghijklmnopqrst.supabase.co" app_backend_anon_key="sb_publishable_abc" app_push_public_key=<87 chars>
   App.tsx: manageRoute=0
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=0",
   "app=1 teams=0 my=0 notif=1 wrist=0 acc=u be=1 push=1 tz=1": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey=<87 chars> notifications=true liveScores=false expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[23]}
-  sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
+  sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent","team":"House"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=false
   pageData: app_mode=true app_teams=false app_wristbands=false app_my_schedule=false app_notifications=true app_timezone="Europe/Madrid" app_backend_url="https://abcdefghijklmnopqrst.supabase.co" app_backend_anon_key="sb_publishable_abc" app_push_public_key=<87 chars>
@@ -1959,7 +1959,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=1",
   "app=1 teams=0 my=0 notif=1 wrist=1 acc=1 be=1 push=1 tz=0": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey=<87 chars> notifications=true liveScores=false expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[23]}
     PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
-  sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
+  sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent","team":"House"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=false
   pageData: app_mode=true app_teams=false app_wristbands=true app_my_schedule=false app_notifications=true app_accounts=true app_backend_url="https://abcdefghijklmnopqrst.supabase.co" app_backend_anon_key="sb_publishable_abc" app_push_public_key=<87 chars>
@@ -1967,7 +1967,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=1",
   "app=1 teams=0 my=0 notif=1 wrist=1 acc=1 be=1 push=1 tz=1": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey=<87 chars> notifications=true liveScores=false expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[23]}
     PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
-  sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
+  sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent","team":"House"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=false
   pageData: app_mode=true app_teams=false app_wristbands=true app_my_schedule=false app_notifications=true app_accounts=true app_timezone="Europe/Madrid" app_backend_url="https://abcdefghijklmnopqrst.supabase.co" app_backend_anon_key="sb_publishable_abc" app_push_public_key=<87 chars>
@@ -2019,7 +2019,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=1",
   "app=1 teams=0 my=0 notif=1 wrist=1 acc=u be=1 push=1 tz=0": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey=<87 chars> notifications=true liveScores=false expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[23]}
     PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
-  sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
+  sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent","team":"House"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=false
   pageData: app_mode=true app_teams=false app_wristbands=true app_my_schedule=false app_notifications=true app_backend_url="https://abcdefghijklmnopqrst.supabase.co" app_backend_anon_key="sb_publishable_abc" app_push_public_key=<87 chars>
@@ -2027,7 +2027,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=1",
   "app=1 teams=0 my=0 notif=1 wrist=1 acc=u be=1 push=1 tz=1": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey=<87 chars> notifications=true liveScores=false expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[23]}
     PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
-  sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
+  sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent","team":"House"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=false
   pageData: app_mode=true app_teams=false app_wristbands=true app_my_schedule=false app_notifications=true app_timezone="Europe/Madrid" app_backend_url="https://abcdefghijklmnopqrst.supabase.co" app_backend_anon_key="sb_publishable_abc" app_push_public_key=<87 chars>
@@ -2308,7 +2308,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=0
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=0",
   "app=1 teams=0 my=u notif=1 wrist=0 acc=1 be=1 push=1 tz=0": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey=<87 chars> notifications=true liveScores=false expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[23]}
-  sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
+  sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent","team":"House"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=false
   pageData: app_mode=true app_teams=false app_wristbands=false app_notifications=true app_accounts=true app_backend_url="https://abcdefghijklmnopqrst.supabase.co" app_backend_anon_key="sb_publishable_abc" app_push_public_key=<87 chars>
@@ -2316,7 +2316,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=0",
   "app=1 teams=0 my=u notif=1 wrist=0 acc=1 be=1 push=1 tz=1": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey=<87 chars> notifications=true liveScores=false expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[23]}
     APP_REMINDERS{leadMinutes=10 sessions=1 first={"key":"9b2f8f0e-1c1d-4d39-9d0a-6b0d7c1e2f3a/s-1","at":"2027-03-26T17:00:00.000Z","title":"Bachata basics","body":"Starts at 18:00 · Sala","url":"/"}}
-  sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
+  sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent","team":"House"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=false
   pageData: app_mode=true app_teams=false app_wristbands=false app_notifications=true app_accounts=true app_timezone="Europe/Madrid" app_backend_url="https://abcdefghijklmnopqrst.supabase.co" app_backend_anon_key="sb_publishable_abc" app_push_public_key=<87 chars>
@@ -2365,7 +2365,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=0
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=0",
   "app=1 teams=0 my=u notif=1 wrist=0 acc=u be=1 push=1 tz=0": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey=<87 chars> notifications=true liveScores=false expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[23]}
-  sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
+  sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent","team":"House"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=false
   pageData: app_mode=true app_teams=false app_wristbands=false app_notifications=true app_backend_url="https://abcdefghijklmnopqrst.supabase.co" app_backend_anon_key="sb_publishable_abc" app_push_public_key=<87 chars>
@@ -2373,7 +2373,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=0",
   "app=1 teams=0 my=u notif=1 wrist=0 acc=u be=1 push=1 tz=1": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey=<87 chars> notifications=true liveScores=false expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[23]}
     APP_REMINDERS{leadMinutes=10 sessions=1 first={"key":"9b2f8f0e-1c1d-4d39-9d0a-6b0d7c1e2f3a/s-1","at":"2027-03-26T17:00:00.000Z","title":"Bachata basics","body":"Starts at 18:00 · Sala","url":"/"}}
-  sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
+  sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent","team":"House"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=false
   pageData: app_mode=true app_teams=false app_wristbands=false app_notifications=true app_timezone="Europe/Madrid" app_backend_url="https://abcdefghijklmnopqrst.supabase.co" app_backend_anon_key="sb_publishable_abc" app_push_public_key=<87 chars>
@@ -2425,7 +2425,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=1",
   "app=1 teams=0 my=u notif=1 wrist=1 acc=1 be=1 push=1 tz=0": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey=<87 chars> notifications=true liveScores=false expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[23]}
     PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
-  sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
+  sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent","team":"House"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=false
   pageData: app_mode=true app_teams=false app_wristbands=true app_notifications=true app_accounts=true app_backend_url="https://abcdefghijklmnopqrst.supabase.co" app_backend_anon_key="sb_publishable_abc" app_push_public_key=<87 chars>
@@ -2434,7 +2434,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   "app=1 teams=0 my=u notif=1 wrist=1 acc=1 be=1 push=1 tz=1": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey=<87 chars> notifications=true liveScores=false expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[23]}
     APP_REMINDERS{leadMinutes=10 sessions=1 first={"key":"9b2f8f0e-1c1d-4d39-9d0a-6b0d7c1e2f3a/s-1","at":"2027-03-26T17:00:00.000Z","title":"Bachata basics","body":"Starts at 18:00 · Sala","url":"/"}}
     PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
-  sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
+  sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent","team":"House"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=false
   pageData: app_mode=true app_teams=false app_wristbands=true app_notifications=true app_accounts=true app_timezone="Europe/Madrid" app_backend_url="https://abcdefghijklmnopqrst.supabase.co" app_backend_anon_key="sb_publishable_abc" app_push_public_key=<87 chars>
@@ -2486,7 +2486,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=1",
   "app=1 teams=0 my=u notif=1 wrist=1 acc=u be=1 push=1 tz=0": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey=<87 chars> notifications=true liveScores=false expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[23]}
     PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
-  sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
+  sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent","team":"House"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=false
   pageData: app_mode=true app_teams=false app_wristbands=true app_notifications=true app_backend_url="https://abcdefghijklmnopqrst.supabase.co" app_backend_anon_key="sb_publishable_abc" app_push_public_key=<87 chars>
@@ -2495,7 +2495,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   "app=1 teams=0 my=u notif=1 wrist=1 acc=u be=1 push=1 tz=1": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey=<87 chars> notifications=true liveScores=false expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[23]}
     APP_REMINDERS{leadMinutes=10 sessions=1 first={"key":"9b2f8f0e-1c1d-4d39-9d0a-6b0d7c1e2f3a/s-1","at":"2027-03-26T17:00:00.000Z","title":"Bachata basics","body":"Starts at 18:00 · Sala","url":"/"}}
     PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
-  sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
+  sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent","team":"House"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=false
   pageData: app_mode=true app_teams=false app_wristbands=true app_notifications=true app_timezone="Europe/Madrid" app_backend_url="https://abcdefghijklmnopqrst.supabase.co" app_backend_anon_key="sb_publishable_abc" app_push_public_key=<87 chars>
@@ -2776,14 +2776,14 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=0
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=0",
   "app=1 teams=1 my=0 notif=1 wrist=0 acc=1 be=1 push=1 tz=0": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey=<87 chars> notifications=true liveScores=true expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[23]}
-  sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
+  sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent","team":"House"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=true
   pageData: app_mode=true app_teams=true app_wristbands=false app_my_schedule=false app_notifications=true app_accounts=true app_backend_url="https://abcdefghijklmnopqrst.supabase.co" app_backend_anon_key="sb_publishable_abc" app_push_public_key=<87 chars>
   App.tsx: manageRoute=0
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=0",
   "app=1 teams=1 my=0 notif=1 wrist=0 acc=1 be=1 push=1 tz=1": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey=<87 chars> notifications=true liveScores=true expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[23]}
-  sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
+  sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent","team":"House"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=true
   pageData: app_mode=true app_teams=true app_wristbands=false app_my_schedule=false app_notifications=true app_accounts=true app_timezone="Europe/Madrid" app_backend_url="https://abcdefghijklmnopqrst.supabase.co" app_backend_anon_key="sb_publishable_abc" app_push_public_key=<87 chars>
@@ -2832,14 +2832,14 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=0
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=0",
   "app=1 teams=1 my=0 notif=1 wrist=0 acc=u be=1 push=1 tz=0": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey=<87 chars> notifications=true liveScores=true expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[23]}
-  sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
+  sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent","team":"House"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=true
   pageData: app_mode=true app_teams=true app_wristbands=false app_my_schedule=false app_notifications=true app_backend_url="https://abcdefghijklmnopqrst.supabase.co" app_backend_anon_key="sb_publishable_abc" app_push_public_key=<87 chars>
   App.tsx: manageRoute=0
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=0",
   "app=1 teams=1 my=0 notif=1 wrist=0 acc=u be=1 push=1 tz=1": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey=<87 chars> notifications=true liveScores=true expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[23]}
-  sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
+  sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent","team":"House"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=true
   pageData: app_mode=true app_teams=true app_wristbands=false app_my_schedule=false app_notifications=true app_timezone="Europe/Madrid" app_backend_url="https://abcdefghijklmnopqrst.supabase.co" app_backend_anon_key="sb_publishable_abc" app_push_public_key=<87 chars>
@@ -2891,7 +2891,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=1",
   "app=1 teams=1 my=0 notif=1 wrist=1 acc=1 be=1 push=1 tz=0": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey=<87 chars> notifications=true liveScores=true expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[23]}
     PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
-  sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
+  sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent","team":"House"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=true
   pageData: app_mode=true app_teams=true app_wristbands=true app_my_schedule=false app_notifications=true app_accounts=true app_backend_url="https://abcdefghijklmnopqrst.supabase.co" app_backend_anon_key="sb_publishable_abc" app_push_public_key=<87 chars>
@@ -2899,7 +2899,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=1",
   "app=1 teams=1 my=0 notif=1 wrist=1 acc=1 be=1 push=1 tz=1": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey=<87 chars> notifications=true liveScores=true expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[23]}
     PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
-  sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
+  sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent","team":"House"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=true
   pageData: app_mode=true app_teams=true app_wristbands=true app_my_schedule=false app_notifications=true app_accounts=true app_timezone="Europe/Madrid" app_backend_url="https://abcdefghijklmnopqrst.supabase.co" app_backend_anon_key="sb_publishable_abc" app_push_public_key=<87 chars>
@@ -2951,7 +2951,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=1",
   "app=1 teams=1 my=0 notif=1 wrist=1 acc=u be=1 push=1 tz=0": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey=<87 chars> notifications=true liveScores=true expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[23]}
     PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
-  sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
+  sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent","team":"House"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=true
   pageData: app_mode=true app_teams=true app_wristbands=true app_my_schedule=false app_notifications=true app_backend_url="https://abcdefghijklmnopqrst.supabase.co" app_backend_anon_key="sb_publishable_abc" app_push_public_key=<87 chars>
@@ -2959,7 +2959,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=1",
   "app=1 teams=1 my=0 notif=1 wrist=1 acc=u be=1 push=1 tz=1": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey=<87 chars> notifications=true liveScores=true expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[23]}
     PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
-  sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
+  sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent","team":"House"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=true
   pageData: app_mode=true app_teams=true app_wristbands=true app_my_schedule=false app_notifications=true app_timezone="Europe/Madrid" app_backend_url="https://abcdefghijklmnopqrst.supabase.co" app_backend_anon_key="sb_publishable_abc" app_push_public_key=<87 chars>
@@ -3240,7 +3240,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=0
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=0",
   "app=1 teams=1 my=u notif=1 wrist=0 acc=1 be=1 push=1 tz=0": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey=<87 chars> notifications=true liveScores=true expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[23]}
-  sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
+  sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent","team":"House"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=true
   pageData: app_mode=true app_teams=true app_wristbands=false app_notifications=true app_accounts=true app_backend_url="https://abcdefghijklmnopqrst.supabase.co" app_backend_anon_key="sb_publishable_abc" app_push_public_key=<87 chars>
@@ -3248,7 +3248,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=0",
   "app=1 teams=1 my=u notif=1 wrist=0 acc=1 be=1 push=1 tz=1": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey=<87 chars> notifications=true liveScores=true expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[23]}
     APP_REMINDERS{leadMinutes=10 sessions=1 first={"key":"9b2f8f0e-1c1d-4d39-9d0a-6b0d7c1e2f3a/s-1","at":"2027-03-26T17:00:00.000Z","title":"Bachata basics","body":"Starts at 18:00 · Sala","url":"/"}}
-  sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
+  sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent","team":"House"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=true
   pageData: app_mode=true app_teams=true app_wristbands=false app_notifications=true app_accounts=true app_timezone="Europe/Madrid" app_backend_url="https://abcdefghijklmnopqrst.supabase.co" app_backend_anon_key="sb_publishable_abc" app_push_public_key=<87 chars>
@@ -3297,7 +3297,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   App.tsx: manageRoute=0
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=0",
   "app=1 teams=1 my=u notif=1 wrist=0 acc=u be=1 push=1 tz=0": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey=<87 chars> notifications=true liveScores=true expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[23]}
-  sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
+  sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent","team":"House"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=true
   pageData: app_mode=true app_teams=true app_wristbands=false app_notifications=true app_backend_url="https://abcdefghijklmnopqrst.supabase.co" app_backend_anon_key="sb_publishable_abc" app_push_public_key=<87 chars>
@@ -3305,7 +3305,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=0",
   "app=1 teams=1 my=u notif=1 wrist=0 acc=u be=1 push=1 tz=1": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey=<87 chars> notifications=true liveScores=true expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[23]}
     APP_REMINDERS{leadMinutes=10 sessions=1 first={"key":"9b2f8f0e-1c1d-4d39-9d0a-6b0d7c1e2f3a/s-1","at":"2027-03-26T17:00:00.000Z","title":"Bachata basics","body":"Starts at 18:00 · Sala","url":"/"}}
-  sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
+  sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent","team":"House"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=true
   pageData: app_mode=true app_teams=true app_wristbands=false app_notifications=true app_timezone="Europe/Madrid" app_backend_url="https://abcdefghijklmnopqrst.supabase.co" app_backend_anon_key="sb_publishable_abc" app_push_public_key=<87 chars>
@@ -3357,7 +3357,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=1",
   "app=1 teams=1 my=u notif=1 wrist=1 acc=1 be=1 push=1 tz=0": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey=<87 chars> notifications=true liveScores=true expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[23]}
     PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
-  sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
+  sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent","team":"House"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=true
   pageData: app_mode=true app_teams=true app_wristbands=true app_notifications=true app_accounts=true app_backend_url="https://abcdefghijklmnopqrst.supabase.co" app_backend_anon_key="sb_publishable_abc" app_push_public_key=<87 chars>
@@ -3366,7 +3366,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   "app=1 teams=1 my=u notif=1 wrist=1 acc=1 be=1 push=1 tz=1": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey=<87 chars> notifications=true liveScores=true expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[23]}
     APP_REMINDERS{leadMinutes=10 sessions=1 first={"key":"9b2f8f0e-1c1d-4d39-9d0a-6b0d7c1e2f3a/s-1","at":"2027-03-26T17:00:00.000Z","title":"Bachata basics","body":"Starts at 18:00 · Sala","url":"/"}}
     PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
-  sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
+  sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent","team":"House"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=true
   pageData: app_mode=true app_teams=true app_wristbands=true app_notifications=true app_accounts=true app_timezone="Europe/Madrid" app_backend_url="https://abcdefghijklmnopqrst.supabase.co" app_backend_anon_key="sb_publishable_abc" app_push_public_key=<87 chars>
@@ -3418,7 +3418,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   files: manifest.webmanifest=1 sw.js=1 Manage.tsx=1",
   "app=1 teams=1 my=u notif=1 wrist=1 acc=u be=1 push=1 tz=0": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey=<87 chars> notifications=true liveScores=true expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[23]}
     PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
-  sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
+  sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent","team":"House"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=true
   pageData: app_mode=true app_teams=true app_wristbands=true app_notifications=true app_backend_url="https://abcdefghijklmnopqrst.supabase.co" app_backend_anon_key="sb_publishable_abc" app_push_public_key=<87 chars>
@@ -3427,7 +3427,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins e
   "app=1 teams=1 my=u notif=1 wrist=1 acc=u be=1 push=1 tz=1": "server.js: APP_BACKEND={url="https://abcdefghijklmnopqrst.supabase.co" anonKey="sb_publishable_abc" pushPublicKey=<87 chars> notifications=true liveScores=true expectedSchemaVersion="<EXPECTED_APP_SCHEMA_VERSION>" tables=[23]}
     APP_REMINDERS{leadMinutes=10 sessions=1 first={"key":"9b2f8f0e-1c1d-4d39-9d0a-6b0d7c1e2f3a/s-1","at":"2027-03-26T17:00:00.000Z","title":"Bachata basics","body":"Starts at 18:00 · Sala","url":"/"}}
     PROFILE_PAGE={siteName="Bachata Beyond 2026" logo="" lang="en" accent="hsl(222 90% 53%)" fontHeading="Outfit" teams=[0]}
-  sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
+  sw.js: const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent","team":"House"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};
   manifest: name="Bachata Beyond 2026" short="Bachata Beyond 2026" theme="hsl(25 33% 95%)" bg="hsl(25 33% 95%)"
   index.html: theme-color=hsl(25 33% 95%) appHead=1 liveScores=true
   pageData: app_mode=true app_teams=true app_wristbands=true app_notifications=true app_timezone="Europe/Madrid" app_backend_url="https://abcdefghijklmnopqrst.supabase.co" app_backend_anon_key="sb_publishable_abc" app_push_public_key=<87 chars>
@@ -3679,7 +3679,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins t
       "short_name": "BB26",
       "theme_color": "hsl(25 33% 95%)",
     },
-    "sw": "const PUSH_DEFAULTS = {"title":"Bachata Beyond","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};",
+    "sw": "const PUSH_DEFAULTS = {"title":"Bachata Beyond","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent","team":"House"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};",
   },
   "id: app name": {
     "headThemeColor": "<meta name="theme-color" content="hsl(25 33% 95%)" />",
@@ -3690,7 +3690,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins t
       "short_name": "Bachata Beyond",
       "theme_color": "hsl(25 33% 95%)",
     },
-    "sw": "const PUSH_DEFAULTS = {"title":"Bachata Beyond","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};",
+    "sw": "const PUSH_DEFAULTS = {"title":"Bachata Beyond","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent","team":"House"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};",
   },
   "id: blank colours": {
     "headThemeColor": "<meta name="theme-color" content="hsl(25 33% 95%)" />",
@@ -3701,7 +3701,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins t
       "short_name": "Bachata Beyond 2026",
       "theme_color": "hsl(25 33% 95%)",
     },
-    "sw": "const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};",
+    "sw": "const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent","team":"House"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};",
   },
   "id: blank names": {
     "headThemeColor": "<meta name="theme-color" content="hsl(25 33% 95%)" />",
@@ -3712,7 +3712,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins t
       "short_name": "Bachata Beyond 2026",
       "theme_color": "hsl(25 33% 95%)",
     },
-    "sw": "const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};",
+    "sw": "const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent","team":"House"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};",
   },
   "id: hex colours": {
     "headThemeColor": "<meta name="theme-color" content="#112233" />",
@@ -3723,7 +3723,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins t
       "short_name": "Bachata Beyond 2026",
       "theme_color": "#112233",
     },
-    "sw": "const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};",
+    "sw": "const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent","team":"House"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};",
   },
   "id: hsl triplet colours": {
     "headThemeColor": "<meta name="theme-color" content="hsl(10 50% 40%)" />",
@@ -3734,7 +3734,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins t
       "short_name": "Bachata Beyond 2026",
       "theme_color": "hsl(10 50% 40%)",
     },
-    "sw": "const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};",
+    "sw": "const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent","team":"House"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};",
   },
   "id: html-unsafe names": {
     "headThemeColor": "<meta name="theme-color" content="hsl(25 33% 95%)" />",
@@ -3745,7 +3745,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins t
       "short_name": "B&B "26"",
       "theme_color": "hsl(25 33% 95%)",
     },
-    "sw": "const PUSH_DEFAULTS = {"title":"B&B \\"26\\"","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};",
+    "sw": "const PUSH_DEFAULTS = {"title":"B&B \\"26\\"","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent","team":"House"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};",
   },
   "id: long title, no app name": {
     "headThemeColor": "<meta name="theme-color" content="hsl(25 33% 95%)" />",
@@ -3756,7 +3756,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins t
       "short_name": "Bachata Beyond Festival 2026",
       "theme_color": "hsl(25 33% 95%)",
     },
-    "sw": "const PUSH_DEFAULTS = {"title":"Bachata Beyond Festival 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};",
+    "sw": "const PUSH_DEFAULTS = {"title":"Bachata Beyond Festival 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent","team":"House"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};",
   },
   "id: no title": {
     "headThemeColor": "<meta name="theme-color" content="hsl(25 33% 95%)" />",
@@ -3767,7 +3767,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins t
       "short_name": "App",
       "theme_color": "hsl(25 33% 95%)",
     },
-    "sw": "const PUSH_DEFAULTS = {"title":"App","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};",
+    "sw": "const PUSH_DEFAULTS = {"title":"App","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent","team":"House"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};",
   },
   "id: rich title": {
     "headThemeColor": "<meta name="theme-color" content="hsl(25 33% 95%)" />",
@@ -3778,7 +3778,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins t
       "short_name": "Bachata Beyond & Friends 2026",
       "theme_color": "hsl(25 33% 95%)",
     },
-    "sw": "const PUSH_DEFAULTS = {"title":"Bachata Beyond & Friends 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};",
+    "sw": "const PUSH_DEFAULTS = {"title":"Bachata Beyond & Friends 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent","team":"House"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};",
   },
   "id: title only": {
     "headThemeColor": "<meta name="theme-color" content="hsl(25 33% 95%)" />",
@@ -3789,7 +3789,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins t
       "short_name": "Bachata Beyond 2026",
       "theme_color": "hsl(25 33% 95%)",
     },
-    "sw": "const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};",
+    "sw": "const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent","team":"House"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};",
   },
   "id: unsafe colours": {
     "headThemeColor": "<meta name="theme-color" content="hsl(25 33% 95%)" />",
@@ -3800,7 +3800,7 @@ exports[`app-mode export characterization (plugin gates + app identity) > pins t
       "short_name": "Bachata Beyond 2026",
       "theme_color": "hsl(25 33% 95%)",
     },
-    "sw": "const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};",
+    "sw": "const PUSH_DEFAULTS = {"title":"Bachata Beyond 2026","icon":null,"kinds":{"schedule":"Schedule change","urgent":"Urgent","team":"House"},"key":"BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"};",
   },
   "id: website (no app mode)": {
     "headThemeColor": "<meta name="theme-color" content="hsl(25 33% 95%)" />",

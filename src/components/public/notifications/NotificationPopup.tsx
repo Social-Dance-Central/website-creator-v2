@@ -24,15 +24,15 @@ import { useEffect, useId, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { isUuid } from "@shared/uuid";
 import { SW_NOTIFICATION_CLICK, SW_PUSH_RECEIVED } from "@shared/sw-messages";
-import { announcementKind, type AnnouncementKind } from "@shared/announcement-kinds";
+import { ANNOUNCEMENT_TEAM_MAX, announcementKind, announcementTeamColor, type AnnouncementKind } from "@shared/announcement-kinds";
 import { AppDialog } from "@/components/public/AppDialog";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
 import { useSiteNavigate } from "@/components/public/SiteNavigateContext";
 import { fetchPublishedAnnouncement } from "@/lib/public/attendee-api";
 import type { AppBackendPublic } from "@/lib/public/app-backend-public";
 import { t } from "@/lib/public/ui-strings";
-import { AnnouncementKindIcon, KIND_LABEL_KEY, URGENT_COLOR } from "@/components/public/app-surface";
-import { APP_TITLE_CLASS, APP_TITLE_STYLE } from "@/lib/public/festival-style";
+import { AnnouncementKindIcon, announcementMark } from "@/components/public/app-surface";
+import { APP_TITLE_CLASS, APP_TITLE_STYLE, glow } from "@/lib/public/festival-style";
 
 interface Announcement {
   /** Unknown for a push from a worker that posts no id. */
@@ -40,6 +40,24 @@ interface Announcement {
   title: string;
   body: string;
   kind: AnnouncementKind;
+  /** A house announcement (schema 25): the house's name and colour. */
+  team?: string;
+  teamColor?: string;
+}
+
+/** The house a service-worker message carries, for a house announcement only. */
+function houseOf(kind: AnnouncementKind, team: unknown, color: unknown): Pick<Announcement, "team" | "teamColor"> {
+  if (kind !== "team" || typeof team !== "string" || !team.trim()) return {};
+  const teamColor = announcementTeamColor(color);
+  return { team: team.trim().slice(0, ANNOUNCEMENT_TEAM_MAX), ...(teamColor ? { teamColor } : {}) };
+}
+
+/** An announcement posted by the service worker, as the popup shows it. */
+function fromWorker(data: { id?: unknown; kind?: unknown; team?: unknown; color?: unknown; title?: string; body?: string }, appName: string): Announcement {
+  // (A worker from before schema 10 posts no id or kind: an untyped announcement then.)
+  const kind = announcementKind(data.kind);
+  const house = houseOf(kind, data.team, data.color);
+  return { id: announcementId(data.id), title: data.title || appName, body: data.body ?? "", kind: kind === "team" && !house.team ? "info" : kind, ...house };
 }
 
 const LAUNCH_PARAMS = ["nid", "ntitle", "nbody"];
@@ -108,7 +126,7 @@ export function NotificationPopup({ appName, backend, onShown, onRead }: Notific
       if (id) {
         void fetchPublishedAnnouncement(backend, id).then((found) => {
           if (cancelled || !found) return;
-          showRef.current({ id: found.id, title: found.title || appName, body: found.body ?? "", kind: found.kind });
+          showRef.current({ id: found.id, title: found.title || appName, body: found.body ?? "", kind: found.kind, team: found.team, teamColor: found.teamColor });
         });
       }
     } catch {
@@ -121,11 +139,10 @@ export function NotificationPopup({ appName, backend, onShown, onRead }: Notific
       };
     }
     const onMessage = (event: MessageEvent) => {
-      const data = event.data as { type?: string; id?: unknown; kind?: unknown; title?: string; body?: string; url?: unknown } | null;
+      const data = event.data as { type?: string; id?: unknown; kind?: unknown; team?: unknown; color?: unknown; title?: string; body?: string; url?: unknown } | null;
       if (!data) return;
       if (data.type === SW_PUSH_RECEIVED) {
-        // (A worker from before schema 10 posts no id or kind: an untyped announcement then.)
-        showRef.current({ id: announcementId(data.id), title: data.title || appName, body: data.body ?? "", kind: announcementKind(data.kind) });
+        showRef.current(fromWorker(data, appName));
         return;
       }
       if (data.type !== SW_NOTIFICATION_CLICK) return;
@@ -138,7 +155,7 @@ export function NotificationPopup({ appName, backend, onShown, onRead }: Notific
       // An announcement also shows as the popup; a reminder only opens its page. (A worker from
       // before the id was posted sends none: keep showing the popup then.)
       if (data.id === undefined || announcementId(data.id)) {
-        showRef.current({ id: announcementId(data.id), title: data.title || appName, body: data.body ?? "", kind: announcementKind(data.kind) });
+        showRef.current(fromWorker(data, appName));
       }
     };
     navigator.serviceWorker.addEventListener("message", onMessage);
@@ -149,6 +166,9 @@ export function NotificationPopup({ appName, backend, onShown, onRead }: Notific
   }, [appName, backend]);
 
   if (!announcement) return null;
+  const mark = announcementMark(announcement, lang);
+  // A house announcement's title takes the house's colour, with its glow: the house speaks.
+  const houseColor = announcement.kind === "team" ? mark?.color : undefined;
   const close = () => {
     if (announcement.id) onRead?.(announcement.id);
     shownRef.current = null;
@@ -161,14 +181,20 @@ export function NotificationPopup({ appName, backend, onShown, onRead }: Notific
       </button>
       <div className="flex flex-col items-center text-center">
         <span className="mb-4 rounded-full bg-primary/10 p-3 text-primary" aria-hidden>
-          <AnnouncementKindIcon kind={announcement.kind} className="h-8 w-8" />
+          <AnnouncementKindIcon kind={announcement.kind} teamColor={announcement.teamColor} className="h-8 w-8" />
         </span>
-        {announcement.kind !== "info" && (
-          <p data-popup-kind className="mb-1 text-base font-semibold" style={announcement.kind === "urgent" ? { color: URGENT_COLOR } : undefined}>
-            {t(KIND_LABEL_KEY[announcement.kind], lang)}
+        {mark && (
+          <p data-popup-kind className="mb-1 text-base font-semibold" style={mark.color ? { color: mark.color } : undefined}>
+            {mark.label}
           </p>
         )}
-        <h2 id={titleId} className={`mb-3 text-2xl text-primary ${APP_TITLE_CLASS}`} style={APP_TITLE_STYLE}>{announcement.title}</h2>
+        <h2
+          id={titleId}
+          className={`mb-3 text-2xl text-primary ${APP_TITLE_CLASS}`}
+          style={houseColor ? { ...APP_TITLE_STYLE, color: houseColor, textShadow: glow(houseColor, 12, 60) } : APP_TITLE_STYLE}
+        >
+          {announcement.title}
+        </h2>
         {announcement.body && <p className="mb-5 whitespace-pre-line text-base leading-relaxed">{announcement.body}</p>}
         <button type="button" data-autofocus onClick={close} className="rounded-full bg-primary px-10 py-3 text-base font-semibold text-primary-foreground">
           {t("notifyGotIt", lang)}

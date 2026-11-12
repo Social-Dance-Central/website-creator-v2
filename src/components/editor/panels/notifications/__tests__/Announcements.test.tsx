@@ -161,6 +161,55 @@ describe("Announcements in the Notifications tab", () => {
     expect(within(history).getByText("Doors open").querySelector("[data-history-kind]")).toBeNull();
   });
 
+  it("offers the House type only while Teams & scores has houses; sends a house announcement to that house only", async () => {
+    const user = userEvent.setup();
+    const { api, mocks } = fakeApi(signed);
+    const { unmount } = renderPanel(page(), api);
+    await screen.findByText("120 phones");
+    await user.click(screen.getByText("New announcement"));
+    expect(within(screen.getByRole("radiogroup", { name: "Announcement type" })).queryByRole("radio", { name: "House" })).toBeNull();
+    unmount();
+
+    const teams = [
+      { id: "fuego", name: "Fuego", fullName: "Casa Fuego", color: "#E5484D" },
+      { id: "agua", name: "Agua", color: "#2563EB" },
+    ];
+    renderPanel(page({ app_teams: true, sections: [{ id: "s1", type: "schedule", sort_order: 0, content: { teams } }] } as never), api);
+    await screen.findByText("120 phones");
+    await user.click(screen.getByText("New announcement"));
+    const type = screen.getByRole("radiogroup", { name: "Announcement type" });
+    expect(within(type).getAllByRole("radio").map((r) => r.textContent)).toEqual(["Info", "Schedule change", "Urgent", "House"]);
+    await user.click(within(type).getByRole("radio", { name: "House" }));
+    // The first house is picked; "Only this house" is off (everyone gets it, named after the house).
+    expect(screen.getByRole("combobox", { name: "House" })).toHaveTextContent("Fuego");
+    expect(screen.getByText("Everyone gets it, named after Fuego.")).toBeInTheDocument();
+    await user.click(screen.getByRole("switch", { name: "Only this house" }));
+    await user.type(screen.getByLabelText("Title"), "Meet at the bar");
+    await user.click(screen.getByRole("button", { name: "Send to Fuego" }));
+    await waitFor(() => {
+      expect(mocks.createAnnouncement).toHaveBeenCalledWith(expect.objectContaining({
+        title: "Meet at the bar", kind: "team", team: { name: "Fuego", color: "#E5484D", keys: ["fuego", "casa fuego"], only: true },
+      }));
+    });
+    // The form goes back to info.
+    await waitFor(() => { expect(within(type).getByRole("radio", { name: "Info" })).toHaveAttribute("aria-checked", "true"); });
+  });
+
+  it("names a house announcement in the history by its house, in its colour", async () => {
+    const user = userEvent.setup();
+    const { api, mocks } = fakeApi(signed);
+    mocks.listAnnouncements.mockResolvedValueOnce([
+      { id: "h1", kind: "team", team: "Fuego", team_color: "#E5484D", team_only: true, title: "Meet at the bar", body: null, url: null, publish_at: "2026-11-27T17:00:00Z", created_at: "2026-11-27T16:00:00Z", sent_at: null, announcement_deliveries: [] },
+      { id: "h2", kind: "team", team: "Agua", team_color: null, team_only: false, title: "Agua leads", body: null, url: null, publish_at: "2026-11-27T17:00:00Z", created_at: "2026-11-27T16:00:00Z", sent_at: null, announcement_deliveries: [] },
+    ]);
+    renderPanel(page(), api);
+    await screen.findByText("120 phones");
+    await user.click(screen.getByText("History"));
+    const marks = [...screen.getByRole("list").querySelectorAll("[data-history-kind]")];
+    expect(marks.map((el) => el.textContent)).toEqual(["Fuego only ·", "Agua ·"]);
+    expect(marks[0]).toHaveStyle({ color: "#E5484D" });
+  });
+
   it("explains a typed announcement refused by a festival backend that is still at schema 9", async () => {
     const { OrganizerApiError } = await import("@/lib/public/organizer-api");
     const error = new OrganizerApiError("invalid", 400, "raw", "PGRST204", "kind_unsupported");

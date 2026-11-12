@@ -19,7 +19,7 @@ import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext
 import { useSiteNavigate } from "@/components/public/SiteNavigateContext";
 import { t } from "@/lib/public/ui-strings";
 import type { PublishedAnnouncement } from "@/lib/public/attendee-api";
-import { APP_SURFACE_STYLE, AnnouncementKindIcon, KIND_LABEL_KEY, URGENT_COLOR } from "@/components/public/app-surface";
+import { APP_SURFACE_STYLE, AnnouncementKindIcon, announcementMark } from "@/components/public/app-surface";
 import { APP_Z } from "@/components/public/app-layers";
 import { APP_ITEM_TITLE_CLASS, APP_ITEM_TITLE_STYLE } from "@/lib/public/festival-style";
 
@@ -37,6 +37,7 @@ export interface InAppBannersProps {
 
 export function InAppBanners({ reminders, onDismissReminder, announcement, onOpenAnnouncement, onDismissAnnouncement }: InAppBannersProps) {
   const lang = usePublicLanguageCode();
+  const mark = announcement ? announcementMark(announcement, lang) : null;
   const navigate = useSiteNavigate();
   if (reminders.length === 0 && !announcement) return null;
   const openReminder = (entry: ReminderEntry) => {
@@ -66,13 +67,13 @@ export function InAppBanners({ reminders, onDismissReminder, announcement, onOpe
       {announcement && (
         <div data-new-announcement-banner data-kind={announcement.kind} role="status" className={`${ROW} pointer-events-auto max-w-md`} style={APP_SURFACE_STYLE}>
           <button type="button" className={TAP} onClick={onOpenAnnouncement}>
-            <AnnouncementKindIcon kind={announcement.kind} className="mt-0.5 h-6 w-6 shrink-0" />
+            <AnnouncementKindIcon kind={announcement.kind} teamColor={announcement.teamColor} className="mt-0.5 h-6 w-6 shrink-0" />
             <span className="min-w-0 flex-1">
               <span
                 className="block text-base font-semibold leading-snug"
-                style={announcement.kind === "urgent" ? { color: URGENT_COLOR } : { opacity: 0.8 }}
+                style={mark?.color ? { color: mark.color } : { opacity: 0.8 }}
               >
-                {announcement.kind === "info" ? t("notifyNewBanner", lang) : t(KIND_LABEL_KEY[announcement.kind], lang)}
+                {mark ? mark.label : t("notifyNewBanner", lang)}
               </span>
               <span className={`line-clamp-2 block text-base ${APP_ITEM_TITLE_CLASS}`} style={APP_ITEM_TITLE_STYLE}>{announcement.title}</span>
             </span>

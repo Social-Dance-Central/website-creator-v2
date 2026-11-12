@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/shared/announcement-kinds.ts",
-  "purpose": "Defines the announcement types (info default, schedule, urgent; schema 10), their 8-language labels and the push title prefixes sw.js bakes.",
+  "purpose": "Defines the announcement types (info default, schedule, urgent; schema 10; team = a house, schema 25), the house colour/name-key rules, their 8-language labels and the push title prefixes sw.js bakes.",
   "confidence": "verified",
-  "reviewed_hash": "7074ae56aafb",
+  "reviewed_hash": "c3965faab54a",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/announcement-kinds.ts" language="ts" blast_radius="high" current_hash="7074ae56aafb" review_status="verified">
+<file_context path="server/shared/announcement-kinds.ts" language="ts" blast_radius="high" current_hash="c3965faab54a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -27,6 +27,8 @@ One list for every half: the editor composer type picker and history, the app's 
 - [fn] announcementKind (exported) — `raw` as a known kind; anything else (null, "", a later schema's value) is `info`. [docstring]
 - [fn] announcementKindLabel (exported) — The type's name for `lang`: exact, then base subtag ("pt-BR" → "pt"), then English — like ui-strings' `t()`. [docstring]
 - [fn] pushKindPrefixes (exported) — The push title prefixes sw.js bakes for `lang`: every kind but `info`, which shows the announcement's own title unchanged. [docstring]
+- [fn] announcementTeamColor (exported) — A house colour the app may paint an announcement with: a hex colour or an rgb()/hsl() value, as the Teams editor writes them (the festival project's announcements_team_color CHECK is the same rule). [docstring]
+- [fn] teamMatchKeys (exported) — The names a house goes by, as the festival project matches an attendee's `team` against them ("only this house"): its id, short name and full name, trimmed and lower-cased, without blanks or repeats (at most 3, each a… [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -41,7 +43,13 @@ One list for every half: the editor composer type picker and history, the app's 
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/worker/services/pwa-assets.ts::buildPwaFiles (calls, medium)
-- <- src/components/public/notifications/NotificationPopup.tsx::NotificationPopup (calls, medium)
+- <- src/components/editor/panels/notifications/Announcements.tsx::Compose (calls, medium)
+- <- src/components/editor/panels/notifications/Announcements.tsx::History (calls, medium)
+- <- src/components/editor/panels/notifications/Announcements.tsx::HouseSwatch (calls, medium)
+- <- src/components/public/app-surface.tsx::AnnouncementKindIcon (calls, medium)
+- <- src/components/public/app-surface.tsx::announcementMark (calls, medium)
+- <- src/components/public/notifications/NotificationPopup.tsx::fromWorker (calls, medium)
+- <- src/components/public/notifications/NotificationPopup.tsx::houseOf (calls, medium)
 - <- src/lib/public/attendee-api.ts::toPublishedAnnouncement (calls, medium)
 - <- src/lib/public/organizer-api.ts::createOrganizerApi (calls, medium)
 - <- src/lib/public/organizer-api.ts::withKind (calls, medium)
@@ -66,6 +74,7 @@ One list for every half: the editor composer type picker and history, the app's 
 - ANNOUNCEMENT_KINDS must equal the `announcements_kind_check` list in supabase-app/migrations/0010_announcement_kinds.sql (announcement-kinds.parity.test.ts).
 - announcementKind(): anything unknown (null, missing column on a schema-9 project, a later schema's value) is `info` — older apps and projects never break.
 - pushKindPrefixes() has every kind but info.
+- Schema 25 adds `team` (a house of Teams & scores): its label only names the type in the composer or a house push without its name; the push prefix and the app's label are the house's own name. announcementTeamColor() (hex / rgb() / hsl() only) equals the announcements_team_color CHECK in 0024 (parity test); teamMatchKeys() = id, name, fullName lower-cased, the app's findTeam rule, matched by the database against attendees.team for "only this house".
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

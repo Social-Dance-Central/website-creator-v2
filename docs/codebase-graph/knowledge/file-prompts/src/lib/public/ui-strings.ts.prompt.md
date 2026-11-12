@@ -6,7 +6,7 @@
   "path": "src/lib/public/ui-strings.ts",
   "purpose": "Provide t() / tf() for translating baked-in UI-chrome strings keyed by UiStringKey and ISO 639-1 language code (English fallback); tf() fills {placeholders}. Base keys live here (pricing, cookies, blog, install, notifications); the festival-app keys live in ui-strings-app.ts and are merged in.",
   "confidence": "verified",
-  "reviewed_hash": "e23e2c628e83",
+  "reviewed_hash": "57e438b8e886",
   "symbols": {
     "t": {
       "purpose": "Translate a UiStringKey to the given lang with fallback to English.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/ui-strings.ts" language="ts" blast_radius="high" current_hash="e23e2c628e83" review_status="verified">
+<file_context path="src/lib/public/ui-strings.ts" language="ts" blast_radius="high" current_hash="57e438b8e886" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -55,6 +55,7 @@ The t() dict for UI-chrome translation keyed by language via PublicLanguageConte
 - <- src/components/public/account/AccountButton.tsx::AccountButton (calls, medium)
 - <- src/components/public/account/AccountHome.tsx::AccountHome (calls, medium)
 - <- src/components/public/account/AccountSheet.tsx::AccountSheet (calls, medium)
+- <- src/components/public/app-surface.tsx::announcementMark (calls, medium)
 - <- src/components/public/AppFooter.tsx::FoldedLinksButton (calls, medium)
 - <- src/components/public/AppFooterLinksSheet.tsx::AppFooterLinksSheet (calls, medium)
 - <- src/components/public/AppInstallBanner.tsx::AppInstallBanner (calls, medium)
@@ -91,8 +92,7 @@ The t() dict for UI-chrome translation keyed by language via PublicLanguageConte
 - <- src/components/public/sections/schedule/ScheduleHeaderButtons.tsx::ScheduleHeaderButtons (calls, medium)
 - <- src/components/public/sections/schedule/ScheduleMyList.tsx::ScheduleMyList (calls, medium)
 - <- src/components/public/sections/schedule/ScheduleNoMatch.tsx::NoMatch (calls, medium)
-- <- src/components/public/sections/schedule/ScheduleSection.tsx::ScheduleSection (calls, medium)
-- …and 62 more — query the graph parts for the full list
+- …and 63 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -108,6 +108,7 @@ The t() dict for UI-chrome translation keyed by language via PublicLanguageConte
 - t() tries the exact lang code first, then the base subtag (e.g. "pt" from "pt-BR"), then falls back to "en" — unknown locales are always safe.
 - Period labels (perMonth, perYear, perEvent) include a leading "/" so they slot directly into pricing markup; do not strip it.
 - Adding a new UiStringKey requires updating the UiStringKey union type AND UI_STRINGS object simultaneously; a key present in one but not the other is a TypeScript compile error.
+- notifyKindTeam IS ANNOUNCEMENT_KIND_LABELS.team ("House"), like the other notifyKind* keys.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/notifications/Announcements.tsx",
   "purpose": "Announcement composer of the Notifications tab as section bodies inside the Notifications group: Subscribers (count + prune), Compose (type, title, message, link; send now or schedule) and History (type, delivery counts, delete any announcement after a confirmation; a sent one leaves every phone's inbox on its next read).",
   "confidence": "verified",
-  "reviewed_hash": "e4c88405be62",
+  "reviewed_hash": "9068671ac3d4",
   "symbols": {
     "assertSafeOrigin": {
       "purpose": "Re-checks the origin with parsePublishedAppUrl right before the access token is read; throws otherwise.",
@@ -67,7 +67,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/notifications/Announcements.tsx" language="tsx" blast_radius="medium" current_hash="e4c88405be62" review_status="verified">
+<file_context path="src/components/editor/panels/notifications/Announcements.tsx" language="tsx" blast_radius="medium" current_hash="9068671ac3d4" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -84,6 +84,8 @@ Announcement composer of the Notifications tab (BCR admin-page port) as PanelGro
 - [fn] SendTargetNotice — Shows the unset-address sentence under Subscribers / Send now; nothing when the target is ready. [verified]
 - [fn] describeError (exported) — The one message for a failed organizer / app call: the error's own message, else a translated fallback (default 'Something went wrong.'). [verified]
 - [fn] useKindLabels — The composer's and history's name of each announcement type (the app shows its own, translated, labels). [docstring]
+- [fn] houseName — A house's name as the app shows it (the scoreboard's rule). [docstring]
+- [fn] HouseSwatch — The house's colour swatch (decorative: the name is always written). [docstring]
 - [fn] formatDate — A timestamp as a short date and time in the editor language (toasts and the history list). [docstring]
 - [fn] toLocalInput — Date → datetime-local value. [verified]
 - [fn] dispatchNow — POST the app's dispatch route with the organizer bearer. [verified]
@@ -97,13 +99,21 @@ Announcement composer of the Notifications tab (BCR admin-page port) as PanelGro
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/announcement-kinds.ts::announcementTeamColor (calls, medium)
+- -> server/shared/announcement-kinds.ts::teamMatchKeys (calls, medium)
 - -> server/shared/app-backend.ts::parsePublishedAppUrl (calls, medium)
 - -> src/components/editor/shared/ChromeSegmented.tsx::ChromeSegmented (calls, medium)
+- -> src/components/editor/shared/ChromeSwitchRow.tsx::ChromeSwitchRow (calls, medium)
 - -> src/components/editor/shared/ConfirmDialog.tsx::ConfirmDialog (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/editor/shared/PanelNote.tsx::PanelNote (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
+- -> src/components/ui/select.tsx::Select (calls, medium)
+- -> src/components/ui/select.tsx::SelectContent (calls, medium)
+- -> src/components/ui/select.tsx::SelectItem (calls, medium)
+- -> src/components/ui/select.tsx::SelectTrigger (calls, medium)
+- -> src/components/ui/select.tsx::SelectValue (calls, medium)
 - -> src/components/ui/textarea.tsx::Textarea (calls, medium)
 - -> src/lib/editor/organizer-errors.ts::organizerErrorMessage (calls, medium)
 - -> src/lib/public/organizer-api.ts (calls, medium)
@@ -113,15 +123,18 @@ Announcement composer of the Notifications tab (BCR admin-page port) as PanelGro
 - -> server/shared/announcement-kinds.ts (imports, medium)
 - -> server/shared/app-backend.ts (imports, medium)
 - -> src/components/editor/shared/ChromeSegmented.tsx (imports, medium)
+- -> src/components/editor/shared/ChromeSwitchRow.tsx (imports, medium)
 - -> src/components/editor/shared/ConfirmDialog.tsx (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/editor/shared/PanelNote.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
+- -> src/components/ui/select.tsx (imports, medium)
 - -> src/components/ui/textarea.tsx (imports, medium)
 - -> src/i18n/i18n.ts (imports, medium)
 - -> src/lib/editor/organizer-errors.ts (imports, medium)
 - -> src/lib/public/organizer-api.ts (imports, medium)
+- -> src/lib/public/schedule.ts (imports, medium)
 - -> src/lib/storage.ts (imports, medium)
 - -> src/lib/utils.ts (imports, medium)
 - -> src/store/auth-store.ts (imports, medium)
@@ -154,6 +167,7 @@ Announcement composer of the Notifications tab (BCR admin-page port) as PanelGro
 - The organizer bearer goes ONLY to `app_published_url` (admin-only: collab ADMIN_ONLY_PAGE_FIELDS + DB trigger protect_page_settings_admin_fields). Never derive the target from `canonical_url` (any page editor can change it). Without a valid https address nothing is sent and Clean is disabled.
 - Scheduling validates a future local time and sends ISO `publish_at`; only unsent future rows get Delete.
 - Clean stale → POST `/api/v1/push/prune` (drops failed_count ≥ 2) then reloads stats.
+- House type (schema 25): offered only when NotificationsPanel passes houses (Teams & scores ready and the Schedule has teams); picks a house (name = team.name || fullName, colour, teamMatchKeys) and "Only this house" (members = accounts linked to a person of the house); the send button reads "Send to <house>" then. History names a house announcement by its house in its colour ("<house> only" when house-only). Falls back to info when Teams goes off.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

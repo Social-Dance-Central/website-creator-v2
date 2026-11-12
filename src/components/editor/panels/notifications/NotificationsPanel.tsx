@@ -35,6 +35,7 @@ import { PanelDivision } from "@/components/editor/shared/PanelDivision";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { useAuthStore } from "@/store/auth-store";
 import { appPlugin, resolveAppPlugins, type AppPluginId } from "@shared/app-plugins";
+import { scheduleFromSections } from "@/lib/public/schedule";
 import {
   MAX_CODES_PER_BATCH,
   type OrganizerApi,
@@ -92,6 +93,12 @@ export function NotificationsPanel({ page, updatePage, api: apiProp }: Notificat
   const sendTarget = resolveSendTarget(page.app_published_url);
   useEffect(() => { forgetLegacyTrustedOrigins(); }, []);
   const announcements = useAnnouncements(announcementsReady ? api : null);
+  // Teams & scores on: its houses for house announcements (name, colour), in the site's language.
+  const teamsReady = plugins.teams.ready;
+  const teams = useMemo(
+    () => (teamsReady ? scheduleFromSections(page.sections, { teams: true, mySchedule: false, language: page.default_language ?? undefined }).teams : []),
+    [teamsReady, page.sections, page.default_language],
+  );
   const [when, setWhen] = useState<"now" | "later">("now");
 
   /** Header switch for a plugin group: admin-only, locked until the app backend is valid. */
@@ -152,7 +159,7 @@ export function NotificationsPanel({ page, updatePage, api: apiProp }: Notificat
             )}
             {announcementsReady && (
               <PanelDivision title={t("New announcement")} summary={when === "now" ? t("Send now") : t("Scheduled")}>
-                <Compose api={api} state={announcements} target={sendTarget} when={when} onWhenChange={setWhen} />
+                <Compose api={api} state={announcements} target={sendTarget} when={when} onWhenChange={setWhen} teams={teams} />
               </PanelDivision>
             )}
             {announcementsReady && (

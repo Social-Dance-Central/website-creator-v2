@@ -150,8 +150,14 @@ export interface Announcement {
   title: string;
   body?: string | null;
   url?: string | null;
-  /** Schema 10: "info" | "schedule" | "urgent"; absent on a schema-9 project. */
+  /** Schema 10: "info" | "schedule" | "urgent", schema 25 also "team"; absent on a schema-9 project. */
   kind?: string | null;
+  /** Schema 25, a house announcement: the house's name and colour. */
+  team?: string | null;
+  team_color?: string | null;
+  /** Schema 25: the names the house goes by (lower-cased), and "only this house". */
+  team_keys?: string[] | null;
+  team_only?: boolean | null;
 }
 
 export interface AnnouncementResult extends SendSummary {

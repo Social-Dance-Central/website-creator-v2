@@ -64,6 +64,7 @@
 - <- src/components/public/account/AccountHome.tsx::TeamPassCard (calls, medium)
 - <- src/components/public/account/PublicProfileCard.tsx::PublicProfileCard (calls, medium)
 - <- src/components/public/AppScoreboard.tsx::TeamCard (calls, medium)
+- <- src/components/public/notifications/NotificationPopup.tsx::NotificationPopup (calls, medium)
 - <- src/components/public/sections/schedule/ScheduleSection.tsx::ScheduleSection (calls, medium)
 - <- src/components/public/sections/schedule/ScheduleSessionCard.tsx::SessionCard (calls, medium)
 - <- src/components/public/sections/schedule/ScheduleSessionDialog.tsx::SessionDialog (calls, medium)

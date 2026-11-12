@@ -26,7 +26,7 @@ import { isUnread, relativeTime } from "@/lib/public/announcement-inbox";
 import type { PublishedAnnouncement } from "@/lib/public/attendee-api";
 import type { AnnouncementInbox as InboxState } from "@/hooks/public/use-announcement-inbox";
 import type { PushNotifications, PushOutcome } from "@/hooks/public/use-push-notifications";
-import { APP_HAIRLINE, APP_SURFACE_STYLE, AnnouncementKindIcon, KIND_LABEL_KEY, URGENT_COLOR } from "@/components/public/app-surface";
+import { APP_HAIRLINE, APP_SURFACE_STYLE, AnnouncementKindIcon, announcementMark } from "@/components/public/app-surface";
 import { APP_Z } from "@/components/public/app-layers";
 import { APP_ITEM_TITLE_CLASS, APP_ITEM_TITLE_STYLE, APP_TITLE_CLASS, APP_TITLE_STYLE } from "@/lib/public/festival-style";
 
@@ -121,10 +121,10 @@ function AnnouncementRow({ a, isNew, now, onNavigate }: { a: PublishedAnnounceme
   const lang = usePublicLanguageCode();
   const navigate = useSiteNavigate();
   const path = a.url ? appPath(a.url) : null;
-  const kindLabel = a.kind === "info" ? null : t(KIND_LABEL_KEY[a.kind], lang);
+  const mark = announcementMark(a, lang);
   return (
     <li data-inbox-item data-kind={a.kind} className="flex gap-3 px-4 py-4" style={{ borderTop: `1px solid ${APP_HAIRLINE}` }}>
-      <AnnouncementKindIcon kind={a.kind} className="mt-0.5 h-6 w-6 shrink-0" />
+      <AnnouncementKindIcon kind={a.kind} teamColor={a.teamColor} className="mt-0.5 h-6 w-6 shrink-0" />
       <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-center gap-x-2 text-base leading-snug">
           {isNew && (
@@ -133,8 +133,8 @@ function AnnouncementRow({ a, isNew, now, onNavigate }: { a: PublishedAnnounceme
               {t("notifyInboxNew", lang)}
             </span>
           )}
-          {kindLabel && (
-            <span className="font-semibold" style={a.kind === "urgent" ? { color: URGENT_COLOR } : undefined}>{kindLabel}</span>
+          {mark && (
+            <span data-inbox-mark className="font-semibold" style={mark.color ? { color: mark.color } : undefined}>{mark.label}</span>
           )}
           <time dateTime={a.publishAt} className="opacity-70">{relativeTime(a.publishAt, lang, now)}</time>
         </p>

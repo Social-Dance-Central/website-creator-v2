@@ -6,7 +6,7 @@
   "path": "src/lib/public/organizer-api.ts",
   "purpose": "Client for the festival app backend (/manage, editor Notifications tab): organizer code sign-in, people, tickets, wristbands, codes, roles, points scanner, announcements, live scores.",
   "confidence": "verified",
-  "reviewed_hash": "e6b304129997",
+  "reviewed_hash": "dadd6504db0d",
   "symbols": {
     "appBackendFromPage": {
       "purpose": "The page's published backend {url, anonKey}, or null unless resolveAppBackendConfig accepts it (local CLI gateway only in a Vite dev build).",
@@ -55,7 +55,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/organizer-api.ts" language="ts" blast_radius="high" current_hash="e6b304129997" review_status="verified">
+<file_context path="src/lib/public/organizer-api.ts" language="ts" blast_radius="high" current_hash="dadd6504db0d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -82,6 +82,7 @@ Wave 8 (2026-11-06): the session store DEFAULTS to a new memory-only store (crea
 - [fn] isMissingKindColumn — A missing `kind` column (schema 9): 42703 on select, PGRST204 on insert. [docstring]
 - [fn] deliveriesOf — Read the embedded announcement_deliveries as a list: PostgREST embeds it as ONE object or null (primary key = foreign key, one-to-one). [verified]
 - [fn] withKind — An announcement row with `kind` normalized (announcementKind: missing/unknown → info) and announcement_deliveries read as a list (deliveriesOf). [verified]
+- [fn] withAnnouncementColumns — Read with the newest column set the project has (see ANNOUNCEMENT_COLUMN_SETS). [docstring]
 - [fn] errorFrom — Translate an Auth/PostgREST error response into an OrganizerApiError by status and code. [verified]
 - [fn] createOrganizerApi (exported) — Organizer client for one app backend. [docstring]
 - [fn] isHttpsOrigin — `https://host[:port]` and nothing else (mirrors the wristband_codes.base_url check). [docstring]
@@ -92,6 +93,7 @@ Wave 8 (2026-11-06): the session store DEFAULTS to a new memory-only store (crea
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/announcement-kinds.ts::announcementKind (calls, medium)
+- -> server/shared/announcement-kinds.ts::announcementTeamColor (calls, medium)
 - -> src/lib/public/app-backend-client.ts::classifyRefreshAnswer (calls, medium)
 - -> src/lib/public/app-backend-client.ts::createBackendCall (calls, medium)
 - -> src/lib/public/app-backend-client.ts::gotrueMessage (calls, medium)
@@ -175,6 +177,7 @@ Wave 8 (2026-11-06): the session store DEFAULTS to a new memory-only store (crea
 - Schema 17: unlinkAccount → organizer_unlink_account (admins only; the attendee's unlink_my_pass is dropped).
 - Schema 18: attendee selects try `assigned_email` first (the email a buyer gave the ticket to) and step down to schema 15's columns on 42703. Organizers only read it; the attendee sets it.
 - Schema 19: setAssignedEmail → organizer_set_assigned_email (admins only; '' clears; a malformed email is refused client-side as bad_email before any call).
+- House announcements (schema 25): createAnnouncement with kind team needs `team` (name ≤80, safe colour or null, ≤3 keys, only=true only with keys) and refuses at once with kind_unsupported on a project before 25 (PGRST204 / 23514) instead of retrying with fewer columns; reads fall back over ANNOUNCEMENT_COLUMN_SETS (25 → 10 → 9). withKind keeps team fields only on a team row with a name.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

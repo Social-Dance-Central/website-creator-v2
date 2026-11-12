@@ -69,6 +69,8 @@ function fakeProject() {
     { id: "s3", endpoint: "https://web.push.apple.com/flaky", p256dh: "p", auth: "a", failed_count: 1 },
   ];
   const calls: { method: string; url: string; body?: string; headers: Record<string, string> }[] = [];
+  /** A house's key → its members' subscription ids. */
+  const teamMembers = new Map<string, string[]>([["fuego", ["s1"]]]);
   const fetchFn = vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
     const url = href(input);
     const method = init?.method ?? "GET";
@@ -100,6 +102,11 @@ function fakeProject() {
       return json(announcements.filter((a) => a.sent_at === null && a.publish_at <= nowParam));
     }
     if (url.includes("/rest/v1/announcement_deliveries")) return new Response(null, { status: 201 });
+    if (url.includes("/rest/v1/rpc/team_push_subscriptions")) {
+      // Schema 25: the house's members are the subscriptions in `teamMembers` for its keys.
+      const keys = (JSON.parse(body ?? "{}") as { p_keys?: string[] }).p_keys ?? [];
+      return json(subscriptions.filter((s) => keys.some((k) => teamMembers.get(k)?.includes(s.id))));
+    }
     if (url.includes("/rest/v1/push_subscriptions")) {
       if (method === "DELETE") {
         const id = /id=eq\.([^&]+)/.exec(url)?.[1];
@@ -217,12 +224,57 @@ describe("dispatchDueAnnouncements", () => {
     a1.kind = "urgent";
     project.announcements.push({ id: "a3", title: "Lunch", body: null, url: null, publish_at: "2026-11-27T17:30:00Z", sent_at: null, kind: "info" } as never);
     await mod.dispatchDueAnnouncements(config, env, project.deps);
-    expect(project.calls[0]?.url).toContain("/rest/v1/announcements?select=id,title,body,url,publish_at,kind&sent_at=is.null&publish_at=lte.");
+    expect(project.calls[0]?.url).toContain("/rest/v1/announcements?select=id,title,body,url,publish_at,kind,team,team_color,team_keys,team_only&sent_at=is.null&publish_at=lte.");
     const payloads = project.sendNotification.mock.calls.map((c) => JSON.parse((c as unknown as [unknown, string])[1]) as Record<string, unknown>);
     expect(payloads.filter((p) => p.id === "a1").every((p) => p.kind === "urgent")).toBe(true);
     expect(payloads.filter((p) => p.id === "a3").every((p) => !("kind" in p))).toBe(true);
     expect(JSON.parse(mod.buildPushPayload({ id: "a4", title: "T", kind: "schedule" } as never))).toEqual({ id: "a4", title: "T", body: "", url: "/", kind: "schedule" });
     expect(JSON.parse(mod.buildPushPayload({ id: "a5", title: "T", kind: "party" } as never))).toEqual({ id: "a5", title: "T", body: "", url: "/" });
+  });
+
+  it("a house announcement (schema 25) carries its house's name and colour; one for the house only goes to its members' phones", async () => {
+    const project = fakeProject();
+    Object.assign(project.announcements[0] as Record<string, unknown>, { kind: "team", team: " Casa Fuego ", team_color: "#E5484D", team_keys: ["fuego", "casa fuego"], team_only: true });
+    project.announcements.push({ id: "a3", title: "Fuego lead", body: null, url: null, publish_at: "2026-11-27T17:30:00Z", sent_at: null, kind: "team", team: "Casa Fuego", team_color: null, team_keys: ["fuego"], team_only: false } as never);
+    const result = await mod.dispatchDueAnnouncements(config, env, project.deps);
+    // Only this house: Fuego's one member phone, through the service-role function.
+    expect(result.results[0]).toMatchObject({ id: "a1", total: 1, sent: 1, failed: 0 });
+    const rpc = project.calls.find((c) => c.url.includes("/rest/v1/rpc/team_push_subscriptions"));
+    expect(rpc?.method).toBe("POST");
+    expect(JSON.parse(rpc?.body ?? "{}")).toEqual({ p_keys: ["fuego", "casa fuego"] });
+    // To everyone: every phone, named after the house.
+    expect(result.results[1]).toMatchObject({ id: "a3", total: 3 });
+    const payloads = project.sendNotification.mock.calls.map((c) => JSON.parse((c as unknown as [unknown, string])[1]) as Record<string, unknown>);
+    expect(payloads.filter((p) => p.id === "a1")).toEqual([{ id: "a1", title: "Doors open", body: "Now", url: "/", kind: "team", team: "Casa Fuego", color: "#E5484D" }]);
+    expect(payloads.filter((p) => p.id === "a3").every((p) => p.kind === "team" && p.team === "Casa Fuego" && !("color" in p))).toBe(true);
+    // A house announcement without its house goes untyped; no keys for the house only = nobody.
+    expect(JSON.parse(mod.buildPushPayload({ id: "a4", title: "T", kind: "team", team: " " } as never))).toEqual({ id: "a4", title: "T", body: "", url: "/" });
+  });
+
+  it("a house-only announcement waits for the next pass when its members can't be read", async () => {
+    const project = fakeProject();
+    Object.assign(project.announcements[0] as Record<string, unknown>, { kind: "team", team: "Fuego", team_keys: ["fuego"], team_only: true });
+    const originalFetch = project.deps.fetch;
+    project.deps.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
+      if (href(input).includes("/rpc/team_push_subscriptions")) return json({ code: "PGRST202" }, 404);
+      return originalFetch(input, init);
+    }) as typeof fetch;
+    const result = await mod.dispatchDueAnnouncements(config, env, project.deps);
+    expect(result).toEqual({ ok: true, results: [], errors: ["subscriptions_http_404"] });
+    expect(project.announcements[0]?.sent_at).toBeNull();
+    expect(project.sendNotification).not.toHaveBeenCalled();
+  });
+
+  it("reads a schema-10 project without the house columns", async () => {
+    const project = fakeProject();
+    const originalFetch = project.deps.fetch;
+    project.deps.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
+      if (href(input).includes("/rest/v1/announcements?select=") && href(input).includes(",team")) return json({ code: "42703", message: "column announcements.team does not exist" }, 400);
+      return originalFetch(input, init);
+    }) as typeof fetch;
+    const result = await mod.dispatchDueAnnouncements(config, env, project.deps);
+    expect(result.results).toEqual([{ id: "a1", title: "Doors open", total: 3, sent: 1, failed: 2, removed: 1 }]);
+    expect(project.calls[0]?.url).toContain("select=id,title,body,url,publish_at,kind&sent_at=is.null");
   });
 
   it("keeps sending, untyped, from a festival project still at schema 9 (no kind column)", async () => {

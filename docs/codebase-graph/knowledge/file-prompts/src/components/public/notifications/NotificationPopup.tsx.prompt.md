@@ -6,7 +6,7 @@
   "path": "src/components/public/notifications/NotificationPopup.tsx",
   "purpose": "In-app announcement popup (Notifications plugin): opens for the published announcement whose `?nid=<uuid>` the service worker used to launch the app (loaded from the festival project, then the URL is cleaned), or from the worker's PUSH_RECEIVED / NOTIFICATION_CLICK messages while the app is open.",
   "confidence": "verified",
-  "reviewed_hash": "782cc7eb0bf9",
+  "reviewed_hash": "33664bf7a0e5",
   "symbols": {
     "NotificationPopup": {
       "purpose": "Modal with the announcement's type icon/name, title and body; fed by the `?nid` published announcement and the worker's messages; reports what it shows via onShown and, when closed, the announcement read via onRead.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/notifications/NotificationPopup.tsx" language="tsx" blast_radius="medium" current_hash="782cc7eb0bf9" review_status="verified">
+<file_context path="src/components/public/notifications/NotificationPopup.tsx" language="tsx" blast_radius="medium" current_hash="33664bf7a0e5" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -29,6 +29,8 @@ In-app announcement popup (Notifications plugin): opens for the published announ
 
 <owns>
 <!-- AUTO:BEGIN owns -->
+- [fn] houseOf — The house a service-worker message carries, for a house announcement only. [docstring]
+- [fn] fromWorker — An announcement posted by the service worker, as the popup shows it. [docstring]
 - [fn] announcementId — An announcement id posted by the service worker, or undefined (a reminder, or an older worker). [docstring]
 - [fn] appPath — A notification link as a path of this app (path + query + hash), or null when it is not one: the service worker already resolves links to app paths, and this re-checks what arrives by message. [docstring]
 - [fn] NotificationPopup (exported) — Modal with the announcement's type icon/name, title and body; fed by the `?nid` published announcement and the worker's messages; reports what it shows via onShown and, when closed, the announcement read via onRead. [verified]
@@ -38,12 +40,15 @@ In-app announcement popup (Notifications plugin): opens for the published announ
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/announcement-kinds.ts::announcementKind (calls, medium)
+- -> server/shared/announcement-kinds.ts::announcementTeamColor (calls, medium)
 - -> server/shared/uuid.ts::isUuid (calls, medium)
 - -> src/components/public/app-surface.tsx::AnnouncementKindIcon (calls, medium)
+- -> src/components/public/app-surface.tsx::announcementMark (calls, medium)
 - -> src/components/public/AppDialog.tsx::AppDialog (calls, medium)
 - -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
 - -> src/components/public/SiteNavigateContext.tsx::useSiteNavigate (calls, medium)
 - -> src/lib/public/attendee-api.ts::fetchPublishedAnnouncement (calls, medium)
+- -> src/lib/public/festival-style.ts::glow (calls, medium)
 - -> src/lib/public/ui-strings.ts::t (calls, medium)
 - -> server/shared/announcement-kinds.ts (imports, medium)
 - -> server/shared/sw-messages.ts (imports, medium)
@@ -81,6 +86,7 @@ In-app announcement popup (Notifications plugin): opens for the published announ
 - Plain fixed overlay inside the themed root (no portal) so theme variables and the heading font apply; a tap outside or 'Got it!' closes.
 - Needs the page's app backend (`backend` prop): the `nid` announcement is read with the anon key (fetchPublishedAnnouncement); nothing renders when it is unknown, scheduled or unreachable.
 - Titles use APP_TITLE_CLASS/APP_TITLE_STYLE (festival-style.ts): the page-title look (heading font, black, upper case, wide) with the Title-glow neon via --app-title-glow; list titles use APP_ITEM_TITLE_* (no glow). Owner 2026-11-08; don't hand-roll title classes.
+- Schema 25 workers add `team` and `color` to both messages for a house push only; fromWorker() keeps them only for kind team with a name (else info), colour through announcementTeamColor. A house popup paints its title in the house colour with a glow.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
