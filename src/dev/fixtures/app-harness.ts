@@ -77,7 +77,7 @@ export function applyAppHarness(page: Page): Page {
         teams: [
           { id: "ele", name: "Eledancers", color: "#21B7B7", points: 120 },
           // Same-origin art so the share image can draw it (the media CDN has no CORS).
-          { id: "pir", name: "Piroufae", fullName: "The Piroufae Collective", color: "#1FAF7B", points: 145, background: "/branding/sdc-banner.jpg", emblem: "/branding/sdc-symbol.png" },
+          { id: "pir", name: "Piroufae", fullName: "The Piroufae Collective", color: "#1FAF7B", points: 145, groupUrl: "https://chat.whatsapp.com/DevHarnessDemo123", background: "/branding/sdc-banner.jpg", emblem: "/branding/sdc-symbol.png" },
           { id: "spin", name: "Spinvokers", color: "#E040FB", points: 90 },
         ],
         // Sessions to bookmark for the My schedule plugin's share image.

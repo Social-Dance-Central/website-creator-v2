@@ -402,11 +402,16 @@ describe("AccountSheet: the account home, team card and public profile (schemas 
     expect(screen.queryByTestId("profile-open")).not.toBeInTheDocument();
   });
 
-  it("shows their own team's WhatsApp group under the points, only when there is one (schema 24)", async () => {
+  it("shows their own team's WhatsApp group under the points, only when their team has one", async () => {
     const api = fakeApi(SIGNED);
-    api.pass.load.mockResolvedValueOnce({ pass: pass({ team_group_url: "https://chat.whatsapp.com/AbCdEfGhIj123" }), candidates: [], newLink: false });
-    const { unmount } = render(<AccountSheet api={api as unknown as AccountApi} account={SIGNED} teams={TEAMS} onClose={() => {}} />);
+    const withGroups = [
+      { ...TEAMS[0], groupUrl: "https://chat.whatsapp.com/OtherTeam12345" },
+      { ...TEAMS[1], groupUrl: "https://chat.whatsapp.com/AbCdEfGhIj123" },
+    ] as PublicScheduleTeam[];
+    api.pass.load.mockResolvedValueOnce({ pass: pass(), candidates: [], newLink: false });
+    const { unmount } = render(<AccountSheet api={api as unknown as AccountApi} account={SIGNED} teams={withGroups} onClose={() => {}} />);
     const group = await screen.findByTestId("team-group");
+    // Spinvokers' own group, never the other team's.
     expect(group).toHaveAttribute("href", "https://chat.whatsapp.com/AbCdEfGhIj123");
     expect(group).toHaveAttribute("target", "_blank");
     expect(group).toHaveAttribute("rel", "noopener noreferrer");
@@ -415,7 +420,7 @@ describe("AccountSheet: the account home, team card and public profile (schemas 
     expect(screen.getByTestId("team-pass").nextElementSibling).toBe(group);
     unmount();
 
-    api.pass.load.mockResolvedValueOnce({ pass: pass({ team_group_url: null }), candidates: [], newLink: false });
+    api.pass.load.mockResolvedValueOnce({ pass: pass(), candidates: [], newLink: false });
     render(<AccountSheet api={api as unknown as AccountApi} account={SIGNED} teams={TEAMS} onClose={() => {}} />);
     await screen.findByTestId("team-pass");
     expect(screen.queryByTestId("team-group")).not.toBeInTheDocument();

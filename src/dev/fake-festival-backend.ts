@@ -11,11 +11,9 @@
  * published ones not for one house only, as row-level security would serve them. Schema 14: "Ticket list"
  * gets an import report (a dry run changes nothing), and the signed-in account's
  * festival pass is a Full pass in team Piroufae (the sample team with artwork) with a public profile to switch and
- * edit (schema 16), and the other tickets bought with its email to give to friends (schema 18). Each team's
- * private WhatsApp group (schema 25) is kept in localStorage, so a link saved in the editor harness reaches
- * the app harness's pass. Dev-only; never imported by product code.
+ * edit (schema 16), and the other tickets bought with its email to give to friends (schema 18). Dev-only;
+ * never imported by product code.
  */
-import { readStorageString, writeStorageString } from "@/lib/storage";
 
 export const FAKE_BACKEND_URL = "https://abcdefghijklmnopqrst.supabase.co";
 export const FAKE_APP_ORIGIN = "https://app.festival.test";
@@ -57,21 +55,11 @@ export function installFakeFestivalBackend(): () => void {
     { attendee_id: "p3", name: "Sam Lee", ticket_types: ["Full pass"] },
     { attendee_id: "p4", name: "Uma Rivera", ticket_types: ["Battle pass"] },
   ].map((f) => ({ ...f, email: friendEmails.get(f.attendee_id) ?? null, in_app: f.attendee_id === "p3" }));
-  // Schema 25: team id → { names, url }, shared between the editor and app harness tabs.
-  const GROUPS_KEY = "dev-fake-team-groups";
-  const readGroups = (): Record<string, { names: string[]; url: string }> => {
-    try {
-      return JSON.parse(readStorageString(GROUPS_KEY) ?? "{}") as Record<string, { names: string[]; url: string }>;
-    } catch {
-      return {};
-    }
-  };
-  const ownGroup = (team: string) => Object.entries(readGroups()).find(([id, g]) => [id, ...g.names].some((n) => n.toLowerCase() === team.toLowerCase()))?.[1].url ?? null;
   const passState = (newLink: boolean) => {
     const chosen = passCandidates.find((c) => c.attendee_id === passChoice);
     return {
       pass: chosen
-        ? { attendee_id: chosen.attendee_id, ref: "K7QX3M9", name: chosen.name, kind: "ticket", team: "Piroufae", team_group_url: ownGroup("Piroufae"), wristband_id: null, checked_in_at: null, link_method: "email_auto", linked_at: new Date().toISOString(),
+        ? { attendee_id: chosen.attendee_id, ref: "K7QX3M9", name: chosen.name, kind: "ticket", team: "Piroufae", wristband_id: null, checked_in_at: null, link_method: "email_auto", linked_at: new Date().toISOString(),
             ...profile,
             tickets: chosen.ticket_types.slice(0, 1).map((ticket_type, i) => ({ source: "tickettailor", external_id: `TT-10${String(i)}`, ticket_type, pass_kind: "Full pass", status: "valid" })) }
         : null,
@@ -129,17 +117,6 @@ export function installFakeFestivalBackend(): () => void {
       profile.public_name = (typeof body.p_name === "string" ? body.p_name : "").trim() || null;
       profile.instagram = handle || null;
       return json(passState(false));
-    }
-    if (url.includes("/rest/v1/rpc/team_groups")) return json(Object.entries(readGroups()).map(([team_id, g]) => ({ team_id, url: g.url })));
-    if (url.includes("/rest/v1/rpc/set_team_group")) {
-      const raw = (typeof body.p_url === "string" ? body.p_url : "").trim();
-      const code = /^https:\/\/chat\.whatsapp\.com\/(?:invite\/)?([A-Za-z0-9]{10,40})(?:[/?]|$)/.exec(raw)?.[1];
-      if (raw && !code) return json({ code: "22023", message: "bad_group_link" }, 400);
-      const id = String(body.p_team_id);
-      const groups = Object.fromEntries(Object.entries(readGroups()).filter(([teamId]) => teamId !== id));
-      if (code) groups[id] = { names: Array.isArray(body.p_names) ? (body.p_names as string[]) : [], url: `https://chat.whatsapp.com/${code}` };
-      writeStorageString(GROUPS_KEY, JSON.stringify(groups));
-      return json({ team_id: id, url: groups[id]?.url ?? null });
     }
     // Teams & scores → "Publish scores" with a backend (organizer-api publishLiveScores): schema 13's one call.
     if (url.includes("/rest/v1/rpc/publish_live_scores")) {

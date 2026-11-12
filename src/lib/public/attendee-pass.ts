@@ -38,8 +38,6 @@ export interface FestivalPass {
   instagram?: string | null;
   /** Schema 16: the person's own points (only they and the organizers see them). */
   points?: number;
-  /** Schema 24: the WhatsApp group of the person's own team (null without one). */
-  team_group_url?: string | null;
   wristband_id: string | null;
   checked_in_at: string | null;
   link_method: string | null;

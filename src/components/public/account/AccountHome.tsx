@@ -4,7 +4,7 @@
  * schemas 14–16): the person under an avatar ringed in their team's colour; their team as a
  * festival card (artwork, emblem, THEIR OWN points big with an encouraging line — only they
  * see them, never the public profile; no team points — the pass kind and the wristband);
- * under it, their team's private WhatsApp group when the organizers added one (schema 24);
+ * under it, their team's WhatsApp group when the team has one (Schedule → Teams);
  * the choice when several tickets share the email (only admins unlink a ticket, in /manage)
  * and, once chosen, "Add emails to your friends' tickets" for the others (schema 18); the
  * public profile switch with "Edit profile"; sign out. Tapping the team and points opens the
@@ -107,7 +107,7 @@ function TeamPassCard({ pass, team, onShowPass, onEditProfile }: { pass: Festiva
   );
 }
 
-/** Schema 24: the private WhatsApp group of the person's own team, under their points. */
+/** The WhatsApp group of the person's own team (its Schedule → Teams link), under their points. */
 function TeamGroupCard({ url, color }: { url: string; color: string }) {
   const lang = usePublicLanguageCode();
   return (
@@ -226,7 +226,7 @@ export function AccountHome({
       {failed && <p className="text-base" role="alert">{tp("passError", lang)}</p>}
 
       {pass && <TeamPassCard pass={pass} team={found} onShowPass={onShowPass} onEditProfile={onEditProfile} />}
-      {pass?.team_group_url && <TeamGroupCard url={pass.team_group_url} color={color} />}
+      {pass && found?.groupUrl && <TeamGroupCard url={found.groupUrl} color={color} />}
       {pass && friendTickets > 0 && onFriendTickets && (
         <button type="button" onClick={onFriendTickets} className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left text-base font-semibold" style={FIELD_STYLE} data-testid="friend-tickets-button">
           <Users className="h-5 w-5 shrink-0" aria-hidden />

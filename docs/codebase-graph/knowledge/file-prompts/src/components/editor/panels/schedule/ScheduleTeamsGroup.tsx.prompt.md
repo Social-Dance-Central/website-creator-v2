@@ -4,16 +4,12 @@
 ```json
 {
   "path": "src/components/editor/panels/schedule/ScheduleTeamsGroup.tsx",
-  "purpose": "Body of the Schedule tab's Teams group: team list (with each team's private WhatsApp group when signed in, schema 24), Highlight-section note, Publish scores or the festival sign-in.",
+  "purpose": "Body of the Schedule tab's Teams group: team list (incl. each team's WhatsApp group link, saved with the page), a pointer to the Highlight section and Publish scores, or the festival sign-in.",
   "confidence": "verified",
-  "reviewed_hash": "ad37447a058d",
+  "reviewed_hash": "976f315e4cad",
   "symbols": {
-    "TeamGroupField": {
-      "purpose": "One team's private WhatsApp link: input + Save straight to the festival project (id + name/full name for matching), translated error.",
-      "confidence": "verified"
-    },
     "TeamsGroupBody": {
-      "purpose": "Teams list editor (+ TeamGroupField per team when useTeamGroups is ready), the Highlight-section note, setup note on an older project, and Publish scores or FestivalSignIn.",
+      "purpose": "Teams list editor (incl. the WhatsApp group field with its invite check), the Highlight-section note, and Publish scores (with its destination-specific note) or FestivalSignIn while scores.needsSignIn.",
       "confidence": "verified"
     }
   },
@@ -23,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/schedule/ScheduleTeamsGroup.tsx" language="tsx" blast_radius="medium" current_hash="ad37447a058d" review_status="verified">
+<file_context path="src/components/editor/panels/schedule/ScheduleTeamsGroup.tsx" language="tsx" blast_radius="medium" current_hash="976f315e4cad" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -32,8 +28,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] TeamGroupField — One team's private WhatsApp link: input + Save straight to the festival project (id + name/full name for matching), translated error. [verified]
-- [fn] TeamsGroupBody (exported) — Teams list editor (+ TeamGroupField per team when useTeamGroups is ready), the Highlight-section note, setup note on an older project, and Publish scores or FestivalSignIn. [verified]
+- [fn] TeamsGroupBody (exported) — Teams list editor (incl. the WhatsApp group field with its invite check), the Highlight-section note, and Publish scores (with its destination-specific note) or FestivalSignIn while scores.needsSignIn. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -51,11 +46,9 @@
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
 - -> src/hooks/editor/use-publish-scores.ts (calls, medium)
-- -> src/hooks/editor/use-team-groups.ts (calls, medium)
-- -> src/hooks/editor/use-team-groups.ts::useTeamGroups (calls, medium)
-- -> src/lib/editor/organizer-errors.ts::organizerErrorMessage (calls, medium)
 - -> src/lib/editor/schedule-editing.ts::nextPaletteColor (calls, medium)
 - -> src/lib/editor/schedule-editing.ts::removeTeamPatch (calls, medium)
+- -> src/lib/public/schedule.ts::teamGroupUrl (calls, medium)
 - -> src/lib/public/schedule.ts::teamPointsValue (calls, medium)
 - -> src/components/editor/panels/notifications/FestivalSignIn.tsx (imports, medium)
 - -> src/components/editor/panels/schedule/use-schedule-list.ts (imports, medium)
@@ -68,8 +61,6 @@
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/hooks/editor/use-publish-scores.ts (imports, medium)
-- -> src/hooks/editor/use-team-groups.ts (imports, medium)
-- -> src/lib/editor/organizer-errors.ts (imports, medium)
 - -> src/lib/editor/schedule-editing.ts (imports, medium)
 - -> src/lib/public/organizer-api.ts (imports, medium)
 - -> src/lib/public/schedule.ts (imports, medium)

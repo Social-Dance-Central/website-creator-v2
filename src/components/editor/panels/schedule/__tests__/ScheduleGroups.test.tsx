@@ -5,12 +5,11 @@
  * reorder). `update` is the seam; the groups themselves are the real components.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { CategoriesGroupBody, DaysGroupBody, LevelsGroupBody, RoomsGroupBody } from "../ScheduleStructureGroups";
 import { TeamsGroupBody } from "../ScheduleTeamsGroup";
 import { SCHEDULE_PALETTE, readScheduleContent } from "@/lib/editor/schedule-editing";
-import { OrganizerApiError } from "@/lib/public/organizer-api";
 
 vi.mock("@/components/editor/shared/ColorPickerPopover", () => ({ ColorPickerPopover: () => null }));
 // The upload widget talks to storage; the group only cares about its label/value/onChange contract.
@@ -155,7 +154,7 @@ describe("TeamsGroupBody", () => {
   const publish = vi.fn();
   const scores = (status: string, extra: object = {}) => ({ state: { status, ...extra }, publish }) as never;
 
-  function renderTeams(raw: Record<string, unknown> = {}, state = scores("idle"), withTeams = teams) {
+  function renderTeams(raw: Record<string, unknown> = {}, state = scores("idle"), withTeams: readonly Record<string, unknown>[] = teams) {
     return render(<TeamsGroupBody content={content({ teams: withTeams, sessions: SESSIONS })} raw={raw} pageId="p1" update={update} scores={state} />);
   }
 
@@ -233,57 +232,15 @@ describe("TeamsGroupBody", () => {
     expect(screen.getByText(/Scores sent at/)).toBeInTheDocument();
   });
 
-  describe("private WhatsApp groups (festival schema 24)", () => {
-    const session = { accessToken: "t", refreshToken: "r", expiresAt: 9e9, email: "org@fest.test" };
-    function groupsApi(saved: { team_id: string; url: string }[] = []) {
-      const rows = [...saved];
-      return {
-        session,
-        teamGroups: vi.fn(() => Promise.resolve([...rows])),
-        setTeamGroup: vi.fn((team: { id: string }, url: string) => {
-          rows.splice(0, rows.length, ...rows.filter((r) => r.team_id !== team.id));
-          if (url.trim()) rows.push({ team_id: team.id, url: url.trim() });
-          return Promise.resolve();
-        }),
-      };
-    }
-    const signedIn = (api: ReturnType<typeof groupsApi>) => ({ state: { status: "idle" }, publish, api, session, needsSignIn: false, destination: "backend" }) as never;
-
-    it("shows each team's saved link and saves a change to the festival project, never into the page", async () => {
-      const api = groupsApi([{ team_id: "t1", url: "https://chat.whatsapp.com/AbCdEfGhIj123" }]);
-      renderTeams({}, signedIn(api));
-      const red = await screen.findByLabelText("Team 1 WhatsApp group");
-      expect(red).toHaveValue("https://chat.whatsapp.com/AbCdEfGhIj123");
-      const blue = screen.getByLabelText("Team 2 WhatsApp group");
-      await userEvent.type(blue, "https://chat.whatsapp.com/ZyXwVuTsRq987");
-      const saves = screen.getAllByRole("button", { name: "Save" });
-      expect(saves[0]).toBeDisabled();
-      await userEvent.click(saves[1] as HTMLElement);
-      expect(api.setTeamGroup).toHaveBeenCalledWith({ id: "t2", names: ["Blue"] }, "https://chat.whatsapp.com/ZyXwVuTsRq987");
-      await waitFor(() => { expect(screen.getAllByRole("button", { name: "Save" })[1]).toBeDisabled(); });
-      expect(update).not.toHaveBeenCalled();
-    });
-
-    it("says why a link is refused", async () => {
-      const api = groupsApi();
-      api.setTeamGroup.mockRejectedValueOnce(new OrganizerApiError("invalid", 400, "bad_group_link", "22023", "bad_group_link"));
-      renderTeams({}, signedIn(api));
-      await userEvent.type(await screen.findByLabelText("Team 1 WhatsApp group"), "https://example.com/x");
-      await userEvent.click(screen.getAllByRole("button", { name: "Save" })[0] as HTMLElement);
-      expect(await screen.findByText(/isn't a WhatsApp group invite/)).toBeInTheDocument();
-    });
-
-    it("asks for the latest setup on an older project, and shows no field while signed out", async () => {
-      const api = groupsApi();
-      api.teamGroups.mockRejectedValueOnce(new OrganizerApiError("invalid", 404, "needs setup", "PGRST202", "needs_setup"));
-      const { unmount } = renderTeams({}, signedIn(api));
-      expect(await screen.findByText(/To give each team a private WhatsApp group/)).toBeInTheDocument();
-      expect(screen.queryByLabelText("Team 1 WhatsApp group")).not.toBeInTheDocument();
-      unmount();
-
-      renderTeams();
-      expect(screen.queryByLabelText("Team 1 WhatsApp group")).not.toBeInTheDocument();
-    });
+  it("saves the team's WhatsApp group with the page and flags a link that isn't a group invite", () => {
+    renderTeams();
+    const group = screen.getByLabelText("Team 2 WhatsApp group");
+    fireEvent.change(group, { target: { value: "https://chat.whatsapp.com/AbCdEfGhIj123?s=cl" } });
+    expect(update).toHaveBeenLastCalledWith({ teams: [teams[0], { ...teams[1], groupUrl: "https://chat.whatsapp.com/AbCdEfGhIj123?s=cl" }] });
+    expect(screen.queryByText(/isn't a WhatsApp group invite/)).not.toBeInTheDocument();
+    cleanup();
+    renderTeams({}, scores("idle"), [{ id: "t2", name: "Blue", groupUrl: "https://example.com/group" }]);
+    expect(screen.getByText(/isn't a WhatsApp group invite/)).toBeInTheDocument();
   });
 
   it("hides the publish button when there are no teams", () => {

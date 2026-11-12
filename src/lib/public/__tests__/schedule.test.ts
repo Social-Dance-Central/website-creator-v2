@@ -30,6 +30,7 @@ import {
   sessionsForDay,
   sessionsForTeam,
   sortMinutes,
+  teamGroupUrl,
   toSchedule,
   toSessionListItems,
   type PublicScheduleSession,
@@ -679,5 +680,23 @@ describe("scheduleFromContent (the one schedule normalizer)", () => {
     };
     walk(root);
     expect(offenders).toEqual(["lib/public/schedule.ts"]);
+  });
+});
+
+describe("teamGroupUrl", () => {
+  it("keeps a WhatsApp group invite without the share link's query string", () => {
+    expect(teamGroupUrl(" https://chat.whatsapp.com/BLcL9H2Vo0BImTdc8cvOTP?s=cl&p=i&iam=2 ")).toBe("https://chat.whatsapp.com/BLcL9H2Vo0BImTdc8cvOTP");
+    expect(teamGroupUrl("https://chat.whatsapp.com/invite/AbCdEfGhIj123")).toBe("https://chat.whatsapp.com/AbCdEfGhIj123");
+  });
+
+  it("drops anything that is not a group invite", () => {
+    for (const bad of ["", "https://example.com/chat.whatsapp.com/AbCdEfGhIj123", "http://chat.whatsapp.com/AbCdEfGhIj123", "javascript:alert(1)", "https://wa.me/34600000000", 42, undefined]) {
+      expect(teamGroupUrl(bad)).toBeUndefined();
+    }
+  });
+
+  it("reaches the app's teams", () => {
+    const schedule = toSchedule({ teams: [{ id: "t", name: "Red", groupUrl: "https://chat.whatsapp.com/AbCdEfGhIj123?s=cl" }, { id: "u", name: "Blue", groupUrl: "nope" }] });
+    expect(schedule.teams.map((t) => t.groupUrl)).toEqual(["https://chat.whatsapp.com/AbCdEfGhIj123", undefined]);
   });
 });

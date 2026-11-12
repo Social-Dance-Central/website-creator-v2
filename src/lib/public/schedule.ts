@@ -70,6 +70,8 @@ export interface PublicScheduleTeam {
   emblem?: string;
   logo?: string;
   background?: string;
+  /** The team's WhatsApp group invite (`teamGroupUrl`), shown only to its members in their account. */
+  groupUrl?: string;
   /** Scoreboard points; 0 when unset. */
   points: number;
 }
@@ -220,6 +222,7 @@ export function toSchedule(content: ScheduleContentInput, language?: string): Pu
       emblem: nonEmpty(item.emblem),
       logo: nonEmpty(item.logo),
       background: nonEmpty(item.background),
+      groupUrl: teamGroupUrl(item.groupUrl),
       points: teamPointsValue(item.points),
     };
   });
@@ -671,6 +674,16 @@ export function sessionArtists(session: { artists: string }, schedule: PublicSch
 /** Teams by points, highest first; ties keep the editor's team order. */
 export function rankTeams(teams: readonly PublicScheduleTeam[]): PublicScheduleTeam[] {
   return [...teams].sort((a, b) => b.points - a.points);
+}
+
+/**
+ * A WhatsApp group invite as the app links it: `https://chat.whatsapp.com/<code>` (an
+ * `/invite/` path and the share link's query string are dropped); anything else is undefined,
+ * so the account card never links elsewhere.
+ */
+export function teamGroupUrl(value: unknown): string | undefined {
+  const code = typeof value === "string" ? /^https:\/\/chat\.whatsapp\.com\/(?:invite\/)?([A-Za-z0-9]{10,40})(?:[/?#]|$)/.exec(value.trim())?.[1] : undefined;
+  return code ? `https://chat.whatsapp.com/${code}` : undefined;
 }
 
 /** A team's sessions across the festival, in day then display order. */
