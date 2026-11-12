@@ -236,12 +236,6 @@ export interface ScoreSetup {
   events: PointsEvent[];
 }
 
-/** A team's private WhatsApp group (schema 25), by the schedule's team id. */
-export interface TeamGroup {
-  team_id: string;
-  url: string;
-}
-
 /** A class of the published schedule a scan is for: `sessionRef` = `<schedule section id>/<session id>`, times ISO. */
 export interface ScoredClass {
   sessionRef: string;
@@ -1125,20 +1119,6 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
     /** Remove a special event that gave no points yet (admins, schema 21; `event_has_points` otherwise). */
     async removePointsEvent(id: string): Promise<void> {
       await scoreRpc("remove_points_event", { p_id: id });
-    },
-
-    /** Every team's WhatsApp group link (admins, schema 25; `needs_setup` before it). */
-    async teamGroups(): Promise<TeamGroup[]> {
-      const data = await scoreRpc("team_groups", {});
-      return Array.isArray(data) ? (data as TeamGroup[]) : [];
-    },
-
-    /**
-     * Save, change or clear ("") a team's WhatsApp group invite (admins, schema 25). `names`
-     * are the team's name and full name: the pass matches the person's team against them.
-     */
-    async setTeamGroup(team: { id: string; names: string[] }, url: string): Promise<void> {
-      await scoreRpc("set_team_group", { p_team_id: team.id, p_names: team.names, p_url: url.trim() });
     },
 
     /** Remove a team member (admins only; never the last admin). */

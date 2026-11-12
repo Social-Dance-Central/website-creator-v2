@@ -319,7 +319,7 @@ describe("SchedulePanel", () => {
       await user.click(screen.getByRole("button", { name: /^Teams/ }));
       await user.click(screen.getByRole("button", { name: /Add team/ }));
       expect(screen.queryByRole("button", { name: /Publish scores/ })).not.toBeInTheDocument();
-      expect(screen.getByText(/Live scores and each team's private WhatsApp group go to the festival's own project/)).toBeInTheDocument();
+      expect(screen.getByText(/Live scores go to the festival's own project/)).toBeInTheDocument();
       expect(screen.getByLabelText("Organizer email")).toBeInTheDocument();
       expect(fetchMock).not.toHaveBeenCalled();
     });
@@ -342,9 +342,7 @@ describe("SchedulePanel", () => {
       await user.click(screen.getByRole("button", { name: /Publish scores/ }));
       expect(await screen.findByText(/Scores sent at/)).toBeInTheDocument();
       const teamId = scheduleContent(store).teams[0]?.id ?? "";
-      // Signed in, the Teams group also reads each team's private WhatsApp group (schema 24).
-      expect(calls.some((c) => c.url.startsWith("/rest/v1/rpc/team_groups"))).toBe(true);
-      const project = calls.filter((c) => c.url.startsWith("/rest/v1/") && !c.url.startsWith("/rest/v1/rpc/team_groups"));
+      const project = calls.filter((c) => c.url.startsWith("/rest/v1/"));
       // Schema 13: one call, one transaction (organizer-api.test.ts covers the schema-12 fallback).
       expect(project.map((c) => `${c.method} ${c.url.split("?")[0] ?? ""}`)).toEqual(["POST /rest/v1/rpc/publish_live_scores"]);
       expect(JSON.parse(project[0]?.body ?? "{}")).toEqual({ points: { [teamId]: 42 } });
@@ -354,7 +352,7 @@ describe("SchedulePanel", () => {
       expect(cdn).toHaveLength(1);
       expect(cdn[0]?.auth).toBe("Bearer t");
       expect(JSON.parse(cdn[0]?.body ?? "{}")).toEqual({ pageId: "p1", points: { [teamId]: 42 } });
-      expect(calls.filter((c) => !c.url.startsWith("/rest/v1/rpc/team_groups"))).toHaveLength(2);
+      expect(calls).toHaveLength(2);
     });
   });
 

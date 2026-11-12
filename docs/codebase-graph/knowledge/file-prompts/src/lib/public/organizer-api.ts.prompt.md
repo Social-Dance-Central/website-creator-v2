@@ -6,7 +6,7 @@
   "path": "src/lib/public/organizer-api.ts",
   "purpose": "Client for the festival app backend (/manage, editor Notifications tab): organizer code sign-in, people, tickets, wristbands, codes, roles, points scanner, announcements, live scores.",
   "confidence": "verified",
-  "reviewed_hash": "dadd6504db0d",
+  "reviewed_hash": "8e2726bcbd00",
   "symbols": {
     "appBackendFromPage": {
       "purpose": "The page's published backend {url, anonKey}, or null unless resolveAppBackendConfig accepts it (local CLI gateway only in a Vite dev build).",
@@ -55,7 +55,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/organizer-api.ts" language="ts" blast_radius="high" current_hash="dadd6504db0d" review_status="verified">
+<file_context path="src/lib/public/organizer-api.ts" language="ts" blast_radius="high" current_hash="8e2726bcbd00" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -142,7 +142,6 @@ Wave 8 (2026-11-06): the session store DEFAULTS to a new memory-only store (crea
 - <- src/hooks/editor/use-festival-organizer.ts::useOrganizerSessionOf (calls, medium)
 - <- src/hooks/editor/use-publish-scores.ts::outOfBoundsTeam (calls, medium)
 - <- src/hooks/editor/use-publish-scores.ts::usePublishScores (calls, medium)
-- <- src/hooks/editor/use-team-groups.ts::useTeamGroups (calls, medium)
 - <- src/hooks/public/use-organizer-session.ts::useOrganizerSession (calls, medium)
 - <- src/lib/public/manage-sync.ts::loadSnapshot (calls, medium)
 - <- src/pages/DevManagePreview.tsx::DevManagePreview (calls, medium)
@@ -156,7 +155,8 @@ Wave 8 (2026-11-06): the session store DEFAULTS to a new memory-only store (crea
 - <- src/components/public/manage/AttendeeForm.tsx (imports, medium)
 - <- src/components/public/manage/AttendeesPanel.tsx (imports, medium)
 - <- src/components/public/manage/manage-ui.ts (imports, medium)
-- …and 28 more — query the graph parts for the full list
+- <- src/components/public/manage/ManageApp.tsx (imports, medium)
+- …and 26 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -194,7 +194,6 @@ Wave 8 (2026-11-06): the session store DEFAULTS to a new memory-only store (crea
 - src/components/editor/panels/notifications/__tests__/NotificationsPanel.refetch.test.tsx
 - src/components/editor/panels/notifications/__tests__/NotificationsPanel.test.tsx
 - src/components/editor/panels/notifications/__tests__/TicketImport.test.tsx
-- src/components/editor/panels/schedule/__tests__/ScheduleGroups.test.tsx
 - src/components/public/manage/__tests__/ManageApp.test.tsx
 - src/hooks/editor/__tests__/use-publish-scores.test.tsx
 - src/hooks/public/__tests__/use-organizer-session.test.tsx

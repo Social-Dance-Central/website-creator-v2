@@ -70,7 +70,6 @@
 - <- src/components/public/sections/schedule/use-schedule-tutorial.ts::tutorialSeen (calls, medium)
 - <- src/components/public/sections/schedule/use-schedule-tutorial.ts::useScheduleTutorial (calls, medium)
 - <- src/components/public/sections/StoreSection.tsx::useBasket (calls, medium)
-- <- src/dev/fake-festival-backend.ts::installFakeFestivalBackend (calls, medium)
 - <- src/hooks/public/use-bookmark-sync.ts::useBookmarkSync (calls, medium)
 - <- src/hooks/public/use-in-app-reminders.ts::useInAppReminders (calls, medium)
 - <- src/hooks/public/use-live-scores.ts::readStored (calls, medium)
@@ -97,7 +96,8 @@
 - <- src/lib/public/attendee-account-store.ts::signedInDisplayName (calls, medium)
 - <- src/lib/public/attendee-account.ts::createAccountApi (calls, medium)
 - <- src/lib/public/attendee-api.ts::createAttendeeApi (calls, medium)
-- …and 38 more — query the graph parts for the full list
+- <- src/lib/public/in-app-reminders.ts::readShownReminders (calls, medium)
+- …and 36 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

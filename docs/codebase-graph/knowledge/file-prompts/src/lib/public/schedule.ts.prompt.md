@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/public/schedule.ts",
-  "purpose": "Pure model for the festival-app Schedule section: normalize stored schedule content (levels, teams with points, artist photos, display flags) and derive day order, grid rows, columns, labels, the initial day and the level/category filtering.",
+  "purpose": "Pure model for the festival-app Schedule section: normalize stored schedule content (levels, teams with points and WhatsApp group, artist photos, display flags) and derive day order, grid rows, columns, labels, initial day, filters.",
   "confidence": "verified",
-  "reviewed_hash": "dbb8402a478a",
+  "reviewed_hash": "1273aac3e71b",
   "symbols": {
     "nonEmpty": {
       "purpose": "Trimmed string, or undefined when missing/blank.",
@@ -51,7 +51,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/schedule.ts" language="ts" blast_radius="high" current_hash="dbb8402a478a" review_status="verified">
+<file_context path="src/lib/public/schedule.ts" language="ts" blast_radius="high" current_hash="1273aac3e71b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -102,6 +102,7 @@ The schedule model carries no logo override (the admin Instagram export's `expor
 - [fn] artistScale — An artist's photo scale from its stored percent size (default 100, clamped 50–200). [docstring]
 - [fn] sessionArtists (exported) — Artist photos for a session: splits its artist names on & , + / and, matches name/aliases case-insensitively, in written order, no repeats. [verified]
 - [fn] rankTeams (exported) — Teams sorted by points, highest first; ties keep editor order. [verified]
+- [fn] teamGroupUrl (exported) — A WhatsApp group invite as the app links it: `https://chat.whatsapp.com/<code>` (an `/invite/` path and the share link's query string are dropped); anything else is undefined, so the account card never links elsewhere. [docstring]
 - [fn] sessionsForTeam (exported) — A team's sessions across the festival, in day then display order. [docstring]
 - [fn] sessionDayLabel (exported) — The day label a session belongs to ("" when its day is gone). [docstring]
 - [fn] toSessionListItems (exported) — Normalize a Session list section's entries; unknown kinds are dropped. [docstring]
