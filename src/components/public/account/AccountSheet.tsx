@@ -236,6 +236,7 @@ export function AccountSheet({ api, account, linkToken = null, initialError = nu
               spellCheck={false}
               required
               autoFocus
+              placeholder="example@example.com"
               value={email}
               onChange={(e) => { setEmail(e.target.value); }}
               className={FIELD_CLASS}

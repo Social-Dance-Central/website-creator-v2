@@ -61,7 +61,7 @@ function FriendRow({ friend, onSave }: { friend: FriendTicket; onSave: FriendTic
             autoCapitalize="none"
             autoCorrect="off"
             spellCheck={false}
-            placeholder="@"
+            placeholder="example@example.com"
             aria-label={tp("friendsEmail", lang, { name: friend.name })}
             aria-invalid={error === "friendsBadEmail" || error === "friendsOwnEmail"}
             value={email}

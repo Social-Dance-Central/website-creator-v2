@@ -6,7 +6,7 @@
   "path": "src/components/public/account/FriendTicketsView.tsx",
   "purpose": "Friends' tickets screen of the account sheet: each other ticket bought with the account's email, with a box to give it to a friend's email (schema 18).",
   "confidence": "verified",
-  "reviewed_hash": "22a510c5a29b",
+  "reviewed_hash": "3d6ee4202950",
   "symbols": {
     "FriendRow": {
       "purpose": "One friend: name, ticket types, then 'In the app' (read-only) or an email box + Save; maps bad_email/own_email to messages.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/account/FriendTicketsView.tsx" language="tsx" blast_radius="medium" current_hash="22a510c5a29b" review_status="verified">
+<file_context path="src/components/public/account/FriendTicketsView.tsx" language="tsx" blast_radius="medium" current_hash="3d6ee4202950" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
