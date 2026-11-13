@@ -1,4 +1,4 @@
-FROM node:24.22.1-bookworm-slim AS build
+FROM node:24.22.2-bookworm-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
@@ -29,7 +29,7 @@ ENV VITE_SUPABASE_URL=$VITE_SUPABASE_URL \
     RAILWAY_GIT_COMMIT_SHA=$RAILWAY_GIT_COMMIT_SHA
 RUN npm run build && npm prune --omit=dev
 
-FROM node:24.22.1-bookworm-slim
+FROM node:24.22.2-bookworm-slim
 ENV NODE_ENV=production
 WORKDIR /app
 # The export worker publishes sites with a git smart-HTTP packfile push
