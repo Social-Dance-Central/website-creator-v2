@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/schedule/ScheduleSessionCard.tsx",
   "purpose": "One session card of the Schedule section (a button that opens the popup, or toggles the bookmark in header edit mode): heading, artists, time, level badge + category tag, bookmark ring/icon and the always-reserved image area with half-body artist photos else the team emblem. Also exports LevelBadge (shared with the popup). Export-safe.",
   "confidence": "verified",
-  "reviewed_hash": "dd11e8fdd03e",
+  "reviewed_hash": "81fafe8b4360",
   "symbols": {
     "HalfBodyPhoto": {
       "purpose": "One artist photo cropped to the upper half of the body (drawn at 200% x the artist's scale, top-aligned, clipped).",
@@ -17,7 +17,7 @@
       "confidence": "verified"
     },
     "SessionCard": {
-      "purpose": "A session card: category-coloured (white ink) or team-styled (card ink, team border/artwork/glow), with bookmark marker; opens the popup.",
+      "purpose": "A session card: category-coloured (white ink) or team-styled (card ink, team border/artwork/glow), with bookmark marker; opens the popup. A session's own `background` image is drawn full-strength behind the card (scrim + white ink), overriding the team's.",
       "confidence": "verified"
     }
   },
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/schedule/ScheduleSessionCard.tsx" language="tsx" blast_radius="medium" current_hash="dd11e8fdd03e" review_status="verified">
+<file_context path="src/components/public/sections/schedule/ScheduleSessionCard.tsx" language="tsx" blast_radius="medium" current_hash="81fafe8b4360" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -38,7 +38,7 @@
 <!-- AUTO:BEGIN owns -->
 - [fn] LevelBadge (exported) — Level pill: the level colour with white text, else a translucent pill in the surrounding ink. [verified]
 - [fn] HalfBodyPhoto — One artist photo cropped to the upper half of the body (drawn at 200% x the artist's scale, top-aligned, clipped). [verified]
-- [fn] SessionCard (exported) — A session card: category-coloured (white ink) or team-styled (card ink, team border/artwork/glow), with bookmark marker; opens the popup. [verified]
+- [fn] SessionCard (exported) — A session card: category-coloured (white ink) or team-styled (card ink, team border/artwork/glow), with bookmark marker; opens the popup. A session's own `background` image is drawn full-strength behind the card (scrim + white ink), overriding the team's. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

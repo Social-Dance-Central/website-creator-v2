@@ -10,7 +10,7 @@
         "src/components/editor/"
       ],
       "node_count": 654,
-      "edge_count": 3172
+      "edge_count": 3174
     },
     {
       "file": "graph.part-02.json",
@@ -72,8 +72,8 @@
       "function": 2150
     },
     "edges_by_relationship": {
-      "calls": 3672,
-      "imports": 4219,
+      "calls": 3673,
+      "imports": 4220,
       "instantiates": 6,
       "shares_data_with": 186
     },

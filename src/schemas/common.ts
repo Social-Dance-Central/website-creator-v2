@@ -217,6 +217,9 @@ export const scheduleSessionSchema = z.object({
   track: z.string().optional(),
   location: z.string().optional(),
   description: z.string().optional(),
+  /** Background artwork behind this session's card (image URL). Takes precedence
+   *  over the team's `background` when set. */
+  background: z.string().optional(),
 }).loose();
 
 export const pricingTierSchema = z.object({

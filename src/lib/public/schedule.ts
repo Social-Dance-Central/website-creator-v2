@@ -108,6 +108,8 @@ export interface PublicScheduleSession {
   location?: string;
   /** Rich-text HTML. */
   description?: string;
+  /** Background artwork behind the card; takes precedence over the team's `background`. */
+  background?: string;
 }
 
 export interface PublicSchedule {
@@ -266,6 +268,7 @@ export function toSchedule(content: ScheduleContentInput, language?: string): Pu
       track: nonEmpty(item.track),
       location: nonEmpty(item.location),
       description: nonEmpty(item.description),
+      background: nonEmpty(item.background),
     };
   });
   return {

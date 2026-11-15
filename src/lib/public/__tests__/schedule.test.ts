@@ -70,6 +70,17 @@ describe("toSchedule", () => {
     expect(schedule.sessions[1]).toMatchObject({ artists: "Ana", subtitle: undefined });
   });
 
+  it("reads a session's own card background and drops a blank one", () => {
+    const schedule = toSchedule({ ...base, sessions: [
+      session({ id: "a", background: "https://cdn.example/neon.jpg" }),
+      session({ id: "b", background: "   " }),
+      session({ id: "c" }),
+    ] });
+    expect(schedule.sessions[0]?.background).toBe("https://cdn.example/neon.jpg");
+    expect(schedule.sessions[1]?.background).toBeUndefined();
+    expect(schedule.sessions[2]?.background).toBeUndefined();
+  });
+
   it("tolerates junk and legacy items without ids", () => {
     const schedule = toSchedule({
       days: [null, "x", { label: "Sunday" }],

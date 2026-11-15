@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
+import { ImageUpload } from "@/components/editor/shared/ImageUpload";
 import { RichTextEditor } from "@/components/editor/shared/RichTextEditor";
 import { ALL_ROOMS } from "@/lib/public/schedule";
 import { sessionRowMeta, timeInputValue, type ScheduleContent } from "@/lib/editor/schedule-editing";
@@ -237,6 +238,15 @@ export function SessionDetail({ session, content, allRoomsLabel, pageId, onBack,
             placeholder={t("Place name")}
           />
         </FieldRow>
+        <div className="space-y-1">
+          <ImageUpload
+            label={t("Card background (optional)")}
+            value={session.background ?? ""}
+            onChange={(url) => { onChange({ background: url }); }}
+            pageId={pageId}
+          />
+          <PanelNote>{t("Artwork shown behind this session's card. Overrides the team's background.")}</PanelNote>
+        </div>
         <FieldRow label={t("Description")} help={t("Shown in the session popup.")}>
           <RichTextEditor
             content={session.description ?? ""}
