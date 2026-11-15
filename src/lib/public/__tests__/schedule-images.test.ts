@@ -6,7 +6,7 @@ const CDN = "https://media.socialdancecentral.com";
 
 describe("scheduleImageSrc", () => {
   it("serves media-CDN uploads as resized WebP variants, sized per slot", () => {
-    expect(scheduleImageSrc(`${CDN}/p/artist.png`, "artistCard")).toBe(variantUrlForUrl(`${CDN}/p/artist.png`, 400));
+    expect(scheduleImageSrc(`${CDN}/p/artist.png`, "artistCard")).toBe(variantUrlForUrl(`${CDN}/p/artist.png`, 900));
     expect(scheduleImageSrc(`${CDN}/p/artist.png`, "artistPopup")).toBe(variantUrlForUrl(`${CDN}/p/artist.png`, 600));
     expect(scheduleImageSrc(`${CDN}/p/team-bg.jpg`, "teamBackgroundSmall")).toBe(variantUrlForUrl(`${CDN}/p/team-bg.jpg`, 400));
     expect(scheduleImageSrc(`${CDN}/p/team-bg.jpg`, "teamBackground")).toBe(variantUrlForUrl(`${CDN}/p/team-bg.jpg`, 900));
@@ -14,7 +14,7 @@ describe("scheduleImageSrc", () => {
 
   it("builds real variant keys, not the original", () => {
     const src = scheduleImageSrc(`${CDN}/p/artist.png`, "artistCard");
-    expect(src).toContain("__w400.");
+    expect(src).toContain("__w900.");
     expect(src.endsWith(".webp")).toBe(true);
     expect(scheduleImageSrc(`${CDN}/p/artist.png`, "artistCard")).not.toBe(`${CDN}/p/artist.png`);
   });
@@ -34,7 +34,7 @@ describe("scheduleImageSrc", () => {
 
   it("attaches the variant recovery handlers to the original upload", () => {
     const props = scheduleImage(`${CDN}/p/artist.png`, "artistCard");
-    expect(props.src).toBe(variantUrlForUrl(`${CDN}/p/artist.png`, 400));
+    expect(props.src).toBe(variantUrlForUrl(`${CDN}/p/artist.png`, 900));
     expect(typeof props.onError).toBe("function");
     expect(typeof props.ref).toBe("function");
   });

@@ -6,7 +6,7 @@
   "path": "src/lib/public/schedule-images.ts",
   "purpose": "Display URLs for festival imagery (artist photos, team emblems, logos, backgrounds): the media CDN resized variant per slot, with the variant-recovery handlers, instead of the original upload.",
   "confidence": "heuristic",
-  "reviewed_hash": "e2b8a9a1f6a4",
+  "reviewed_hash": "51d69a4ed18e",
   "symbols": {
     "scheduleImage": {
       "purpose": "src plus onError/ref variant-recovery handlers to spread onto an img, falling back to the original upload when a variant is missing.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/schedule-images.ts" language="ts" blast_radius="high" current_hash="e2b8a9a1f6a4" review_status="verified">
+<file_context path="src/lib/public/schedule-images.ts" language="ts" blast_radius="high" current_hash="51d69a4ed18e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

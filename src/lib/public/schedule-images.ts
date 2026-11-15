@@ -30,8 +30,9 @@ export type ScheduleImageSlot =
   | "competitionLogo";
 
 const SLOTS = {
-  /** Half-body photo in a grid card (a ~100-300 px tall slot). */
-  artistCard: { width: 400 },
+  /** Half-body photo in a grid card (a ~100-300 px tall slot); 900 so it stays
+   *  crisp on high-DPR phones and in the editor's scaled-up preview. */
+  artistCard: { width: 900 },
   /** Photo in the session popup (~224 px tall, popup max-w-md). */
   artistPopup: { width: 600 },
   /** Team emblem (40-160 px tall). */
