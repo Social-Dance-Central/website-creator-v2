@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/schedule/ScheduleSessionCard.tsx",
   "purpose": "One session card of the Schedule section (a button that opens the popup, or toggles the bookmark in header edit mode): heading, artists, time, level badge + category tag, bookmark ring/icon and the always-reserved image area with half-body artist photos else the team emblem. Also exports LevelBadge (shared with the popup). Export-safe.",
   "confidence": "verified",
-  "reviewed_hash": "81fafe8b4360",
+  "reviewed_hash": "58fc55f40c0c",
   "symbols": {
     "HalfBodyPhoto": {
       "purpose": "One artist photo cropped to the upper half of the body (drawn at 200% x the artist's scale, top-aligned, clipped).",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/schedule/ScheduleSessionCard.tsx" language="tsx" blast_radius="medium" current_hash="81fafe8b4360" review_status="verified">
+<file_context path="src/components/public/sections/schedule/ScheduleSessionCard.tsx" language="tsx" blast_radius="medium" current_hash="58fc55f40c0c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

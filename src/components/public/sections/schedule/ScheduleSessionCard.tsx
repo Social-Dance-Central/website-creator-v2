@@ -148,7 +148,7 @@ export function SessionCard({ session, photos, colour, category, level, team, co
       {session.background ? (
         <>
           <img
-            {...scheduleImage(session.background, "teamBackgroundSmall")}
+            {...scheduleImage(session.background, "teamBackground")}
             alt=""
             className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
             loading="lazy"
@@ -159,7 +159,7 @@ export function SessionCard({ session, photos, colour, category, level, team, co
         </>
       ) : team?.background ? (
         <img
-          {...scheduleImage(team.background, "teamBackgroundSmall")}
+          {...scheduleImage(team.background, "teamBackground")}
           alt=""
           className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-35"
           loading="lazy"
