@@ -80,17 +80,30 @@ export function SessionDialog({
       >
         <div
           className="relative px-6 pb-4 pt-8"
-          style={team ? undefined : { backgroundColor: categoryColor(category) }}
+          style={team || session.background ? undefined : { backgroundColor: categoryColor(category) }}
         >
-          {team?.background && (
+          {session.background ? (
+            <img
+              {...scheduleImage(session.background, "teamBackground")}
+              alt=""
+              className="absolute inset-0 h-full w-full object-cover object-center"
+              aria-hidden
+            />
+          ) : team?.background ? (
             <img
               {...scheduleImage(team.background, "teamBackground")}
               alt=""
               className="absolute inset-0 h-full w-full object-cover object-center"
               aria-hidden
             />
-          )}
-          {team && <div className="absolute inset-0 bg-black/45" aria-hidden />}
+          ) : null}
+          {/* A session's own artwork reads as a hero (nothing sits over it but a bottom
+              photo/emblem) → a soft bottom-weighted scrim; a team header keeps its flat dim. */}
+          {session.background ? (
+            <div className="absolute inset-0 bg-gradient-to-t from-black/55 to-black/15" aria-hidden />
+          ) : team ? (
+            <div className="absolute inset-0 bg-black/45" aria-hidden />
+          ) : null}
           <div className="relative z-10 flex h-56 items-end justify-center gap-1">
             {photos.length > 0 ? photos.map((artist) => (
               <img

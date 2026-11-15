@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/sections/schedule/ScheduleSessionDialog.tsx",
-  "purpose": "The Schedule section's session popup: artists' whole photos (or team emblem) over the category/team backdrop, eyebrow, title, artists, time, place, level badge, rich-text description and the add/remove my-schedule button; portalled into the page's themed root. Renders nothing without a session. Export-safe.",
+  "purpose": "The Schedule section's session popup: artists' whole photos (or team emblem) over the header backdrop (the session's own `background` image, else the team's, else the category colour), eyebrow, title, artists, time, place, level badge, rich-text description and the add/remove my-schedule button; portalled into the page's themed root. Renders nothing without a session. Export-safe.",
   "confidence": "verified",
-  "reviewed_hash": "5d7a24b70e45",
+  "reviewed_hash": "a2849c9faf37",
   "symbols": {
     "SessionDialog": {
       "purpose": "Session popup for one session; portals into the themed root so it inherits theme variables.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/schedule/ScheduleSessionDialog.tsx" language="tsx" blast_radius="medium" current_hash="5d7a24b70e45" review_status="verified">
+<file_context path="src/components/public/sections/schedule/ScheduleSessionDialog.tsx" language="tsx" blast_radius="medium" current_hash="a2849c9faf37" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
