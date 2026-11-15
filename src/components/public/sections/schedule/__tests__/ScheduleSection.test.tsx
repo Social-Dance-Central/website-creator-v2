@@ -582,6 +582,28 @@ describe("ScheduleSection", () => {
     sessions: [{ id: "s", dayId: "sat", title: "Team practice", artists: "Ana", start: "16:15", roomId: "r1", categoryId: "tc", teamId: "red" }],
   };
 
+  it("draws a session's own background behind its card, overriding the team's", () => {
+    const content = {
+      days: [{ id: "sat", label: "Saturday" }],
+      rooms: [{ id: "r1", name: "Room 1" }],
+      categories: [{ id: "ev", label: "Event", color: "#B5410F" }],
+      teams: [{ id: "red", name: "Red", fullName: "Red Team", color: "#B91C1C", background: "https://cdn.test/red-bg.webp" }],
+      sessions: [
+        { id: "party", dayId: "sat", title: "Neon Party", noArtist: true, start: "22:00", roomId: "r1", categoryId: "ev", teamId: "red", background: "https://cdn.test/neon-bg.webp" },
+      ],
+    };
+    render(<ScheduleSection schedule={toSchedule(content)} sectionId="s1" />);
+    const card = screen.getByRole("button", { name: /Neon Party/ });
+    const imgs = Array.from(card.querySelectorAll("img"));
+    // The session's own background is drawn; the team's is not.
+    expect(imgs.some((i) => i.getAttribute("src")?.includes("neon-bg.webp"))).toBe(true);
+    expect(imgs.some((i) => i.getAttribute("src")?.includes("red-bg.webp"))).toBe(false);
+    // Session artwork is full-strength (no 35% team dimming) and white ink is used.
+    const bg = imgs.find((i) => i.getAttribute("src")?.includes("neon-bg.webp"));
+    expect(bg?.className).not.toContain("opacity-35");
+    expect(within(card).getByText("Neon Party")).toHaveClass("text-white");
+  });
+
   it("styles a team's session with the team, a halo and a pulsing emblem in the popup", async () => {
     const user = userEvent.setup();
     render(<ScheduleSection schedule={toSchedule(teamContent)} sectionId="s1" />);

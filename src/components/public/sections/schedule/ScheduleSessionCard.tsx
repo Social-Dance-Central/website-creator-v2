@@ -103,9 +103,14 @@ export function SessionCard({ session, photos, colour, category, level, team, co
   // Without artists the title is the heading, over the session's own subtitle (if any).
   const subtitle = session.artists ? session.title : session.subtitle;
   const isWide = session.roomId === ALL_ROOMS;
+  // A session's own background image sits behind the whole card.
+  const hasBg = Boolean(session.background);
   // Category cards sit on a saturated category colour → white text. Team cards sit
   // on the theme's card colour (light on light themes) → the card's own text colour.
-  const ink = team ? "text-card-foreground" : "text-white";
+  // A session background image overrides both: white ink with a shadow for readability.
+  const ink = team && !hasBg ? "text-card-foreground" : "text-white";
+  // Tag pills: over a session image a dark semi-solid pill keeps them readable.
+  const plainTag = hasBg ? "bg-black/45" : team ? PLAIN_TAG_ON_TEAM : PLAIN_TAG;
   // The accessible name carries everything the card shows: title, artists, time, room, team
   // (otherwise only its colours and emblem, whose alt the name hides), level, category.
   const label = [
@@ -140,7 +145,19 @@ export function SessionCard({ session, photos, colour, category, level, team, co
         boxShadow: [bookmarked && BOOKMARK_RING, team && glow(teamColor(team), 16, 33)].filter(Boolean).join(", ") || undefined,
       }}
     >
-      {team?.background && (
+      {session.background ? (
+        <>
+          <img
+            {...scheduleImage(session.background, "teamBackgroundSmall")}
+            alt=""
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
+            loading="lazy"
+            aria-hidden
+          />
+          {/* Scrim so the white heading/subtitle stay readable over any artwork. */}
+          <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-black/45" aria-hidden />
+        </>
+      ) : team?.background ? (
         <img
           {...scheduleImage(team.background, "teamBackgroundSmall")}
           alt=""
@@ -148,7 +165,7 @@ export function SessionCard({ session, photos, colour, category, level, team, co
           loading="lazy"
           aria-hidden
         />
-      )}
+      ) : null}
       {bookmarked && (
         <Bookmark className={cn("absolute right-1.5 top-1.5 z-10 h-4 w-4 fill-current", ink)} aria-hidden />
       )}
@@ -168,7 +185,7 @@ export function SessionCard({ session, photos, colour, category, level, team, co
             ink,
             compact ? "text-[11px]" : "text-sm",
           )}
-          style={{ ...HEADING_FONT, textShadow: team ? undefined : READABLE_SHADOW }}
+          style={{ ...HEADING_FONT, textShadow: team && !hasBg ? undefined : READABLE_SHADOW }}
         >
           {heading}
         </span>
@@ -182,13 +199,13 @@ export function SessionCard({ session, photos, colour, category, level, team, co
             category/type as a translucent pill in the card ink. */}
         {(level || category?.label.trim()) && (
           <span className={cn("mt-1 flex flex-wrap gap-1", ink, compact ? "text-[9px]" : "text-[10px]")}>
-            {level && <LevelBadge level={level} plainClassName={team ? PLAIN_TAG_ON_TEAM : PLAIN_TAG} />}
+            {level && <LevelBadge level={level} plainClassName={plainTag} />}
             {category?.label.trim() && (
               <span
                 data-session-category={category.id}
                 className={cn(
                   "inline-flex max-w-full items-center truncate rounded-full px-2 py-0.5 font-semibold leading-none",
-                  team ? PLAIN_TAG_ON_TEAM : PLAIN_TAG,
+                  plainTag,
                 )}
               >
                 {category.label}
