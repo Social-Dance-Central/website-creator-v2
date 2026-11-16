@@ -6,7 +6,7 @@
   "path": "src/components/public/manage/manage-ui.ts",
   "purpose": "Shared bits of the /manage screens: control classes, the site-language translator, the person search (incl. codes and tickets), pass kinds (Artist / Quest Dancer tickets count as a full pass), shared ticket emails, subtitles and formatRef.",
   "confidence": "verified",
-  "reviewed_hash": "5a7b1d383fea",
+  "reviewed_hash": "cf8cdc405e23",
   "symbols": {
     "attendeeSubtitle": {
       "purpose": "Ticket types (or ids) of valid tickets, else the legacy ticket id, then the email.",
@@ -95,7 +95,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/manage-ui.ts" language="ts" blast_radius="high" current_hash="5a7b1d383fea" review_status="verified">
+<file_context path="src/components/public/manage/manage-ui.ts" language="ts" blast_radius="high" current_hash="cf8cdc405e23" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

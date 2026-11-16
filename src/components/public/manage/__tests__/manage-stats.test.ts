@@ -72,12 +72,32 @@ describe("computeManageStats", () => {
     expect(stats.categories).toEqual({ participant: 2, artist: 0, quest: 1, none: 1 });
     // a2 holds a Battle pass; a1 Full; a3 (Quest Dancer) counts as a Full pass.
     expect(stats.passKinds).toEqual([{ name: "Full pass", count: 2 }, { name: "Battle pass", count: 1 }]);
-    // Houses ranked, ties by name; a4 has none.
-    expect(stats.houses).toEqual([{ name: "Eledancers", count: 2 }, { name: "Spinvokers", count: 1 }]);
-    expect(stats.noHouse).toBe(1);
+    // Whole roster: houses ranked, ties by name; a4 has none.
+    expect(stats.housesByCategory.all).toEqual({ houses: [{ name: "Eledancers", count: 2 }, { name: "Spinvokers", count: 1 }], noHouse: 1 });
+    // Per-category splits.
+    expect(stats.housesByCategory.participant).toEqual({ houses: [{ name: "Eledancers", count: 2 }], noHouse: 0 });
+    expect(stats.housesByCategory.quest).toEqual({ houses: [{ name: "Spinvokers", count: 1 }], noHouse: 0 });
+    expect(stats.housesByCategory.artist).toEqual({ houses: [], noHouse: 0 });
     expect(stats.linked).toBe(1);
     expect(stats.checkedIn).toBe(2);
     expect(stats.profilePublic).toBe(2);
+    // a1 is linked (has email); a2/a3 have no email; a4 has no ticket — 3 need an email.
+    expect(stats.noEmail).toBe(3);
+  });
+
+  it("counts a friend on a group order (only the buyer's email, no holder email) as needing an email", () => {
+    const attendees: Attendee[] = [
+      attendee({ id: "buyer", email: null }),
+      attendee({ id: "friend", email: null }),
+    ];
+    const tickets: TicketsByAttendee = new Map([
+      // Buyer's own ticket carries their holder email; the friend's carries only the buyer's email.
+      ["buyer", [ticket({ attendee_id: "buyer", holder_email: "buyer@x.test", buyer_email: "buyer@x.test", match_email: "buyer@x.test" })]],
+      ["friend", [ticket({ attendee_id: "friend", holder_email: null, buyer_email: "buyer@x.test", match_email: "buyer@x.test" })]],
+    ]);
+    const stats = computeManageStats(attendees, tickets);
+    // The buyer has their own email; the friend does not.
+    expect(stats.noEmail).toBe(1);
   });
 
   it("is all zeros for an empty roster", () => {
@@ -85,9 +105,15 @@ describe("computeManageStats", () => {
     expect(stats).toEqual({
       total: 0,
       roles: { rotation: 0, leader: 0, follower: 0, other: 0, unset: 0 },
-      linked: 0, checkedIn: 0, profilePublic: 0,
+      linked: 0, checkedIn: 0, profilePublic: 0, noEmail: 0,
       categories: { artist: 0, quest: 0, participant: 0, none: 0 },
-      houses: [], noHouse: 0, passKinds: [],
+      housesByCategory: {
+        all: { houses: [], noHouse: 0 },
+        artist: { houses: [], noHouse: 0 },
+        quest: { houses: [], noHouse: 0 },
+        participant: { houses: [], noHouse: 0 },
+      },
+      passKinds: [],
     });
   });
 });

@@ -213,14 +213,24 @@ export interface ManageStats {
   checkedIn: number;
   /** People who made their profile public. */
   profilePublic: number;
+  /** People with no email of their own (not linked; no own/assigned email; no ticket holder email —
+   *  only a buyer's shared email, or none): they can't link the app until someone adds one. */
+  noEmail: number;
   /** People by pass category (one per person, Artist/Quest Dancer winning). */
   categories: Record<TicketCategory, number>;
-  /** People by house/team, most first (ties by name); the festival sets the names, so they are not fixed. */
-  houses: { name: string; count: number }[];
-  /** People with no house set. */
-  noHouse: number;
+  /** The house/team split, as a whole ("all") and filtered to one pass category (Stats tab filter). */
+  housesByCategory: Record<HouseFilter, HouseSplit>;
   /** People by pass kind (Full pass, Battle pass, …), most first; a person is counted in each distinct kind they hold. */
   passKinds: { name: string; count: number }[];
+}
+
+/** The categories the Stats "Houses" card can be filtered to. */
+export type HouseFilter = "all" | "artist" | "quest" | "participant";
+export interface HouseSplit {
+  /** People by house/team, most first (ties by name). */
+  houses: { name: string; count: number }[];
+  /** People in this group with no house set. */
+  noHouse: number;
 }
 
 /** The entries of a name→count map, most first and ties by name. */
@@ -233,33 +243,45 @@ function rankedCounts(counts: ReadonlyMap<string, number>): { name: string; coun
 export function computeManageStats(attendees: readonly Attendee[], tickets: TicketsByAttendee): ManageStats {
   const roles = { rotation: 0, leader: 0, follower: 0, other: 0, unset: 0 };
   const categories = { artist: 0, quest: 0, participant: 0, none: 0 };
-  const houseCounts = new Map<string, number>();
+  const houseMaps: Record<HouseFilter, Map<string, number>> = { all: new Map(), artist: new Map(), quest: new Map(), participant: new Map() };
+  const noHouse: Record<HouseFilter, number> = { all: 0, artist: 0, quest: 0, participant: 0 };
   const passKindCounts = new Map<string, number>();
   let linked = 0;
   let checkedIn = 0;
   let profilePublic = 0;
-  let noHouse = 0;
+  let noEmail = 0;
   for (const a of attendees) {
     roles[danceRoleBucket(a.dance_role) ?? "unset"] += 1;
     const personTickets = tickets.get(a.id) ?? [];
-    categories[personTicketCategory(personTickets)] += 1;
+    const cat = personTicketCategory(personTickets);
+    categories[cat] += 1;
     for (const kind of passKindsOf(personTickets)) passKindCounts.set(kind, (passKindCounts.get(kind) ?? 0) + 1);
+    // The house split counts everyone under "all", and the artist/quest/participant filters under their own group.
+    const buckets: HouseFilter[] = cat === "none" ? ["all"] : ["all", cat];
     const house = a.team?.trim();
-    if (house) houseCounts.set(house, (houseCounts.get(house) ?? 0) + 1);
-    else noHouse += 1;
+    for (const b of buckets) {
+      if (house) houseMaps[b].set(house, (houseMaps[b].get(house) ?? 0) + 1);
+      else noHouse[b] += 1;
+    }
+    // "Has an email set up" = already linked, or an own/assigned email, or a ticket carrying THEIR
+    // holder email. A quest dancer/artist with none, or a friend on a group order whose ticket has
+    // only the buyer's email (no holder email), counts as needing one.
+    const hasEmail = Boolean(a.user_id) || Boolean(a.email) || Boolean(a.assigned_email) || personTickets.some((t) => t.status === "valid" && Boolean(t.holder_email));
+    if (!hasEmail) noEmail += 1;
     if (a.user_id) linked += 1;
     if (a.checked_in_at) checkedIn += 1;
     if (a.profile_public) profilePublic += 1;
   }
+  const split = (b: HouseFilter): HouseSplit => ({ houses: rankedCounts(houseMaps[b]), noHouse: noHouse[b] });
   return {
     total: attendees.length,
     roles,
     linked,
     checkedIn,
     profilePublic,
+    noEmail,
     categories,
-    houses: rankedCounts(houseCounts),
-    noHouse,
+    housesByCategory: { all: split("all"), artist: split("artist"), quest: split("quest"), participant: split("participant") },
     passKinds: rankedCounts(passKindCounts),
   };
 }
