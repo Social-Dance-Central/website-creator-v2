@@ -232,6 +232,13 @@ const MANAGE_STRINGS = {
     es: "¿Un amigo compró esta entrada? Escribe el correo con el que entrará en la app.",
     ca: "Un amic ha comprat aquesta entrada? Escriu el correu amb què entrarà a l'app.",
   },
+  // A person with no email on file (e.g. a quest dancer or artist): any staff can add one so they can link the app.
+  addEmail: { en: "Add email", es: "Añadir correo", ca: "Afegeix correu" },
+  addEmailHint: {
+    en: "No email on file. Type one so they can sign in to the app and get their pass.",
+    es: "No hay correo guardado. Escribe uno para que pueda entrar en la app y tener su pase.",
+    ca: "No hi ha cap correu desat. Escriu-ne un perquè pugui entrar a l'app i tenir el seu passi.",
+  },
   unlinkAccount: { en: "Unlink app account", es: "Desvincular la cuenta de la app", ca: "Desvincula el compte de l'app" },
   confirmUnlink: {
     en: "Unlink {name}'s app account? Their email won't link to this person again by itself.",

@@ -75,6 +75,13 @@ export function AttendeeDetail({
   const replacing = Boolean(attendee.wristband_id);
   const kinds = passKindsOf(tickets);
   const mayGive = sharedEmails !== undefined && canGiveTicket(attendee, tickets, sharedEmails);
+  // A person who cannot sign in yet: not linked, and no email anywhere (own or on a ticket). Any staff
+  // may add one so they can link their app account — organizer_set_assigned_email allows organizers,
+  // not just admins (schema 19), and the sign-in/claim flow matches assigned_email.
+  const linkable = attendee.user_id !== undefined && !attendee.user_id;
+  const ticketEmail = tickets.some((t) => t.status === "valid" && Boolean(t.match_email));
+  const needsEmail = linkable && !attendee.email && !ticketEmail;
+  const showEmail = mayGive || needsEmail;
 
   const assign = async (raw: string, confirmed = false) => {
     if (busy) return;
@@ -178,17 +185,19 @@ export function AttendeeDetail({
         )}
       </div>
 
-      {mayGive &&
+      {showEmail &&
         (giving === null ? (
           <div>
-            <button type="button" onClick={() => { setGiveError(null); setGiving(attendee.assigned_email ?? ""); }} className={ghostButton} data-testid="give-ticket">
-              {attendee.assigned_email ? text("giveTicketChange") : text("giveTicketAdd")}
+            <button type="button" onClick={() => { setGiveError(null); setGiving(attendee.assigned_email ?? ""); }} className={ghostButton} data-testid={needsEmail ? "add-email" : "give-ticket"}>
+              {needsEmail
+                ? attendee.assigned_email ? text("changeEmail") : text("addEmail")
+                : attendee.assigned_email ? text("giveTicketChange") : text("giveTicketAdd")}
             </button>
           </div>
         ) : (
           <form onSubmit={(event) => { void give(event); }} className="flex flex-col gap-2" data-testid="give-ticket-form">
             <label className="text-sm font-medium" htmlFor="give-ticket-email">
-              {text("giveTicketHint")}
+              {needsEmail ? text("addEmailHint") : text("giveTicketHint")}
             </label>
             <input
               id="give-ticket-email"

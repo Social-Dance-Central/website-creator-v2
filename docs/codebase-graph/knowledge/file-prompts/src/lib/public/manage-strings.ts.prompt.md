@@ -6,7 +6,7 @@
   "path": "src/lib/public/manage-strings.ts",
   "purpose": "Built-in en/es/ca translations of every /manage string (roles, points scanner) and friendly error, with ui-strings' fallback to English; separate so public pages do not ship them.",
   "confidence": "verified",
-  "reviewed_hash": "e1679fa1f1fa",
+  "reviewed_hash": "9f8c4542103d",
   "symbols": {
     "MANAGE_STRING_KEYS": {
       "purpose": "All keys, for completeness tests.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/manage-strings.ts" language="ts" blast_radius="high" current_hash="e1679fa1f1fa" review_status="verified">
+<file_context path="src/lib/public/manage-strings.ts" language="ts" blast_radius="high" current_hash="9f8c4542103d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

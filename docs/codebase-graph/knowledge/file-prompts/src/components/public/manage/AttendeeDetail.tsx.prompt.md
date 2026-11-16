@@ -6,7 +6,7 @@
   "path": "src/components/public/manage/AttendeeDetail.tsx",
   "purpose": "One person on /manage: code, pass kind, team, status, tickets; attach or replace (with a reason) the band; admins unlink the app account; the door gives a friend's ticket to their email (schema 23).",
   "confidence": "verified",
-  "reviewed_hash": "11e761c3acda",
+  "reviewed_hash": "9a99d4d938c8",
   "symbols": {
     "AttendeeDetail": {
       "purpose": "Person view; replacing asks lost/damaged/swap (lost and damaged block the old band); 'Edit details' opens AttendeeForm.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/AttendeeDetail.tsx" language="tsx" blast_radius="medium" current_hash="11e761c3acda" review_status="verified">
+<file_context path="src/components/public/manage/AttendeeDetail.tsx" language="tsx" blast_radius="medium" current_hash="9a99d4d938c8" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
