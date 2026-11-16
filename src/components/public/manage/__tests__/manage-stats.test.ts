@@ -1,0 +1,93 @@
+import { describe, expect, it } from "vitest";
+import type { Attendee, Ticket } from "@/lib/public/organizer-api";
+import { computeManageStats, danceRoleBucket, personTicketCategory, type TicketsByAttendee } from "../manage-ui";
+
+function attendee(over: Partial<Attendee> = {}): Attendee {
+  return {
+    id: "a1", name: "Person", email: null, ticket_id: null, wristband_id: null, profile_public: false,
+    photo_url: null, bio: null, instagram: null, website: null, notes: null, wristband_attached_at: null,
+    updated_at: "2026-11-16T00:00:00Z", ref: "ABCDEF1", kind: "ticket", user_id: null, checked_in_at: null,
+    team: null, dance_role: null, ...over,
+  };
+}
+
+function ticket(over: Partial<Ticket> = {}): Ticket {
+  return {
+    id: "t1", attendee_id: "a1", source: "manual", external_id: "X1", order_ref: null, ticket_type: "Full Pass",
+    holder_name: null, holder_email: null, buyer_email: null, match_email: null, status: "valid",
+    missing_since: null, email_changed_at: null, pass_kind: "Full pass", buyer_name: null, holder_alias: null, ...over,
+  };
+}
+
+describe("danceRoleBucket", () => {
+  it("buckets the free-text spellings people enter", () => {
+    expect(danceRoleBucket("Leader")).toBe("leader");
+    expect(danceRoleBucket("Follower")).toBe("follower");
+    expect(danceRoleBucket("Role Rotation")).toBe("rotation");
+    expect(danceRoleBucket("Rolerotation")).toBe("rotation");
+    expect(danceRoleBucket("Switch")).toBe("rotation");
+    expect(danceRoleBucket("Something else")).toBe("other");
+  });
+
+  it("is null when unset", () => {
+    expect(danceRoleBucket(null)).toBeNull();
+    expect(danceRoleBucket("")).toBeNull();
+    expect(danceRoleBucket("   ")).toBeNull();
+  });
+});
+
+describe("personTicketCategory", () => {
+  it("prefers Artist, then Quest Dancer, over a plain participant", () => {
+    expect(personTicketCategory([ticket({ ticket_type: "Artist" })])).toBe("artist");
+    expect(personTicketCategory([ticket({ ticket_type: "Quest Dancer" })])).toBe("quest");
+    expect(personTicketCategory([ticket({ ticket_type: "Mystery Full Pass" })])).toBe("participant");
+    // Artist wins when a person holds more than one ticket.
+    expect(personTicketCategory([ticket({ ticket_type: "Full Pass" }), ticket({ id: "t2", ticket_type: "Artist" })])).toBe("artist");
+  });
+
+  it("ignores void tickets and reports nobody with a valid one as none", () => {
+    expect(personTicketCategory([ticket({ status: "void", ticket_type: "Artist" })])).toBe("none");
+    expect(personTicketCategory([])).toBe("none");
+  });
+});
+
+describe("computeManageStats", () => {
+  it("counts roles, pass categories, houses, pass kinds, linked accounts, check-ins and public profiles", () => {
+    const attendees: Attendee[] = [
+      attendee({ id: "a1", dance_role: "Leader", team: "Eledancers", user_id: "u1", checked_in_at: "2026-11-16T10:00:00Z", profile_public: true }),
+      attendee({ id: "a2", dance_role: "Follower", team: "Eledancers", profile_public: true }),
+      attendee({ id: "a3", dance_role: "Role Rotation", team: "Spinvokers", checked_in_at: "2026-11-16T11:00:00Z" }),
+      attendee({ id: "a4", dance_role: null, team: null }),
+    ];
+    const tickets: TicketsByAttendee = new Map([
+      ["a1", [ticket({ attendee_id: "a1", ticket_type: "Full Pass", pass_kind: "Full pass" })]],
+      ["a2", [ticket({ attendee_id: "a2", ticket_type: "Battle Pass", pass_kind: "Battle pass" })]],
+      ["a3", [ticket({ attendee_id: "a3", ticket_type: "Quest Dancer", pass_kind: "Full pass" })]],
+      // a4 has no ticket.
+    ]);
+
+    const stats = computeManageStats(attendees, tickets);
+    expect(stats.total).toBe(4);
+    expect(stats.roles).toEqual({ rotation: 1, leader: 1, follower: 1, other: 0, unset: 1 });
+    expect(stats.categories).toEqual({ participant: 2, artist: 0, quest: 1, none: 1 });
+    // a2 holds a Battle pass; a1 Full; a3 (Quest Dancer) counts as a Full pass.
+    expect(stats.passKinds).toEqual([{ name: "Full pass", count: 2 }, { name: "Battle pass", count: 1 }]);
+    // Houses ranked, ties by name; a4 has none.
+    expect(stats.houses).toEqual([{ name: "Eledancers", count: 2 }, { name: "Spinvokers", count: 1 }]);
+    expect(stats.noHouse).toBe(1);
+    expect(stats.linked).toBe(1);
+    expect(stats.checkedIn).toBe(2);
+    expect(stats.profilePublic).toBe(2);
+  });
+
+  it("is all zeros for an empty roster", () => {
+    const stats = computeManageStats([], new Map());
+    expect(stats).toEqual({
+      total: 0,
+      roles: { rotation: 0, leader: 0, follower: 0, other: 0, unset: 0 },
+      linked: 0, checkedIn: 0, profilePublic: 0,
+      categories: { artist: 0, quest: 0, participant: 0, none: 0 },
+      houses: [], noHouse: 0, passKinds: [],
+    });
+  });
+});

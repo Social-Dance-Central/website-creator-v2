@@ -17,7 +17,7 @@
  * Export-safe.
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ScanLine, ShieldCheck, Trophy, Users } from "lucide-react";
+import { BarChart3, ScanLine, ShieldCheck, Trophy, Users } from "lucide-react";
 import { loadManageChoice, saveManageChoice } from "@/lib/public/manage-sync";
 import { organizerRoleOf, type OrganizerApi, type OrganizerRole, type OrganizerSession, type PointsAward, type Ticket, type WristbandBlock } from "@/lib/public/organizer-api";
 import { scheduleFromSections } from "@/lib/public/schedule";
@@ -28,11 +28,12 @@ import { ErrorNotice } from "./ErrorNotice";
 import { ManageTeamsContext } from "./PersonPass";
 import { ScanPanel } from "./ScanPanel";
 import { ScorePanel } from "./ScorePanel";
+import { StatsPanel } from "./StatsPanel";
 import { SyncStatus } from "./SyncStatus";
 import { sharedTicketEmails, useManageText } from "./manage-ui";
 import { useManageData, type ManageDevice } from "./use-manage-data";
 
-type Tab = "scan" | "attendees" | "points" | "team";
+type Tab = "scan" | "attendees" | "stats" | "points" | "team";
 
 interface WorkspaceProps {
   api: OrganizerApi;
@@ -131,7 +132,7 @@ function ListWorkspace({ api: projectApi, session, device, page, isAdmin }: Work
   const text = useManageText();
   const [chosenTab, setTab] = useState<Tab>("scan");
   // Viewing as door, the admin tabs are gone.
-  const tab: Tab = !isAdmin && (chosenTab === "points" || chosenTab === "team") ? "scan" : chosenTab;
+  const tab: Tab = !isAdmin && (chosenTab === "points" || chosenTab === "team" || chosenTab === "stats") ? "scan" : chosenTab;
   const sync = useManageData(projectApi, session.email, device);
   const { data, api, loading, loadError, reload, upsert, upsertTicket, remove } = sync;
   const attendees = data?.attendees ?? null;
@@ -183,7 +184,7 @@ function ListWorkspace({ api: projectApi, session, device, page, isAdmin }: Work
           [
             ["scan", text("tabScan"), ScanLine],
             ["attendees", text("tabAttendees"), Users],
-            ...(isAdmin ? ([["points", text("tabPoints"), Trophy], ["team", text("tabTeam"), ShieldCheck]] as const) : []),
+            ...(isAdmin ? ([["stats", text("tabStats"), BarChart3], ["points", text("tabPoints"), Trophy], ["team", text("tabTeam"), ShieldCheck]] as const) : []),
           ] as const
         ).map(([id, label, Icon]) => (
           <button
@@ -225,6 +226,8 @@ function ListWorkspace({ api: projectApi, session, device, page, isAdmin }: Work
       )}
       {tab === "team" ? (
         <TeamPanel api={api} me={session.email} />
+      ) : tab === "stats" ? (
+        <StatsPanel attendees={attendees} tickets={tickets} />
       ) : tab === "points" ? (
         <ScorePanel api={projectApi} page={page} device={device} admin />
       ) : tab === "scan" ? (

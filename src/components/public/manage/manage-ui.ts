@@ -164,6 +164,106 @@ export interface PointsData {
 /** The pass the codes of a batch are printed for, by code (schema 15; unlabelled codes are absent). */
 export type BandKinds = ReadonlyMap<string, string>;
 
+/**
+ * Which role bucket a person's free-text dance role falls in. The value is entered by hand or
+ * imported, so spelling varies ("Role Rotation", "Rolerotation", "Leader", "Follower", "Switch").
+ * Null when unset.
+ */
+export type DanceRoleBucket = "rotation" | "leader" | "follower" | "other";
+export function danceRoleBucket(role: string | null | undefined): DanceRoleBucket | null {
+  const r = role?.trim();
+  if (!r) return null;
+  if (/lead/i.test(r)) return "leader";
+  if (/follow/i.test(r)) return "follower";
+  if (/rol|rotat|switch|both|ambos|indistint/i.test(r)) return "rotation";
+  return "other";
+}
+
+/**
+ * The pass category a person's valid tickets put them in: an Artist or Quest Dancer ticket
+ * (by its type or pass kind, see fullPassRoleOf) wins; any other valid ticket is a participant;
+ * "none" is nobody with a valid ticket (a guest or door entry added without one).
+ */
+export type TicketCategory = "artist" | "quest" | "participant" | "none";
+export function personTicketCategory(tickets: readonly Ticket[]): TicketCategory {
+  let hasValid = false;
+  let artist = false;
+  let quest = false;
+  for (const t of tickets) {
+    if (t.status !== "valid") continue;
+    hasValid = true;
+    const role = fullPassRoleOf(t);
+    if (role && /artist/i.test(role)) artist = true;
+    else if (role) quest = true;
+  }
+  if (artist) return "artist";
+  if (quest) return "quest";
+  return hasValid ? "participant" : "none";
+}
+
+/** A roster overview (the Stats tab): counts computed from the attendees and their tickets already on the phone. */
+export interface ManageStats {
+  /** Everyone on the list. */
+  total: number;
+  /** Dance role split; `unset` is the people with no role. */
+  roles: Record<DanceRoleBucket, number> & { unset: number };
+  /** People whose app account is linked (schema 14 `user_id`). */
+  linked: number;
+  /** People who have checked in (their first wristband, schema 14). */
+  checkedIn: number;
+  /** People who made their profile public. */
+  profilePublic: number;
+  /** People by pass category (one per person, Artist/Quest Dancer winning). */
+  categories: Record<TicketCategory, number>;
+  /** People by house/team, most first (ties by name); the festival sets the names, so they are not fixed. */
+  houses: { name: string; count: number }[];
+  /** People with no house set. */
+  noHouse: number;
+  /** People by pass kind (Full pass, Battle pass, …), most first; a person is counted in each distinct kind they hold. */
+  passKinds: { name: string; count: number }[];
+}
+
+/** The entries of a name→count map, most first and ties by name. */
+function rankedCounts(counts: ReadonlyMap<string, number>): { name: string; count: number }[] {
+  return [...counts.entries()]
+    .map(([name, count]) => ({ name, count }))
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+}
+
+export function computeManageStats(attendees: readonly Attendee[], tickets: TicketsByAttendee): ManageStats {
+  const roles = { rotation: 0, leader: 0, follower: 0, other: 0, unset: 0 };
+  const categories = { artist: 0, quest: 0, participant: 0, none: 0 };
+  const houseCounts = new Map<string, number>();
+  const passKindCounts = new Map<string, number>();
+  let linked = 0;
+  let checkedIn = 0;
+  let profilePublic = 0;
+  let noHouse = 0;
+  for (const a of attendees) {
+    roles[danceRoleBucket(a.dance_role) ?? "unset"] += 1;
+    const personTickets = tickets.get(a.id) ?? [];
+    categories[personTicketCategory(personTickets)] += 1;
+    for (const kind of passKindsOf(personTickets)) passKindCounts.set(kind, (passKindCounts.get(kind) ?? 0) + 1);
+    const house = a.team?.trim();
+    if (house) houseCounts.set(house, (houseCounts.get(house) ?? 0) + 1);
+    else noHouse += 1;
+    if (a.user_id) linked += 1;
+    if (a.checked_in_at) checkedIn += 1;
+    if (a.profile_public) profilePublic += 1;
+  }
+  return {
+    total: attendees.length,
+    roles,
+    linked,
+    checkedIn,
+    profilePublic,
+    categories,
+    houses: rankedCounts(houseCounts),
+    noHouse,
+    passKinds: rankedCounts(passKindCounts),
+  };
+}
+
 /** The ticket summary under a person's name: ticket types (or ids), else the legacy ticket id, then the email. */
 export function attendeeSubtitle(attendee: Attendee, tickets: readonly Ticket[], text: ManageText): string {
   const valid = tickets.filter((t) => t.status === "valid");

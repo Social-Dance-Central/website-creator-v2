@@ -2,7 +2,13 @@ import { describe, expect, it } from "vitest";
 import { MANAGE_STRING_KEYS, tm, type ManageStringKey } from "../manage-strings";
 
 /** Words that are the same in English, Spanish and Catalan (brand names, loanwords festival teams use as-is). */
-const IDENTICAL_OK = new Set<ManageStringKey>(["instagram", "roleAdmin"]);
+const IDENTICAL_OK = new Set<ManageStringKey>([
+  "instagram",
+  "roleAdmin",
+  // "Participants" is the same word in Catalan; "Quest Dancers" is a festival role name kept as-is.
+  "statsParticipants",
+  "statsQuestDancers",
+]);
 
 const placeholders = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
 
