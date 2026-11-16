@@ -6,7 +6,7 @@
   "path": "src/components/public/manage/Workspace.tsx",
   "purpose": "Signed-in /manage by role: score → the points scanner only; door → Scan + Attendees; admin → also Points and Team tabs, with View as Admin/Door/Score kept on the phone.",
   "confidence": "verified",
-  "reviewed_hash": "06ba44897c10",
+  "reviewed_hash": "0a1ae60e9e7b",
   "symbols": {
     "ListWorkspace": {
       "purpose": "Door and admin: derives the shared maps from useManageData, passes its queued api to the tabs, shows SyncStatus and the tab switch (Points and Team for admins).",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/Workspace.tsx" language="tsx" blast_radius="medium" current_hash="06ba44897c10" review_status="verified">
+<file_context path="src/components/public/manage/Workspace.tsx" language="tsx" blast_radius="medium" current_hash="0a1ae60e9e7b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -50,6 +50,7 @@
 - -> src/components/public/manage/manage-ui.ts::useManageText (calls, medium)
 - -> src/components/public/manage/ScanPanel.tsx::ScanPanel (calls, medium)
 - -> src/components/public/manage/ScorePanel.tsx::ScorePanel (calls, medium)
+- -> src/components/public/manage/StatsPanel.tsx::StatsPanel (calls, medium)
 - -> src/components/public/manage/SyncStatus.tsx::SyncStatus (calls, medium)
 - -> src/components/public/manage/TeamPanel.tsx::TeamPanel (calls, medium)
 - -> src/components/public/manage/use-manage-data.ts::useManageData (calls, medium)
@@ -64,6 +65,7 @@
 - -> src/components/public/manage/PersonPass.tsx (imports, medium)
 - -> src/components/public/manage/ScanPanel.tsx (imports, medium)
 - -> src/components/public/manage/ScorePanel.tsx (imports, medium)
+- -> src/components/public/manage/StatsPanel.tsx (imports, medium)
 - -> src/components/public/manage/SyncStatus.tsx (imports, medium)
 - -> src/components/public/manage/TeamPanel.tsx (imports, medium)
 - -> src/components/public/manage/use-manage-data.ts (imports, medium)

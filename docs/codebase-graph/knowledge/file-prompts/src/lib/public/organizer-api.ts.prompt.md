@@ -156,7 +156,7 @@ Wave 8 (2026-11-06): the session store DEFAULTS to a new memory-only store (crea
 - <- src/components/public/manage/AttendeesPanel.tsx (imports, medium)
 - <- src/components/public/manage/manage-ui.ts (imports, medium)
 - <- src/components/public/manage/ManageApp.tsx (imports, medium)
-- …and 26 more — query the graph parts for the full list
+- …and 27 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -195,6 +195,7 @@ Wave 8 (2026-11-06): the session store DEFAULTS to a new memory-only store (crea
 - src/components/editor/panels/notifications/__tests__/NotificationsPanel.test.tsx
 - src/components/editor/panels/notifications/__tests__/TicketImport.test.tsx
 - src/components/public/manage/__tests__/ManageApp.test.tsx
+- src/components/public/manage/__tests__/manage-stats.test.ts
 - src/hooks/editor/__tests__/use-publish-scores.test.tsx
 - src/hooks/public/__tests__/use-organizer-session.test.tsx
 - src/lib/editor/__tests__/organizer-errors.test.ts

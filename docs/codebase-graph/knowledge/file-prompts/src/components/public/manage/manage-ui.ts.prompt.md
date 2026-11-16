@@ -6,7 +6,7 @@
   "path": "src/components/public/manage/manage-ui.ts",
   "purpose": "Shared bits of the /manage screens: control classes, the site-language translator, the person search (incl. codes and tickets), pass kinds (Artist / Quest Dancer tickets count as a full pass), shared ticket emails, subtitles and formatRef.",
   "confidence": "verified",
-  "reviewed_hash": "ed7889e01335",
+  "reviewed_hash": "5a7b1d383fea",
   "symbols": {
     "attendeeSubtitle": {
       "purpose": "Ticket types (or ids) of valid tickets, else the legacy ticket id, then the email.",
@@ -18,6 +18,18 @@
     },
     "canGiveTicket": {
       "purpose": "Schema 23: the door may give this person's ticket to a friend's email (no app account, a valid ticket whose email is on another valid ticket).",
+      "confidence": "verified"
+    },
+    "computeManageStats": {
+      "purpose": "Roster overview for the Stats tab: totals, dance-role buckets, pass categories, and linked/checked-in/public-profile counts, all from the attendees and tickets already on the phone.",
+      "confidence": "verified"
+    },
+    "danceRoleBucket": {
+      "purpose": "Buckets a free-text dance role (varied spellings) into leader/follower/rotation/other; null when unset.",
+      "confidence": "verified"
+    },
+    "DanceRoleBucket": {
+      "purpose": "The dance-role buckets: 'rotation' | 'leader' | 'follower' | 'other'.",
       "confidence": "verified"
     },
     "findByTicketCode": {
@@ -36,6 +48,10 @@
       "purpose": "Tailwind classes of text inputs.",
       "confidence": "verified"
     },
+    "ManageStats": {
+      "purpose": "The counts shown on the Stats tab (total, roles, linked, checkedIn, profilePublic, categories).",
+      "confidence": "verified"
+    },
     "ManageText": {
       "purpose": "Type of the text() translator function.",
       "confidence": "verified"
@@ -48,12 +64,20 @@
       "purpose": "Distinct pass kinds of a person's valid tickets (via ticketPassKind).",
       "confidence": "verified"
     },
+    "personTicketCategory": {
+      "purpose": "A person's pass category from their valid tickets: Artist then Quest Dancer win over participant; 'none' when no valid ticket.",
+      "confidence": "verified"
+    },
     "primaryButton": {
       "purpose": "Tailwind classes of the primary button.",
       "confidence": "verified"
     },
     "sharedTicketEmails": {
       "purpose": "Ticket emails on more than one valid ticket (one buyer, several passes).",
+      "confidence": "verified"
+    },
+    "TicketCategory": {
+      "purpose": "A person's pass category: 'artist' | 'quest' | 'participant' | 'none'.",
       "confidence": "verified"
     },
     "ticketPassKind": {
@@ -71,7 +95,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/manage-ui.ts" language="ts" blast_radius="high" current_hash="ed7889e01335" review_status="verified">
+<file_context path="src/components/public/manage/manage-ui.ts" language="ts" blast_radius="high" current_hash="5a7b1d383fea" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -91,6 +115,10 @@
 - [fn] sharedTicketEmails (exported) — Ticket emails on more than one valid ticket (one buyer, several passes). [verified]
 - [fn] canGiveTicket (exported) — Schema 23: the door may give this person's ticket to a friend's email (no app account, a valid ticket whose email is on another valid ticket). [verified]
 - [fn] bandKindMismatch (exported) — True when a labelled band's kind is none of the person's kinds (both known). [verified]
+- [fn] danceRoleBucket (exported) — Buckets a free-text dance role (varied spellings) into leader/follower/rotation/other; null when unset. [verified]
+- [fn] personTicketCategory (exported) — A person's pass category from their valid tickets: Artist then Quest Dancer win over participant; 'none' when no valid ticket. [verified]
+- [fn] rankedCounts — The entries of a name→count map, most first and ties by name. [docstring]
+- [fn] computeManageStats (exported) — Roster overview for the Stats tab: totals, dance-role buckets, pass categories, and linked/checked-in/public-profile counts, all from the attendees and tickets already on the phone. [verified]
 - [fn] attendeeSubtitle (exported) — Ticket types (or ids) of valid tickets, else the legacy ticket id, then the email. [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -127,6 +155,7 @@
 - <- src/components/public/manage/ScorePanel.tsx::ScorePanel (calls, medium)
 - <- src/components/public/manage/ScoreSettings.tsx::ScoreSettings (calls, medium)
 - <- src/components/public/manage/SignIn.tsx::SignIn (calls, medium)
+- <- src/components/public/manage/StatsPanel.tsx::StatsPanel (calls, medium)
 - <- src/components/public/manage/SyncStatus.tsx::SyncStatus (calls, medium)
 - <- src/components/public/manage/TeamPanel.tsx::TeamPanel (calls, medium)
 - <- src/components/public/manage/Workspace.tsx::ListWorkspace (calls, medium)
@@ -147,9 +176,8 @@
 - <- src/components/public/manage/ScorePanel.tsx (imports, medium)
 - <- src/components/public/manage/ScoreSettings.tsx (imports, medium)
 - <- src/components/public/manage/SignIn.tsx (imports, medium)
-- <- src/components/public/manage/SyncStatus.tsx (imports, medium)
-- <- src/components/public/manage/TeamPanel.tsx (imports, medium)
-- …and 1 more — query the graph parts for the full list
+- <- src/components/public/manage/StatsPanel.tsx (imports, medium)
+- …and 3 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -173,7 +201,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-No direct test imports detected; transitive coverage is not measured here.
+- src/components/public/manage/__tests__/manage-stats.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

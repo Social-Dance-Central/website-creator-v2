@@ -49,6 +49,7 @@
 - <- src/components/public/manage/ScanResult.tsx::ScanResult (calls, medium)
 - <- src/components/public/manage/AttendeeDetail.tsx (imports, medium)
 - <- src/components/public/manage/ScanResult.tsx (imports, medium)
+- <- src/components/public/manage/StatsPanel.tsx (imports, medium)
 - <- src/components/public/manage/Workspace.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

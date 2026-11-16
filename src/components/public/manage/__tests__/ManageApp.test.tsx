@@ -1164,6 +1164,38 @@ describe("ManageApp: admins and door staff (schema 16, door since 21)", () => {
     expect(api.removeTeamMember).toHaveBeenCalledWith("door@fest.test");
     await waitFor(() => { expect(within(panel).queryByText("door@fest.test")).not.toBeInTheDocument(); });
   });
+
+  it("gives an admin a Stats overview of the roster, and hides it from door staff", async () => {
+    const statsPeople = () => [
+      attendee({ id: "a1", name: "Ana Artist", wristband_id: null, ticket_id: null, ref: "AAA0001", kind: "ticket", user_id: "u1", checked_in_at: "2026-11-27T18:00:00Z", dance_role: "Leader", team: "Eledancers", profile_public: true }),
+      attendee({ id: "a2", name: "Bea Follower", wristband_id: null, ticket_id: null, email: null, ref: "BBB0002", kind: "ticket", user_id: null, checked_in_at: null, dance_role: "Follower", team: "Spinvokers", profile_public: false }),
+    ];
+    const statsTickets: Ticket[] = [
+      { id: "t1", attendee_id: "a1", source: "manual", external_id: "ARTIST1", order_ref: null, ticket_type: "Artist", holder_name: null, holder_email: null, buyer_email: null, match_email: null, status: "valid", missing_since: null, email_changed_at: null, pass_kind: "Full pass", buyer_name: null, holder_alias: null },
+      { id: "t2", attendee_id: "a2", source: "tickettailor", external_id: "TT-2", order_ref: null, ticket_type: "Full Pass", holder_name: null, holder_email: null, buyer_email: null, match_email: null, status: "valid", missing_since: null, email_changed_at: null, pass_kind: "Full pass", buyer_name: null, holder_alias: null },
+    ];
+    const api = fakeApi(signed, statsPeople(), [], { tickets: statsTickets });
+    const user = userEvent.setup();
+    const admin = render(<ManageApp page={page} api={api} />);
+    await user.click(await screen.findByRole("button", { name: /Stats/ }));
+    const stats = await screen.findByTestId("stats-panel");
+    expect(stats).toHaveTextContent("Artists1");
+    expect(stats).toHaveTextContent("Participants1");
+    expect(stats).toHaveTextContent("Full pass2");
+    expect(stats).toHaveTextContent("Eledancers1");
+    expect(stats).toHaveTextContent("Spinvokers1");
+    expect(stats).toHaveTextContent("Leaders1");
+    expect(stats).toHaveTextContent("Followers1");
+    expect(stats).toHaveTextContent("App account linked1");
+    expect(stats).toHaveTextContent("Checked in1");
+    expect(stats).toHaveTextContent("Public profile1");
+    admin.unmount();
+
+    const doorApi = fakeApi(signed, statsPeople(), [], { tickets: statsTickets, role: "door" });
+    render(<ManageApp page={page} api={doorApi} />);
+    await screen.findByRole("button", { name: /Start camera/ });
+    expect(screen.queryByRole("button", { name: /Stats/ })).not.toBeInTheDocument();
+  });
 });
 
 describe("ManageApp: door, score and the points scanner (schemas 21-22)", () => {
