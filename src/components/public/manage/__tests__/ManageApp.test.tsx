@@ -1068,6 +1068,23 @@ describe("ManageApp: Artists, Quest Dancers and a friend's ticket at the door (s
     await user.click(screen.getByRole("button", { name: "Save" }));
     expect(await within(screen.getByTestId("give-ticket-form")).findByRole("alert")).toHaveTextContent("No other ticket was bought with this ticket's email, so it stays theirs. Ask an admin.");
   });
+
+  it("lets the door add an email to a no-email Quest Dancer so they can link the app", async () => {
+    const qd = attendee({ id: "a9", name: "Quinn Vale", wristband_id: null, ticket_id: null, email: null, ref: "QV00001", kind: "manual", user_id: null, checked_in_at: null, assigned_email: null });
+    const qdTicket = ticket({ id: "t9", attendee_id: "a9", external_id: "QUESTDANCER077", ticket_type: "Quest Dancer", pass_kind: "Full pass", holder_name: null, buyer_email: null, match_email: null, buyer_name: null });
+    const api = fakeApi(signed, [qd], [], { tickets: [qdTicket], role: "door" });
+    const user = userEvent.setup();
+    render(<ManageApp page={page} api={api} />);
+    await open(user, "Quinn Vale");
+    // Not a friend-ticket case: it's the add-email action instead.
+    expect(screen.queryByTestId("give-ticket")).not.toBeInTheDocument();
+    await user.click(screen.getByTestId("add-email"));
+    await user.type(screen.getByRole("textbox", { name: /No email on file/ }), "Quinn.Vale@crew.test");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(api.setAssignedEmail).toHaveBeenCalledWith("a9", "Quinn.Vale@crew.test");
+    expect(await screen.findByTestId("detail-given-to")).toHaveTextContent("Ticket given to quinn.vale@crew.test");
+    expect(screen.getByRole("button", { name: "Change email" })).toBeInTheDocument();
+  });
 });
 
 describe("ManageApp: personal points (schema 16)", () => {
