@@ -6,10 +6,10 @@
  * on the phone from the attendees and tickets already loaded (see computeManageStats), so it
  * needs no extra request. Export-safe.
  */
-import { useContext, useMemo, type ReactNode } from "react";
+import { useContext, useMemo, useState, type ReactNode } from "react";
 import type { Attendee } from "@/lib/public/organizer-api";
 import { findTeam } from "@/components/public/account/account-ui";
-import { computeManageStats, useManageText, type TicketsByAttendee } from "./manage-ui";
+import { computeManageStats, useManageText, type HouseFilter, type ManageText, type TicketsByAttendee } from "./manage-ui";
 import { ManageTeamsContext } from "./PersonPass";
 
 function StatRow({ label, value, of, color }: { label: string; value: number; of?: string; color?: string }) {
@@ -36,11 +36,20 @@ function StatCard({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
+const HOUSE_FILTERS: { key: HouseFilter; label: (t: ManageText) => string }[] = [
+  { key: "all", label: (t) => t("statsAll") },
+  { key: "artist", label: (t) => t("statsArtists") },
+  { key: "quest", label: (t) => t("statsQuestDancers") },
+  { key: "participant", label: (t) => t("statsParticipants") },
+];
+
 export function StatsPanel({ attendees, tickets }: { attendees: readonly Attendee[] | null; tickets: TicketsByAttendee }) {
   const text = useManageText();
   const teams = useContext(ManageTeamsContext);
   const stats = useMemo(() => computeManageStats(attendees ?? [], tickets), [attendees, tickets]);
   const of = text("statsOf", { total: stats.total });
+  const [houseFilter, setHouseFilter] = useState<HouseFilter>("all");
+  const split = stats.housesByCategory[houseFilter];
 
   return (
     <div className="flex flex-col gap-4" data-testid="stats-panel">
@@ -64,14 +73,30 @@ export function StatsPanel({ attendees, tickets }: { attendees: readonly Attende
         </StatCard>
       )}
 
-      {(stats.houses.length > 0 || stats.noHouse > 0) && (
-        <StatCard title={text("statsHouses")}>
-          {stats.houses.map((h) => (
+      <section className="rounded-2xl border border-border bg-card p-4 text-card-foreground">
+        <div className="mb-1 flex items-center justify-between gap-2">
+          <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">{text("statsHouses")}</h3>
+          <select
+            value={houseFilter}
+            onChange={(e) => { setHouseFilter(e.target.value as HouseFilter); }}
+            aria-label={text("statsHousesFilter")}
+            className="rounded-lg border border-border bg-card px-2 py-1 text-sm text-card-foreground outline-none focus:ring-2 focus:ring-primary"
+          >
+            {HOUSE_FILTERS.map((f) => (
+              <option key={f.key} value={f.key}>{f.label(text)}</option>
+            ))}
+          </select>
+        </div>
+        <div className="divide-y divide-border">
+          {split.houses.map((h) => (
             <StatRow key={h.name} label={h.name} value={h.count} color={findTeam(teams, h.name)?.color} />
           ))}
-          {stats.noHouse > 0 && <StatRow label={text("statsNoHouse")} value={stats.noHouse} />}
-        </StatCard>
-      )}
+          {split.noHouse > 0 && <StatRow label={text("statsNoHouse")} value={split.noHouse} />}
+          {split.houses.length === 0 && split.noHouse === 0 && (
+            <p className="py-2 text-base text-muted-foreground">{text("statsNobodyHere")}</p>
+          )}
+        </div>
+      </section>
 
       <StatCard title={text("statsRoles")}>
         <StatRow label={text("statsRoleRotation")} value={stats.roles.rotation} />
@@ -85,6 +110,7 @@ export function StatsPanel({ attendees, tickets }: { attendees: readonly Attende
         <StatRow label={text("statsLinked")} value={stats.linked} of={of} />
         <StatRow label={text("statsCheckedIn")} value={stats.checkedIn} of={of} />
         <StatRow label={text("statsProfilePublic")} value={stats.profilePublic} of={of} />
+        <StatRow label={text("statsNoEmail")} value={stats.noEmail} of={of} />
       </StatCard>
     </div>
   );

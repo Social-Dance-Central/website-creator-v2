@@ -1206,6 +1206,12 @@ describe("ManageApp: admins and door staff (schema 16, door since 21)", () => {
     expect(stats).toHaveTextContent("App account linked1");
     expect(stats).toHaveTextContent("Checked in1");
     expect(stats).toHaveTextContent("Public profile1");
+    // Bea has no email of her own (not linked, no holder email); Ana is linked.
+    expect(stats).toHaveTextContent("No email1");
+    // Filter the house split to Artists only: Ana (Eledancers) stays, Bea (Spinvokers, participant) drops.
+    await user.selectOptions(within(stats).getByRole("combobox", { name: "Filter houses by pass" }), "artist");
+    expect(within(stats).getByText("Eledancers")).toBeInTheDocument();
+    expect(within(stats).queryByText("Spinvokers")).not.toBeInTheDocument();
     admin.unmount();
 
     const doorApi = fakeApi(signed, statsPeople(), [], { tickets: statsTickets, role: "door" });
