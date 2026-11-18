@@ -20,6 +20,7 @@ import {
   initialDayId,
   rankTeams,
   sessionArtists,
+  artistByName,
   rowTime,
   scheduleFromContent,
   scheduleFromSections,
@@ -590,6 +591,17 @@ describe("artists", () => {
 
   it("keeps only named artists with a photo", () => {
     expect(schedule.artists.map((a) => a.id)).toEqual(["ola", "jai", "tiago"]);
+  });
+
+  it("matches a profile name to an artist leniently (name/alias, leading words, hyphen/spacing)", () => {
+    const id = (name: string | null) => artistByName(schedule.artists, name)?.id ?? null;
+    expect(id("Ola")).toBe("ola"); // exact
+    expect(id("jay")).toBe("jai"); // alias, case-insensitive
+    expect(id("Ola Svensson")).toBe("ola"); // roster first name leads the full profile name
+    expect(id("Tiago  Da-Silva")).toBe("tiago"); // extra spaces + hyphen ignored
+    expect(id("")).toBeNull();
+    expect(id("Notan Artist")).toBeNull(); // no leading-word match
+    expect(id("Ol")).toBeNull(); // a partial word is not a match
   });
 
   it("reads the photo size as a scale, defaulting to 1 and clamping to 50–200%", () => {

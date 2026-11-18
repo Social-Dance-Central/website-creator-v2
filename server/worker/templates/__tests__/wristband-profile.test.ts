@@ -176,6 +176,17 @@ describe("renderProfilePage", () => {
     expect(noMatch).not.toContain("media.example/ana.jpg");
   });
 
+  it("matches an artist listed by a short name to the full profile name (lenient, like schedule.ts artistByName)", () => {
+    // The roster lists the artist as "Aaron"; the wristband profile name is the full ticket name.
+    const artistsPage = { ...page, artists: [{ keys: ["aaron"], photo: "https://media.example/aaron.webp" }] };
+    const base = { photoUrl: "", bio: "", instagram: "", website: "", linkImage: "", team: "" };
+    const full = block.renderProfilePage(artistsPage, "ok", { ...base, name: "Aaron Bradley-Bevan" }, ID);
+    expect(full).toContain('<img class="photo" src="https://media.example/aaron.webp"');
+    // A different leading name never borrows the photo.
+    const other = block.renderProfilePage(artistsPage, "ok", { ...base, name: "Aaronson Pike" }, ID);
+    expect(other).not.toContain("media.example/aaron.webp");
+  });
+
   it("shows no link box without both an image and a website", () => {
     expect(block.renderProfilePage(page, "ok", { ...profile, linkImage: "https://cdn.example/promo.png", website: "" }, ID)).not.toContain('class="imgbox"');
     expect(block.renderProfilePage(page, "ok", { ...profile, linkImage: "" }, ID)).not.toContain('class="imgbox"');

@@ -6,7 +6,7 @@
   "path": "src/lib/public/schedule.ts",
   "purpose": "Pure model for the festival-app Schedule section: normalize stored schedule content (levels, teams with points and WhatsApp group, artist photos, display flags) and derive day order, grid rows, columns, labels, initial day, filters.",
   "confidence": "verified",
-  "reviewed_hash": "0b62cb57bc9b",
+  "reviewed_hash": "e81f3c2566f9",
   "symbols": {
     "nonEmpty": {
       "purpose": "Trimmed string, or undefined when missing/blank.",
@@ -51,7 +51,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/schedule.ts" language="ts" blast_radius="high" current_hash="0b62cb57bc9b" review_status="verified">
+<file_context path="src/lib/public/schedule.ts" language="ts" blast_radius="high" current_hash="e81f3c2566f9" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -101,7 +101,9 @@ The schedule model carries no logo override (the admin Instagram export's `expor
 - [fn] scheduleFromSections (exported) — Normalize the page's first Schedule section; { teams: false } drops teams (Teams & scores off). [verified]
 - [fn] artistScale — An artist's photo scale from its stored percent size (default 100, clamped 50–200). [docstring]
 - [fn] sessionArtists (exported) — Artist photos for a session: splits its artist names on & , + / and, matches name/aliases case-insensitively, in written order, no repeats. [verified]
-- [fn] artistByName (exported) — The schedule artist a name belongs to: the profile name (or any single name) matched case-insensitively against each artist's `keys` (its name and aliases), the same way sessionArtists matches a session's artist names. [docstring]
+- [fn] artistMatchKey — A name normalised for artist matching: lower-cased, with hyphens, dots, underscores and runs of spaces all reduced to one space. [docstring]
+- [fn] artistNameLeads — Does one normalised name lead the other on a word boundary — equal, or the shorter one is the leading run of words of the longer? So the roster name "Aaron" matches the profile name "Aaron Bradley-Bevan" (and vice ver… [docstring]
+- [fn] artistByName (exported) — The schedule artist a name belongs to: the profile name (or any single name) matched against each artist's `keys` (its name and aliases, the same keys sessionArtists uses) leniently — an artist listed by a short or st… [docstring]
 - [fn] rankTeams (exported) — Teams sorted by points, highest first; ties keep editor order. [verified]
 - [fn] teamGroupUrl (exported) — A WhatsApp group invite as the app links it: `https://chat.whatsapp.com/<code>` (an `/invite/` path and the share link's query string are dropped); anything else is undefined, so the account card never links elsewhere. [docstring]
 - [fn] sessionsForTeam (exported) — A team's sessions across the festival, in day then display order. [docstring]
@@ -192,7 +194,7 @@ The schedule model carries no logo override (the admin Instagram export's `expor
 - "Today" (initialDayId) is the festival's date in `app_timezone` when the page passes a valid zone (zonedIsoDate), else the visitor's local date; DAY_ROLLOVER_MINUTES comes from @shared/session-reminders so reminder dates and grid order agree.
 - Ids come from `withIds` → `scheduleItemIds` (one call per stored list: trimmed stored id, else positional, never duplicated); session references (`dayId`, `roomId`, `categoryId`, `levelId`, `teamId`) are read trimmed, so a padded reference resolves like the padded id it names.
 - `teamPointsValue` (exported) is THE points reader (number or numeric string → number, else 0): the editor's Points field and Publish scores' `teamPoints` use it, so imported string points (`"12"`) show and publish as the app shows them.
-- `artistByName` (exported) matches a single name (e.g. a profile/person name) against each artist's `keys` (name + aliases, lower-cased), the same keys `sessionArtists` matches session names on; used so an artist's public-profile preview shows the same photo as the schedule/poster. The server profile page mirrors this match over the baked PROFILE_PAGE.artists.
+- `artistByName` (exported) matches a single name (e.g. a profile/person name) against each artist's `keys` (name + aliases) LENIENTLY: names are normalised (lower-case, hyphens/dots/underscores/space-runs → one space) and match when one is the leading run of words of the other — so a roster short name "Aaron" matches the full profile name "Aaron Bradley-Bevan", but a partial word ("Ol" vs "Ola") does not. Used so an artist's public-profile preview shows the same photo as the schedule/poster; the server profile page (wristband-profile.mjs matchKey/nameLeads) mirrors this over the baked PROFILE_PAGE.artists — keep the two in sync.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

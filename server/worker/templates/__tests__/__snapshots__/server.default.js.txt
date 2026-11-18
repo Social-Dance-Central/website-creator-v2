@@ -1484,6 +1484,15 @@ function imgUrl(v) {
 function fontFamily(v) {
   return typeof v === "string" ? v.replace(/[^A-Za-z0-9 -]/g, "").replace(/\s+/g, " ").trim().slice(0, 60) : "";
 }
+// Artist-photo name matching, a mirror of src/lib/public/schedule.ts (artistByName): a name
+// lower-cased with hyphens/dots/underscores/space runs reduced to one space, then matched when
+// one name is the leading run of words of the other ("Aaron" ↔ "Aaron Bradley-Bevan").
+function matchKey(v) {
+  return String(v == null ? "" : v).toLowerCase().replace(/[\s._-]+/g, " ").trim();
+}
+function nameLeads(a, b) {
+  return a !== "" && b !== "" && (a === b || a.indexOf(b + " ") === 0 || b.indexOf(a + " ") === 0);
+}
 const INSTAGRAM_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.5" fill="currentColor"/></svg>';
 // The profile page: the attendee's festival card in the app's look, full screen — their
 // house's artwork behind everything, washed in the house colour (the site accent without
@@ -1530,11 +1539,15 @@ function renderProfilePage(page, state, profile, id) {
       links.push('<a class="link" rel="noopener nofollow" href="' + escapeHtml(profile.website) + '">' + escapeHtml(label) + "</a>");
     }
     // The photo: the profile's own, else — for an artist — the schedule/poster photo whose keys
-    // (the artist's name and aliases) include the profile name, matched like the schedule does.
+    // (the artist's name and aliases) match the profile name, leniently (src/lib/public/schedule.ts
+    // artistByName): a roster name that is the leading run of words of the full profile name counts
+    // ("Aaron" matches "Aaron Bradley-Bevan"), and hyphen/spacing differences are ignored.
     let photo = profile.photoUrl;
     if (!photo && Array.isArray(page.artists)) {
-      const nameKey = profile.name.trim().toLowerCase();
-      const match = nameKey && page.artists.find(function (a) { return a && Array.isArray(a.keys) && a.keys.indexOf(nameKey) !== -1; });
+      const nameKey = matchKey(profile.name);
+      const match = nameKey && page.artists.find(function (a) {
+        return a && Array.isArray(a.keys) && a.keys.some(function (k) { return nameLeads(nameKey, matchKey(k)); });
+      });
       if (match) photo = imgUrl(match.photo);
     }
     // The photo when there is one (the emblem pinned to it), else the emblem alone, else the initial.
