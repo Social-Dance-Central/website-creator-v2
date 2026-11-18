@@ -6,7 +6,7 @@
   "path": "src/components/editor/PreviewIframe.tsx",
   "purpose": "Mount children into an isolated iframe via React createPortal, mirroring parent stylesheets via MutationObserver, to provide a sandboxed live preview at configurable viewport widths.",
   "confidence": "verified",
-  "reviewed_hash": "29401b32da21",
+  "reviewed_hash": "55e92cd96464",
   "symbols": {
     "IframePortal": {
       "purpose": "Inner component: owns the real iframe element, sets up MutationObserver, portals children into iframe body via createPortal wrapped in PreviewDocumentProvider",
@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/PreviewIframe.tsx" language="tsx" blast_radius="medium" current_hash="29401b32da21" review_status="verified">
+<file_context path="src/components/editor/PreviewIframe.tsx" language="tsx" blast_radius="medium" current_hash="55e92cd96464" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

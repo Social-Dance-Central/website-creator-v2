@@ -32,6 +32,24 @@ describe("reportError", () => {
     expect(captureException).toHaveBeenCalledWith(error, { extra: undefined });
   });
 
+  it("logs but does NOT forward a benign cross-origin frame SecurityError to Sentry", () => {
+    const error = new Error(
+      "Failed to read a named property 'removeEventListener' from 'Window': Blocked a frame with origin \"https://x\" from accessing a cross-origin frame.",
+    );
+    error.name = "SecurityError";
+    reportError(error, { boundary: "preview" });
+
+    expect(loggerError).toHaveBeenCalledTimes(1); // still logged locally
+    expect(captureException).not.toHaveBeenCalled(); // but not paged
+  });
+
+  it("still forwards an unrelated SecurityError (not a cross-origin frame access)", () => {
+    const error = new Error("The operation is insecure.");
+    error.name = "SecurityError";
+    reportError(error, { boundary: "preview" });
+    expect(captureException).toHaveBeenCalledTimes(1);
+  });
+
   it("never throws, even when the logger and Sentry both do, and still captures", () => {
     loggerError.mockImplementation(() => {
       throw new Error("logger down");

@@ -10,7 +10,7 @@
         "src/components/editor/"
       ],
       "node_count": 663,
-      "edge_count": 3202
+      "edge_count": 3205
     },
     {
       "file": "graph.part-02.json",
@@ -43,7 +43,7 @@
       "scopes": [
         "src/"
       ],
-      "node_count": 1122,
+      "node_count": 1123,
       "edge_count": 1104
     },
     {
@@ -51,8 +51,8 @@
       "scopes": [
         "server/"
       ],
-      "node_count": 722,
-      "edge_count": 923
+      "node_count": 723,
+      "edge_count": 925
     },
     {
       "file": "graph.part-07.json",
@@ -69,12 +69,12 @@
       "api_endpoint": 21,
       "class": 18,
       "file": 1296,
-      "function": 2218
+      "function": 2220
     },
     "edges_by_relationship": {
-      "calls": 3725,
-      "imports": 4286,
-      "instantiates": 7,
+      "calls": 3727,
+      "imports": 4288,
+      "instantiates": 8,
       "shares_data_with": 189
     },
     "review_status": {

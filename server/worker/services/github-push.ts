@@ -175,6 +175,17 @@ export async function pushToGitHub(input: GitHubPushInput): Promise<GitHubPushRe
       GIT_CONFIG_NOSYSTEM: "1",
       // Point HOME at the scratch dir so no developer/CI ~/.gitconfig leaks in.
       HOME: scratch,
+      // Pin git's smart-HTTP transport to HTTP/1.1. GitHub's HTTP/2 endpoint
+      // intermittently drops a multiplexed stream mid-push — curl reports
+      // `HTTP/2 stream N was not closed cleanly: PROTOCOL_ERROR (err 1)` and git
+      // fails the whole push (Sentry WEBSITECREATOR-WORKER-D). HTTP/1.1 opens one
+      // connection per request with no stream multiplexing, so it isn't exposed
+      // to that fault; it was git's default for years and is fully supported by
+      // GitHub. Injected via git's env-config (not argv) so it applies to every
+      // runGit call — clone and push alike.
+      GIT_CONFIG_COUNT: "1",
+      GIT_CONFIG_KEY_0: "http.version",
+      GIT_CONFIG_VALUE_0: "HTTP/1.1",
     };
 
     // INSTRUMENTATION: time every git subcommand so a slow publish can be pinned

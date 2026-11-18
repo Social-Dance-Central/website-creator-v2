@@ -29,6 +29,7 @@ import { pipeline } from "node:stream/promises";
 import { promisify } from "node:util";
 import * as Sentry from "@sentry/node";
 import { getLogger } from "../../shared/logger.js";
+import { NonRetryableJobError } from "../../shared/job-errors.js";
 import {
   getMediaObjectStream,
   putMediaObjectStream,
@@ -73,6 +74,32 @@ function byteCap(maxBytes: number): Transform {
       callback(null, chunk);
     },
   });
+}
+
+/**
+ * ffprobe/ffmpeg signatures that mean the UPLOADED bytes are not a decodable
+ * video — a truncated/aborted upload (the `moov` atom never arrived), a non-video
+ * file renamed to .mp4, or otherwise corrupt input. These fail identically on
+ * every attempt, so retrying only retry-storms the queue (~20 ffprobe failures)
+ * and then dead-letters ("Background job exhausted retries"). Classify them as
+ * permanent so the handler completes the job without a retry and without paging
+ * Sentry — nothing the worker can do fixes a corrupt source.
+ */
+const UNDECODABLE_INPUT_SIGNATURES = [
+  "moov atom not found",
+  "invalid data found when processing input",
+  "does not contain any stream",
+  "could not find codec parameters",
+  "end of file",
+] as const;
+
+function isUndecodableInputError(err: unknown): boolean {
+  if (!(err instanceof Error)) return false;
+  // execFile (promisified) surfaces the child's stderr both on `.stderr` and
+  // appended to `.message`; check both so the classification is robust.
+  const stderr = (err as { stderr?: unknown }).stderr;
+  const haystack = `${err.message}\n${typeof stderr === "string" ? stderr : ""}`.toLowerCase();
+  return UNDECODABLE_INPUT_SIGNATURES.some((sig) => haystack.includes(sig));
 }
 
 interface ProbeResult {
@@ -199,6 +226,22 @@ export async function handleTranscodeVideo(key: string): Promise<void> {
       getLogger().error({ err: purgeErr, key }, "CDN cache purge failed (non-fatal)");
       Sentry.captureException(purgeErr, { tags: { job: "transcode-video-purge", key } });
     }
+  } catch (err) {
+    // A corrupt/undecodable upload fails identically on every retry. Convert it
+    // to a permanent failure so the worker completes the job (no retry storm, no
+    // dead-letter) and leaves the original bytes in place — the user uploaded an
+    // unplayable file and no re-encode can rescue it.
+    if (isUndecodableInputError(err)) {
+      getLogger().warn(
+        { key, err },
+        "transcode input is not a decodable video — skipping (permanent, no retry)",
+      );
+      throw new NonRetryableJobError(
+        "Uploaded video could not be decoded (corrupt or truncated file)",
+        { cause: err },
+      );
+    }
+    throw err;
   } finally {
     rmSync(workDir, { recursive: true, force: true });
   }
