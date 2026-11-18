@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/manage/AttendeeDetail.tsx",
-  "purpose": "One person on /manage: code, pass kind, team, status, tickets; attach or replace (with a reason) the band; admins unlink the app account; the door gives a friend's ticket to their email (schema 23).",
+  "purpose": "One person on /manage: code, pass kind, team, status, tickets; attach or replace (with a reason) the band; admins unlink the app account and preview the public profile; the door gives a friend's ticket to their email (schema 23).",
   "confidence": "verified",
-  "reviewed_hash": "9a99d4d938c8",
+  "reviewed_hash": "5368ce6a5bfd",
   "symbols": {
     "AttendeeDetail": {
       "purpose": "Person view; replacing asks lost/damaged/swap (lost and damaged block the old band); 'Edit details' opens AttendeeForm.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/AttendeeDetail.tsx" language="tsx" blast_radius="medium" current_hash="9a99d4d938c8" review_status="verified">
+<file_context path="src/components/public/manage/AttendeeDetail.tsx" language="tsx" blast_radius="medium" current_hash="5368ce6a5bfd" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -34,6 +34,8 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/public/account/account-ui.ts::findTeam (calls, medium)
+- -> src/components/public/account/PublicProfileCard.tsx::PublicProfileCard (calls, medium)
 - -> src/components/public/manage/ErrorNotice.tsx::ErrorNotice (calls, medium)
 - -> src/components/public/manage/manage-ui.ts::bandKindMismatch (calls, medium)
 - -> src/components/public/manage/manage-ui.ts::canGiveTicket (calls, medium)
@@ -45,6 +47,8 @@
 - -> src/lib/public/attendee-pass.ts::formatRef (calls, medium)
 - -> src/lib/public/organizer-api.ts (calls, medium)
 - -> src/lib/public/wristband-id.ts::parseWristbandScan (calls, medium)
+- -> src/components/public/account/account-ui.ts (imports, medium)
+- -> src/components/public/account/PublicProfileCard.tsx (imports, medium)
 - -> src/components/public/manage/ErrorNotice.tsx (imports, medium)
 - -> src/components/public/manage/manage-ui.ts (imports, medium)
 - -> src/components/public/manage/PersonPass.tsx (imports, medium)
@@ -81,6 +85,7 @@
 - Unlink is admin-only (`canUnlink`), asks first and goes through api.unlinkAccount (organizer_unlink_account records the refusal so the email never re-links by itself). Attendees cannot unlink (schema 17).
 - 'Ticket given to <email>' shows when the buyer gave this person's ticket away (assigned_email, schema 18): that email, not the ticket's, signs in to it.
 - 'Add their email' / 'Change their email' shows only when canGiveTicket (sharedEmails from Workspace): no app account, ticket email on another ticket. It calls api.setAssignedEmail directly (not the queue) and shows its own error line.
+- 'Preview public profile' is admin-only (gated on `canUnlink`): it renders PublicProfileCard from the stored fields, team colour via findTeam over ManageTeamsContext, shown even when profile_public is off (with a 'private' note). Read-only — no write.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

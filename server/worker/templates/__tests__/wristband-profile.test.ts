@@ -8,7 +8,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { EXPRESS_SERVER_TEMPLATE } from "../scaffold.js";
 
-interface Profile { name: string; photoUrl: string; bio: string; instagram: string; website: string; team: string }
+interface Profile { name: string; photoUrl: string; bio: string; instagram: string; website: string; linkImage: string; team: string }
 type Lookup = (config: object, id: string, deps: { fetch: typeof fetch }) => Promise<{ status: "ok" | "none" | "error"; profile?: Profile; http?: number }>;
 type Render = (page: object, state: "ok" | "none" | "error", profile: Profile | null, id: string) => string;
 type Normalize = (raw: unknown) => string;
@@ -60,12 +60,12 @@ describe("lookupPublicProfile", () => {
       expect((init?.headers as Record<string, string>).apikey).toBe("sb_publishable_anon");
       expect((init?.headers as Record<string, string>).Authorization).toBeUndefined();
       expect(JSON.parse(typeof init?.body === "string" ? init.body : "")).toEqual({ p_wristband_id: ID });
-      return json({ name: "Ana", photo_url: "https://cdn.example/ana.jpg", bio: "Hi", instagram: "ana.dances", website: "https://ana.example", team: "Piroufae", email: "leak@x", points: 12 });
+      return json({ name: "Ana", photo_url: "https://cdn.example/ana.jpg", bio: "Hi", instagram: "ana.dances", website: "https://ana.example", link_image: "https://cdn.example/promo.png", team: "Piroufae", email: "leak@x", points: 12 });
     });
     const result = await block.lookupPublicProfile(config, ID, { fetch: fetchMock as unknown as typeof fetch });
     expect(result).toEqual({
       status: "ok",
-      profile: { name: "Ana", photoUrl: "https://cdn.example/ana.jpg", bio: "Hi", instagram: "ana.dances", website: "https://ana.example", team: "Piroufae" },
+      profile: { name: "Ana", photoUrl: "https://cdn.example/ana.jpg", bio: "Hi", instagram: "ana.dances", website: "https://ana.example", linkImage: "https://cdn.example/promo.png", team: "Piroufae" },
     });
   });
 
@@ -77,7 +77,7 @@ describe("lookupPublicProfile", () => {
     });
     const result = await block.lookupPublicProfile(config, ID, { fetch: fetchMock as unknown as typeof fetch });
     expect(calls).toEqual([`${URL_}/rest/v1/rpc/public_profile_card`, `${URL_}/rest/v1/rpc/public_profile`]);
-    expect(result).toEqual({ status: "ok", profile: { name: "Ana", photoUrl: "", bio: "", instagram: "ana.dances", website: "", team: "" } });
+    expect(result).toEqual({ status: "ok", profile: { name: "Ana", photoUrl: "", bio: "", instagram: "ana.dances", website: "", linkImage: "", team: "" } });
     expect((await block.lookupPublicProfile(config, ID, { fetch: (async () => json(null)) as unknown as typeof fetch })).status).toBe("none");
   });
 
@@ -92,9 +92,9 @@ describe("lookupPublicProfile", () => {
   });
 
   it("drops unsafe or malformed field values instead of rendering them", async () => {
-    const fetchMock = vi.fn(async () => json({ name: "Ana", photo_url: "javascript:alert(1)", instagram: "<b>", website: "http://plain.example", bio: 42, team: 7 }));
+    const fetchMock = vi.fn(async () => json({ name: "Ana", photo_url: "javascript:alert(1)", instagram: "<b>", website: "http://plain.example", link_image: "http://plain.example/x.png", bio: 42, team: 7 }));
     const result = await block.lookupPublicProfile(config, ID, { fetch: fetchMock as unknown as typeof fetch });
-    expect(result.profile).toEqual({ name: "Ana", photoUrl: "", bio: "", instagram: "", website: "", team: "" });
+    expect(result.profile).toEqual({ name: "Ana", photoUrl: "", bio: "", instagram: "", website: "", linkImage: "", team: "" });
   });
 
   it("reports none for an empty result or a row without a name, error for HTTP/network failures, none without a backend", async () => {
@@ -125,7 +125,7 @@ describe("lookupPublicProfile", () => {
 });
 
 describe("renderProfilePage", () => {
-  const profile: Profile = { name: "Ana <Dancer>", photoUrl: "https://cdn.example/a.jpg?x=1&y=2", bio: "Line 1\nLine 2 \"quoted\"", instagram: "ana.dances", website: "https://ana.example/me", team: "" };
+  const profile: Profile = { name: "Ana <Dancer>", photoUrl: "https://cdn.example/a.jpg?x=1&y=2", bio: "Line 1\nLine 2 \"quoted\"", instagram: "ana.dances", website: "https://ana.example/me", linkImage: "", team: "" };
 
   it("renders the profile with escaped content, the photo, the links and the way into the app", () => {
     const html = block.renderProfilePage(page, "ok", profile, ID);
@@ -146,10 +146,26 @@ describe("renderProfilePage", () => {
   });
 
   it("falls back to an initial without a photo and omits empty sections", () => {
-    const html = block.renderProfilePage(page, "ok", { name: "élodie", photoUrl: "", bio: "", instagram: "", website: "", team: "" }, ID);
+    const html = block.renderProfilePage(page, "ok", { name: "élodie", photoUrl: "", bio: "", instagram: "", website: "", linkImage: "", team: "" }, ID);
     expect(html).toContain('<div class="photo initial" aria-hidden="true">É</div>');
     expect(html).not.toContain('class="bio"');
     expect(html).not.toContain('class="links"');
+  });
+
+  it("renders an artist's link image as a box that opens the website, in place of the plain website link", () => {
+    const html = block.renderProfilePage(page, "ok", { ...profile, linkImage: "https://cdn.example/promo (v2).png" }, ID);
+    // The image (escaped on output: spaces and parentheses in the name are fine) opens the website.
+    expect(html).toMatch(/<a class="imgbox" rel="noopener nofollow" href="https:\/\/ana\.example\/me"><img src="https:\/\/cdn\.example\/promo \(v2\)\.png" alt="Ana &lt;Dancer&gt;" \/><\/a>/);
+    expect(html).toContain(".imgbox{");
+    // The box stands in for the plain hostname link.
+    expect(html).not.toContain('>ana.example</a>');
+  });
+
+  it("shows no link box without both an image and a website", () => {
+    expect(block.renderProfilePage(page, "ok", { ...profile, linkImage: "https://cdn.example/promo.png", website: "" }, ID)).not.toContain('class="imgbox"');
+    expect(block.renderProfilePage(page, "ok", { ...profile, linkImage: "" }, ID)).not.toContain('class="imgbox"');
+    // Without a box the plain website link stays.
+    expect(block.renderProfilePage(page, "ok", { ...profile, linkImage: "" }, ID)).toContain('>ana.example</a>');
   });
 
   it("puts the site's logo on top (https only; the name in text without one) and fits every size to the screen's height", () => {
