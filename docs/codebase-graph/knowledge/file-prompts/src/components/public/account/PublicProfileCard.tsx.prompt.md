@@ -6,7 +6,7 @@
   "path": "src/components/public/account/PublicProfileCard.tsx",
   "purpose": "The attendee's public profile as a branded festival card (team artwork/emblem or photo, heading-font name, team colour, Instagram, bio, website, and an artist's link-image box); the account live preview and the /manage admin preview.",
   "confidence": "verified",
-  "reviewed_hash": "951c5bdff591",
+  "reviewed_hash": "828ceae3e445",
   "symbols": {
     "PublicProfileCard": {
       "purpose": "Presentational card; falls back to the accent colour without a team. Optional photoUrl/bio/website/linkImage render the richer profile; linkImage+website become the artist link box (schema 26).",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/account/PublicProfileCard.tsx" language="tsx" blast_radius="medium" current_hash="951c5bdff591" review_status="verified">
+<file_context path="src/components/public/account/PublicProfileCard.tsx" language="tsx" blast_radius="medium" current_hash="828ceae3e445" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -68,6 +68,7 @@
 - Never shows points or private data: same fields as public_profile_card() and the server page (wristband-profile.mjs renders the same look in HTML).
 - The artist link box renders only when BOTH linkImage and website are set; otherwise a plain hostname website link (matching the server page). The box opens website in a new tab.
 - `fullScreen` renders it as a fixed inset-0 overlay filling the phone (the /manage preview) with a bottom Back button (`onBack`, `backLabel`) where the real page has "Open app"; default (card) mode is unchanged. The portrait `<img>` is decorative (alt="") — query it by src in tests, not the img role.
+- The portrait uses `object-cover object-top` (mirrors the server page `.photo` object-position:top) so a full-body artist cutout still shows the face in the circle, not the torso.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

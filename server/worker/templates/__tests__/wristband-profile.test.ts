@@ -133,6 +133,8 @@ describe("renderProfilePage", () => {
     expect(html).toContain("<title>Ana &lt;Dancer&gt; · Bachata Beyond</title>");
     expect(html).toContain("<h1>Ana &lt;Dancer&gt;</h1>");
     expect(html).toContain('src="https://cdn.example/a.jpg?x=1&amp;y=2"');
+    // The circular portrait anchors to the top so a full-body cutout still shows the face.
+    expect(html).toContain("object-fit:cover;object-position:top");
     expect(html).toContain("Line 1\nLine 2 &quot;quoted&quot;");
     expect(html).toMatch(/href="https:\/\/instagram\.com\/ana\.dances"><svg[^]*?<\/svg>@ana\.dances<\/a>/);
     expect(html).toContain('href="https://ana.example/me">ana.example</a>');

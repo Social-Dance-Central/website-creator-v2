@@ -1599,7 +1599,9 @@ function renderProfilePage(page, state, profile, id) {
     "main{flex:1;width:100%;max-width:440px;margin:0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;" + fit("gap", 6, 1.4, 14) + ";" + fit("padding-top", 8, 2, 24) + ";" + fit("padding-bottom", 8, 2, 24) + ";text-shadow:0 1px 3px rgba(0,0,0,.6)}" +
     ".emblem{max-width:80%;width:auto;" + fit("height", 64, 17, 150) + ";filter:drop-shadow(0 0 18px " + tint(70) + ") drop-shadow(0 6px 12px rgba(0,0,0,.5))}" +
     ".portrait{position:relative}" +
-    ".photo{" + fit("width", 84, 15, 136) + ";" + fit("height", 84, 15, 136) + ";border-radius:50%;object-fit:cover;display:block;border:3px solid " + color + ";box-shadow:0 0 0 6px " + tint(25) + ",0 0 36px " + tint(60) + "}" +
+    // object-position:top keeps the face in frame when the photo is a full-body cutout (the
+    // schedule/poster artist photos are): a centred circle crop would show the torso instead.
+    ".photo{" + fit("width", 84, 15, 136) + ";" + fit("height", 84, 15, 136) + ";border-radius:50%;object-fit:cover;object-position:top;display:block;border:3px solid " + color + ";box-shadow:0 0 0 6px " + tint(25) + ",0 0 36px " + tint(60) + "}" +
     ".badge{position:absolute;right:-14px;bottom:-6px;width:auto;" + fit("height", 40, 6.5, 60) + ";filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}" +
     ".initial{display:flex;align-items:center;justify-content:center;box-sizing:border-box;background:" + color + ";font-family:" + headingFamily + "system-ui,sans-serif;" + fit("font-size", 36, 6.5, 58) + ";font-weight:900}" +
     "h1{font-family:" + headingFamily + "system-ui,sans-serif;font-size:clamp(24px,min(8.5vw,5.2vh),42px);font-size:clamp(24px,min(8.5vw,5.2dvh),42px);font-weight:900;line-height:1.1;letter-spacing:.06em;text-transform:uppercase;margin:4px 0 0;overflow-wrap:anywhere;" +

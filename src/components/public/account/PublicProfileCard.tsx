@@ -74,7 +74,7 @@ export function PublicProfileCard({
     <>
       {photoUrl ? (
         <span className="relative mb-2">
-          <img src={photoUrl} alt="" width={96} height={96} className="h-24 w-24 rounded-full object-cover" style={{ border: `3px solid ${color}`, boxShadow: `0 0 0 6px color-mix(in srgb, ${color} 25%, transparent), ${glow(color, 36, 60)}` }} />
+          <img src={photoUrl} alt="" width={96} height={96} className="h-24 w-24 rounded-full object-cover object-top" style={{ border: `3px solid ${color}`, boxShadow: `0 0 0 6px color-mix(in srgb, ${color} 25%, transparent), ${glow(color, 36, 60)}` }} />
           {team?.emblem && <img {...scheduleImage(team.emblem, "emblem")} alt="" className="absolute -bottom-1.5 -right-3.5 h-11 w-auto" />}
         </span>
       ) : (
