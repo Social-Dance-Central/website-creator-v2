@@ -10,7 +10,7 @@ import { useCallback, useEffect, useState, type SyntheticEvent } from "react";
 import { Trash2, UserPlus } from "lucide-react";
 import type { OrganizerApi, OrganizerRole, TeamMember } from "@/lib/public/organizer-api";
 import { ErrorNotice } from "./ErrorNotice";
-import { inputClass, primaryButton, useManageText } from "./manage-ui";
+import { inputClass, primaryButton, selectChevron, useManageText } from "./manage-ui";
 
 export function TeamPanel({ api, me }: { api: OrganizerApi; me: string }) {
   const text = useManageText();
@@ -57,7 +57,7 @@ export function TeamPanel({ api, me }: { api: OrganizerApi; me: string }) {
       value={value}
       onChange={(e) => { onChange(e.target.value as OrganizerRole); }}
       aria-label={label}
-      className="w-36 shrink-0 rounded-xl border border-border bg-card px-3 py-2.5 text-base text-card-foreground outline-none focus:ring-2 focus:ring-primary"
+      className={`w-36 shrink-0 rounded-xl border border-border bg-card py-2.5 pl-3 pr-9 text-base text-card-foreground outline-none focus:ring-2 focus:ring-primary bg-[right_0.6rem_center] bg-[length:0.7rem] ${selectChevron}`}
       disabled={busy}
     >
       <option value="admin">{text("roleAdmin")}</option>

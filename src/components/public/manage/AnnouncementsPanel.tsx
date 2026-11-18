@@ -29,7 +29,7 @@ import type { PublicScheduleTeam } from "@/lib/public/schedule";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
 import { pad2 } from "@/lib/utils";
 import { ErrorNotice } from "./ErrorNotice";
-import { ghostButton, inputClass, primaryButton, useManageText, type ManageText } from "./manage-ui";
+import { ghostButton, inputClass, primaryButton, selectClass, useManageText, type ManageText } from "./manage-ui";
 
 /** The app server's dispatch / prune calls fan out to every subscriber: give them a minute. */
 const APP_SERVER_CALL_TIMEOUT_MS = 60_000;
@@ -231,8 +231,6 @@ function Compose({ api, state, teams, text, lang, onError }: {
       setSending(false);
     }
   };
-
-  const selectClass = "w-full rounded-xl border border-border bg-card px-3 py-2.5 text-base text-card-foreground outline-none focus:ring-2 focus:ring-primary";
 
   return (
     <form onSubmit={(e) => { void send(e); }} className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 text-card-foreground">

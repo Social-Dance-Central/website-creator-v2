@@ -6,7 +6,7 @@
   "path": "src/components/public/manage/TeamPanel.tsx",
   "purpose": "Team tab of /manage (admins): add an email as admin, door or score, change roles, remove; the project keeps at least one admin.",
   "confidence": "verified",
-  "reviewed_hash": "20236e397f08",
+  "reviewed_hash": "b4ec55ed649d",
   "symbols": {
     "TeamPanel": {
       "purpose": "Team list and form over organizer_team / set_organizer / remove_organizer.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/TeamPanel.tsx" language="tsx" blast_radius="medium" current_hash="20236e397f08" review_status="verified">
+<file_context path="src/components/public/manage/TeamPanel.tsx" language="tsx" blast_radius="medium" current_hash="b4ec55ed649d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
