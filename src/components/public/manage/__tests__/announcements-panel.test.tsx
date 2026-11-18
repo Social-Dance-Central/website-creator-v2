@@ -38,10 +38,12 @@ const TEAMS: PublicScheduleTeam[] = [
 afterEach(() => { vi.restoreAllMocks(); });
 
 describe("AnnouncementsPanel", () => {
-  it("shows the subscriber count and an empty history", async () => {
+  it("shows the subscriber count, an always-visible empty Scheduled card and an empty history", async () => {
     const { api } = fakeApi();
     render(<AnnouncementsPanel api={api} />);
     expect(await screen.findByText("7")).toBeInTheDocument();
+    expect(await screen.findByText("Scheduled")).toBeInTheDocument();
+    expect(await screen.findByText("No messages scheduled.")).toBeInTheDocument();
     expect(await screen.findByText("No announcements sent yet.")).toBeInTheDocument();
   });
 

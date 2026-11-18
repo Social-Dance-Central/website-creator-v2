@@ -385,14 +385,16 @@ function History({ api, state, text, lang, onError }: { api: OrganizerApi; state
   const rowProps = { confirmId, setConfirmId, remove, text, lang };
   return (
     <>
-      {scheduled.length > 0 && (
-        <div className="rounded-2xl border border-border bg-card p-4 text-card-foreground">
-          <p className="mb-2 text-sm font-semibold text-muted-foreground">{text("annScheduledList")}</p>
+      <div className="rounded-2xl border border-border bg-card p-4 text-card-foreground">
+        <p className="mb-2 text-sm font-semibold text-muted-foreground">{text("annScheduledList")}</p>
+        {scheduled.length === 0 ? (
+          <p className="text-sm text-muted-foreground">{text("annScheduledNone")}</p>
+        ) : (
           <ul className="flex flex-col gap-2">
             {scheduled.map((a) => <AnnouncementRow key={a.id} a={a} {...rowProps} />)}
           </ul>
-        </div>
-      )}
+        )}
+      </div>
       <div className="rounded-2xl border border-border bg-card p-4 text-card-foreground">
         <p className="mb-2 text-sm font-semibold text-muted-foreground">{text("annHistory")}</p>
         {sent.length === 0 ? (
