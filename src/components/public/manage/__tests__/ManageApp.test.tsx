@@ -1101,7 +1101,8 @@ describe("ManageApp: Artists, Quest Dancers and a friend's ticket at the door (s
     await open(user, "Mara Lind");
     await user.click(screen.getByTestId("preview-profile"));
     const card = await screen.findByTestId("profile-card");
-    expect(within(card).getByText("Mara Lind")).toBeInTheDocument();
+    expect(within(card).getByText("Mara")).toBeInTheDocument(); // first name only
+    expect(within(card).queryByText("Mara Lind")).not.toBeInTheDocument();
     // The portrait photo is the same one the schedule and poster use (no photo_url of its own).
     // (The portrait is decorative — alt="" — so query it by src rather than the img role.)
     expect(card.querySelector('img[src="https://m/mara-poster.jpg"]')).not.toBeNull();

@@ -1516,6 +1516,8 @@ function renderProfilePage(page, state, profile, id) {
   const emblem = team ? imgUrl(team.emblem) : "";
   const teamLabel = team ? team.fullName || team.name || "" : profile ? profile.team : "";
   const initial = profile && profile.name ? escapeHtml(Array.from(profile.name.trim())[0] || "").toUpperCase() : "";
+  // The profile shows the first name only (the photo still matches on the full name).
+  const firstName = profile && profile.name ? profile.name.trim().split(/\s+/)[0] || profile.name.trim() : "";
   const tint = function (percent) { return "color-mix(in srgb," + color + " " + percent + "%,transparent)"; };
   // A size between min and max px that follows the screen's height (dvh where supported).
   const fit = function (prop, min, vh, max) {
@@ -1559,7 +1561,7 @@ function renderProfilePage(page, state, profile, id) {
         : '<div class="photo initial" aria-hidden="true">' + initial + "</div>";
     body =
       portrait +
-      "<h1>" + escapeHtml(profile.name) + "</h1>" +
+      "<h1>" + escapeHtml(firstName) + "</h1>" +
       (teamLabel ? '<p class="team">' + escapeHtml(teamLabel) + "</p>" : "") +
       (profile.bio ? '<p class="bio">' + escapeHtml(profile.bio) + "</p>" : "") +
       (links.length ? '<p class="links">' + links.join(" ") + "</p>" : "") +
@@ -1569,7 +1571,7 @@ function renderProfilePage(page, state, profile, id) {
   } else {
     body = (logo ? logoImg("logo hero") : "<h1>" + siteName + "</h1>") + '<p class="bio">This wristband has no public profile.</p>';
   }
-  const title = state === "ok" && profile ? escapeHtml(profile.name) + " · " + siteName : siteName;
+  const title = state === "ok" && profile ? escapeHtml(firstName) + " · " + siteName : siteName;
   const fontLink = heading
     ? '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=' + escapeHtml(heading.replace(/ /g, "+")) + ':wght@700;900&display=swap" />\n'
     : "";
@@ -1601,7 +1603,7 @@ function renderProfilePage(page, state, profile, id) {
     ".portrait{position:relative}" +
     // object-position:top keeps the face in frame when the photo is a full-body cutout (the
     // schedule/poster artist photos are): a centred circle crop would show the torso instead.
-    ".photo{" + fit("width", 84, 15, 136) + ";" + fit("height", 84, 15, 136) + ";border-radius:50%;object-fit:cover;object-position:top;display:block;border:3px solid " + color + ";box-shadow:0 0 0 6px " + tint(25) + ",0 0 36px " + tint(60) + "}" +
+    ".photo{" + fit("width", 108, 19, 176) + ";" + fit("height", 108, 19, 176) + ";border-radius:50%;object-fit:cover;object-position:top;display:block;border:3px solid " + color + ";box-shadow:0 0 0 6px " + tint(25) + ",0 0 36px " + tint(60) + "}" +
     ".badge{position:absolute;right:-14px;bottom:-6px;width:auto;" + fit("height", 40, 6.5, 60) + ";filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}" +
     ".initial{display:flex;align-items:center;justify-content:center;box-sizing:border-box;background:" + color + ";font-family:" + headingFamily + "system-ui,sans-serif;" + fit("font-size", 36, 6.5, 58) + ";font-weight:900}" +
     "h1{font-family:" + headingFamily + "system-ui,sans-serif;font-size:clamp(24px,min(8.5vw,5.2vh),42px);font-size:clamp(24px,min(8.5vw,5.2dvh),42px);font-weight:900;line-height:1.1;letter-spacing:.06em;text-transform:uppercase;margin:4px 0 0;overflow-wrap:anywhere;" +
