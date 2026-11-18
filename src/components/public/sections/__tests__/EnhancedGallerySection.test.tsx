@@ -198,11 +198,16 @@ describe("EnhancedGallerySection — missing-variant fallback", () => {
     fireEvent.error(img);
 
     // Recovery swaps to the Cloudflare runtime transform, clears srcset, and
-    // removes the <source>s (they'd otherwise shadow the <img> src → alt text).
+    // neutralizes the <source>s in place (media="not all", no srcset) so they stop
+    // shadowing the <img> src → alt text, while staying in the tree for React to
+    // unmount cleanly (no removeChild NotFoundError, Sentry WWW-B).
     expect(img.dataset.variantFallback).toBe("cf");
     expect(img.getAttribute("src")).toContain("/cdn-cgi/image/");
     expect(img.getAttribute("srcset") ?? "").toBe("");
-    expect(picture.querySelectorAll("source")).toHaveLength(0);
+    for (const source of picture.querySelectorAll("source")) {
+      expect(source.getAttribute("media")).toBe("not all");
+      expect(source.getAttribute("srcset")).toBeNull();
+    }
     expect(container).toBeTruthy();
   });
 

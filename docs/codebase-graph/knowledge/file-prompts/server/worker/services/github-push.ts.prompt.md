@@ -6,7 +6,7 @@
   "path": "server/worker/services/github-push.ts",
   "purpose": "Publish an exported site to its GitHub repo with one git smart-HTTP packfile push (git CLI), authing via GIT_ASKPASS.",
   "confidence": "verified",
-  "reviewed_hash": "2d43122fb81f",
+  "reviewed_hash": "fc8f3946cb1d",
   "symbols": {
     "ExportFile": {
       "purpose": "Re-export of the shared export-file contract (path, content, encoding); canonical definition in ./export-file.ts",
@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/github-push.ts" language="ts" blast_radius="medium" current_hash="2d43122fb81f" review_status="verified">
+<file_context path="server/worker/services/github-push.ts" language="ts" blast_radius="medium" current_hash="fc8f3946cb1d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

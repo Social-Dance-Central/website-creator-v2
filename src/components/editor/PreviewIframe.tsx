@@ -159,12 +159,17 @@ function IframePortal({
     const iframe = innerRef.current;
     const win = iframe?.contentWindow;
     if (!iframe || !win) return;
-    const top = win.scrollY;
+    // Reading/writing the frame's own window can throw a cross-origin
+    // SecurityError if a nested embed has put a different-origin document in
+    // context at this instant (Sentry WEBSITECREATOR-WWW-A). Scroll restoration
+    // is cosmetic — never let it escalate to the preview error boundary.
+    let top = 0;
+    try { top = win.scrollY; } catch { return; }
     const frame = requestAnimationFrame(() => {
       iframe.style.display = "none";
       void iframe.offsetHeight;
       iframe.style.display = "";
-      win.scrollTo({ top, left: 0, behavior: "instant" as ScrollBehavior });
+      try { win.scrollTo({ top, left: 0, behavior: "instant" as ScrollBehavior }); } catch { /* cross-origin frame: ignore */ }
     });
     return () => { cancelAnimationFrame(frame); };
   }, [size]);

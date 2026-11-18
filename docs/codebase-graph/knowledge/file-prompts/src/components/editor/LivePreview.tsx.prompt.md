@@ -6,7 +6,7 @@
   "path": "src/components/editor/LivePreview.tsx",
   "purpose": "Preview site pages with a shared, invalidation-aware article source and editor language and viewport controls.",
   "confidence": "verified",
-  "reviewed_hash": "a4cd2b039fe5",
+  "reviewed_hash": "0dcfd2b1ac66",
   "symbols": {
     "LivePreview": {
       "purpose": "Main preview panel component; manages previewSize state, delegates content rendering to PublicLanding or SectionPagePreview inside PreviewIframe",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/LivePreview.tsx" language="tsx" blast_radius="medium" current_hash="a4cd2b039fe5" review_status="verified">
+<file_context path="src/components/editor/LivePreview.tsx" language="tsx" blast_radius="medium" current_hash="0dcfd2b1ac66" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

@@ -6,7 +6,7 @@
   "path": "src/lib/report-error.ts",
   "purpose": "Single reporting seam for caught runtime errors: routes them through the structured client logger today and is the one place to later wire a client error tracker (e.g. Sentry.captureException).",
   "confidence": "verified",
-  "reviewed_hash": "bc2165b2c50d",
+  "reviewed_hash": "a8feedc7e15d",
   "symbols": {
     "reportError": {
       "purpose": "Report a caught error with optional structured context via logger.error; never throws (reporting must not break the caller); the future Sentry capture point",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/report-error.ts" language="ts" blast_radius="medium" current_hash="bc2165b2c50d" review_status="verified">
+<file_context path="src/lib/report-error.ts" language="ts" blast_radius="medium" current_hash="a8feedc7e15d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,6 +28,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
+- [fn] isCrossOriginFrameError — Unactionable browser-security artifact: the editor's same-origin preview iframe briefly resolves to a CROSS-ORIGIN document when a nested third-party embed (e.g. [docstring]
 - [fn] reportError (exported) — Report a caught error with optional structured context via logger.error; never throws (reporting must not break the caller); the future Sentry capture point [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -60,6 +61,7 @@
 - Error boundaries and try/catch sites should call reportError instead of logging directly, so telemetry has a single wiring point.
 - Logs go through `logger` (src/lib/logger.ts) — never raw `console` here (the `no-console` lint rule is an error; the sanctioned disables live inside logger.ts).
 - Must never throw: the body is wrapped in try/catch so a logging failure can't break the caller.
+- Benign cross-origin-frame `SecurityError`s (name === "SecurityError" AND message matches /cross-origin frame/) are LOGGED but NOT forwarded to Sentry: they come from React/third-party effect cleanup touching the preview iframe when a nested embed briefly makes it cross-origin — unactionable and auto-recovered by the preview boundary (Sentry WEBSITECREATOR-WWW-9/A). Keep the filter narrow (both name and message) so unrelated SecurityErrors still page.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

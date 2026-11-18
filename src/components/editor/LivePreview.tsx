@@ -153,7 +153,13 @@ export function LivePreview({
   // schedule (goToSection's rAF for a deep link) — so an explicit section target
   // still wins.
   useLayoutEffect(() => {
-    iframeRef.current?.contentWindow?.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+    // Guard against a cross-origin SecurityError thrown when a nested embed has a
+    // different-origin document in context (Sentry WEBSITECREATOR-WWW-A): optional
+    // chaining does not catch a throw on property access, and resetting scroll is
+    // cosmetic, so swallow it rather than escalate to the preview error boundary.
+    try {
+      iframeRef.current?.contentWindow?.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+    } catch { /* cross-origin frame: ignore */ }
   }, [previewSlug, previewBlogSlug]);
 
   // Selecting a section in the editor moves the preview to it. Keyed on the active

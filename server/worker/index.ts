@@ -440,6 +440,11 @@ if (!envResult.success) {
               try {
                 await handleTranscodeVideo(data.key);
               } catch (err) {
+                // Permanent failures (corrupt/undecodable upload) already logged a
+                // warning and can never succeed on retry — complete the job here
+                // without burning the retry budget, dead-lettering, or paging
+                // Sentry for what is really bad user input.
+                if (isNonRetryableJobError(err)) return;
                 getLogger().error({ err, key: data.key }, "transcode-video job failed");
                 Sentry.captureException(err, { tags: { job: QUEUES.transcodeVideo, key: data.key } });
                 // Rethrow so pg-boss marks the job failed and applies the retry

@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/advanced/app-backend-group.tsx",
   "purpose": "Admin → App backend PanelGroup: festival Supabase setup steps, Copy setup SQL, public URL/anon key, browser VAPID keys, Check setup via the published app.",
   "confidence": "verified",
-  "reviewed_hash": "4310f945519f",
+  "reviewed_hash": "f0208f5897ec",
   "symbols": {
     "advisoryMessage": {
       "purpose": "Translated guidance for one auth-settings advisory (anonymous per-IP limit, sign-in email abuse, sign-ups off).",
@@ -79,7 +79,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/advanced/app-backend-group.tsx" language="tsx" blast_radius="medium" current_hash="4310f945519f" review_status="verified">
+<file_context path="src/components/editor/panels/advanced/app-backend-group.tsx" language="tsx" blast_radius="medium" current_hash="f0208f5897ec" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -142,6 +142,8 @@ With the Accounts plugin switched on, the sign-in email section adds step 3 (Sit
 - -> src/lib/editor/app-backend-setup.ts::withFirstOrganizer (calls, medium)
 - -> src/lib/editor/auth-advisories.ts::fetchAuthAdvisories (calls, medium)
 - -> src/lib/editor/vapid-keys.ts::generateVapidKeyPair (calls, medium)
+- -> src/lib/lazy-with-reload.ts::isChunkLoadError (calls, medium)
+- -> src/lib/lazy-with-reload.ts::reloadForFreshChunks (calls, medium)
 - -> src/lib/public/app-backend-public.ts::appBackendFromPage (calls, medium)
 - -> src/lib/utils.ts::cn (calls, medium)
 - -> src/store/auth-store.ts (calls, medium)
@@ -151,9 +153,7 @@ With the Accounts plugin switched on, the sign-in email section adds step 3 (Sit
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/editor/shared/PanelCallout.tsx (imports, medium)
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
-- -> src/components/editor/shared/PanelNote.tsx (imports, medium)
-- -> src/components/ui/alert-dialog.tsx (imports, medium)
-- …and 12 more — query the graph parts for the full list
+- …and 15 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 

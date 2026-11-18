@@ -224,6 +224,34 @@ describe("handleTranscodeVideo: ffmpeg failure", () => {
   });
 });
 
+describe("handleTranscodeVideo: corrupt/undecodable input", () => {
+  it("throws a NonRetryableJobError when ffprobe reports a moov atom / invalid data (no retry storm)", async () => {
+    // ffprobe exits non-zero: truncated upload, moov atom never arrived.
+    const probeErr = Object.assign(
+      new Error(
+        "Command failed: ffprobe ...\n[mov,mp4,m4a,3gp,3g2,mj2 @ 0x1] moov atom not found\ninput: Invalid data found when processing input\n",
+      ),
+      { stderr: "moov atom not found" },
+    );
+    execFileMock.mockImplementation((...args: unknown[]) => {
+      const callback = args[args.length - 1] as (
+        err: Error | null,
+        result: { stdout: string; stderr: string },
+      ) => void;
+      // Both ffprobe and ffmpeg would fail on this input; ffprobe runs first.
+      callback(probeErr, { stdout: "", stderr: "moov atom not found" });
+    });
+
+    await expect(handleTranscodeVideo("pages/pg-1/corrupt.mp4")).rejects.toMatchObject({
+      name: "NonRetryableJobError",
+    });
+
+    // Must not have overwritten the R2 object, and still cleaned up.
+    expect(putMediaObjectStreamMock).not.toHaveBeenCalled();
+    expect(rmSyncMock).toHaveBeenCalledOnce();
+  });
+});
+
 describe("handleTranscodeVideo: CDN purge receives correct URL", () => {
   it("passes the mediaPublicUrlForKey result to purgeMediaCdnCache", async () => {
     stubExecFile(makeProbeJson("h264", "yuv420p"));
