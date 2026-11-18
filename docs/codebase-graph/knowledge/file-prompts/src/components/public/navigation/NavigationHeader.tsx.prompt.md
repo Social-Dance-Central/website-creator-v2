@@ -6,8 +6,12 @@
   "path": "src/components/public/navigation/NavigationHeader.tsx",
   "purpose": "Render the sticky navigation bar with logo, desktop/mobile nav tree, scroll-progress bar, and optional language switcher, handling both preview-iframe and published-site scroll contexts.",
   "confidence": "verified",
-  "reviewed_hash": "5a3d08184842",
+  "reviewed_hash": "e641e58f5d3f",
   "symbols": {
+    "flyoutLevel": {
+      "purpose": "Clamp a desktop-flyout nesting depth into the FLYOUT_GROUP/FLYOUT_PANEL_REVEAL index range so each level gets its own Tailwind named group (group/nav-0..5) and submenus reveal only on hover of their own trigger.",
+      "confidence": "verified"
+    },
     "NavigationHeader": {
       "purpose": "Sticky nav component that builds a NavItem tree from sections via useMemo(buildNavItems), tracks scroll progress via usePreviewDocument, and delegates mobile rendering to MobileMenu.",
       "confidence": "verified"
@@ -23,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/navigation/NavigationHeader.tsx" language="tsx" blast_radius="medium" current_hash="5a3d08184842" review_status="verified">
+<file_context path="src/components/public/navigation/NavigationHeader.tsx" language="tsx" blast_radius="medium" current_hash="e641e58f5d3f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -33,6 +37,7 @@ navItems is built via useMemo from the pure `buildNavItems` (./build-nav-items.t
 
 <owns>
 <!-- AUTO:BEGIN owns -->
+- [fn] flyoutLevel — Clamp a desktop-flyout nesting depth into the FLYOUT_GROUP/FLYOUT_PANEL_REVEAL index range so each level gets its own Tailwind named group (group/nav-0..5) and submenus reveal only on hover of their own trigger. [verified]
 - [fn] NavFlyoutGroup — A hover-revealed dropdown/flyout for a nav item that has children. [docstring]
 - [fn] NavigationHeader (exported) — Sticky nav component that builds a NavItem tree from sections via useMemo(buildNavItems), tracks scroll progress via usePreviewDocument, and delegates mobile rendering to MobileMenu. [verified]
 <!-- AUTO:END owns -->
