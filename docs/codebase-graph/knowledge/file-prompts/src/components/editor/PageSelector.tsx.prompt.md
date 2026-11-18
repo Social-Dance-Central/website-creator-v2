@@ -6,7 +6,7 @@
   "path": "src/components/editor/PageSelector.tsx",
   "purpose": "Render a toolbar dropdown for switching between the owner's pages (with a search box on long lists) or creating a new one; switching is immediate and not gated here.",
   "confidence": "verified",
-  "reviewed_hash": "a8e77af47592",
+  "reviewed_hash": "e8e6efe29fbe",
   "symbols": {
     "PageSelector": {
       "purpose": "Dropdown component: lists pages with role badges and a live title for the current one, optional search, and a New Page item shown only when canCreatePage.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/PageSelector.tsx" language="tsx" blast_radius="medium" current_hash="a8e77af47592" review_status="verified">
+<file_context path="src/components/editor/PageSelector.tsx" language="tsx" blast_radius="medium" current_hash="e8e6efe29fbe" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

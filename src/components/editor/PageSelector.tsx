@@ -68,7 +68,7 @@ export function PageSelector({
           <Button
             variant="ghost"
             size="sm"
-            className="h-auto min-w-0 max-w-[12rem] sm:max-w-[20rem] lg:max-w-[28rem] xl:max-w-[40rem] px-1.5 py-0.5 -ml-1.5"
+            className="h-auto min-w-0 shrink max-w-[12rem] sm:max-w-[20rem] lg:max-w-[28rem] xl:max-w-[40rem] px-1.5 py-0.5 -ml-1.5"
             title={currentTitle || t("Untitled")}
           >
             <span className="font-heading font-semibold truncate text-sm sm:text-base leading-tight">

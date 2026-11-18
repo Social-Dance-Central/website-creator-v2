@@ -6,10 +6,14 @@
   "path": "src/components/editor/AddSectionDialog.tsx",
   "purpose": "Render a grouped section-type picker dialog used by both the sidebar and the preview's inter-section '+' gaps.",
   "confidence": "verified",
-  "reviewed_hash": "ad28564151a0",
+  "reviewed_hash": "9109d50ef926",
   "symbols": {
     "AddSectionDialog": {
-      "purpose": "Dialog component listing the section types sectionTypesByCategory(appMode, plugins) offers; calls onAdd(type) and closes on selection.",
+      "purpose": "Dialog component listing the section types sectionTypesByCategory(appMode, plugins) offers; calls onAdd(type) and closes on selection. Initial focus goes to the search field, except on coarse-pointer (touch) devices where it focuses the dialog itself so the phone keyboard does not open over the list.",
+      "confidence": "verified"
+    },
+    "isCoarsePointer": {
+      "purpose": "True on a touch (coarse-pointer) device via matchMedia; false where matchMedia is missing (jsdom).",
       "confidence": "verified"
     }
   },
@@ -19,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/AddSectionDialog.tsx" language="tsx" blast_radius="medium" current_hash="ad28564151a0" review_status="verified">
+<file_context path="src/components/editor/AddSectionDialog.tsx" language="tsx" blast_radius="medium" current_hash="9109d50ef926" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,7 +32,8 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] AddSectionDialog (exported) — Dialog component listing the section types sectionTypesByCategory(appMode, plugins) offers; calls onAdd(type) and closes on selection. [verified]
+- [fn] isCoarsePointer — True on a touch (coarse-pointer) device via matchMedia; false where matchMedia is missing (jsdom). [verified]
+- [fn] AddSectionDialog (exported) — Dialog component listing the section types sectionTypesByCategory(appMode, plugins) offers; calls onAdd(type) and closes on selection. Initial focus goes to the search field, except on coarse-pointer (touch) devices where it focuses the dialog itself so the phone keyboard does not open over the list. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

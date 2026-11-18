@@ -27,7 +27,7 @@ export function AddSectionGap({ onClick }: { onClick: () => void }) {
           }}
           aria-label="Add section here"
           title="Add a section here"
-          className="relative flex h-7 items-center gap-1 rounded-full bg-primary px-3 text-xs font-medium text-primary-foreground opacity-0 shadow-md transition-opacity hover:bg-primary/90 focus-visible:opacity-100 group-hover:opacity-100"
+          className="relative flex h-7 items-center gap-1 rounded-full bg-primary px-3 text-xs font-medium text-primary-foreground opacity-0 shadow-md transition-opacity hover:bg-primary/90 focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100"
         >
           <Plus className="h-3.5 w-3.5" />
           Add section

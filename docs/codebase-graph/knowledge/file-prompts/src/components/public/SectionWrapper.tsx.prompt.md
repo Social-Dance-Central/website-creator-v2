@@ -6,7 +6,7 @@
   "path": "src/components/public/SectionWrapper.tsx",
   "purpose": "Render each page section's background, card chrome, entrance animation, divider, and preview edit button based on layout type and per-section effect/background config.",
   "confidence": "verified",
-  "reviewed_hash": "17323eeb4e4c",
+  "reviewed_hash": "93ecc4201c67",
   "symbols": {
     "getBackgroundStyle": {
       "purpose": "verified",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/SectionWrapper.tsx" language="tsx" blast_radius="medium" current_hash="17323eeb4e4c" review_status="verified">
+<file_context path="src/components/public/SectionWrapper.tsx" language="tsx" blast_radius="medium" current_hash="93ecc4201c67" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

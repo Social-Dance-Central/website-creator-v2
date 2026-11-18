@@ -75,7 +75,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/dropdown-menu.tsx" language="tsx" blast_radius="medium" current_hash="cae766eb251b" review_status="verified">
+<file_context path="src/components/ui/dropdown-menu.tsx" language="tsx" blast_radius="high" current_hash="cae766eb251b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -112,10 +112,12 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/editor/EditorToolbar.tsx::EditorToolbar (calls, medium)
 - <- src/components/editor/LanguageSwitcher.tsx::LanguageSwitcher (calls, medium)
 - <- src/components/editor/PageSelector.tsx::PageSelector (calls, medium)
 - <- src/components/editor/shared/EditorLanguageChip.tsx::EditorLanguageChip (calls, medium)
 - <- src/components/editor/shared/RichTextEditor.tsx::RichTextEditor (calls, medium)
+- <- src/components/editor/EditorToolbar.tsx (imports, medium)
 - <- src/components/editor/LanguageSwitcher.tsx (imports, medium)
 - <- src/components/editor/PageSelector.tsx (imports, medium)
 - <- src/components/editor/shared/EditorLanguageChip.tsx (imports, medium)

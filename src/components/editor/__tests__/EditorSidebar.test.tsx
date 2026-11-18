@@ -293,4 +293,12 @@ describe("EditorSidebar", () => {
       expect(screen.getByText("Call to action")).toBeInTheDocument();
     });
   });
+
+  describe("tab row end slot", () => {
+    it("renders tabRowEnd beside the tab strip, outside the tab list", () => {
+      renderSidebar(makePage(), { tabRowEnd: <button type="button">Close drawer</button> });
+      const close = screen.getByRole("button", { name: "Close drawer" });
+      expect(screen.getByRole("tablist")).not.toContainElement(close);
+    });
+  });
 });

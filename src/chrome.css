@@ -315,6 +315,23 @@ html.editor-chrome-dark [data-slot="sheet-content"] {
   border-color: var(--chrome-control-border);
   background-color: var(--chrome-control-bg);
 }
+/* Touch screens: iOS Safari zooms the whole page in when a field under 16px gets
+ * focus, and leaves it zoomed. Lift every editable control to 16px on coarse
+ * pointers. Keyed off `html:has([data-editor])` rather than `[data-editor]` so it
+ * also reaches the drawer, popovers and dialogs that portal to <body>, yet only
+ * while the editor is mounted (the preview iframe is a separate document). UNLAYERED
+ * so it beats the text-[13px]/text-sm utilities. */
+@media (pointer: coarse) {
+  html:has([data-editor])
+    :is(
+      input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"]),
+      textarea,
+      select,
+      [contenteditable="true"]
+    ) {
+    font-size: 16px;
+  }
+}
 /* No nested fill/box inside a PanelGroup body — the card is the only container. */
 [data-editor] [data-slot="panel-group-body"] [data-slot="input"]:hover,
 [data-editor] [data-slot="panel-group-body"] [data-slot="select-trigger"]:hover {

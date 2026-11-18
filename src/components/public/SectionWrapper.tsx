@@ -379,7 +379,7 @@ export function SectionWrapper({
           e.stopPropagation();
           onEditSection(id);
         }}
-        className="absolute top-2 right-2 z-20 opacity-0 group-hover:opacity-100 transition-opacity bg-primary text-primary-foreground px-2 py-1 rounded-md text-xs font-medium shadow-lg hover:bg-primary/90 flex items-center gap-1"
+        className="absolute top-2 right-2 z-20 opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity bg-primary text-primary-foreground px-2 py-1 rounded-md text-xs font-medium shadow-lg hover:bg-primary/90 flex items-center gap-1"
         aria-label="Edit section"
       >
         <Pencil className="h-3 w-3" />

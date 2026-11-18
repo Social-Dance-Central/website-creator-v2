@@ -11,7 +11,7 @@ import {
   ResizablePanel,
   ResizableHandle,
 } from "@/components/ui/resizable";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetClose, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { AlertTriangle, Loader2, Menu, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -351,11 +351,48 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, isSw
       {/* Mobile sidebar trigger */}
       <div className="lg:hidden px-3 py-2 border-b border-chrome-line bg-chrome-surface flex items-center gap-2 shrink-0">
         <Sheet open={mobileEditorOpen} onOpenChange={setMobileEditorOpen}>
-          <SheetTrigger render={<Button variant="outline" size="icon" className="shrink-0" />}>
+          <SheetTrigger
+            render={
+              <Button
+                variant="outline"
+                size="icon"
+                className="shrink-0"
+                aria-label={t("Open editor panel")}
+              />
+            }
+          >
             <Menu className="h-5 w-5" />
           </SheetTrigger>
-          <SheetContent side="left" className="w-full sm:w-[400px] p-0">
-            <EditorSidebar {...sidebarProps} />
+          {/* Full width on phones (the base Sheet's data-[side=left]:w-3/4 must be
+              overridden with the same variant, or it wins); 400px from sm up. The
+              close button rides the sidebar's tab row instead of floating over it.
+              `data-editor`: the sheet portals to <body>, outside the editor root, so
+              without it every light --chrome-* token (control padding, radius,
+              height, surfaces) is undefined in the drawer. Dark is keyed separately
+              via html.editor-chrome-dark [data-slot="sheet-content"]. */}
+          <SheetContent
+            data-editor=""
+            side="left"
+            showCloseButton={false}
+            className="p-0 data-[side=left]:w-full data-[side=left]:sm:w-[400px]"
+          >
+            <EditorSidebar
+              {...sidebarProps}
+              tabRowEnd={
+                <SheetClose
+                  render={
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="mx-1 h-11 w-11 shrink-0"
+                      aria-label={t("Close editor panel")}
+                    />
+                  }
+                >
+                  <X className="h-5 w-5" />
+                </SheetClose>
+              }
+            />
           </SheetContent>
         </Sheet>
         <span className="text-sm text-chrome-ink-3 truncate">

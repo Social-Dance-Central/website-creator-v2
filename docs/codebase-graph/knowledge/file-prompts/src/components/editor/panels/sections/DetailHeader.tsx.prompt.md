@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/sections/DetailHeader.tsx",
   "purpose": "DetailView's header: back button, identity, and the status/quick-actions strip.",
   "confidence": "verified",
-  "reviewed_hash": "7322ad95cdd9",
+  "reviewed_hash": "3afec140c29c",
   "symbols": {
     "DetailHeader": {
       "purpose": "DetailView's header: back button, identity, and the status/quick-actions strip.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/sections/DetailHeader.tsx" language="tsx" blast_radius="medium" current_hash="7322ad95cdd9" review_status="verified">
+<file_context path="src/components/editor/panels/sections/DetailHeader.tsx" language="tsx" blast_radius="medium" current_hash="3afec140c29c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

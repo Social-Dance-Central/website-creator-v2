@@ -6,10 +6,10 @@
   "path": "src/components/editor/EditorToolbar.tsx",
   "purpose": "Render the top editor header bar with branding, page selector, role badge, undo/redo, the collab presence/sync status (C4c/C4d), publish, fullscreen, chrome theme toggle, and logout controls.",
   "confidence": "verified",
-  "reviewed_hash": "87179e4909d0",
+  "reviewed_hash": "316e33af5139",
   "symbols": {
     "EditorToolbar": {
-      "purpose": "Top toolbar component; receives all editor action callbacks as props. Renders a passive sync-status indicator (via syncStatusView, from the required `collabStatus`) in place of a Save button and, when `presence` is non-empty, PresenceStack (C4d).",
+      "purpose": "Top toolbar component; receives all editor action callbacks as props. Renders a passive sync-status indicator (via syncStatusView, from the required `collabStatus`) in place of a Save button and, when `presence` is non-empty, PresenceStack (C4d). Below sm (phones) the role badge, history count, full-screen preview, language switcher, theme toggle and Log out button are hidden and offered instead in one 'More actions' overflow menu, so the page title keeps room beside Undo/Redo/Publish; the Log out AlertDialog is controlled so both entry points open it.",
       "confidence": "verified"
     },
     "handleLogout": {
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/EditorToolbar.tsx" language="tsx" blast_radius="medium" current_hash="87179e4909d0" review_status="verified">
+<file_context path="src/components/editor/EditorToolbar.tsx" language="tsx" blast_radius="medium" current_hash="316e33af5139" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -34,7 +34,7 @@
 <!-- AUTO:BEGIN owns -->
 - [fn] handleLogout — Sign out via Supabase, reset auth store, redirect to /sign-in [verified]
 - [fn] TipButton — Icon button with an accessible label + a Tooltip carrying the keyboard shortcut. [docstring]
-- [fn] EditorToolbar (exported) — Top toolbar component; receives all editor action callbacks as props. Renders a passive sync-status indicator (via syncStatusView, from the required `collabStatus`) in place of a Save button and, when `presence` is non-empty, PresenceStack (C4d). [verified]
+- [fn] EditorToolbar (exported) — Top toolbar component; receives all editor action callbacks as props. Renders a passive sync-status indicator (via syncStatusView, from the required `collabStatus`) in place of a Save button and, when `presence` is non-empty, PresenceStack (C4d). Below sm (phones) the role badge, history count, full-screen preview, language switcher, theme toggle and Log out button are hidden and offered instead in one 'More actions' overflow menu, so the page title keeps room beside Undo/Redo/Publish; the Log out AlertDialog is controlled so both entry points open it. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -55,30 +55,32 @@
 - -> src/components/ui/alert-dialog.tsx::AlertDialogTrigger (calls, medium)
 - -> src/components/ui/badge.tsx::Badge (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
+- -> src/components/ui/dropdown-menu.tsx::DropdownMenu (calls, medium)
+- -> src/components/ui/dropdown-menu.tsx::DropdownMenuContent (calls, medium)
+- -> src/components/ui/dropdown-menu.tsx::DropdownMenuGroup (calls, medium)
+- -> src/components/ui/dropdown-menu.tsx::DropdownMenuItem (calls, medium)
+- -> src/components/ui/dropdown-menu.tsx::DropdownMenuLabel (calls, medium)
+- -> src/components/ui/dropdown-menu.tsx::DropdownMenuRadioGroup (calls, medium)
+- -> src/components/ui/dropdown-menu.tsx::DropdownMenuRadioItem (calls, medium)
+- -> src/components/ui/dropdown-menu.tsx::DropdownMenuSeparator (calls, medium)
+- -> src/components/ui/dropdown-menu.tsx::DropdownMenuTrigger (calls, medium)
 - -> src/components/ui/tooltip.tsx::Tooltip (calls, medium)
 - -> src/components/ui/tooltip.tsx::TooltipContent (calls, medium)
 - -> src/components/ui/tooltip.tsx::TooltipProvider (calls, medium)
 - -> src/components/ui/tooltip.tsx::TooltipTrigger (calls, medium)
+- -> src/i18n/config.ts::editorLocaleLanguage (calls, medium)
 - -> src/lib/editor/sync-status.ts::syncStatusView (calls, medium)
 - -> src/lib/public/organizer-api.ts::forgetOrganizerSessions (calls, medium)
 - -> src/lib/supabase/client.ts::getSupabaseClient (calls, medium)
 - -> src/store/auth-store.ts (calls, medium)
 - -> src/store/chrome-theme.ts (calls, medium)
+- -> src/store/editor-locale.ts (calls, medium)
 - -> src/store/ui-store.ts (calls, medium)
 - -> src/components/editor/LanguageSwitcher.tsx (imports, medium)
 - -> src/components/editor/PageSelector.tsx (imports, medium)
 - -> src/components/editor/PresenceStack.tsx (imports, medium)
 - -> src/components/editor/shared/RoleBadge.tsx (imports, medium)
-- -> src/components/ui/alert-dialog.tsx (imports, medium)
-- -> src/components/ui/badge.tsx (imports, medium)
-- -> src/components/ui/button.tsx (imports, medium)
-- -> src/components/ui/tooltip.tsx (imports, medium)
-- -> src/lib/editor/sync-status.ts (imports, medium)
-- -> src/lib/public/organizer-api.ts (imports, medium)
-- -> src/lib/supabase/client.ts (imports, medium)
-- -> src/lib/supabase/queries.ts (imports, medium)
-- -> src/store/editor-store.shared.ts (imports, medium)
-- -> src/store/index.ts (imports, medium)
+- …and 13 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -95,6 +97,7 @@
 - shares_data_with -> src/lib/supabase/client.ts (high)
 - shares_data_with -> src/store/auth-store.ts (medium)
 - shares_data_with -> src/store/chrome-theme.ts (medium)
+- shares_data_with -> src/store/editor-locale.ts (medium)
 - shares_data_with -> src/store/ui-store.ts (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>

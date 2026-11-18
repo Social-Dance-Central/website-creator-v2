@@ -39,8 +39,10 @@ Persists the user's chosen editor-chrome language across sessions via localStora
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/editor/EditorToolbar.tsx::EditorToolbar (calls, medium)
 - <- src/components/editor/LanguageSwitcher.tsx::LanguageSwitcher (calls, medium)
 - <- src/i18n/EditorI18nProvider.tsx::EditorI18nProvider (calls, medium)
+- <- src/components/editor/EditorToolbar.tsx (imports, medium)
 - <- src/components/editor/LanguageSwitcher.tsx (imports, medium)
 - <- src/i18n/EditorI18nProvider.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
@@ -49,6 +51,7 @@ Persists the user's chosen editor-chrome language across sessions via localStora
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
 - global: zustand:useEditorLocaleStore
+- shares_data_with <- src/components/editor/EditorToolbar.tsx (medium)
 - shares_data_with <- src/components/editor/LanguageSwitcher.tsx (medium)
 - shares_data_with <- src/i18n/EditorI18nProvider.tsx (medium)
 <!-- AUTO:END shared_state -->
