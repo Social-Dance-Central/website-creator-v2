@@ -300,65 +300,109 @@ function Compose({ api, state, teams, text, lang, onError }: {
   );
 }
 
+/** A row's one-line status: sent (with delivery counts), sending, scheduled, or about to go. */
+function announcementStatus(a: Announcement, text: ManageText, lang: string): string {
+  const delivery = a.announcement_deliveries?.[0];
+  if (a.sent_at && delivery) return text("annStatusSent", { time: formatDate(a.sent_at, lang), sent: delivery.sent, failed: delivery.failed });
+  if (a.sent_at) return text("annStatusSending", { time: formatDate(a.sent_at, lang) });
+  if (new Date(a.publish_at).getTime() > Date.now()) return text("annStatusScheduled", { time: formatDate(a.publish_at, lang) });
+  return text("annStatusWaiting");
+}
+
+/** One announcement card, with its two-tap delete confirm. Shared by both lists. */
+function AnnouncementRow({ a, confirmId, setConfirmId, remove, text, lang }: {
+  a: Announcement;
+  confirmId: string | null;
+  setConfirmId: (id: string | null) => void;
+  remove: (id: string) => void;
+  text: ManageText;
+  lang: string;
+}) {
+  return (
+    <li className="rounded-xl border border-border bg-background p-3">
+      <div className="flex items-start gap-2">
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-bold">
+            {a.kind === "team" && a.team ? (
+              <span className="mr-1.5 inline-flex items-center gap-1 font-semibold" style={{ color: announcementTeamColor(a.team_color) ?? undefined }}>
+                <span className="inline-block h-2.5 w-2.5 shrink-0 rounded-full border border-border" style={{ backgroundColor: announcementTeamColor(a.team_color) ?? "transparent" }} aria-hidden />
+                {a.team_only ? text("annHouseOnly", { house: a.team }) : a.team} ·
+              </span>
+            ) : a.kind !== DEFAULT_ANNOUNCEMENT_KIND && <span className="mr-1.5 font-semibold text-primary">{text(KIND_TEXT[a.kind])} ·</span>}
+            {a.title}
+          </p>
+          {a.body && <p className="mt-0.5 whitespace-pre-line text-sm text-muted-foreground line-clamp-3">{a.body}</p>}
+          <p className="mt-1 text-xs text-muted-foreground">{announcementStatus(a, text, lang)}</p>
+        </div>
+        {confirmId === a.id ? (
+          <span className="flex shrink-0 items-center gap-1">
+            <button type="button" className="rounded-full bg-red-600 px-2.5 py-1 text-xs font-semibold text-white" onClick={() => { remove(a.id); }}>{text("annConfirmDelete")}</button>
+            <button type="button" className="rounded-full px-2.5 py-1 text-xs font-semibold text-muted-foreground" onClick={() => { setConfirmId(null); }}>{text("annCancel")}</button>
+          </span>
+        ) : (
+          <button type="button" className="shrink-0 rounded-full p-2" aria-label={text("annDeleteOf", { title: a.title })} onClick={() => { setConfirmId(a.id); }}>
+            <Trash2 className="h-4 w-4" aria-hidden="true" />
+          </button>
+        )}
+      </div>
+    </li>
+  );
+}
+
 function History({ api, state, text, lang, onError }: { api: OrganizerApi; state: State; text: ManageText; lang: string; onError: (err: unknown) => void }) {
   const { history, setHistory } = state;
   const [confirmId, setConfirmId] = useState<string | null>(null);
-  const remove = async (id: string) => {
+  const remove = (id: string) => {
     setConfirmId(null);
-    try {
-      await api.deleteAnnouncement(id);
-      setHistory((h) => (h ? h.filter((a) => a.id !== id) : h));
-    } catch (err) {
-      onError(err);
-    }
+    void (async () => {
+      try {
+        await api.deleteAnnouncement(id);
+        setHistory((h) => (h ? h.filter((a) => a.id !== id) : h));
+      } catch (err) {
+        onError(err);
+      }
+    })();
   };
-  const status = (a: Announcement): string => {
-    const delivery = a.announcement_deliveries?.[0];
-    if (a.sent_at && delivery) return text("annStatusSent", { time: formatDate(a.sent_at, lang), sent: delivery.sent, failed: delivery.failed });
-    if (a.sent_at) return text("annStatusSending", { time: formatDate(a.sent_at, lang) });
-    if (new Date(a.publish_at).getTime() > Date.now()) return text("annStatusScheduled", { time: formatDate(a.publish_at, lang) });
-    return text("annStatusWaiting");
-  };
-  return (
-    <div className="rounded-2xl border border-border bg-card p-4 text-card-foreground">
-      <p className="mb-2 text-sm font-semibold text-muted-foreground">{text("annHistory")}</p>
-      {history === null ? (
+
+  if (history === null) {
+    return (
+      <div className="rounded-2xl border border-border bg-card p-4 text-card-foreground">
+        <p className="mb-2 text-sm font-semibold text-muted-foreground">{text("annHistory")}</p>
         <p className="text-sm text-muted-foreground">{text("loading")}</p>
-      ) : history.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{text("annNone")}</p>
-      ) : (
-        <ul className="flex flex-col gap-2">
-          {history.map((a) => (
-            <li key={a.id} className="rounded-xl border border-border bg-background p-3">
-              <div className="flex items-start gap-2">
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-bold">
-                    {a.kind === "team" && a.team ? (
-                      <span className="mr-1.5 inline-flex items-center gap-1 font-semibold" style={{ color: announcementTeamColor(a.team_color) ?? undefined }}>
-                        <span className="inline-block h-2.5 w-2.5 shrink-0 rounded-full border border-border" style={{ backgroundColor: announcementTeamColor(a.team_color) ?? "transparent" }} aria-hidden />
-                        {a.team_only ? text("annHouseOnly", { house: a.team }) : a.team} ·
-                      </span>
-                    ) : a.kind !== DEFAULT_ANNOUNCEMENT_KIND && <span className="mr-1.5 font-semibold text-primary">{text(KIND_TEXT[a.kind])} ·</span>}
-                    {a.title}
-                  </p>
-                  {a.body && <p className="mt-0.5 whitespace-pre-line text-sm text-muted-foreground line-clamp-3">{a.body}</p>}
-                  <p className="mt-1 text-xs text-muted-foreground">{status(a)}</p>
-                </div>
-                {confirmId === a.id ? (
-                  <span className="flex shrink-0 items-center gap-1">
-                    <button type="button" className="rounded-full bg-red-600 px-2.5 py-1 text-xs font-semibold text-white" onClick={() => { void remove(a.id); }}>{text("annConfirmDelete")}</button>
-                    <button type="button" className="rounded-full px-2.5 py-1 text-xs font-semibold text-muted-foreground" onClick={() => { setConfirmId(null); }}>{text("annCancel")}</button>
-                  </span>
-                ) : (
-                  <button type="button" className="shrink-0 rounded-full p-2" aria-label={text("annDeleteOf", { title: a.title })} onClick={() => { setConfirmId(a.id); }}>
-                    <Trash2 className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                )}
-              </div>
-            </li>
-          ))}
-        </ul>
+      </div>
+    );
+  }
+
+  // "Scheduled" = a future send the app hasn't run yet, soonest first so the next to go
+  // leads. Everything else — already sent, mid-send, or a "now" message waiting for the
+  // minute timer — stays in History (kept in the API's publish_at.desc order).
+  const scheduled = history
+    .filter((a) => !a.sent_at && new Date(a.publish_at).getTime() > Date.now())
+    .sort((x, y) => new Date(x.publish_at).getTime() - new Date(y.publish_at).getTime());
+  const scheduledIds = new Set(scheduled.map((a) => a.id));
+  const sent = history.filter((a) => !scheduledIds.has(a.id));
+
+  const rowProps = { confirmId, setConfirmId, remove, text, lang };
+  return (
+    <>
+      {scheduled.length > 0 && (
+        <div className="rounded-2xl border border-border bg-card p-4 text-card-foreground">
+          <p className="mb-2 text-sm font-semibold text-muted-foreground">{text("annScheduledList")}</p>
+          <ul className="flex flex-col gap-2">
+            {scheduled.map((a) => <AnnouncementRow key={a.id} a={a} {...rowProps} />)}
+          </ul>
+        </div>
       )}
-    </div>
+      <div className="rounded-2xl border border-border bg-card p-4 text-card-foreground">
+        <p className="mb-2 text-sm font-semibold text-muted-foreground">{text("annHistory")}</p>
+        {sent.length === 0 ? (
+          <p className="text-sm text-muted-foreground">{text("annNone")}</p>
+        ) : (
+          <ul className="flex flex-col gap-2">
+            {sent.map((a) => <AnnouncementRow key={a.id} a={a} {...rowProps} />)}
+          </ul>
+        )}
+      </div>
+    </>
   );
 }

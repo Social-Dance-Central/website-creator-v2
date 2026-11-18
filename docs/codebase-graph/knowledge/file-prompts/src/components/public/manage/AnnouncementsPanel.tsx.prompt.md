@@ -6,10 +6,18 @@
   "path": "src/components/public/manage/AnnouncementsPanel.tsx",
   "purpose": "Admin-only /manage Announcements tab: compose, schedule, send and delete festival push announcements, reusing the editor's OrganizerApi.",
   "confidence": "verified",
-  "reviewed_hash": "b84f152ae4f7",
+  "reviewed_hash": "fd467d062863",
   "symbols": {
+    "AnnouncementRow": {
+      "purpose": "One announcement card (kind/house badge, title, body, status) with the shared two-tap delete confirm; used by both the Scheduled and History lists.",
+      "confidence": "verified"
+    },
     "AnnouncementsPanel": {
       "purpose": "The tab: subscriber stats, the composer and the history under one error banner, fed by the admin's OrganizerApi and the page's houses.",
+      "confidence": "verified"
+    },
+    "announcementStatus": {
+      "purpose": "A row's one-line status: sent (with delivery counts), sending, scheduled-for-time, or waiting for the minute timer.",
       "confidence": "verified"
     },
     "Compose": {
@@ -17,7 +25,7 @@
       "confidence": "verified"
     },
     "History": {
-      "purpose": "Sent and scheduled announcements with delivery status and a two-tap delete that drops the row from every phone's inbox.",
+      "purpose": "Two cards: a Scheduled list (future unsent rows, soonest first, shown only when non-empty) and a History list (everything else), each row deletable via two-tap confirm.",
       "confidence": "verified"
     },
     "Subscribers": {
@@ -31,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/AnnouncementsPanel.tsx" language="tsx" blast_radius="medium" current_hash="b84f152ae4f7" review_status="verified">
+<file_context path="src/components/public/manage/AnnouncementsPanel.tsx" language="tsx" blast_radius="medium" current_hash="fd467d062863" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -49,7 +57,9 @@ Ports the website editor's Notifications composer (src/components/editor/panels/
 - [fn] AnnouncementsPanel (exported) — The tab: subscriber stats, the composer and the history under one error banner, fed by the admin's OrganizerApi and the page's houses. [verified]
 - [fn] Subscribers — Subscribed-phone count with Refresh and a 'clean stale' that asks the app server to drop twice-failed push subscriptions. [verified]
 - [fn] Compose — The create form (type/house, title, message, link, now or schedule): writes the row, then asks the app to send now; the minute timer is the fallback. [verified]
-- [fn] History — Sent and scheduled announcements with delivery status and a two-tap delete that drops the row from every phone's inbox. [verified]
+- [fn] announcementStatus — A row's one-line status: sent (with delivery counts), sending, scheduled-for-time, or waiting for the minute timer. [verified]
+- [fn] AnnouncementRow — One announcement card (kind/house badge, title, body, status) with the shared two-tap delete confirm; used by both the Scheduled and History lists. [verified]
+- [fn] History — Two cards: a Scheduled list (future unsent rows, soonest first, shown only when non-empty) and a History list (everything else), each row deletable via two-tap confirm. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -92,6 +102,7 @@ Ports the website editor's Notifications composer (src/components/editor/panels/
 - "Send now" and "clean stale" POST the organizer bearer to SAME-ORIGIN relative paths (`/api/v1/announcements/dispatch`, `/api/v1/push/prune`) because `/manage` is served by the published app's own origin. Never send the token to an absolute/cross origin.
 - The House type is offered only when `teams` is non-empty; the team payload is built with `teamMatchKeys()` + `announcementTeamColor()` from `@shared/announcement-kinds`, exactly as the editor composer does.
 - Export-safe: no editor-only imports and no `sonner`. Feedback is an inline `role="status"` note plus `ErrorNotice`; delete is a two-tap confirm instead of a dialog.
+- `History` splits the single `listAnnouncements()` feed client-side into Scheduled (`!sent_at && publish_at > now`, sorted soonest-first) and everything else. A "send now" row has `sent_at=null` and `publish_at≈now`, so it stays in History ("Waiting…/Sending…") — NOT Scheduled — until the server sets `sent_at`. No API/DB change; the query is still one `order=publish_at.desc&limit=50`.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -107,7 +118,7 @@ Ports the website editor's Notifications composer (src/components/editor/panels/
 - src/components/public/manage/__tests__/announcements-panel.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-announcements-panel.test.tsx renders the panel with a fake OrganizerApi and a stubbed `fetch`; it covers send-now (createAnnouncement + dispatch + "Sent to N phones"), the empty-title guard, the House payload's match keys, and the two-tap delete.
+announcements-panel.test.tsx renders the panel with a fake OrganizerApi and a stubbed `fetch`; it covers send-now (createAnnouncement + dispatch + "Sent to N phones"), the empty-title guard, the House payload's match keys, the Scheduled-vs-History split (a future row lands under Scheduled, a sent row under History), and the two-tap delete.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 
