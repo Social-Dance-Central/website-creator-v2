@@ -137,6 +137,7 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/public/manage/AnnouncementsPanel.tsx::AnnouncementsPanel (calls, medium)
 - <- src/components/public/manage/AttendeeDetail.tsx::AttendeeDetail (calls, medium)
 - <- src/components/public/manage/AttendeeForm.tsx::AttendeeForm (calls, medium)
 - <- src/components/public/manage/AttendeesPanel.tsx::AttendeesPanel (calls, medium)
@@ -160,6 +161,7 @@
 - <- src/components/public/manage/TeamPanel.tsx::TeamPanel (calls, medium)
 - <- src/components/public/manage/Workspace.tsx::ListWorkspace (calls, medium)
 - <- src/components/public/manage/Workspace.tsx::Workspace (calls, medium)
+- <- src/components/public/manage/AnnouncementsPanel.tsx (imports, medium)
 - <- src/components/public/manage/AttendeeDetail.tsx (imports, medium)
 - <- src/components/public/manage/AttendeeForm.tsx (imports, medium)
 - <- src/components/public/manage/AttendeesPanel.tsx (imports, medium)
@@ -175,9 +177,7 @@
 - <- src/components/public/manage/ScanResult.tsx (imports, medium)
 - <- src/components/public/manage/ScorePanel.tsx (imports, medium)
 - <- src/components/public/manage/ScoreSettings.tsx (imports, medium)
-- <- src/components/public/manage/SignIn.tsx (imports, medium)
-- <- src/components/public/manage/StatsPanel.tsx (imports, medium)
-- …and 3 more — query the graph parts for the full list
+- …and 5 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

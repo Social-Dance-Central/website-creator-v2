@@ -126,6 +126,10 @@ Wave 8 (2026-11-06): the session store DEFAULTS to a new memory-only store (crea
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx::BatchPassKind (calls, medium)
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx::CodeLists (calls, medium)
 - <- src/components/editor/panels/notifications/TicketImport.tsx::TicketImport (calls, medium)
+- <- src/components/public/manage/AnnouncementsPanel.tsx::appDispatch (calls, medium)
+- <- src/components/public/manage/AnnouncementsPanel.tsx::Compose (calls, medium)
+- <- src/components/public/manage/AnnouncementsPanel.tsx::History (calls, medium)
+- <- src/components/public/manage/AnnouncementsPanel.tsx::useAnnouncements (calls, medium)
 - <- src/components/public/manage/AttendeeDetail.tsx::AttendeeDetail (calls, medium)
 - <- src/components/public/manage/AttendeeForm.tsx::AttendeeForm (calls, medium)
 - <- src/components/public/manage/PointsControl.tsx::PointsControl (calls, medium)
@@ -151,12 +155,8 @@ Wave 8 (2026-11-06): the session store DEFAULTS to a new memory-only store (crea
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx (imports, medium)
 - <- src/components/editor/panels/notifications/TicketImport.tsx (imports, medium)
 - <- src/components/editor/panels/schedule/ScheduleTeamsGroup.tsx (imports, medium)
-- <- src/components/public/manage/AttendeeDetail.tsx (imports, medium)
-- <- src/components/public/manage/AttendeeForm.tsx (imports, medium)
-- <- src/components/public/manage/AttendeesPanel.tsx (imports, medium)
-- <- src/components/public/manage/manage-ui.ts (imports, medium)
-- <- src/components/public/manage/ManageApp.tsx (imports, medium)
-- …and 27 more — query the graph parts for the full list
+- <- src/components/public/manage/AnnouncementsPanel.tsx (imports, medium)
+- …and 32 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -196,6 +196,7 @@ Wave 8 (2026-11-06): the session store DEFAULTS to a new memory-only store (crea
 - src/components/editor/panels/notifications/__tests__/NotificationsPanel.test.tsx
 - src/components/editor/panels/notifications/__tests__/TicketImport.test.tsx
 - src/components/public/manage/__tests__/ManageApp.test.tsx
+- src/components/public/manage/__tests__/announcements-panel.test.tsx
 - src/components/public/manage/__tests__/manage-stats.test.ts
 - src/hooks/editor/__tests__/use-publish-scores.test.tsx
 - src/hooks/public/__tests__/use-organizer-session.test.tsx

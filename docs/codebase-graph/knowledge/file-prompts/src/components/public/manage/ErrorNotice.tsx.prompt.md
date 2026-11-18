@@ -44,6 +44,7 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/public/manage/AnnouncementsPanel.tsx::AnnouncementsPanel (calls, medium)
 - <- src/components/public/manage/AttendeeDetail.tsx::AttendeeDetail (calls, medium)
 - <- src/components/public/manage/AttendeeForm.tsx::AttendeeForm (calls, medium)
 - <- src/components/public/manage/PointsControl.tsx::PointsControl (calls, medium)
@@ -56,6 +57,7 @@
 - <- src/components/public/manage/TeamPanel.tsx::TeamPanel (calls, medium)
 - <- src/components/public/manage/Workspace.tsx::ListWorkspace (calls, medium)
 - <- src/components/public/manage/Workspace.tsx::Workspace (calls, medium)
+- <- src/components/public/manage/AnnouncementsPanel.tsx (imports, medium)
 - <- src/components/public/manage/AttendeeDetail.tsx (imports, medium)
 - <- src/components/public/manage/AttendeeForm.tsx (imports, medium)
 - <- src/components/public/manage/PointsControl.tsx (imports, medium)

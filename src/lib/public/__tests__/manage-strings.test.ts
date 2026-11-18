@@ -11,6 +11,8 @@ const IDENTICAL_OK = new Set<ManageStringKey>([
   // URL placeholders are the same in every language.
   "artistWebsitePlaceholder",
   "artistLinkImagePlaceholder",
+  // "Urgent" is spelled the same in English and Catalan.
+  "annKindUrgent",
 ]);
 
 const placeholders = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
