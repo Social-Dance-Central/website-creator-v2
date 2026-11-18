@@ -6,7 +6,7 @@
  * button (SectionsPanel) and the inter-section "+" gaps in the live preview.
  */
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Dialog,
@@ -21,6 +21,12 @@ import { getSectionTileClass } from "@/components/editor/panels/sectionVisual";
 import { cn } from "@/lib/utils";
 import type { AppPluginId } from "@shared/app-plugins";
 import type { SectionType } from "@/types";
+
+/** A phone/tablet (finger, not mouse/trackpad) — where focusing a field opens the keyboard. */
+function isCoarsePointer(): boolean {
+  // jsdom (tests) and very old browsers have no matchMedia: treat them as mouse.
+  return typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches;
+}
 
 export function AddSectionDialog({
   open,
@@ -72,16 +78,26 @@ export function AddSectionDialog({
     close(false);
   };
 
+  const popupRef = useRef<HTMLDivElement>(null);
+
   return (
     <Dialog open={open} onOpenChange={close}>
-      <DialogContent className="flex max-h-[80vh] flex-col overflow-hidden p-0 sm:max-w-[720px]">
+      {/* Mouse/keyboard: focus lands on the search field (the first tabbable).
+          Touch screens: focus the dialog box itself instead, so the phone keyboard
+          doesn't pop up and cover half the type list the moment the dialog opens.
+          Keyed off the device's pointer, not Base UI's openType: this dialog opens
+          from state (several non-trigger buttons), so its openType is never "touch". */}
+      <DialogContent
+        ref={popupRef}
+        initialFocus={() => (isCoarsePointer() ? popupRef.current : true)}
+        className="flex max-h-[80vh] flex-col overflow-hidden p-0 sm:max-w-[720px]"
+      >
         <DialogHeader className="px-4 pt-4">
           <DialogTitle>{t("Add a section")}</DialogTitle>
         </DialogHeader>
 
         <div className="px-4 pt-2">
           <ChromeSearchField
-            autoFocus
             value={query}
             onChange={setQuery}
             placeholder={t("Search section types…")}

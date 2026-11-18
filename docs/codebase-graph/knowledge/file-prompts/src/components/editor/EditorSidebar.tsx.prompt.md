@@ -6,14 +6,14 @@
   "path": "src/components/editor/EditorSidebar.tsx",
   "purpose": "Render the multi-tab editor sidebar with Personalise (hero/CTA/social/footer links + footer information), Pages, Sections, Blog, Design, Analytics, Settings, and admin-only Advanced panels.",
   "confidence": "verified",
-  "reviewed_hash": "6b2e6249a2a7",
+  "reviewed_hash": "6f3970743b82",
   "symbols": {
     "ctaSummary": {
       "purpose": "Count enabled hero, footer and floating CTA placements for the sidebar summary.",
       "confidence": "verified"
     },
     "EditorSidebar": {
-      "purpose": "6-tab sidebar component: shows language indicator bar, horizontally scrollable tab list, ScrollArea per tab; handles focusSectionId by switching to Sections tab and scrolling to the matching section card via double-rAF.",
+      "purpose": "Tabbed sidebar component: horizontally scrollable tab list (the active tab is scrolled into view whenever it changes), an optional `tabRowEnd` node rendered beside the strip (the phone drawer's close button), ScrollArea per tab; handles focusSectionId by switching to Sections tab and scrolling to the matching section card via double-rAF.",
       "confidence": "verified"
     },
     "heroDisplaySummary": {
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/EditorSidebar.tsx" language="tsx" blast_radius="medium" current_hash="6b2e6249a2a7" review_status="verified">
+<file_context path="src/components/editor/EditorSidebar.tsx" language="tsx" blast_radius="medium" current_hash="6f3970743b82" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -59,7 +59,7 @@
 - [fn] socialSummary — Format the number of configured social links for the sidebar summary. [verified]
 - [fn] PlaceholderPanel — Empty-state fallback rendered inside any tab when page is null. [verified]
 - [fn] LoadingPanel — While a lazy panel's chunk loads: a pulse, not "No page loaded" (the page IS loaded). [docstring]
-- [fn] EditorSidebar (exported) — 6-tab sidebar component: shows language indicator bar, horizontally scrollable tab list, ScrollArea per tab; handles focusSectionId by switching to Sections tab and scrolling to the matching section card via double-rAF. [verified]
+- [fn] EditorSidebar (exported) — Tabbed sidebar component: horizontally scrollable tab list (the active tab is scrolled into view whenever it changes), an optional `tabRowEnd` node rendered beside the strip (the phone drawer's close button), ScrollArea per tab; handles focusSectionId by switching to Sections tab and scrolling to the matching section card via double-rAF. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

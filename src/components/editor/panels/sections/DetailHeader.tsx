@@ -82,7 +82,7 @@ export function DetailHeader({
         )}
       </div>
       {/* Status / quick actions */}
-      <div className="mt-2.5 flex items-center gap-2 rounded-chrome-lg border border-chrome-line bg-chrome-surface-2 px-2.5 py-2">
+      <div className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1.5 rounded-chrome-lg border border-chrome-line bg-chrome-surface-2 px-2.5 py-2">
         <span className="inline-flex items-center rounded-full bg-chrome-accent-bg px-2 py-0.5 text-[11px] font-semibold text-chrome-accent-ink">
           {typeLabel}
         </span>

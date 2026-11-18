@@ -29,6 +29,40 @@ function renderDialog(
 // ── Tests ──────────────────────────────────────────────────────────────────
 
 describe("AddSectionDialog", () => {
+  describe("initial focus", () => {
+    const realMatchMedia = window.matchMedia;
+    afterEach(() => {
+      window.matchMedia = realMatchMedia;
+    });
+    const pointer = (coarse: boolean) => {
+      window.matchMedia = ((query: string) => ({
+        matches: coarse && query === "(pointer: coarse)",
+        media: query,
+        onchange: null,
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      })) as typeof window.matchMedia;
+    };
+
+    it("focuses the search field with a mouse or keyboard", async () => {
+      pointer(false);
+      renderDialog();
+      const search = screen.getByPlaceholderText("Search section types…");
+      await vi.waitFor(() => { expect(search).toHaveFocus(); });
+    });
+
+    it("leaves the search field unfocused on a touch screen, so no keyboard pops up", async () => {
+      pointer(true);
+      renderDialog();
+      const dialog = screen.getByRole("dialog");
+      await vi.waitFor(() => { expect(dialog).toHaveFocus(); });
+      expect(screen.getByPlaceholderText("Search section types…")).not.toHaveFocus();
+    });
+  });
+
   describe("dialog content", () => {
     it("renders the 'Add a section' title when open", () => {
       renderDialog();

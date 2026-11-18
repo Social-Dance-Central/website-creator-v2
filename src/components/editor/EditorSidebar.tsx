@@ -6,7 +6,7 @@
  * Settings, and an admin-only Advanced panel.
  */
 
-import { useRef, useEffect, Suspense } from "react";
+import { useRef, useEffect, Suspense, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { i18nextEditor } from "@/i18n/i18n";
 import { pluralize } from "@/lib/editor/format";
@@ -121,6 +121,11 @@ interface EditorSidebarProps {
   focusSectionId?: string | null;
   /** Callback after focus has been handled */
   onFocusHandled?: () => void;
+  /**
+   * Rendered at the end of the tab row, outside the scrolling strip: the phone
+   * drawer puts its close button here so it never sits on top of a tab.
+   */
+  tabRowEnd?: ReactNode;
 }
 
 function PlaceholderPanel({ name }: { name: string }) {
@@ -146,11 +151,13 @@ export function EditorSidebar({
   storeApi,
   focusSectionId,
   onFocusHandled,
+  tabRowEnd,
 }: EditorSidebarProps) {
   const { t } = useTranslation("editor");
   const { activeTab: storedTab, setActiveTab } = useUIStore();
   const { isAdmin } = useAuthStore();
   const viewportRef = useRef<HTMLDivElement>(null);
+  const tabStripRef = useRef<HTMLDivElement>(null);
   // App-mode sites swap the Blog tab for the Schedule tab; a persisted tab that
   // this site doesn't show is mapped onto its counterpart.
   const appMode = page?.app_mode === true;
@@ -185,6 +192,19 @@ export function EditorSidebar({
     /* v8 ignore end */
   }, [focusSectionId, onFocusHandled, setActiveTab]);
 
+  // Keep the active tab visible in the scrolling strip (a narrow sidebar or a
+  // deep link can select a tab that sits past the edge). Scrolls the strip only,
+  // never the page: scrollIntoView would also move vertical ancestors.
+  useEffect(() => {
+    const strip = tabStripRef.current;
+    const tab = strip?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
+    if (!strip || !tab) return;
+    const left = tab.offsetLeft;
+    const right = left + tab.offsetWidth;
+    if (left < strip.scrollLeft) strip.scrollLeft = left;
+    else if (right > strip.scrollLeft + strip.clientWidth) strip.scrollLeft = right - strip.clientWidth;
+  }, [activeTab]);
+
   return (
     <div className="w-full h-full border-r border-chrome-line bg-chrome-surface flex flex-col min-w-0 max-w-full overflow-x-hidden">
       {/* The editing-language control now rides each translatable tab's filter row
@@ -199,7 +219,8 @@ export function EditorSidebar({
             scroll row so the scrollbar can't fragment it). Active tab = accent +
             semibold text. */}
         <div className="shrink-0">
-          <div className="w-full overflow-x-auto overflow-y-hidden pretty-scrollbar">
+          <div className="flex items-center">
+          <div ref={tabStripRef} className="relative min-w-0 flex-1 overflow-x-auto overflow-y-hidden pretty-scrollbar">
             <TabsList variant="line" className="w-max min-w-full justify-start p-0">
               {tabs.map((tab) => (
                 <TabsTrigger
@@ -226,6 +247,8 @@ export function EditorSidebar({
                 </>
               )}
             </TabsList>
+          </div>
+          {tabRowEnd}
           </div>
           <div aria-hidden className="chrome-mark h-1 w-full" />
         </div>

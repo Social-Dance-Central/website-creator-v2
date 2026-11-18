@@ -6,10 +6,10 @@
   "path": "src/components/editor/EditorLayout.tsx",
   "purpose": "Coordinate the editor shell: publishing, the collab sync-status + presence indicators, the discard-unsynced escape hatch, and the stale-draft banner.",
   "confidence": "verified",
-  "reviewed_hash": "bc0f71cad500",
+  "reviewed_hash": "4cef390182b6",
   "symbols": {
     "EditorLayout": {
-      "purpose": "Root editor layout component: wires storeApi subscriptions, the `.collab` slice mirror, useEditorPublish, useBeforeUnload, useKeyboardShortcuts, the sync-then-export publish flow, gap-insertion AddSectionDialog, fullscreen preview overlay, and responsive desktop/mobile layout.",
+      "purpose": "Root editor layout component: wires storeApi subscriptions, the `.collab` slice mirror, useEditorPublish, useBeforeUnload, useKeyboardShortcuts, the sync-then-export publish flow, gap-insertion AddSectionDialog, fullscreen preview overlay, and responsive desktop/mobile layout. Below lg the sidebar lives in a left Sheet that is full width on phones (400px from sm), carries `data-editor` so the light --chrome-* tokens resolve inside the body-level portal, and puts its close button in the sidebar's tab row.",
       "confidence": "verified"
     },
     "getInitialSidebarSize": {
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/EditorLayout.tsx" language="tsx" blast_radius="medium" current_hash="bc0f71cad500" review_status="verified">
+<file_context path="src/components/editor/EditorLayout.tsx" language="tsx" blast_radius="medium" current_hash="4cef390182b6" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -37,7 +37,7 @@ The editor shell around the Y.Doc-backed store: toolbar, sidebar/preview split (
 - [fn] selectPastCount — Count the undo stack (drives `canUndo` and the history badge). [docstring]
 - [fn] selectFutureCount — Count the redo stack (drives `canRedo`). [docstring]
 - [fn] getInitialSidebarSize — Reads persisted sidebar width from localStorage (key 'editorSidebarWidth'), clamped to [15,50], defaults to 25. [verified]
-- [fn] EditorLayout (exported) — Root editor layout component: wires storeApi subscriptions, the `.collab` slice mirror, useEditorPublish, useBeforeUnload, useKeyboardShortcuts, the sync-then-export publish flow, gap-insertion AddSectionDialog, fullscreen preview overlay, and responsive desktop/mobile layout. [verified]
+- [fn] EditorLayout (exported) — Root editor layout component: wires storeApi subscriptions, the `.collab` slice mirror, useEditorPublish, useBeforeUnload, useKeyboardShortcuts, the sync-then-export publish flow, gap-insertion AddSectionDialog, fullscreen preview overlay, and responsive desktop/mobile layout. Below lg the sidebar lives in a left Sheet that is full width on phones (400px from sm), carries `data-editor` so the light --chrome-* tokens resolve inside the body-level portal, and puts its close button in the sidebar's tab row. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -58,6 +58,7 @@ The editor shell around the Y.Doc-backed store: toolbar, sidebar/preview split (
 - -> src/components/ui/resizable.tsx::ResizablePanel (calls, medium)
 - -> src/components/ui/resizable.tsx::ResizablePanelGroup (calls, medium)
 - -> src/components/ui/sheet.tsx::Sheet (calls, medium)
+- -> src/components/ui/sheet.tsx::SheetClose (calls, medium)
 - -> src/components/ui/sheet.tsx::SheetContent (calls, medium)
 - -> src/components/ui/sheet.tsx::SheetTrigger (calls, medium)
 - -> src/contexts/EditorLanguageContext.tsx::EditorLanguageProvider (calls, medium)
@@ -82,8 +83,7 @@ The editor shell around the Y.Doc-backed store: toolbar, sidebar/preview split (
 - -> src/components/editor/SaveRecovery.tsx (imports, medium)
 - -> src/components/editor/useDiscardEscapeHatch.ts (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
-- -> src/components/ui/resizable.tsx (imports, medium)
-- …and 12 more — query the graph parts for the full list
+- …and 13 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 

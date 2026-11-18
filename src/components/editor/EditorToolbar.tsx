@@ -4,7 +4,7 @@
  * undo/redo, sync-status indicator, presence, publish, fullscreen, logout.
  */
 
-import type { ComponentProps, ReactNode } from "react";
+import { useState, type ComponentProps, type ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -25,6 +25,17 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
   AlertTriangle,
   Check,
   CloudOff,
@@ -33,6 +44,7 @@ import {
   LogOut,
   Maximize2,
   Moon,
+  MoreHorizontal,
   Redo2,
   Sun,
   Undo2,
@@ -53,6 +65,8 @@ import type {
   SaveHealth,
 } from "@/store/editor-store.shared";
 import { syncStatusView } from "@/lib/editor/sync-status";
+import { useEditorLocaleStore } from "@/store/editor-locale";
+import { EDITOR_LOCALES, editorLocaleLanguage } from "@/i18n/config";
 
 interface EditorToolbarProps {
   pageTitle: string;
@@ -150,6 +164,10 @@ export function EditorToolbar({
   const chromeTheme = useChromeThemeStore((s) => s.chromeTheme);
   const toggleChromeTheme = useChromeThemeStore((s) => s.toggleChromeTheme);
   const isDarkChrome = chromeTheme === "dark";
+  const locale = useEditorLocaleStore((s) => s.locale);
+  const setLocale = useEditorLocaleStore((s) => s.setLocale);
+  // Controlled so both the desktop Log out button and the phone overflow menu open it.
+  const [logoutOpen, setLogoutOpen] = useState(false);
   // The doc syncs continuously, so a passive sync indicator stands in for a Save button.
   const sync = syncStatusView({ status: collabStatus, saveHealth, connection, pendingChanges });
 
@@ -166,7 +184,7 @@ export function EditorToolbar({
       {/* Left: branding + title + status. flex-1 + min-w-0 so a long page title
           truncates to the space left of the actions instead of overflowing into
           them (the resize/overlap bug). */}
-      <div className="flex flex-1 items-center gap-3 min-w-0">
+      <div className="flex flex-1 items-center gap-2 sm:gap-3 min-w-0 overflow-hidden">
         <div className="flex items-center gap-2 shrink-0">
           <img
             src="/branding/sdc-symbol.png"
@@ -191,7 +209,8 @@ export function EditorToolbar({
             onCreatePage={onCreatePage}
             canCreatePage={isAdmin}
           />
-          <RoleBadge role={currentRole} isSelf />
+          {/* Hidden on phones: the toolbar has no room for it next to the actions. */}
+          <RoleBadge role={currentRole} isSelf className="hidden sm:inline-flex" />
         </div>
       </div>
 
@@ -207,14 +226,14 @@ export function EditorToolbar({
             size="sm"
             onClick={onUndo}
             disabled={!canUndo}
-            className="h-8 sm:h-9 px-2"
+            className="h-9 px-2"
           >
             <Undo2 className="h-4 w-4" />
           </TipButton>
           {historyCount > 0 && (
             <Badge
               variant="secondary"
-              className="h-5 px-1.5 text-xs font-normal"
+              className="hidden sm:inline-flex h-5 px-1.5 text-xs font-normal"
             >
               {historyCount}
             </Badge>
@@ -229,7 +248,7 @@ export function EditorToolbar({
           size="sm"
           onClick={onRedo}
           disabled={!canRedo}
-          className="h-8 sm:h-9 px-2"
+          className="h-9 px-2"
         >
           <Redo2 className="h-4 w-4" />
         </TipButton>
@@ -251,7 +270,7 @@ export function EditorToolbar({
           role="status"
           aria-live="polite"
           aria-label={t("Sync status: {{label}}", { label: sync.label })}
-          className="flex h-8 sm:h-9 items-center gap-1.5 px-2 sm:px-3 text-sm text-chrome-ink-2"
+          className="flex h-9 items-center gap-1.5 px-1 sm:px-3 text-sm text-chrome-ink-2"
         >
           {sync.tone === "syncing" ? (
             <Loader2 className="h-4 w-4 animate-spin text-chrome-ink-3" />
@@ -280,7 +299,7 @@ export function EditorToolbar({
           variant="secondary"
           size="sm"
           onClick={toggleFullScreenPreview}
-          className="h-8 sm:h-9 px-2 sm:px-3 border border-chrome-secondary-line"
+          className="hidden sm:inline-flex h-9 px-3 border border-chrome-secondary-line"
         >
           <Maximize2 className="h-4 w-4" />
         </TipButton>
@@ -292,7 +311,7 @@ export function EditorToolbar({
           onClick={onPublish}
           disabled={isPublishing}
           aria-label={t("Publish changes")}
-          className="h-8 sm:h-9 px-2 sm:px-3"
+          className="h-9 px-2 sm:px-3"
         >
           {isPublishing ? (
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -306,7 +325,9 @@ export function EditorToolbar({
 
         {/* Editor UI language (chrome only, per-user, localStorage sdc-editor-locale).
             Distinct from the page-content language and the published-site language. */}
-        <LanguageSwitcher />
+        <div className="hidden sm:contents">
+          <LanguageSwitcher />
+        </div>
 
         {/* Chrome light/dark toggle (§3.4D). Available to every editor user; the
             choice persists per user in localStorage (sdc-chrome-theme), light by
@@ -316,20 +337,73 @@ export function EditorToolbar({
           variant="ghost"
           size="sm"
           onClick={toggleChromeTheme}
-          className="h-8 sm:h-9 px-2"
+          className="hidden sm:inline-flex h-9 px-2"
         >
           {isDarkChrome ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
         </TipButton>
 
         {/* Logout */}
-        <AlertDialog>
+        {/* Phones: the secondary actions (preview, language, theme, log out) move into
+            one overflow menu so the page title keeps room beside Undo/Redo/Publish. */}
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="sm"
+                aria-label={t("More actions")}
+                className="sm:hidden h-9 w-9 px-0"
+              />
+            }
+          >
+            <MoreHorizontal className="h-4 w-4" />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="min-w-52">
+            <DropdownMenuItem onClick={toggleFullScreenPreview} className="gap-2">
+              <Maximize2 className="h-4 w-4" />
+              {t("Full-screen preview")}
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={toggleChromeTheme} className="gap-2">
+              {isDarkChrome ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              {isDarkChrome ? t("Switch to light mode") : t("Switch to dark mode")}
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuGroup>
+              <DropdownMenuLabel>{t("Editor language")}</DropdownMenuLabel>
+            </DropdownMenuGroup>
+            <DropdownMenuRadioGroup value={locale} onValueChange={setLocale}>
+              {EDITOR_LOCALES.map((code) => {
+                const lang = editorLocaleLanguage(code);
+                return (
+                  <DropdownMenuRadioItem key={code} value={code}>
+                    <span className="mr-2" aria-hidden>
+                      {lang.flag}
+                    </span>
+                    {lang.nativeName}
+                  </DropdownMenuRadioItem>
+                );
+              })}
+            </DropdownMenuRadioGroup>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              onClick={() => { setLogoutOpen(true); }}
+              className="gap-2 text-chrome-danger"
+            >
+              <LogOut className="h-4 w-4" />
+              {t("Log out")}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+
+        {/* Logout */}
+        <AlertDialog open={logoutOpen} onOpenChange={setLogoutOpen}>
           <AlertDialogTrigger
             render={
               <Button
                 variant="ghost"
                 size="sm"
                 aria-label={t("Log out")}
-                className="h-8 sm:h-9 px-2 text-chrome-ink-3 hover:text-chrome-danger"
+                className="hidden sm:inline-flex h-9 px-2 text-chrome-ink-3 hover:text-chrome-danger"
               />
             }
           >

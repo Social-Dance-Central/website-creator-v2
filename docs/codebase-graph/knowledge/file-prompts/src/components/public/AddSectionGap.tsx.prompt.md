@@ -6,7 +6,7 @@
   "path": "src/components/public/AddSectionGap.tsx",
   "purpose": "Render an editor-preview-only hover-reveal '+' button in the gap between sections so the user can insert a new section at that position.",
   "confidence": "verified",
-  "reviewed_hash": "bd613ae58e1f",
+  "reviewed_hash": "93eff41b667c",
   "symbols": {
     "AddSectionGap": {
       "purpose": "Editor-only affordance that fires onClick when the user activates the add-section gap button; renders nothing meaningful outside editor preview context.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/AddSectionGap.tsx" language="tsx" blast_radius="medium" current_hash="bd613ae58e1f" review_status="verified">
+<file_context path="src/components/public/AddSectionGap.tsx" language="tsx" blast_radius="medium" current_hash="93eff41b667c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

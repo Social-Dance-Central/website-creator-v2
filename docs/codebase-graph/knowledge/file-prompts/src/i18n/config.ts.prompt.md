@@ -48,8 +48,10 @@ Small, dependency-light config module: the source of truth for which locales the
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/editor/EditorToolbar.tsx::EditorToolbar (calls, medium)
 - <- src/components/editor/LanguageSwitcher.tsx::LanguageSwitcher (calls, medium)
 - <- src/store/editor-locale.ts (calls, medium)
+- <- src/components/editor/EditorToolbar.tsx (imports, medium)
 - <- src/components/editor/LanguageSwitcher.tsx (imports, medium)
 - <- src/i18n/i18n.ts (imports, medium)
 - <- src/store/editor-locale.ts (imports, medium)

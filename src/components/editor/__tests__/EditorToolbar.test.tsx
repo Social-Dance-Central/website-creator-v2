@@ -5,7 +5,7 @@
  * Drives useUIStore / useAuthStore via setState (real zustand stores).
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { EditorToolbar } from "../EditorToolbar";
 import { useUIStore, useAuthStore } from "@/store";
@@ -268,6 +268,38 @@ describe("EditorToolbar", () => {
       expect(localStorage.getItem("sdc-organizer-session:two.supabase.co")).toBeNull();
       expect(localStorage.getItem("editor-locale")).toBe("es");
       localStorage.clear();
+    });
+  });
+
+  describe("phone overflow menu", () => {
+    // jsdom has no layout, so both the desktop buttons (hidden below sm) and the
+    // "More actions" menu (hidden from sm up) are in the DOM: drive the menu directly.
+    it("offers full-screen preview, theme, language and log out", async () => {
+      const user = userEvent.setup();
+      renderToolbar();
+      await user.click(screen.getByRole("button", { name: /^More actions$/i }));
+      const menu = await screen.findByRole("menu");
+      expect(within(menu).getByRole("menuitem", { name: /full-screen preview/i })).toBeInTheDocument();
+      expect(within(menu).getByRole("menuitem", { name: /switch to (dark|light) mode/i })).toBeInTheDocument();
+      expect(within(menu).getByRole("menuitemradio", { name: /english/i })).toBeInTheDocument();
+      expect(within(menu).getByRole("menuitem", { name: /^Log out$/i })).toBeInTheDocument();
+    });
+
+    it("toggles the full-screen preview from the menu", async () => {
+      const user = userEvent.setup();
+      renderToolbar();
+      const before = useUIStore.getState().isFullScreenPreview;
+      await user.click(screen.getByRole("button", { name: /^More actions$/i }));
+      await user.click(await screen.findByRole("menuitem", { name: /full-screen preview/i }));
+      expect(useUIStore.getState().isFullScreenPreview).toBe(!before);
+    });
+
+    it("opens the same Log out confirmation from the menu", async () => {
+      const user = userEvent.setup();
+      renderToolbar();
+      await user.click(screen.getByRole("button", { name: /^More actions$/i }));
+      await user.click(await screen.findByRole("menuitem", { name: /^Log out$/i }));
+      expect(await screen.findByText("Log out?")).toBeInTheDocument();
     });
   });
 
