@@ -50,7 +50,6 @@
 - <- src/components/editor/panels/BlogPanel.tsx::BlogPostDetail (calls, medium)
 - <- src/components/editor/panels/DesignPanel.tsx::DesignPanel (calls, medium)
 - <- src/components/editor/panels/LanguageSwitcherAppearance.tsx::LanguageSwitcherAppearance (calls, medium)
-- <- src/components/editor/panels/notifications/Announcements.tsx::toLocalInput (calls, medium)
 - <- src/components/editor/panels/pages/NodeSlugInput.tsx::NodeSlugInput (calls, medium)
 - <- src/components/editor/panels/pages/sections-on-page-group.tsx::buildSectionsOnPageGroup (calls, medium)
 - <- src/components/editor/panels/sections/content-group.tsx::buildContentGroup (calls, medium)
@@ -82,6 +81,7 @@
 - <- src/components/editor/shared/PanelNote.tsx::PanelNote (calls, medium)
 - <- src/components/editor/shared/RoleBadge.tsx::RoleBadge (calls, medium)
 - <- src/components/editor/shared/ToggleChip.tsx::ToggleChip (calls, medium)
+- <- src/components/public/AppHighlight.tsx::AppHighlight (calls, medium)
 - …and 171 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

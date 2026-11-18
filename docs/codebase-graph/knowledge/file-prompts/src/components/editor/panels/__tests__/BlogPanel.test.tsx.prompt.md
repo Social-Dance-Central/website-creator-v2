@@ -19,6 +19,7 @@
 <!-- AUTO:BEGIN covers -->
 - src/components/editor/panels/BlogPanel.tsx
 - src/lib/query-client.ts
+- src/store/ui-store.ts
 - src/types/index.ts
 <!-- AUTO:END covers -->
 </covers>

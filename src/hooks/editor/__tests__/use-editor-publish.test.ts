@@ -38,6 +38,7 @@ import { useEditorPublish } from "../use-editor-publish";
 import { createYjsEditorStore } from "@/store/editor-store.yjs";
 import { getSupabaseClient } from "@/lib/supabase/client";
 import { useAuthStore } from "@/store/auth-store";
+import { useUIStore } from "@/store/ui-store";
 import type { UseExportResult } from "../use-export";
 import type { CollabStatus } from "@/store/editor-store.shared";
 import type { Page } from "@/types";
@@ -386,6 +387,16 @@ describe("useEditorPublish — C4b barrier", () => {
     });
     const [, options] = (toast.success as unknown as ReturnType<typeof vi.fn>).mock.calls.at(-1)!;
     expect(options).not.toHaveProperty("action");
+  });
+
+  it("clears the Blog tab's publish-needed note once the site is published", () => {
+    useUIStore.setState({ blogChangedSincePublish: true });
+    const store = makeStore("synced");
+    const { rerender } = renderHook(() => useEditorPublish(store));
+    expect(useUIStore.getState().blogChangedSincePublish).toBe(true);
+    exportState = { ...exportState, status: "done", result: {} };
+    rerender();
+    expect(useUIStore.getState().blogChangedSincePublish).toBe(false);
   });
 
   it("reports the worker's safe actionable error for a failed export", () => {

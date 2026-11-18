@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect } from "vitest";
-import { compareBlogRowsNewestFirst, publishedBlogRowsNewestFirst } from "../blog-order.js";
+import { compareBlogRowsNewestFirst, publishedBlogRowsNewestFirst, splitScheduledBlogRows } from "../blog-order.js";
 
 describe("blog-order", () => {
   it("orders published_at DESC NULLS LAST, then created_at DESC", () => {
@@ -15,12 +15,27 @@ describe("blog-order", () => {
     ]);
   });
 
-  it("keeps only published rows (a future published_at is NOT filtered — no scheduling)", () => {
+  it("keeps only published rows (a future published_at is kept: splitScheduledBlogRows decides)", () => {
     const rows = [
       { slug: "draft", published: false, published_at: null },
       { slug: "future", published: true, published_at: "2099-12-01T00:00:00Z" },
       { slug: "live", published: true, published_at: "2026-10-01T00:00:00Z" },
     ];
     expect(publishedBlogRowsNewestFirst(rows).map((r) => r.slug)).toEqual(["future", "live"]);
+  });
+
+  it("splits scheduled (future published_at) from live rows, keeping order", () => {
+    const now = Date.parse("2026-11-18T12:00:00Z");
+    const rows = [
+      { slug: "later", published_at: "2026-12-01T09:00:00Z" },
+      { slug: "soon", published_at: "2026-11-18T12:00:01Z" },
+      { slug: "exactly-now", published_at: "2026-11-18T12:00:00Z" },
+      { slug: "past", published_at: "2026-10-01T00:00:00Z" },
+      { slug: "undated", published_at: null },
+      { slug: "garbage", published_at: "not a date" },
+    ];
+    const { live, scheduled } = splitScheduledBlogRows(rows, now);
+    expect(scheduled.map((r) => r.slug)).toEqual(["later", "soon"]);
+    expect(live.map((r) => r.slug)).toEqual(["exactly-now", "past", "undated", "garbage"]);
   });
 });

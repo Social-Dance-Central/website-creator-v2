@@ -18,6 +18,8 @@ export interface UIState {
   activeSectionId: string | null;
   isFullScreenPreview: boolean;
   previewSlug: string | null;
+  /** A blog post was saved, (un)published or deleted since the last publish of the site. */
+  blogChangedSincePublish: boolean;
 }
 
 export interface UIActions {
@@ -26,6 +28,7 @@ export interface UIActions {
   setActiveSectionId: (id: string | null) => void;
   toggleFullScreenPreview: () => void;
   setPreviewSlug: (slug: string | null) => void;
+  setBlogChangedSincePublish: (changed: boolean) => void;
 }
 
 export type UIStore = UIState & UIActions;
@@ -35,6 +38,7 @@ export const useUIStore = create<UIStore>()((set) => ({
   activeSectionId: null,
   isFullScreenPreview: false,
   previewSlug: null,
+  blogChangedSincePublish: false,
 
   setActiveTab: (tab) => {
     if (!isEditorTab(tab)) return;
@@ -48,5 +52,8 @@ export const useUIStore = create<UIStore>()((set) => ({
   },
   setPreviewSlug: (slug) => {
     set({ previewSlug: slug });
+  },
+  setBlogChangedSincePublish: (changed) => {
+    set({ blogChangedSincePublish: changed });
   },
 }));

@@ -12,10 +12,12 @@
  * sonner/toast.
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { queryClient } from "@/lib/query-client";
 import { BlogPanel } from "../BlogPanel";
+import { toast } from "sonner";
+import { useUIStore } from "@/store/ui-store";
 import type { BlogPost } from "@/types";
 
 // ── Mocks ──────────────────────────────────────────────────────────────────
@@ -88,6 +90,7 @@ describe("BlogPanel", () => {
     vi.clearAllMocks();
     queryClient.clear();
     mockFetchBlogPosts.mockResolvedValue([]);
+    useUIStore.setState({ blogChangedSincePublish: false });
     // PanelList persists its open group to localStorage under `editor:panel:*`; clear
     // it so a group left open by one test can't affect the next.
     try {
@@ -249,6 +252,61 @@ describe("BlogPanel", () => {
       await waitFor(() => {
         expect(mockSaveBlogPost).toHaveBeenCalledWith(expect.objectContaining({ slug: "ano-nuevo" }));
       });
+    });
+  });
+
+  describe("scheduling", () => {
+    it("shows a SCHEDULED badge for a published post dated in the future", async () => {
+      mockFetchBlogPosts.mockResolvedValue([makePost({ published: true, published_at: "2099-01-01T00:00:00Z" })]);
+      render(<BlogPanel pageId="page-1" />);
+      expect(await screen.findByText("SCHEDULED")).toBeInTheDocument();
+      expect(screen.queryByText("LIVE")).not.toBeInTheDocument();
+    });
+
+    it("saves a future publish date and asks to publish the site", async () => {
+      mockFetchBlogPosts.mockResolvedValue([makePost({ published: true, published_at: "2026-01-01T00:00:00Z" })]);
+      mockSaveBlogPost.mockResolvedValue(true);
+      const user = userEvent.setup();
+      render(<BlogPanel pageId="page-1" />);
+      expect(screen.queryByTestId("blog-publish-needed")).not.toBeInTheDocument();
+      await user.click(await screen.findByText("Hello World"));
+
+      fireEvent.change(screen.getByLabelText("Publish date"), { target: { value: "2099-03-01T10:30" } });
+      expect(screen.getByText("Scheduled")).toBeInTheDocument();
+      await user.click(screen.getByRole("button", { name: "Save" }));
+
+      await waitFor(() => { expect(mockSaveBlogPost).toHaveBeenCalled(); });
+      const saved = mockSaveBlogPost.mock.calls[0]?.[0] as Record<string, unknown>;
+      expect(saved.published_at).toBe(new Date("2099-03-01T10:30").toISOString());
+      expect(toast.success).toHaveBeenCalledWith("Post scheduled", {
+        description: "Publish your site to apply blog changes.",
+      });
+      // Back on the list: the post is scheduled and the site needs a publish.
+      expect(await screen.findByText("SCHEDULED")).toBeInTheDocument();
+      expect(screen.getByTestId("blog-publish-needed")).toHaveTextContent("Publish your site to apply blog changes");
+    });
+
+    it("publishes now when the date field is emptied", async () => {
+      mockFetchBlogPosts.mockResolvedValue([makePost({ published: true, published_at: "2099-01-01T00:00:00Z" })]);
+      mockSaveBlogPost.mockResolvedValue(true);
+      const user = userEvent.setup();
+      render(<BlogPanel pageId="page-1" />);
+      await user.click(await screen.findByText("Hello World"));
+      fireEvent.change(screen.getByLabelText("Publish date"), { target: { value: "" } });
+      const before = Date.now();
+      await user.click(screen.getByRole("button", { name: "Save" }));
+      await waitFor(() => { expect(mockSaveBlogPost).toHaveBeenCalled(); });
+      const saved = mockSaveBlogPost.mock.calls[0]?.[0] as { published_at: string };
+      expect(Date.parse(saved.published_at)).toBeGreaterThanOrEqual(before - 1000);
+      expect(Date.parse(saved.published_at)).toBeLessThan(Date.parse("2099-01-01T00:00:00Z"));
+    });
+
+    it("hides the publish date for a draft", async () => {
+      mockFetchBlogPosts.mockResolvedValue([makePost({ published: false })]);
+      const user = userEvent.setup();
+      render(<BlogPanel pageId="page-1" />);
+      await user.click(await screen.findByText("Hello World"));
+      expect(screen.queryByLabelText("Publish date")).not.toBeInTheDocument();
     });
   });
 
