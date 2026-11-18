@@ -131,6 +131,65 @@ describe("generated project compilation", () => {
     }
   }, 120_000);
 
+  // A post published with a future date is SCHEDULED: its text must not be in anything
+  // the site serves as a static file (the client bundle, dist/ pages, sitemap, llms.txt)
+  // before its time. Its page is prerendered into dist-scheduled/ for server.js instead.
+  it("keeps a scheduled post out of dist/ and prerenders it into dist-scheduled/", async () => {
+    const project = mkdtempSync(join(tmpdir(), "generated-scheduled-project-"));
+    const secret = "Scheduled secret paragraph";
+    try {
+      const output = await generateWebapp({
+        pageData: {
+          id: "scheduled-site", slug: "scheduled-site", title: "Scheduled fixture",
+          default_language: "en", canonical_url: "https://export.example", sections: [],
+        },
+        blogData: [{
+          id: "later", slug: "later", title: "Scheduled title", content: `<p>${secret}</p>`,
+          excerpt: "Scheduled excerpt", published: true, published_at: "2099-01-01T09:00:00.000Z",
+        }, {
+          id: "live", slug: "live", title: "Live title", content: "<p>Live body</p>",
+          excerpt: "Live excerpt", published: true, published_at: "2026-01-01T09:00:00.000Z",
+        }],
+        supabaseUrl: "https://example.supabase.co", supabaseAnonKey: "fixture",
+      }, project);
+      expect(output.success).toBe(true);
+      writeGeneratedFilesToLocalDir(project, output.files, output.mediaFiles);
+      symlinkSync(join(process.cwd(), "node_modules"), join(project, "node_modules"), "dir");
+      const vite = join(process.cwd(), "node_modules/vite/bin/vite.js");
+      const options = { cwd: project, maxBuffer: 8 * 1024 * 1024 };
+      await runFile(process.execPath, ["--check", "server.js"], options);
+      await runFile(process.execPath, [vite, "build"], options);
+      await runFile(process.execPath, [vite, "build", "--ssr", "src/entry-server.tsx", "--outDir", "dist-ssr"], options);
+      const rendered = await runFile(process.execPath, ["prerender.mjs"], options);
+      expect(rendered.stdout).toContain("4 route(s), 4 prerendered (1 scheduled, in dist-scheduled/).");
+
+      const walk = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
+        entry.isDirectory() ? walk(join(dir, entry.name)) : [join(dir, entry.name)]);
+      for (const file of walk(join(project, "dist"))) {
+        expect(readFileSync(file, "utf8"), file).not.toContain(secret);
+      }
+      const blog = new JSDOM(readFileSync(join(project, "dist/blog/index.html"), "utf8")).window.document;
+      expect(blog.querySelector('a[href="/blog/live"]')).not.toBeNull();
+      expect(blog.querySelector('a[href="/blog/later"]')).toBeNull();
+      expect(readFileSync(join(project, "dist/sitemap.xml"), "utf8")).not.toContain("/blog/later");
+      expect(readFileSync(join(project, "dist/llms.txt"), "utf8")).not.toContain("/blog/later");
+
+      const page = new JSDOM(readFileSync(join(project, "dist-scheduled/blog/later/index.html"), "utf8")).window.document;
+      expect(page.querySelector("#root")?.textContent).toContain(secret);
+      expect(page.title).toContain("Scheduled title");
+      const data = JSON.parse(page.getElementById("sdc-released-blog")?.textContent ?? "[]") as Array<{ slug: string }>;
+      expect(data.map((post) => post.slug)).toEqual(["later"]);
+      // The other pages render without it.
+      const live = readFileSync(join(project, "dist/blog/live/index.html"), "utf8");
+      expect(live).not.toContain("sdc-released-blog");
+      // server.js releases it at its time.
+      const server = readFileSync(join(project, "server.js"), "utf8");
+      expect(server).toContain('"slug":"later","at":' + String(Date.parse("2099-01-01T09:00:00.000Z")));
+    } finally {
+      rmSync(project, { recursive: true, force: true });
+    }
+  }, 120_000);
+
   // The blog fixtures above never turn app mode on, so the app-only glue
   // (src/pages/Manage.tsx, the app branches of App.tsx / entry-server / index.html,
   // the schedule + page_menu renderers) was never compiled in CI; a broken import there

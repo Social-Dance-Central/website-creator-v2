@@ -5,10 +5,16 @@
  * date" meta · LIVE/DRAFT badge · kebab). Selecting a row opens the DETAIL view: a
  * back link + a <PanelList> of flat groups (Post · Featured image · Meta · SEO).
  * No data-shape change — posts still round-trip through fetch/save/deleteBlogPost and the BlogPost model.
+ *
+ * Scheduling: a published post's "Publish date" (`published_at`) may be in the future. The
+ * site's next publish then bakes it in as SCHEDULED and the site's own server puts it live at
+ * that time, with no further publish (src/lib/public/released-blog-posts.ts). Blog changes reach
+ * the site only on a publish, so after any change the list shows a "publish to update" callout
+ * until the next successful publish (ui-store `blogChangedSincePublish`).
  */
 
 import { useState, useEffect, useCallback } from "react";
-import { pluralize } from "@/lib/editor/format";
+import { pluralize, toLocalInput } from "@/lib/editor/format";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -56,6 +62,8 @@ import { useUIStore } from "@/store/ui-store";
 import { useTranslation } from "react-i18next";
 import type { BlogPost } from "@/types";
 import { PanelNote } from "@/components/editor/shared/PanelNote";
+import { PanelCallout } from "@/components/editor/shared/PanelCallout";
+import { isScheduledBlogPost } from "@/lib/public/blog-posts";
 import { normalizePageSlug } from "@/lib/slug";
 
 interface BlogPanelProps {
@@ -75,6 +83,8 @@ function emptyForm() {
     featured_image_alt: "" as string | null,
     tags: "",
     published: false,
+    /** `datetime-local` value (editor's local time); "" = publish now. */
+    published_at: "",
     seo_title: "" as string | null,
     seo_description: "" as string | null,
     focus_keyword: "" as string | null,
@@ -97,6 +107,7 @@ function postToForm(post: BlogPost): FormData {
     featured_image_alt: post.featured_image_alt ?? "",
     tags: (post.tags ?? []).join(", "),
     published: post.published,
+    published_at: localInputFor(post.published_at),
     seo_title: post.seo_title ?? "",
     seo_description: post.seo_description ?? "",
     focus_keyword: post.focus_keyword ?? "",
@@ -104,6 +115,25 @@ function postToForm(post: BlogPost): FormData {
     cta_text: post.cta_text ?? "",
     cta_url: post.cta_url ?? "",
   };
+}
+
+function localInputFor(iso: string | null | undefined): string {
+  if (!iso) return "";
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? "" : toLocalInput(d);
+}
+
+/**
+ * The `published_at` to save: null for a draft; the post's own timestamp while the field still
+ * shows it (the input drops seconds); the picked time; else now (empty or invalid field).
+ */
+function publishedAtToSave(form: FormData, initialPost: BlogPost | undefined, now: string): string | null {
+  if (!form.published) return null;
+  if (initialPost?.published_at && form.published_at === localInputFor(initialPost.published_at)) {
+    return initialPost.published_at;
+  }
+  const picked = form.published_at ? new Date(form.published_at) : null;
+  return picked && !Number.isNaN(picked.getTime()) ? picked.toISOString() : now;
 }
 
 // ── List row ──────────────────────────────────────────────────────────────────
@@ -170,7 +200,7 @@ function BlogPostDetail({
       featured_image_alt: form.featured_image_alt || null,
       tags: tagsArray,
       published: form.published,
-      published_at: form.published ? (initialPost?.published_at ?? now) : null,
+      published_at: publishedAtToSave(form, initialPost, now),
       created_at: initialPost?.created_at ?? now,
       updated_at: now,
       seo_title: form.seo_title || null,
@@ -188,7 +218,11 @@ function BlogPostDetail({
     setSaving(false);
 
     if (ok) {
-      toast.success(post.published ? t("Post saved & published") : t("Post saved"));
+      const scheduled = post.published && isScheduledBlogPost(post);
+      toast.success(
+        scheduled ? t("Post scheduled") : post.published ? t("Post saved & published") : t("Post saved"),
+        { description: t("Publish your site to apply blog changes.") },
+      );
       onSaved(post);
     } else {
       logger.error("BlogPanel: save failed", { postId: post.id });
@@ -215,6 +249,8 @@ function BlogPostDetail({
     pluralize(tagsList.length, "tag", { zero: t("None") });
   const seoSummary = form.seo_title || form.seo_description || form.focus_keyword ? t("Set") : t("Off");
   const ctaSummary = form.cta_enabled ? form.cta_text.trim() || t("On") : t("Off");
+  const pickedDate = form.published_at ? new Date(form.published_at) : null;
+  const isScheduled = form.published && pickedDate !== null && pickedDate.getTime() > Date.now();
 
   return (
     <div className="flex flex-col">
@@ -243,12 +279,14 @@ function BlogPostDetail({
           <span
             className={cn(
               "inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold",
-              form.published
-                ? "bg-chrome-confirm-bg text-chrome-confirm"
-                : "bg-chrome-surface-3 text-chrome-ink-2",
+              isScheduled
+                ? "bg-chrome-accent-bg text-chrome-accent"
+                : form.published
+                  ? "bg-chrome-confirm-bg text-chrome-confirm"
+                  : "bg-chrome-surface-3 text-chrome-ink-2",
             )}
           >
-            {form.published ? t("Live") : t("Draft")}
+            {isScheduled ? t("Scheduled") : form.published ? t("Live") : t("Draft")}
           </span>
           <div className="flex-1" />
           <Switch
@@ -266,6 +304,23 @@ function BlogPostDetail({
             {saving ? t("Saving...") : t("Save")}
           </Button>
         </div>
+        {form.published && (
+          <div className="mt-2.5">
+            <PanelFieldLabel>{t("Publish date")}</PanelFieldLabel>
+            <Input
+              type="datetime-local"
+              value={form.published_at}
+              onChange={(e) => { set("published_at", e.target.value); }}
+              aria-label={t("Publish date")}
+              className="h-9"
+            />
+            <PanelNote className="mt-1">
+              {isScheduled
+                ? t("Scheduled: after you save and publish your site, the post appears on it by itself at this time. No need to publish again then.")
+                : t("Pick a future date and time to schedule this post. Leave it empty to publish it now.")}
+            </PanelNote>
+          </div>
+        )}
       </div>
 
       <div className="mt-3 px-1 pb-6">
@@ -440,6 +495,8 @@ export function BlogPanel({ pageId }: BlogPanelProps) {
   const [editingPost, setEditingPost] = useState<BlogPost | null | "new">(null);
   const [deleteTarget, setDeleteTarget] = useState<BlogPost | null>(null);
   const [query, setQuery] = useState("");
+  const blogChanged = useUIStore((s) => s.blogChangedSincePublish);
+  const markBlogChanged = useCallback(() => { useUIStore.getState().setBlogChangedSincePublish(true); }, []);
 
   const loadPosts = useCallback(async () => {
     setLoading(true);
@@ -462,28 +519,33 @@ export function BlogPanel({ pageId }: BlogPanelProps) {
     const ok = await saveBlogPost(updated);
     if (ok) {
       void invalidateEditorData();
+      markBlogChanged();
       setPosts((prev) => prev.map((p) => (p.id === post.id ? updated : p)));
-      toast.success(updated.published ? t("Post published") : t("Post unpublished"));
+      toast.success(updated.published ? t("Post published") : t("Post unpublished"), {
+        description: t("Publish your site to apply blog changes."),
+      });
     } else {
       logger.error("Failed to toggle publish", { postId: post.id });
       toast.error(t("Failed to update post. Please try again."));
     }
-  }, [t]);
+  }, [t, markBlogChanged]);
 
   const handleDelete = useCallback(async (postId: string) => {
     const ok = await deleteBlogPost(postId);
     if (ok) {
       void invalidateEditorData();
+      markBlogChanged();
       setPosts((prev) => prev.filter((p) => p.id !== postId));
       toast.success(t("Post deleted"));
     } else {
       logger.error("Failed to delete blog post", { postId });
       toast.error(t("Failed to delete post. Please try again."));
     }
-  }, [t]);
+  }, [t, markBlogChanged]);
 
   const handleSaved = useCallback((saved: BlogPost) => {
     void invalidateEditorData();
+    markBlogChanged();
     setPosts((prev) => {
       const idx = prev.findIndex((p) => p.id === saved.id);
       if (idx >= 0) {
@@ -494,7 +556,7 @@ export function BlogPanel({ pageId }: BlogPanelProps) {
       return [saved, ...prev];
     });
     setEditingPost(null);
-  }, []);
+  }, [markBlogChanged]);
 
   const openNew = useCallback(() => {
     setEditingPost("new");
@@ -543,6 +605,12 @@ export function BlogPanel({ pageId }: BlogPanelProps) {
         </Button>
       </div>
 
+      {blogChanged && (
+        <PanelCallout className="mt-3" data-testid="blog-publish-needed" lead={t("Publish your site to apply blog changes")}>
+          {t("Your blog changes are saved, but your site shows them only after you publish it. Scheduled posts then go live by themselves at their date. Changing a scheduled post or its date needs another publish.")}
+        </PanelCallout>
+      )}
+
       <PanelNote className="mt-3">
         {t("To design your blog homepage, open or create a page in Pages with Page URL set to blog. Its Advanced SEO controls the homepage title and description. Click Preview on that page, then open Sections and add a Blog section to customize the article list.")}
       </PanelNote>
@@ -576,9 +644,11 @@ export function BlogPanel({ pageId }: BlogPanelProps) {
               meta={postRowMeta(post)}
               hideGrip
               badge={
-                post.published
-                  ? { label: t("LIVE"), tone: "success" }
-                  : { label: t("DRAFT"), tone: "neutral" }
+                post.published && isScheduledBlogPost(post)
+                  ? { label: t("SCHEDULED"), tone: "accent" }
+                  : post.published
+                    ? { label: t("LIVE"), tone: "success" }
+                    : { label: t("DRAFT"), tone: "neutral" }
               }
               onSelect={() => { setEditingPost(post); }}
               menu={

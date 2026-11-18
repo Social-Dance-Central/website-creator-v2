@@ -32,7 +32,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { AddressInfo } from "node:net";
 import request from "supertest";
-import { generateServerJs, type AppBackendServerConfig, type ProfilePageConfig } from "../scaffold.js";
+import { generateServerJs, type AppBackendServerConfig, type ProfilePageConfig, type ScheduledBlogEntry } from "../scaffold.js";
 import type { ReminderPlan } from "../../../shared/reminder-plan.js";
 import { EXPECTED_APP_SCHEMA_VERSION } from "../../../shared/app-backend.js";
 
@@ -95,7 +95,10 @@ interface SiteOptions {
   profilePage?: ProfilePageConfig | Record<string, never>;
   reminders?: ReminderPlan | Record<string, never>;
   staffHost?: string;
+  scheduledBlog?: ScheduledBlogEntry[];
   files?: Record<string, string>;
+  /** Files under the site's dist-scheduled/ (scheduled blog pages). */
+  scheduledFiles?: Record<string, string>;
   env?: Record<string, string>;
   handler?: Handler;
 }
@@ -132,6 +135,11 @@ async function startSite(options: SiteOptions = {}): Promise<Site> {
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, content);
   }
+  for (const [name, content] of Object.entries(options.scheduledFiles ?? {})) {
+    const file = join(dir, "dist-scheduled", name);
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, content);
+  }
   const serverFile = join(dir, "server.js");
   writeFileSync(
     serverFile,
@@ -145,6 +153,7 @@ async function startSite(options: SiteOptions = {}): Promise<Site> {
       options.profilePage ?? {},
       options.reminders ?? {},
       options.staffHost ?? "",
+      options.scheduledBlog ?? [],
     ),
   );
 
@@ -1277,5 +1286,70 @@ describe("express-server runtime: client address for per-IP limits", () => {
     expect((await health(site, { "X-Real-IP": "2001:db8:abcd:13::1" })).status).toBe(200);
     expect((await health(site, { "X-Real-IP": "203.0.113.70" })).status).toBe(200);
     expect((await health(site, { "X-Real-IP": "203.0.113.71" })).status).toBe(200);
+  });
+});
+
+describe("express-server runtime: scheduled blog posts", () => {
+  const HOUR = 60 * 60 * 1000;
+  const site = (at: number) => startSite({
+    scheduledBlog: [{
+      slug: "later",
+      at,
+      post: { slug: "later", title: "Later post", published: true, published_at: new Date(at).toISOString() },
+      sitemap: "  <url>\n    <loc>https://fest.example/blog/later</loc>\n  </url>",
+      llms: "- [Later post](https://fest.example/blog/later)",
+    }],
+    files: {
+      "sitemap.xml": "<?xml version=\"1.0\"?>\n<urlset>\n  <url>\n    <loc>https://fest.example</loc>\n  </url>\n</urlset>\n",
+      "llms.txt": "# Fest\n\n## Blog\n- [Blog](https://fest.example/blog)\n- [Old post](https://fest.example/blog/old)\n",
+    },
+    scheduledFiles: { "blog/later/index.html": "<html><body>LATER POST PAGE</body></html>" },
+  });
+
+  it("hides the post before its time (an uncacheable 404) and lists nothing", async () => {
+    const { api } = await site(Date.now() + HOUR);
+    const page = await api.get("/blog/later");
+    expect(page.status).toBe(404);
+    expect(page.headers["cache-control"]).toBe("no-store");
+    expect(page.text).toContain("NOT FOUND PAGE");
+    expect(page.text).not.toContain("LATER POST PAGE");
+    const released = await api.get("/api/blog/released");
+    expect(released.status).toBe(200);
+    expect(released.body).toEqual([]);
+    expect((await api.get("/sitemap.xml")).text).not.toContain("/blog/later");
+    expect((await api.get("/llms.txt")).text).not.toContain("Later post");
+    // dist-scheduled/ is never a static directory.
+    expect((await api.get("/dist-scheduled/blog/later/index.html")).text).not.toContain("LATER POST PAGE");
+  });
+
+  it("serves it, lists it and adds it to sitemap.xml and llms.txt once its time has come", async () => {
+    const { api } = await site(Date.now() + HOUR);
+    clockOffset = HOUR + 1000;
+    const page = await api.get("/blog/later/");
+    expect(page.status).toBe(200);
+    expect(page.headers["cache-control"]).toBe("no-cache");
+    expect(page.text).toContain("LATER POST PAGE");
+    const released = await api.get("/api/blog/released");
+    expect(released.headers["cache-control"]).toBe("no-cache");
+    expect(released.body).toEqual([expect.objectContaining({ slug: "later", title: "Later post" })]);
+    const sitemap = await api.get("/sitemap.xml");
+    expect(sitemap.headers["content-type"]).toContain("xml");
+    expect(sitemap.text).toContain("<loc>https://fest.example/blog/later</loc>\n  </url>\n</urlset>");
+    const llms = (await api.get("/llms.txt")).text;
+    expect(llms).toBe(
+      "# Fest\n\n## Blog\n- [Blog](https://fest.example/blog)\n- [Later post](https://fest.example/blog/later)\n- [Old post](https://fest.example/blog/old)\n",
+    );
+  });
+
+  it("leaves other blog paths to the static routes", async () => {
+    const { api } = await site(Date.now() - HOUR);
+    const other = await api.get("/blog/unknown");
+    expect(other.status).toBe(404);
+    expect(other.headers["cache-control"]).toBe("no-cache");
+  });
+
+  it("registers no route without scheduled posts", async () => {
+    const { api } = await startSite();
+    expect((await api.get("/api/blog/released")).status).toBe(404);
   });
 });

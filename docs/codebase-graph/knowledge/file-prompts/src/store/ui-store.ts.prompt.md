@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/store/ui-store.ts",
-  "purpose": "Define the app-wide Zustand UI store (useUIStore) for transient editor chrome state — active sidebar tab, selected section, fullscreen preview and preview slug — none of it persisted.",
+  "purpose": "Define the app-wide Zustand UI store (useUIStore) for transient editor chrome state: tab, selected section, fullscreen preview, preview slug, blog-changed-since-publish.",
   "confidence": "verified",
-  "reviewed_hash": "35bfbbccc7c3",
+  "reviewed_hash": "84edb6873edc",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/ui-store.ts" language="ts" blast_radius="high" current_hash="35bfbbccc7c3" review_status="verified">
+<file_context path="src/store/ui-store.ts" language="ts" blast_radius="high" current_hash="84edb6873edc" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -53,12 +53,14 @@
 - <- src/components/editor/panels/sections/use-section-selection.ts::useSectionSelection (calls, medium)
 - <- src/components/editor/section-editors/ScheduleEditor.tsx::ScheduleEditor (calls, medium)
 - <- src/components/editor/section-editors/TeamsEditor.tsx::TeamsEditor (calls, medium)
+- <- src/hooks/editor/use-editor-publish.ts::useEditorPublish (calls, medium)
 - <- src/hooks/editor/use-page-crud.ts::usePageCrud (calls, medium)
 - <- src/pages/DevEditorPreview.tsx::DevEditorPreview (calls, medium)
 - <- src/components/editor/panels/BlogPanel.tsx (imports, medium)
 - <- src/components/editor/panels/schedule/SchedulePanel.tsx (imports, medium)
 - <- src/components/editor/section-editors/ScheduleEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/TeamsEditor.tsx (imports, medium)
+- <- src/hooks/editor/use-editor-publish.ts (imports, medium)
 - <- src/hooks/editor/use-keyboard-shortcuts.ts (imports, medium)
 - <- src/store/index.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
@@ -82,6 +84,7 @@
 - shares_data_with <- src/components/editor/panels/sections/use-section-selection.ts (medium)
 - shares_data_with <- src/components/editor/section-editors/ScheduleEditor.tsx (medium)
 - shares_data_with <- src/components/editor/section-editors/TeamsEditor.tsx (medium)
+- shares_data_with <- src/hooks/editor/use-editor-publish.ts (medium)
 - shares_data_with <- src/hooks/editor/use-page-crud.ts (medium)
 - shares_data_with <- src/pages/DevEditorPreview.tsx (medium)
 <!-- AUTO:END shared_state -->
@@ -107,7 +110,9 @@
 - src/components/editor/__tests__/EditorLayout.test.tsx
 - src/components/editor/__tests__/LivePreview.author-scripts.test.tsx
 - src/components/editor/__tests__/LivePreview.test.tsx
+- src/components/editor/panels/__tests__/BlogPanel.test.tsx
 - src/components/editor/section-editors/__tests__/AppSectionEditors.test.tsx
+- src/hooks/editor/__tests__/use-editor-publish.test.ts
 - src/hooks/editor/__tests__/use-keyboard-shortcuts.test.ts
 - src/store/__tests__/ui-store.test.ts
 <!-- AUTO:END test-files -->

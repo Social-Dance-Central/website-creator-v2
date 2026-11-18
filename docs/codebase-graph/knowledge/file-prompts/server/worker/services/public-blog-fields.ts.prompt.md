@@ -37,7 +37,7 @@ Used by generateBlogDataFile in webapp-generator.ts. The export job reads whole 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- server/worker/services/webapp-generator.ts::generateBlogDataFile (calls, medium)
+- <- server/worker/services/webapp-generator.ts::toPublicBlogPost (calls, medium)
 - <- server/worker/services/webapp-generator.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

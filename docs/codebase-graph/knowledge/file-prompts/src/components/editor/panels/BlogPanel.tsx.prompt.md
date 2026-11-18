@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/panels/BlogPanel.tsx",
-  "purpose": "Manage blog articles and explain how to configure the editable blog homepage through Pages and Sections.",
+  "purpose": "Manage blog articles (incl. scheduling via a future Publish date), warn that blog changes need a site publish, and explain the editable blog homepage.",
   "confidence": "verified",
-  "reviewed_hash": "d2dcf3270a9e",
+  "reviewed_hash": "368c3e7d6c91",
   "symbols": {
     "BlogPanel": {
       "purpose": "Tab panel component that fetches, lists, and manages blog posts for a given pageId, mounting BlogPostEditor inline for create/edit flows.",
@@ -20,12 +20,20 @@
       "purpose": "Create the empty draft values used when editing a new blog post.",
       "confidence": "verified"
     },
+    "localInputFor": {
+      "purpose": "`datetime-local` value for an ISO timestamp, or \"\" when missing/invalid.",
+      "confidence": "verified"
+    },
     "postRowMeta": {
       "purpose": "Format a blog post’s tags and valid publication or update date for its list row.",
       "confidence": "verified"
     },
     "postToForm": {
       "purpose": "Convert a stored blog post to editable form values, including comma-separated tags.",
+      "confidence": "verified"
+    },
+    "publishedAtToSave": {
+      "purpose": "The published_at to save: null for drafts, the original timestamp while unchanged, the picked time, else now.",
       "confidence": "verified"
     }
   },
@@ -35,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/BlogPanel.tsx" language="tsx" blast_radius="medium" current_hash="d2dcf3270a9e" review_status="verified">
+<file_context path="src/components/editor/panels/BlogPanel.tsx" language="tsx" blast_radius="medium" current_hash="368c3e7d6c91" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -47,6 +55,8 @@ State machine for the panel view: `editingPost === null` shows the list, `"new"`
 <!-- AUTO:BEGIN owns -->
 - [fn] emptyForm — Create the empty draft values used when editing a new blog post. [verified]
 - [fn] postToForm — Convert a stored blog post to editable form values, including comma-separated tags. [verified]
+- [fn] localInputFor — `datetime-local` value for an ISO timestamp, or "" when missing/invalid. [verified]
+- [fn] publishedAtToSave — The published_at to save: null for drafts, the original timestamp while unchanged, the picked time, else now. [verified]
 - [fn] postRowMeta — Format a blog post’s tags and valid publication or update date for its list row. [verified]
 - [fn] BlogPostDetail — Edit and save one blog post through grouped content, image, metadata and SEO fields. [verified]
 - [fn] BlogPanel (exported) — Tab panel component that fetches, lists, and manages blog posts for a given pageId, mounting BlogPostEditor inline for create/edit flows. [verified]
@@ -59,6 +69,7 @@ State machine for the panel view: `editingPost === null` shows the list, `"new"`
 - -> src/components/editor/shared/ImageUpload.tsx::ImageUpload (calls, medium)
 - -> src/components/editor/shared/ObjectRow.tsx (calls, medium)
 - -> src/components/editor/shared/ObjectRow.tsx::ObjectRowMenuItem (calls, medium)
+- -> src/components/editor/shared/PanelCallout.tsx::PanelCallout (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelFieldLabel (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
 - -> src/components/editor/shared/PanelList.tsx::PanelList (calls, medium)
@@ -77,9 +88,11 @@ State machine for the panel view: `editingPost === null` shows the list, `"new"`
 - -> src/components/ui/switch.tsx::Switch (calls, medium)
 - -> src/components/ui/textarea.tsx::Textarea (calls, medium)
 - -> src/lib/editor/format.ts::pluralize (calls, medium)
+- -> src/lib/editor/format.ts::toLocalInput (calls, medium)
 - -> src/lib/editor/server-state.ts::fetchEditorPosts (calls, medium)
 - -> src/lib/editor/server-state.ts::invalidateEditorData (calls, medium)
 - -> src/lib/logger.ts (calls, medium)
+- -> src/lib/public/blog-posts.ts::isScheduledBlogPost (calls, medium)
 - -> src/lib/slug.ts::normalizePageSlug (calls, medium)
 - -> src/lib/supabase/queries.ts::deleteBlogPost (calls, medium)
 - -> src/lib/supabase/queries.ts::saveBlogPost (calls, medium)
@@ -88,14 +101,11 @@ State machine for the panel view: `editingPost === null` shows the list, `"new"`
 - -> src/components/editor/shared/ChromeSearchField.tsx (imports, medium)
 - -> src/components/editor/shared/ImageUpload.tsx (imports, medium)
 - -> src/components/editor/shared/ObjectRow.tsx (imports, medium)
+- -> src/components/editor/shared/PanelCallout.tsx (imports, medium)
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/components/editor/shared/PanelList.tsx (imports, medium)
 - -> src/components/editor/shared/PanelNote.tsx (imports, medium)
-- -> src/components/editor/shared/RichTextEditor.tsx (imports, medium)
-- -> src/components/ui/alert-dialog.tsx (imports, medium)
-- -> src/components/ui/button.tsx (imports, medium)
-- -> src/components/ui/input.tsx (imports, medium)
-- …and 10 more — query the graph parts for the full list
+- …and 15 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -118,6 +128,7 @@ State machine for the panel view: `editingPost === null` shows the list, `"new"`
 - The list view explains the Pages → blog URL → Advanced SEO and Sections workflow and provides a Go to Pages action. This navigation changes only UI state, never creates or deletes page content.
 Fetch posts through auth/page-scoped server state. Surface load failures with retry. Successful save, publish and delete invalidate cached data while updating the local list.
 Does not write to the EditorStore or Page record. Blog post data flows exclusively through `src/lib/supabase/queries.ts` (`fetchBlogPosts`, `saveBlogPost`, `deleteBlogPost`). The `published_at` field is set to the current ISO timestamp on first publish (kept on later saves) and to `null` on unpublish; there is no publish-date picker / scheduling. `cta_enabled`/`cta_text`/`cta_url` (Call to action group; header switch = cta_enabled, like the Google tags group) are only sent once used, so saving never depends on those columns existing. On successful save, the local `posts` list is updated optimistically without re-fetching from Supabase.
+- After any blog save/toggle/delete set ui-store blogChangedSincePublish; the list shows a PanelCallout until use-editor-publish clears it on a successful publish.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

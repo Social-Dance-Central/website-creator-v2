@@ -4,7 +4,9 @@
  * exported site, Blog section): which posts are listed, their canonical order, and how their
  * date is displayed.
  *
- * - **Listed** = `published === true` (the date does not gate visibility — no scheduling).
+ * - **Listed** = `published === true`. A post whose `published_at` is in the future is
+ *   SCHEDULED: the export leaves it out of the site bundle and the site's server releases it
+ *   at that time (released-blog-posts.ts; the worker splits with server/shared/blog-order.ts).
  * - **Order** = newest first by `published_at` (posts without one last), then `created_at`.
  *   The export worker applies the same order server-side (server/shared/blog-order.ts).
  * - **Date** = long date in the site's language, pinned to UTC so prerender (build host
@@ -33,6 +35,12 @@ export function compareBlogPostsNewestFirst(a: DatedPost, b: DatedPost): number 
     return pb - pa;
   }
   return (timeOf(b.created_at) ?? 0) - (timeOf(a.created_at) ?? 0);
+}
+
+/** True when the post has a valid `published_at` later than `now` (ms): scheduled, not out yet. */
+export function isScheduledBlogPost(post: DatedPost, now: number = Date.now()): boolean {
+  const t = timeOf(post.published_at);
+  return t !== null && t > now;
 }
 
 /** The published posts in canonical listing order (a new array; the input is not mutated). */

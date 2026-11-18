@@ -1,6 +1,6 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`exported server.js > differs from the default only in the nine substituted lines 1`] = `
+exports[`exported server.js > differs from the default only in the ten substituted lines 1`] = `
 [
   "const STAFF_HOST = (process.env.STAFF_HOST || "staff.example.com").toLowerCase();",
   "const CANONICAL_HOST = process.env.CANONICAL_HOST || "www.example.com";",
@@ -11,5 +11,6 @@ exports[`exported server.js > differs from the default only in the nine substitu
   "const APP_BACKEND = {"url":"https://abcdefghijklmnopqrst.supabase.co","anonKey":"anon","pushPublicKey":"pub","notifications":true,"liveScores":false,"expectedSchemaVersion":"<EXPECTED_APP_SCHEMA_VERSION>","tables":["attendees"]};",
   "const APP_REMINDERS = {"leadMinutes":10,"sessions":[{"key":"s/1","at":1767225600000,"title":"Workshop","body":"Starts at 10:00","url":"/schedule"}]};",
   "const PROFILE_PAGE = {"siteName":"Fest","logo":"https://media.example.com/logo.png","lang":"en","accent":"#f00","fontHeading":"Orbitron","teams":[{"name":"Reds","fullName":"The Reds","color":"#f00","emblem":"","background":""}]};",
+  "const SCHEDULED_BLOG = [{"slug":"later","at":1767225600000,"post":{"slug":"later","title":"Later"},"sitemap":"  <url>…</url>","llms":"- [Later](/blog/later)"}];",
 ]
 `;
