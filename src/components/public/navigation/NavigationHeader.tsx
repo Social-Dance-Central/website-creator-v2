@@ -19,6 +19,33 @@ import { t } from "@/lib/public/ui-strings";
 
 export type { NavItem } from "./navigation-types";
 
+// Each nesting level of the desktop flyout needs its OWN Tailwind named group, so
+// a submenu panel only reveals on hover of its own immediate trigger. A single
+// shared group name (`group/nav`) made `group-hover/nav:*` — which compiles to a
+// descendant-combinator selector — match EVERY nested panel at once: hovering one
+// top-level menu auto-expanded all its nested submenus, which then overlapped.
+// Tailwind v4 only generates variants it finds as literal strings in the source,
+// so the depth-suffixed names are spelled out here rather than built dynamically.
+// Depth beyond the list reuses the last name (menus are capped at ~5 levels).
+const FLYOUT_GROUP = [
+  "group/nav-0",
+  "group/nav-1",
+  "group/nav-2",
+  "group/nav-3",
+  "group/nav-4",
+  "group/nav-5",
+] as const;
+const FLYOUT_PANEL_REVEAL = [
+  "group-hover/nav-0:opacity-100 group-hover/nav-0:visible",
+  "group-hover/nav-1:opacity-100 group-hover/nav-1:visible",
+  "group-hover/nav-2:opacity-100 group-hover/nav-2:visible",
+  "group-hover/nav-3:opacity-100 group-hover/nav-3:visible",
+  "group-hover/nav-4:opacity-100 group-hover/nav-4:visible",
+  "group-hover/nav-5:opacity-100 group-hover/nav-5:visible",
+] as const;
+const flyoutLevel = (depth: number) =>
+  Math.min(Math.max(depth, 0), FLYOUT_GROUP.length - 1);
+
 interface NavigationHeaderProps extends NavbarStyleProps {
   logo?: string;
   logoAlt?: string;
@@ -53,12 +80,14 @@ interface NavigationHeaderProps extends NavbarStyleProps {
  */
 function NavFlyoutGroup({
   isTopLevel,
+  depth,
   trigger,
   backgroundColor,
   textColor,
   children,
 }: {
   isTopLevel: boolean;
+  depth: number;
   trigger: React.ReactNode;
   backgroundColor: string;
   textColor: string;
@@ -67,6 +96,11 @@ function NavFlyoutGroup({
   const containerRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const [flip, setFlip] = useState(false);
+  const level = flyoutLevel(depth);
+  // `level` is clamped in-bounds; the `?? [0]` fallback (a known literal index, so
+  // never undefined) just satisfies noUncheckedIndexedAccess for the template below.
+  const groupName = FLYOUT_GROUP[level] ?? FLYOUT_GROUP[0];
+  const panelReveal = FLYOUT_PANEL_REVEAL[level] ?? FLYOUT_PANEL_REVEAL[0];
 
   const measure = () => {
     if (isTopLevel || !containerRef.current || !panelRef.current) return;
@@ -83,11 +117,11 @@ function NavFlyoutGroup({
       : "top-0 left-full pl-1";
 
   return (
-    <div ref={containerRef} className="relative group/nav" onMouseEnter={measure}>
+    <div ref={containerRef} className={`relative ${groupName}`} onMouseEnter={measure}>
       {trigger}
       <div
         ref={panelRef}
-        className={`absolute ${position} opacity-0 invisible group-hover/nav:opacity-100 group-hover/nav:visible transition-all duration-200 z-50`}
+        className={`absolute ${position} opacity-0 invisible ${panelReveal} transition-all duration-200 z-50`}
       >
         <div
           className="min-w-[180px] rounded-lg shadow-lg border backdrop-blur-md py-1"
@@ -334,7 +368,7 @@ export function NavigationHeader({
         "flex items-center gap-1 hover:opacity-80 transition-opacity font-medium px-2 py-1";
       const triggerStyle = { color: toCSS(textColor), ...navLinkStyle };
       const chevron = isTopLevel ? (
-        <ChevronDown className="h-4 w-4 transition-transform group-hover/nav:rotate-180" />
+        <ChevronDown className="h-4 w-4 transition-transform group-hover/nav-0:rotate-180" />
       ) : (
         <ChevronRight className="h-4 w-4" />
       );
@@ -394,6 +428,7 @@ export function NavigationHeader({
         <NavFlyoutGroup
           key={item.id}
           isTopLevel={isTopLevel}
+          depth={depth}
           trigger={trigger}
           backgroundColor={backgroundColor}
           textColor={textColor}
