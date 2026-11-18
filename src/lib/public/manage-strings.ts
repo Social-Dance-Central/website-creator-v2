@@ -436,6 +436,7 @@ const MANAGE_STRINGS = {
   annSentPartial: { en: "Sent. {sent} delivered, {failed} failed.", es: "Enviado. {sent} entregados, {failed} fallidos.", ca: "Enviat. {sent} lliurats, {failed} fallits." },
   annSavedMinute: { en: "Saved. The app sends it within a minute.", es: "Guardado. La app lo envía en un minuto.", ca: "Desat. L'app l'envia en un minut." },
   annScheduledFor: { en: "Scheduled for {time}. The app sends it then.", es: "Programado para las {time}. La app lo envía entonces.", ca: "Programat per a les {time}. L'app l'envia llavors." },
+  annScheduledList: { en: "Scheduled", es: "Programados", ca: "Programats" },
   annHistory: { en: "History", es: "Historial", ca: "Historial" },
   annNone: { en: "No announcements sent yet.", es: "Aún no se ha enviado ningún aviso.", ca: "Encara no s'ha enviat cap avís." },
   annStatusSent: { en: "Sent {time} · {sent} delivered · {failed} failed", es: "Enviado {time} · {sent} entregados · {failed} fallidos", ca: "Enviat {time} · {sent} lliurats · {failed} fallits" },

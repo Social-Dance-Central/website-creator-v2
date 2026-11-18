@@ -87,6 +87,24 @@ describe("AnnouncementsPanel", () => {
     });
   });
 
+  it("lists a future-scheduled message under Scheduled, apart from sent History", async () => {
+    const future = new Date(Date.now() + 3 * 60 * 60 * 1000).toISOString();
+    const past = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+    const rows: Announcement[] = [
+      { id: "s1", title: "Afterparty", body: null, url: null, kind: "info", team: null, team_color: null, team_only: false, publish_at: future, created_at: past, sent_at: null, announcement_deliveries: null },
+      { id: "h1", title: "Welcome", body: null, url: null, kind: "info", team: null, team_color: null, team_only: false, publish_at: past, created_at: past, sent_at: past, announcement_deliveries: [{ sent: 3, failed: 0, finished_at: past }] },
+    ];
+    const { api } = fakeApi({ listAnnouncements: vi.fn(async () => rows) });
+    render(<AnnouncementsPanel api={api} />);
+    const scheduledHeading = await screen.findByText("Scheduled");
+    const scheduledCard = scheduledHeading.closest("div") as HTMLElement;
+    expect(within(scheduledCard).getByText("Afterparty")).toBeInTheDocument();
+    expect(within(scheduledCard).queryByText("Welcome")).not.toBeInTheDocument();
+    const historyCard = screen.getByText("History").closest("div") as HTMLElement;
+    expect(within(historyCard).getByText("Welcome")).toBeInTheDocument();
+    expect(within(historyCard).queryByText("Afterparty")).not.toBeInTheDocument();
+  });
+
   it("deletes a history row after a confirm tap", async () => {
     const { api, deleted } = fakeApi();
     vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ ok: true, results: [] }), { status: 200 })));
