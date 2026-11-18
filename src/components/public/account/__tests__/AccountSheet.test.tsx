@@ -456,7 +456,9 @@ describe("AccountSheet: the account home, team card and public profile (schemas 
     await user.clear(screen.getByLabelText("Name"));
     await user.type(screen.getByLabelText("Name"), "Maria G.");
     await user.type(screen.getByLabelText("Instagram"), "https://instagram.com/maria.dances");
-    expect(preview).toHaveTextContent("Maria G.");
+    // The preview (like the public profile) shows the first name only; the full name is still saved.
+    expect(preview).toHaveTextContent("Maria");
+    expect(preview).not.toHaveTextContent("Maria G.");
     expect(preview).toHaveTextContent("@maria.dances");
     await user.click(screen.getByRole("button", { name: "Save" }));
     expect(api.pass.updateProfile).toHaveBeenLastCalledWith({ name: "Maria G.", instagram: "https://instagram.com/maria.dances" });

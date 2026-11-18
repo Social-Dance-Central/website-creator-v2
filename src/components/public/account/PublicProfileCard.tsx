@@ -57,6 +57,8 @@ export function PublicProfileCard({
 }) {
   const color = team ? teamColor(team) : "var(--accent)";
   const label = team ? team.fullName || team.name : teamName;
+  // The profile shows the first name only (the photo still matches on the full name).
+  const firstName = name.trim().split(/\s+/)[0] || name.trim();
   const site = website?.trim() || null;
   const box = linkImage?.trim() && site ? { image: linkImage.trim(), href: site } : null;
 
@@ -74,8 +76,8 @@ export function PublicProfileCard({
     <>
       {photoUrl ? (
         <span className="relative mb-2">
-          <img src={photoUrl} alt="" width={96} height={96} className="h-24 w-24 rounded-full object-cover object-top" style={{ border: `3px solid ${color}`, boxShadow: `0 0 0 6px color-mix(in srgb, ${color} 25%, transparent), ${glow(color, 36, 60)}` }} />
-          {team?.emblem && <img {...scheduleImage(team.emblem, "emblem")} alt="" className="absolute -bottom-1.5 -right-3.5 h-11 w-auto" />}
+          <img src={photoUrl} alt="" width={144} height={144} className="h-36 w-36 rounded-full object-cover object-top" style={{ border: `3px solid ${color}`, boxShadow: `0 0 0 6px color-mix(in srgb, ${color} 25%, transparent), ${glow(color, 36, 60)}` }} />
+          {team?.emblem && <img {...scheduleImage(team.emblem, "emblem")} alt="" className="absolute -bottom-1.5 -right-3.5 h-12 w-auto" />}
         </span>
       ) : (
         team?.emblem && <img {...scheduleImage(team.emblem, "emblem")} alt="" className="mb-2 h-20 w-auto" />
@@ -84,7 +86,7 @@ export function PublicProfileCard({
         className="text-3xl font-black uppercase leading-tight tracking-wider [overflow-wrap:anywhere]"
         style={{ fontFamily: "var(--font-heading)", textShadow: `${glow(color, 6, 70)}, ${glow(color, 22, 45)}, ${TEXT_SHADOW}` }}
       >
-        {name}
+        {firstName}
       </p>
       {label && (
         <p

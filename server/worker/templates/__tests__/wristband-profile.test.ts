@@ -130,8 +130,9 @@ describe("renderProfilePage", () => {
   it("renders the profile with escaped content, the photo, the links and the way into the app", () => {
     const html = block.renderProfilePage(page, "ok", profile, ID);
     expect(html).toContain('<html lang="es">');
-    expect(html).toContain("<title>Ana &lt;Dancer&gt; · Bachata Beyond</title>");
-    expect(html).toContain("<h1>Ana &lt;Dancer&gt;</h1>");
+    // The profile shows the first name only (the photo still matches on the full name; see the alt below).
+    expect(html).toContain("<title>Ana · Bachata Beyond</title>");
+    expect(html).toContain("<h1>Ana</h1>");
     expect(html).toContain('src="https://cdn.example/a.jpg?x=1&amp;y=2"');
     // The circular portrait anchors to the top so a full-body cutout still shows the face.
     expect(html).toContain("object-fit:cover;object-position:top");
@@ -184,6 +185,9 @@ describe("renderProfilePage", () => {
     const base = { photoUrl: "", bio: "", instagram: "", website: "", linkImage: "", team: "" };
     const full = block.renderProfilePage(artistsPage, "ok", { ...base, name: "Aaron Bradley-Bevan" }, ID);
     expect(full).toContain('<img class="photo" src="https://media.example/aaron.webp"');
+    // The heading shows only the first name, though the photo matched on the full name.
+    expect(full).toContain("<h1>Aaron</h1>");
+    expect(full).not.toContain("Bradley-Bevan");
     // A different leading name never borrows the photo.
     const other = block.renderProfilePage(artistsPage, "ok", { ...base, name: "Aaronson Pike" }, ID);
     expect(other).not.toContain("media.example/aaron.webp");
