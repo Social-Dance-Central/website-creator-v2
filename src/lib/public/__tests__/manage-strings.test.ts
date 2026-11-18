@@ -8,6 +8,9 @@ const IDENTICAL_OK = new Set<ManageStringKey>([
   // "Participants" is the same word in Catalan; "Quest Dancers" is a festival role name kept as-is.
   "statsParticipants",
   "statsQuestDancers",
+  // URL placeholders are the same in every language.
+  "artistWebsitePlaceholder",
+  "artistLinkImagePlaceholder",
 ]);
 
 const placeholders = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();

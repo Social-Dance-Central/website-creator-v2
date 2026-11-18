@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/components/public/account/PublicProfileCard.tsx",
-  "purpose": "The attendee's public profile as a branded festival card (team artwork, emblem, heading-font name, team colour, Instagram); the editor's live preview.",
+  "purpose": "The attendee's public profile as a branded festival card (team artwork/emblem or photo, heading-font name, team colour, Instagram, bio, website, and an artist's link-image box); the account live preview and the /manage admin preview.",
   "confidence": "verified",
-  "reviewed_hash": "1d7e76bfb6d2",
+  "reviewed_hash": "dd4b557639fe",
   "symbols": {
     "PublicProfileCard": {
-      "purpose": "Presentational card; falls back to the accent colour without a team.",
+      "purpose": "Presentational card; falls back to the accent colour without a team. Optional photoUrl/bio/website/linkImage render the richer profile; linkImage+website become the artist link box (schema 26).",
       "confidence": "verified"
     }
   },
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/account/PublicProfileCard.tsx" language="tsx" blast_radius="medium" current_hash="1d7e76bfb6d2" review_status="verified">
+<file_context path="src/components/public/account/PublicProfileCard.tsx" language="tsx" blast_radius="medium" current_hash="dd4b557639fe" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,7 +28,8 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] PublicProfileCard (exported) — Presentational card; falls back to the accent colour without a team. [verified]
+- [fn] hostLabel — An https URL's hostname, else the URL itself (a label for the plain website link). [docstring]
+- [fn] PublicProfileCard (exported) — Presentational card; falls back to the accent colour without a team. Optional photoUrl/bio/website/linkImage render the richer profile; linkImage+website become the artist link box (schema 26). [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -50,7 +51,9 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/account/ProfileEditor.tsx::ProfileEditor (calls, medium)
+- <- src/components/public/manage/AttendeeDetail.tsx::AttendeeDetail (calls, medium)
 - <- src/components/public/account/ProfileEditor.tsx (imports, medium)
+- <- src/components/public/manage/AttendeeDetail.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -63,6 +66,7 @@
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - Never shows points or private data: same fields as public_profile_card() and the server page (wristband-profile.mjs renders the same look in HTML).
+- The artist link box renders only when BOTH linkImage and website are set; otherwise a plain hostname website link (matching the server page). The box opens website in a new tab.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

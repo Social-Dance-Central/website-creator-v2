@@ -11,11 +11,12 @@ import { useState, type SyntheticEvent } from "react";
 import { OrganizerApiError, type Attendee, type OrganizerApi, type Ticket } from "@/lib/public/organizer-api";
 import { parseWristbandScan } from "@/lib/public/wristband-id";
 import { ErrorNotice } from "./ErrorNotice";
-import { ghostButton, inputClass, primaryButton, useManageText } from "./manage-ui";
+import { ghostButton, inputClass, personTicketCategory, primaryButton, useManageText } from "./manage-ui";
 
 export function AttendeeForm({
   api,
   attendee,
+  tickets = [],
   teams = [],
   passes = [],
   onDone,
@@ -24,6 +25,8 @@ export function AttendeeForm({
 }: {
   api: OrganizerApi;
   attendee?: Attendee;
+  /** The person's tickets: an Artist among them unlocks the public-profile link fields (schema 26). */
+  tickets?: readonly Ticket[];
   /** The teams already in the list (schema 15); empty on an older project or before an import. */
   teams?: readonly string[];
   /** The passes to choose from when adding (passChoices); empty = no pass field (a project before schema 15). */
@@ -39,11 +42,17 @@ export function AttendeeForm({
   const [ticket, setTicket] = useState(attendee?.ticket_id ?? "");
   const [wristband, setWristband] = useState(attendee?.wristband_id ?? "");
   const [instagram, setInstagram] = useState(attendee?.instagram ?? "");
+  const [website, setWebsite] = useState(attendee?.website ?? "");
+  const [linkImage, setLinkImage] = useState(attendee?.link_image_url ?? "");
   const [notes, setNotes] = useState(attendee?.notes ?? "");
   const [team, setTeam] = useState(attendee?.team ?? "");
   const [role, setRole] = useState(attendee?.dance_role ?? "");
   const [givenTo, setGivenTo] = useState(attendee?.assigned_email ?? "");
   const [pass, setPass] = useState("");
+  // The link-box fields are for artists only (an Artist ticket), and only on a project with
+  // the column (schema 26: the row has the key). The box opens the website; both are set here.
+  const isArtist = personTicketCategory(tickets) === "artist";
+  const hasLinks = isArtist && (attendee ? attendee.link_image_url !== undefined : true);
   // The pass is chosen when adding only; later it is the person's ticket.
   const hasPass = !attendee && passes.length > 0;
   // Only on a project with the column (schema 18: the row has the key).
@@ -65,7 +74,11 @@ export function AttendeeForm({
       return;
     }
     // Never profile_public: profiles are private unless the attendee makes theirs public.
-    const input = { name, email, ticket_id: ticket, wristband_id: band ?? null, instagram, notes, ...(hasTeam ? { team, dance_role: role } : {}) };
+    const input = {
+      name, email, ticket_id: ticket, wristband_id: band ?? null, instagram, notes,
+      ...(hasTeam ? { team, dance_role: role } : {}),
+      ...(hasLinks ? { website, link_image_url: linkImage } : {}),
+    };
     try {
       if (!attendee) {
         const created = await api.createAttendee(input);
@@ -175,6 +188,13 @@ export function AttendeeForm({
       {hasTeam && field("att-role", text("danceRole"), role, setRole, { autoComplete: "off" })}
       {hasGivenTo && field("att-given-to", text("givenToField"), givenTo, setGivenTo, { type: "email", inputMode: "email", autoComplete: "off" })}
       {field("att-instagram", text("instagram"), instagram, setInstagram, { autoCapitalize: "none", autoCorrect: "off", placeholder: text("instagramPlaceholder") })}
+      {hasLinks && (
+        <>
+          {field("att-website", text("artistWebsite"), website, setWebsite, { type: "url", inputMode: "url", autoCapitalize: "none", autoCorrect: "off", spellCheck: false, placeholder: text("artistWebsitePlaceholder") })}
+          {field("att-link-image", text("artistLinkImage"), linkImage, setLinkImage, { type: "url", inputMode: "url", autoCapitalize: "none", autoCorrect: "off", spellCheck: false, placeholder: text("artistLinkImagePlaceholder") })}
+          <p className="-mt-1 text-xs text-muted-foreground">{text("artistLinkHint")}</p>
+        </>
+      )}
       {field("att-notes", text("notes"), notes, setNotes)}
       <p className="text-sm" data-testid="att-profile-status">
         {attendee?.profile_public ? text("profilePublic") : text("profilePrivate")}

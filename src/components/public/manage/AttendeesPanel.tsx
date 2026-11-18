@@ -74,6 +74,7 @@ export function AttendeesPanel({
       <AttendeeForm
         api={api}
         attendee={selected}
+        tickets={tickets.get(selected.id) ?? NO_TICKETS}
         teams={teams}
         onDone={(row) => {
           if (row) onSaved(row);

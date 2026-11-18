@@ -6,7 +6,7 @@
   "path": "src/lib/public/manage-strings.ts",
   "purpose": "Built-in en/es/ca translations of every /manage string (roles, points scanner) and friendly error, with ui-strings' fallback to English; separate so public pages do not ship them.",
   "confidence": "verified",
-  "reviewed_hash": "b50f8891f685",
+  "reviewed_hash": "42db88b63c93",
   "symbols": {
     "MANAGE_STRING_KEYS": {
       "purpose": "All keys, for completeness tests.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/manage-strings.ts" language="ts" blast_radius="high" current_hash="b50f8891f685" review_status="verified">
+<file_context path="src/lib/public/manage-strings.ts" language="ts" blast_radius="high" current_hash="42db88b63c93" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -73,6 +73,7 @@
 - unlinkAccount/confirmUnlink (admin unlink) and passNotFound (pass QR no one on the list has) are en/es/ca like the rest.
 - givenTo (schema 18) is en/es/ca like the rest.
 - givenToField labels the admin's edit box for the given email (schema 19).
+- artistWebsite/artistLinkImage(+Placeholder)/artistLinkHint (schema 26 artist link box) and previewProfile/hideProfilePreview/previewPrivateNote (admin profile preview) are en/es/ca like the rest.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

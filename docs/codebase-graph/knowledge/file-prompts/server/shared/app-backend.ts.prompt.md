@@ -6,7 +6,7 @@
   "path": "server/shared/app-backend.ts",
   "purpose": "Pure, browser-safe rules for a festival's app backend: Supabase URL guard, key classification, the one VAPID key check, schema version/tables, bakeable public config.",
   "confidence": "verified",
-  "reviewed_hash": "a04707bc7253",
+  "reviewed_hash": "1900374fc919",
   "symbols": {
     "APP_BACKEND_TABLES": {
       "purpose": "Every table supabase-app creates (points_settings and points_events since schema 21); the health check requires RLS on each.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/app-backend.ts" language="ts" blast_radius="high" current_hash="a04707bc7253" review_status="verified">
+<file_context path="server/shared/app-backend.ts" language="ts" blast_radius="high" current_hash="1900374fc919" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -117,7 +117,7 @@ The editor stores only the PUBLIC half of a festival's Supabase connection on th
 - isPublicAnonKey refuses secret AND unknown key shapes: whatever passes is published inside the app.
 - APP_BACKEND_TABLES / EXPECTED_APP_SCHEMA_VERSION must match supabase-app/migrations (scripts/__tests__/app-setup-sql.test.ts).
 - EXPECTED_APP_SCHEMA_VERSION is 19 (0019_admin_friend_email.sql: admins set or clear the email a ticket was given to). Bump it with every supabase-app migration.
-- EXPECTED_APP_SCHEMA_VERSION is 25 (house announcements: announcements.team/team_color/team_keys/team_only, app_in_team(), team_push_subscriptions()).
+- EXPECTED_APP_SCHEMA_VERSION is 26 (0026_artist_links.sql: attendees.link_image_url, public_profile_card() returns link_image for the artist link box).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

@@ -162,6 +162,8 @@ export interface Attendee {
   dance_role?: string | null;
   /** Schema 18: the email the buyer gave this ticket to (it replaces the ticket emails for sign-in). */
   assigned_email?: string | null;
+  /** Schema 26: an artist's clickable link-box image on the public profile (an https URL); opens `website`. */
+  link_image_url?: string | null;
 }
 
 /** How a person came in (schema 14): from the ticket list, as a guest, paying at the door, or added by hand. */
@@ -471,13 +473,14 @@ async function withAnnouncementColumns<T>(read: (columns: string) => Promise<T>)
  * The columns organizers write. Never `profile_public`: a profile is private unless
  * the attendee makes it public (schema 6 revokes the organizers' grant on it).
  */
-export type AttendeeInput = Partial<Pick<Attendee, "name" | "email" | "ticket_id" | "wristband_id" | "photo_url" | "bio" | "instagram" | "website" | "notes" | "team" | "dance_role">>;
+export type AttendeeInput = Partial<Pick<Attendee, "name" | "email" | "ticket_id" | "wristband_id" | "photo_url" | "bio" | "instagram" | "website" | "notes" | "team" | "dance_role" | "link_image_url">>;
 
 const ATTENDEE_COLUMNS_SCHEMA_13 = "id,name,email,ticket_id,wristband_id,profile_public,photo_url,bio,instagram,website,notes,wristband_attached_at,updated_at";
 const ATTENDEE_COLUMNS_SCHEMA_14 = ATTENDEE_COLUMNS_SCHEMA_13 + ",ref,kind,user_id,link_method,checked_in_at";
-/** Newest first: a project that refuses a column (42703) is read with the next set. */
 const ATTENDEE_COLUMNS_SCHEMA_15 = ATTENDEE_COLUMNS_SCHEMA_14 + ",team,dance_role";
-const ATTENDEE_COLUMNS = [ATTENDEE_COLUMNS_SCHEMA_15 + ",assigned_email", ATTENDEE_COLUMNS_SCHEMA_15, ATTENDEE_COLUMNS_SCHEMA_14, ATTENDEE_COLUMNS_SCHEMA_13] as const;
+/** Newest first: a project that refuses a column (42703) is read with the next set. */
+const ATTENDEE_COLUMNS_SCHEMA_18 = ATTENDEE_COLUMNS_SCHEMA_15 + ",assigned_email";
+const ATTENDEE_COLUMNS = [ATTENDEE_COLUMNS_SCHEMA_18 + ",link_image_url", ATTENDEE_COLUMNS_SCHEMA_18, ATTENDEE_COLUMNS_SCHEMA_15, ATTENDEE_COLUMNS_SCHEMA_14, ATTENDEE_COLUMNS_SCHEMA_13] as const;
 const TICKET_COLUMNS_SCHEMA_14 = "id,attendee_id,source,external_id,order_ref,ticket_type,holder_name,holder_email,buyer_email,match_email,status,missing_since,email_changed_at,updated_at";
 const TICKET_COLUMNS = [TICKET_COLUMNS_SCHEMA_14 + ",pass_kind,buyer_name,holder_alias", TICKET_COLUMNS_SCHEMA_14] as const;
 const BLOCK_COLUMNS = "wristband_id,reason,attendee_name,blocked_at";
@@ -1297,6 +1300,7 @@ function cleanInput(input: AttendeeInput): AttendeeInput {
   if (input.bio !== undefined) out.bio = text(input.bio) ?? null;
   if (input.instagram !== undefined) out.instagram = text(input.instagram)?.replace(/^@/, "") ?? null;
   if (input.website !== undefined) out.website = text(input.website) ?? null;
+  if (input.link_image_url !== undefined) out.link_image_url = text(input.link_image_url) ?? null;
   if (input.notes !== undefined) out.notes = text(input.notes) ?? null;
   if (input.team !== undefined) out.team = text(input.team) ?? null;
   if (input.dance_role !== undefined) out.dance_role = text(input.dance_role) ?? null;

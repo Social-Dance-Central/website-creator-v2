@@ -202,6 +202,16 @@ const MANAGE_STRINGS = {
   editAttendee: { en: "Edit attendee", es: "Editar asistente", ca: "Edita l'assistent" },
   instagram: { en: "Instagram", es: "Instagram", ca: "Instagram" },
   instagramPlaceholder: { en: "handle without @", es: "usuario sin @", ca: "usuari sense @" },
+  // Artist link box on the public profile (schema 26): shown only for an Artist ticket.
+  artistWebsite: { en: "Website (artist)", es: "Web (artista)", ca: "Web (artista)" },
+  artistWebsitePlaceholder: { en: "https://…", es: "https://…", ca: "https://…" },
+  artistLinkImage: { en: "Link image (artist)", es: "Imagen del enlace (artista)", ca: "Imatge de l'enllaç (artista)" },
+  artistLinkImagePlaceholder: { en: "https://… .jpg", es: "https://… .jpg", ca: "https://… .jpg" },
+  artistLinkHint: {
+    en: "On the public profile, this image becomes a button that opens the website. Both must be set (https).",
+    es: "En el perfil público, esta imagen se convierte en un botón que abre la web. Hay que rellenar ambos (https).",
+    ca: "Al perfil públic, aquesta imatge es converteix en un botó que obre la web. Cal omplir-ne tots dos (https).",
+  },
   notes: { en: "Notes (organizers only)", es: "Notas (solo organizadores)", ca: "Notes (només organitzadors)" },
   profilePublic: {
     en: "Profile: Public — the attendee made it public (the wristband link shows their name and links).",
@@ -266,6 +276,14 @@ const MANAGE_STRINGS = {
     ca: "Una polsera perduda o malmesa queda bloquejada: no es pot tornar a assignar.",
   },
   scanForPerson: { en: "Scan the wristband for {name}", es: "Escanea la pulsera de {name}", ca: "Escaneja la polsera de {name}" },
+  // Admin preview of a person's public profile (what the wristband QR shows).
+  previewProfile: { en: "Preview public profile", es: "Ver perfil público", ca: "Mostra el perfil públic" },
+  hideProfilePreview: { en: "Hide profile preview", es: "Ocultar el perfil público", ca: "Amaga el perfil públic" },
+  previewPrivateNote: {
+    en: "Private — only you see this preview; it is not on the wristband link until the attendee makes it public.",
+    es: "Privado — solo tú ves esta vista previa; no está en el enlace de la pulsera hasta que el asistente lo haga público.",
+    ca: "Privat — només tu veus aquesta vista prèvia; no és a l'enllaç de la polsera fins que l'assistent el faci públic.",
+  },
   editDetails: { en: "Edit details", es: "Editar datos", ca: "Edita les dades" },
   blockedWristband: { en: "Blocked wristband {id}", es: "Pulsera bloqueada {id}", ca: "Polsera bloquejada {id}" },
   blockedLost: { en: "Reported lost", es: "Marcada como perdida", ca: "Marcada com a perduda" },

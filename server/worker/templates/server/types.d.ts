@@ -239,6 +239,8 @@ export interface PublicProfile {
   bio: string;
   instagram: string;
   website: string;
+  /** Schema 26: the artist's clickable link-box image (an https URL; "" when unset). Opens `website`. */
+  linkImage: string;
   /** Schema 15/16: the person's team, by name ("" when unknown). */
   team: string;
 }

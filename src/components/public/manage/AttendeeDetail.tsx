@@ -10,15 +10,17 @@
  * friend's email (schema 18) says so; the door sets that email for someone without an app
  * account whose ticket email bought other tickets too (schema 23). Export-safe.
  */
-import { useState, type SyntheticEvent } from "react";
-import { ArrowLeft, Check, QrCode } from "lucide-react";
+import { useContext, useState, type SyntheticEvent } from "react";
+import { ArrowLeft, Check, Eye, QrCode } from "lucide-react";
 import { OrganizerApiError, type Attendee, type AttendeeKind, type OrganizerApi, type Ticket, type WristbandReplaceReason } from "@/lib/public/organizer-api";
 import type { ManageStringKey } from "@/lib/public/manage-strings";
 import { parseWristbandScan } from "@/lib/public/wristband-id";
+import { findTeam } from "@/components/public/account/account-ui";
+import { PublicProfileCard } from "@/components/public/account/PublicProfileCard";
 import { ErrorNotice } from "./ErrorNotice";
 import { QrScannerView } from "./QrScannerView";
 import { bandKindMismatch, canGiveTicket, formatRef, ghostButton, inputClass, passKindsOf, primaryButton, useManageText, type BandKinds, type PointsData } from "./manage-ui";
-import { PersonPass } from "./PersonPass";
+import { ManageTeamsContext, PersonPass } from "./PersonPass";
 import { PointsControl } from "./PointsControl";
 
 const KIND_KEY: Record<AttendeeKind, ManageStringKey> = {
@@ -54,13 +56,15 @@ export function AttendeeDetail({
   onSaved: (row: Attendee) => void;
   /** Undefined for staff: they do not edit people. */
   onEdit?: () => void;
-  /** Admins only: unlink the person's app account. */
+  /** Admins only: unlink the person's app account, and preview their public profile. */
   canUnlink?: boolean;
   /** Ticket emails on more than one ticket (sharedTicketEmails): with it, the door may give this person's ticket to a friend's email. */
   sharedEmails?: ReadonlySet<string>;
   onBack: () => void;
 }) {
   const text = useManageText();
+  const teams = useContext(ManageTeamsContext);
+  const [preview, setPreview] = useState(false);
   const [scanning, setScanning] = useState(false);
   const [reason, setReason] = useState<WristbandReplaceReason>("lost");
   const [manual, setManual] = useState("");
@@ -342,6 +346,29 @@ export function AttendeeDetail({
           ))}
         </ul>
       </div>
+
+      {canUnlink && (
+        <div>
+          <button type="button" onClick={() => { setPreview((v) => !v); }} className={ghostButton} aria-expanded={preview} data-testid="preview-profile">
+            <Eye className="h-4 w-4" aria-hidden="true" /> {preview ? text("hideProfilePreview") : text("previewProfile")}
+          </button>
+          {preview && (
+            <div className="mt-2 flex flex-col gap-2">
+              {!attendee.profile_public && <p className="text-xs text-muted-foreground">{text("previewPrivateNote")}</p>}
+              <PublicProfileCard
+                name={attendee.name}
+                instagram={attendee.instagram}
+                team={findTeam(teams, attendee.team)}
+                teamName={attendee.team}
+                photoUrl={attendee.photo_url}
+                bio={attendee.bio}
+                website={attendee.website}
+                linkImage={attendee.link_image_url}
+              />
+            </div>
+          )}
+        </div>
+      )}
 
       {onEdit && (
         <button type="button" onClick={onEdit} className={ghostButton}>

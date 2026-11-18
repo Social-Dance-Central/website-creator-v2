@@ -1069,6 +1069,40 @@ describe("ManageApp: Artists, Quest Dancers and a friend's ticket at the door (s
     expect(await within(screen.getByTestId("give-ticket-form")).findByRole("alert")).toHaveTextContent("No other ticket was bought with this ticket's email, so it stays theirs. Ask an admin.");
   });
 
+  it("offers an artist the public-profile link box fields and saves them; a participant has none", async () => {
+    const api = fakeApi(signed, people().map((p) => (p.id === "a1" ? { ...p, website: null, link_image_url: null } : { ...p, website: null, link_image_url: null })), [], { tickets });
+    const user = userEvent.setup();
+    render(<ManageApp page={page} api={api} />);
+    // Mara holds an Artist ticket: the Website and Link image fields are offered.
+    await open(user, "Mara Lind");
+    await user.click(screen.getByRole("button", { name: "Edit details" }));
+    await user.type(screen.getByLabelText("Website (artist)"), "https://mara.example");
+    await user.type(screen.getByLabelText("Link image (artist)"), "https://img.example/mara.png");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => { expect(api.updateAttendee).toHaveBeenCalled(); });
+    expect(api.updateAttendee.mock.calls[0]?.[1]).toMatchObject({ website: "https://mara.example", link_image_url: "https://img.example/mara.png" });
+    // Olga holds a plain participant ticket: no artist link fields.
+    await user.click(await screen.findByRole("button", { name: "Back" }));
+    await user.click(await screen.findByRole("button", { name: /Olga Sand/ }));
+    await user.click(screen.getByRole("button", { name: "Edit details" }));
+    expect(screen.queryByLabelText("Website (artist)")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Link image (artist)")).not.toBeInTheDocument();
+  });
+
+  it("lets an admin preview any person's public profile, link box and all", async () => {
+    const artist = attendee({ id: "a1", name: "Mara Lind", ref: "K7QX3M9", kind: "ticket", profile_public: true, website: "https://mara.example", link_image_url: "https://img.example/mara.png", team: "Piroufae" });
+    const api = fakeApi(signed, [artist], [], { tickets: [tickets[0] as Ticket] });
+    const user = userEvent.setup();
+    render(<ManageApp page={page} api={api} />);
+    await open(user, "Mara Lind");
+    await user.click(screen.getByTestId("preview-profile"));
+    const card = await screen.findByTestId("profile-card");
+    expect(within(card).getByText("Mara Lind")).toBeInTheDocument();
+    const box = within(card).getByTestId("profile-link-box");
+    expect(box).toHaveAttribute("href", "https://mara.example");
+    expect(within(box).getByRole("img")).toHaveAttribute("src", "https://img.example/mara.png");
+  });
+
   it("lets the door add an email to a no-email Quest Dancer so they can link the app", async () => {
     const qd = attendee({ id: "a9", name: "Quinn Vale", wristband_id: null, ticket_id: null, email: null, ref: "QV00001", kind: "manual", user_id: null, checked_in_at: null, assigned_email: null });
     const qdTicket = ticket({ id: "t9", attendee_id: "a9", external_id: "QUESTDANCER077", ticket_type: "Quest Dancer", pass_kind: "Full pass", holder_name: null, buyer_email: null, match_email: null, buyer_name: null });
