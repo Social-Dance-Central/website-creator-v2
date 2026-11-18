@@ -195,8 +195,10 @@ function renderProfilePage(page, state, profile, id) {
     // The photo: the profile's own, else the matched artist's schedule/poster photo.
     const photo = profile.photoUrl || (artist ? imgUrl(artist.photo) : "");
     // The photo when there is one (the emblem pinned to it), else the emblem alone, else the initial.
+    // The photo sits in a fixed circle; the image inside is zoomed (scale) so a full-body cutout
+    // shows the face bigger without growing the circle.
     const portrait = photo
-      ? '<div class="portrait"><img class="photo" src="' + escapeHtml(photo) + '" alt="" width="136" height="136" />' +
+      ? '<div class="portrait"><span class="photo"><img src="' + escapeHtml(photo) + '" alt="" width="136" height="136" /></span>' +
         (emblem ? '<img class="badge" src="' + escapeHtml(emblem) + '" alt="" />' : "") + "</div>"
       : emblem
         ? '<img class="emblem" src="' + escapeHtml(emblem) + '" alt="" />'
@@ -245,7 +247,8 @@ function renderProfilePage(page, state, profile, id) {
     ".portrait{position:relative}" +
     // object-position:top keeps the face in frame when the photo is a full-body cutout (the
     // schedule/poster artist photos are): a centred circle crop would show the torso instead.
-    ".photo{" + fit("width", 108, 19, 176) + ";" + fit("height", 108, 19, 176) + ";border-radius:50%;object-fit:cover;object-position:top;display:block;border:3px solid " + color + ";box-shadow:0 0 0 6px " + tint(25) + ",0 0 36px " + tint(60) + "}" +
+    ".photo{" + fit("width", 108, 19, 176) + ";" + fit("height", 108, 19, 176) + ";border-radius:50%;overflow:hidden;display:block;border:3px solid " + color + ";box-shadow:0 0 0 6px " + tint(25) + ",0 0 36px " + tint(60) + "}" +
+    ".photo img{width:100%;height:100%;object-fit:cover;object-position:top center;transform:scale(1.32);transform-origin:top center;display:block}" +
     ".badge{position:absolute;right:-14px;bottom:-6px;width:auto;" + fit("height", 40, 6.5, 60) + ";filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}" +
     ".initial{display:flex;align-items:center;justify-content:center;box-sizing:border-box;background:" + color + ";font-family:" + headingFamily + "system-ui,sans-serif;" + fit("font-size", 36, 6.5, 58) + ";font-weight:900}" +
     "h1{font-family:" + headingFamily + "system-ui,sans-serif;font-size:clamp(24px,min(8.5vw,5.2vh),42px);font-size:clamp(24px,min(8.5vw,5.2dvh),42px);font-weight:900;line-height:1.1;letter-spacing:.06em;text-transform:uppercase;margin:4px 0 0;overflow-wrap:anywhere;" +
@@ -257,7 +260,7 @@ function renderProfilePage(page, state, profile, id) {
     ".link{display:inline-flex;align-items:center;gap:8px;color:#fff;font-size:16px;font-weight:600;text-decoration:none;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:9px 18px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}" +
     // The artist's link box (schema 26): a big, centred, tappable image that opens their
     // webpage — shown WHOLE (no crop) so a logo/branding at the edge of the image is visible.
-    ".imgbox{display:block;width:100%;max-width:min(94%,440px);margin:10px auto 0;border-radius:18px;overflow:hidden;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);box-shadow:0 0 30px " + tint(45) + ",0 10px 24px rgba(0,0,0,.5)}" +
+    ".imgbox{display:block;width:100%;max-width:min(62%,250px);margin:8px auto 0;border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);box-shadow:0 0 26px " + tint(40) + ",0 8px 20px rgba(0,0,0,.5)}" +
     ".imgbox img{display:block;width:100%;height:auto;object-fit:contain}" +
     ".app{display:block;width:100%;max-width:440px;margin:0 auto;box-sizing:border-box;background:linear-gradient(rgba(0,0,0,.18),rgba(0,0,0,.18))," + color + ";color:#fff;" +
     "font-family:" + headingFamily + "system-ui,sans-serif;font-size:16px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;text-shadow:0 1px 2px rgba(0,0,0,.5);" +

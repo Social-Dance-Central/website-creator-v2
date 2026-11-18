@@ -76,7 +76,10 @@ export function PublicProfileCard({
     <>
       {photoUrl ? (
         <span className="relative mb-2">
-          <img src={photoUrl} alt="" width={144} height={144} className="h-36 w-36 rounded-full object-cover object-top" style={{ border: `3px solid ${color}`, boxShadow: `0 0 0 6px color-mix(in srgb, ${color} 25%, transparent), ${glow(color, 36, 60)}` }} />
+          {/* Fixed circle; the image inside is zoomed so a full-body cutout shows the face bigger. */}
+          <span className="block h-36 w-36 overflow-hidden rounded-full" style={{ border: `3px solid ${color}`, boxShadow: `0 0 0 6px color-mix(in srgb, ${color} 25%, transparent), ${glow(color, 36, 60)}` }}>
+            <img src={photoUrl} alt="" width={144} height={144} className="h-full w-full object-cover object-top" style={{ transform: "scale(1.32)", transformOrigin: "top center" }} />
+          </span>
           {team?.emblem && <img {...scheduleImage(team.emblem, "emblem")} alt="" className="absolute -bottom-1.5 -right-3.5 h-12 w-auto" />}
         </span>
       ) : (
@@ -116,8 +119,8 @@ export function PublicProfileCard({
           href={box.href}
           target="_blank"
           rel="noopener noreferrer nofollow"
-          className="mx-auto mt-2 block w-full max-w-[24rem] overflow-hidden rounded-2xl"
-          style={{ border: "1px solid rgb(255 255 255 / 0.22)", boxShadow: `${glow(color, 30, 45)}, 0 10px 24px rgb(0 0 0 / 0.5)` }}
+          className="mx-auto mt-2 block w-full max-w-[15rem] overflow-hidden rounded-2xl"
+          style={{ border: "1px solid rgb(255 255 255 / 0.22)", boxShadow: `${glow(color, 26, 40)}, 0 8px 20px rgb(0 0 0 / 0.5)` }}
           data-testid="profile-link-box"
         >
           <img src={box.image} alt={name} className="block w-full" />
