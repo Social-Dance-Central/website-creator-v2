@@ -674,15 +674,30 @@ export function sessionArtists(session: { artists: string }, schedule: PublicSch
   return found;
 }
 
+/** A name normalised for artist matching: lower-cased, with hyphens, dots, underscores and runs of spaces all reduced to one space. */
+function artistMatchKey(value: string): string {
+  return value.toLowerCase().replace(/[\s._-]+/g, " ").trim();
+}
+
 /**
- * The schedule artist a name belongs to: the profile name (or any single name) matched
- * case-insensitively against each artist's `keys` (its name and aliases), the same way
- * sessionArtists matches a session's artist names. Null when none matches or the list is empty.
+ * Does one normalised name lead the other on a word boundary — equal, or the shorter one is
+ * the leading run of words of the longer? So the roster name "Aaron" matches the profile name
+ * "Aaron Bradley-Bevan" (and vice versa), but "Aaron" never matches "Ron Aaronson".
+ */
+function artistNameLeads(a: string, b: string): boolean {
+  return a === b || a.startsWith(`${b} `) || b.startsWith(`${a} `);
+}
+
+/**
+ * The schedule artist a name belongs to: the profile name (or any single name) matched against
+ * each artist's `keys` (its name and aliases, the same keys sessionArtists uses) leniently — an
+ * artist listed by a short or stage name ("Aaron") still matches the full ticket/profile name
+ * ("Aaron Bradley-Bevan"), and hyphen/spacing differences are ignored. Null when none matches.
  */
 export function artistByName(artists: readonly PublicScheduleArtist[], name: string | null | undefined): PublicScheduleArtist | null {
-  const key = name?.trim().toLowerCase();
+  const key = artistMatchKey(name ?? "");
   if (!key) return null;
-  return artists.find((a) => a.keys.includes(key)) ?? null;
+  return artists.find((a) => a.keys.some((k) => artistNameLeads(key, artistMatchKey(k)))) ?? null;
 }
 
 /** Teams by points, highest first; ties keep the editor's team order. */
