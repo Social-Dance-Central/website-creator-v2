@@ -35,7 +35,7 @@ describe("exported server.js", () => {
       { "form-1": { notificationEmail: "owner@example.com", formTitle: "Price in $'s", fields: [{ id: "name", label: "Name", required: true }] } },
       "https://media.example.com/live-scores/abc.json",
       { url: "https://abcdefghijklmnopqrst.supabase.co", anonKey: "anon", pushPublicKey: "pub", notifications: true, liveScores: false, expectedSchemaVersion: EXPECTED_APP_SCHEMA_VERSION, tables: ["attendees"] },
-      { siteName: "Fest", logo: "https://media.example.com/logo.png", lang: "en", accent: "#f00", fontHeading: "Orbitron", teams: [{ name: "Reds", fullName: "The Reds", color: "#f00", emblem: "", background: "" }] },
+      { siteName: "Fest", logo: "https://media.example.com/logo.png", lang: "en", accent: "#f00", fontHeading: "Orbitron", teams: [{ name: "Reds", fullName: "The Reds", color: "#f00", emblem: "", background: "" }], artists: [{ keys: ["dj spark", "spark"], photo: "https://media.example.com/dj.jpg" }] },
       { leadMinutes: 10, sessions: [{ key: "s/1", at: 1767225600000, title: "Workshop", body: "Starts at 10:00", url: "/schedule" }] },
       "staff.example.com",
     );

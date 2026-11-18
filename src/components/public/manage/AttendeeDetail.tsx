@@ -15,12 +15,13 @@ import { ArrowLeft, Check, Eye, QrCode } from "lucide-react";
 import { OrganizerApiError, type Attendee, type AttendeeKind, type OrganizerApi, type Ticket, type WristbandReplaceReason } from "@/lib/public/organizer-api";
 import type { ManageStringKey } from "@/lib/public/manage-strings";
 import { parseWristbandScan } from "@/lib/public/wristband-id";
+import { artistByName } from "@/lib/public/schedule";
 import { findTeam } from "@/components/public/account/account-ui";
 import { PublicProfileCard } from "@/components/public/account/PublicProfileCard";
 import { ErrorNotice } from "./ErrorNotice";
 import { QrScannerView } from "./QrScannerView";
 import { bandKindMismatch, canGiveTicket, formatRef, ghostButton, inputClass, passKindsOf, primaryButton, useManageText, type BandKinds, type PointsData } from "./manage-ui";
-import { ManageTeamsContext, PersonPass } from "./PersonPass";
+import { ManageArtistsContext, ManageTeamsContext, PersonPass } from "./PersonPass";
 import { PointsControl } from "./PointsControl";
 
 const KIND_KEY: Record<AttendeeKind, ManageStringKey> = {
@@ -64,6 +65,7 @@ export function AttendeeDetail({
 }) {
   const text = useManageText();
   const teams = useContext(ManageTeamsContext);
+  const artists = useContext(ManageArtistsContext);
   const [preview, setPreview] = useState(false);
   const [scanning, setScanning] = useState(false);
   const [reason, setReason] = useState<WristbandReplaceReason>("lost");
@@ -349,23 +351,31 @@ export function AttendeeDetail({
 
       {canUnlink && (
         <div>
-          <button type="button" onClick={() => { setPreview((v) => !v); }} className={ghostButton} aria-expanded={preview} data-testid="preview-profile">
-            <Eye className="h-4 w-4" aria-hidden="true" /> {preview ? text("hideProfilePreview") : text("previewProfile")}
+          <button type="button" onClick={() => { setPreview(true); }} className={ghostButton} data-testid="preview-profile">
+            <Eye className="h-4 w-4" aria-hidden="true" /> {text("previewProfile")}
           </button>
           {preview && (
-            <div className="mt-2 flex flex-col gap-2">
-              {!attendee.profile_public && <p className="text-xs text-muted-foreground">{text("previewPrivateNote")}</p>}
+            <>
+              {/* A full phone-screen preview of the public profile, even when it is still private. */}
               <PublicProfileCard
+                fullScreen
+                onBack={() => { setPreview(false); }}
+                backLabel={text("back")}
                 name={attendee.name}
                 instagram={attendee.instagram}
                 team={findTeam(teams, attendee.team)}
                 teamName={attendee.team}
-                photoUrl={attendee.photo_url}
+                photoUrl={attendee.photo_url ?? artistByName(artists, attendee.name)?.photo}
                 bio={attendee.bio}
                 website={attendee.website}
                 linkImage={attendee.link_image_url}
               />
-            </div>
+              {!attendee.profile_public && (
+                <p className="fixed inset-x-0 top-0 z-[60] bg-black/70 px-4 py-2 text-center text-xs text-white" data-testid="preview-private-note">
+                  {text("previewPrivateNote")}
+                </p>
+              )}
+            </>
           )}
         </div>
       )}

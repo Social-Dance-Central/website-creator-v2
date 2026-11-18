@@ -674,6 +674,17 @@ export function sessionArtists(session: { artists: string }, schedule: PublicSch
   return found;
 }
 
+/**
+ * The schedule artist a name belongs to: the profile name (or any single name) matched
+ * case-insensitively against each artist's `keys` (its name and aliases), the same way
+ * sessionArtists matches a session's artist names. Null when none matches or the list is empty.
+ */
+export function artistByName(artists: readonly PublicScheduleArtist[], name: string | null | undefined): PublicScheduleArtist | null {
+  const key = name?.trim().toLowerCase();
+  if (!key) return null;
+  return artists.find((a) => a.keys.includes(key)) ?? null;
+}
+
 /** Teams by points, highest first; ties keep the editor's team order. */
 export function rankTeams(teams: readonly PublicScheduleTeam[]): PublicScheduleTeam[] {
   return [...teams].sort((a, b) => b.points - a.points);

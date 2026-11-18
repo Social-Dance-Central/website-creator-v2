@@ -1431,15 +1431,24 @@ describe("generateServerJs", () => {
   });
 
   it("bakes the wristband profile page's look (the route behaviour is in express-server.runtime.test.ts)", () => {
-    const js = generateServerJs("", [], [], {}, "", {}, { siteName: "Fest", logo: "", lang: "es", accent: "#1b62f3", fontHeading: "Orbitron", teams: [] });
-    expect(js).toContain('const PROFILE_PAGE = {"siteName":"Fest","logo":"","lang":"es","accent":"#1b62f3","fontHeading":"Orbitron","teams":[]};');
+    const js = generateServerJs("", [], [], {}, "", {}, { siteName: "Fest", logo: "", lang: "es", accent: "#1b62f3", fontHeading: "Orbitron", teams: [], artists: [] });
+    expect(js).toContain('const PROFILE_PAGE = {"siteName":"Fest","logo":"","lang":"es","accent":"#1b62f3","fontHeading":"Orbitron","teams":[],"artists":[]};');
     expect(generateServerJs()).toContain("const PROFILE_PAGE = {};");
   });
 
   it("derives the profile page's look from the page (app name, language, accent, heading font, teams)", () => {
     expect(profilePageConfig({ title: "Site", app_name: "Fest App", default_language: "es", color_background: "0 0% 100%", color_text: "0 0% 20%", color_primary: "#ff0000", font_heading: "Orbitron", logo: "https://media.example/logo.png" }))
-      .toEqual({ siteName: "Fest App", logo: "https://media.example/logo.png", lang: "es", accent: "#ff0000", fontHeading: "Orbitron", teams: [] });
-    expect(profilePageConfig({ title: "Site" })).toEqual({ siteName: "Site", logo: "", lang: "en", accent: "hsl(222 90% 53%)", fontHeading: "Outfit", teams: [] });
+      .toEqual({ siteName: "Fest App", logo: "https://media.example/logo.png", lang: "es", accent: "#ff0000", fontHeading: "Orbitron", teams: [], artists: [] });
+    expect(profilePageConfig({ title: "Site" })).toEqual({ siteName: "Site", logo: "", lang: "en", accent: "hsl(222 90% 53%)", fontHeading: "Outfit", teams: [], artists: [] });
+  });
+
+  it("bakes the Schedule artists with a photo as keys (name + aliases) + photo, deduped across sections", () => {
+    const home = { type: "schedule", content: { artists: [{ name: "Ana García", aliases: "Ana, La Niña", photo: "https://m/ana.jpg", size: 120 }, { name: "No Photo" }] } };
+    const sub = { type: "schedule", content: { artists: [{ name: "ana garcía", aliases: "Ana, La Niña", photo: "https://m/ana2.jpg" }, { name: "Bea", photo: "https://m/bea.webp" }] } };
+    expect(profilePageConfig({ title: "Site", sections: [home], child_pages: [{ sections: [sub] }] }).artists).toEqual([
+      { keys: ["ana garcía", "ana", "la niña"], photo: "https://m/ana.jpg" },
+      { keys: ["bea"], photo: "https://m/bea.webp" },
+    ]);
   });
 
   it("merges the teams of every Schedule section by name: a section without emblems never hides the shield", () => {

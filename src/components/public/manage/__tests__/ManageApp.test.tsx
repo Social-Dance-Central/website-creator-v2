@@ -1089,18 +1089,28 @@ describe("ManageApp: Artists, Quest Dancers and a friend's ticket at the door (s
     expect(screen.queryByLabelText("Link image (artist)")).not.toBeInTheDocument();
   });
 
-  it("lets an admin preview any person's public profile, link box and all", async () => {
+  it("lets an admin preview a profile full-screen (Back, not Open app), with the poster photo and link box", async () => {
+    const schedulePage = {
+      ...page,
+      sections: [{ id: "s1", type: "schedule", content: { artists: [{ name: "Mara Lind", photo: "https://m/mara-poster.jpg" }], teams: [{ id: "p", name: "Piroufae", color: "#22c55e" }] } }],
+    } as unknown as typeof page;
     const artist = attendee({ id: "a1", name: "Mara Lind", ref: "K7QX3M9", kind: "ticket", profile_public: true, website: "https://mara.example", link_image_url: "https://img.example/mara.png", team: "Piroufae" });
     const api = fakeApi(signed, [artist], [], { tickets: [tickets[0] as Ticket] });
     const user = userEvent.setup();
-    render(<ManageApp page={page} api={api} />);
+    render(<ManageApp page={schedulePage} api={api} />);
     await open(user, "Mara Lind");
     await user.click(screen.getByTestId("preview-profile"));
     const card = await screen.findByTestId("profile-card");
     expect(within(card).getByText("Mara Lind")).toBeInTheDocument();
-    const box = within(card).getByTestId("profile-link-box");
-    expect(box).toHaveAttribute("href", "https://mara.example");
-    expect(within(box).getByRole("img")).toHaveAttribute("src", "https://img.example/mara.png");
+    // The portrait photo is the same one the schedule and poster use (no photo_url of its own).
+    // (The portrait is decorative — alt="" — so query it by src rather than the img role.)
+    expect(card.querySelector('img[src="https://m/mara-poster.jpg"]')).not.toBeNull();
+    // The link box opens the artist's website.
+    expect(within(card).getByTestId("profile-link-box")).toHaveAttribute("href", "https://mara.example");
+    // A Back button (not the page's "Open app") closes the preview back to the person.
+    await user.click(within(card).getByTestId("profile-preview-back"));
+    await waitFor(() => { expect(screen.queryByTestId("profile-card")).not.toBeInTheDocument(); });
+    expect(screen.getByTestId("attendee-detail")).toBeInTheDocument();
   });
 
   it("lets the door add an email to a no-email Quest Dancer so they can link the app", async () => {

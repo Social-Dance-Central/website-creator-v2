@@ -231,6 +231,12 @@ export interface ProfilePage {
   fontHeading?: string;
   /** The festival's teams (the Schedule section's Teams), to dress a profile in its team. */
   teams?: ProfileTeam[];
+  /**
+   * The festival's artists with a photo (the Schedule section's Artists): a profile with no
+   * photo of its own shows the artist photo whose `keys` (name + aliases) include the profile
+   * name — the same picture as the schedule card and the poster.
+   */
+  artists?: { keys?: string[]; photo?: string }[];
 }
 
 export interface PublicProfile {

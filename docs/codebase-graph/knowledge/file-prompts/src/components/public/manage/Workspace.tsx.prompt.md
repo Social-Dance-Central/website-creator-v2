@@ -6,7 +6,7 @@
   "path": "src/components/public/manage/Workspace.tsx",
   "purpose": "Signed-in /manage by role: score → the points scanner only; door → Scan + Attendees; admin → also Points and Team tabs, with View as Admin/Door/Score kept on the phone.",
   "confidence": "verified",
-  "reviewed_hash": "0a1ae60e9e7b",
+  "reviewed_hash": "7d9eaa541fb0",
   "symbols": {
     "ListWorkspace": {
       "purpose": "Door and admin: derives the shared maps from useManageData, passes its queued api to the tabs, shows SyncStatus and the tab switch (Points and Team for admins).",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/Workspace.tsx" language="tsx" blast_radius="medium" current_hash="0a1ae60e9e7b" review_status="verified">
+<file_context path="src/components/public/manage/Workspace.tsx" language="tsx" blast_radius="medium" current_hash="7d9eaa541fb0" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -94,6 +94,7 @@
 <!-- SEMANTIC:BEGIN invariants -->
 - The tabs get the QUEUED api (useManageData): assignWristband / awardPoints / deletePointsAward answer at once from the list; other calls go straight to the project.
 - Schema 16: role from myRole(); staff get no points data, no Add/Edit, no Team tab, no new attendee from a scan; a failed role read falls back to staff (least privilege).
+- Provides the page schedule to the tabs via two contexts (scheduleFromSections, memoized on page.sections): ManageTeamsContext (teams, house colours) and ManageArtistsContext (artists with photos, so an artist's profile preview shows the schedule/poster photo).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

@@ -25,7 +25,7 @@ import type { Page } from "@/types";
 import { TeamPanel } from "./TeamPanel";
 import { AttendeesPanel } from "./AttendeesPanel";
 import { ErrorNotice } from "./ErrorNotice";
-import { ManageTeamsContext } from "./PersonPass";
+import { ManageArtistsContext, ManageTeamsContext } from "./PersonPass";
 import { ScanPanel } from "./ScanPanel";
 import { ScorePanel } from "./ScorePanel";
 import { StatsPanel } from "./StatsPanel";
@@ -174,11 +174,13 @@ function ListWorkspace({ api: projectApi, session, device, page, isAdmin }: Work
       },
     };
   }, [data?.awards, refreshAwards]);
-  // The festival's teams with their house colours (the page's schedule), for the person's team.
-  const teams = useMemo(() => scheduleFromSections(page.sections, { teams: true, mySchedule: false }).teams, [page.sections]);
+  // The festival's teams (house colours) and artists (photos) from the page's schedule, for the
+  // person's team and — on an artist's profile preview — the same photo as the schedule/poster.
+  const schedule = useMemo(() => scheduleFromSections(page.sections, { teams: true, mySchedule: false }), [page.sections]);
 
   return (
-    <ManageTeamsContext.Provider value={teams}>
+    <ManageArtistsContext.Provider value={schedule.artists}>
+    <ManageTeamsContext.Provider value={schedule.teams}>
       <nav className={`mb-4 ${isAdmin ? "flex" : "grid grid-cols-2"} gap-1 rounded-full border border-border p-1`} aria-label={text("sections")}>
         {(
           [
@@ -251,5 +253,6 @@ function ListWorkspace({ api: projectApi, session, device, page, isAdmin }: Work
         />
       )}
     </ManageTeamsContext.Provider>
+    </ManageArtistsContext.Provider>
   );
 }
