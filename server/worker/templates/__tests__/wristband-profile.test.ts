@@ -161,6 +161,21 @@ describe("renderProfilePage", () => {
     expect(html).not.toContain('>ana.example</a>');
   });
 
+  it("uses the schedule/poster artist photo when the profile has no photo of its own", () => {
+    // Matched on the profile name against the baked keys (name + aliases), like the schedule.
+    const artistsPage = { ...page, artists: [{ keys: ["ana <dancer>", "ana"], photo: "https://media.example/ana.jpg" }] };
+    const borrowed = block.renderProfilePage(artistsPage, "ok", { ...profile, photoUrl: "" }, ID);
+    expect(borrowed).toContain('<img class="photo" src="https://media.example/ana.jpg"');
+    // The profile's own photo still wins when it has one.
+    const own = block.renderProfilePage(artistsPage, "ok", profile, ID);
+    expect(own).toContain('src="https://cdn.example/a.jpg?x=1&amp;y=2"');
+    expect(own).not.toContain("media.example/ana.jpg");
+    // A name that matches no artist shows the initial, never someone else's photo.
+    const noMatch = block.renderProfilePage(artistsPage, "ok", { name: "Zed", photoUrl: "", bio: "", instagram: "", website: "", linkImage: "", team: "" }, ID);
+    expect(noMatch).toContain('class="photo initial"');
+    expect(noMatch).not.toContain("media.example/ana.jpg");
+  });
+
   it("shows no link box without both an image and a website", () => {
     expect(block.renderProfilePage(page, "ok", { ...profile, linkImage: "https://cdn.example/promo.png", website: "" }, ID)).not.toContain('class="imgbox"');
     expect(block.renderProfilePage(page, "ok", { ...profile, linkImage: "" }, ID)).not.toContain('class="imgbox"');

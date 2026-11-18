@@ -1529,9 +1529,17 @@ function renderProfilePage(page, state, profile, id) {
       try { label = new URL(profile.website).hostname; } catch { /* keep the url */ }
       links.push('<a class="link" rel="noopener nofollow" href="' + escapeHtml(profile.website) + '">' + escapeHtml(label) + "</a>");
     }
+    // The photo: the profile's own, else — for an artist — the schedule/poster photo whose keys
+    // (the artist's name and aliases) include the profile name, matched like the schedule does.
+    let photo = profile.photoUrl;
+    if (!photo && Array.isArray(page.artists)) {
+      const nameKey = profile.name.trim().toLowerCase();
+      const match = nameKey && page.artists.find(function (a) { return a && Array.isArray(a.keys) && a.keys.indexOf(nameKey) !== -1; });
+      if (match) photo = imgUrl(match.photo);
+    }
     // The photo when there is one (the emblem pinned to it), else the emblem alone, else the initial.
-    const portrait = profile.photoUrl
-      ? '<div class="portrait"><img class="photo" src="' + escapeHtml(profile.photoUrl) + '" alt="" width="136" height="136" />' +
+    const portrait = photo
+      ? '<div class="portrait"><img class="photo" src="' + escapeHtml(photo) + '" alt="" width="136" height="136" />' +
         (emblem ? '<img class="badge" src="' + escapeHtml(emblem) + '" alt="" />' : "") + "</div>"
       : emblem
         ? '<img class="emblem" src="' + escapeHtml(emblem) + '" alt="" />'
