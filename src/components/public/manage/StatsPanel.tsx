@@ -9,7 +9,7 @@
 import { useContext, useMemo, useState, type ReactNode } from "react";
 import type { Attendee } from "@/lib/public/organizer-api";
 import { findTeam } from "@/components/public/account/account-ui";
-import { computeManageStats, useManageText, type HouseFilter, type ManageText, type TicketsByAttendee } from "./manage-ui";
+import { computeManageStats, selectChevron, useManageText, type HouseFilter, type ManageText, type TicketsByAttendee } from "./manage-ui";
 import { ManageTeamsContext } from "./PersonPass";
 
 function StatRow({ label, value, of, color }: { label: string; value: number; of?: string; color?: string }) {
@@ -80,7 +80,7 @@ export function StatsPanel({ attendees, tickets }: { attendees: readonly Attende
             value={houseFilter}
             onChange={(e) => { setHouseFilter(e.target.value as HouseFilter); }}
             aria-label={text("statsHousesFilter")}
-            className="rounded-lg border border-border bg-card px-2 py-1 text-sm text-card-foreground outline-none focus:ring-2 focus:ring-primary"
+            className={`rounded-lg border border-border bg-card py-1 pl-2 pr-7 text-sm text-card-foreground outline-none focus:ring-2 focus:ring-primary bg-[right_0.4rem_center] bg-[length:0.7rem] ${selectChevron}`}
           >
             {HOUSE_FILTERS.map((f) => (
               <option key={f.key} value={f.key}>{f.label(text)}</option>

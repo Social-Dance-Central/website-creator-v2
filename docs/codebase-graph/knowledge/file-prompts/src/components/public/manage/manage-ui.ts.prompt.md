@@ -6,7 +6,7 @@
   "path": "src/components/public/manage/manage-ui.ts",
   "purpose": "Shared bits of the /manage screens: control classes, the site-language translator, the person search (incl. codes and tickets), pass kinds (Artist / Quest Dancer tickets count as a full pass), shared ticket emails, subtitles and formatRef.",
   "confidence": "verified",
-  "reviewed_hash": "cf8cdc405e23",
+  "reviewed_hash": "19821fd99e6d",
   "symbols": {
     "attendeeSubtitle": {
       "purpose": "Ticket types (or ids) of valid tickets, else the legacy ticket id, then the email.",
@@ -72,6 +72,14 @@
       "purpose": "Tailwind classes of the primary button.",
       "confidence": "verified"
     },
+    "selectChevron": {
+      "purpose": "Tailwind classes that drop a native <select>'s browser chrome (appearance-none) and draw a themed currentColor chevron.",
+      "confidence": "verified"
+    },
+    "selectClass": {
+      "purpose": "Tailwind classes of a full-width themed <select>: like inputClass but appearance-none with its own chevron.",
+      "confidence": "verified"
+    },
     "sharedTicketEmails": {
       "purpose": "Ticket emails on more than one valid ticket (one buyer, several passes).",
       "confidence": "verified"
@@ -95,7 +103,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/manage-ui.ts" language="ts" blast_radius="high" current_hash="cf8cdc405e23" review_status="verified">
+<file_context path="src/components/public/manage/manage-ui.ts" language="ts" blast_radius="high" current_hash="19821fd99e6d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

@@ -11,7 +11,7 @@ import { useState, type SyntheticEvent } from "react";
 import { OrganizerApiError, type Attendee, type OrganizerApi, type Ticket } from "@/lib/public/organizer-api";
 import { parseWristbandScan } from "@/lib/public/wristband-id";
 import { ErrorNotice } from "./ErrorNotice";
-import { ghostButton, inputClass, personTicketCategory, primaryButton, useManageText } from "./manage-ui";
+import { ghostButton, inputClass, personTicketCategory, primaryButton, selectClass, useManageText } from "./manage-ui";
 
 export function AttendeeForm({
   api,
@@ -152,7 +152,7 @@ export function AttendeeForm({
             onChange={(e) => {
               setPass(e.target.value);
             }}
-            className={`${inputClass} mt-1 font-normal`}
+            className={`${selectClass} mt-1 font-normal`}
           >
             <option value="">{text("noPass")}</option>
             {passes.map((choice) => (
@@ -174,7 +174,7 @@ export function AttendeeForm({
             onChange={(e) => {
               setTeam(e.target.value);
             }}
-            className={`${inputClass} mt-1 font-normal`}
+            className={`${selectClass} mt-1 font-normal`}
           >
             <option value="">{text("noTeam")}</option>
             {teamChoices.map((choice) => (
