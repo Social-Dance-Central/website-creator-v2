@@ -6,7 +6,7 @@
   "path": "src/lib/public/organizer-api.ts",
   "purpose": "Client for the festival app backend (/manage, editor Notifications tab): organizer code sign-in, people, tickets, wristbands, codes, roles, points scanner, announcements, live scores.",
   "confidence": "verified",
-  "reviewed_hash": "8e2726bcbd00",
+  "reviewed_hash": "0ece9da43d60",
   "symbols": {
     "appBackendFromPage": {
       "purpose": "The page's published backend {url, anonKey}, or null unless resolveAppBackendConfig accepts it (local CLI gateway only in a Vite dev build).",
@@ -55,7 +55,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/organizer-api.ts" language="ts" blast_radius="high" current_hash="8e2726bcbd00" review_status="verified">
+<file_context path="src/lib/public/organizer-api.ts" language="ts" blast_radius="high" current_hash="0ece9da43d60" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -126,6 +126,10 @@ Wave 8 (2026-11-06): the session store DEFAULTS to a new memory-only store (crea
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx::BatchPassKind (calls, medium)
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx::CodeLists (calls, medium)
 - <- src/components/editor/panels/notifications/TicketImport.tsx::TicketImport (calls, medium)
+- <- src/components/public/manage/AnnouncementsPanel.tsx::appDispatch (calls, medium)
+- <- src/components/public/manage/AnnouncementsPanel.tsx::Compose (calls, medium)
+- <- src/components/public/manage/AnnouncementsPanel.tsx::History (calls, medium)
+- <- src/components/public/manage/AnnouncementsPanel.tsx::useAnnouncements (calls, medium)
 - <- src/components/public/manage/AttendeeDetail.tsx::AttendeeDetail (calls, medium)
 - <- src/components/public/manage/AttendeeForm.tsx::AttendeeForm (calls, medium)
 - <- src/components/public/manage/PointsControl.tsx::PointsControl (calls, medium)
@@ -151,12 +155,8 @@ Wave 8 (2026-11-06): the session store DEFAULTS to a new memory-only store (crea
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx (imports, medium)
 - <- src/components/editor/panels/notifications/TicketImport.tsx (imports, medium)
 - <- src/components/editor/panels/schedule/ScheduleTeamsGroup.tsx (imports, medium)
-- <- src/components/public/manage/AttendeeDetail.tsx (imports, medium)
-- <- src/components/public/manage/AttendeeForm.tsx (imports, medium)
-- <- src/components/public/manage/AttendeesPanel.tsx (imports, medium)
-- <- src/components/public/manage/manage-ui.ts (imports, medium)
-- <- src/components/public/manage/ManageApp.tsx (imports, medium)
-- …and 27 more — query the graph parts for the full list
+- <- src/components/public/manage/AnnouncementsPanel.tsx (imports, medium)
+- …and 32 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -176,6 +176,7 @@ Wave 8 (2026-11-06): the session store DEFAULTS to a new memory-only store (crea
 - Schema 16: myRole() treats a project without my_organizer_role (404) as admin (before roles every organizer was one); team calls are admin-only in the project.
 - Schema 17: unlinkAccount → organizer_unlink_account (admins only; the attendee's unlink_my_pass is dropped).
 - Schema 18: attendee selects try `assigned_email` first (the email a buyer gave the ticket to) and step down to schema 15's columns on 42703. Organizers only read it; the attendee sets it.
+- Schema 26: the newest attendee column set adds `link_image_url` (an artist's link-box image) above the schema-18 set, stepping down 26 → 18 → 15 → 14 → 13 on 42703; cleanInput trims website and link_image_url (empty → null). The column is in AttendeeInput; organizers set it (never profile_public).
 - Schema 19: setAssignedEmail → organizer_set_assigned_email (admins only; '' clears; a malformed email is refused client-side as bad_email before any call).
 - House announcements (schema 25): createAnnouncement with kind team needs `team` (name ≤80, safe colour or null, ≤3 keys, only=true only with keys) and refuses at once with kind_unsupported on a project before 25 (PGRST204 / 23514) instead of retrying with fewer columns; reads fall back over ANNOUNCEMENT_COLUMN_SETS (25 → 10 → 9). withKind keeps team fields only on a team row with a name.
 <!-- SEMANTIC:END invariants -->
@@ -195,6 +196,7 @@ Wave 8 (2026-11-06): the session store DEFAULTS to a new memory-only store (crea
 - src/components/editor/panels/notifications/__tests__/NotificationsPanel.test.tsx
 - src/components/editor/panels/notifications/__tests__/TicketImport.test.tsx
 - src/components/public/manage/__tests__/ManageApp.test.tsx
+- src/components/public/manage/__tests__/announcements-panel.test.tsx
 - src/components/public/manage/__tests__/manage-stats.test.ts
 - src/hooks/editor/__tests__/use-publish-scores.test.tsx
 - src/hooks/public/__tests__/use-organizer-session.test.tsx

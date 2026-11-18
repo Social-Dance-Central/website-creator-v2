@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/manage/Workspace.tsx",
-  "purpose": "Signed-in /manage by role: score → the points scanner only; door → Scan + Attendees; admin → also Points and Team tabs, with View as Admin/Door/Score kept on the phone.",
+  "purpose": "Signed-in /manage by role: score → the points scanner only; door → Scan + Attendees; admin → also Stats, Points, Announcements and Team tabs, with View as Admin/Door/Score kept on the phone.",
   "confidence": "verified",
-  "reviewed_hash": "0a1ae60e9e7b",
+  "reviewed_hash": "8ea5d8692b93",
   "symbols": {
     "ListWorkspace": {
       "purpose": "Door and admin: derives the shared maps from useManageData, passes its queued api to the tabs, shows SyncStatus and the tab switch (Points and Team for admins).",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/Workspace.tsx" language="tsx" blast_radius="medium" current_hash="0a1ae60e9e7b" review_status="verified">
+<file_context path="src/components/public/manage/Workspace.tsx" language="tsx" blast_radius="medium" current_hash="8ea5d8692b93" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -44,6 +44,7 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/public/manage/AnnouncementsPanel.tsx::AnnouncementsPanel (calls, medium)
 - -> src/components/public/manage/AttendeesPanel.tsx::AttendeesPanel (calls, medium)
 - -> src/components/public/manage/ErrorNotice.tsx::ErrorNotice (calls, medium)
 - -> src/components/public/manage/manage-ui.ts::sharedTicketEmails (calls, medium)
@@ -59,6 +60,7 @@
 - -> src/lib/public/organizer-api.ts (calls, medium)
 - -> src/lib/public/organizer-api.ts::organizerRoleOf (calls, medium)
 - -> src/lib/public/schedule.ts::scheduleFromSections (calls, medium)
+- -> src/components/public/manage/AnnouncementsPanel.tsx (imports, medium)
 - -> src/components/public/manage/AttendeesPanel.tsx (imports, medium)
 - -> src/components/public/manage/ErrorNotice.tsx (imports, medium)
 - -> src/components/public/manage/manage-ui.ts (imports, medium)

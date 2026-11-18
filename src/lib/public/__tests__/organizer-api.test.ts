@@ -699,8 +699,8 @@ describe("schema 14: tickets, blocks, import and wristband assignment", () => {
     const api = createOrganizerApi(backend, { fetch: fn });
     expect(await api.listAttendees()).toEqual([attendee()]);
     await api.updateAttendee("a1", { name: "Ana" });
-    // Schema 18's columns, then 15's and 14's (all refused here), then 13's, which the next call keeps.
-    expect(calls.map((c) => (c.url.includes(",assigned_email") ? 18 : c.url.includes(",team,dance_role") ? 15 : c.url.includes(",ref,kind") ? 14 : 13))).toEqual([18, 15, 14, 13, 13]);
+    // Schema 26's columns (link_image_url) then 18's, 15's and 14's (all refused here), then 13's, which the next call keeps.
+    expect(calls.map((c) => (c.url.includes(",link_image_url") ? 26 : c.url.includes(",assigned_email") ? 18 : c.url.includes(",team,dance_role") ? 15 : c.url.includes(",ref,kind") ? 14 : 13))).toEqual([26, 18, 15, 14, 13, 13]);
   });
 
   it("lists tickets and blocks, and reads an older project's missing tables as none", async () => {
@@ -920,8 +920,10 @@ describe("schema 18: a ticket given to a friend's email", () => {
     );
     const api = createOrganizerApi(backend, { fetch: fn });
     expect(await api.listAttendees()).toEqual([attendee({ team: null })]);
-    expect(calls.map((c) => c.url.includes(",assigned_email"))).toEqual([true, false]);
-    expect(calls[1]?.url).toContain(",team,dance_role");
+    // Schema 26's columns (with assigned_email), then 18's (with it), then 15's (without it), which works.
+    expect(calls.map((c) => c.url.includes(",assigned_email"))).toEqual([true, true, false]);
+    expect(calls[2]?.url).toContain(",team,dance_role");
+    expect(calls[2]?.url).not.toContain(",link_image_url");
   });
 });
 

@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/notifications/Announcements.tsx",
   "purpose": "Announcement composer of the Notifications tab as section bodies inside the Notifications group: Subscribers (count + prune), Compose (type, title, message, link; send now or schedule) and History (type, delivery counts, delete any announcement after a confirmation; a sent one leaves every phone's inbox on its next read).",
   "confidence": "verified",
-  "reviewed_hash": "9068671ac3d4",
+  "reviewed_hash": "d7d5de75bd0d",
   "symbols": {
     "assertSafeOrigin": {
       "purpose": "Re-checks the origin with parsePublishedAppUrl right before the access token is read; throws otherwise.",
@@ -48,10 +48,6 @@
       "purpose": "Group summary text ('120 phones').",
       "confidence": "verified"
     },
-    "toLocalInput": {
-      "purpose": "Date → datetime-local value.",
-      "confidence": "verified"
-    },
     "useAnnouncements": {
       "purpose": "Stats + history loaded once per signed-in client, with reload and a history setter.",
       "confidence": "verified"
@@ -67,7 +63,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/notifications/Announcements.tsx" language="tsx" blast_radius="medium" current_hash="9068671ac3d4" review_status="verified">
+<file_context path="src/components/editor/panels/notifications/Announcements.tsx" language="tsx" blast_radius="medium" current_hash="d7d5de75bd0d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -87,7 +83,6 @@ Announcement composer of the Notifications tab (BCR admin-page port) as PanelGro
 - [fn] houseName — A house's name as the app shows it (the scoreboard's rule). [docstring]
 - [fn] HouseSwatch — The house's colour swatch (decorative: the name is always written). [docstring]
 - [fn] formatDate — A timestamp as a short date and time in the editor language (toasts and the history list). [docstring]
-- [fn] toLocalInput — Date → datetime-local value. [verified]
 - [fn] dispatchNow — POST the app's dispatch route with the organizer bearer. [verified]
 - [fn] useAnnouncements (exported) — Stats + history loaded once per signed-in client, with reload and a history setter. [verified]
 - [fn] subscribersSummary (exported) — Group summary text ('120 phones'). [verified]
@@ -115,10 +110,10 @@ Announcement composer of the Notifications tab (BCR admin-page port) as PanelGro
 - -> src/components/ui/select.tsx::SelectTrigger (calls, medium)
 - -> src/components/ui/select.tsx::SelectValue (calls, medium)
 - -> src/components/ui/textarea.tsx::Textarea (calls, medium)
+- -> src/lib/editor/format.ts::toLocalInput (calls, medium)
 - -> src/lib/editor/organizer-errors.ts::organizerErrorMessage (calls, medium)
 - -> src/lib/public/organizer-api.ts (calls, medium)
 - -> src/lib/storage.ts::removeStorageItemsWithPrefix (calls, medium)
-- -> src/lib/utils.ts::pad2 (calls, medium)
 - -> src/store/auth-store.ts (calls, medium)
 - -> server/shared/announcement-kinds.ts (imports, medium)
 - -> server/shared/app-backend.ts (imports, medium)
@@ -132,11 +127,11 @@ Announcement composer of the Notifications tab (BCR admin-page port) as PanelGro
 - -> src/components/ui/select.tsx (imports, medium)
 - -> src/components/ui/textarea.tsx (imports, medium)
 - -> src/i18n/i18n.ts (imports, medium)
+- -> src/lib/editor/format.ts (imports, medium)
 - -> src/lib/editor/organizer-errors.ts (imports, medium)
 - -> src/lib/public/organizer-api.ts (imports, medium)
 - -> src/lib/public/schedule.ts (imports, medium)
 - -> src/lib/storage.ts (imports, medium)
-- -> src/lib/utils.ts (imports, medium)
 - -> src/store/auth-store.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

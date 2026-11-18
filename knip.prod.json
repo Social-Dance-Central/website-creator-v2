@@ -39,6 +39,7 @@
     "src/lib/public/blog-posts.ts!",
     "src/lib/public/head-serialize.ts!",
     "src/lib/public/navbar-config.ts!",
+    "src/lib/public/released-blog-posts.ts!",
     "src/lib/public/route-head.ts!",
     "src/lib/public/ui-strings.ts!",
     "src/pages/Blog.tsx!",

@@ -139,9 +139,16 @@ Raised on 2026-11-08 for the Store plugin: every export carries the lazy Store s
 | plain (blog) | 255 | 390 -> 400 |
 | app-mode | 263 | 476 -> 485 (with #731 merged: 247.97 / 478.54 KB) |
 
-Raised on 2026-11-18: main (c49cdbfa) already measured 486.2 KB against the 485 KB app-mode total (clean local build; the visitor statistics PR does not change the exported bundle, its beacon is inline in index.html). Re-set to measured + ~6 KB:
+Raised on 2026-11-18 for scheduled blog posts: App merges the posts server.js releases (`released-blog-posts.ts`, ~0.4 KB in every export). origin/main c49cdbfa was already over the app-mode total (486.20 KB against 485). Clean local builds, origin/main c49cdbfa -> this PR: plain 397.18 -> 397.54 KB, app-mode 486.20 -> 486.57 KB (totals). The app-mode total is re-set to measured + ~5 KB:
 
 | Site | Startup cap | Total cap |
 | --- | --- | --- |
 | plain (blog) | 255 | 400 |
 | app-mode | 263 | 485 -> 492 |
+
+Raised on 2026-11-18 (visitor statistics PR, merged with origin/main b12681fa): main itself measured 492.89 KB against the 492 KB app-mode total right after the scheduled blog posts raise; the visitor statistics beacon is inline in index.html and adds nothing to the bundle (this branch measures the same 492.89 KB). Re-set to measured + ~5 KB:
+
+| Site | Startup cap | Total cap |
+| --- | --- | --- |
+| plain (blog) | 255 | 400 |
+| app-mode | 263 | 492 -> 498 |

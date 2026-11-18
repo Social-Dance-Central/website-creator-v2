@@ -41,7 +41,7 @@ import { i18nextEditor } from "@/i18n/i18n";
 import { PanelNote } from "@/components/editor/shared/PanelNote";
 import { ConfirmDialog } from "@/components/editor/shared/ConfirmDialog";
 import { removeStorageItemsWithPrefix } from "@/lib/storage";
-import { pad2 } from "@/lib/utils";
+import { toLocalInput } from "@/lib/editor/format";
 
 const allowLocalDev = import.meta.env.DEV;
 
@@ -129,11 +129,6 @@ function HouseSwatch({ color }: { color: string | null | undefined }) {
 /** A timestamp as a short date and time in the editor language (toasts and the history list). */
 function formatDate(iso: string, language: string): string {
   return new Date(iso).toLocaleString(language, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-}
-
-/** `datetime-local` value (local time) for a Date. */
-function toLocalInput(date: Date): string {
-  return `${String(date.getFullYear())}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}T${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
 }
 
 type DispatchResult = { ok: true; results: { id: string; sent: number; failed: number }[] } | { ok: false; error?: string };

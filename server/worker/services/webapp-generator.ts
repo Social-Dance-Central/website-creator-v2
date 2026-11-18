@@ -65,7 +65,9 @@ import {
   BLOG_POST_PAGE,
   profilePageConfig,
   type VisitStatsConfig,
+  scheduledBlogServerEntries,
 } from "../templates/scaffold.js";
+import { splitScheduledBlogRows } from "../../shared/blog-order.js";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -395,9 +397,17 @@ export const pageData: Page = ${JSON.stringify(sanitized, null, 2)} as Page;
   return { path: "src/data/pageData.ts", content, encoding: "utf8" };
 }
 
-function generateBlogDataFile(blogData: Array<Record<string, unknown>>): InMemoryFile {
-  // Allowlisted like pageData: the job reads whole rows (`select *`).
-  const sanitized = blogData.map((post) => sanitizeForExport(withPublicBlogFields(post)));
+/** A blog row as the site carries it. Allowlisted like pageData: the job reads whole rows (`select *`). */
+function toPublicBlogPost(post: Record<string, unknown>): Record<string, unknown> {
+  return sanitizeForExport(withPublicBlogFields(post)) as Record<string, unknown>;
+}
+
+/**
+ * The bundled posts (live ones only). `hasScheduledBlogPosts` tells the site to ask server.js
+ * for scheduled posts already released (src/lib/public/released-blog-posts.ts).
+ */
+function generateBlogDataFile(blogData: Array<Record<string, unknown>>, hasScheduled: boolean): InMemoryFile {
+  const sanitized = blogData.map(toPublicBlogPost);
   const content = `// Auto-generated - do not edit
 import type { BlogPost } from "@/types";
 
@@ -405,8 +415,24 @@ export const blogPosts: BlogPost[] = ${JSON.stringify(sanitized, null, 2)} as Bl
 
 // Alias for backwards compatibility
 export const blogData = blogPosts;
+
+// Scheduled posts exist in this build: server.js serves each one from its date on.
+export const hasScheduledBlogPosts = ${hasScheduled ? "true" : "false"};
 `;
   return { path: "src/data/blogData.ts", content, encoding: "utf8" };
+}
+
+/**
+ * The scheduled posts (published with a future date), for the PRERENDER only: imported by
+ * entry-server.tsx alone, so their text never reaches the client bundle.
+ */
+function generateScheduledBlogDataFile(posts: Array<Record<string, unknown>>): InMemoryFile {
+  const content = `// Auto-generated - do not edit. Imported by entry-server.tsx ONLY (never the client bundle).
+import type { BlogPost } from "@/types";
+
+export const scheduledBlogPosts: BlogPost[] = ${JSON.stringify(posts, null, 2)} as BlogPost[];
+`;
+  return { path: "src/data/scheduledBlogData.ts", content, encoding: "utf8" };
 }
 
 function collectIndexCss(projectRoot: string): InMemoryFile | null {
@@ -500,7 +526,7 @@ export async function generateWebapp(
       // railpack.json Config-as-Code). Railway still builds from the root Dockerfile via
       // auto-detection; see EXPORT_RAILWAY_IAC for the operator-apply caveat.
       { path: ".railway/railway.ts", content: EXPORT_RAILWAY_IAC, encoding: "utf8" },
-      { path: ".dockerignore", content: "node_modules\ndist\ndist-ssr\n.git\n.env*\n.railway\n", encoding: "utf8" },
+      { path: ".dockerignore", content: "node_modules\ndist\ndist-ssr\ndist-scheduled\n.git\n.env*\n.railway\n", encoding: "utf8" },
       { path: "vite.config.ts", content: VITE_CONFIG, encoding: "utf8" },
       { path: "tsconfig.json", content: TSCONFIG, encoding: "utf8" },
       { path: "tsconfig.node.json", content: TSCONFIG_NODE, encoding: "utf8" },
@@ -528,6 +554,16 @@ export async function generateWebapp(
       rewrittenBlogData = embedResult.rewrittenBlogData;
       mediaFiles = embedResult.mediaFiles;
       errors.push(...embedResult.errors);
+    }
+
+    // ── Step 2a: Scheduled blog posts ─────────────────────────────────────────
+    // A published post dated in the future is scheduled: out of the bundle, sitemap and
+    // llms.txt; server.js releases it at its time (scaffold.ts scheduledBlogServerEntries).
+    const { live: liveBlogData, scheduled: scheduledBlogRows } = splitScheduledBlogRows(rewrittenBlogData, builtAt);
+    const scheduledBlogPosts = scheduledBlogRows.map(toPublicBlogPost);
+    const hasScheduledBlog = scheduledBlogPosts.length > 0;
+    if (hasScheduledBlog) {
+      getLogger().info({ count: scheduledBlogPosts.length }, "scheduled blog posts");
     }
 
     // ── Step 2b: Extract child pages ──────────────────────────────────────────
@@ -615,6 +651,7 @@ export async function generateWebapp(
         reminderPlan.sessions.length > 0 ? reminderPlan : {},
         // The staff app's own host (Admin -> App backend): only with the organizer screen.
         wristbandsOn ? staffHostFromUrl(pageRecord.app_manage_url) : "",
+        scheduledBlogServerEntries(pageDataWithChildren, scheduledBlogPosts, input.siteConfig ?? {}),
       ),
       encoding: "utf8",
     });
@@ -623,7 +660,8 @@ export async function generateWebapp(
     getLogger().info("step 3: generating data files");
 
     files.push(generatePageDataFile(pageDataWithChildren));
-    files.push(generateBlogDataFile(rewrittenBlogData));
+    files.push(generateBlogDataFile(liveBlogData, hasScheduledBlog));
+    files.push(generateScheduledBlogDataFile(scheduledBlogPosts));
 
     // ── Step 4: index.html ────────────────────────────────────────────────────
     getLogger().info("step 4: generating index.html");
@@ -672,8 +710,9 @@ export async function generateWebapp(
 
     const sitemapXml = generateSitemapXml(
       pageDataWithChildren,
-      rewrittenBlogData,
+      liveBlogData,
       input.siteConfig ?? {},
+      hasScheduledBlog,
     );
     if (sitemapXml) {
       files.push({ path: "public/sitemap.xml", content: sitemapXml, encoding: "utf8" });
@@ -684,7 +723,7 @@ export async function generateWebapp(
     files.push({ path: "public/robots.txt", content: robotsTxt, encoding: "utf8" });
     getLogger().info("generated robots.txt");
 
-    const llmsTxt = generateLlmsTxt(pageDataWithChildren, rewrittenBlogData, input.siteConfig ?? {});
+    const llmsTxt = generateLlmsTxt(pageDataWithChildren, liveBlogData, input.siteConfig ?? {}, hasScheduledBlog);
     files.push({ path: "public/llms.txt", content: llmsTxt, encoding: "utf8" });
     getLogger().info("generated llms.txt");
 

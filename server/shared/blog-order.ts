@@ -6,6 +6,10 @@
  * Only `published === true` rows reach the public site, ordered `published_at` DESC NULLS
  * LAST, then `created_at` DESC — the /blog index, prerendered routes, sitemap and llms.txt all
  * follow this order.
+ *
+ * Scheduling: a published row whose `published_at` is still in the future at publish time is
+ * SCHEDULED (splitScheduledBlogRows). It stays out of the site's bundle; the exported server.js
+ * starts serving it on its own once that time has passed, with no republish.
  */
 
 type BlogRow = Record<string, unknown>;
@@ -30,4 +34,24 @@ export function compareBlogRowsNewestFirst(a: BlogRow, b: BlogRow): number {
 /** Published rows, newest first — what the generated public site receives. */
 export function publishedBlogRowsNewestFirst(rows: readonly BlogRow[]): BlogRow[] {
   return rows.filter((row) => row.published === true).sort(compareBlogRowsNewestFirst);
+}
+
+/** True when the row has a valid `published_at` later than `now` (ms). */
+export function isScheduledBlogRow(row: BlogRow, now: number): boolean {
+  const t = timeOf(row.published_at);
+  return t !== null && t > now;
+}
+
+/**
+ * Published rows (as from publishedBlogRowsNewestFirst) split at `now`: `live` rows are
+ * already out; `scheduled` rows go live later, both keeping their order.
+ */
+export function splitScheduledBlogRows(
+  rows: readonly BlogRow[],
+  now: number,
+): { live: BlogRow[]; scheduled: BlogRow[] } {
+  const live: BlogRow[] = [];
+  const scheduled: BlogRow[] = [];
+  for (const row of rows) (isScheduledBlogRow(row, now) ? scheduled : live).push(row);
+  return { live, scheduled };
 }

@@ -33,6 +33,21 @@ export interface FormConfig {
   fields?: FormField[];
 }
 
+// ── scheduled blog posts (SCHEDULED_BLOG) ─────────────────────────────────────
+
+/** One scheduled blog post (scaffold.ts `scheduledBlogServerEntries`). */
+export interface ScheduledBlogEntry {
+  slug: string;
+  /** `published_at` in ms: served from then on. */
+  at: number;
+  /** The post as the site bundle would carry it. */
+  post: Record<string, unknown>;
+  /** Its sitemap.xml `<url>`, "" for none. */
+  sitemap: string;
+  /** Its llms.txt line, "" for none. */
+  llms: string;
+}
+
 // ── app backend (APP_BACKEND) ──────────────────────────────────────────────────
 
 /** The festival app backend's PUBLIC settings; `{}` without a valid backend. */
@@ -239,6 +254,8 @@ export interface PublicProfile {
   bio: string;
   instagram: string;
   website: string;
+  /** Schema 26: the artist's clickable link-box image (an https URL; "" when unset). Opens `website`. */
+  linkImage: string;
   /** Schema 15/16: the person's team, by name ("" when unknown). */
   team: string;
 }

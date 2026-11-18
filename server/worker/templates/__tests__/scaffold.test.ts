@@ -46,6 +46,7 @@ import {
   canonicalHostFromUrl,
   staffHostFromUrl,
   generateLlmsTxt,
+  scheduledBlogServerEntries,
   toCssColor,
   resolveRawFavicon,
   normalizeFaviconPath,
@@ -1636,6 +1637,39 @@ describe("generateServerJs", () => {
 });
 
 // ── generateLlmsTxt ───────────────────────────────────────────────────────────
+
+describe("scheduled blog posts (sitemap, llms.txt, server.js entries)", () => {
+  const page = { title: "Fest", canonical_url: "https://fest.example/" };
+  const later = { slug: "later", title: "Later [post]", published_at: "2099-01-01T09:00:00.000Z", updated_at: "2026-11-18T10:00:00.000Z" };
+  const live = { slug: "live", title: "Live post", published: true, updated_at: "2026-11-18T10:00:00.000Z" };
+
+  it("lists /blog before the first post is out, but never the scheduled post itself", () => {
+    const xml = generateSitemapXml(page, [], {}, true) ?? "";
+    expect(xml).toContain("<loc>https://fest.example/blog</loc>");
+    expect(xml).not.toContain("/blog/later");
+    expect(generateSitemapXml(page, [], {}, false)).not.toContain("/blog</loc>");
+    const txt = generateLlmsTxt(page, [], {}, true);
+    expect(txt).toContain("## Blog\n- [Blog](https://fest.example/blog)\n");
+    expect(generateLlmsTxt(page, [], {}, false)).not.toContain("## Blog");
+  });
+
+  it("gives each scheduled post the entries a published post gets", () => {
+    const [entry] = scheduledBlogServerEntries(page, [later]);
+    expect(entry).toMatchObject({ slug: "later", at: Date.parse(later.published_at), post: later });
+    // Same <url> and line as when it is a published post.
+    expect(generateSitemapXml(page, [{ ...later, published: true }])).toContain(entry?.sitemap);
+    expect(generateLlmsTxt(page, [{ ...later, published: true }])).toContain(`${entry?.llms ?? "?"}\n`);
+    expect(entry?.llms).toBe("- [Later \\[post\\]](https://fest.example/blog/later)");
+    expect(generateSitemapXml(page, [live])).not.toContain("later");
+  });
+
+  it("lists nothing for a site-wide noindex site, and skips posts without a slug or date", () => {
+    const [entry] = scheduledBlogServerEntries({ ...page, robots_index: false }, [later]);
+    expect(entry?.sitemap).toBe("");
+    expect(entry?.llms).toBe("");
+    expect(scheduledBlogServerEntries(page, [{ ...later, slug: "" }, { ...later, published_at: "nope" }])).toEqual([]);
+  });
+});
 
 describe("generateLlmsTxt", () => {
   it("starts with an H1 (Lighthouse llms.txt requires ≥1 H1) using the SEO/site title", () => {

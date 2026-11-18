@@ -12,6 +12,7 @@ import { resolveCollabHttpUrl } from "@/lib/editor/yjs/collab-url";
 import type { EditorStoreApi } from "@/store/editor-store";
 import { isCollabPublishReady } from "@/store/editor-store.shared";
 import { useAuthStore } from "@/store/auth-store";
+import { useUIStore } from "@/store/ui-store";
 
 /** Budget for the small repository RPCs that run before the flush. */
 const COLLAB_REPOSITORY_TIMEOUT_MS = 15_000;
@@ -193,6 +194,8 @@ export function useEditorPublish(store: EditorStoreApi) {
 
   useEffect(() => {
     if (status === "done") {
+      // The site now carries every blog change (BlogPanel's "publish to update" note).
+      useUIStore.getState().setBlogChangedSincePublish(false);
       toast.success(i18nextEditor.t("Published successfully"), {
         className: "chrome-publish-toast",
         description: i18nextEditor.t("May take up to 2 min to go live."),

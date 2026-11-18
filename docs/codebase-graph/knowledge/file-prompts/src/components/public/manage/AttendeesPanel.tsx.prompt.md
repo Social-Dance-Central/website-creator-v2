@@ -6,7 +6,7 @@
   "path": "src/components/public/manage/AttendeesPanel.tsx",
   "purpose": "Attendees tab: searchable list (codes, tickets, aliases) with a 'no team yet' filter; a tap opens the person, Edit details the form.",
   "confidence": "verified",
-  "reviewed_hash": "2fc3d6f26f55",
+  "reviewed_hash": "d8456e0015a5",
   "symbols": {
     "AttendeesPanel": {
       "purpose": "List, search and counts; switches to AttendeeForm for edit or add.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/AttendeesPanel.tsx" language="tsx" blast_radius="medium" current_hash="2fc3d6f26f55" review_status="verified">
+<file_context path="src/components/public/manage/AttendeesPanel.tsx" language="tsx" blast_radius="medium" current_hash="d8456e0015a5" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -65,6 +65,7 @@
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - Passes canUnlink={isAdmin} to AttendeeDetail: staff never unlink an app account.
+- On the edit path it passes the person's tickets to AttendeeForm so the Artist-only link-box fields (schema 26) can appear.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
