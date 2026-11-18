@@ -154,6 +154,8 @@
     "vitest-axe": "1.0.0-pre.5"
   },
   "overrides": {
+    "@hono/node-server": "2.1.9",
+    "hono": "4.13.19",
     "ip-address": "10.7.4"
   }
 }
