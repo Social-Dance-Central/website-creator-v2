@@ -7,12 +7,15 @@
  */
 import { createContext, useContext, type CSSProperties } from "react";
 import type { Attendee, Ticket } from "@/lib/public/organizer-api";
-import type { PublicScheduleTeam } from "@/lib/public/schedule";
+import type { PublicScheduleArtist, PublicScheduleTeam } from "@/lib/public/schedule";
 import { findTeam } from "@/components/public/account/account-ui";
 import { fullPassRoleOf, ticketPassKind, useManageText } from "./manage-ui";
 
 /** The festival's teams (with their colours), from the page the app was published with. */
 export const ManageTeamsContext = createContext<readonly PublicScheduleTeam[]>([]);
+
+/** The festival's artists (with their photos), from the page the app was published with: an artist's public-profile preview shows the same photo as the schedule and the poster. */
+export const ManageArtistsContext = createContext<readonly PublicScheduleArtist[]>([]);
 
 /** Dark enough for white text (WCAG AA): known passes by name, any other by a stable pick. */
 const PASS_COLORS: readonly [RegExp, string][] = [

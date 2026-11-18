@@ -45,6 +45,12 @@ export interface ProfilePageConfig {
   fontHeading: string;
   /** The festival's teams (every Schedule section's, merged by name: see profileTeams). */
   teams: { name: string; fullName: string; color: string; emblem: string; background: string }[];
+  /**
+   * The festival's artists with a photo (every Schedule section's, see profileArtists): an
+   * artist whose public profile has no photo of its own shows this one — the same picture as
+   * the schedule and the poster — matched on the profile name against `keys` (name + aliases).
+   */
+  artists: { keys: string[]; photo: string }[];
 }
 
 /**
@@ -79,7 +85,40 @@ function profileTeams(pageData: Record<string, unknown>): ProfilePageConfig["tea
   return [...byKey.values()];
 }
 
-/** The profile page's look from the page: the app's name (the one identity rule, @shared/app-identity), logo, language, the site's accent and heading font, and the teams. */
+/**
+ * The festival's artists with a photo for the profile page: every Schedule section's artists
+ * (the page's own sections, then its sub-pages'), in first-seen order, each as its match keys
+ * (its name and aliases, lower-cased — the same keys the schedule matches session names on)
+ * and photo. So an artist's public profile with no photo of its own shows the same picture as
+ * the schedule card and the poster. Only artists with a name and a photo; capped at 500.
+ */
+function profileArtists(pageData: Record<string, unknown>): ProfilePageConfig["artists"] {
+  const pages = [pageData, ...(Array.isArray(pageData.child_pages) ? (pageData.child_pages as Record<string, unknown>[]) : [])];
+  const out: ProfilePageConfig["artists"] = [];
+  const seen = new Set<string>();
+  for (const page of pages) {
+    const sections = Array.isArray(page.sections) ? (page.sections as Record<string, unknown>[]) : [];
+    for (const section of sections) {
+      if (section.type !== "schedule") continue;
+      const content = (section.content ?? {}) as Record<string, unknown>;
+      const artists = Array.isArray(content.artists) ? (content.artists as Record<string, unknown>[]) : [];
+      for (const a of artists) {
+        const name = toStr(a.name, "").trim();
+        const photo = toStr(a.photo, "").trim();
+        if (!name || !photo) continue;
+        const aliases = toStr(a.aliases, "").split(",").map((k) => k.trim()).filter(Boolean);
+        const keys = [...new Set([name, ...aliases].map((k) => k.toLowerCase()))];
+        const dedupe = keys.join("\u0000");
+        if (seen.has(dedupe) || out.length >= 500) continue;
+        seen.add(dedupe);
+        out.push({ keys, photo });
+      }
+    }
+  }
+  return out;
+}
+
+/** The profile page's look from the page: the app's name (the one identity rule, @shared/app-identity), logo, language, the site's accent and heading font, the teams, and the artists' photos. */
 export function profilePageConfig(pageData: Record<string, unknown>): ProfilePageConfig {
   return {
     siteName: resolveAppIdentity(pageData).name,
@@ -88,6 +127,7 @@ export function profilePageConfig(pageData: Record<string, unknown>): ProfilePag
     accent: toCssColor(toStr(pageData.color_primary, "222 90% 53%"), "hsl(222 90% 53%)"),
     fontHeading: toStr(pageData.font_heading, "Outfit"),
     teams: profileTeams(pageData),
+    artists: profileArtists(pageData),
   };
 }
 

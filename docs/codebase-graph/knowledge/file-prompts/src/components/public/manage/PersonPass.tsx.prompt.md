@@ -6,7 +6,7 @@
   "path": "src/components/public/manage/PersonPass.tsx",
   "purpose": "The /manage at-a-glance block for one person: each pass as a big band in its own colour (Full pass blue, Battle pass purple, others a stable pick; an Artist or Quest Dancer ticket reads \"Artist · Full pass\" in full-pass blue), the team tile in its house colour from the page schedule's teams (ManageTeamsContext), and the dance role tile; shared by AttendeeDetail and the scan result.",
   "confidence": "heuristic",
-  "reviewed_hash": "2057b1064cb8",
+  "reviewed_hash": "81dbad8aa83d",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/PersonPass.tsx" language="tsx" blast_radius="medium" current_hash="2057b1064cb8" review_status="verified">
+<file_context path="src/components/public/manage/PersonPass.tsx" language="tsx" blast_radius="medium" current_hash="81dbad8aa83d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -56,6 +56,7 @@
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
+- global: context:ManageArtistsContext
 - global: context:ManageTeamsContext
 - shares_data_with <- src/components/public/manage/AttendeeDetail.tsx (medium)
 - shares_data_with <- src/components/public/manage/ScanResult.tsx (medium)
@@ -64,6 +65,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Exports two contexts Workspace provides from the page schedule: ManageTeamsContext (teams with house colours, for the team tile) and ManageArtistsContext (artists with photos, for an artist's profile preview to show the same photo as the schedule/poster). Both default to [].
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
