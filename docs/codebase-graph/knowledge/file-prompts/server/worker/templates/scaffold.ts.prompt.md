@@ -6,7 +6,7 @@
   "path": "server/worker/templates/scaffold.ts",
   "purpose": "Generate static-site files with editable blog landing precedence, shared article data and unique sitemap routes.",
   "confidence": "verified",
-  "reviewed_hash": "e5ba69dad946",
+  "reviewed_hash": "7116de316071",
   "symbols": {
     "AppBackendServerConfig": {
       "purpose": "Public app-backend settings baked into server.js (URL, anon key, VAPID public key, notifications flag, expected schema version + tables).",
@@ -187,7 +187,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="e5ba69dad946" review_status="verified">
+<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="7116de316071" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -313,7 +313,7 @@ Read the maintained export-package manifest and lockfile; never inherit root dep
 - generateServerJs's 6th marker APP_BACKEND bakes only public values; the exported .railway/railway.ts preserve()s the app's secrets (APP_SUPABASE_SERVICE_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT) so a config apply never deletes them.
 - generateServerJs's 8th argument is the reminder plan, substituted at the APP_REMINDERS marker (`{}` default = reminders off).
 - Scheduled blog posts: ENTRY_SERVER_TSX getScheduledRoutes() + render() prerender them into dist-scheduled/ with a `sdc-released-blog` JSON script; App merges released posts via useSiteBlogPosts; server.js part scheduled-blog.mjs releases them by clock. generateSitemapXml/generateLlmsTxt `hasScheduledPosts` only adds the /blog index.
-- profilePageConfig bakes the profile page's look into PROFILE_PAGE: `teams` (profileTeams) and `artists` (profileArtists). profileArtists collects every Schedule section's artists with a photo as `{ keys: [name, ...aliases] lower-cased, photo }` (deduped by keys, capped 500) so an artist's profile with no photo of its own shows the same picture as the schedule/poster (wristband-profile.mjs matches the profile name against keys). scaffold can't import src/lib/public/schedule, so the key logic mirrors toSchedule's artist parse — keep them in sync.
+- profilePageConfig bakes the profile page's look into PROFILE_PAGE: `teams` (profileTeams) and `artists` (profileArtists). profileArtists collects every Schedule section's artists with a photo as `{ keys: [name, ...aliases] lower-cased, photo }` (deduped by keys, capped 500) so an artist's profile with no photo of its own shows the same picture as the schedule/poster (wristband-profile.mjs matches the profile name against keys). Each baked artist also carries its `linkImage` + `linkUrl` (the editor's Schedule → Artists link card), which the profile renders as a tappable box when both are set (winning over the attendee-level website/link_image_url). scaffold can't import src/lib/public/schedule, so the key logic mirrors toSchedule's artist parse — keep them in sync.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

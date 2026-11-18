@@ -247,11 +247,11 @@ export interface ProfilePage {
   /** The festival's teams (the Schedule section's Teams), to dress a profile in its team. */
   teams?: ProfileTeam[];
   /**
-   * The festival's artists with a photo (the Schedule section's Artists): a profile with no
-   * photo of its own shows the artist photo whose `keys` (name + aliases) include the profile
-   * name — the same picture as the schedule card and the poster.
+   * The festival's artists with a photo (the Schedule section's Artists): a profile matched by
+   * name (`keys` = name + aliases) shows the artist photo (the same picture as the schedule card
+   * and the poster), and — when both are set — a tappable `linkImage` card opening `linkUrl`.
    */
-  artists?: { keys?: string[]; photo?: string }[];
+  artists?: { keys?: string[]; photo?: string; linkImage?: string; linkUrl?: string }[];
 }
 
 export interface PublicProfile {

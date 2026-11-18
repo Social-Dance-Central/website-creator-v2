@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/panels/schedule/ScheduleArtistsGroup.tsx",
-  "purpose": "Body of the Schedule tab's Artists group: artist list with name, photo, relative Photo size and alias spellings that also match in session artist text. Editor-only.",
+  "purpose": "Body of the Schedule tab's Artists group: artist list with name, photo, relative Photo size, alias spellings that also match in session artist text, and a public-profile link card (Link image + Link URL). Editor-only.",
   "confidence": "verified",
-  "reviewed_hash": "1ddfff32dc46",
+  "reviewed_hash": "7dfdf0a75b84",
   "symbols": {
     "ArtistsGroupBody": {
       "purpose": "Artists list editor.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/schedule/ScheduleArtistsGroup.tsx" language="tsx" blast_radius="medium" current_hash="1ddfff32dc46" review_status="verified">
+<file_context path="src/components/editor/panels/schedule/ScheduleArtistsGroup.tsx" language="tsx" blast_radius="medium" current_hash="7dfdf0a75b84" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

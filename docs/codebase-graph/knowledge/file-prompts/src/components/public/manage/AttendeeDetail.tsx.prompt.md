@@ -6,7 +6,7 @@
   "path": "src/components/public/manage/AttendeeDetail.tsx",
   "purpose": "One person on /manage: code, pass kind, team, status, tickets; attach or replace (with a reason) the band; admins unlink the app account and preview the public profile; the door gives a friend's ticket to their email (schema 23).",
   "confidence": "verified",
-  "reviewed_hash": "3076cef8fd91",
+  "reviewed_hash": "4891675e6e79",
   "symbols": {
     "AttendeeDetail": {
       "purpose": "Person view; replacing asks lost/damaged/swap (lost and damaged block the old band); 'Edit details' opens AttendeeForm.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/AttendeeDetail.tsx" language="tsx" blast_radius="medium" current_hash="3076cef8fd91" review_status="verified">
+<file_context path="src/components/public/manage/AttendeeDetail.tsx" language="tsx" blast_radius="medium" current_hash="4891675e6e79" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -87,7 +87,7 @@
 - Unlink is admin-only (`canUnlink`), asks first and goes through api.unlinkAccount (organizer_unlink_account records the refusal so the email never re-links by itself). Attendees cannot unlink (schema 17).
 - 'Ticket given to <email>' shows when the buyer gave this person's ticket away (assigned_email, schema 18): that email, not the ticket's, signs in to it.
 - 'Add their email' / 'Change their email' shows only when canGiveTicket (sharedEmails from Workspace): no app account, ticket email on another ticket. It calls api.setAssignedEmail directly (not the queue) and shows its own error line.
-- 'Preview public profile' is admin-only (gated on `canUnlink`): it opens PublicProfileCard full-screen (a Back button closes it) from the stored fields, team colour via findTeam over ManageTeamsContext, shown even when profile_public is off (with a 'private' banner). The portrait photo is the person's own photo_url, else — for an artist — the schedule/poster photo matched by name via artistByName over ManageArtistsContext. Read-only — no write.
+- 'Preview public profile' is admin-only (gated on `canUnlink`): it opens PublicProfileCard full-screen (a Back button closes it) from the stored fields, team colour via findTeam over ManageTeamsContext, shown even when profile_public is off (with a 'private' banner). The portrait photo is the person's own photo_url, else — for an artist — the schedule/poster photo matched by name via artistByName over ManageArtistsContext; the link card uses the matched artist's linkImage+linkUrl when both are set, else the attendee's website+link_image_url. Read-only — no write.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

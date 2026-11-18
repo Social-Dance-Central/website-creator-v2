@@ -76,6 +76,23 @@ export function ArtistsGroupBody({ content, pageId, update }: ArtistsGroupBodyPr
                     placeholder={t("Optional")}
                   />
                 </FieldRow>
+                <ImageUpload
+                  label={t("Link image")}
+                  value={a.linkImage ?? ""}
+                  onChange={(url) => { patch({ linkImage: url }); }}
+                  pageId={pageId}
+                />
+                <FieldRow label={t("Link URL")} help={t("The artist's public profile shows the link image as a button that opens this web page. Both are needed.")}>
+                  <Input
+                    value={a.linkUrl ?? ""}
+                    onChange={(e) => { patch({ linkUrl: e.target.value }); }}
+                    placeholder="https://…"
+                    inputMode="url"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
+                  />
+                </FieldRow>
               </div>
             ),
           };
