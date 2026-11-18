@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/manage/AttendeeForm.tsx",
-  "purpose": "Add/edit one attendee on /manage: name, ticket, email, wristband, team (from the list's teams) and dance role, Instagram, notes; profile flag read-only.",
+  "purpose": "Add/edit one attendee on /manage: name, ticket, email, wristband, team (from the list's teams) and dance role, Instagram, notes, and (for an Artist ticket) the public-profile Website + Link image; profile flag read-only.",
   "confidence": "verified",
-  "reviewed_hash": "cfca7a3e6f9a",
+  "reviewed_hash": "75a1cf4a5f8b",
   "symbols": {
     "AttendeeForm": {
       "purpose": "Validates the wristband code locally, saves or deletes through the organizer API.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/AttendeeForm.tsx" language="tsx" blast_radius="medium" current_hash="cfca7a3e6f9a" review_status="verified">
+<file_context path="src/components/public/manage/AttendeeForm.tsx" language="tsx" blast_radius="medium" current_hash="75a1cf4a5f8b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -35,6 +35,7 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/public/manage/ErrorNotice.tsx::ErrorNotice (calls, medium)
+- -> src/components/public/manage/manage-ui.ts::personTicketCategory (calls, medium)
 - -> src/components/public/manage/manage-ui.ts::useManageText (calls, medium)
 - -> src/lib/public/organizer-api.ts (calls, medium)
 - -> src/lib/public/wristband-id.ts::parseWristbandScan (calls, medium)
@@ -63,6 +64,7 @@
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - 'Ticket given to (email)' shows only when the row has assigned_email (schema 18+); on save it calls api.setAssignedEmail ONLY when the value changed (after updateAttendee), never on create. assigned_email is never in the PATCH: organizers have no column grant on it.
+- The Website + Link image fields (schema 26) show only when the person has an Artist ticket (personTicketCategory(tickets) === "artist") AND the row carries link_image_url (column present); website/link_image_url go into the PATCH only then, so a non-artist is never written. Needs `tickets` passed in (AttendeesPanel supplies them on the edit path).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

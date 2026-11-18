@@ -38,9 +38,17 @@ END;
 $$;
 RESET ROLE;
 SELECT test_support.assert_true(
-  (SELECT public_profile_card('B0000006') = '{"name": "Pat the Buyer", "photo_url": null, "bio": null, "instagram": "pat.dances", "website": null, "team": "Piroufae"}'::jsonb)
+  (SELECT public_profile_card('B0000006') = '{"name": "Pat the Buyer", "photo_url": null, "bio": null, "instagram": "pat.dances", "website": null, "link_image": null, "team": "Piroufae"}'::jsonb)
   AND (SELECT name = 'Pat the Buyer' FROM public.public_profile('B0000006')),
   'the public card and the schema-2 profile show the public name, the card the team');
+-- Schema 26: the organizer sets the artist link box (image + webpage); the card returns both.
+UPDATE public.attendees SET website = 'https://pat.example', link_image_url = 'https://img.example/pat.png'
+  WHERE wristband_id = 'B0000006';
+SELECT test_support.assert_true(
+  public.public_profile_card('B0000006') ->> 'website' = 'https://pat.example'
+  AND public.public_profile_card('B0000006') ->> 'link_image' = 'https://img.example/pat.png',
+  'the card returns the artist link image and its webpage');
+UPDATE public.attendees SET website = NULL, link_image_url = NULL WHERE wristband_id = 'B0000006';
 SELECT test_support.assert_true(
   (SELECT name = 'Pat Buyer' FROM public.attendees WHERE id = test_support.person('Pat Buyer')),
   'the desk keeps the ticket name');

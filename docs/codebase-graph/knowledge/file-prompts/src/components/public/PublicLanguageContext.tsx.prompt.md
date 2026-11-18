@@ -71,6 +71,7 @@
 - <- src/components/public/hero/HeroScrollIndicator.tsx::HeroScrollIndicator (calls, medium)
 - <- src/components/public/hero/HeroSection.tsx::HeroSection (calls, medium)
 - <- src/components/public/hero/layouts/StackedLayout.tsx::StackedLayout (calls, medium)
+- <- src/components/public/manage/AnnouncementsPanel.tsx::AnnouncementsPanel (calls, medium)
 - <- src/components/public/manage/manage-ui.ts::useManageText (calls, medium)
 - <- src/components/public/manage/ManageApp.tsx::ManageApp (calls, medium)
 - <- src/components/public/manage/ScanResult.tsx::ScanResult (calls, medium)
@@ -88,8 +89,7 @@
 - <- src/components/public/notifications/NotificationPopup.tsx::NotificationPopup (calls, medium)
 - <- src/components/public/notifications/NotificationPrompt.tsx::NotificationPrompt (calls, medium)
 - <- src/components/public/PageChrome.tsx::PageChrome (calls, medium)
-- <- src/components/public/sections/BlogSection.tsx::BlogCard (calls, medium)
-- …and 76 more — query the graph parts for the full list
+- …and 78 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -115,6 +115,7 @@
 - shares_data_with <- src/components/public/hero/HeroScrollIndicator.tsx (medium)
 - shares_data_with <- src/components/public/hero/HeroSection.tsx (medium)
 - shares_data_with <- src/components/public/hero/layouts/StackedLayout.tsx (medium)
+- shares_data_with <- src/components/public/manage/AnnouncementsPanel.tsx (medium)
 - shares_data_with <- src/components/public/manage/ManageApp.tsx (medium)
 - shares_data_with <- src/components/public/manage/ScanResult.tsx (medium)
 - shares_data_with <- src/components/public/manage/ScorePanel.tsx (medium)
