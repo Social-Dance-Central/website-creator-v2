@@ -6,7 +6,7 @@
   "path": "server/shared/sentry.ts",
   "purpose": "Initialize Node Sentry for web, worker, or collab, removing the editor origin secret from web telemetry and no-opping without a DSN.",
   "confidence": "verified",
-  "reviewed_hash": "7b99c27ce33d",
+  "reviewed_hash": "00983e5f1eda",
   "symbols": {
     "stripEditorOriginSecret": {
       "purpose": "Remove the case-insensitive editor origin-secret header from outgoing error and transaction events.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/sentry.ts" language="ts" blast_radius="medium" current_hash="7b99c27ce33d" review_status="verified">
+<file_context path="server/shared/sentry.ts" language="ts" blast_radius="medium" current_hash="00983e5f1eda" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -30,7 +30,7 @@
 <!-- AUTO:BEGIN owns -->
 - [fn] stripEditorOriginSecret — Remove the case-insensitive editor origin-secret header from outgoing error and transaction events. [verified]
 - [fn] stripOriginSecretFromSpan — Span-side twin of {@link stripEditorOriginSecret}. [docstring]
-- [fn] initSentry (exported) — Shared Sentry initializer for the Node services (web + worker + collab). [docstring]
+- [fn] initSentry (exported) — Shared Sentry initializer for the Node services (web + worker + collab + stats). [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -44,9 +44,11 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/collab/instrument.ts (calls, medium)
+- <- server/stats/instrument.ts (calls, medium)
 - <- server/web/instrument.ts (calls, medium)
 - <- server/worker/instrument.ts (calls, medium)
 - <- server/collab/instrument.ts (imports, medium)
+- <- server/stats/instrument.ts (imports, medium)
 - <- server/web/instrument.ts (imports, medium)
 - <- server/worker/instrument.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->

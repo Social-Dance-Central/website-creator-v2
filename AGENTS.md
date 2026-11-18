@@ -126,6 +126,8 @@ data. This is the one place the harness parameters are listed. They are parsed i
     editor, or a bare page). A JSON under the ignored `.context/` folder is served at
     `/.context/<file>`, to check a change against real data, e.g.
     `?app=1&tab=schedule&slug=workshops&page_url=/.context/bachata-beyond.json`.
+  - `?stats=1` (e.g. `?tab=analytics&stats=1&open=analytics:visitors`) fills Analytics → Visitors
+    with made-up visitor statistics for each range.
   - Perf and embed knobs: `?gallery=N` injects a large enhanced-gallery section
     (`&layout=masonry|grid|justified|strip`, `&fit=contain|cover`), `?tickettailor=1` a below-the-fold
     TicketTailor section (`&tt_url=<TicketTailor URL>`), `?store=1` a Store section of seven real

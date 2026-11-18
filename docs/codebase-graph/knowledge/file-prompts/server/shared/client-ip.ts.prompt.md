@@ -48,9 +48,11 @@ Shared by server/web/middleware/rate-limit.ts (every express-rate-limit key), se
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/collab/collab-server.ts::derivePreAuthClientKey (calls, medium)
+- <- server/stats/app.ts::createStatsApp (calls, medium)
 - <- server/web/middleware/cloudflare-origin.ts::enforceCloudflareOrigin (calls, medium)
 - <- server/web/middleware/rate-limit.ts::clientIp (calls, medium)
 - <- server/collab/collab-server.ts (imports, medium)
+- <- server/stats/app.ts (imports, medium)
 - <- server/web/middleware/cloudflare-origin.ts (imports, medium)
 - <- server/web/middleware/rate-limit.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->

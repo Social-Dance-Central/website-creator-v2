@@ -79,6 +79,10 @@ export const workerEnvSchema = baseEnvSchema.extend({
   // "1" exactly like the pre-existing `Number(...) || 1` parsing, instead of
   // failing env validation outright.
   VARIANT_WORKER_CONCURRENCY: z.string().optional(),
+  // Where published sites send their page-view beacon (POST /hit on the stats service,
+  // server/stats). Unset: the production stats service in production, and no beacon at all elsewhere, so a local
+  // or staging export never reports to production. "off" disables it everywhere.
+  VISIT_STATS_URL: z.preprocess((v) => (v === "" ? undefined : v), z.union([z.literal("off"), z.url()]).optional()),
 });
 
 export type WorkerEnv = z.infer<typeof workerEnvSchema>;

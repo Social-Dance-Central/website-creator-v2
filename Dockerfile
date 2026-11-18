@@ -57,5 +57,5 @@ COPY --from=build --chown=node:node /app/public ./public
 COPY --from=build --chown=node:node /app/server/shared ./server/shared
 COPY --from=build --chown=node:node /app/server/worker/export-package ./server/worker/export-package
 USER node
-EXPOSE 8080 1234
+EXPOSE 8080 1234 8090
 CMD ["npm", "run", "start:web"]

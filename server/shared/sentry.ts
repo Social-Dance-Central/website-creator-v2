@@ -54,7 +54,7 @@ const NO_DATA_COLLECTION = {
 } satisfies Sentry.NodeOptions["dataCollection"];
 
 /**
- * Shared Sentry initializer for the Node services (web + worker + collab).
+ * Shared Sentry initializer for the Node services (web + worker + collab + stats).
  *
  * Reads `process.env` DIRECTLY rather than the zod-parsed `env` objects on
  * purpose: this must run as the very first thing a service does (preloaded with
@@ -69,7 +69,7 @@ const NO_DATA_COLLECTION = {
  * @param component Which service this is, attached as a `component` tag so one
  *   shared Sentry project can distinguish web vs worker vs collab events.
  */
-export function initSentry(component: "web" | "worker" | "collab"): void {
+export function initSentry(component: "web" | "worker" | "collab" | "stats"): void {
   const dsn = process.env.SENTRY_DSN;
   if (!dsn) return;
 

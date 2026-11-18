@@ -1350,6 +1350,57 @@ const LOGIN_LINK_STRIP_JS = `(function () {
         } catch (e) {}
       })();`;
 
+/** Where and as which page the published site reports page views (Analytics tab → Visitors). */
+export interface VisitStatsConfig {
+  /** The stats service's beacon endpoint (POST /hit, server/stats/app.ts). */
+  endpoint: string;
+  pageId: string;
+}
+
+/**
+ * The page-view beacon (the stats service counts it: server/stats/app.ts). Cookieless: it stores
+ * nothing in the browser and sends only the path, the referring site's origin and
+ * utm_source on the first view of a visit, the browser language and whether the screen
+ * is touch. One beacon per page load and per in-site navigation (history.pushState /
+ * replaceState / popstate, which is how the client router moves); the same path twice in
+ * a row is one view. The staff screen (/manage) is not counted. sendBeacon sends text/plain,
+ * so there is no CORS preflight, and it survives the page being closed.
+ */
+const VISIT_STATS_JS = `(function () {
+        var c = window.__SDC_STATS__, nav = navigator;
+        if (!c || !nav.sendBeacon || nav.webdriver) return;
+        var last = "", first = true;
+        function send() {
+          var path = location.pathname;
+          if (path === last) return;
+          last = path;
+          if (/^[/]manage([/]|$)/i.test(path)) return;
+          var hit = { p: c.page, u: path.slice(0, 500), n: first ? 1 : 0 };
+          if (first) {
+            try {
+              var ref = document.referrer && new URL(document.referrer);
+              if (ref && ref.host !== location.host) hit.r = ref.origin;
+              var source = new URLSearchParams(location.search).get("utm_source");
+              if (source) hit.s = source.slice(0, 200);
+            } catch (e) {}
+          }
+          first = false;
+          if (nav.language) hit.l = String(nav.language).slice(0, 35);
+          if (nav.maxTouchPoints > 1) hit.t = 1;
+          try { nav.sendBeacon(c.url, JSON.stringify(hit)); } catch (e) {}
+        }
+        ["pushState", "replaceState"].forEach(function (name) {
+          var original = history[name];
+          history[name] = function () {
+            var result = original.apply(this, arguments);
+            setTimeout(send, 0);
+            return result;
+          };
+        });
+        window.addEventListener("popstate", function () { setTimeout(send, 0); });
+        send();
+      })();`;
+
 /**
  * Keeps an installed app current. Phones resume a backgrounded app without reloading
  * it, so a new publish would otherwise stay invisible until the OS kills the app.
@@ -1389,6 +1440,7 @@ export function generateIndexHtml(
   pageData: Record<string, unknown>,
   siteConfig: { canonicalUrl?: string; favicon?: string; ogImage?: string } = {},
   appBuild?: AppBuildInfo,
+  visitStats?: VisitStatsConfig,
 ): string {
   const title = toStr(pageData.title, "Website");
   const description = toStr(pageData.seo_description, toStr(pageData.tagline));
@@ -1474,6 +1526,16 @@ export function generateIndexHtml(
     </script>`
     : "";
 
+  // Kept OUTSIDE the ROUTE_HEAD region (like appHead) so every prerendered route counts.
+  const visitStatsHead = visitStats
+    ? `
+    <!-- Visitor statistics: cookieless page-view counter (no cookies, nothing stored) -->
+    <script>
+      window.__SDC_STATS__ = ${serializeJsonLd({ url: visitStats.endpoint, page: visitStats.pageId })};
+      ${VISIT_STATS_JS}
+    </script>`
+    : "";
+
   return `<!DOCTYPE html>
 <html lang="${escapeHtml(lang)}">
   <head>
@@ -1482,7 +1544,7 @@ export function generateIndexHtml(
     <link rel="icon" type="${escapeHtml(faviconType)}" href="${escapeHtml(favicon)}" />
     <meta name="theme-color" content="${escapeHtml(appThemeColor)}" />
     <style>html,body{background-color:${escapeHtml(cssBg)};}</style>
-${ticketTailorHead}${appHead}
+${ticketTailorHead}${appHead}${visitStatsHead}
     <!-- Google Fonts preconnect: custom fonts are injected client-side after hydration
          (use-document-head.ts); warming these origins in the shell avoids a late
          connection + font swap/reflow. Harmless when the page uses only default fonts. -->

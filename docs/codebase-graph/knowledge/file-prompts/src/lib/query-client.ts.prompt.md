@@ -39,6 +39,8 @@
 - <- src/App.tsx (imports, medium)
 - <- src/components/editor/LivePreview.tsx (imports, medium)
 - <- src/components/editor/panels/advanced/use-github-repo-status.ts (imports, medium)
+- <- src/components/editor/panels/seo/VisitorStatsPanel.tsx (imports, medium)
+- <- src/dev/fixtures/visit-stats-demo.ts (imports, medium)
 - <- src/lib/editor/server-state.ts (imports, medium)
 - <- src/store/auth-store.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
@@ -66,6 +68,7 @@ Never place mutable editor drafts or secrets into globally reusable query keys.
 <!-- AUTO:BEGIN test-files -->
 - src/components/editor/__tests__/LivePreview.test.tsx
 - src/components/editor/panels/__tests__/BlogPanel.test.tsx
+- src/components/editor/panels/seo/__tests__/VisitorStatsPanel.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

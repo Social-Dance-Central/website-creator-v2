@@ -6,7 +6,7 @@
   "path": "server/worker/templates/scaffold.ts",
   "purpose": "Generate static-site files with editable blog landing precedence, shared article data and unique sitemap routes.",
   "confidence": "verified",
-  "reviewed_hash": "ae76b2a01ca6",
+  "reviewed_hash": "c4d74631bf18",
   "symbols": {
     "AppBackendServerConfig": {
       "purpose": "Public app-backend settings baked into server.js (URL, anon key, VAPID public key, notifications flag, expected schema version + tables).",
@@ -187,7 +187,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="ae76b2a01ca6" review_status="verified">
+<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="c4d74631bf18" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -351,6 +351,7 @@ Static/public template changes require republishing existing customer sites. Kee
 - server/worker/templates/__tests__/scaffold.test.ts
 - server/worker/templates/__tests__/server-js-snapshot.test.ts
 - server/worker/templates/__tests__/server-template.test.ts
+- server/worker/templates/__tests__/visit-stats-beacon.test.ts
 - server/worker/templates/__tests__/wristband-profile.test.ts
 - src/lib/__tests__/exported-error-boundary.runtime.test.tsx
 - src/lib/__tests__/stale-chunk-guard.parity.test.ts

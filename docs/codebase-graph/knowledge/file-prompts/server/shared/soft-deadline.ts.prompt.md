@@ -36,8 +36,10 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- server/stats/index.ts::shutdown (calls, medium)
 - <- server/web/index.ts::start (calls, medium)
 - <- server/worker/index.ts (calls, medium)
+- <- server/stats/index.ts (imports, medium)
 - <- server/web/index.ts (imports, medium)
 - <- server/worker/index.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->

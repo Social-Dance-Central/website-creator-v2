@@ -144,9 +144,7 @@ describe("SEOPanel coverage gaps", () => {
       const user = userEvent.setup();
       const { updatePage } = renderPanel(makePage({ robots_follow: true }));
       await user.click(screen.getByText("Search engine crawling"));
-      const switches = screen.getAllByRole("switch");
-      // Second switch is robots_follow
-      await user.click(switches[1]!);
+      await user.click(screen.getByRole("switch", { name: "Follow links" }));
       expect(updatePage).toHaveBeenCalledWith({ robots_follow: false });
     });
   });

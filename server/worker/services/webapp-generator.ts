@@ -64,6 +64,7 @@ import {
   BLOG_PAGE,
   BLOG_POST_PAGE,
   profilePageConfig,
+  type VisitStatsConfig,
   scheduledBlogServerEntries,
 } from "../templates/scaffold.js";
 import { splitScheduledBlogRows } from "../../shared/blog-order.js";
@@ -445,6 +446,21 @@ function collectIndexCss(projectRoot: string): InMemoryFile | null {
 
 // ── Media strategy ────────────────────────────────────────────────────────────
 
+/** The production stats service's beacon endpoint (server/stats/app.ts). */
+const DEFAULT_VISIT_STATS_URL = "https://statswebsitecreator.socialdancecentral.com/hit";
+
+/**
+ * The published site's visitor statistics (Analytics tab → Visitors): on unless the owner
+ * switched `visit_stats_enabled` off. The endpoint is VISIT_STATS_URL, else the production
+ * stats service in production; a non-production worker without it bakes no beacon.
+ */
+export function visitStatsConfig(page: Record<string, unknown>): VisitStatsConfig | undefined {
+  if (page.visit_stats_enabled === false || typeof page.id !== "string") return undefined;
+  const endpoint = env.VISIT_STATS_URL ?? (env.NODE_ENV === "production" ? DEFAULT_VISIT_STATS_URL : undefined);
+  if (!endpoint || endpoint === "off") return undefined;
+  return { endpoint, pageId: page.id };
+}
+
 /**
  * True when R2 object storage is configured for this worker. Reads the
  * validated `env` (server/worker/config/env.ts) rather than raw `process.env`
@@ -654,7 +670,7 @@ export async function generateWebapp(
       buildId,
       builtAt,
       liveScores: liveScoresUrl !== "" || liveScoresFromBackend,
-    });
+    }, visitStatsConfig(pageRecord));
     files.push({ path: "index.html", content: indexHtml, encoding: "utf8" });
 
     // ── Step 4a: /favicon.ico ─────────────────────────────────────────────────

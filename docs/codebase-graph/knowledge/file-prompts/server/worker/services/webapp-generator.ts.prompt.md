@@ -6,7 +6,7 @@
   "path": "server/worker/services/webapp-generator.ts",
   "purpose": "Assemble complete exported sites with saved form configurations and reproducible package/build artifacts.",
   "confidence": "verified",
-  "reviewed_hash": "6e90c5499700",
+  "reviewed_hash": "667c6b8c321f",
   "symbols": {
     "collectIndexCss": {
       "purpose": "Read src/index.css from project root into an InMemoryFile, or return null if absent",
@@ -67,7 +67,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/webapp-generator.ts" language="ts" blast_radius="medium" current_hash="6e90c5499700" review_status="verified">
+<file_context path="server/worker/services/webapp-generator.ts" language="ts" blast_radius="medium" current_hash="667c6b8c321f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -91,6 +91,7 @@
 - [fn] generateBlogDataFile — Emit src/data/blogData.ts with sanitized blog posts typed as BlogPost[] plus blogData alias [verified]
 - [fn] generateScheduledBlogDataFile — Emit the export's scheduled-posts data module — scheduled posts for the SSR prerender only (never imported by the client bundle). [verified]
 - [fn] collectIndexCss — Read src/index.css from project root into an InMemoryFile, or return null if absent [verified]
+- [fn] visitStatsConfig (exported) — The published site's visitor statistics (Analytics tab → Visitors): on unless the owner switched `visit_stats_enabled` off. [docstring]
 - [fn] isR2Configured (exported) — Return true when R2_ENDPOINT, R2_ACCESS_KEY and R2_SECRET_KEY are all set on the VALIDATED worker env [verified]
 - [fn] shouldEmbedMedia (exported) — Return true only when R2 is NOT configured — the exported site then ships media on disk instead of pointing at R2/CDN URLs [verified]
 - [fn] generateWebapp (exported) — Main entry point: run 12 ordered steps to produce GenerateWebappOutput (files[], mediaFiles[], errors[], success) [verified]
@@ -192,6 +193,7 @@ Manifest path validation is covered by the collector tests; the generator no lon
 - server/worker/services/__tests__/sentry-export-safety.test.ts
 - server/worker/services/__tests__/webapp-generator.test.ts
 - server/worker/templates/__tests__/generated-project.test.ts
+- server/worker/templates/__tests__/visit-stats-beacon.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 Run: `npx vitest run server/worker/services/__tests__/webapp-generator.test.ts server/worker/services/__tests__/export-import-resolution.test.ts`

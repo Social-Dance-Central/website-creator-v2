@@ -71,6 +71,27 @@ first extend the transform rule's match to the collab host (e.g.
 set `CLOUDFLARE_ORIGIN_SECRET` (the same value) on the collab service. A Cloudflare rate-limit
 rule on the collab host's `/api/session` and `/api/flush` is the other option.
 
+### Stats service (required setup)
+
+The visitor statistics service (`server/stats`, Railway service `stats`) receives the
+cookieless page-view beacon of every published site at
+`https://statswebsitecreator.socialdancecentral.com/hit`
+(the export bakes that address; override with the worker's `VISIT_STATS_URL`). It is a separate
+service so editor deploys never restart it. It **needs Cloudflare in front**:
+
+1. Add the custom domain `statswebsitecreator.socialdancecentral.com` to the `stats` service in the Railway
+   dashboard and point a **proxied** (orange) DNS record at it.
+2. Extend the origin-secret transform rule to the stats host, e.g.
+   `http.host in {"websitecreator.socialdancecentral.com" "statswebsitecreator.socialdancecentral.com"}`.
+3. Set `CLOUDFLARE_ORIGIN_SECRET` (same value), `SUPABASE_SERVICE_ROLE_KEY` and
+   `VITE_SUPABASE_URL` on the `stats` service. In production it refuses to boot without the
+   secret: without it every visitor's address is the shared Cloudflare edge, so all visitors
+   would count as one and share one rate-limit bucket.
+4. Keep IP geolocation on (the default): `CF-IPCountry` is the visitor's country.
+
+Check: `GET /health` answers 200; a `POST /hit` without the header answers 403 through the
+Railway URL and 400 (empty body) through Cloudflare.
+
 ## Rollout verification
 
 Deploy the code first with the variable unset, create and enable the Cloudflare transform, and only
