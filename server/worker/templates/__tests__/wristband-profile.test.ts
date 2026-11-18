@@ -168,7 +168,7 @@ describe("renderProfilePage", () => {
     // Matched on the profile name against the baked keys (name + aliases), like the schedule.
     const artistsPage = { ...page, artists: [{ keys: ["ana <dancer>", "ana"], photo: "https://media.example/ana.jpg" }] };
     const borrowed = block.renderProfilePage(artistsPage, "ok", { ...profile, photoUrl: "" }, ID);
-    expect(borrowed).toContain('<img class="photo" src="https://media.example/ana.jpg"');
+    expect(borrowed).toContain('<span class="photo"><img src="https://media.example/ana.jpg"');
     // The profile's own photo still wins when it has one.
     const own = block.renderProfilePage(artistsPage, "ok", profile, ID);
     expect(own).toContain('src="https://cdn.example/a.jpg?x=1&amp;y=2"');
@@ -184,7 +184,7 @@ describe("renderProfilePage", () => {
     const artistsPage = { ...page, artists: [{ keys: ["aaron"], photo: "https://media.example/aaron.webp" }] };
     const base = { photoUrl: "", bio: "", instagram: "", website: "", linkImage: "", team: "" };
     const full = block.renderProfilePage(artistsPage, "ok", { ...base, name: "Aaron Bradley-Bevan" }, ID);
-    expect(full).toContain('<img class="photo" src="https://media.example/aaron.webp"');
+    expect(full).toContain('<span class="photo"><img src="https://media.example/aaron.webp"');
     // The heading shows only the first name, though the photo matched on the full name.
     expect(full).toContain("<h1>Aaron</h1>");
     expect(full).not.toContain("Bradley-Bevan");
@@ -257,7 +257,7 @@ describe("renderProfilePage", () => {
     expect(html).not.toMatch(/points/i);
     // With a photo, the emblem is pinned to it.
     const withPhoto = block.renderProfilePage({ ...page, teams }, "ok", { ...profile, team: "Piroufae" }, ID);
-    expect(withPhoto).toContain('<img class="photo" src="https://cdn.example/a.jpg?x=1&amp;y=2" alt="" width="136" height="136" /><img class="badge" src="https://media.example/emblem.webp" alt="" />');
+    expect(withPhoto).toContain('<span class="photo"><img src="https://cdn.example/a.jpg?x=1&amp;y=2" alt="" width="136" height="136" /></span><img class="badge" src="https://media.example/emblem.webp" alt="" />');
   });
 
   it("shows an emblem whose file name has spaces, parentheses or quotes (escaped in the img, never in CSS)", () => {
