@@ -6,7 +6,7 @@
   "path": "server/worker/services/webapp-generator.ts",
   "purpose": "Assemble complete exported sites with saved form configurations and reproducible package/build artifacts.",
   "confidence": "verified",
-  "reviewed_hash": "2473c7357190",
+  "reviewed_hash": "31f0263b9cea",
   "symbols": {
     "collectIndexCss": {
       "purpose": "Read src/index.css from project root into an InMemoryFile, or return null if absent",
@@ -59,7 +59,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/webapp-generator.ts" language="ts" blast_radius="medium" current_hash="2473c7357190" review_status="verified">
+<file_context path="server/worker/services/webapp-generator.ts" language="ts" blast_radius="medium" current_hash="31f0263b9cea" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -81,6 +81,7 @@
 - [fn] generatePageDataFile — Emit src/data/pageData.ts with sanitized page data typed as Page [verified]
 - [fn] generateBlogDataFile — Emit src/data/blogData.ts with sanitized blog posts typed as BlogPost[] plus blogData alias [verified]
 - [fn] collectIndexCss — Read src/index.css from project root into an InMemoryFile, or return null if absent [verified]
+- [fn] visitStatsConfig (exported) — The published site's visitor statistics (Analytics tab → Visitors): on unless the owner switched `visit_stats_enabled` off. [docstring]
 - [fn] isR2Configured (exported) — Return true when R2_ENDPOINT, R2_ACCESS_KEY and R2_SECRET_KEY are all set on the VALIDATED worker env [verified]
 - [fn] shouldEmbedMedia (exported) — Return true only when R2 is NOT configured — the exported site then ships media on disk instead of pointing at R2/CDN URLs [verified]
 - [fn] generateWebapp (exported) — Main entry point: run 12 ordered steps to produce GenerateWebappOutput (files[], mediaFiles[], errors[], success) [verified]
@@ -181,6 +182,7 @@ Manifest path validation is covered by the collector tests; the generator no lon
 - server/worker/services/__tests__/sentry-export-safety.test.ts
 - server/worker/services/__tests__/webapp-generator.test.ts
 - server/worker/templates/__tests__/generated-project.test.ts
+- server/worker/templates/__tests__/visit-stats-beacon.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 Run: `npx vitest run server/worker/services/__tests__/webapp-generator.test.ts server/worker/services/__tests__/export-import-resolution.test.ts`

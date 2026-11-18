@@ -15,7 +15,7 @@ migration runs against the environment automatically. A handful of older migrati
 "APPLY MANUALLY"; that wording is stale — ignore it. See [`AGENTS.md`](../AGENTS.md#change-the-database)
 for the full mechanics, including the silent-skip hazard on duplicate version prefixes.
 
-Current as of migration `20261109120000_add_app_highlight_section_type.sql` (67 migrations).
+Current as of migration `20261118120000_page_visit_stats.sql` (68 migrations).
 `scripts/__tests__/supabase-readme-current.test.ts` fails when this line does not name the newest file in
 `supabase/migrations/`, so extend this index in the same PR that adds a migration.
 
@@ -76,6 +76,7 @@ precedence over its function and RLS rows:
 | `20261108120000_add_store_section_type.sql` | Adds `store` to `section_type_v2` (the Store section: products imported from The Role Rotation Store, a basket and one checkout link). |
 | `20261108120500_app_store_admin_only.sql` | **Owns `protect_page_settings_admin_fields` at head.** Adds `app_store` (the Store plugin switch, which works on websites and apps) to the admin-only keys. `clone_page` is unchanged: a clone keeps its plugin switches. |
 | `20261109120000_add_app_highlight_section_type.sql` | Adds `app_highlight` to `section_type_v2` (the Highlight section: the festival app's spot under the points, a logo or one switched-on button with its own HTML and CSS). |
+| `20261118120000_page_visit_stats.sql` | Creates `page_visit_stats` (daily visitor counters per page, dimension and value from the published sites' cookieless beacon), `record_page_visit_stats` (service role only: adds one flush of counters, dropping rows for pages that do not exist) and `get_page_visit_stats` (SECURITY INVOKER: the editor's Visitors panel totals and top values, under RLS). |
 
 See [Recovery and release operations](../docs/recovery-and-release.md) for migration ordering,
 local history reconciliation and compatibility requirements.
@@ -91,7 +92,7 @@ rg -n --no-heading -o 'CREATE (?:OR REPLACE )?FUNCTION\s+(?:public\.)?([a-z_0-9]
   -r '$1' supabase/migrations | sort
 ```
 
-74 `CREATE [OR REPLACE] FUNCTION` statements define 34 distinct functions. The **owning** migration
+76 `CREATE [OR REPLACE] FUNCTION` statements define 36 distinct functions. The **owning** migration
 is the last one in filename order; earlier ones are superseded. `save_full_page_v2` (and its
 `save_full_page_v2_legacy_writer` implementation) were subsequently DROPPED by
 `20260921010000_skip_orphan_section_translations.sql` and are no longer live.
@@ -110,6 +111,7 @@ is the last one in filename order; earlier ones are superseded. `save_full_page_
 | `deactivate_page_collaboration` | `20260917070000_deactivate_collab_require_match.sql` | — |
 | `get_full_page` | `20260609000000_admin_full_page_access.sql` | `20260419000000`, `20260601120000` |
 | `get_full_page_service` | `20260929000000_full_page_service_skip_blog.sql` | `20260601120000` |
+| `get_page_visit_stats` | `20261118120000_page_visit_stats.sql` | — |
 | `get_page_owner_email` | `20260917000000_pin_search_path_authz_predicates.sql` | `20260611000000` |
 | `has_role` | `20260916000000_security_hardening_followup.sql` | `20260602000000` |
 | `import_full_page` | `20260509000000_add_section_columns_and_save_rpc.sql` | `20260419000000` |
@@ -121,6 +123,7 @@ is the last one in filename order; earlier ones are superseded. `save_full_page_
 | `protect_page_settings_admin_fields` | `20261108120500_app_store_admin_only.sql` | `20261031100000`, `20261101130000`, `20261105120000`, `20261108090000` |
 | `protect_section_page_identity` | `20260910030000_section_page_identity.sql` | — |
 | `persist_page_ydoc` | `20260917050000_collab_schema_write_fence.sql` | — |
+| `record_page_visit_stats` | `20261118120000_page_visit_stats.sql` | — |
 | `reset_nav_validation_marker` | `20260911030000_navigation_trigger_perf.sql` | — |
 | `save_full_page` | **DROPPED by `20260921030000_drop_dead_save_full_page.sql`** (it had been a reload-required tombstone since `20260910010000`; `save_full_page_service` is the only writer) | last defined `20260910010000`; earlier `20260910000000`, `20260509000000`, `20260530000000`, `20260602000000`, `20260612000001`, `20260731000000` |
 | `save_full_page_service` | `20260921010000_skip_orphan_section_translations.sql` | `20260917020000` |
@@ -273,6 +276,15 @@ granted SECURITY DEFINER RPCs. RLS is enabled with no client policies, and
 `authority_epoch` fences rollback generations; `schema_version` and the RPC-only write boundary
 prevent an older service binary from downgrading a newer document.
 
+### `page_visit_stats`
+
+| Policy | Command | Predicate | Owning migration |
+|---|---|---|---|
+| Page viewers can read visit stats | SELECT (authenticated) | `current_user_can_access_page(page_id)` | `20261118120000` |
+
+`authenticated` has SELECT only; writes go through `record_page_visit_stats`, executable by
+`service_role` alone (the stats service, `server/stats`).
+
 ### `export_jobs` and `themes`
 
 | Policy | Command | Predicate | Owning migration |
@@ -324,7 +336,7 @@ text, with no database required.
 The first ten are created in `20260419000000_greenfield_schema.sql`: `themes`, `pages_v2`,
 `page_settings`, `sections`, `section_translations`, `page_translations`, `blog_posts`,
 `page_collaborators`, `user_roles`, `export_jobs`. `page_ydoc` is created in
-`20260917010000_page_ydoc.sql`.
+`20260917010000_page_ydoc.sql`, `page_visit_stats` in `20261118120000_page_visit_stats.sql`.
 
 There is no generated `Database` TypeScript type in the repo — the Supabase clients are untyped.
 `npm run db:types` regenerates `src/types/database.generated.ts` from a running local stack; nothing

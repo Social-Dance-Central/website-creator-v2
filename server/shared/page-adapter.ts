@@ -259,7 +259,7 @@ export const SETTINGS_JSONB_FIELDS = [
   "posthog_enabled", "posthog_api_key", "posthog_api_host", "posthog_consent_mode",
   "meta_pixel_enabled", "meta_pixel_id",
   "google_tags_enabled", "ga4_measurement_id", "google_ads_id", "google_ads_conversion_label",
-  "google_ads_phone_conversion_label",
+  "google_ads_phone_conversion_label", "visit_stats_enabled",
   "ga4_lead_event", "ga4_lead_whatsapp_event", "ga4_lead_phone_event",
   "focus_keyword", "canonical_url", "robots_follow",
   "og_title", "og_description", "og_image_alt", "twitter_card_type",

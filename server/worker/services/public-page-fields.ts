@@ -106,4 +106,7 @@ export const NON_PUBLIC_PAGE_FIELDS = [
   // sheet) and the published app's origin the announcement composer sends to.
   "app_wristband_url",
   "app_published_url",
+  // Visitor statistics switch: the export bakes the beacon into index.html (or leaves it
+  // out); the site's bundle never reads it.
+  "visit_stats_enabled",
 ] as const;

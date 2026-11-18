@@ -74,6 +74,7 @@ done
 "${db_test_psql[@]}" -f - < "$db_test_repo/supabase/tests/remediation.sql"
 "${db_test_psql[@]}" -f - < "$db_test_repo/supabase/tests/clone-page.sql"
 "${db_test_psql[@]}" -f - < "$db_test_repo/supabase/tests/admin-only-page-settings.sql"
+"${db_test_psql[@]}" -f - < "$db_test_repo/supabase/tests/page-visit-stats.sql"
 
 "${db_test_psql[@]}" -f - < "$db_test_repo/supabase/tests/concurrent-section-writer.sql" \
   >"$db_test_root/concurrent-writer.log" 2>&1 &

@@ -8,6 +8,8 @@
     "server/worker/instrument.ts!",
     "server/collab/index.ts!",
     "server/collab/instrument.ts!",
+    "server/stats/index.ts!",
+    "server/stats/instrument.ts!",
     "server/start-all.mjs!",
     "scripts/export-local.ts!",
     "src/i18n/dynamic-keys.ts!",

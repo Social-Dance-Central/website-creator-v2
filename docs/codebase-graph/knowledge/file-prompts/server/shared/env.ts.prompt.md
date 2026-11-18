@@ -6,7 +6,7 @@
   "path": "server/shared/env.ts",
   "purpose": "Declare and export Zod schemas for server environment variables shared by the web server and export worker, plus an eagerly-parsed sharedEnv for modules used by both processes.",
   "confidence": "verified",
-  "reviewed_hash": "f66f392a90f3",
+  "reviewed_hash": "012faea7b404",
   "symbols": {
     "BaseEnv": {
       "purpose": "Inferred TypeScript type for the fully-parsed base (cross-process) environment.",
@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/env.ts" language="ts" blast_radius="medium" current_hash="f66f392a90f3" review_status="verified">
+<file_context path="server/shared/env.ts" language="ts" blast_radius="medium" current_hash="012faea7b404" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
