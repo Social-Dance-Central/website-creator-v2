@@ -10,7 +10,7 @@ exports[`exported server.js > differs from the default only in the ten substitut
   "const LIVE_SCORES_URL = "https://media.example.com/live-scores/abc.json";",
   "const APP_BACKEND = {"url":"https://abcdefghijklmnopqrst.supabase.co","anonKey":"anon","pushPublicKey":"pub","notifications":true,"liveScores":false,"expectedSchemaVersion":"<EXPECTED_APP_SCHEMA_VERSION>","tables":["attendees"]};",
   "const APP_REMINDERS = {"leadMinutes":10,"sessions":[{"key":"s/1","at":1767225600000,"title":"Workshop","body":"Starts at 10:00","url":"/schedule"}]};",
-  "const PROFILE_PAGE = {"siteName":"Fest","logo":"https://media.example.com/logo.png","lang":"en","accent":"#f00","fontHeading":"Orbitron","teams":[{"name":"Reds","fullName":"The Reds","color":"#f00","emblem":"","background":""}],"artists":[{"keys":["dj spark","spark"],"photo":"https://media.example.com/dj.jpg"}]};",
+  "const PROFILE_PAGE = {"siteName":"Fest","logo":"https://media.example.com/logo.png","lang":"en","accent":"#f00","fontHeading":"Orbitron","teams":[{"name":"Reds","fullName":"The Reds","color":"#f00","emblem":"","background":""}],"artists":[{"keys":["dj spark","spark"],"photo":"https://media.example.com/dj.jpg","linkImage":"https://media.example.com/dj-card.jpg","linkUrl":"https://dj.example.com"}]};",
   "const SCHEDULED_BLOG = [{"slug":"later","at":1767225600000,"post":{"slug":"later","title":"Later"},"sitemap":"  <url>…</url>","llms":"- [Later](/blog/later)"}];",
 ]
 `;

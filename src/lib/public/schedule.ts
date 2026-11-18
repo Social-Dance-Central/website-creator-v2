@@ -84,6 +84,9 @@ export interface PublicScheduleArtist {
   keys: string[];
   /** Photo size relative to the others (1 = default; editor "Photo size" %, clamped 0.5–2). */
   scale: number;
+  /** The artist's public-profile card: `linkImage` opens `linkUrl` (both set, else no card). "" when unset. */
+  linkImage: string;
+  linkUrl: string;
 }
 
 export interface PublicScheduleSession {
@@ -239,6 +242,8 @@ export function toSchedule(content: ScheduleContentInput, language?: string): Pu
       photo,
       keys: [name, ...aliases].map((k) => k.toLowerCase()),
       scale: artistScale(item.size),
+      linkImage: nonEmpty(item.linkImage) ?? "",
+      linkUrl: nonEmpty(item.linkUrl) ?? "",
     }];
   });
   const roomIds = new Set(rooms.map((r) => r.id));

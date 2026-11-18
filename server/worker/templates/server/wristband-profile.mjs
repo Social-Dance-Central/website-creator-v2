@@ -164,11 +164,23 @@ function renderProfilePage(page, state, profile, id) {
   /** @type {string} */
   let body;
   if (state === "ok" && profile) {
-    // The artist's link box (schema 26): an image that opens their webpage. Only when both the
-    // image and the webpage are set; the image then stands in for the plain website link below.
-    const box = profile.linkImage && profile.website
-      ? '<a class="imgbox" rel="noopener nofollow" href="' + escapeHtml(profile.website) + '">' +
-        '<img src="' + escapeHtml(profile.linkImage) + '" alt="' + escapeHtml(profile.name) + '" /></a>'
+    // The schedule/poster artist matched by name (keys = name + aliases), leniently
+    // (src/lib/public/schedule.ts artistByName): a roster name that is the leading run of words of
+    // the full profile name counts ("Aaron" matches "Aaron Bradley-Bevan"), spacing/hyphens ignored.
+    // Its photo and its link card (editor Schedule → Artists) dress the profile.
+    const nameKey = matchKey(profile.name);
+    const artist = nameKey && Array.isArray(page.artists)
+      ? page.artists.find(function (a) { return a && Array.isArray(a.keys) && a.keys.some(function (k) { return nameLeads(nameKey, matchKey(k)); }); }) || null
+      : null;
+    // The link card: the artist's own (Schedule → Artists) first, else the attendee's (schema 26);
+    // shown only when both an image and a webpage are set — it stands in for the plain website link.
+    const aImg = artist ? imgUrl(artist.linkImage) : "";
+    const aUrl = artist ? imgUrl(artist.linkUrl) : "";
+    const boxImage = aImg && aUrl ? aImg : profile.linkImage;
+    const boxUrl = aImg && aUrl ? aUrl : profile.website;
+    const box = boxImage && boxUrl
+      ? '<a class="imgbox" rel="noopener nofollow" href="' + escapeHtml(boxUrl) + '">' +
+        '<img src="' + escapeHtml(boxImage) + '" alt="' + escapeHtml(profile.name) + '" /></a>'
       : "";
     /** @type {string[]} */
     const links = [];
@@ -180,18 +192,8 @@ function renderProfilePage(page, state, profile, id) {
       try { label = new URL(profile.website).hostname; } catch { /* keep the url */ }
       links.push('<a class="link" rel="noopener nofollow" href="' + escapeHtml(profile.website) + '">' + escapeHtml(label) + "</a>");
     }
-    // The photo: the profile's own, else — for an artist — the schedule/poster photo whose keys
-    // (the artist's name and aliases) match the profile name, leniently (src/lib/public/schedule.ts
-    // artistByName): a roster name that is the leading run of words of the full profile name counts
-    // ("Aaron" matches "Aaron Bradley-Bevan"), and hyphen/spacing differences are ignored.
-    let photo = profile.photoUrl;
-    if (!photo && Array.isArray(page.artists)) {
-      const nameKey = matchKey(profile.name);
-      const match = nameKey && page.artists.find(function (a) {
-        return a && Array.isArray(a.keys) && a.keys.some(function (k) { return nameLeads(nameKey, matchKey(k)); });
-      });
-      if (match) photo = imgUrl(match.photo);
-    }
+    // The photo: the profile's own, else the matched artist's schedule/poster photo.
+    const photo = profile.photoUrl || (artist ? imgUrl(artist.photo) : "");
     // The photo when there is one (the emblem pinned to it), else the emblem alone, else the initial.
     const portrait = photo
       ? '<div class="portrait"><img class="photo" src="' + escapeHtml(photo) + '" alt="" width="136" height="136" />' +
@@ -253,10 +255,10 @@ function renderProfilePage(page, state, profile, id) {
     ".bio{font-size:16px;line-height:1.45;margin:2px 0 0;opacity:.92;white-space:pre-line;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}" +
     ".links{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:2px 0 0}" +
     ".link{display:inline-flex;align-items:center;gap:8px;color:#fff;font-size:16px;font-weight:600;text-decoration:none;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:9px 18px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}" +
-    // The artist's link box (schema 26): a tappable image that opens their webpage. Fits the
-    // card width, its height following the screen so the whole profile still fits one phone.
-    ".imgbox{display:block;width:100%;max-width:340px;margin:4px auto 0;border-radius:18px;overflow:hidden;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);box-shadow:0 0 24px " + tint(40) + ",0 8px 20px rgba(0,0,0,.45)}" +
-    ".imgbox img{display:block;width:100%;height:auto;" + fit("max-height", 96, 22, 220) + ";object-fit:cover}" +
+    // The artist's link box (schema 26): a big, centred, tappable image that opens their
+    // webpage — shown WHOLE (no crop) so a logo/branding at the edge of the image is visible.
+    ".imgbox{display:block;width:100%;max-width:min(94%,440px);margin:10px auto 0;border-radius:18px;overflow:hidden;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);box-shadow:0 0 30px " + tint(45) + ",0 10px 24px rgba(0,0,0,.5)}" +
+    ".imgbox img{display:block;width:100%;height:auto;object-fit:contain}" +
     ".app{display:block;width:100%;max-width:440px;margin:0 auto;box-sizing:border-box;background:linear-gradient(rgba(0,0,0,.18),rgba(0,0,0,.18))," + color + ";color:#fff;" +
     "font-family:" + headingFamily + "system-ui,sans-serif;font-size:16px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;text-shadow:0 1px 2px rgba(0,0,0,.5);" +
     "border-radius:999px;padding:14px 26px;box-shadow:0 0 28px " + tint(55) + "}" +

@@ -1012,7 +1012,7 @@ describe("express-server runtime: /:wristbandId", () => {
     expect(res.headers["cache-control"]).toBe("no-cache");
     expect(res.headers["x-robots-tag"]).toBe("noindex");
     expect(res.text).toContain('<meta name="robots" content="noindex" />');
-    expect(res.text).toContain("Ana &lt;img src=x onerror=alert(1)&gt;");
+    expect(res.text).toContain("<h1>Ana</h1>"); // first name only; the XSS payload in the rest is never shown (see below)
     expect(res.text).toContain("Loves &lt;b&gt;bachata&lt;/b&gt; &amp; more");
     expect(res.text).toContain('href="https://instagram.com/ana.dance"');
     expect(res.text).toContain("Fest &lt;App&gt;");

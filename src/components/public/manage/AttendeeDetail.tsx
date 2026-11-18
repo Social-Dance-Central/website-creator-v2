@@ -66,6 +66,10 @@ export function AttendeeDetail({
   const text = useManageText();
   const teams = useContext(ManageTeamsContext);
   const artists = useContext(ManageArtistsContext);
+  // The schedule/poster artist this person matches (by name): their photo and link card dress the
+  // preview, the artist's own link card (Schedule → Artists) winning over the attendee's (schema 26).
+  const artist = artistByName(artists, attendee.name);
+  const artistLink = artist?.linkImage && artist.linkUrl ? artist : null;
   const [preview, setPreview] = useState(false);
   const [scanning, setScanning] = useState(false);
   const [reason, setReason] = useState<WristbandReplaceReason>("lost");
@@ -365,10 +369,10 @@ export function AttendeeDetail({
                 instagram={attendee.instagram}
                 team={findTeam(teams, attendee.team)}
                 teamName={attendee.team}
-                photoUrl={attendee.photo_url ?? artistByName(artists, attendee.name)?.photo}
+                photoUrl={attendee.photo_url ?? artist?.photo}
                 bio={attendee.bio}
-                website={attendee.website}
-                linkImage={attendee.link_image_url}
+                website={artistLink ? artistLink.linkUrl : attendee.website}
+                linkImage={artistLink ? artistLink.linkImage : attendee.link_image_url}
               />
               {!attendee.profile_public && (
                 <p className="fixed inset-x-0 top-0 z-[60] bg-black/70 px-4 py-2 text-center text-xs text-white" data-testid="preview-private-note">

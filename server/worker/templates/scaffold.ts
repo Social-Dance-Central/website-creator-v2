@@ -50,7 +50,7 @@ export interface ProfilePageConfig {
    * artist whose public profile has no photo of its own shows this one — the same picture as
    * the schedule and the poster — matched on the profile name against `keys` (name + aliases).
    */
-  artists: { keys: string[]; photo: string }[];
+  artists: { keys: string[]; photo: string; linkImage: string; linkUrl: string }[];
 }
 
 /**
@@ -111,7 +111,7 @@ function profileArtists(pageData: Record<string, unknown>): ProfilePageConfig["a
         const dedupe = keys.join("\u0000");
         if (seen.has(dedupe) || out.length >= 500) continue;
         seen.add(dedupe);
-        out.push({ keys, photo });
+        out.push({ keys, photo, linkImage: toStr(a.linkImage, "").trim(), linkUrl: toStr(a.linkUrl, "").trim() });
       }
     }
   }

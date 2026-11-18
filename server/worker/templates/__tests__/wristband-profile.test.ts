@@ -193,6 +193,18 @@ describe("renderProfilePage", () => {
     expect(other).not.toContain("media.example/aaron.webp");
   });
 
+  it("uses the artist's own link card (Schedule → Artists) over the attendee's, matched by name", () => {
+    const artistsPage = { ...page, artists: [{ keys: ["ana"], photo: "https://media.example/ana.webp", linkImage: "https://media.example/ana-card.webp", linkUrl: "https://ana.example/getaway" }] };
+    // The profile also carries its own (attendee) website + link image; the artist's card wins.
+    const html = block.renderProfilePage(artistsPage, "ok", { ...profile, linkImage: "https://cdn.example/own.png" }, ID);
+    expect(html).toMatch(/<a class="imgbox" rel="noopener nofollow" href="https:\/\/ana\.example\/getaway"><img src="https:\/\/media\.example\/ana-card\.webp"/);
+    expect(html).not.toContain("cdn.example/own.png");
+    // With only an image (no link url) the artist card does not show; it falls back to the attendee's box.
+    const noUrl = { ...page, artists: [{ keys: ["ana"], photo: "https://media.example/ana.webp", linkImage: "https://media.example/ana-card.webp", linkUrl: "" }] };
+    const fallback = block.renderProfilePage(noUrl, "ok", { ...profile, linkImage: "https://cdn.example/own.png" }, ID);
+    expect(fallback).toContain('href="https://ana.example/me"><img src="https://cdn.example/own.png"');
+  });
+
   it("shows no link box without both an image and a website", () => {
     expect(block.renderProfilePage(page, "ok", { ...profile, linkImage: "https://cdn.example/promo.png", website: "" }, ID)).not.toContain('class="imgbox"');
     expect(block.renderProfilePage(page, "ok", { ...profile, linkImage: "" }, ID)).not.toContain('class="imgbox"');
