@@ -99,27 +99,25 @@ export function Workspace({ api, session, device, page }: WorkspaceProps) {
   return (
     <>
       {role === "admin" && (
-        <div className="mb-4" data-testid="view-as">
-          <div className="flex items-center gap-2">
-            <span className="shrink-0 text-sm font-semibold text-muted-foreground">{text("viewAs")}</span>
-            <div className="grid flex-1 grid-cols-3 gap-1 rounded-full border border-border p-1" role="group" aria-label={text("viewAs")}>
-              {(["admin", "door", "score"] as const).map((r) => (
-                <button
-                  key={r}
-                  type="button"
-                  aria-pressed={view === r}
-                  onClick={() => {
-                    setView(r);
-                    saveManageChoice(device.store, device.key, "view", r);
-                  }}
-                  className={`rounded-full px-2 py-1.5 text-sm font-semibold ${view === r ? "bg-foreground text-background" : ""}`}
-                >
-                  {text(ROLE_TEXT[r])}
-                </button>
-              ))}
-            </div>
+        <div className="mb-4 flex flex-wrap items-center justify-end gap-x-2 gap-y-1" data-testid="view-as">
+          <span className="text-xs font-medium text-muted-foreground">{text("viewAs")}</span>
+          <div className="inline-grid grid-cols-3 gap-0.5 rounded-full border border-border p-0.5" role="group" aria-label={text("viewAs")}>
+            {(["admin", "door", "score"] as const).map((r) => (
+              <button
+                key={r}
+                type="button"
+                aria-pressed={view === r}
+                onClick={() => {
+                  setView(r);
+                  saveManageChoice(device.store, device.key, "view", r);
+                }}
+                className={`rounded-full px-2.5 py-1 text-xs font-semibold ${view === r ? "bg-foreground text-background" : "text-muted-foreground"}`}
+              >
+                {text(ROLE_TEXT[r])}
+              </button>
+            ))}
           </div>
-          {view !== "admin" && <p className="mt-2 text-sm text-muted-foreground">{text("viewAsHint", { role: text(ROLE_TEXT[view]) })}</p>}
+          {view !== "admin" && <p className="w-full text-right text-xs text-muted-foreground">{text("viewAsHint", { role: text(ROLE_TEXT[view]) })}</p>}
         </div>
       )}
       {shown === "score" ? (
@@ -183,7 +181,7 @@ function ListWorkspace({ api: projectApi, session, device, page, isAdmin }: Work
 
   return (
     <ManageTeamsContext.Provider value={teams}>
-      <nav className={`mb-4 ${isAdmin ? "flex" : "grid grid-cols-2"} gap-1 rounded-full border border-border p-1`} aria-label={text("sections")}>
+      <nav className={`mb-4 grid gap-1 border border-border p-1 ${isAdmin ? "grid-cols-3 rounded-2xl" : "grid-cols-2 rounded-full"}`} aria-label={text("sections")}>
         {(
           [
             ["scan", text("tabScan"), ScanLine],
@@ -198,9 +196,9 @@ function ListWorkspace({ api: projectApi, session, device, page, isAdmin }: Work
               setTab(id);
             }}
             aria-current={tab === id ? "page" : undefined}
-            className={`inline-flex min-w-0 flex-auto items-center justify-center gap-2 rounded-full px-3 py-2 text-sm font-semibold ${tab === id ? "bg-primary text-primary-foreground" : ""}`}
+            className={`inline-flex min-w-0 items-center justify-center gap-1.5 rounded-full px-2 py-2 text-sm font-semibold ${tab === id ? "bg-primary text-primary-foreground" : ""}`}
           >
-            <Icon className={`h-4 w-4 shrink-0 ${isAdmin ? "hidden min-[430px]:block" : ""}`} aria-hidden="true" /> <span className="truncate">{label}</span>
+            <Icon className="h-4 w-4 shrink-0" aria-hidden="true" /> <span className="truncate">{label}</span>
             {id === "attendees" && attendees && !isAdmin && <span className="text-xs opacity-80">({attendees.length})</span>}
           </button>
         ))}
