@@ -6,7 +6,7 @@
   "path": "src/components/public/account/PublicProfileCard.tsx",
   "purpose": "The attendee's public profile as a branded festival card (team artwork/emblem or photo, heading-font name, team colour, Instagram, bio, website, and an artist's link-image box); the account live preview and the /manage admin preview.",
   "confidence": "verified",
-  "reviewed_hash": "40b789a044c4",
+  "reviewed_hash": "f4500e4d0daa",
   "symbols": {
     "PublicProfileCard": {
       "purpose": "Presentational card; falls back to the accent colour without a team. Optional photoUrl/bio/website/linkImage render the richer profile; linkImage+website become the artist link box (schema 26).",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/account/PublicProfileCard.tsx" language="tsx" blast_radius="medium" current_hash="40b789a044c4" review_status="verified">
+<file_context path="src/components/public/account/PublicProfileCard.tsx" language="tsx" blast_radius="medium" current_hash="f4500e4d0daa" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

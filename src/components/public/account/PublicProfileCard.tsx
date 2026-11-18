@@ -116,11 +116,11 @@ export function PublicProfileCard({
           href={box.href}
           target="_blank"
           rel="noopener noreferrer nofollow"
-          className="mt-1 block w-full max-w-[20rem] overflow-hidden rounded-2xl"
-          style={{ border: "1px solid rgb(255 255 255 / 0.22)", boxShadow: `${glow(color, 24, 40)}, 0 8px 20px rgb(0 0 0 / 0.45)` }}
+          className="mx-auto mt-2 block w-full max-w-[24rem] overflow-hidden rounded-2xl"
+          style={{ border: "1px solid rgb(255 255 255 / 0.22)", boxShadow: `${glow(color, 30, 45)}, 0 10px 24px rgb(0 0 0 / 0.5)` }}
           data-testid="profile-link-box"
         >
-          <img src={box.image} alt={name} className="block max-h-44 w-full object-cover" />
+          <img src={box.image} alt={name} className="block w-full" />
         </a>
       )}
     </>
