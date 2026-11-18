@@ -69,7 +69,7 @@ describe("CdnPicture", () => {
     expect(container.querySelector("img")?.getAttribute("src")).toContain(".v2.nl.webp");
   });
 
-  it("onError removes the <source>s and stages variant → CF transform → raw original", () => {
+  it("onError neutralizes the <source>s and stages variant → CF transform → raw original", () => {
     const { container } = render(
       <CdnPicture url={MEDIA} displayWidth={600} widths={[600]} alt="Photo" />,
     );
@@ -78,11 +78,18 @@ describe("CdnPicture", () => {
     expect(picture.querySelectorAll("source").length).toBeGreaterThan(0);
     expect(img.getAttribute("src")).not.toContain("/cdn-cgi/image/");
 
-    // 1st error: the matching <source>s must be removed (else they shadow the
-    // <img> src and the browser keeps rendering the 404'd variant → alt text),
-    // and the src swaps to the Cloudflare runtime transform.
+    // 1st error: the matching <source>s must stop shadowing the <img> src (else
+    // the browser keeps rendering the 404'd variant → alt text). They are
+    // neutralized in place — `media="not all"` + no srcset — NOT detached, so
+    // React (which owns them) can still unmount the <picture> without a
+    // removeChild NotFoundError. The src swaps to the Cloudflare runtime transform.
     fireEvent.error(img);
-    expect(picture.querySelectorAll("source")).toHaveLength(0);
+    const sources = picture.querySelectorAll("source");
+    expect(sources.length).toBeGreaterThan(0); // still in the DOM for React
+    for (const source of sources) {
+      expect(source.getAttribute("media")).toBe("not all");
+      expect(source.getAttribute("srcset")).toBeNull();
+    }
     expect(img.dataset.variantFallback).toBe("cf");
     expect(img.getAttribute("src")).toContain("/cdn-cgi/image/");
     expect(img.getAttribute("srcset") ?? "").toBe("");

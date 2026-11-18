@@ -6,10 +6,14 @@
   "path": "server/worker/jobs/transcode-video.ts",
   "purpose": "Re-encode uploaded videos with bounded probe and ffmpeg execution.",
   "confidence": "verified",
-  "reviewed_hash": "bdaf4f17e6a5",
+  "reviewed_hash": "c5bb07781a34",
   "symbols": {
     "handleTranscodeVideo": {
       "purpose": "pg-boss job handler: download R2 object by key, probe codec, remux (stream-copy) or re-encode to H.264/yuv420p/AAC+faststart, overwrite R2 key, purge CDN cache, clean up tempdir",
+      "confidence": "verified"
+    },
+    "isUndecodableInputError": {
+      "purpose": "True when an ffprobe/ffmpeg error message signals the UPLOADED bytes are not decodable (moov atom not found, invalid data, no stream, etc.) — a permanent, retry-proof input failure the handler converts to NonRetryableJobError",
       "confidence": "verified"
     },
     "probeVideo": {
@@ -30,7 +34,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/jobs/transcode-video.ts" language="ts" blast_radius="medium" current_hash="bdaf4f17e6a5" review_status="verified">
+<file_context path="server/worker/jobs/transcode-video.ts" language="ts" blast_radius="medium" current_hash="c5bb07781a34" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -40,6 +44,7 @@
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] byteCap — A Transform that aborts the pipeline once more than `maxBytes` have flowed through it. [docstring]
+- [fn] isUndecodableInputError — True when an ffprobe/ffmpeg error message signals the UPLOADED bytes are not decodable (moov atom not found, invalid data, no stream, etc.) — a permanent, retry-proof input failure the handler converts to NonRetryableJobError [verified]
 - [fn] probeVideo — Run ffprobe on a local file and return the first video stream's codec_name and pix_fmt [verified]
 - [fn] handleTranscodeVideo (exported) — pg-boss job handler: download R2 object by key, probe codec, remux (stream-copy) or re-encode to H.264/yuv420p/AAC+faststart, overwrite R2 key, purge CDN cache, clean up tempdir [verified]
 <!-- AUTO:END owns -->
@@ -52,8 +57,10 @@
 - -> server/shared/r2-media.ts::mediaPublicUrlForKey (calls, medium)
 - -> server/shared/r2-media.ts::purgeMediaCdnCache (calls, medium)
 - -> server/shared/r2-media.ts::putMediaObjectStream (calls, medium)
+- -> server/shared/job-errors.ts (imports, medium)
 - -> server/shared/logger.ts (imports, medium)
 - -> server/shared/r2-media.ts (imports, medium)
+- -> server/shared/job-errors.ts::NonRetryableJobError (instantiates, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -78,6 +85,8 @@ Preserve original URLs and use H.264 plus faststart. Bound ffprobe to 30 seconds
 The R2↔disk transfers are streamed (`getMediaObjectStream` → `pipeline` to the temp input; `createReadStream(outputPath)` with `statSync().size` → `putMediaObjectStream`) so no full-video Buffer is held in worker RAM. ffprobe/ffmpeg deliberately stay on seekable temp files — do NOT pipe through ffmpeg stdin/stdout: `+faststart` needs a seekable output (second moov-atom pass) and probing a moov-at-end MP4 needs a seekable input.
 
 The download is size-capped by `MAX_TRANSCODE_INPUT_BYTES` (200 MB) via a two-layer guard: a `contentLength` pre-check (reject before piping) plus a `byteCap()` Transform in the pipeline (backstops an absent/lying ContentLength). The uploaded object's size is only enforced client-side (`MAX_VIDEO_UPLOAD_SIZE` = 50 MB) and the presigned PUT binds no ContentLength, so the worker can't trust it. `server/` can't import from `src/`, so the constant is redeclared locally.
+
+A corrupt/truncated upload (`isUndecodableInputError` matches ffprobe/ffmpeg output) is a PERMANENT failure: the handler rethrows it as `NonRetryableJobError`, and the transcode worker in `server/worker/index.ts` must treat that (via `isNonRetryableJobError`) as job-complete — no retry, no dead-letter, no Sentry capture. Every OTHER error (R2 hiccup, transient ffmpeg failure) stays a plain Error and is rethrown so pg-boss retries. Keep the two paths distinct: swallowing a transient error would leave the unplayable original in place forever.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

@@ -6,7 +6,7 @@
   "path": "src/lib/public/image-cdn.ts",
   "purpose": "Build responsive src/srcSet for media-CDN images. Default path serves PRECOMPUTED WebP variants (@shared/image-variants, generated at upload); Cloudflare /cdn-cgi/image is the fallback (precomputed disabled, or onError). Only media-CDN URLs are transformed.",
   "confidence": "verified",
-  "reviewed_hash": "779b22f9fa73",
+  "reviewed_hash": "56410d4f4ef9",
   "symbols": {
     "applyVariantFallback": {
       "purpose": "Shared fallback step: drop <picture> sources, then CF transform, then the raw original (stage in data-variant-fallback).",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/image-cdn.ts" language="ts" blast_radius="high" current_hash="779b22f9fa73" review_status="verified">
+<file_context path="src/lib/public/image-cdn.ts" language="ts" blast_radius="high" current_hash="56410d4f4ef9" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -108,6 +108,7 @@
 <!-- SEMANTIC:BEGIN invariants -->
 Pure builders, no window/document at module scope (SSR/hydration-safe) — the only DOM touch is inside `handleImgVariantError`'s returned event handler. Only transforms URLs whose origin === the media CDN; everything else (Supabase, external, blob:/data:, relative /media/ export paths) passes through unchanged. TWO independent gates: `VITE_ENABLE_PRECOMPUTED_VARIANTS === "false"` disables the precomputed-variant path (falls back to Cloudflare); `VITE_ENABLE_CF_IMAGE_RESIZE === "false"` disables the Cloudflare path (falls back to the original URL). Default path = precomputed WebP variants from `@shared/image-variants`; requested display widths are snapped UP to the nearest `VARIANT_WIDTHS` rung so the derived key always exists (the job only produces ladder widths). `cdnImage`'s `profile: "nearLossless"` (logos) instead snaps to `NEAR_LOSSLESS_WIDTHS` (200/400/800) and builds the `.nl.webp` key; the lossy default (photos/hero) is unchanged. `cdnImageSrcSet` stays lossy-only (photos). `cdnPictureSources` returns `{ avif?, webp?, imgSrc, sizes }` for a `<picture>` — precomputed AVIF + WebP variant srcSets (widths snapped/deduped onto the ladder) plus a nearest-WebP-variant `imgSrc`; for non-media/non-raster/precomputed-disabled or the `nearLossless` (logo) profile it omits both srcSets and returns just `imgSrc` (a `cdnImage` CF transform) so the caller renders a bare `<img>`. The `<CdnPicture>` component (src/components/public/CdnPicture.tsx) consumes it and keeps the single `onError={handleImgVariantError}` on the `<img>` (browsers fall through failing `<source>`s to it). The onError fallback (`cdnFallbackUrl`/`handleImgVariantError`) is Cloudflare and profile-agnostic, so it recovers both profiles; it requests the rendered width × devicePixelRatio (capped at 3x, read from the img's own window) so a missing variant stays sharp on retina screens. `cdnFallbackUrl` ignores the precomputed gate by design. Cloudflare path uses the same-zone form (`{origin}/cdn-cgi/image/<opts>{pathname}{search}`) to avoid double-encoding. Imports `@shared/image-variants`, which file-collector rewrites to `@/shared/...` + collects for exports — keep that module dependency-free. Intended for display images — never wrap a lightbox/download URL, which must stay the full-resolution original.
 - Prerendered images can fail before React hydrates and attaches onError; every <img> using handleImgVariantError also takes ref={imgVariantRecoveryRef(url)} (BackgroundMedia, CdnPicture, HeroSection, NavigationHeader, AppHeader, AppHighlight's logo).
+- `applyVariantFallback` must NOT `source.remove()` the sibling `<picture><source>` nodes: React owns them, so detaching them makes React's later unmount call `removeChild` on a missing node → NotFoundError (Sentry WEBSITECREATOR-WWW-B). Neutralize them in place instead — `setAttribute("media","not all")` + `removeAttribute("srcset")` — which makes the browser skip them (so the `<img>` src wins) while keeping them in the tree for a clean unmount. `media` is not a React-managed prop on these `<source>`s, so this doesn't fight reconciliation.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

@@ -81,12 +81,14 @@ the page once to pick up the fresh bundle.
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/EditorSidebar.tsx (calls, medium)
+- <- src/components/editor/panels/advanced/app-backend-group.tsx::AppBackendSettings (calls, medium)
 - <- src/components/editor/section-editors/SectionEditorRegistry.tsx (calls, medium)
 - <- src/components/public/AppFooter.tsx (calls, medium)
 - <- src/components/public/PageChrome.tsx (calls, medium)
 - <- src/components/public/sections/section-loaders.ts (calls, medium)
 - <- src/main.tsx (calls, medium)
 - <- src/components/editor/EditorSidebar.tsx (imports, medium)
+- <- src/components/editor/panels/advanced/app-backend-group.tsx (imports, medium)
 - <- src/components/editor/section-editors/SectionEditorRegistry.tsx (imports, medium)
 - <- src/components/public/AppFooter.tsx (imports, medium)
 - <- src/components/public/PageChrome.tsx (imports, medium)

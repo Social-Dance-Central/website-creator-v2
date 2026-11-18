@@ -217,11 +217,18 @@ describe("handleImgVariantError (onError fallback inside <picture>)", () => {
     handler({ currentTarget: img } as unknown as SyntheticEvent<HTMLImageElement>);
   }
 
-  it("removes the <source> siblings so the fallback src is honored, then uses the CF transform", () => {
+  it("neutralizes the <source> siblings so the fallback src is honored, then uses the CF transform", () => {
     const { picture, img } = makePicture();
     fire(handleImgVariantError(MEDIA), img);
-    // <source> precedence is the whole bug — they must be gone.
-    expect(picture.querySelectorAll("source")).toHaveLength(0);
+    // <source> precedence is the whole bug — they must stop matching. Neutralized
+    // in place (media="not all", no srcset), NOT detached, so React can still
+    // unmount the <picture> cleanly (no removeChild NotFoundError, Sentry WWW-B).
+    const sources = picture.querySelectorAll("source");
+    expect(sources).toHaveLength(2);
+    for (const source of sources) {
+      expect(source.getAttribute("media")).toBe("not all");
+      expect(source.getAttribute("srcset")).toBeNull();
+    }
     expect(img.getAttribute("srcset")).toBe("");
     expect(img.src).toBe(cdnFallbackUrl(MEDIA, 900)); // jsdom naturalWidth 0 → 900
     expect(img.dataset.variantFallback).toBe("cf");
@@ -289,7 +296,10 @@ describe("imgVariantRecoveryRef (variant failed before hydration)", () => {
   it("runs the fallback for an image that finished without pixels", () => {
     const { picture, img } = makeImg({ complete: true, naturalWidth: 0, currentSrc: `${MEDIA}__w600.v2.avif` });
     imgVariantRecoveryRef(MEDIA)(img);
-    expect(picture.querySelectorAll("source")).toHaveLength(0);
+    // Neutralized in place (see handleImgVariantError test), not detached.
+    const source = picture.querySelector("source");
+    expect(source?.getAttribute("media")).toBe("not all");
+    expect(source?.getAttribute("srcset")).toBeNull();
     expect(img.dataset.variantFallback).toBe("cf");
   });
 

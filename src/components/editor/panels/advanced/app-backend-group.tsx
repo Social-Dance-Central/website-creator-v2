@@ -24,6 +24,7 @@ import { CheckCircle2, CircleDashed, Copy, ExternalLink, KeyRound, Loader2, Mail
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { isChunkLoadError, reloadForFreshChunks } from "@/lib/lazy-with-reload";
 import { Button } from "@/components/ui/button";
 import {
   AlertDialog,
@@ -137,7 +138,15 @@ function AppBackendSettings({ page, updatePage }: { page: Page; updatePage: (upd
   // itself stays synchronous (clipboard writes need the click's user activation).
   useEffect(() => {
     let active = true;
-    void import("../../../../../supabase-app/setup.sql?raw").then((mod) => { if (active) setSetupSql(mod.default); });
+    void import("../../../../../supabase-app/setup.sql?raw")
+      .then((mod) => { if (active) setSetupSql(mod.default); })
+      .catch((err: unknown) => {
+        // A deploy replaces content-hashed chunks, so a tab opened before it
+        // 404s this import. Left unhandled it surfaced as an unhandled rejection
+        // (Sentry WEBSITECREATOR-WWW-8). Recover with the app's one-shot reload;
+        // any other failure leaves the (non-critical) copy-SQL text empty.
+        if (isChunkLoadError(err)) reloadForFreshChunks();
+      });
     return () => { active = false; };
   }, []);
 

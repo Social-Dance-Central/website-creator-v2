@@ -234,11 +234,21 @@ function applyVariantFallback(img: HTMLImageElement, originalUrl: string): void 
   const stage = img.dataset.variantFallback;
   if (stage === "original") return; // already at the last resort; stop.
 
-  // Drop any <picture><source> siblings so our <img> src is actually used.
+  // Neutralize any <picture><source> siblings so our <img> src is actually used.
+  // These <source>s are rendered (and owned) by React (CdnPicture, BackgroundMedia,
+  // HeroMediaCard); detaching them with source.remove() left React's later commit
+  // calling removeChild on a node already gone from the DOM — a NotFoundError that
+  // crashed into the preview error boundary (Sentry WEBSITECREATOR-WWW-B). Instead
+  // make them inert in place — `media="not all"` never matches and an empty srcset
+  // is skipped, so the browser re-runs the <picture> selection and falls through to
+  // the <img> src, while the node stays in the tree for React to unmount cleanly.
+  // `media` isn't a React-managed prop here, so this attribute mutation doesn't
+  // fight reconciliation.
   const parent = img.parentElement;
   if (parent && parent.tagName === "PICTURE") {
     for (const source of Array.from(parent.querySelectorAll("source"))) {
-      source.remove();
+      source.setAttribute("media", "not all");
+      source.removeAttribute("srcset");
     }
   }
   img.srcset = "";
