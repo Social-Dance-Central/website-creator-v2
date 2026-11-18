@@ -146,8 +146,7 @@ describe("SEOPanel", () => {
       const user = userEvent.setup();
       const { updatePage } = renderPanel(makePage({ robots_index: true }));
       await user.click(screen.getByText("Search engine crawling"));
-      const switches = screen.getAllByRole("switch");
-      await user.click(switches[0]!);
+      await user.click(screen.getByRole("switch", { name: "Allow indexing" }));
       expect(updatePage).toHaveBeenCalledWith({ robots_index: false });
     });
 

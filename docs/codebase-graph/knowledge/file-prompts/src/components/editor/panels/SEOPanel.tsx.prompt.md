@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/panels/SEOPanel.tsx",
-  "purpose": "Render the editor's SEO tab with four collapsible cards: SEO score preview, search-engine optimization fields (translation-aware title/description), crawling toggles, and social-sharing metadata.",
+  "purpose": "Render the Analytics tab: Visitors (stats + visit_stats_enabled switch), SEO score preview, search-engine optimization fields (translation-aware title/description), crawling toggles, and social-sharing metadata.",
   "confidence": "verified",
-  "reviewed_hash": "6b1896bdb86f",
+  "reviewed_hash": "724d74d03c2e",
   "symbols": {
     "SEOPanel": {
       "purpose": "Exported panel component: reads/writes seo_title and seo_description through the active editing language; non-translatable fields write directly to page.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/SEOPanel.tsx" language="tsx" blast_radius="medium" current_hash="6b1896bdb86f" review_status="verified">
+<file_context path="src/components/editor/panels/SEOPanel.tsx" language="tsx" blast_radius="medium" current_hash="724d74d03c2e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -36,6 +36,7 @@
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/editor/panels/FaviconDimensionHint.tsx::FaviconDimensionHint (calls, medium)
 - -> src/components/editor/panels/seo/SEOScorePanel.tsx::SEOScorePanel (calls, medium)
+- -> src/components/editor/panels/seo/VisitorStatsPanel.tsx::VisitorStatsPanel (calls, medium)
 - -> src/components/editor/shared/ChromeSwitchRow.tsx::ChromeSwitchRow (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/editor/shared/ImageUpload.tsx::ImageUpload (calls, medium)
@@ -55,6 +56,7 @@
 - -> src/lib/public/url-utils.ts::isValidCanonicalUrl (calls, medium)
 - -> src/components/editor/panels/FaviconDimensionHint.tsx (imports, medium)
 - -> src/components/editor/panels/seo/SEOScorePanel.tsx (imports, medium)
+- -> src/components/editor/panels/seo/VisitorStatsPanel.tsx (imports, medium)
 - -> src/components/editor/shared/ChromeSwitchRow.tsx (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/editor/shared/ImageUpload.tsx (imports, medium)
@@ -110,6 +112,7 @@
 - src/components/editor/panels/__tests__/SEOPanel.a11y.test.tsx
 - src/components/editor/panels/__tests__/SEOPanel.coverage.test.tsx
 - src/components/editor/panels/__tests__/SEOPanel.test.tsx
+- src/components/editor/panels/seo/__tests__/VisitorStatsPanel.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 - Test file: `src/components/editor/panels/__tests__/SEOPanel.test.tsx`

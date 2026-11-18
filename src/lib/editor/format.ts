@@ -4,6 +4,13 @@
  * these strings are chrome, never exported to a published site.
  */
 
+import { pad2 } from "@/lib/utils";
+
+/** `datetime-local` input value (the editor's local time) for a Date. */
+export function toLocalInput(date: Date): string {
+  return `${String(date.getFullYear())}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}T${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
+}
+
 /**
  * `"3 sections"` / `"1 section"` / `"0 sections"`. Pass `zero` to render a word instead
  * of "0 noun(s)" at count 0 (e.g. `pluralize(0, "button", { zero: "None" })` → "None").

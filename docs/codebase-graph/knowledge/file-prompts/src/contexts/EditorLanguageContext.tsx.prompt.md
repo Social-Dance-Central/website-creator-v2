@@ -130,6 +130,7 @@
 - src/components/editor/panels/pages/__tests__/PageDetail.publish.test.tsx
 - src/components/editor/panels/sections/__tests__/use-section-detail-fields.test.tsx
 - src/components/editor/panels/seo/__tests__/SEOScorePanel.test.tsx
+- src/components/editor/panels/seo/__tests__/VisitorStatsPanel.test.tsx
 - src/contexts/__tests__/EditorLanguageContext.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

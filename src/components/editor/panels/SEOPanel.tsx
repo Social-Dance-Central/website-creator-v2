@@ -1,8 +1,9 @@
 /**
  * @file SEOPanel.tsx
- * @description Analytics/SEO tab — a <PanelList> of four flat <PanelGroup>s:
- * SEO score & preview (default open), Search engine optimization, Search engine
- * crawling, Social media sharing. seo_title / seo_description are translation-aware
+ * @description Analytics/SEO tab — a <PanelList> of five flat <PanelGroup>s:
+ * Visitors (the published site's visitor statistics, VisitorStatsPanel; its header
+ * switch is `visit_stats_enabled`), SEO score & preview, Search engine optimization,
+ * Search engine crawling, Social media sharing. seo_title / seo_description are translation-aware
  * (per active editing language). All group summaries are computed inline.
  */
 
@@ -22,9 +23,10 @@ import { PanelList } from "@/components/editor/shared/PanelList";
 import { PanelGroup } from "@/components/editor/shared/PanelGroup";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { FaviconDimensionHint } from "./FaviconDimensionHint";
-import { Search, Share2, Bot, TrendingUp } from "lucide-react";
+import { Search, Share2, Bot, TrendingUp, Users } from "lucide-react";
 import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
 import { SEOScorePanel } from "./seo/SEOScorePanel";
+import { VisitorStatsPanel } from "./seo/VisitorStatsPanel";
 import { isValidCanonicalUrl } from "@/lib/public/url-utils";
 import { normalizeSiteBaseUrl } from "@/lib/public/normalize-site-base-url";
 import { useTranslation } from "react-i18next";
@@ -106,8 +108,24 @@ export function SEOPanel({ page, updatePage }: SEOPanelProps) {
   // canonical URL).
   const seoGaps = [!seoTitle.trim(), !seoDesc.trim(), !canonicalValid].filter(Boolean).length;
 
+  // Visitor statistics are on unless switched off (applies from the next Publish).
+  const statsOn = page.visit_stats_enabled !== false;
+
   return (
     <PanelList scope="analytics" toolbar>
+      <PanelGroup id="visitors"
+        title={t("Visitors")}
+        summary={statsOn ? t("Countries, pages, sources and devices") : t("Not counting")}
+        icon={Users}
+        toggle={{
+          checked: statsOn,
+          onChange: (on) => { updatePage({ visit_stats_enabled: on }); },
+          label: t("Count visitors on the published site"),
+        }}
+      >
+        <VisitorStatsPanel page={page} />
+      </PanelGroup>
+
       <PanelGroup id="seo-score-and-preview"
         title={t("SEO score & preview")}
         summary={t("{{score}} / 100", { score: seoScore })}

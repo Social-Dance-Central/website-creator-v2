@@ -65,6 +65,9 @@
 - <- server/shared/github-request.ts::fetchWithRetry (calls, medium)
 - <- server/shared/r2-media.ts::deleteMediaObjects (calls, medium)
 - <- server/shared/r2-media.ts::purgeMediaCdnCache (calls, medium)
+- <- server/stats/index.ts (calls, medium)
+- <- server/stats/index.ts::shutdown (calls, medium)
+- <- server/stats/visit-stats.ts::VisitStatsCollector (calls, medium)
 - <- server/web/index.ts (calls, medium)
 - <- server/web/index.ts::start (calls, medium)
 - <- server/web/middleware/error-handler.ts::errorHandler (calls, medium)
@@ -81,10 +84,7 @@
 - <- server/web/services/form-config.ts::loadPublishedFormConfig (calls, medium)
 - <- server/web/services/job-queue.ts::getBoss (calls, medium)
 - <- server/web/services/job-queue.ts::stopWebBoss (calls, medium)
-- <- server/worker/index.ts (calls, medium)
-- <- server/worker/index.ts::startHealthServer (calls, medium)
-- <- server/worker/jobs/generate-export.ts::handleGenerateExport (calls, medium)
-- …and 48 more — query the graph parts for the full list
+- …and 53 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

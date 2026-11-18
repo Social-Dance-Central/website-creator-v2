@@ -254,6 +254,7 @@ export const SERVER_TEMPLATE_PARTS: readonly (readonly [file: string, part: stri
   ["reminders.mjs", "reminders"],
   ["push.mjs", "push-dispatch"],
   ["wristband-profile.mjs", "wristband-profile"],
+  ["scheduled-blog.mjs", "scheduled-blog"],
   ["core.mjs", "static"],
 ];
 const SERVER_PART_MARKER = /^\/\/ ---SERVER_PART:([a-z-]+)---\n/gm;
@@ -320,6 +321,8 @@ export const EXPRESS_SERVER_TEMPLATE = assembleServerTemplate();
  * reminders are off.
  * `staffHost` is the host the organizer screen is served on alone (`app_manage_url`,
  * see `staffHostFromUrl`); "" keeps /manage on the site's own host.
+ * `scheduledBlog` are the build's scheduled blog posts (`scheduledBlogServerEntries`), which
+ * server.js releases at their time; `[]` for none.
  */
 export function generateServerJs(
   canonicalHost = "",
@@ -331,6 +334,7 @@ export function generateServerJs(
   profilePage: ProfilePageConfig | Record<string, never> = {},
   reminders: ReminderPlan | Record<string, never> = {},
   staffHost = "",
+  scheduledBlog: ScheduledBlogEntry[] = [],
 ): string {
   const normalizedRecipients = Array.from(
     new Set(allowedRecipients.map((e) => e.trim().toLowerCase()).filter(Boolean)),
@@ -358,6 +362,7 @@ export function generateServerJs(
     PROFILE_PAGE: JSON.stringify(profilePage),
     APP_REMINDERS: JSON.stringify(reminders),
     STAFF_HOST: JSON.stringify(staffHost),
+    SCHEDULED_BLOG: JSON.stringify(scheduledBlog),
   };
   return EXPRESS_SERVER_TEMPLATE.replace(
     /\/\*SCAFFOLD:(\w+)\*\/ (?:""|\[\]|\{\})/g,
@@ -446,13 +451,19 @@ hydrateRoot(
 // `resolveAppPlugins(page, ctx).wristbands.ready` because the exported pageData only
 // keeps a VALIDATED backend (withPublicAppBackendFields), and
 // services/__tests__/manage-route-parity.test.ts checks that parity on every combination.
+// getScheduledRoutes() lists the SCHEDULED posts (published with a future date): their pages
+// are prerendered too, into dist-scheduled/ (never served as static files), and server.js
+// serves each one only once its time has come. scheduledBlogData is imported by this SSR
+// entry ONLY, so a scheduled post's text never reaches the client bundle.
 export const ENTRY_SERVER_TSX = `import { prerender } from "react-dom/static";
 import { StaticRouter } from "react-router";
 import App from "./App";
 import { pageData } from "@/data/pageData";
 import { blogPosts } from "@/data/blogData";
+import { scheduledBlogPosts } from "@/data/scheduledBlogData";
 import { buildRouteHead } from "@/lib/public/route-head";
 import { serializeHead } from "@/lib/public/head-serialize";
+import { RELEASED_BLOG_SCRIPT_ID, setReleasedBlogPosts } from "@/lib/public/released-blog-posts";
 
 export function getRoutes(): string[] {
   const routes: string[] = ["/"];
@@ -482,6 +493,18 @@ export function getRoutes(): string[] {
   return Array.from(new Set(routes));
 }
 
+/** The scheduled posts' pages, prerendered into dist-scheduled/ (see prerender.mjs). */
+export function getScheduledRoutes(): string[] {
+  return (scheduledBlogPosts ?? [])
+    .map((post) => (post as { slug?: string }).slug)
+    .filter((slug): slug is string => Boolean(slug))
+    .map((slug) => "/blog/" + slug);
+}
+
+function scheduledPostFor(url: string) {
+  return (scheduledBlogPosts ?? []).find((post) => "/blog/" + (post as { slug?: string }).slug === url);
+}
+
 // Async because the section renderer code-splits every section via React.lazy +
 // Suspense. react-dom/static's prerender() waits for all Suspense/lazy boundaries to
 // resolve before returning the finished HTML — the legacy synchronous renderToString
@@ -491,18 +514,34 @@ export function getRoutes(): string[] {
 // hreflang/og/JSON-LD) built by the shared, pure buildRouteHead + serializeHead, and
 // the route's <html lang>. prerender.mjs splices \`head\` into the ROUTE_HEAD marker
 // region and rewrites <html lang> so each static route ships its own SEO metadata.
+//
+// A scheduled post's route renders with that ONE post released (and only that route): its
+// head also carries the post as JSON (RELEASED_BLOG_SCRIPT_ID), which the client reads
+// before hydrating so its first render matches this HTML.
 export async function render(
   url: string,
 ): Promise<{ html: string; head: string; lang: string }> {
-  const { prelude } = await prerender(
-    <StaticRouter location={url}>
-      <App />
-    </StaticRouter>,
-  );
-  // prelude is a web ReadableStream<Uint8Array>; read it fully into a string.
-  const html = await new Response(prelude).text();
-  const model = buildRouteHead(url, pageData as any, blogPosts as any);
-  const head = serializeHead(model);
+  const scheduled = scheduledPostFor(url);
+  setReleasedBlogPosts(scheduled ? [scheduled] : []);
+  let html: string;
+  try {
+    const { prelude } = await prerender(
+      <StaticRouter location={url}>
+        <App />
+      </StaticRouter>,
+    );
+    // prelude is a web ReadableStream<Uint8Array>; read it fully into a string.
+    html = await new Response(prelude).text();
+  } finally {
+    setReleasedBlogPosts([]);
+  }
+  const model = buildRouteHead(url, pageData as any, (scheduled ? [...blogPosts, scheduled] : blogPosts) as any);
+  let head = serializeHead(model);
+  if (scheduled) {
+    // JSON in a script element: escape "<" so no value can close the element.
+    head += '\\n    <script type="application/json" id="' + RELEASED_BLOG_SCRIPT_ID + '">' +
+      JSON.stringify([scheduled]).replace(/</g, "\\\\u003c") + "</script>";
+  }
   return { html, head, lang: model.lang };
 }
 `;
@@ -823,10 +862,26 @@ function sitemapLastmod(value: unknown): string | undefined {
   return Number.isNaN(t) ? undefined : new Date(t).toISOString();
 }
 
+type SitemapUrl = { loc: string; priority: string; lastmod?: string };
+
+function sitemapUrlXml(u: SitemapUrl): string {
+  return `  <url>\n    <loc>${escapeHtml(u.loc)}</loc>\n${u.lastmod ? `    <lastmod>${u.lastmod}</lastmod>\n` : ""}    <priority>${u.priority}</priority>\n  </url>`;
+}
+
+function blogPostSitemapUrl(domain: string, post: Record<string, unknown>): SitemapUrl {
+  return { loc: `${domain}/blog/${post.slug as string}`, priority: "0.6", lastmod: sitemapLastmod(post.updated_at) };
+}
+
+/**
+ * `hasScheduledPosts`: the build also has scheduled posts (published with a future date).
+ * They are NOT listed here — server.js adds each one once it is out (scheduledBlogServerEntries)
+ * — but the /blog index is, so it is there even before the first post goes live.
+ */
 export function generateSitemapXml(
   pageData: Record<string, unknown>,
   blogData: Array<Record<string, unknown>>,
   siteConfig: { canonicalUrl?: string } = {},
+  hasScheduledPosts = false,
 ): string | null {
   const domain = normalizeSiteBaseUrl(
     siteConfig.canonicalUrl ?? (pageData.canonical_url as string | undefined),
@@ -855,7 +910,7 @@ export function generateSitemapXml(
     return emptyUrlset;
   }
 
-  const urls: Array<{ loc: string; priority: string; lastmod?: string }> = [];
+  const urls: SitemapUrl[] = [];
 
   urls.push({ loc: domain, priority: "1.0" });
 
@@ -869,7 +924,7 @@ export function generateSitemapXml(
   }
 
   const publishedPosts = blogData.filter((p) => p.published !== false && p.slug);
-  if (publishedPosts.length > 0) {
+  if (publishedPosts.length > 0 || hasScheduledPosts) {
     // A custom Blog landing already owns this URL, including its noindex decision.
     if (!childPages.some((child) => child.slug === "blog")) {
       urls.push({ loc: `${domain}/blog`, priority: "0.7" });
@@ -878,13 +933,13 @@ export function generateSitemapXml(
     // blogData arrives published-only and newest first (generate-export.ts), so posts are
     // listed in the same order as the /blog index; lastmod = the post's updated_at.
     for (const post of publishedPosts) {
-      urls.push({ loc: `${domain}/blog/${post.slug as string}`, priority: "0.6", lastmod: sitemapLastmod(post.updated_at) });
+      urls.push(blogPostSitemapUrl(domain, post));
     }
   }
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map((u) => `  <url>\n    <loc>${escapeHtml(u.loc)}</loc>\n${u.lastmod ? `    <lastmod>${u.lastmod}</lastmod>\n` : ""}    <priority>${u.priority}</priority>\n  </url>`).join("\n")}
+${urls.map(sitemapUrlXml).join("\n")}
 </urlset>
 `;
 }
@@ -913,6 +968,28 @@ export function generateRobotsTxt(
   return `User-agent: *\nAllow: /\n`;
 }
 
+// Collapse whitespace/newlines so a value can't break Markdown line structure.
+function llmsClean(v: unknown): string {
+  const s = typeof v === "string" ? v : typeof v === "number" || typeof v === "boolean" ? String(v) : "";
+  return s.replace(/\s+/g, " ").trim();
+}
+
+// Markdown-escape a cleaned label so it can't close the `]` early and splice
+// in an attacker-controlled URL/markup via the trailing `(url)` that follows
+// (e.g. a title of `Foo](https://evil.com) x` resolving as its own link).
+function escapeMarkdownLabel(s: string): string {
+  return s.replace(/([[\]()\\])/g, "\\$1");
+}
+
+function blogPostLlmsLine(domain: string, post: Record<string, unknown>): string {
+  const slug = post.slug as string;
+  const loc = domain ? `${domain}/blog/${slug}` : `/blog/${slug}`;
+  return `- [${escapeMarkdownLabel(llmsClean(post.title) || slug)}](${loc})`;
+}
+
+/** The `- [Blog](…)` line llms.txt lists the blog under; server.js adds released posts after it. */
+export const LLMS_BLOG_INDEX_PREFIX = "- [Blog](";
+
 /**
  * Generates llms.txt — the emerging convention (https://llmstxt.org) that tells LLM
  * crawlers how to read a site. Lighthouse's "agentic browsing" audit requires a
@@ -925,22 +1002,16 @@ export function generateRobotsTxt(
  * caller (webapp-generator.ts) doesn't thread it through here yet the way it
  * does for the sibling generators below — that caller wiring is a follow-up;
  * this signature just makes it possible without a breaking change.
+ *
+ * `hasScheduledPosts`: as for generateSitemapXml (the Blog list is there before the first post).
  */
 export function generateLlmsTxt(
   pageData: Record<string, unknown>,
   blogData: Array<Record<string, unknown>>,
   siteConfig: { canonicalUrl?: string } = {},
+  hasScheduledPosts = false,
 ): string {
-  // Collapse whitespace/newlines so a value can't break Markdown line structure.
-  const clean = (v: unknown): string => {
-    const s = typeof v === "string" ? v : typeof v === "number" || typeof v === "boolean" ? String(v) : "";
-    return s.replace(/\s+/g, " ").trim();
-  };
-
-  // Markdown-escape a cleaned label so it can't close the `]` early and splice
-  // in an attacker-controlled URL/markup via the trailing `(url)` that follows
-  // (e.g. a title of `Foo](https://evil.com) x` resolving as its own link).
-  const escapeMarkdownLabel = (s: string): string => s.replace(/([[\]()\\])/g, "\\$1");
+  const clean = llmsClean;
 
   const title = clean(pageData.seo_title ?? pageData.title) || "Website";
   const description = clean(pageData.seo_description ?? pageData.tagline);
@@ -983,18 +1054,52 @@ export function generateLlmsTxt(
   }
 
   const publishedPosts = blogData.filter((p) => p.published !== false && p.slug);
-  if (publishedPosts.length > 0) {
+  if (publishedPosts.length > 0 || hasScheduledPosts) {
     const blogIndex = domain ? `${domain}/blog` : "/blog";
-    lines.push("", "## Blog", `- [Blog](${blogIndex})`);
+    lines.push("", "## Blog", `${LLMS_BLOG_INDEX_PREFIX}${blogIndex})`);
     for (const post of publishedPosts) {
-      const slug = post.slug as string;
-      const loc = domain ? `${domain}/blog/${slug}` : `/blog/${slug}`;
-      const label = escapeMarkdownLabel(clean(post.title) || slug);
-      lines.push(`- [${label}](${loc})`);
+      lines.push(blogPostLlmsLine(domain, post));
     }
   }
 
   return lines.join("\n") + "\n";
+}
+
+/** One scheduled post as server.js holds it (types.d.ts `ScheduledBlogEntry`). */
+export interface ScheduledBlogEntry {
+  slug: string;
+  /** `published_at` in ms: server.js serves the post from then on. */
+  at: number;
+  /** The post as the site bundle would carry it (public fields only). */
+  post: Record<string, unknown>;
+  /** Its sitemap.xml `<url>` ("" when the sitemap lists nothing, e.g. site-wide noindex). */
+  sitemap: string;
+  /** Its llms.txt line ("" when llms.txt lists nothing). */
+  llms: string;
+}
+
+/**
+ * The scheduled posts for server.js, with the sitemap.xml / llms.txt entries the generators
+ * above would give them, so a released post is listed exactly like a published one. `posts`
+ * are public-field posts (the bundle's shape).
+ */
+export function scheduledBlogServerEntries(
+  pageData: Record<string, unknown>,
+  posts: Array<Record<string, unknown>>,
+  siteConfig: { canonicalUrl?: string } = {},
+): ScheduledBlogEntry[] {
+  const domain = normalizeSiteBaseUrl(siteConfig.canonicalUrl ?? (pageData.canonical_url as string | undefined));
+  const listed = pageData.robots_index !== false;
+  return posts
+    .filter((post) => typeof post.slug === "string" && post.slug !== "")
+    .map((post) => ({
+      slug: post.slug as string,
+      at: Date.parse(String(post.published_at)),
+      post,
+      sitemap: listed && domain ? sitemapUrlXml(blogPostSitemapUrl(domain, post)) : "",
+      llms: listed ? blogPostLlmsLine(domain, post) : "",
+    }))
+    .filter((entry) => Number.isFinite(entry.at));
 }
 
 // ── JSON-LD ───────────────────────────────────────────────────────────────────
@@ -1245,6 +1350,57 @@ const LOGIN_LINK_STRIP_JS = `(function () {
         } catch (e) {}
       })();`;
 
+/** Where and as which page the published site reports page views (Analytics tab → Visitors). */
+export interface VisitStatsConfig {
+  /** The stats service's beacon endpoint (POST /hit, server/stats/app.ts). */
+  endpoint: string;
+  pageId: string;
+}
+
+/**
+ * The page-view beacon (the stats service counts it: server/stats/app.ts). Cookieless: it stores
+ * nothing in the browser and sends only the path, the referring site's origin and
+ * utm_source on the first view of a visit, the browser language and whether the screen
+ * is touch. One beacon per page load and per in-site navigation (history.pushState /
+ * replaceState / popstate, which is how the client router moves); the same path twice in
+ * a row is one view. The staff screen (/manage) is not counted. sendBeacon sends text/plain,
+ * so there is no CORS preflight, and it survives the page being closed.
+ */
+const VISIT_STATS_JS = `(function () {
+        var c = window.__SDC_STATS__, nav = navigator;
+        if (!c || !nav.sendBeacon || nav.webdriver) return;
+        var last = "", first = true;
+        function send() {
+          var path = location.pathname;
+          if (path === last) return;
+          last = path;
+          if (/^[/]manage([/]|$)/i.test(path)) return;
+          var hit = { p: c.page, u: path.slice(0, 500), n: first ? 1 : 0 };
+          if (first) {
+            try {
+              var ref = document.referrer && new URL(document.referrer);
+              if (ref && ref.host !== location.host) hit.r = ref.origin;
+              var source = new URLSearchParams(location.search).get("utm_source");
+              if (source) hit.s = source.slice(0, 200);
+            } catch (e) {}
+          }
+          first = false;
+          if (nav.language) hit.l = String(nav.language).slice(0, 35);
+          if (nav.maxTouchPoints > 1) hit.t = 1;
+          try { nav.sendBeacon(c.url, JSON.stringify(hit)); } catch (e) {}
+        }
+        ["pushState", "replaceState"].forEach(function (name) {
+          var original = history[name];
+          history[name] = function () {
+            var result = original.apply(this, arguments);
+            setTimeout(send, 0);
+            return result;
+          };
+        });
+        window.addEventListener("popstate", function () { setTimeout(send, 0); });
+        send();
+      })();`;
+
 /**
  * Keeps an installed app current. Phones resume a backgrounded app without reloading
  * it, so a new publish would otherwise stay invisible until the OS kills the app.
@@ -1284,6 +1440,7 @@ export function generateIndexHtml(
   pageData: Record<string, unknown>,
   siteConfig: { canonicalUrl?: string; favicon?: string; ogImage?: string } = {},
   appBuild?: AppBuildInfo,
+  visitStats?: VisitStatsConfig,
 ): string {
   const title = toStr(pageData.title, "Website");
   const description = toStr(pageData.seo_description, toStr(pageData.tagline));
@@ -1369,6 +1526,16 @@ export function generateIndexHtml(
     </script>`
     : "";
 
+  // Kept OUTSIDE the ROUTE_HEAD region (like appHead) so every prerendered route counts.
+  const visitStatsHead = visitStats
+    ? `
+    <!-- Visitor statistics: cookieless page-view counter (no cookies, nothing stored) -->
+    <script>
+      window.__SDC_STATS__ = ${serializeJsonLd({ url: visitStats.endpoint, page: visitStats.pageId })};
+      ${VISIT_STATS_JS}
+    </script>`
+    : "";
+
   return `<!DOCTYPE html>
 <html lang="${escapeHtml(lang)}">
   <head>
@@ -1377,7 +1544,7 @@ export function generateIndexHtml(
     <link rel="icon" type="${escapeHtml(faviconType)}" href="${escapeHtml(favicon)}" />
     <meta name="theme-color" content="${escapeHtml(appThemeColor)}" />
     <style>html,body{background-color:${escapeHtml(cssBg)};}</style>
-${ticketTailorHead}${appHead}
+${ticketTailorHead}${appHead}${visitStatsHead}
     <!-- Google Fonts preconnect: custom fonts are injected client-side after hydration
          (use-document-head.ts); warming these origins in the shell avoids a late
          connection + font swap/reflow. Harmless when the page uses only default fonts. -->
@@ -1465,7 +1632,8 @@ ${hasManage ? 'import { lazyWithReload } from "@/lib/lazy-with-reload";\n' : ""}
 import { SiteNavigateProvider } from "@/components/public/SiteNavigateContext";
 import { AuthorScriptsProvider, RUN_AUTHOR_SCRIPTS } from "@/components/public/AuthorScriptsContext";
 import { BlogPostsProvider } from "@/components/public/blog/BlogPostsContext";
-import { blogPosts } from "@/data/blogData";
+import { blogPosts, hasScheduledBlogPosts } from "@/data/blogData";
+import { useSiteBlogPosts } from "@/lib/public/released-blog-posts";
 import { PageTransition } from "@/components/public/PageTransition";
 import { t as uiString } from "@/lib/public/ui-strings";
 ${hasBlog ? 'import Blog from "@/pages/Blog";\nimport BlogPost from "@/pages/BlogPost";' : ""}
@@ -1570,6 +1738,8 @@ function App() {
   // section links navigate WITHOUT a full document reload (no blank-page flash).
   // Inert during prerender (StaticRouter) — it's only invoked on a real click.
   const navigate = useNavigate();
+  // The bundled posts plus the scheduled ones whose time has come (released-blog-posts.ts).
+  const posts = useSiteBlogPosts(blogPosts, hasScheduledBlogPosts);
   // The exported site is the ONLY place page-author Script/Shortcode JavaScript
   // runs: it has its own origin. Every other render of these components (editor
   // preview, editor-hosted routes) is inert by default (re-audit R3-H1).
@@ -1577,7 +1747,7 @@ function App() {
     <ErrorBoundary>
       <AuthorScriptsProvider value={RUN_AUTHOR_SCRIPTS}>
         <SiteNavigateProvider value={navigate}>
-          <BlogPostsProvider value={blogPosts}>
+          <BlogPostsProvider value={posts}>
             <ScrollManager />
             <PageTransition durationMs={${transitionMs}}>
               <Routes>
@@ -1645,7 +1815,7 @@ export default function SectionPage() {
 // tsc — do not refactor its `as any`/syntax as if it were live code here.
 export const BLOG_PAGE = `import { SectionPagePreview } from "@/components/public/SectionPagePreview";
 import { pageData } from "@/data/pageData";
-import { blogPosts } from "@/data/blogData";
+import { useBlogPosts } from "@/components/public/blog/BlogPostsContext";
 import { BlogIndexContent } from "@/components/public/blog/BlogIndexContent";
 import { buildNavbarProps } from "@/lib/public/navbar-config";
 import { formatBlogDate, publishedBlogPostsNewestFirst } from "@/lib/public/blog-posts";
@@ -1665,6 +1835,8 @@ export default function Blog() {
 }
 
 function DefaultBlog() {
+  // App's BlogPostsProvider: the bundled posts plus released scheduled ones.
+  const blogPosts = useBlogPosts() ?? [];
   const colors = useEffectiveColors(pageData);
   const styles = useStyleSettings(pageData);
 
@@ -1745,7 +1917,7 @@ function DefaultBlog() {
 export const BLOG_POST_PAGE = `import { useEffect } from "react";
 import { useParams } from "react-router";
 import { pageData } from "@/data/pageData";
-import { blogPosts } from "@/data/blogData";
+import { useBlogPosts } from "@/components/public/blog/BlogPostsContext";
 import { BlogPostContent } from "@/components/public/blog/BlogPostContent";
 import { buildNavbarProps } from "@/lib/public/navbar-config";
 import { formatBlogDate } from "@/lib/public/blog-posts";
@@ -1771,7 +1943,8 @@ export default function BlogPost() {
   const styles = useStyleSettings(pageData);
   const { handleBottomCTA, handleFloatingCTA } = useCTAHandlers({ page: pageData as any, isPreview: false });
 
-  const post = blogPosts.find(p => p.slug === slug);
+  // App's BlogPostsProvider: the bundled posts plus released scheduled ones.
+  const post = (useBlogPosts() ?? []).find(p => p.slug === slug);
 
   const canonicalBase = (pageData as any).canonical_url?.replace(/\\/+$/, '');
   useDocumentHead({

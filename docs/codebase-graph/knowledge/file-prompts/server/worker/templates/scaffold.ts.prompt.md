@@ -6,7 +6,7 @@
   "path": "server/worker/templates/scaffold.ts",
   "purpose": "Generate static-site files with editable blog landing precedence, shared article data and unique sitemap routes.",
   "confidence": "verified",
-  "reviewed_hash": "bd9dd5e772d5",
+  "reviewed_hash": "c4d74631bf18",
   "symbols": {
     "AppBackendServerConfig": {
       "purpose": "Public app-backend settings baked into server.js (URL, anon key, VAPID public key, notifications flag, expected schema version + tables).",
@@ -28,12 +28,24 @@
       "purpose": "src/pages/BlogPost.tsx template with JSON-LD injection and CTA/floating-CTA support (exported constant).",
       "confidence": "verified"
     },
+    "blogPostLlmsLine": {
+      "purpose": "The llms.txt Markdown link line for one blog post.",
+      "confidence": "verified"
+    },
+    "blogPostSitemapUrl": {
+      "purpose": "The sitemap <url> fields for one blog post (loc, priority 0.6, lastmod = updated_at).",
+      "confidence": "verified"
+    },
     "canonicalHostFromUrl": {
       "purpose": "Parses a site's canonical URL into its hostname (or '' for missing/relative/invalid); used to bake generateServerJs's redirect target.",
       "confidence": "verified"
     },
     "ENTRY_SERVER_TSX": {
       "purpose": "src/entry-server.tsx template — build-time SSR entry: getRoutes() enumerates home+child+blog routes; async render() prerenders App under StaticRouter via react-dom/static prerender() AND returns { html, head, lang } where head = serializeHead(buildRouteHead(url, pageData, blogPosts)) (per-route SEO) and lang = the route's <html lang> (exported constant).",
+      "confidence": "verified"
+    },
+    "escapeMarkdownLabel": {
+      "purpose": "Escape []()\\ in an llms.txt link label so it cannot splice in another link.",
       "confidence": "verified"
     },
     "EXPORT_RAILWAY_IAC": {
@@ -88,6 +100,14 @@
       "purpose": "src/pages/Index.tsx template string (exported constant).",
       "confidence": "verified"
     },
+    "LLMS_BLOG_INDEX_PREFIX": {
+      "purpose": "Prefix of llms.txt's `- [Blog](…)` line; server.js inserts released scheduled posts after it.",
+      "confidence": "verified"
+    },
+    "llmsClean": {
+      "purpose": "Collapse whitespace in an llms.txt value so it cannot break Markdown lines.",
+      "confidence": "verified"
+    },
     "MAIN_TSX": {
       "purpose": "main.tsx client entry template — hydrateRoot (not createRoot) into #root and supplies the client BrowserRouter (exported constant).",
       "confidence": "verified"
@@ -112,6 +132,14 @@
       "purpose": "prerender.mjs template — post-build ESM script that installs jsdom globals, imports the SSR bundle, and for each route splices the body into #root (ROOT_RE), the per-route <head> into the <!--ROUTE_HEAD:START/END--> markers (HEAD_RE), and rewrites <html lang> (HTML_LANG_RE); a route that throws falls back to the untouched home shell (exported constant).",
       "confidence": "verified"
     },
+    "ScheduledBlogEntry": {
+      "purpose": "One scheduled post as baked into server.js: slug, release time, public post, sitemap + llms entries.",
+      "confidence": "verified"
+    },
+    "scheduledBlogServerEntries": {
+      "purpose": "Build server.js SCHEDULED_BLOG entries for scheduled posts with the exact sitemap/llms entries a published post gets.",
+      "confidence": "verified"
+    },
     "SECTION_PAGE": {
       "purpose": "src/pages/SectionPage.tsx template string (exported constant).",
       "confidence": "verified"
@@ -122,6 +150,10 @@
     },
     "SITE_CONFIG": {
       "purpose": "site-config.ts template — getSiteBaseUrl/getAbsoluteUrl/hasConfiguredBaseUrl (exported constant).",
+      "confidence": "verified"
+    },
+    "sitemapUrlXml": {
+      "purpose": "Serialize one sitemap <url> entry (shared by the static sitemap and server.js scheduled entries).",
       "confidence": "verified"
     },
     "staffHostFromUrl": {
@@ -155,7 +187,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="bd9dd5e772d5" review_status="verified">
+<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="c4d74631bf18" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -191,9 +223,15 @@
 - [fn] normalizeSiteBaseUrl — Private helper: byte-identical copy of src/lib/public/normalize-site-base-url.ts (server can't import from src). Normalizes a base URL to an absolute, well-formed origin (repairs https:/host, prepends https:// for bare hosts) or '' when unusable. Used by generateSitemapXml/generateRobotsTxt/generateIndexHtml. [verified]
 - [fn] faviconMimeType — Infer the favicon MIME type from its URL extension. [verified]
 - [fn] sitemapLastmod — W3C datetime (ISO 8601, UTC) for a sitemap <lastmod>, or undefined when unparseable. [docstring]
+- [fn] sitemapUrlXml — Serialize one sitemap <url> entry (shared by the static sitemap and server.js scheduled entries). [verified]
+- [fn] blogPostSitemapUrl — The sitemap <url> fields for one blog post (loc, priority 0.6, lastmod = updated_at). [verified]
 - [fn] generateSitemapXml (exported) — Builds sitemap.xml from page + blog data. Resolves the base via normalizeSiteBaseUrl(siteConfig.canonicalUrl ?? pageData.canonical_url); when there is no usable base it emits an EMPTY urlset (never relative or https:/single-slash <loc>s). Accepts an optional siteConfig for base precedence. Also emits the empty urlset when pageData.robots_index === false (site-wide noindex toggle) — advertising URLs there would trip Search Console's "Submitted URL marked noindex" warning, since route-head.ts already bakes a page-level noindex meta tag into every route in that case. [verified]
 - [fn] generateRobotsTxt (exported) — Generates robots.txt; includes the Sitemap URL when a base resolves via normalizeSiteBaseUrl(siteConfig.canonicalUrl ?? pageData.canonical_url). When pageData.robots_index === false, short-circuits (checked before domain resolution) to `User-agent: *\nDisallow: /\n` with no Sitemap line, so crawlers are not pointed at an intentionally empty sitemap. [verified]
+- [fn] llmsClean — Collapse whitespace in an llms.txt value so it cannot break Markdown lines. [verified]
+- [fn] escapeMarkdownLabel — Escape []()\ in an llms.txt link label so it cannot splice in another link. [verified]
+- [fn] blogPostLlmsLine — The llms.txt Markdown link line for one blog post. [verified]
 - [fn] generateLlmsTxt (exported) — Builds llms.txt (llmstxt.org) — Markdown with an H1 title, blockquote summary, and link lists for home + indexable child pages + published blog posts; URLs/filtering mirror generateSitemapXml. Satisfies Lighthouse's agentic-browsing llms.txt audit. When pageData.robots_index === false, returns only the H1 (+ description, if any) — no Pages/Blog link lists — so the doc stays a valid non-empty Markdown file without handing LLM crawlers URLs the owner opted out of indexing. [verified]
+- [fn] scheduledBlogServerEntries (exported) — Build server.js SCHEDULED_BLOG entries for scheduled posts with the exact sitemap/llms entries a published post gets. [verified]
 - [fn] parseCoordinate — Parse a string/number coordinate within +-limit to a finite number, else null (mirror of schema-org.ts parseCoordinate). [docstring]
 - [fn] buildGeo — schema.org GeoCoordinates, only when BOTH coordinates are valid (mirror of schema-org.ts buildGeo). [docstring]
 - [fn] buildOpeningHours — OpeningHoursSpecification[] from valid business_opening_hours rows, null when none survive (mirror of schema-org.ts buildOpeningHours). [docstring]
@@ -273,6 +311,7 @@ Read the maintained export-package manifest and lockfile; never inherit root dep
 - App mode with app_install_banner !== false (App mode admin setting): appHead captures beforeinstallprompt (preventDefault) into window.__sdcInstallPrompt for AppInstallBanner.
 - generateServerJs's 6th marker APP_BACKEND bakes only public values; the exported .railway/railway.ts preserve()s the app's secrets (APP_SUPABASE_SERVICE_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT) so a config apply never deletes them.
 - generateServerJs's 8th argument is the reminder plan, substituted at the APP_REMINDERS marker (`{}` default = reminders off).
+- Scheduled blog posts: ENTRY_SERVER_TSX getScheduledRoutes() + render() prerender them into dist-scheduled/ with a `sdc-released-blog` JSON script; App merges released posts via useSiteBlogPosts; server.js part scheduled-blog.mjs releases them by clock. generateSitemapXml/generateLlmsTxt `hasScheduledPosts` only adds the /blog index.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -312,6 +351,7 @@ Static/public template changes require republishing existing customer sites. Kee
 - server/worker/templates/__tests__/scaffold.test.ts
 - server/worker/templates/__tests__/server-js-snapshot.test.ts
 - server/worker/templates/__tests__/server-template.test.ts
+- server/worker/templates/__tests__/visit-stats-beacon.test.ts
 - server/worker/templates/__tests__/wristband-profile.test.ts
 - src/lib/__tests__/exported-error-boundary.runtime.test.tsx
 - src/lib/__tests__/stale-chunk-guard.parity.test.ts

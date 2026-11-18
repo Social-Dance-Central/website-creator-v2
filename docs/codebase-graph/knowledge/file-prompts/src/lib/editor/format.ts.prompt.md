@@ -4,17 +4,26 @@
 ```json
 {
   "path": "src/lib/editor/format.ts",
-  "purpose": "Format editor-chrome count labels with configurable zero and irregular plural forms.",
+  "purpose": "Format editor-chrome labels: count labels with zero/irregular plurals and datetime-local input values.",
   "confidence": "inferred",
-  "reviewed_hash": "2bdb6d59480b",
-  "symbols": {},
+  "reviewed_hash": "d667b40063ec",
+  "symbols": {
+    "pluralize": {
+      "purpose": "Count label (\"3 sections\") with optional zero word and irregular plural.",
+      "confidence": "verified"
+    },
+    "toLocalInput": {
+      "purpose": "`datetime-local` input value (editor local time, minutes) for a Date.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/format.ts" language="ts" blast_radius="high" current_hash="2bdb6d59480b" review_status="verified">
+<file_context path="src/lib/editor/format.ts" language="ts" blast_radius="high" current_hash="d667b40063ec" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -23,13 +32,15 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] pluralize (exported) — `"3 sections"` / `"1 section"` / `"0 sections"`. [docstring]
+- [fn] toLocalInput (exported) — `datetime-local` input value (editor local time, minutes) for a Date. [verified]
+- [fn] pluralize (exported) — Count label ("3 sections") with optional zero word and irregular plural. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-(none detected)
+- -> src/lib/utils.ts::pad2 (calls, medium)
+- -> src/lib/utils.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -40,6 +51,8 @@
 - <- src/components/editor/EditorSidebar.tsx::socialSummary (calls, medium)
 - <- src/components/editor/panels/advanced/use-full-page-transfer.ts::useFullPageTransfer (calls, medium)
 - <- src/components/editor/panels/BlogPanel.tsx::BlogPostDetail (calls, medium)
+- <- src/components/editor/panels/BlogPanel.tsx::localInputFor (calls, medium)
+- <- src/components/editor/panels/notifications/Announcements.tsx::Compose (calls, medium)
 - <- src/components/editor/panels/pages/page-node-presentation.ts::pageRowPresentation (calls, medium)
 - <- src/components/editor/panels/pages/PageDeleteDialog.tsx::PageDeleteDialog (calls, medium)
 - <- src/components/editor/panels/PagesPanel.tsx::PagesPanel (calls, medium)
@@ -47,6 +60,7 @@
 - <- src/components/editor/EditorSidebar.tsx (imports, medium)
 - <- src/components/editor/panels/advanced/use-full-page-transfer.ts (imports, medium)
 - <- src/components/editor/panels/BlogPanel.tsx (imports, medium)
+- <- src/components/editor/panels/notifications/Announcements.tsx (imports, medium)
 - <- src/components/editor/panels/pages/page-node-presentation.ts (imports, medium)
 - <- src/components/editor/panels/pages/PageDeleteDialog.tsx (imports, medium)
 - <- src/components/editor/panels/PagesPanel.tsx (imports, medium)

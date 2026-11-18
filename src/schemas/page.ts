@@ -282,6 +282,11 @@ export const pageSchema = z.object({
   // "cookieless-default" when absent.
   posthog_consent_mode: z.enum(["cookieless-default", "consent-first"]).optional(),
 
+  // Visitor statistics (Analytics tab → Visitors): the published site sends a cookieless
+  // page-view beacon to the stats service (server/stats). On unless this is explicitly
+  // `false`; the owner can switch it off. Read only by the export (server/worker/services/webapp-generator.ts).
+  visit_stats_enabled: z.boolean().optional(),
+
   // Marketing (Meta Pixel) — admin-only, export-only. Injected into the published index.html;
   // never fires in the editor preview. Requires the cookie banner to be enabled
   // (meta_pixel_enabled is coerced off when cookie_consent_enabled is false) and only loads

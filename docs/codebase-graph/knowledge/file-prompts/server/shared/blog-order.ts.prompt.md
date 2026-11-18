@@ -4,16 +4,24 @@
 ```json
 {
   "path": "server/shared/blog-order.ts",
-  "purpose": "Server-side blog listing order for the export worker (mirror of src/lib/public/blog-posts.ts): published rows only, published_at DESC NULLS LAST then created_at DESC.",
+  "purpose": "Server-side blog listing order for the export worker (mirror of src/lib/public/blog-posts.ts), plus the live/scheduled split of published rows at publish time.",
   "confidence": "heuristic",
-  "reviewed_hash": "41fdb8217957",
+  "reviewed_hash": "6b84a0eafb0c",
   "symbols": {
     "compareBlogRowsNewestFirst": {
       "purpose": "Sort comparator: published_at DESC NULLS LAST, then created_at DESC.",
       "confidence": "verified"
     },
+    "isScheduledBlogRow": {
+      "purpose": "True when a row's published_at is a valid time later than `now` (a scheduled post).",
+      "confidence": "verified"
+    },
     "publishedBlogRowsNewestFirst": {
       "purpose": "Filter to published rows and sort newest first — the blog data the generated site receives.",
+      "confidence": "verified"
+    },
+    "splitScheduledBlogRows": {
+      "purpose": "Split published rows at `now` into live (bundled) and scheduled (served by server.js at their time), keeping order.",
       "confidence": "verified"
     },
     "timeOf": {
@@ -27,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/blog-order.ts" language="ts" blast_radius="medium" current_hash="41fdb8217957" review_status="verified">
+<file_context path="server/shared/blog-order.ts" language="ts" blast_radius="medium" current_hash="6b84a0eafb0c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -39,6 +47,8 @@
 - [fn] timeOf — Parse an ISO timestamp string to epoch ms, or null for empty/non-string/unparseable values. [verified]
 - [fn] compareBlogRowsNewestFirst (exported) — Sort comparator: published_at DESC NULLS LAST, then created_at DESC. [verified]
 - [fn] publishedBlogRowsNewestFirst (exported) — Filter to published rows and sort newest first — the blog data the generated site receives. [verified]
+- [fn] isScheduledBlogRow (exported) — True when a row's published_at is a valid time later than `now` (a scheduled post). [verified]
+- [fn] splitScheduledBlogRows (exported) — Split published rows at `now` into live (bundled) and scheduled (served by server.js at their time), keeping order. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -52,7 +62,9 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/worker/jobs/generate-export.ts::handleGenerateExport (calls, medium)
+- <- server/worker/services/webapp-generator.ts::generateWebapp (calls, medium)
 - <- server/worker/jobs/generate-export.ts (imports, medium)
+- <- server/worker/services/webapp-generator.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -64,6 +76,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- A scheduled row (published_at > publish time) must never reach the site bundle, dist/ pages, sitemap or llms.txt; webapp-generator routes it to scheduledBlogData + server.js instead.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

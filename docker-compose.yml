@@ -63,6 +63,29 @@ services:
       timeout: 5s
       retries: 20
       start_period: 10s
+  stats:
+    # Visitor statistics service (server/stats): published sites' page-view beacon.
+    image: sdc-app:local
+    command: npm run start:stats
+    depends_on:
+      web:
+        condition: service_healthy
+    ports:
+      - "8090:8090"
+    environment:
+      # No Cloudflare in front locally, so not "production" (which requires its origin secret).
+      NODE_ENV: development
+      PORT: "8090"
+      VITE_SUPABASE_URL: http://host.docker.internal:54321
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8090/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
   worker:
     # Reuse the exact image the web service built — no second build.
     image: sdc-app:local
@@ -78,6 +101,8 @@ services:
       # Offline publish/export sink: write generated sites + "pushed" repo to disk
       # instead of calling Cloudflare R2 / GitHub (server/worker/services/local-fs-sink.ts).
       EXPORT_LOCAL_DIR: /exports
+      # Local exports report page views to the local stats service above.
+      VISIT_STATS_URL: http://localhost:8090/hit
     volumes:
       - ./.local-exports:/exports
     extra_hosts:

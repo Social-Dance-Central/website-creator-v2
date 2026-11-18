@@ -1,6 +1,6 @@
 import { defineRailway, github, group, preserve, project, service } from "railway/iac";
 
-// Hand-authored migration of the three services from the deprecated Config-as-Code
+// Hand-authored migration of the services from the deprecated Config-as-Code
 // (railway.toml / railway.worker.toml / railway.collab.toml) to Infrastructure-as-Code.
 // `railway config pull` mis-generated this (duplicate const, worker start set to
 // "start:web", swapped healthcheck/replicas); corrected here from the authoritative
@@ -95,7 +95,29 @@ export default defineRailway(() => {
     },
   });
 
-  const websiteCreatorV2 = group("website-creator-v2", [web, worker, collab]);
+  // STATS — NEW: the visitor statistics service (server/stats). Published sites send their
+  // cookieless page-view beacon here (POST /hit); it counts in memory and writes
+  // page_visit_stats every few seconds. Separate from web so editor deploys never restart
+  // it. Its custom domain (statswebsitecreator.socialdancecentral.com) is dashboard-managed
+  // and must be proxied by Cloudflare: CF-IPCountry gives the visitor's country, and the
+  // origin-secret header transform must cover this host too. Secrets are set out-of-band,
+  // then preserved.
+  const stats = service("stats", {
+    source: repo,
+    start: "npm run start:stats",
+    healthcheck: "/health",
+    healthcheckTimeout: 120,
+    replicas: { "europe-west4-drams3a": 1 },
+    env: {
+      NODE_ENV: "production",
+      CLOUDFLARE_ORIGIN_SECRET: preserve(),
+      SENTRY_DSN: preserve(),
+      SUPABASE_SERVICE_ROLE_KEY: preserve(),
+      VITE_SUPABASE_URL: preserve(),
+    },
+  });
+
+  const websiteCreatorV2 = group("website-creator-v2", [web, worker, collab, stats]);
 
   return project("website-creator-v2", {
     resources: [websiteCreatorV2],

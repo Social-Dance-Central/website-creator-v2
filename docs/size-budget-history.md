@@ -60,6 +60,7 @@ Moved here verbatim from `.size-limit.cjs` on 2026-11-01. Entries are `+default 
 - Startup +15 KB, total +23 KB (2026-11-08, Store plugin): the Store section (products imported from The Role Rotation Store, options popup, basket, checkout link) and its editor (product picker, refresh) are lazy chunks; their 8-language visitor strings live in their own module (`ui-strings-store`, kept out of the preloaded ui-strings table) and the stored-product parsing runs inside the lazy section, so startup only gains the content schema, the Admin Plugins copy and the es/en editor strings. Clean local builds, origin/main 30b13f1c -> this PR: startup 764.50 -> 767.78 KB, total 1000.05 -> 1016.31 KB (main already sat at its then 1000 KB cap; #730/#731 raised it to 1009 KB). Startup cap 769 -> 784 KB (back to the policy's ~15 KB over CI), total cap 1009 -> 1026 KB (measured + ~6 KB; after merging #731 the build measures 768.34 / 1019.83 KB).
 - Total +5 KB (2026-11-12, festival schema 23: the door gives a friend's ticket to the friend, Artist and Quest Dancer tickets show as full passes): the setup.sql chunk carries the new migration and the lazy /manage chunk gains the door's email form, the full-pass rule and their en/es/ca strings. Startup unchanged. Clean local builds, main 9eeec9bf -> this PR: total 1025.92 -> 1026.34 KB (main sat 0.08 KB under its 1026 KB cap), startup 771.14 -> 771.13 KB (cap 784, unchanged). Total cap 1026 -> 1031 KB (measured + ~5 KB).
 - Total +5 KB (2026-11-12, festival schema 25: house announcements): the setup.sql chunk carries the new migration, the lazy Notifications tab gains the House type (house picker, "Only this house" switch, house-coloured history) and the app chrome chunk the house mark (name and colour) in the inbox, banner and popup plus the account-token inbox read. Startup unchanged in kind (772.80 KB, cap 784). The PR adds ~3.5 KB (1026.34 -> 1029.81 KB measured on its original base 9eeec9bf); rebased on main e8b0af0c (#741-#744) the clean build measures 1032.95 KB against the 1031 KB cap. Total cap 1031 -> 1036 KB (measured + ~3 KB).
+- +7 KB (2026-11-18): Analytics → Visitors (visitor statistics panel: range picker, headline tiles, daily chart, top countries/pages/sources/devices, es/en strings). Clean local builds: main c49cdbfa 1.03 MB -> this PR 1036.15 KB against the 1036 KB cap; re-set to measured + ~7 KB for CI's larger measurement.
 
 ## Exported site budget (`npm run size:export`)
 
@@ -137,3 +138,17 @@ Raised on 2026-11-08 for the Store plugin: every export carries the lazy Store s
 | --- | --- | --- |
 | plain (blog) | 255 | 390 -> 400 |
 | app-mode | 263 | 476 -> 485 (with #731 merged: 247.97 / 478.54 KB) |
+
+Raised on 2026-11-18 for scheduled blog posts: App merges the posts server.js releases (`released-blog-posts.ts`, ~0.4 KB in every export). origin/main c49cdbfa was already over the app-mode total (486.20 KB against 485). Clean local builds, origin/main c49cdbfa -> this PR: plain 397.18 -> 397.54 KB, app-mode 486.20 -> 486.57 KB (totals). The app-mode total is re-set to measured + ~5 KB:
+
+| Site | Startup cap | Total cap |
+| --- | --- | --- |
+| plain (blog) | 255 | 400 |
+| app-mode | 263 | 485 -> 492 |
+
+Raised on 2026-11-18 (visitor statistics PR, merged with origin/main b12681fa): main itself measured 492.89 KB against the 492 KB app-mode total right after the scheduled blog posts raise; the visitor statistics beacon is inline in index.html and adds nothing to the bundle (this branch measures the same 492.89 KB). Re-set to measured + ~5 KB:
+
+| Site | Startup cap | Total cap |
+| --- | --- | --- |
+| plain (blog) | 255 | 400 |
+| app-mode | 263 | 492 -> 498 |

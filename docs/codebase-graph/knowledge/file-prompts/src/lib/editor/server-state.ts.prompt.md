@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/server-state.ts" language="ts" blast_radius="medium" current_hash="8b8f67c822d2" review_status="verified">
+<file_context path="src/lib/editor/server-state.ts" language="ts" blast_radius="high" current_hash="8b8f67c822d2" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -63,10 +63,14 @@
 - <- src/components/editor/LivePreview.tsx::LivePreview (calls, medium)
 - <- src/components/editor/panels/advanced/use-github-repo-status.ts::useGithubRepoStatus (calls, medium)
 - <- src/components/editor/panels/BlogPanel.tsx::BlogPanel (calls, medium)
+- <- src/components/editor/panels/seo/VisitorStatsPanel.tsx::VisitorStatsPanel (calls, medium)
+- <- src/dev/fixtures/visit-stats-demo.ts::seedVisitStatsDemo (calls, medium)
 - <- src/pages/Edit.tsx::Edit (calls, medium)
 - <- src/components/editor/LivePreview.tsx (imports, medium)
 - <- src/components/editor/panels/advanced/use-github-repo-status.ts (imports, medium)
 - <- src/components/editor/panels/BlogPanel.tsx (imports, medium)
+- <- src/components/editor/panels/seo/VisitorStatsPanel.tsx (imports, medium)
+- <- src/dev/fixtures/visit-stats-demo.ts (imports, medium)
 - <- src/pages/Edit.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

@@ -6,7 +6,7 @@
   "path": "server/worker/services/webapp-generator.ts",
   "purpose": "Assemble complete exported sites with saved form configurations and reproducible package/build artifacts.",
   "confidence": "verified",
-  "reviewed_hash": "2473c7357190",
+  "reviewed_hash": "667c6b8c321f",
   "symbols": {
     "collectIndexCss": {
       "purpose": "Read src/index.css from project root into an InMemoryFile, or return null if absent",
@@ -26,6 +26,10 @@
     },
     "generatePageDataFile": {
       "purpose": "Emit src/data/pageData.ts with sanitized page data typed as Page",
+      "confidence": "verified"
+    },
+    "generateScheduledBlogDataFile": {
+      "purpose": "Emit the export's scheduled-posts data module — scheduled posts for the SSR prerender only (never imported by the client bundle).",
       "confidence": "verified"
     },
     "generateWebapp": {
@@ -48,6 +52,10 @@
       "purpose": "Return true only when R2 is NOT configured — the exported site then ships media on disk instead of pointing at R2/CDN URLs",
       "confidence": "verified"
     },
+    "toPublicBlogPost": {
+      "purpose": "A blog row as the site carries it: public-field allowlist + sanitizeForExport.",
+      "confidence": "verified"
+    },
     "withoutHiddenPages": {
       "purpose": "Drop hidden pages, their nested pages, their sections and those sections' translations from the page data (identity when none is hidden).",
       "confidence": "verified"
@@ -59,7 +67,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/webapp-generator.ts" language="ts" blast_radius="medium" current_hash="2473c7357190" review_status="verified">
+<file_context path="server/worker/services/webapp-generator.ts" language="ts" blast_radius="medium" current_hash="667c6b8c321f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -79,8 +87,11 @@
 - [fn] withPublicAppBackendFields (exported) — The app-backend fields ship in the client bundle only as the validated public config (resolveAppBackendConfig): a raw value that is not a Supabase URL / publishable key / VAPID public key — e.g. [docstring]
 - [fn] withPublicPageFields (exported) — The page data as the PUBLIC bundle (src/data/pageData.ts) may carry it: only the fields in the explicit allowlist (PUBLIC_PAGE_FIELDS, public-page-fields.ts) ship, so a new private page or settings field stays out of … [docstring]
 - [fn] generatePageDataFile — Emit src/data/pageData.ts with sanitized page data typed as Page [verified]
+- [fn] toPublicBlogPost — A blog row as the site carries it: public-field allowlist + sanitizeForExport. [verified]
 - [fn] generateBlogDataFile — Emit src/data/blogData.ts with sanitized blog posts typed as BlogPost[] plus blogData alias [verified]
+- [fn] generateScheduledBlogDataFile — Emit the export's scheduled-posts data module — scheduled posts for the SSR prerender only (never imported by the client bundle). [verified]
 - [fn] collectIndexCss — Read src/index.css from project root into an InMemoryFile, or return null if absent [verified]
+- [fn] visitStatsConfig (exported) — The published site's visitor statistics (Analytics tab → Visitors): on unless the owner switched `visit_stats_enabled` off. [docstring]
 - [fn] isR2Configured (exported) — Return true when R2_ENDPOINT, R2_ACCESS_KEY and R2_SECRET_KEY are all set on the VALIDATED worker env [verified]
 - [fn] shouldEmbedMedia (exported) — Return true only when R2 is NOT configured — the exported site then ships media on disk instead of pointing at R2/CDN URLs [verified]
 - [fn] generateWebapp (exported) — Main entry point: run 12 ordered steps to produce GenerateWebappOutput (files[], mediaFiles[], errors[], success) [verified]
@@ -91,6 +102,7 @@
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/app-backend.ts::resolveAppBackendConfig (calls, medium)
 - -> server/shared/app-plugins.ts::resolveAppPlugins (calls, medium)
+- -> server/shared/blog-order.ts::splitScheduledBlogRows (calls, medium)
 - -> server/shared/logger.ts::getLogger (calls, medium)
 - -> server/shared/media-keys.ts::liveScoresKeyForPage (calls, medium)
 - -> server/shared/page-visibility.ts::hiddenPageSectionIds (calls, medium)
@@ -121,15 +133,14 @@
 - -> server/worker/templates/scaffold.ts::generateServerJs (calls, medium)
 - -> server/worker/templates/scaffold.ts::generateSitemapXml (calls, medium)
 - -> server/worker/templates/scaffold.ts::profilePageConfig (calls, medium)
+- -> server/worker/templates/scaffold.ts::scheduledBlogServerEntries (calls, medium)
 - -> server/worker/templates/scaffold.ts::staffHostFromUrl (calls, medium)
 - -> server/shared/app-backend.ts (imports, medium)
 - -> server/shared/app-plugins.ts (imports, medium)
+- -> server/shared/blog-order.ts (imports, medium)
 - -> server/shared/logger.ts (imports, medium)
 - -> server/shared/media-keys.ts (imports, medium)
-- -> server/shared/page-visibility.ts (imports, medium)
-- -> server/shared/r2-media.ts (imports, medium)
-- -> server/shared/reminder-plan.ts (imports, medium)
-- …and 10 more — query the graph parts for the full list
+- …and 13 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -162,6 +173,7 @@ Ship the committed export manifest and lockfile, Node 24 Dockerfile, Railway Doc
 - Client pageData.ts carries the app-backend fields only through withPublicAppBackendFields (validated public config or nothing), so a secret smuggled into app_backend_anon_key is never published.
 - server.js also gets the bookmark-reminder plan (buildReminderPlan with the same plugin context: Notifications + My schedule ready, i.e. valid backend AND push key, plus a time zone); `{}` when reminders are off or no session qualifies.
 - generateWebapp runs withoutHiddenPages on input.pageData FIRST (before media embedding), so a hidden page (show false, server/shared/page-visibility.ts) and everything on it never reach pageData.ts, routes, sitemap, server.js configs or downloaded media. The GitHub recovery JSON is built from the un-pruned page in generate-export.ts and keeps them.
+- Step 2a splits blog rows at builtAt: live rows feed the bundled blog data, sitemap and llms; scheduled rows feed the prerender-only scheduled data module and server.js SCHEDULED_BLOG. Keep scheduled content out of anything under dist/.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -181,6 +193,7 @@ Manifest path validation is covered by the collector tests; the generator no lon
 - server/worker/services/__tests__/sentry-export-safety.test.ts
 - server/worker/services/__tests__/webapp-generator.test.ts
 - server/worker/templates/__tests__/generated-project.test.ts
+- server/worker/templates/__tests__/visit-stats-beacon.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 Run: `npx vitest run server/worker/services/__tests__/webapp-generator.test.ts server/worker/services/__tests__/export-import-resolution.test.ts`

@@ -4,10 +4,14 @@
 ```json
 {
   "path": "src/lib/public/blog-posts.ts",
-  "purpose": "Shared pure blog-listing rules for every public surface: published posts only, canonical newest-first order (published_at DESC NULLS LAST, created_at DESC), and site-language UTC-pinned date formatting.",
+  "purpose": "Shared pure blog-listing rules for every public surface: published posts, scheduled detection, canonical newest-first order and site-language UTC-pinned dates.",
   "confidence": "heuristic",
-  "reviewed_hash": "b9bd2b8d76d5",
+  "reviewed_hash": "a0c2897e10e7",
   "symbols": {
+    "isScheduledBlogPost": {
+      "purpose": "True when a post's published_at is a valid time later than now (scheduled, not out yet).",
+      "confidence": "verified"
+    },
     "timeOf": {
       "purpose": "Parse an ISO timestamp to epoch ms, or null when missing/unparseable.",
       "confidence": "verified"
@@ -19,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/blog-posts.ts" language="ts" blast_radius="high" current_hash="b9bd2b8d76d5" review_status="verified">
+<file_context path="src/lib/public/blog-posts.ts" language="ts" blast_radius="high" current_hash="a0c2897e10e7" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -30,6 +34,7 @@
 <!-- AUTO:BEGIN owns -->
 - [fn] timeOf — Parse an ISO timestamp to epoch ms, or null when missing/unparseable. [verified]
 - [fn] compareBlogPostsNewestFirst (exported) — Canonical listing comparator: `published_at` DESC NULLS LAST, then `created_at` DESC. [docstring]
+- [fn] isScheduledBlogPost (exported) — True when a post's published_at is a valid time later than now (scheduled, not out yet). [verified]
 - [fn] publishedBlogPostsNewestFirst (exported) — The published posts in canonical listing order (a new array; the input is not mutated). [docstring]
 - [fn] formatBlogDate (exported) — Format a post date for display in the site language (`es` → "26 de septiembre de 2026"). [docstring]
 <!-- AUTO:END owns -->
@@ -44,14 +49,18 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/editor/panels/BlogPanel.tsx::BlogPanel (calls, medium)
+- <- src/components/editor/panels/BlogPanel.tsx::BlogPostDetail (calls, medium)
 - <- src/components/public/hero/HeroInfoLine.tsx::HeroInfoLine (calls, medium)
 - <- src/components/public/SectionPagePreview.tsx::SectionPagePreview (calls, medium)
 - <- src/components/public/sections/BlogSection.tsx::formatDate (calls, medium)
 - <- src/pages/Blog.tsx::Blog (calls, medium)
 - <- src/pages/BlogPost.tsx::BlogPost (calls, medium)
+- <- src/components/editor/panels/BlogPanel.tsx (imports, medium)
 - <- src/components/public/hero/HeroInfoLine.tsx (imports, medium)
 - <- src/components/public/SectionPagePreview.tsx (imports, medium)
 - <- src/components/public/sections/BlogSection.tsx (imports, medium)
+- <- src/lib/public/released-blog-posts.ts (imports, medium)
 - <- src/pages/Blog.tsx (imports, medium)
 - <- src/pages/BlogPost.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->

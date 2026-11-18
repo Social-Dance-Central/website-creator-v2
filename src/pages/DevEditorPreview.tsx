@@ -5,7 +5,8 @@
  * redesigned toolbar / sidebar / panels / preview / status bar can be inspected
  * locally. The route is gated behind `import.meta.env.DEV` in App.tsx and is
  * never reachable in production. Not part of the product. The fixtures (sample
- * page, `?app=1` / `?pagemenu=` / `?gallery=` / `?tickettailor=` / `?store=` builders) and the
+ * page, `?app=1` / `?pagemenu=` / `?gallery=` / `?tickettailor=` / `?store=` builders, `?stats=1`
+ * visitor numbers) and the
  * fake festival backend live in `src/dev/`; this file only wires the URL params to
  * the editor store. The fake backend patches window.fetch only while this page is
  * mounted (it is restored on unmount).
@@ -22,6 +23,7 @@ import { buildGallerySection, buildTicketTailorSection } from "@/dev/fixtures/pe
 import { buildPageMenuDemo } from "@/dev/fixtures/page-menu-demo";
 import { applyAppHarness } from "@/dev/fixtures/app-harness";
 import { buildStoreSection, installFakeStoreImport, storeDemoEnabled } from "@/dev/fixtures/store-demo";
+import { seedVisitStatsDemo } from "@/dev/fixtures/visit-stats-demo";
 import { writeStorageString } from "@/lib/storage";
 
 export default function DevEditorPreview() {
@@ -80,6 +82,8 @@ export default function DevEditorPreview() {
         } as unknown as Page)
       : SAMPLE_PAGE;
     storeApiRef.current.getState().setPage(applyAppHarness(page));
+    // `?stats=1`: made-up numbers for Analytics → Visitors.
+    seedVisitStatsDemo(page.id);
     // Dev harness has no auth; flag admin so admin-only chrome (e.g. the
     // Advanced tab) is visible for local inspection.
     useAuthStore.getState().setAdmin(true);

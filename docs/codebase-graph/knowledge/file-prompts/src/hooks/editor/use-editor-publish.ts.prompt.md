@@ -6,7 +6,7 @@
   "path": "src/hooks/editor/use-editor-publish.ts",
   "purpose": "Coordinate safe publish (collab sync barrier + server flush), export only a current projection, and surface the worker's sanitized actionable outcome to the editor.",
   "confidence": "verified",
-  "reviewed_hash": "f7fbcb364cf4",
+  "reviewed_hash": "42be07b1fb06",
   "symbols": {
     "useEditorPublish": {
       "purpose": "Coordinate the sync barrier and server flush before export, the publishing busy state, and sanitized actionable outcome notifications.",
@@ -26,7 +26,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-editor-publish.ts" language="ts" blast_radius="medium" current_hash="f7fbcb364cf4" review_status="verified">
+<file_context path="src/hooks/editor/use-editor-publish.ts" language="ts" blast_radius="medium" current_hash="42be07b1fb06" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -51,6 +51,7 @@
 - -> src/lib/supabase/queries.ts::flushPageGithubRepository (calls, medium)
 - -> src/lib/supabase/queries.ts::getPageGithubRepository (calls, medium)
 - -> src/store/editor-store.shared.ts::isCollabPublishReady (calls, medium)
+- -> src/store/ui-store.ts (calls, medium)
 - -> src/hooks/editor/use-export.ts (imports, medium)
 - -> src/i18n/i18n.ts (imports, medium)
 - -> src/lib/editor/yjs/collab-url.ts (imports, medium)
@@ -60,6 +61,7 @@
 - -> src/store/auth-store.ts (imports, medium)
 - -> src/store/editor-store.shared.ts (imports, medium)
 - -> src/store/editor-store.ts (imports, medium)
+- -> src/store/ui-store.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -75,6 +77,7 @@
 <!-- AUTO:BEGIN shared_state -->
 - shares_data_with -> src/lib/supabase/client.ts (high)
 - shares_data_with -> src/store/editor-store.ts (high) — Reads the current Page and the .collab slice: waits until the doc is fully synced, re-checks that the same page is still loaded after the flush, then exports.
+- shares_data_with -> src/store/ui-store.ts (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>
 
@@ -82,6 +85,7 @@
 <!-- SEMANTIC:BEGIN invariants -->
 There is no save step: publishing waits for the collab barrier, flushes the server projection and only then exports. Reuse one export hook for starting and monitoring; expose its pause/error/Check again state to the layout without starting a second job.
 - Require both the provider's live `synced` bit and connected/sticky status, zero pending changes, healthy durability, and a known authority epoch. Revalidate page id, authority epoch, and every sync predicate after protected-repository work and again after the server flush; do not require Page object identity because synchronized collaborator edits legitimately re-materialize it. Protected-repository queries share one 15-second signal; the server flush gets its OWN 60-second signal (`COLLAB_FLUSH_TIMEOUT_MS`) because the collab server reads + projects the whole page under 30-second operation deadlines and large gallery pages exceeded a shared 15-second budget, failing publish deterministically. The auth promise is bounded with `awaitWithSignal`. `flushCollabProjection` returns a typed outcome (no-token / timed-out / network / rejected with HTTP status + server `reason`) and the toast description names that cause via `describeFlushFailure`. Pass the server-read repository only as a rolling-deployment hint for the prior export server; current servers independently resolve and validate it.
+- On export status `done` it clears ui-store blogChangedSincePublish (the Blog tab's publish-needed callout).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

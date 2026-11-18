@@ -218,6 +218,7 @@ tables, policies, triggers, and RPCs all come from the actual migrations.
 | `./scripts/seed-local.sh` | (Re)seed the admin user + demo page |
 | `npm run dev:collab:local` | Run the collaboration server (editor write path) with `.env` loaded |
 | `npm run dev:local` | Run the web server with `.env` loaded |
+| `npm run dev:stats:local` | Run the visitor statistics service (published sites' page-view beacon) on :8090 with `.env` loaded; point the worker's `VISIT_STATS_URL` at `http://localhost:8090/hit` |
 | `npm run dev:worker` | Run the export/publish worker (needs `DATABASE_URL`) |
 
 ## Notes

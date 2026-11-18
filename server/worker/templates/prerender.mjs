@@ -9,6 +9,10 @@ import { fileURLToPath } from "node:url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const distDir = join(__dirname, "dist");
+// Scheduled blog posts (published with a future date) are prerendered here, OUTSIDE dist/ so
+// they are never served as static files: server.js serves each page once its time has come.
+// Always created (the Dockerfile copies it).
+const scheduledDir = join(__dirname, "dist-scheduled");
 
 /**
  * Join `route` under `distDir`, refusing to escape it. Routes derive from
@@ -16,9 +20,9 @@ const distDir = join(__dirname, "dist");
  * able to write outside the build's dist directory (mirrors local-fs-sink's
  * safeJoin in server/worker/services/local-fs-sink.ts).
  */
-function safeRouteDir(route) {
-  const abs = join(distDir, route);
-  const rel = relative(distDir, abs);
+function safeRouteDir(route, baseDir = distDir) {
+  const abs = join(baseDir, route);
+  const rel = relative(baseDir, abs);
   if (rel.startsWith("..") || isAbsolute(rel)) {
     throw new Error(`Refusing to write outside dist dir for route: ${route}`);
   }
@@ -41,7 +45,7 @@ try {
   // Node exposes a read-only global 'navigator' on some versions — ignore if unsettable.
 }
 
-const { render, getRoutes } = await import("./dist-ssr/entry-server.js");
+const { render, getRoutes, getScheduledRoutes } = await import("./dist-ssr/entry-server.js");
 
 // Read the built client shell ONCE, up front — the "/" route overwrites it below.
 const template = readFileSync(join(distDir, "index.html"), "utf8");
@@ -68,9 +72,12 @@ function withStaffAppHead(html) {
 }
 
 const routes = getRoutes();
+const scheduledRoutes = typeof getScheduledRoutes === "function" ? getScheduledRoutes() : [];
 const failedRoutes = [];
 let prerendered = 0;
-for (const route of routes) {
+mkdirSync(scheduledDir, { recursive: true });
+for (const route of [...routes, ...scheduledRoutes]) {
+  const scheduled = scheduledRoutes.includes(route) && !routes.includes(route);
   let html;
   try {
     const { html: appHtml, head, lang } = await render(route);
@@ -87,7 +94,7 @@ for (const route of routes) {
   }
   let outDir;
   try {
-    outDir = route === "/" ? distDir : safeRouteDir(route);
+    outDir = route === "/" ? distDir : safeRouteDir(route, scheduled ? scheduledDir : distDir);
   } catch (err) {
     console.error("[prerender] Refusing to write route " + route + " — path escapes dist dir:", err);
     if (!failedRoutes.includes(route)) failedRoutes.push(route);
@@ -115,7 +122,10 @@ try {
   writeFileSync(join(distDir, "404.html"), template);
 }
 
-console.log("[prerender] Wrote " + routes.length + " route(s), " + prerendered + " prerendered.");
+console.log(
+  "[prerender] Wrote " + (routes.length + scheduledRoutes.length) + " route(s), " + prerendered + " prerendered" +
+    (scheduledRoutes.length > 0 ? " (" + scheduledRoutes.length + " scheduled, in dist-scheduled/)." : "."),
+);
 
 // A route that fell back to the client-rendered shell ships a page with an empty
 // #root: crawlers and first paint see nothing, and per-route <head> SEO is gone.
@@ -123,7 +133,7 @@ console.log("[prerender] Wrote " + routes.length + " route(s), " + prerendered +
 // looks fine to a browser with JavaScript enabled.
 if (failedRoutes.length > 0) {
   console.error(
-    "[prerender] BUILD FAILED — " + failedRoutes.length + " of " + (routes.length + 1) +
+    "[prerender] BUILD FAILED — " + failedRoutes.length + " of " + (routes.length + scheduledRoutes.length + 1) +
       " page(s) fell back to the CSR shell: " + failedRoutes.join(", ") +
       ". Fix the render error above; a shell-only page has an empty #root and no SEO head."
   );

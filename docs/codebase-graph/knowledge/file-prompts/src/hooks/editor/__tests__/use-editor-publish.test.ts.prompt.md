@@ -23,6 +23,7 @@
 - src/store/auth-store.ts
 - src/store/editor-store.shared.ts
 - src/store/editor-store.yjs.ts
+- src/store/ui-store.ts
 - src/types/index.ts
 <!-- AUTO:END covers -->
 </covers>

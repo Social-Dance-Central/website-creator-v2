@@ -42,7 +42,7 @@
 - <- server/worker/templates/scaffold.ts::generateCrawlerFallback (calls, medium)
 - <- server/worker/templates/scaffold.ts::generateIndexHtml (calls, medium)
 - <- server/worker/templates/scaffold.ts::generateJsonLdSchemas (calls, medium)
-- <- server/worker/templates/scaffold.ts::generateSitemapXml (calls, medium)
+- <- server/worker/templates/scaffold.ts::sitemapUrlXml (calls, medium)
 - <- src/lib/editor/app-backend-email.ts::signInCodeEmail (calls, medium)
 - <- src/lib/editor/wristband-print.ts::buildPrintSheetHtml (calls, medium)
 - <- src/lib/public/head-serialize.ts::metaName (calls, medium)
