@@ -166,6 +166,10 @@ export const scheduleArtistSchema = z.object({
   aliases: z.string().optional(),
   photo: z.string().optional(),
   size: z.number().optional(),
+  /** The artist's public profile shows `linkImage` as a tappable card opening `linkUrl`
+   *  (a promo/getaway card); the card shows only when both are set. */
+  linkImage: z.string().optional(),
+  linkUrl: z.string().optional(),
 }).loose();
 
 /** Schedule: a team / team / house. `emblem` (badge), `logo` (wordmark) and

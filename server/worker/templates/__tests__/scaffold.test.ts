@@ -1443,12 +1443,12 @@ describe("generateServerJs", () => {
     expect(profilePageConfig({ title: "Site" })).toEqual({ siteName: "Site", logo: "", lang: "en", accent: "hsl(222 90% 53%)", fontHeading: "Outfit", teams: [], artists: [] });
   });
 
-  it("bakes the Schedule artists with a photo as keys (name + aliases) + photo, deduped across sections", () => {
-    const home = { type: "schedule", content: { artists: [{ name: "Ana García", aliases: "Ana, La Niña", photo: "https://m/ana.jpg", size: 120 }, { name: "No Photo" }] } };
+  it("bakes the Schedule artists with a photo as keys (name + aliases) + photo + link card, deduped across sections", () => {
+    const home = { type: "schedule", content: { artists: [{ name: "Ana García", aliases: "Ana, La Niña", photo: "https://m/ana.jpg", size: 120, linkImage: "https://m/ana-card.jpg", linkUrl: "https://ana.example" }, { name: "No Photo" }] } };
     const sub = { type: "schedule", content: { artists: [{ name: "ana garcía", aliases: "Ana, La Niña", photo: "https://m/ana2.jpg" }, { name: "Bea", photo: "https://m/bea.webp" }] } };
     expect(profilePageConfig({ title: "Site", sections: [home], child_pages: [{ sections: [sub] }] }).artists).toEqual([
-      { keys: ["ana garcía", "ana", "la niña"], photo: "https://m/ana.jpg" },
-      { keys: ["bea"], photo: "https://m/bea.webp" },
+      { keys: ["ana garcía", "ana", "la niña"], photo: "https://m/ana.jpg", linkImage: "https://m/ana-card.jpg", linkUrl: "https://ana.example" },
+      { keys: ["bea"], photo: "https://m/bea.webp", linkImage: "", linkUrl: "" },
     ]);
   });
 

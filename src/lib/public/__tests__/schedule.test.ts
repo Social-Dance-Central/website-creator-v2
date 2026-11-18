@@ -581,7 +581,7 @@ describe("toSessionListItems", () => {
 describe("artists", () => {
   const schedule = toSchedule({
     artists: [
-      { id: "ola", name: "Ola", photo: "https://cdn.test/ola.webp" },
+      { id: "ola", name: "Ola", photo: "https://cdn.test/ola.webp", linkImage: "https://cdn.test/ola-card.webp", linkUrl: "https://ola.example" },
       { id: "jai", name: "Jaiden", aliases: "Jaden, Jay", photo: "https://cdn.test/jai.webp" },
       { id: "tiago", name: "Tiago", photo: "https://cdn.test/tiago.webp" },
       { id: "nophoto", name: "Kim" },
@@ -591,6 +591,14 @@ describe("artists", () => {
 
   it("keeps only named artists with a photo", () => {
     expect(schedule.artists.map((a) => a.id)).toEqual(["ola", "jai", "tiago"]);
+  });
+
+  it("reads the link card (image + url), defaulting to empty strings", () => {
+    expect(schedule.artists.map((a) => [a.linkImage, a.linkUrl])).toEqual([
+      ["https://cdn.test/ola-card.webp", "https://ola.example"],
+      ["", ""],
+      ["", ""],
+    ]);
   });
 
   it("matches a profile name to an artist leniently (name/alias, leading words, hyphen/spacing)", () => {

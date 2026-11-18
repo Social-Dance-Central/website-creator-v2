@@ -1525,11 +1525,23 @@ function renderProfilePage(page, state, profile, id) {
   };
   let body;
   if (state === "ok" && profile) {
-    // The artist's link box (schema 26): an image that opens their webpage. Only when both the
-    // image and the webpage are set; the image then stands in for the plain website link below.
-    const box = profile.linkImage && profile.website
-      ? '<a class="imgbox" rel="noopener nofollow" href="' + escapeHtml(profile.website) + '">' +
-        '<img src="' + escapeHtml(profile.linkImage) + '" alt="' + escapeHtml(profile.name) + '" /></a>'
+    // The schedule/poster artist matched by name (keys = name + aliases), leniently
+    // (src/lib/public/schedule.ts artistByName): a roster name that is the leading run of words of
+    // the full profile name counts ("Aaron" matches "Aaron Bradley-Bevan"), spacing/hyphens ignored.
+    // Its photo and its link card (editor Schedule → Artists) dress the profile.
+    const nameKey = matchKey(profile.name);
+    const artist = nameKey && Array.isArray(page.artists)
+      ? page.artists.find(function (a) { return a && Array.isArray(a.keys) && a.keys.some(function (k) { return nameLeads(nameKey, matchKey(k)); }); }) || null
+      : null;
+    // The link card: the artist's own (Schedule → Artists) first, else the attendee's (schema 26);
+    // shown only when both an image and a webpage are set — it stands in for the plain website link.
+    const aImg = artist ? imgUrl(artist.linkImage) : "";
+    const aUrl = artist ? imgUrl(artist.linkUrl) : "";
+    const boxImage = aImg && aUrl ? aImg : profile.linkImage;
+    const boxUrl = aImg && aUrl ? aUrl : profile.website;
+    const box = boxImage && boxUrl
+      ? '<a class="imgbox" rel="noopener nofollow" href="' + escapeHtml(boxUrl) + '">' +
+        '<img src="' + escapeHtml(boxImage) + '" alt="' + escapeHtml(profile.name) + '" /></a>'
       : "";
     const links = [];
     if (profile.instagram) {
@@ -1540,18 +1552,8 @@ function renderProfilePage(page, state, profile, id) {
       try { label = new URL(profile.website).hostname; } catch { /* keep the url */ }
       links.push('<a class="link" rel="noopener nofollow" href="' + escapeHtml(profile.website) + '">' + escapeHtml(label) + "</a>");
     }
-    // The photo: the profile's own, else — for an artist — the schedule/poster photo whose keys
-    // (the artist's name and aliases) match the profile name, leniently (src/lib/public/schedule.ts
-    // artistByName): a roster name that is the leading run of words of the full profile name counts
-    // ("Aaron" matches "Aaron Bradley-Bevan"), and hyphen/spacing differences are ignored.
-    let photo = profile.photoUrl;
-    if (!photo && Array.isArray(page.artists)) {
-      const nameKey = matchKey(profile.name);
-      const match = nameKey && page.artists.find(function (a) {
-        return a && Array.isArray(a.keys) && a.keys.some(function (k) { return nameLeads(nameKey, matchKey(k)); });
-      });
-      if (match) photo = imgUrl(match.photo);
-    }
+    // The photo: the profile's own, else the matched artist's schedule/poster photo.
+    const photo = profile.photoUrl || (artist ? imgUrl(artist.photo) : "");
     // The photo when there is one (the emblem pinned to it), else the emblem alone, else the initial.
     const portrait = photo
       ? '<div class="portrait"><img class="photo" src="' + escapeHtml(photo) + '" alt="" width="136" height="136" />' +
