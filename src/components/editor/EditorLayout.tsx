@@ -1,19 +1,19 @@
 /**
  * @file EditorLayout.tsx
- * @description Root editor layout — toolbar, resizable sidebar/preview panels,
- * mobile sheet sidebar, fullscreen preview overlay, discard-unsynced dialog.
+ * @description Root editor layout — toolbar, resizable sidebar/preview panels
+ * (desktop) or preview + docked bottom-sheet sidebar (below lg), fullscreen
+ * preview overlay, discard-unsynced dialog.
  */
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useStore } from "zustand";
 import {
   ResizablePanelGroup,
   ResizablePanel,
   ResizableHandle,
 } from "@/components/ui/resizable";
-import { Sheet, SheetClose, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
-import { AlertTriangle, Loader2, Menu, X } from "lucide-react";
+import { AlertTriangle, Loader2, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import { useUIStore, useChromeThemeStore } from "@/store";
@@ -29,6 +29,8 @@ import { EditorStatusBar } from "./EditorStatusBar";
 import { DiscardChangesDialog } from "./DiscardChangesDialog";
 import { useDiscardEscapeHatch } from "./useDiscardEscapeHatch";
 import { AddSectionDialog } from "./AddSectionDialog";
+import { MobileEditorSheet } from "./MobileEditorSheet";
+import { useMediaQuery, EDITOR_DESKTOP_QUERY, EDITOR_PHONE_QUERY } from "@/hooks/editor/use-media-query";
 import { EditorLanguageProvider } from "@/contexts/EditorLanguageContext";
 import { EditorI18nProvider } from "@/i18n/EditorI18nProvider";
 import type { EditorStore, EditorStoreApi } from "@/store";
@@ -118,6 +120,13 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, isSw
   }, [isDarkChrome]);
 
   const [mobileEditorOpen, setMobileEditorOpen] = useState(false);
+  // One layout at a time: below lg the desktop panels used to stay mounted (just
+  // CSS-hidden), doubling the sidebar and the preview iframe on phones. jsdom has
+  // no matchMedia, so tests get the desktop layout (fallback true).
+  const isDesktop = useMediaQuery(EDITOR_DESKTOP_QUERY, true);
+  const isPhone = useMediaQuery(EDITOR_PHONE_QUERY, false);
+  const mobileAreaRef = useRef<HTMLDivElement>(null);
+  const [sheetDragging, setSheetDragging] = useState(false);
   const [sidebarSize] = useState<number>(getInitialSidebarSize);
   const [focusSectionId, setFocusSectionId] = useState<string | null>(null);
   // Pending "+"-gap insertion: which section to insert after, plus any envelope
@@ -221,10 +230,10 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, isSw
   const handlePreviewSectionClick = useCallback((sectionId: string) => {
     setActiveSectionId(sectionId);
     setFocusSectionId(sectionId);
-    if (window.innerWidth < 1024) {
+    if (!isDesktop) {
       setMobileEditorOpen(true);
     }
-  }, [setActiveSectionId]);
+  }, [setActiveSectionId, isDesktop]);
 
   const handleFocusHandled = useCallback(() => {
     setFocusSectionId(null);
@@ -346,59 +355,11 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, isSw
         onUndo={handleUndo}
         onRedo={handleRedo}
         onPublish={() => { void handlePublish(); }}
+        {...(!isDesktop && {
+          editorPanelOpen: mobileEditorOpen,
+          onToggleEditorPanel: () => { setMobileEditorOpen((o) => !o); },
+        })}
       />
-
-      {/* Mobile sidebar trigger */}
-      <div className="lg:hidden px-3 py-2 border-b border-chrome-line bg-chrome-surface flex items-center gap-2 shrink-0">
-        <Sheet open={mobileEditorOpen} onOpenChange={setMobileEditorOpen}>
-          <SheetTrigger
-            render={
-              <Button
-                variant="outline"
-                size="icon"
-                className="shrink-0"
-                aria-label={t("Open editor panel")}
-              />
-            }
-          >
-            <Menu className="h-5 w-5" />
-          </SheetTrigger>
-          {/* Full width on phones (the base Sheet's data-[side=left]:w-3/4 must be
-              overridden with the same variant, or it wins); 400px from sm up. The
-              close button rides the sidebar's tab row instead of floating over it.
-              `data-editor`: the sheet portals to <body>, outside the editor root, so
-              without it every light --chrome-* token (control padding, radius,
-              height, surfaces) is undefined in the drawer. Dark is keyed separately
-              via html.editor-chrome-dark [data-slot="sheet-content"]. */}
-          <SheetContent
-            data-editor=""
-            side="left"
-            showCloseButton={false}
-            className="p-0 data-[side=left]:w-full data-[side=left]:sm:w-[400px]"
-          >
-            <EditorSidebar
-              {...sidebarProps}
-              tabRowEnd={
-                <SheetClose
-                  render={
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="mx-1 h-11 w-11 shrink-0"
-                      aria-label={t("Close editor panel")}
-                    />
-                  }
-                >
-                  <X className="h-5 w-5" />
-                </SheetClose>
-              }
-            />
-          </SheetContent>
-        </Sheet>
-        <span className="text-sm text-chrome-ink-3 truncate">
-          {page?.title ?? t("Loading...")}
-        </span>
-      </div>
 
       {/* Main content area */}
       <div className="relative flex flex-1 overflow-hidden min-h-0">
@@ -414,54 +375,86 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, isSw
             </div>
           </div>
         )}
-        {/* Desktop: resizable panels */}
-        <div className="hidden lg:flex h-full w-full">
-          <ResizablePanelGroup
-            direction="horizontal"
-            onLayout={handleSidebarResize}
-          >
-            <ResizablePanel
-              defaultSize={sidebarSize}
-              minSize={MIN_SIDEBAR_SIZE}
-              maxSize={MAX_SIDEBAR_SIZE}
-              className="h-full min-w-0 overflow-hidden"
+        {isDesktop ? (
+          /* Desktop: resizable panels */
+          <div className="flex h-full w-full">
+            <ResizablePanelGroup
+              direction="horizontal"
+              onLayout={handleSidebarResize}
             >
-              <EditorSidebar {...sidebarProps} />
-            </ResizablePanel>
+              <ResizablePanel
+                defaultSize={sidebarSize}
+                minSize={MIN_SIDEBAR_SIZE}
+                maxSize={MAX_SIDEBAR_SIZE}
+                className="h-full min-w-0 overflow-hidden"
+              >
+                <EditorSidebar {...sidebarProps} />
+              </ResizablePanel>
 
-            <ResizableHandle withHandle />
+              <ResizableHandle withHandle />
 
-            <ResizablePanel
-              defaultSize={100 - sidebarSize}
-              className="h-full min-w-0 overflow-hidden"
-            >
+              <ResizablePanel
+                defaultSize={100 - sidebarSize}
+                className="h-full min-w-0 overflow-hidden"
+              >
+                <EditorErrorBoundary variant="region" label="preview">
+                  <LivePreview
+                    key={page?.id}
+                    page={page}
+                    activeSectionId={activeSectionId}
+                    onSectionClick={handlePreviewSectionClick}
+                    onAddSectionAfter={handleAddSectionAfter}
+                    onCardSpanChange={handleCardSpanChange}
+                  />
+                </EditorErrorBoundary>
+              </ResizablePanel>
+            </ResizablePanelGroup>
+          </div>
+        ) : (
+          /* Below lg: the preview on top and, when open, the sidebar in a bottom
+             sheet docked under it (toggled by the toolbar's panel button), so the
+             live preview stays visible while you edit. */
+          <div ref={mobileAreaRef} className="flex h-full min-h-0 w-full flex-col">
+            <div className="relative min-h-0 flex-1">
               <EditorErrorBoundary variant="region" label="preview">
                 <LivePreview
                   key={page?.id}
                   page={page}
+                  compact={isPhone}
                   activeSectionId={activeSectionId}
                   onSectionClick={handlePreviewSectionClick}
                   onAddSectionAfter={handleAddSectionAfter}
                   onCardSpanChange={handleCardSpanChange}
                 />
               </EditorErrorBoundary>
-            </ResizablePanel>
-          </ResizablePanelGroup>
-        </div>
-
-        {/* Mobile: preview only (sidebar is in Sheet above) */}
-        <div className="lg:hidden flex-1 h-full">
-          <EditorErrorBoundary variant="region" label="preview">
-            <LivePreview
-              key={page?.id}
-              page={page}
-              activeSectionId={activeSectionId}
-              onSectionClick={handlePreviewSectionClick}
-              onAddSectionAfter={handleAddSectionAfter}
-              onCardSpanChange={handleCardSpanChange}
-            />
-          </EditorErrorBoundary>
-        </div>
+              {/* While the sheet is dragged, shield the iframe so it can't swallow
+                  the pointer stream. */}
+              {sheetDragging && <div aria-hidden className="absolute inset-0 z-20 cursor-row-resize" />}
+            </div>
+            {mobileEditorOpen && (
+              <MobileEditorSheet
+                containerRef={mobileAreaRef}
+                onClose={() => { setMobileEditorOpen(false); }}
+                onDraggingChange={setSheetDragging}
+              >
+                <EditorSidebar
+                  {...sidebarProps}
+                  tabRowEnd={
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="mx-1 h-11 w-11 shrink-0"
+                      aria-label={t("Close editor panel")}
+                      onClick={() => { setMobileEditorOpen(false); }}
+                    >
+                      <X className="h-5 w-5" />
+                    </Button>
+                  }
+                />
+              </MobileEditorSheet>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Bottom status bar (desktop) */}

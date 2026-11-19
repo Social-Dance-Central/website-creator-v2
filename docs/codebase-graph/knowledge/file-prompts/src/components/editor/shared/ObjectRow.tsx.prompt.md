@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/ObjectRow.tsx",
   "purpose": "The shared list-level row for editor objects (pages, sections, blog posts) — grip · optional nesting arrow · type tile · title + meta · preview button · kebab menu; presentational, with dnd-kit wiring passed in by the panel.",
   "confidence": "heuristic",
-  "reviewed_hash": "23eae449ba23",
+  "reviewed_hash": "13c49c06d5a9",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/ObjectRow.tsx" language="tsx" blast_radius="high" current_hash="23eae449ba23" review_status="verified">
+<file_context path="src/components/editor/shared/ObjectRow.tsx" language="tsx" blast_radius="high" current_hash="13c49c06d5a9" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

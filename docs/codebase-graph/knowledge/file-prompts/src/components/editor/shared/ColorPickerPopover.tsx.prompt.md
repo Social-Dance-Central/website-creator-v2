@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/ColorPickerPopover.tsx",
   "purpose": "Render a shared color picker popover combining preset swatches, a native color input, and a hex text field with an optional reset-to-default action.",
   "confidence": "verified",
-  "reviewed_hash": "cd7fea52d71c",
+  "reviewed_hash": "d76d479cad30",
   "symbols": {
     "ColorPickerPopover": {
       "purpose": "Controlled popover that fires onChange with a hex string on any interaction and onReset when the user clears a custom color.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/ColorPickerPopover.tsx" language="tsx" blast_radius="medium" current_hash="cd7fea52d71c" review_status="verified">
+<file_context path="src/components/editor/shared/ColorPickerPopover.tsx" language="tsx" blast_radius="medium" current_hash="d76d479cad30" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -41,11 +41,13 @@ Ported from the v1 editor so that the title/subtitle color pickers and the rich-
 - -> src/components/ui/popover.tsx::PopoverContent (calls, medium)
 - -> src/components/ui/popover.tsx::PopoverTrigger (calls, medium)
 - -> src/lib/colors.ts::sanitizeHex (calls, medium)
+- -> src/lib/utils.ts::cn (calls, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/popover.tsx (imports, medium)
 - -> src/lib/colors.ts (imports, medium)
 - -> src/lib/editor/color-presets.ts (imports, medium)
+- -> src/lib/utils.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/DownloadsEditor.tsx",
   "purpose": "Render the editor panel for downloads sections, managing a list of downloadable files via upload or URL and writing them into section content.",
   "confidence": "verified",
-  "reviewed_hash": "f97a4cad7a29",
+  "reviewed_hash": "e006db854eef",
   "symbols": {
     "DownloadsEditor": {
       "purpose": "Default-exported editor component for the downloads section type.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/DownloadsEditor.tsx" language="tsx" blast_radius="medium" current_hash="f97a4cad7a29" review_status="verified">
+<file_context path="src/components/editor/section-editors/DownloadsEditor.tsx" language="tsx" blast_radius="medium" current_hash="e006db854eef" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

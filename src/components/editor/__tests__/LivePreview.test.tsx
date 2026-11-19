@@ -289,4 +289,38 @@ describe("LivePreview blog data", () => {
     await waitFor(() => { expect(screen.getByText("Updated article")).toBeInTheDocument(); });
     expect(screen.queryByText("Original article")).not.toBeInTheDocument();
   });
+
+  describe("compact (phone) mode", () => {
+    beforeEach(() => {
+      useUIStore.setState({ previewSlug: null });
+    });
+
+    it("drops the browser-chrome frame and the device switcher, and renders the phone viewport", () => {
+      renderPreview(makePage(), { compact: true });
+      expect(screen.queryByRole("button", { name: /click for/i })).not.toBeInTheDocument();
+      expect(screen.queryByText(/your-site/)).not.toBeInTheDocument();
+      expect(screen.getByTestId("preview-iframe")).toHaveAttribute("data-size", "mobile");
+    });
+
+    it("floats Scroll-to as a pill over the preview", () => {
+      const section = makeSection({ id: "sec-1", label: "About Us" });
+      const { container } = renderPreview(makePage({ sections: [section] }), { compact: true, activeSectionId: "sec-1" });
+      const pills = container.querySelector("[data-preview-pills]");
+      expect(pills).not.toBeNull();
+      expect(pills).toContainElement(screen.getByRole("button", { name: /Scroll to: About Us/i }));
+    });
+
+    it("floats Back to main as a pill on a sub-page", () => {
+      useUIStore.setState({ previewSlug: "events" });
+      const { container } = renderPreview(makePage(), { compact: true });
+      expect(container.querySelector("[data-preview-pills]")).toContainElement(
+        screen.getByRole("button", { name: /Back to main/i }),
+      );
+    });
+
+    it("shows no pill strip when no control applies", () => {
+      const { container } = renderPreview(makePage(), { compact: true });
+      expect(container.querySelector("[data-preview-pills]")).toBeNull();
+    });
+  });
 });

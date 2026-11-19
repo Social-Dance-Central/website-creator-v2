@@ -149,7 +149,7 @@ export function ChromeItem({
             ref={setActivatorNodeRef}
             aria-label={t("Reorder {{label}}", { label })}
             {...dragHandleProps}
-            className="flex shrink-0 cursor-grab items-center justify-center rounded-chrome-sm text-chrome-ink-3 transition-colors outline-none hover:text-chrome-ink-2 focus-visible:ring-2 focus-visible:ring-chrome-ring active:cursor-grabbing touch-none"
+            className="flex shrink-0 cursor-grab items-center justify-center rounded-chrome-sm text-chrome-ink-3 transition-colors outline-none hover:text-chrome-ink-2 focus-visible:ring-2 focus-visible:ring-chrome-ring active:cursor-grabbing touch-none pointer-coarse:h-11 pointer-coarse:w-9"
           >
             <GripVertical className="h-4 w-[9px]" />
           </button>

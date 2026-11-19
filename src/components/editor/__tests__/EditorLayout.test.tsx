@@ -47,8 +47,13 @@ vi.mock("@/components/editor/EditorToolbar", () => ({
     onPublish: () => void;
     onUndo: () => void;
     onRedo: () => void;
+    onToggleEditorPanel?: () => void;
+    editorPanelOpen?: boolean;
   }) => (
     <div data-testid="editor-toolbar">
+      {props.onToggleEditorPanel && (
+        <button aria-expanded={props.editorPanelOpen} onClick={props.onToggleEditorPanel}>Toggle panel</button>
+      )}
       <span data-testid="toolbar-title">{props.pageTitle}</span>
       <span data-testid="toolbar-sync">
         {[props.collabStatus, props.saveHealth, props.connection, String(props.pendingChanges), String(props.presence?.length)].join("|")}
@@ -65,8 +70,8 @@ vi.mock("@/components/editor/EditorSidebar", () => ({
 }));
 
 vi.mock("@/components/editor/LivePreview", () => ({
-  LivePreview: ({ isFullScreen }: { isFullScreen?: boolean }) => (
-    <div data-testid={isFullScreen ? "live-preview-fullscreen" : "live-preview"} />
+  LivePreview: ({ isFullScreen, compact }: { isFullScreen?: boolean; compact?: boolean }) => (
+    <div data-testid={isFullScreen ? "live-preview-fullscreen" : "live-preview"} data-compact={compact ? "true" : undefined} />
   ),
 }));
 
@@ -287,6 +292,63 @@ describe("EditorLayout", () => {
       useChromeThemeStore.setState({ chromeTheme: "light" });
       renderLayout(makePage());
       expect(document.querySelector("[data-editor]")).not.toHaveClass("dark");
+    });
+  });
+
+  describe("below the desktop breakpoint (bottom-sheet layout)", () => {
+    const realMatchMedia = window.matchMedia;
+    /** Pretend the viewport is `width` px wide for the min/max-width queries. */
+    const viewport = (width: number) => {
+      window.matchMedia = ((query: string) => {
+        const min = /min-width:\s*([\d.]+)px/.exec(query);
+        const max = /max-width:\s*([\d.]+)px/.exec(query);
+        const matches = min ? width >= Number(min[1]) : max ? width <= Number(max[1]) : false;
+        return {
+          matches, media: query, onchange: null,
+          addListener: vi.fn(), removeListener: vi.fn(),
+          addEventListener: vi.fn(), removeEventListener: vi.fn(), dispatchEvent: vi.fn(),
+        };
+      }) as typeof window.matchMedia;
+    };
+    afterEach(() => { window.matchMedia = realMatchMedia; });
+
+    it("renders ONE preview and no sidebar until the panel is opened", () => {
+      viewport(390);
+      renderLayout(makePage());
+      expect(screen.getAllByTestId("live-preview")).toHaveLength(1);
+      expect(screen.queryByTestId("editor-sidebar")).not.toBeInTheDocument();
+    });
+
+    it("opens the sidebar in a docked bottom sheet from the toolbar button", async () => {
+      viewport(390);
+      renderLayout(makePage());
+      const toggle = screen.getByRole("button", { name: "Toggle panel" });
+      expect(toggle).toHaveAttribute("aria-expanded", "false");
+      act(() => { toggle.click(); });
+      expect(screen.getByRole("region", { name: "Editor panel" })).toBeInTheDocument();
+      expect(screen.getByTestId("editor-sidebar")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Toggle panel" })).toHaveAttribute("aria-expanded", "true");
+      // The preview stays mounted (and visible) above the sheet.
+      expect(screen.getAllByTestId("live-preview")).toHaveLength(1);
+    });
+
+    it("drops the browser frame (compact preview) on phones only", () => {
+      viewport(390);
+      const { unmount } = render(
+        <EditorLayout storeApi={makeStore(makePage())} pages={[]} onSelectPage={vi.fn()} onCreatePage={vi.fn()} />,
+      );
+      expect(screen.getByTestId("live-preview")).toHaveAttribute("data-compact", "true");
+      unmount();
+      viewport(800);
+      renderLayout(makePage());
+      expect(screen.getByTestId("live-preview")).not.toHaveAttribute("data-compact");
+    });
+
+    it("shows no panel button on desktop", () => {
+      viewport(1280);
+      renderLayout(makePage());
+      expect(screen.queryByRole("button", { name: "Toggle panel" })).not.toBeInTheDocument();
+      expect(screen.getByTestId("editor-sidebar")).toBeInTheDocument();
     });
   });
 });

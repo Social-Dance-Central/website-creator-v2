@@ -331,6 +331,13 @@ html.editor-chrome-dark [data-slot="sheet-content"] {
     ) {
     font-size: 16px;
   }
+  /* Finger-sized controls (~44px): inputs/selects and toolbar icon buttons. The
+   * tokens are read by the field model and the rich-text toolbar; per-component
+   * tap areas (chips, tabs, drag grips, date icons) use `pointer-coarse:`. */
+  [data-editor] {
+    --chrome-control-h: 44px;
+    --chrome-icon-btn: 40px;
+  }
 }
 /* No nested fill/box inside a PanelGroup body — the card is the only container. */
 [data-editor] [data-slot="panel-group-body"] [data-slot="input"]:hover,

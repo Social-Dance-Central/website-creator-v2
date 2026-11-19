@@ -226,7 +226,7 @@ export function EditorSidebar({
                 <TabsTrigger
                   key={tab.value}
                   value={tab.value}
-                  className="px-3 py-3 text-xs sm:text-sm font-medium data-active:font-semibold data-active:text-chrome-accent data-active:after:opacity-0"
+                  className="px-3 py-3 pointer-coarse:min-h-11 text-xs sm:text-sm font-medium data-active:font-semibold data-active:text-chrome-accent data-active:after:opacity-0"
                 >
                   {t(tab.label)}
                 </TabsTrigger>
@@ -240,7 +240,7 @@ export function EditorSidebar({
                   />
                   <TabsTrigger
                     value={EDITOR_ADMIN_TAB.value}
-                    className="px-3 py-3 text-xs sm:text-sm font-medium data-active:font-semibold data-active:text-chrome-accent data-active:after:opacity-0"
+                    className="px-3 py-3 pointer-coarse:min-h-11 text-xs sm:text-sm font-medium data-active:font-semibold data-active:text-chrome-accent data-active:after:opacity-0"
                   >
                     {t(EDITOR_ADMIN_TAB.label)}
                   </TabsTrigger>

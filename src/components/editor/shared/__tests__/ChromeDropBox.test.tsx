@@ -44,4 +44,16 @@ describe("ChromeDropBox", () => {
     fireEvent.keyDown(screen.getByRole("button", { name: "Upload a file" }), { key: "Enter" });
     expect(click).toHaveBeenCalledTimes(1);
   });
+
+  it("swaps drop-or-browse for a tap prompt on touch screens (CSS pointer-coarse)", () => {
+    render(box({ touchPrompt: "Tap to choose an image" }));
+    const tap = screen.getByText("Tap to choose an image");
+    expect(tap).toHaveClass("hidden", "pointer-coarse:inline");
+    expect(screen.getByText(/Drop a file or/).closest("span")).toHaveClass("pointer-coarse:hidden");
+  });
+
+  it("defaults the tap prompt to a generic file wording", () => {
+    render(box());
+    expect(screen.getByText("Tap to choose a file")).toBeInTheDocument();
+  });
 });
