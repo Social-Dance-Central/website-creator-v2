@@ -52,10 +52,14 @@ export function AttendeeForm({
   const [role, setRole] = useState(attendee?.dance_role ?? "");
   const [givenTo, setGivenTo] = useState(attendee?.assigned_email ?? "");
   const [pass, setPass] = useState("");
-  // The link-box fields are for artists only (an Artist ticket), and only on a project with
-  // the column (schema 26: the row has the key). The box opens the website; both are set here.
-  const isArtist = personTicketCategory(tickets) === "artist";
-  const hasLinks = isArtist && (attendee ? attendee.link_image_url !== undefined : true);
+  // The link-box fields are an override for an Artist or Quest Dancer ticket, and only on a project
+  // with the column (schema 26: the row has the key). Artists normally get their link box from the
+  // Schedule → Artists config, which takes precedence, so for them these are a rarely-used override;
+  // Quest Dancers are not scheduled artists, so these fields are their way to get one. The box opens
+  // the website; both are set here.
+  const linkCategory = personTicketCategory(tickets);
+  const canHaveLinks = linkCategory === "artist" || linkCategory === "quest";
+  const hasLinks = canHaveLinks && (attendee ? attendee.link_image_url !== undefined : true);
   // The pass is chosen when adding only; later it is the person's ticket.
   const adding = !attendee;
   const hasPass = adding && passes.length > 0;
