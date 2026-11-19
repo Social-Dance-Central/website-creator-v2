@@ -1001,10 +1001,13 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
 
     /**
      * A ticket added by hand for a person (an admin adding someone on /manage): source
-     * `manual`, the pass (Full pass, Battle pass) as both its type and its pass kind (schema 15).
+     * `manual`, the pass (Full pass, Battle pass) as its pass kind (schema 15). `ticketType`
+     * marks a full-pass role ("Artist", "Quest Dancer") so the door reads "Artist · Full pass";
+     * it defaults to the pass kind for a plain pass.
      */
-    async addManualTicket(attendeeId: string, input: { externalId: string; passKind: string; holderName?: string }): Promise<Ticket> {
+    async addManualTicket(attendeeId: string, input: { externalId: string; passKind: string; ticketType?: string; holderName?: string }): Promise<Ticket> {
       const passKind = input.passKind.trim().slice(0, 40);
+      const ticketType = input.ticketType?.trim().slice(0, 40) || passKind;
       const { data } = await rest(`/tickets?select=${TICKET_COLUMNS[0]}`, {
         method: "POST",
         headers: { Prefer: "return=representation" },
@@ -1012,7 +1015,7 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
           attendee_id: attendeeId,
           source: "manual",
           external_id: input.externalId.trim().slice(0, 128),
-          ticket_type: passKind,
+          ticket_type: ticketType,
           pass_kind: passKind,
           holder_name: input.holderName?.trim().slice(0, 120) || null,
         }),

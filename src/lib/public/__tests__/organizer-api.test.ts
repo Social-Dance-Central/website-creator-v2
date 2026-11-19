@@ -940,6 +940,16 @@ describe("a pass given by hand", () => {
       attendee_id: "a1", source: "manual", external_id: "K7QX3M9", ticket_type: "Battle pass", pass_kind: "Battle pass", holder_name: "Dani",
     });
   });
+
+  it("marks the ticket type for a role pass (Artist/Quest Dancer) while keeping the full-pass kind", async () => {
+    signedIn();
+    const { fn, calls } = fetchMock(() => json([{ id: "t10", attendee_id: "a1", source: "manual", external_id: "ARTIST-K7QX3M9", pass_kind: "Full pass" }]));
+    const api = createOrganizerApi(backend, { fetch: fn });
+    expect((await api.addManualTicket("a1", { externalId: "ARTIST-K7QX3M9", passKind: "Full pass", ticketType: "Artist", holderName: "Dani" })).id).toBe("t10");
+    expect(JSON.parse(calls[0]?.init.body ?? "{}")).toEqual({
+      attendee_id: "a1", source: "manual", external_id: "ARTIST-K7QX3M9", ticket_type: "Artist", pass_kind: "Full pass", holder_name: "Dani",
+    });
+  });
 });
 
 describe("schema 19: an admin handles the email a ticket was given to", () => {

@@ -108,15 +108,29 @@ export function ticketPassKind(ticket: Ticket): string {
   return fullPassRoleOf(ticket) && !/full/i.test(kind) ? FULL_PASS : kind;
 }
 
-/** The passes an admin adding someone by hand chooses from (the list's own spelling wins). */
-const MANUAL_PASSES = [[/full/i, FULL_PASS], [/battle/i, "Battle pass"]] as const;
+/** The ticket type that marks the two full-pass roles, so the door reads "Artist · Full pass" (see fullPassRoleOf). */
+const ARTIST_TICKET_TYPE = "Artist";
+const QUEST_DANCER_TICKET_TYPE = "Quest Dancer";
+
+/** A pass an admin can give by hand when adding someone on /manage. */
+export interface PassChoice {
+  /** Shown in the Add dropdown, and the option's value. */
+  label: string;
+  /** Stored as the ticket's pass_kind (the project's own Battle/Full spelling). */
+  passKind: string;
+  /** Stored as the ticket's ticket_type: "Artist"/"Quest Dancer" for a role pass, else the pass kind. */
+  ticketType: string;
+  /** Role passes (Artist, Quest Dancer) get an auto-generated ticket id with this prefix; a plain pass
+   *  takes the Ticket Tailor code the person gives at the door. */
+  autoIdPrefix?: string;
+}
 
 /**
- * The passes to choose from when adding someone by hand: Full pass or Battle pass, spelled as
- * the list spells them. Empty on a project before schema 15 (tickets without the column),
- * which cannot store a pass.
+ * The passes to choose from when adding someone by hand: Battle pass, Full pass, and the two
+ * full-pass roles (Artist, Quest Dancer), each spelled with the project's own Battle/Full wording.
+ * Empty on a project before schema 15 (tickets without the column), which cannot store a pass.
  */
-export function passChoices(tickets: Iterable<Ticket>): string[] {
+export function passChoices(tickets: Iterable<Ticket>): PassChoice[] {
   const kinds: string[] = [];
   let schema15 = false;
   for (const t of tickets) {
@@ -126,7 +140,19 @@ export function passChoices(tickets: Iterable<Ticket>): string[] {
     if (kind) kinds.push(kind);
   }
   if (!schema15) return [];
-  return MANUAL_PASSES.map(([pattern, fallback]) => kinds.find((k) => pattern.test(k)) ?? fallback);
+  const battle = kinds.find((k) => /battle/i.test(k)) ?? "Battle pass";
+  const full = kinds.find((k) => /full/i.test(k)) ?? FULL_PASS;
+  return [
+    { label: battle, passKind: battle, ticketType: battle },
+    { label: full, passKind: full, ticketType: full },
+    { label: `${full} ${ARTIST_TICKET_TYPE}`, passKind: full, ticketType: ARTIST_TICKET_TYPE, autoIdPrefix: "ARTIST" },
+    { label: `${full} ${QUEST_DANCER_TICKET_TYPE}`, passKind: full, ticketType: QUEST_DANCER_TICKET_TYPE, autoIdPrefix: "QUESTDANCER" },
+  ];
+}
+
+/** The auto-generated ticket id for a role pass given by hand: the type prefix and the person's desk code. */
+export function autoPassTicketId(prefix: string, ref: string): string {
+  return `${prefix}-${ref}`;
 }
 
 /** The pass kinds of a person's valid tickets (schema 15), as labelled, without repeats. */

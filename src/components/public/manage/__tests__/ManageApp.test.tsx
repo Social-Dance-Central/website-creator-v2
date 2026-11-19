@@ -97,9 +97,9 @@ function fakeApi(
     createAttendee: vi.fn((input: Partial<Attendee>) => Promise.resolve(attendee({ id: "new", wristband_id: null, ticket_id: null, email: null, ...input }))),
     updateAttendee: vi.fn((id: string, input: Partial<Attendee>) => Promise.resolve(attendee({ ...rows.find((r) => r.id === id), ...input }))),
     deleteAttendee: vi.fn(() => Promise.resolve()),
-    addManualTicket: vi.fn((attendeeId: string, input: { externalId: string; passKind: string; holderName?: string }) =>
+    addManualTicket: vi.fn((attendeeId: string, input: { externalId: string; passKind: string; ticketType?: string; holderName?: string }) =>
       Promise.resolve<Ticket>({
-        id: `m-${attendeeId}`, attendee_id: attendeeId, source: "manual", external_id: input.externalId, order_ref: null, ticket_type: input.passKind,
+        id: `m-${attendeeId}`, attendee_id: attendeeId, source: "manual", external_id: input.externalId, order_ref: null, ticket_type: input.ticketType ?? input.passKind,
         holder_name: input.holderName ?? null, holder_email: null, buyer_email: null, match_email: null, status: "valid", missing_since: null,
         email_changed_at: null, updated_at: "2026-11-12T10:00:00Z", pass_kind: input.passKind, buyer_name: null, holder_alias: null,
       }),
@@ -941,19 +941,37 @@ describe("ManageApp: the pass of someone added by hand", () => {
     return user;
   };
 
-  it("offers only Full pass and Battle pass, spelled as the list spells them, and saves the choice as a manual ticket", async () => {
+  it("offers Battle, Full and the two full-pass roles, spelled as the list spells them, and saves the choice as a manual ticket", async () => {
     const api = fakeApi(signed, people(), [], { tickets: [ticket({ pass_kind: "Full pass" }), ticket({ id: "t2", pass_kind: "Party pass" }), ticket({ id: "t3", pass_kind: "Battle Pass" })] });
     const user = userEvent.setup();
     render(<ManageApp page={page} api={api} />);
     await user.click(await screen.findByRole("button", { name: /Attendees/ }));
     await user.click(await screen.findByRole("button", { name: /^Add/ }));
-    expect([...screen.getByLabelText("Pass").querySelectorAll("option")].map((o) => o.textContent)).toEqual(["No pass", "Full pass", "Battle Pass"]);
+    expect([...screen.getByLabelText("Pass").querySelectorAll("option")].map((o) => o.textContent)).toEqual([
+      "No pass", "Battle Pass", "Full pass", "Full pass Artist", "Full pass Quest Dancer",
+    ]);
     await user.type(screen.getByLabelText("Name"), "Dani");
     await user.selectOptions(screen.getByLabelText("Pass"), "Battle Pass");
     await user.click(screen.getByRole("button", { name: "Add" }));
-    await waitFor(() => { expect(api.addManualTicket).toHaveBeenCalledWith("new", { externalId: expect.any(String) as string, passKind: "Battle Pass", holderName: "Dani" }); });
+    await waitFor(() => { expect(api.addManualTicket).toHaveBeenCalledWith("new", { externalId: expect.any(String) as string, passKind: "Battle Pass", ticketType: "Battle Pass", holderName: "Dani" }); });
     // The new person shows with their pass at once, without waiting for the next poll.
     expect(await screen.findByRole("button", { name: /Dani/ })).toHaveTextContent("Battle Pass");
+  });
+
+  it("generates an ARTIST-/QUESTDANCER- ticket id for a role pass and marks the ticket type (no ticket id field)", async () => {
+    const api = fakeApi(signed, people(), [], { tickets: [ticket({ pass_kind: "Full pass" })] });
+    const user = userEvent.setup();
+    render(<ManageApp page={page} api={api} />);
+    await user.click(await screen.findByRole("button", { name: /Attendees/ }));
+    await user.click(await screen.findByRole("button", { name: /^Add/ }));
+    await user.type(screen.getByLabelText("Name"), "Dani");
+    await user.selectOptions(screen.getByLabelText("Pass"), "Full pass Quest Dancer");
+    // A role pass generates its own id: no ticket-id field to type into.
+    expect(screen.queryByLabelText(/Ticket id/)).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Add" }));
+    await waitFor(() => {
+      expect(api.addManualTicket).toHaveBeenCalledWith("new", { externalId: expect.stringMatching(/^QUESTDANCER-/) as string, passKind: "Full pass", ticketType: "Quest Dancer", holderName: "Dani" });
+    });
   });
 
   it("uses the typed ticket id, and adds no ticket when no pass is chosen", async () => {
@@ -963,10 +981,10 @@ describe("ManageApp: the pass of someone added by hand", () => {
     await user.click(await screen.findByRole("button", { name: /Attendees/ }));
     await user.click(await screen.findByRole("button", { name: /^Add/ }));
     await user.type(screen.getByLabelText("Name"), "Dani");
-    await user.type(screen.getByLabelText("Ticket id"), "DOOR-7");
+    await user.type(screen.getByLabelText("Ticket id (optional)"), "DOOR-7");
     await user.selectOptions(screen.getByLabelText("Pass"), "Full pass");
     await user.click(screen.getByRole("button", { name: "Add" }));
-    await waitFor(() => { expect(api.addManualTicket).toHaveBeenCalledWith("new", { externalId: "DOOR-7", passKind: "Full pass", holderName: "Dani" }); });
+    await waitFor(() => { expect(api.addManualTicket).toHaveBeenCalledWith("new", { externalId: "DOOR-7", passKind: "Full pass", ticketType: "Full pass", holderName: "Dani" }); });
     api.addManualTicket.mockClear();
     await user.click(await screen.findByRole("button", { name: /^Add/ }));
     await user.type(screen.getByLabelText("Name"), "Eli");

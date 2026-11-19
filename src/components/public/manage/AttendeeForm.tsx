@@ -1,17 +1,20 @@
 /**
  * @file AttendeeForm.tsx
- * @description The add / edit form of one attendee on `/manage`: name, ticket,
- * email, wristband code, team (one of the teams already in the list, schema 15),
- * the pass of someone added by hand (Full pass or Battle pass: a `manual` ticket, schema 15),
- * dance role, Instagram and organizer notes, and (schema 18+) the email the buyer gave
- * the ticket to: admins change or clear it (`organizer_set_assigned_email()`, schema 19).
- * The profile's public flag is shown read-only: only the attendee can change it. Export-safe.
+ * @description The add / edit form of one attendee on `/manage`: name, email, team (one of the
+ * teams already in the list, schema 15), dance role, Instagram and organizer notes. Adding
+ * someone picks a pass (a `manual` ticket, schema 15): Battle or Full pass takes the Ticket
+ * Tailor code the person gives at the door, while Full pass Artist / Quest Dancer generates its
+ * own id (ARTIST-/QUESTDANCER- + desk code) and marks the ticket type so the door reads
+ * "Artist · Full pass". The wristband is scanned later, so its field is editing-only, as is the
+ * legacy ticket id. Schema 18+ shows the email the buyer gave the ticket to: admins change or
+ * clear it (`organizer_set_assigned_email()`, schema 19). The profile's public flag is shown
+ * read-only: only the attendee can change it. Export-safe.
  */
 import { useState, type SyntheticEvent } from "react";
 import { OrganizerApiError, type Attendee, type OrganizerApi, type Ticket } from "@/lib/public/organizer-api";
 import { parseWristbandScan } from "@/lib/public/wristband-id";
 import { ErrorNotice } from "./ErrorNotice";
-import { ghostButton, inputClass, personTicketCategory, primaryButton, selectClass, useManageText } from "./manage-ui";
+import { autoPassTicketId, ghostButton, inputClass, personTicketCategory, primaryButton, selectClass, useManageText, type PassChoice } from "./manage-ui";
 
 export function AttendeeForm({
   api,
@@ -30,7 +33,7 @@ export function AttendeeForm({
   /** The teams already in the list (schema 15); empty on an older project or before an import. */
   teams?: readonly string[];
   /** The passes to choose from when adding (passChoices); empty = no pass field (a project before schema 15). */
-  passes?: readonly string[];
+  passes?: readonly PassChoice[];
   onDone: (row: Attendee | null) => void;
   /** The pass ticket made for someone just added. */
   onTicketSaved?: (row: Ticket) => void;
@@ -54,7 +57,12 @@ export function AttendeeForm({
   const isArtist = personTicketCategory(tickets) === "artist";
   const hasLinks = isArtist && (attendee ? attendee.link_image_url !== undefined : true);
   // The pass is chosen when adding only; later it is the person's ticket.
-  const hasPass = !attendee && passes.length > 0;
+  const adding = !attendee;
+  const hasPass = adding && passes.length > 0;
+  // The chosen pass; a role pass (Artist/Quest Dancer) auto-generates its ticket id, a plain pass
+  // (someone paying at the door) takes the Ticket Tailor code the admin types after the pass.
+  const chosenPass = passes.find((p) => p.label === pass) ?? null;
+  const roleAuto = Boolean(chosenPass?.autoIdPrefix);
   // Only on a project with the column (schema 18: the row has the key).
   const hasGivenTo = attendee?.assigned_email !== undefined;
   // The team field only on a project with the column (schema 15: the row has the key).
@@ -82,9 +90,14 @@ export function AttendeeForm({
     try {
       if (!attendee) {
         const created = await api.createAttendee(input);
-        if (hasPass && pass) {
+        if (hasPass && chosenPass) {
+          // A role pass gets an auto id (ARTIST-/QUESTDANCER- + desk code); a plain door pass takes the
+          // typed Ticket Tailor code, else the person's desk code.
+          const externalId = chosenPass.autoIdPrefix
+            ? autoPassTicketId(chosenPass.autoIdPrefix, created.ref || created.id)
+            : ticket.trim() || created.ref || created.id;
           try {
-            onTicketSaved?.(await api.addManualTicket(created.id, { externalId: ticket.trim() || created.ref || created.id, passKind: pass, holderName: name }));
+            onTicketSaved?.(await api.addManualTicket(created.id, { externalId, passKind: chosenPass.passKind, ticketType: chosenPass.ticketType, holderName: name }));
           } catch (err) {
             // No person without the pass that was asked for: take them out again, so Add can be retried.
             await api.deleteAttendee(created.id).catch(() => undefined);
@@ -142,7 +155,9 @@ export function AttendeeForm({
     >
       <h2 className="text-lg font-semibold">{attendee ? text("editAttendee") : text("newAttendee")}</h2>
       {field("att-name", text("name"), name, setName, { required: true, autoComplete: "off" })}
-      {field("att-ticket", text("ticketId"), ticket, setTicket, { autoComplete: "off" })}
+      {/* Editing: the legacy ticket id stays right under the name. Adding: the pass comes first and the
+          ticket id follows it (a role pass generates its own, a door pass takes the Ticket Tailor code). */}
+      {!adding && field("att-ticket", text("ticketId"), ticket, setTicket, { autoComplete: "off" })}
       {hasPass && (
         <label className="block text-sm font-medium" htmlFor="att-pass">
           {text("pass")}
@@ -156,15 +171,20 @@ export function AttendeeForm({
           >
             <option value="">{text("noPass")}</option>
             {passes.map((choice) => (
-              <option key={choice} value={choice}>
-                {choice}
+              <option key={choice.label} value={choice.label}>
+                {choice.label}
               </option>
             ))}
           </select>
         </label>
       )}
+      {adding &&
+        (roleAuto
+          ? <p className="-mt-1 text-xs text-muted-foreground">{text("ticketAutoGenerated")}</p>
+          : field("att-ticket", text("ticketIdOptional"), ticket, setTicket, { autoComplete: "off", placeholder: text("ticketTailorPlaceholder") }))}
       {field("att-email", text("email"), email, setEmail, { type: "email", inputMode: "email", autoComplete: "off" })}
-      {field("att-wristband", text("wristbandCode"), wristband, setWristband, { autoCapitalize: "characters", autoCorrect: "off", spellCheck: false })}
+      {/* The wristband is scanned later at the door, not entered when adding someone. */}
+      {!adding && field("att-wristband", text("wristbandCode"), wristband, setWristband, { autoCapitalize: "characters", autoCorrect: "off", spellCheck: false })}
       {hasTeam && (
         <label className="block text-sm font-medium" htmlFor="att-team">
           {text("team")}
