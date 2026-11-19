@@ -6,7 +6,7 @@
   "path": "src/lib/public/ui-strings.ts",
   "purpose": "Provide t() / tf() for translating baked-in UI-chrome strings keyed by UiStringKey and ISO 639-1 language code (English fallback); tf() fills {placeholders}. Base keys live here (pricing, cookies, blog, install, notifications); the festival-app keys live in ui-strings-app.ts and are merged in.",
   "confidence": "verified",
-  "reviewed_hash": "57e438b8e886",
+  "reviewed_hash": "6d1a9db7fc91",
   "symbols": {
     "t": {
       "purpose": "Translate a UiStringKey to the given lang with fallback to English.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/ui-strings.ts" language="ts" blast_radius="high" current_hash="57e438b8e886" review_status="verified">
+<file_context path="src/lib/public/ui-strings.ts" language="ts" blast_radius="high" current_hash="6d1a9db7fc91" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -92,7 +92,7 @@ The t() dict for UI-chrome translation keyed by language via PublicLanguageConte
 - <- src/components/public/sections/schedule/ScheduleHeaderButtons.tsx::ScheduleHeaderButtons (calls, medium)
 - <- src/components/public/sections/schedule/ScheduleMyList.tsx::ScheduleMyList (calls, medium)
 - <- src/components/public/sections/schedule/ScheduleNoMatch.tsx::NoMatch (calls, medium)
-- …and 63 more — query the graph parts for the full list
+- …and 65 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

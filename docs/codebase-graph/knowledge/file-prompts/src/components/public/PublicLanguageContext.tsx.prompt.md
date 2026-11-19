@@ -89,7 +89,7 @@
 - <- src/components/public/notifications/NotificationPopup.tsx::NotificationPopup (calls, medium)
 - <- src/components/public/notifications/NotificationPrompt.tsx::NotificationPrompt (calls, medium)
 - <- src/components/public/PageChrome.tsx::PageChrome (calls, medium)
-- …and 78 more — query the graph parts for the full list
+- …and 80 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -137,6 +137,7 @@
 - shares_data_with <- src/components/public/sections/PricingSection.tsx (medium)
 - shares_data_with <- src/components/public/sections/SectionRenderer.tsx (medium)
 - shares_data_with <- src/components/public/sections/SessionListSection.tsx (medium)
+- shares_data_with <- src/components/public/sections/SpotifySection.tsx (medium)
 - shares_data_with <- src/components/public/sections/StoreSection.tsx (medium)
 - shares_data_with <- src/components/public/sections/TeamsSection.tsx (medium)
 - shares_data_with <- src/components/public/sections/VideoSection.tsx (medium)

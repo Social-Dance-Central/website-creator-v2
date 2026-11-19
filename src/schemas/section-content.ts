@@ -382,6 +382,18 @@ export const appHighlightContentSchema = z.object({
   buttons: z.array(appHighlightButtonSchema).optional(),
 }).loose();
 
+export const spotifyContentSchema = z.object({
+  /** A Spotify share URL, URI, or pasted embed code (playlist, album, track, artist, show or episode). */
+  spotifyUrl: z.string().optional(),
+  /** Player height preset. compact ≈ 152px (header row), standard ≈ 352px, tall ≈ 500px (more tracks visible). */
+  spotifySize: z.enum(["compact", "standard", "tall"]).optional(),
+  /** Player shade: "light" = Spotify's default (lighter grey), "dark" = `?theme=0` (near-black). */
+  spotifyTheme: z.enum(["dark", "light"]).optional(),
+  spotifyAlignment: blockAlignmentSchema,
+  title: z.string().optional(),
+  alignment: alignmentSchema,
+}).loose();
+
 // section-scaffold:content-schema
 /**
  * "empty" = the deliberate blank/spacer section type (see EMPTY in
@@ -491,6 +503,7 @@ export const sectionContentSchemaMap: Record<SectionTypeValue, z.ZodType> = {
   page_menu: pageMenuContentSchema,
   store: storeContentSchema,
   app_highlight: appHighlightContentSchema,
+  spotify: spotifyContentSchema,
   // section-scaffold:content-map
   empty: emptyContentSchema,
   metadata: metadataContentSchema,

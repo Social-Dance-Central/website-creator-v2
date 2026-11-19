@@ -79,6 +79,7 @@ import {
   PageMenuSection,
   StoreSection,
   AppHighlightSection,
+  SpotifySection,
   // section-scaffold:public-import
 } from "./section-loaders";
 
@@ -530,6 +531,18 @@ export function SectionRenderer({
 
       case SECTION_TYPE.APP_HIGHLIGHT:
         return <AppHighlightSection content={section.content} sections={page?.sections} />;
+
+      case SECTION_TYPE.SPOTIFY: {
+        const c = sectionFields(section, type);
+        return (
+          <SpotifySection
+            url={readStr(c, "spotifyUrl")}
+            size={readStr(c, "spotifySize")}
+            theme={readStr(c, "spotifyTheme")}
+            alignment={readStr(c, "spotifyAlignment")}
+          />
+        );
+      }
 
       // section-scaffold:render-case
       case SECTION_TYPE.EMPTY:
