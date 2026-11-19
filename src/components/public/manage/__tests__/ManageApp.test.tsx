@@ -1087,24 +1087,31 @@ describe("ManageApp: Artists, Quest Dancers and a friend's ticket at the door (s
     expect(await within(screen.getByTestId("give-ticket-form")).findByRole("alert")).toHaveTextContent("No other ticket was bought with this ticket's email, so it stays theirs. Ask an admin.");
   });
 
-  it("offers an artist the public-profile link box fields and saves them; a participant has none", async () => {
-    const api = fakeApi(signed, people().map((p) => (p.id === "a1" ? { ...p, website: null, link_image_url: null } : { ...p, website: null, link_image_url: null })), [], { tickets });
+  it("offers an artist or quest dancer the public-profile link box fields and saves them; a participant has none", async () => {
+    const api = fakeApi(signed, people().map((p) => ({ ...p, website: null, link_image_url: null })), [], { tickets });
     const user = userEvent.setup();
     render(<ManageApp page={page} api={api} />);
-    // Mara holds an Artist ticket: the Website and Link image fields are offered.
+    // Mara holds an Artist ticket: the Website and Link image fields are offered as an override.
     await open(user, "Mara Lind");
     await user.click(screen.getByRole("button", { name: "Edit details" }));
-    await user.type(screen.getByLabelText("Website (artist)"), "https://mara.example");
-    await user.type(screen.getByLabelText("Link image (artist)"), "https://img.example/mara.png");
+    await user.type(screen.getByLabelText("Website (override)"), "https://mara.example");
+    await user.type(screen.getByLabelText("Link image (override)"), "https://img.example/mara.png");
     await user.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() => { expect(api.updateAttendee).toHaveBeenCalled(); });
     expect(api.updateAttendee.mock.calls[0]?.[1]).toMatchObject({ website: "https://mara.example", link_image_url: "https://img.example/mara.png" });
-    // Olga holds a plain participant ticket: no artist link fields.
+    // Noah holds a Quest Dancer ticket: the same override fields are offered (he is not a scheduled artist).
+    await user.click(await screen.findByRole("button", { name: "Back" }));
+    await user.click(await screen.findByRole("button", { name: /Noah Pike/ }));
+    await user.click(screen.getByRole("button", { name: "Edit details" }));
+    expect(screen.getByLabelText("Website (override)")).toBeInTheDocument();
+    expect(screen.getByLabelText("Link image (override)")).toBeInTheDocument();
+    // Olga holds a plain participant ticket: no link fields.
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
     await user.click(await screen.findByRole("button", { name: "Back" }));
     await user.click(await screen.findByRole("button", { name: /Olga Sand/ }));
     await user.click(screen.getByRole("button", { name: "Edit details" }));
-    expect(screen.queryByLabelText("Website (artist)")).not.toBeInTheDocument();
-    expect(screen.queryByLabelText("Link image (artist)")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Website (override)")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Link image (override)")).not.toBeInTheDocument();
   });
 
   it("lets an admin preview a profile full-screen (Back, not Open app), with the poster photo and link box", async () => {

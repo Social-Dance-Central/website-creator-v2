@@ -209,9 +209,9 @@ const MANAGE_STRINGS = {
   instagram: { en: "Instagram", es: "Instagram", ca: "Instagram" },
   instagramPlaceholder: { en: "handle without @", es: "usuario sin @", ca: "usuari sense @" },
   // Artist link box on the public profile (schema 26): shown only for an Artist ticket.
-  artistWebsite: { en: "Website (artist)", es: "Web (artista)", ca: "Web (artista)" },
+  artistWebsite: { en: "Website (override)", es: "Web (manual)", ca: "Web (manual)" },
   artistWebsitePlaceholder: { en: "https://…", es: "https://…", ca: "https://…" },
-  artistLinkImage: { en: "Link image (artist)", es: "Imagen del enlace (artista)", ca: "Imatge de l'enllaç (artista)" },
+  artistLinkImage: { en: "Link image (override)", es: "Imagen del enlace (manual)", ca: "Imatge de l'enllaç (manual)" },
   artistLinkImagePlaceholder: { en: "https://… .jpg", es: "https://… .jpg", ca: "https://… .jpg" },
   artistLinkHint: {
     en: "On the public profile, this image becomes a button that opens the website. Both must be set (https).",
