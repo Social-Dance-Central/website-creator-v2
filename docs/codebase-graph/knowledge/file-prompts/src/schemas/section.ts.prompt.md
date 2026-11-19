@@ -6,7 +6,7 @@
   "path": "src/schemas/section.ts",
   "purpose": "Define the exhaustive Zod section discriminated union, shared base fields, the two-pass parseSection helper, and the never-drop quarantine fallback for sections that fail even lenient parsing.",
   "confidence": "verified",
-  "reviewed_hash": "9f629c4a92c1",
+  "reviewed_hash": "c88b6986b107",
   "symbols": {
     "isQuarantinedSection": {
       "purpose": "Narrow an arbitrary section-ish value to a quarantined section by checking the __quarantined flag.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/section.ts" language="ts" blast_radius="high" current_hash="9f629c4a92c1" review_status="verified">
+<file_context path="src/schemas/section.ts" language="ts" blast_radius="high" current_hash="c88b6986b107" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

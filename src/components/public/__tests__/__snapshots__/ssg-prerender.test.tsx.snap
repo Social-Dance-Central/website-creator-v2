@@ -22,6 +22,7 @@ exports[`SSG prerender: full kitchen-sink page + child page > renders a stable s
   "sec-pricing",
   "sec-script",
   "sec-shortcode",
+  "sec-spotify",
   "sec-testimonials",
   "sec-ticket_tailor",
   "sec-video",

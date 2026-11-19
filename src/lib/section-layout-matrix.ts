@@ -123,6 +123,7 @@ export const ALLOWED_LAYOUTS: Record<SectionType, readonly SectionLayout[]> = {
   page_menu: NARROW_OK,
   store: WIDE_ONLY,
   app_highlight: NARROW_OK,
+  spotify: NARROW_OK,
   // section-scaffold:allowed-layout
 };
 
@@ -144,6 +145,7 @@ const EMBED_SECTION_TYPES: ReadonlySet<string> = new Set([
   SECTION_TYPE.SCRIPT,
   SECTION_TYPE.SHORTCODE,
   SECTION_TYPE.TICKET_TAILOR,
+  SECTION_TYPE.SPOTIFY,
 ]);
 
 /** True for sections that render a live third-party embed (iframe/script). */

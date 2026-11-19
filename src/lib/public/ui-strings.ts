@@ -100,6 +100,9 @@ type BaseUiStringKey =
   | "chromeVideoMissing"
   | "chromeVideoInvalid"
   | "chromeVideoUnsupported"
+  | "chromeSpotify"
+  | "chromeSpotifyMissing"
+  | "chromeSpotifyInvalid"
   | "chromeErrorTitle"
   | "chromeErrorBody"
   | "chromeErrorRefresh";
@@ -976,6 +979,37 @@ export const BASE_UI_STRINGS: Record<BaseUiStringKey, LangTable> = {
     it: "Video",
     pt: "Vídeo",
     nl: "Video",
+  },
+  // The Spotify embed player's iframe title.
+  chromeSpotify: {
+    en: "Spotify player",
+    es: "Reproductor de Spotify",
+    ca: "Reproductor de Spotify",
+    fr: "Lecteur Spotify",
+    de: "Spotify-Player",
+    it: "Lettore Spotify",
+    pt: "Reprodutor do Spotify",
+    nl: "Spotify-speler",
+  },
+  chromeSpotifyMissing: {
+    en: "No Spotify link added yet",
+    es: "Aún no se ha añadido ningún enlace de Spotify",
+    ca: "Encara no s'ha afegit cap enllaç de Spotify",
+    fr: "Aucun lien Spotify pour l'instant",
+    de: "Noch kein Spotify-Link hinzugefügt",
+    it: "Nessun link Spotify ancora",
+    pt: "Ainda não há link do Spotify",
+    nl: "Nog geen Spotify-link toegevoegd",
+  },
+  chromeSpotifyInvalid: {
+    en: "Invalid Spotify link",
+    es: "Enlace de Spotify no válido",
+    ca: "Enllaç de Spotify no vàlid",
+    fr: "Lien Spotify non valide",
+    de: "Ungültiger Spotify-Link",
+    it: "Link Spotify non valido",
+    pt: "Link do Spotify inválido",
+    nl: "Ongeldige Spotify-link",
   },
   // The site logo's alt text when the page sets none.
   chromeLogo: {

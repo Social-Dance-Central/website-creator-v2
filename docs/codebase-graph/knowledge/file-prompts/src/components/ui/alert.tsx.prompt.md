@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/alert.tsx" language="tsx" blast_radius="medium" current_hash="2530521e042f" review_status="verified">
+<file_context path="src/components/ui/alert.tsx" language="tsx" blast_radius="high" current_hash="2530521e042f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -60,10 +60,12 @@
 - <- src/components/editor/section-editors/HtmlBlockEditor.tsx::HtmlBlockEditor (calls, medium)
 - <- src/components/editor/section-editors/ScriptEditor.tsx::ScriptEditor (calls, medium)
 - <- src/components/editor/section-editors/ShortcodeEditor.tsx::ShortcodeEditor (calls, medium)
+- <- src/components/editor/section-editors/SpotifyEditor.tsx::SpotifyEditor (calls, medium)
 - <- src/components/editor/section-editors/TicketTailorEditor.tsx::TicketTailorEditor (calls, medium)
 - <- src/components/editor/section-editors/HtmlBlockEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/ScriptEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/ShortcodeEditor.tsx (imports, medium)
+- <- src/components/editor/section-editors/SpotifyEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/TicketTailorEditor.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

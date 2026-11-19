@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/section-loaders.ts",
   "purpose": "Register every renderable section's typed lazy import and prefetch all public section chunks during browser idle time.",
   "confidence": "verified",
-  "reviewed_hash": "5bba2333d2f0",
+  "reviewed_hash": "7459d5205033",
   "symbols": {
     "warmSectionChunks": {
       "purpose": "Prefetch every registered public section chunk once during browser idle time.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/section-loaders.ts" language="ts" blast_radius="medium" current_hash="5bba2333d2f0" review_status="verified">
+<file_context path="src/components/public/sections/section-loaders.ts" language="ts" blast_radius="medium" current_hash="7459d5205033" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -58,6 +58,7 @@
 - -> src/components/public/sections/ScriptSection.tsx (imports, medium)
 - -> src/components/public/sections/SessionListSection.tsx (imports, medium)
 - -> src/components/public/sections/ShortcodeSection.tsx (imports, medium)
+- -> src/components/public/sections/SpotifySection.tsx (imports, medium)
 - -> src/components/public/sections/StoreSection.tsx (imports, medium)
 - -> src/components/public/sections/TeamsSection.tsx (imports, medium)
 - -> src/components/public/sections/TestimonialsSection.tsx (imports, medium)

@@ -30,6 +30,7 @@ import {
   pageMenuContentSchema,
   storeContentSchema,
   appHighlightContentSchema,
+  spotifyContentSchema,
   // section-scaffold:schema-import
 } from "./section-content";
 import { focalPointSchema } from "./common";
@@ -63,6 +64,7 @@ export const sectionTypeSchema = z.enum([
   "page_menu",
   "store",
   "app_highlight",
+  "spotify",
   // section-scaffold:type-enum
   "empty",
   "metadata",
@@ -191,6 +193,7 @@ export const sectionSchema = z.discriminatedUnion("type", [
   z.object({ ...baseSectionFields, type: z.literal("page_menu"), content: pageMenuContentSchema }),
   z.object({ ...baseSectionFields, type: z.literal("store"), content: storeContentSchema }),
   z.object({ ...baseSectionFields, type: z.literal("app_highlight"), content: appHighlightContentSchema }),
+  z.object({ ...baseSectionFields, type: z.literal("spotify"), content: spotifyContentSchema }),
   // section-scaffold:section-union
   // Zod 4 infers `z.object({})` as Record<string, never>, which no other section's
   // content assigns to; widen the type only (runtime still strips stray keys) to
