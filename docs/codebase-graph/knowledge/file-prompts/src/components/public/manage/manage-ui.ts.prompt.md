@@ -6,7 +6,7 @@
   "path": "src/components/public/manage/manage-ui.ts",
   "purpose": "Shared bits of the /manage screens: control classes, the site-language translator, the person search (incl. codes and tickets), pass kinds (Artist / Quest Dancer tickets count as a full pass), shared ticket emails, subtitles and formatRef.",
   "confidence": "verified",
-  "reviewed_hash": "19821fd99e6d",
+  "reviewed_hash": "e4afd47e4d5f",
   "symbols": {
     "attendeeSubtitle": {
       "purpose": "Ticket types (or ids) of valid tickets, else the legacy ticket id, then the email.",
@@ -103,7 +103,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/manage-ui.ts" language="ts" blast_radius="high" current_hash="19821fd99e6d" review_status="verified">
+<file_context path="src/components/public/manage/manage-ui.ts" language="ts" blast_radius="high" current_hash="e4afd47e4d5f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -118,7 +118,8 @@
 - [fn] findByTicketCode (exported) — The person a scanned/typed ticket code belongs to: exact match, then ignoring case/spaces/hyphens; valid beats cancelled; legacy ticket_id counts. [verified]
 - [fn] fullPassRoleOf (exported) — 'Artist' or 'Quest Dancer' (also Guest Dancer) as the ticket type or pass kind writes it, else null. [verified]
 - [fn] ticketPassKind (exported) — A valid ticket's pass kind; an Artist or Quest Dancer ticket not labelled full counts as FULL_PASS. [verified]
-- [fn] passChoices (exported) — The passes to choose from when adding someone by hand: Full pass or Battle pass, spelled as the list spells them. [docstring]
+- [fn] passChoices (exported) — The passes to choose from when adding someone by hand: Battle pass, Full pass, and the two full-pass roles (Artist, Quest Dancer), each spelled with the project's own Battle/Full wording. [docstring]
+- [fn] autoPassTicketId (exported) — The auto-generated ticket id for a role pass given by hand: the type prefix and the person's desk code. [docstring]
 - [fn] passKindsOf (exported) — Distinct pass kinds of a person's valid tickets (via ticketPassKind). [verified]
 - [fn] sharedTicketEmails (exported) — Ticket emails on more than one valid ticket (one buyer, several passes). [verified]
 - [fn] canGiveTicket (exported) — Schema 23: the door may give this person's ticket to a friend's email (no app account, a valid ticket whose email is on another valid ticket). [verified]
@@ -199,6 +200,7 @@
 <!-- SEMANTIC:BEGIN invariants -->
 - canGiveTicket mirrors organizer_set_assigned_email()'s door rule (schema 23); the project enforces it, the UI only hides the button.
 - Artist / Quest Dancer tickets are full passes for band matching (passKindsOf) and the pass bar (PersonPass.passesOf).
+- passChoices returns PassChoice[] (schema 15): Battle, Full, and the two full-pass roles. A role pass carries ticketType "Artist"/"Quest Dancer" (= ARTIST_TICKET_TYPE / QUEST_DANCER_TICKET_TYPE, matched by fullPassRoleOf) with passKind = the full-pass spelling, and an autoIdPrefix; autoPassTicketId(prefix, ref) builds its external id (`${prefix}-${ref}`). A plain pass has ticketType === passKind and no prefix.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
