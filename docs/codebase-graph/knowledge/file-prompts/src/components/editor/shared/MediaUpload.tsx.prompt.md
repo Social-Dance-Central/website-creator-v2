@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/MediaUpload.tsx",
   "purpose": "Own the shared image/video upload field (ChromeDropBox plus Remove), URL mode, upload errors and image-variant requests for editor media controls.",
   "confidence": "inferred",
-  "reviewed_hash": "920628e0d5ed",
+  "reviewed_hash": "6219a1cdcc9b",
   "symbols": {
     "filenameOf": {
       "purpose": "Extract and decode a media URL’s final path segment for display, falling back safely on malformed escapes.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/MediaUpload.tsx" language="tsx" blast_radius="medium" current_hash="920628e0d5ed" review_status="verified">
+<file_context path="src/components/editor/shared/MediaUpload.tsx" language="tsx" blast_radius="medium" current_hash="6219a1cdcc9b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

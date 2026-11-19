@@ -106,7 +106,7 @@ describe("EditorToolbar", () => {
 
     it("renders 'Offline — reconnecting' when the socket drops after first sync", () => {
       renderToolbar({ collabStatus: "synced", connection: "disconnected" });
-      expect(screen.getByText("Offline — reconnecting")).toBeInTheDocument();
+      expect(within(screen.getByRole("status")).getByText("Offline — reconnecting")).toBeInTheDocument();
     });
 
     it("renders 'Saving…' while local edits are unsynced", () => {
@@ -121,7 +121,7 @@ describe("EditorToolbar", () => {
 
     it("renders 'Offline — reconnecting' on error", () => {
       renderToolbar({ collabStatus: "error" });
-      expect(screen.getByText("Offline — reconnecting")).toBeInTheDocument();
+      expect(within(screen.getByRole("status")).getByText("Offline — reconnecting")).toBeInTheDocument();
     });
 
     it("keeps the label text inside the live region at every width (visually hidden below sm, not display:none)", () => {
@@ -268,6 +268,51 @@ describe("EditorToolbar", () => {
       expect(localStorage.getItem("sdc-organizer-session:two.supabase.co")).toBeNull();
       expect(localStorage.getItem("editor-locale")).toBe("es");
       localStorage.clear();
+    });
+  });
+
+  describe("phone sync-problem bar", () => {
+    const bar = () => document.querySelector("[data-sync-problem-bar]");
+
+    it("shows the full message in a bar when offline", () => {
+      renderToolbar({ collabStatus: "synced", connection: "disconnected" });
+      expect(bar()).toHaveTextContent("Offline — reconnecting");
+      // Visual duplicate only: the status region is the one live announcement.
+      expect(bar()).toHaveAttribute("aria-hidden", "true");
+    });
+
+    it("shows the bar when saving to the server fails", () => {
+      renderToolbar({ collabStatus: "synced", saveHealth: "error" });
+      expect(bar()).not.toBeNull();
+    });
+
+    it("shows no bar while syncing normally", () => {
+      renderToolbar({ collabStatus: "synced" });
+      expect(bar()).toBeNull();
+      renderToolbar({ collabStatus: "synced", pendingChanges: 3 });
+      expect(bar()).toBeNull();
+    });
+  });
+
+  describe("editor panel button (below the desktop breakpoint)", () => {
+    it("is absent on desktop, where no toggle is passed", () => {
+      renderToolbar();
+      expect(screen.queryByRole("button", { name: /editor panel/i })).not.toBeInTheDocument();
+    });
+
+    it("toggles the bottom-sheet panel and reflects its state", async () => {
+      const user = userEvent.setup();
+      const onToggleEditorPanel = vi.fn();
+      renderToolbar({ onToggleEditorPanel, editorPanelOpen: false });
+      const open = screen.getByRole("button", { name: "Open editor panel" });
+      expect(open).toHaveAttribute("aria-expanded", "false");
+      await user.click(open);
+      expect(onToggleEditorPanel).toHaveBeenCalledTimes(1);
+    });
+
+    it("labels the button Close while the panel is open", () => {
+      renderToolbar({ onToggleEditorPanel: vi.fn(), editorPanelOpen: true });
+      expect(screen.getByRole("button", { name: "Close editor panel" })).toHaveAttribute("aria-expanded", "true");
     });
   });
 

@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/components/editor/shared/ChromeDropBox.tsx",
-  "purpose": "The one drop-or-browse file box (44px, gradient icon tile, prompt + browse or file name, Replace/spinner) shared by every editor file upload.",
+  "purpose": "The one drop-or-browse file box (44px, gradient icon tile, prompt + browse or file name, Replace/spinner) shared by every editor file upload; touch screens show a single tap prompt instead.",
   "confidence": "verified",
-  "reviewed_hash": "838e52179fcc",
+  "reviewed_hash": "4e754dcdf90f",
   "symbols": {
     "ChromeDropBox": {
-      "purpose": "Render the drop target (accent border on drag-over, click/Enter/Space opens the sr-only input) and hand the picked or dropped file to onFile.",
+      "purpose": "Render the drop target (accent border on drag-over, click/Enter/Space opens the sr-only input) and hand the picked or dropped file to onFile. On coarse pointers the empty state reads `touchPrompt` (default 'Tap to choose a file') instead of '<prompt> browse'.",
       "confidence": "verified"
     }
   },
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/ChromeDropBox.tsx" language="tsx" blast_radius="medium" current_hash="838e52179fcc" review_status="verified">
+<file_context path="src/components/editor/shared/ChromeDropBox.tsx" language="tsx" blast_radius="medium" current_hash="4e754dcdf90f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,7 +28,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ChromeDropBox (exported) — Render the drop target (accent border on drag-over, click/Enter/Space opens the sr-only input) and hand the picked or dropped file to onFile. [verified]
+- [fn] ChromeDropBox (exported) — Render the drop target (accent border on drag-over, click/Enter/Space opens the sr-only input) and hand the picked or dropped file to onFile. On coarse pointers the empty state reads `touchPrompt` (default 'Tap to choose a file') instead of '<prompt> browse'. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

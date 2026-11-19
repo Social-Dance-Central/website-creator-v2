@@ -6,10 +6,14 @@
   "path": "src/components/editor/shared/RichTextEditor.tsx",
   "purpose": "Render the tiptap-based rich text editor with full toolbar (formatting, lists, links, inline images, color), built from the shared createRichTextExtensions() schema, whose HTML output matches the public RichTextContent renderer.",
   "confidence": "verified",
-  "reviewed_hash": "99964251ce29",
+  "reviewed_hash": "8854a75fc259",
   "symbols": {
+    "isRovable": {
+      "purpose": "A toolbar button that can take roving focus: enabled and not collapsed away (display:none).",
+      "confidence": "verified"
+    },
     "RichTextEditor": {
-      "purpose": "Full tiptap editor component: builds its extension set from the shared createRichTextExtensions() factory (src/components/editor/shared/richtext-extensions.ts); applies class 'rich-text' to the editable div for index.css list-marker rules; tracks themeTextColor and re-colors matching text on change.",
+      "purpose": "Full tiptap editor component: builds its extension set from the shared createRichTextExtensions() factory (src/components/editor/shared/richtext-extensions.ts); applies class 'rich-text' to the editable div for index.css list-marker rules; tracks themeTextColor and re-colors matching text on change. Below sm the toolbar shows only Bold, Italic, Bullet list, Link, Colour and a More toggle that reveals the rest (secondary tools carry max-sm:hidden); roving focus skips display:none buttons.",
       "confidence": "verified"
     }
   },
@@ -19,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/RichTextEditor.tsx" language="tsx" blast_radius="high" current_hash="99964251ce29" review_status="verified">
+<file_context path="src/components/editor/shared/RichTextEditor.tsx" language="tsx" blast_radius="high" current_hash="8854a75fc259" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,7 +32,8 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] RichTextEditor (exported) — Full tiptap editor component: builds its extension set from the shared createRichTextExtensions() factory (src/components/editor/shared/richtext-extensions.ts); applies class 'rich-text' to the editable div for index.css list-marker rules; tracks themeTextColor and re-colors matching text on change. [verified]
+- [fn] isRovable — A toolbar button that can take roving focus: enabled and not collapsed away (display:none). [verified]
+- [fn] RichTextEditor (exported) — Full tiptap editor component: builds its extension set from the shared createRichTextExtensions() factory (src/components/editor/shared/richtext-extensions.ts); applies class 'rich-text' to the editable div for index.css list-marker rules; tracks themeTextColor and re-colors matching text on change. Below sm the toolbar shows only Bold, Italic, Bullet list, Link, Colour and a More toggle that reveals the rest (secondary tools carry max-sm:hidden); roving focus skips display:none buttons. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -49,6 +54,7 @@
 - -> src/lib/media-upload.ts::enqueueImageVariants (calls, medium)
 - -> src/lib/media-upload.ts::uploadErrorMessage (calls, medium)
 - -> src/lib/media-upload.ts::uploadImage (calls, medium)
+- -> src/lib/utils.ts::cn (calls, medium)
 - -> src/components/editor/shared/ColorPickerPopover.tsx (imports, medium)
 - -> src/components/editor/shared/richtext-extensions.ts (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
@@ -59,6 +65,7 @@
 - -> src/constants/limits.ts (imports, medium)
 - -> src/lib/editor/color-presets.ts (imports, medium)
 - -> src/lib/media-upload.ts (imports, medium)
+- -> src/lib/utils.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

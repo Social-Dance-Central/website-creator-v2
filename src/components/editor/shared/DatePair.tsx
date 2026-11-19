@@ -92,7 +92,7 @@ export function DateBox({
         data-empty={empty || undefined}
         className={cn(
           // pr-9 clears the calendar-icon button on the right.
-          "peer h-[var(--chrome-control-h)] w-full rounded-[var(--chrome-control-r)] border border-chrome-line bg-transparent pr-9 pl-[var(--chrome-control-px)]",
+          "peer h-[var(--chrome-control-h)] w-full rounded-[var(--chrome-control-r)] border border-chrome-line bg-transparent pr-9 pointer-coarse:pr-12 pl-[var(--chrome-control-px)]",
           "text-[13px] tabular-nums text-chrome-ink outline-none transition-colors",
           "hover:border-chrome-line-strong focus-visible:border-chrome-accent focus-visible:ring-3 focus-visible:ring-chrome-ring",
           // While empty, hide the browser's mm/dd/yyyy mask (transparent text) so the
@@ -118,7 +118,7 @@ export function DateBox({
         tabIndex={-1}
         onClick={openPicker}
         aria-label={t("Open {{label}} calendar", { label: t(label) })}
-        className="absolute inset-y-0 right-0 flex items-center pr-[10px] pl-1 text-chrome-ink-3 outline-none transition-colors hover:text-chrome-ink-2"
+        className="absolute inset-y-0 right-0 flex items-center pr-[10px] pl-1 pointer-coarse:px-3 text-chrome-ink-3 outline-none transition-colors hover:text-chrome-ink-2"
       >
         <CalendarDays aria-hidden className="size-4" />
       </button>

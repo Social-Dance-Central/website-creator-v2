@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/ChromeUpload.tsx",
   "purpose": "Render a low-level image upload field (ChromeDropBox with a thumbnail) and URL switch while callers own uploading and persistence.",
   "confidence": "verified",
-  "reviewed_hash": "ed3892f7b987",
+  "reviewed_hash": "044a2c5256bc",
   "symbols": {
     "ChromeUpload": {
       "purpose": "Render an image picker with drag/drop, URL mode and upload status while delegating file handling to its caller.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/ChromeUpload.tsx" language="tsx" blast_radius="medium" current_hash="ed3892f7b987" review_status="verified">
+<file_context path="src/components/editor/shared/ChromeUpload.tsx" language="tsx" blast_radius="medium" current_hash="044a2c5256bc" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

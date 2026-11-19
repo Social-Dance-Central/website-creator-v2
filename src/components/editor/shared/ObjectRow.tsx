@@ -179,7 +179,7 @@ export const ObjectRow = forwardRef<HTMLDivElement, ObjectRowProps>(function Obj
         <span
           {...dragHandleProps}
           onClick={(e) => { e.stopPropagation(); }}
-          className="shrink-0 cursor-grab touch-none text-chrome-ink-3/60 hover:text-chrome-ink-3 active:cursor-grabbing"
+          className="inline-flex shrink-0 cursor-grab touch-none items-center justify-center text-chrome-ink-3/60 hover:text-chrome-ink-3 active:cursor-grabbing pointer-coarse:-my-2 pointer-coarse:h-11 pointer-coarse:w-9"
           title={t("Drag to reorder")}
         >
           <GripVertical className="size-4" />

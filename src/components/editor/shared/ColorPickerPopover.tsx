@@ -7,6 +7,7 @@
 
 import { useTranslation } from "react-i18next";
 import { Palette } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SWATCH_PRESET_COLORS } from "@/lib/editor/color-presets";
@@ -37,7 +38,8 @@ export function ColorPickerPopover({
   const { t } = useTranslation("editor");
   const effectiveColor = value || defaultColor;
   const isCustom = Boolean(value);
-  const buttonSize = size === "sm" ? "h-7 w-7" : "h-8 w-8";
+  // Touch screens get a ~40px tap area (same as the rich-text toolbar glyphs).
+  const buttonSize = cn(size === "sm" ? "h-7 w-7" : "h-8 w-8", "pointer-coarse:h-10 pointer-coarse:w-10");
   const barWidth = size === "sm" ? "w-3.5" : "w-4";
 
   return (

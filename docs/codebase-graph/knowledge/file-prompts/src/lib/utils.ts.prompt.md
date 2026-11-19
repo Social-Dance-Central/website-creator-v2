@@ -45,6 +45,8 @@
 - <- src/components/editor/AddSectionDialog.tsx::AddSectionDialog (calls, medium)
 - <- src/components/editor/EditorErrorBoundary.tsx::EditorErrorFallback (calls, medium)
 - <- src/components/editor/EditorLayout.tsx::EditorLayout (calls, medium)
+- <- src/components/editor/EditorToolbar.tsx::EditorToolbar (calls, medium)
+- <- src/components/editor/MobileEditorSheet.tsx::MobileEditorSheet (calls, medium)
 - <- src/components/editor/panels/advanced/app-backend-group.tsx::AppBackendSettings (calls, medium)
 - <- src/components/editor/panels/advanced/app-backend-group.tsx::SignInEmailSetup (calls, medium)
 - <- src/components/editor/panels/BlogPanel.tsx::BlogPostDetail (calls, medium)
@@ -67,6 +69,7 @@
 - <- src/components/editor/shared/ChromeSearchField.tsx::ChromeSearchField (calls, medium)
 - <- src/components/editor/shared/ChromeSegmented.tsx::ChromeSegmented (calls, medium)
 - <- src/components/editor/shared/ColorField.tsx::ColorField (calls, medium)
+- <- src/components/editor/shared/ColorPickerPopover.tsx::ColorPickerPopover (calls, medium)
 - <- src/components/editor/shared/DatePair.tsx::DateBox (calls, medium)
 - <- src/components/editor/shared/DatePair.tsx::DatePair (calls, medium)
 - <- src/components/editor/shared/EditorLanguageChip.tsx::EditorLanguageChip (calls, medium)
@@ -79,10 +82,7 @@
 - <- src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
 - <- src/components/editor/shared/PanelList.tsx::PanelList (calls, medium)
 - <- src/components/editor/shared/PanelNote.tsx::PanelNote (calls, medium)
-- <- src/components/editor/shared/RoleBadge.tsx::RoleBadge (calls, medium)
-- <- src/components/editor/shared/ToggleChip.tsx::ToggleChip (calls, medium)
-- <- src/components/public/AppHighlight.tsx::AppHighlight (calls, medium)
-- …and 173 more — query the graph parts for the full list
+- …and 181 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

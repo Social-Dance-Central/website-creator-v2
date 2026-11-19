@@ -39,6 +39,13 @@ interface LivePreviewProps {
   onSectionClick?: (sectionId: string) => void;
   onAddSectionAfter?: (afterSectionId: string, overrides?: Partial<Section>) => void;
   onCardSpanChange?: (sectionId: string, span: 1 | 2) => void;
+  /**
+   * Phone layout: no browser-chrome frame and no padding, so the site fills the
+   * screen; the preview is the phone viewport, so the device switcher goes, and
+   * the language / "Scroll to" / "Back to main" controls float as small pills
+   * over the preview's bottom corners (only while they apply).
+   */
+  compact?: boolean;
 }
 
 const NEXT_SIZE: Record<PreviewSize, PreviewSize> = {
@@ -66,6 +73,7 @@ export function LivePreview({
   onSectionClick,
   onAddSectionAfter,
   onCardSpanChange,
+  compact = false,
 }: LivePreviewProps) {
   const { t } = useTranslation("editor");
   const { previewSlug, setPreviewSlug } = useUIStore();
@@ -87,7 +95,7 @@ export function LivePreview({
   // (incl. fullscreen) and the device switcher is replaced by a static badge.
   // The user's last chosen size is kept and comes back if app mode is turned off.
   const appMode = page?.app_mode === true;
-  const previewSize: PreviewSize = appMode ? "mobile" : chosenSize;
+  const previewSize: PreviewSize = appMode || compact ? "mobile" : chosenSize;
 
   const PreviewSizeIcon = SIZE_ICON[previewSize];
   const previewSizeLabel = t(SIZE_LABEL[previewSize]);
@@ -173,6 +181,59 @@ export function LivePreview({
     return () => { clearTimeout(timer); };
   }, [activeSectionId, scrollToSection]);
 
+
+  // Preview controls, shared by the browser-chrome bar and the phone pills.
+  const languageControl = hasMultipleLanguages ? (
+    <Select value={previewLanguage} onValueChange={(v) => { setPreviewLanguage(v ?? ""); }}>
+      <SelectTrigger className="w-[132px] h-7 text-xs bg-background rounded-full">
+        <Globe className="h-3 w-3 mr-1 shrink-0" />
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        {enabledLanguages.map((lang: string) => (
+          <SelectItem key={lang} value={lang}>
+            <span className="flex items-center gap-1.5">
+              <LanguageFlag language={getLanguageByCode(lang)} />
+              <span>
+                {getLanguageByCode(lang)?.nativeName ?? lang.toUpperCase()}
+              </span>
+            </span>
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  ) : null;
+  const scrollToControl = activeSection && !previewSlug && !previewBlogSlug ? (
+    <Button
+      size="sm"
+      variant="outline"
+      onClick={scrollToSection}
+      className="h-7 text-xs rounded-full animate-in fade-in slide-in-from-right-2 duration-200"
+    >
+      <Focus className="h-3 w-3 mr-1" />
+      {t("Scroll to: {{label}}", { label: activeSection.label || t("Section") })}
+    </Button>
+  ) : null;
+  const backControl = previewBlogSlug ? (
+    <Button
+      size="sm"
+      variant="outline"
+      onClick={() => { setPreviewBlogSlug(null); }}
+      className="h-7 text-xs rounded-full"
+    >
+      <ArrowLeft className="h-3 w-3 mr-1" /> {t("Back to main")}
+    </Button>
+  ) : previewSlug && !previewBlogSlug ? (
+    <Button
+      size="sm"
+      variant="outline"
+      onClick={() => { setPreviewSlug(null); }}
+      className="h-7 text-xs rounded-full"
+    >
+      <ArrowLeft className="h-3 w-3 mr-1" /> {t("Back to main")}
+    </Button>
+  ) : null;
+
   if (!page) {
     return (
       <div className="flex-1 flex items-center justify-center bg-muted/20">
@@ -186,15 +247,33 @@ export function LivePreview({
       className={`flex-1 bg-chrome-bg flex flex-col h-full min-h-0 overflow-hidden ${isFullScreen ? "h-screen" : ""}`}
     >
       <div
-        className={`relative flex-1 min-h-0 flex ${isFullScreen ? "h-full" : "h-0 p-3 sm:p-4"}`}
+        className={`relative flex-1 min-h-0 flex ${isFullScreen ? "h-full" : compact ? "h-0" : "h-0 p-3 sm:p-4"}`}
       >
+        {compact && !isFullScreen && (languageControl || scrollToControl || backControl) && (
+          // Phone: the frame's controls float over the preview's bottom corners,
+          // lifted clear of the site's own floating controls (language switcher
+          // bottom-left, floating CTA bottom-right, both within ~64px of the
+          // bottom); the top is where the site's sticky navbar + menu live.
+          // pointer-events only on the pills, so the rest of the strip still
+          // reaches the site underneath.
+          <div
+            data-preview-pills
+            className="pointer-events-none absolute inset-x-2 bottom-20 z-10 flex items-end justify-between gap-2 [&>*]:pointer-events-auto [&_button]:bg-card/95 [&_button]:shadow-md [&_button]:backdrop-blur-sm"
+          >
+            <div className="flex min-w-0">{backControl}</div>
+            <div className="flex min-w-0 flex-wrap justify-end gap-2">
+              {languageControl}
+              {scrollToControl}
+            </div>
+          </div>
+        )}
         {/* Framed artboard */}
         <div
-          className={`flex-1 min-h-0 flex flex-col overflow-hidden ${isFullScreen ? "" : "rounded-lg shadow-2xl ring-1 ring-border bg-background"}`}
+          className={`flex-1 min-h-0 flex flex-col overflow-hidden ${isFullScreen ? "" : compact ? "bg-background" : "rounded-lg shadow-2xl ring-1 ring-border bg-background"}`}
         >
           {/* Browser-chrome header — device switcher, traffic-light dots, address
               bar and language / navigation controls. */}
-          {!isFullScreen && (
+          {!isFullScreen && !compact && (
             <div className="flex items-center gap-2 border-b bg-card px-3 py-1.5 shrink-0">
               {appMode ? (
                 <span
@@ -228,60 +307,9 @@ export function LivePreview({
                 {previewPath}
               </div>
               <div className="flex shrink-0 items-center gap-2">
-                {hasMultipleLanguages && (
-                  <Select value={previewLanguage} onValueChange={(v) => { setPreviewLanguage(v ?? ""); }}>
-                    <SelectTrigger className="w-[132px] h-7 text-xs bg-background rounded-full">
-                      <Globe className="h-3 w-3 mr-1 shrink-0" />
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {enabledLanguages.map((lang: string) => (
-                        <SelectItem key={lang} value={lang}>
-                          <span className="flex items-center gap-1.5">
-                            <LanguageFlag language={getLanguageByCode(lang)} />
-                            <span>
-                              {getLanguageByCode(lang)?.nativeName ?? lang.toUpperCase()}
-                            </span>
-                          </span>
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
-
-                {activeSection && !previewSlug && !previewBlogSlug && (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={scrollToSection}
-                    className="h-7 text-xs rounded-full animate-in fade-in slide-in-from-right-2 duration-200"
-                  >
-                    <Focus className="h-3 w-3 mr-1" />
-                    {t("Scroll to: {{label}}", { label: activeSection.label || t("Section") })}
-                  </Button>
-                )}
-
-                {previewBlogSlug && (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => { setPreviewBlogSlug(null); }}
-                    className="h-7 text-xs rounded-full"
-                  >
-                    <ArrowLeft className="h-3 w-3 mr-1" /> {t("Back to main")}
-                  </Button>
-                )}
-
-                {previewSlug && !previewBlogSlug && (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => { setPreviewSlug(null); }}
-                    className="h-7 text-xs rounded-full"
-                  >
-                    <ArrowLeft className="h-3 w-3 mr-1" /> {t("Back to main")}
-                  </Button>
-                )}
+                {languageControl}
+                {scrollToControl}
+                {backControl}
               </div>
             </div>
           )}

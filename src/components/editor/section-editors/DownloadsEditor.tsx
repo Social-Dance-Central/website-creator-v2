@@ -156,6 +156,7 @@ export default function DownloadsEditor({ pageId, content, onContentChange }: Do
             <ChromeDropBox
               ariaLabel={t("Upload a file")}
               prompt={t("Drop a file or")}
+              touchPrompt={t("Tap to choose a file")}
               icon={FileText}
               accept={FILE_UPLOAD_ACCEPT}
               onFile={(file) => { void uploadPicked(file); }}
