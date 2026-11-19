@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/components/editor/LivePreview.tsx",
-  "purpose": "Preview site pages with a shared, invalidation-aware article source and editor language and viewport controls.",
+  "purpose": "Preview site pages with a shared, invalidation-aware article source and editor language and viewport controls; a compact phone mode drops the browser frame and floats the controls as pills.",
   "confidence": "verified",
-  "reviewed_hash": "0dcfd2b1ac66",
+  "reviewed_hash": "aebd191588a1",
   "symbols": {
     "LivePreview": {
-      "purpose": "Main preview panel component; manages previewSize state, delegates content rendering to PublicLanding or SectionPagePreview inside PreviewIframe",
+      "purpose": "Main preview panel component; manages previewSize state, delegates content rendering to PublicLanding or SectionPagePreview inside PreviewIframe. `compact` (phones): no browser-chrome bar or padding, phone viewport, and the language / Scroll-to / Back-to-main controls float as pills over the preview's bottom corners (lifted clear of the site's floating CTA and language switcher).",
       "confidence": "verified"
     }
   },
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/LivePreview.tsx" language="tsx" blast_radius="medium" current_hash="0dcfd2b1ac66" review_status="verified">
+<file_context path="src/components/editor/LivePreview.tsx" language="tsx" blast_radius="medium" current_hash="aebd191588a1" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,7 +28,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] LivePreview (exported) — Main preview panel component; manages previewSize state, delegates content rendering to PublicLanding or SectionPagePreview inside PreviewIframe [verified]
+- [fn] LivePreview (exported) — Main preview panel component; manages previewSize state, delegates content rendering to PublicLanding or SectionPagePreview inside PreviewIframe. `compact` (phones): no browser-chrome bar or padding, phone viewport, and the language / Scroll-to / Back-to-main controls float as pills over the preview's bottom corners (lifted clear of the site's floating CTA and language switcher). [verified]
 <!-- AUTO:END owns -->
 </owns>
 

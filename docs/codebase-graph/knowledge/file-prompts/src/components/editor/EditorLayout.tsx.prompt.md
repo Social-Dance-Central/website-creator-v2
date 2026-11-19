@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/components/editor/EditorLayout.tsx",
-  "purpose": "Coordinate the editor shell: publishing, the collab sync-status + presence indicators, the discard-unsynced escape hatch, and the stale-draft banner.",
+  "purpose": "Coordinate the editor shell: one responsive layout (resizable sidebar/preview on desktop, preview + docked bottom-sheet sidebar below lg), publishing, the collab sync-status + presence indicators, the discard-unsynced escape hatch, and the stale-draft banner.",
   "confidence": "verified",
-  "reviewed_hash": "4cef390182b6",
+  "reviewed_hash": "09c9af0241ed",
   "symbols": {
     "EditorLayout": {
-      "purpose": "Root editor layout component: wires storeApi subscriptions, the `.collab` slice mirror, useEditorPublish, useBeforeUnload, useKeyboardShortcuts, the sync-then-export publish flow, gap-insertion AddSectionDialog, fullscreen preview overlay, and responsive desktop/mobile layout. Below lg the sidebar lives in a left Sheet that is full width on phones (400px from sm), carries `data-editor` so the light --chrome-* tokens resolve inside the body-level portal, and puts its close button in the sidebar's tab row.",
+      "purpose": "Root editor layout component: wires storeApi subscriptions, the `.collab` slice mirror, useEditorPublish, useBeforeUnload, useKeyboardShortcuts, the sync-then-export publish flow, gap-insertion AddSectionDialog and fullscreen preview overlay. Renders ONE layout chosen by useMediaQuery (desktop fallback in jsdom): desktop = resizable sidebar + preview; below lg = preview on top and, when toggled from the toolbar's panel button (or by clicking a section in the preview), the sidebar in a MobileEditorSheet docked under it, with an iframe shield while dragging. Phones (<sm) get the compact LivePreview (no browser frame).",
       "confidence": "verified"
     },
     "getInitialSidebarSize": {
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/EditorLayout.tsx" language="tsx" blast_radius="medium" current_hash="4cef390182b6" review_status="verified">
+<file_context path="src/components/editor/EditorLayout.tsx" language="tsx" blast_radius="medium" current_hash="09c9af0241ed" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -37,7 +37,7 @@ The editor shell around the Y.Doc-backed store: toolbar, sidebar/preview split (
 - [fn] selectPastCount — Count the undo stack (drives `canUndo` and the history badge). [docstring]
 - [fn] selectFutureCount — Count the redo stack (drives `canRedo`). [docstring]
 - [fn] getInitialSidebarSize — Reads persisted sidebar width from localStorage (key 'editorSidebarWidth'), clamped to [15,50], defaults to 25. [verified]
-- [fn] EditorLayout (exported) — Root editor layout component: wires storeApi subscriptions, the `.collab` slice mirror, useEditorPublish, useBeforeUnload, useKeyboardShortcuts, the sync-then-export publish flow, gap-insertion AddSectionDialog, fullscreen preview overlay, and responsive desktop/mobile layout. Below lg the sidebar lives in a left Sheet that is full width on phones (400px from sm), carries `data-editor` so the light --chrome-* tokens resolve inside the body-level portal, and puts its close button in the sidebar's tab row. [verified]
+- [fn] EditorLayout (exported) — Root editor layout component: wires storeApi subscriptions, the `.collab` slice mirror, useEditorPublish, useBeforeUnload, useKeyboardShortcuts, the sync-then-export publish flow, gap-insertion AddSectionDialog and fullscreen preview overlay. Renders ONE layout chosen by useMediaQuery (desktop fallback in jsdom): desktop = resizable sidebar + preview; below lg = preview on top and, when toggled from the toolbar's panel button (or by clicking a section in the preview), the sidebar in a MobileEditorSheet docked under it, with an iframe shield while dragging. Phones (<sm) get the compact LivePreview (no browser frame). [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -51,20 +51,18 @@ The editor shell around the Y.Doc-backed store: toolbar, sidebar/preview split (
 - -> src/components/editor/EditorStatusBar.tsx::EditorStatusBar (calls, medium)
 - -> src/components/editor/EditorToolbar.tsx::EditorToolbar (calls, medium)
 - -> src/components/editor/LivePreview.tsx::LivePreview (calls, medium)
+- -> src/components/editor/MobileEditorSheet.tsx::MobileEditorSheet (calls, medium)
 - -> src/components/editor/SaveRecovery.tsx::SaveRecovery (calls, medium)
 - -> src/components/editor/useDiscardEscapeHatch.ts::useDiscardEscapeHatch (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/resizable.tsx::ResizableHandle (calls, medium)
 - -> src/components/ui/resizable.tsx::ResizablePanel (calls, medium)
 - -> src/components/ui/resizable.tsx::ResizablePanelGroup (calls, medium)
-- -> src/components/ui/sheet.tsx::Sheet (calls, medium)
-- -> src/components/ui/sheet.tsx::SheetClose (calls, medium)
-- -> src/components/ui/sheet.tsx::SheetContent (calls, medium)
-- -> src/components/ui/sheet.tsx::SheetTrigger (calls, medium)
 - -> src/contexts/EditorLanguageContext.tsx::EditorLanguageProvider (calls, medium)
 - -> src/hooks/editor/use-before-unload.ts::useBeforeUnload (calls, medium)
 - -> src/hooks/editor/use-editor-publish.ts::useEditorPublish (calls, medium)
 - -> src/hooks/editor/use-keyboard-shortcuts.ts::useKeyboardShortcuts (calls, medium)
+- -> src/hooks/editor/use-media-query.ts::useMediaQuery (calls, medium)
 - -> src/i18n/EditorI18nProvider.tsx::EditorI18nProvider (calls, medium)
 - -> src/lib/storage.ts::readStorageString (calls, medium)
 - -> src/lib/storage.ts::writeStorageString (calls, medium)
@@ -80,10 +78,12 @@ The editor shell around the Y.Doc-backed store: toolbar, sidebar/preview split (
 - -> src/components/editor/EditorStatusBar.tsx (imports, medium)
 - -> src/components/editor/EditorToolbar.tsx (imports, medium)
 - -> src/components/editor/LivePreview.tsx (imports, medium)
+- -> src/components/editor/MobileEditorSheet.tsx (imports, medium)
 - -> src/components/editor/SaveRecovery.tsx (imports, medium)
 - -> src/components/editor/useDiscardEscapeHatch.ts (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
-- …and 13 more — query the graph parts for the full list
+- -> src/components/ui/resizable.tsx (imports, medium)
+- …and 12 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 

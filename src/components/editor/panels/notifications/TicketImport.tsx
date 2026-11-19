@@ -166,6 +166,7 @@ export function TicketImport({ api }: { api: OrganizerApi }) {
         <ChromeDropBox
           ariaLabel={t("Upload the ticket list")}
           prompt={t("Drop a CSV file or")}
+          touchPrompt={t("Tap to choose a CSV file")}
           icon={FileSpreadsheet}
           fileName={parsed?.fileName}
           accept=".csv,text/csv"

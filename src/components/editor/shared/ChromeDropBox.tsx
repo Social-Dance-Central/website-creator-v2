@@ -23,6 +23,11 @@ export interface ChromeDropBoxProps {
   ariaLabel: string;
   /** The empty-state words before the accent "browse" ("Drop a file or"). */
   prompt: string;
+  /**
+   * The empty-state words on touch screens, where nothing can be dropped
+   * ("Tap to choose an image"). Defaults to "Tap to choose a file".
+   */
+  touchPrompt?: string;
   /** Icon on the gradient tile while empty (and on the plain tile once set, without a preview). */
   icon: LucideIcon;
   /** The current file's name; empty or unset = the empty state. */
@@ -41,6 +46,7 @@ export interface ChromeDropBoxProps {
 export function ChromeDropBox({
   ariaLabel,
   prompt,
+  touchPrompt,
   icon: Icon,
   fileName,
   preview,
@@ -95,7 +101,17 @@ export function ChromeDropBox({
           {set && preview ? preview : <Icon className={cn("size-3.5", set ? "text-chrome-ink-2" : "text-white")} aria-hidden />}
         </span>
         <span className="min-w-0 flex-1 truncate text-[13px] text-chrome-ink-2">
-          {set ? fileName : <>{prompt} <span className="font-medium text-chrome-accent">{t("browse")}</span></>}
+          {set ? fileName : (
+            <>
+              {/* Mouse: drop or browse. Touch (no drag-and-drop): one tap prompt. */}
+              <span className="pointer-coarse:hidden">
+                {prompt} <span className="font-medium text-chrome-accent">{t("browse")}</span>
+              </span>
+              <span className="hidden font-medium text-chrome-accent pointer-coarse:inline">
+                {touchPrompt ?? t("Tap to choose a file")}
+              </span>
+            </>
+          )}
         </span>
         {busy ? (
           <Loader2 className="size-4 shrink-0 animate-spin text-chrome-ink-3" aria-hidden />

@@ -43,6 +43,7 @@ import {
   Loader2,
   LogOut,
   Maximize2,
+  Menu,
   Moon,
   MoreHorizontal,
   Redo2,
@@ -50,6 +51,7 @@ import {
   Undo2,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { cn } from "@/lib/utils";
 import { useUIStore, useAuthStore, useChromeThemeStore } from "@/store";
 import { getSupabaseClient } from "@/lib/supabase/client";
 import { forgetOrganizerSessions } from "@/lib/public/organizer-api";
@@ -99,6 +101,14 @@ interface EditorToolbarProps {
   onUndo: () => void;
   onRedo: () => void;
   onPublish: () => void;
+  /**
+   * Below the desktop breakpoint the sidebar is a bottom sheet: when this is set,
+   * the toolbar shows the button that opens/closes it (in place of the logo on
+   * phones). Omitted on desktop, where the sidebar is always visible.
+   */
+  onToggleEditorPanel?: () => void;
+  /** Whether that bottom sheet is open (drives the button's pressed state + label). */
+  editorPanelOpen?: boolean;
 }
 
 async function handleLogout() {
@@ -157,6 +167,8 @@ export function EditorToolbar({
   onUndo,
   onRedo,
   onPublish,
+  onToggleEditorPanel,
+  editorPanelOpen = false,
 }: EditorToolbarProps) {
   const { t } = useTranslation("editor");
   const { toggleFullScreenPreview } = useUIStore();
@@ -176,7 +188,12 @@ export function EditorToolbar({
   const currentRole =
     pages.find((p) => p.id === currentPageId)?.userRole ?? (isAdmin ? "admin" : "owner");
 
+  // Phones show the sync state as an icon only; a problem (offline, save failing)
+  // also gets a full-width bar under the toolbar so it can't be missed.
+  const syncProblem = sync.tone === "offline" || sync.tone === "error";
+
   return (
+    <>
     <header className="relative border-t border-t-chrome-raise-highlight border-b border-chrome-line bg-chrome-surface px-3 sm:px-6 h-14 flex items-center justify-between gap-2 shrink-0">
       {/* Brand mark — 2px gradient hairline at the toolbar's top edge (§3.4B, 1/4).
           A position marker only; in dark it doubles as the raised-edge cue (§3.4E). */}
@@ -185,7 +202,21 @@ export function EditorToolbar({
           truncates to the space left of the actions instead of overflowing into
           them (the resize/overlap bug). */}
       <div className="flex flex-1 items-center gap-2 sm:gap-3 min-w-0 overflow-hidden">
-        <div className="flex items-center gap-2 shrink-0">
+        {onToggleEditorPanel && (
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={onToggleEditorPanel}
+            aria-expanded={editorPanelOpen}
+            aria-label={editorPanelOpen ? t("Close editor panel") : t("Open editor panel")}
+            className={cn("h-9 w-9 shrink-0", editorPanelOpen && "bg-chrome-accent-bg text-chrome-accent")}
+          >
+            <Menu className="h-5 w-5" />
+          </Button>
+        )}
+        {/* With the panel button present, phones drop the logo + divider to keep
+            room for the page title. */}
+        <div className={cn("flex items-center gap-2 shrink-0", onToggleEditorPanel && "hidden sm:flex")}>
           <img
             src="/branding/sdc-symbol.png"
             alt="Social Dance Central"
@@ -199,7 +230,7 @@ export function EditorToolbar({
             Social Dance Central
           </span>
         </div>
-        <div className="h-6 w-px bg-chrome-line shrink-0" />
+        <div className={cn("h-6 w-px bg-chrome-line shrink-0", onToggleEditorPanel && "hidden sm:block")} />
         <div className="flex items-center gap-2 min-w-0">
           <PageSelector
             pages={pages}
@@ -427,5 +458,26 @@ export function EditorToolbar({
       </div>
       </TooltipProvider>
     </header>
+    {syncProblem && (
+      // Visual only: the toolbar's status region above already announces it.
+      <div
+        aria-hidden
+        data-sync-problem-bar
+        className={cn(
+          "sm:hidden flex items-center gap-2 border-b px-3 py-1.5 text-sm font-medium",
+          sync.tone === "error"
+            ? "border-chrome-danger bg-chrome-danger-bg text-chrome-danger"
+            : "border-chrome-warn bg-chrome-warn-bg text-chrome-ink-2",
+        )}
+      >
+        {sync.tone === "error" ? (
+          <AlertTriangle className="h-4 w-4 shrink-0" />
+        ) : (
+          <CloudOff className="h-4 w-4 shrink-0 text-chrome-danger" />
+        )}
+        <span className="truncate">{sync.label}</span>
+      </div>
+    )}
+    </>
   );
 }

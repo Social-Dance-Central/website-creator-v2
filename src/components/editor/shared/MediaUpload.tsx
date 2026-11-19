@@ -132,6 +132,7 @@ export function MediaUpload({ kind, value, onChange, label, pageId }: MediaUploa
           <ChromeDropBox
             ariaLabel={t("Upload {{label}}", { label: t(resolvedLabel) })}
             prompt={kind === "image" ? t("Drop an image or") : t("Drop a video or")}
+            touchPrompt={kind === "image" ? t("Tap to choose an image") : t("Tap to choose a video")}
             icon={kind === "image" ? ImageIcon : Film}
             fileName={value_ ? filenameOf(value_) : ""}
             preview={kind === "image" ? <img src={value_} alt="" className="size-full object-cover" /> : undefined}

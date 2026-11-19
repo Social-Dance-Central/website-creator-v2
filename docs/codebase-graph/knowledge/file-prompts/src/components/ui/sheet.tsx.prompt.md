@@ -55,7 +55,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/sheet.tsx" language="tsx" blast_radius="medium" current_hash="b27f6185bb76" review_status="verified">
+<file_context path="src/components/ui/sheet.tsx" language="tsx" blast_radius="low" current_hash="b27f6185bb76" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -89,8 +89,7 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/editor/EditorLayout.tsx::EditorLayout (calls, medium)
-- <- src/components/editor/EditorLayout.tsx (imports, medium)
+(none detected)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

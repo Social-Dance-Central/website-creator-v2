@@ -4,8 +4,8 @@
  * most fields prefer ImageUpload/VideoUpload (thin wrappers over the shared
  * MediaUpload body). Two call sites remain, both hero media in ContentPanel (the
  * main and the mobile hero image). Upload mode is the shared ChromeDropBox with the
- * image thumbnail as its preview ("Drop an image or **browse**" while empty, the
- * filename + `Replace` once set). An Upload | URL segmented rides the
+ * image thumbnail as its preview ("Drop an image or **browse**" while empty, or
+ * "Tap to choose an image" on touch screens; the filename + `Replace` once set). An Upload | URL segmented rides the
  * label row (FieldRow `action`); URL mode swaps the box for a `--chrome-control-h`
  * (34px) text control at
  * the same width (a height change is fine, a control-type change is not). The
@@ -87,6 +87,7 @@ export function ChromeUpload({
         <ChromeDropBox
           ariaLabel={t("Upload {{label}}", { label })}
           prompt={t("Drop an image or")}
+          touchPrompt={t("Tap to choose an image")}
           icon={ImageIcon}
           fileName={value ? filenameOf(value) : ""}
           preview={<img src={value} alt="" className="size-full object-cover" />}

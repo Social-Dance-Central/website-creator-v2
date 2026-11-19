@@ -27,7 +27,7 @@ export function ToggleChip({ label, ariaLabel, checked, onChange, className }: T
       title={ariaLabel}
       onClick={onChange}
       className={cn(
-        "inline-flex items-center gap-1 rounded-chrome-sm border px-2 py-1 text-[11.5px] font-semibold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-chrome-ring",
+        "inline-flex items-center gap-1 rounded-chrome-sm border px-2 py-1 pointer-coarse:min-h-11 pointer-coarse:px-3 text-[11.5px] font-semibold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-chrome-ring",
         checked
           ? "border-chrome-accent bg-chrome-accent-bg text-chrome-accent-ink"
           : "border-chrome-line bg-transparent text-chrome-ink-3 hover:border-chrome-line-strong hover:text-chrome-ink",

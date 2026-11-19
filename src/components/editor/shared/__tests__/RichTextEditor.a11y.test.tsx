@@ -127,4 +127,29 @@ describe("RichTextEditor accessibility", () => {
     const rest = buttons.filter((b) => b !== tabbable[0]);
     expect(rest.every((b) => b.tabIndex === -1)).toBe(true);
   });
+
+  describe("phone toolbar (essentials + More)", () => {
+    it("keeps the essentials always visible and collapses the rest behind More below sm", async () => {
+      render(<RichTextEditor content="<p>text</p>" onChange={vi.fn()} />);
+      await waitFor(() => { expect(document.querySelector("[contenteditable]")).toBeInTheDocument(); });
+      for (const name of ["Bold", "Italic", "Bullet list", "Link"]) {
+        expect(screen.getByRole("button", { name })).not.toHaveClass("max-sm:hidden");
+      }
+      for (const name of ["Underline", "Strikethrough", "Numbered list", "Quote"]) {
+        expect(screen.getByRole("button", { name })).toHaveClass("max-sm:hidden");
+      }
+      expect(screen.getByRole("button", { name: "More formatting options" })).toHaveClass("sm:hidden");
+    });
+
+    it("reveals every tool when More is pressed, and offers Fewer to collapse again", async () => {
+      render(<RichTextEditor content="<p>text</p>" onChange={vi.fn()} />);
+      await waitFor(() => { expect(document.querySelector("[contenteditable]")).toBeInTheDocument(); });
+      screen.getByRole("button", { name: "More formatting options" }).click();
+      await waitFor(() => {
+        expect(screen.getByRole("button", { name: "Underline" })).not.toHaveClass("max-sm:hidden");
+      });
+      const fewer = screen.getByRole("button", { name: "Fewer formatting options" });
+      expect(fewer).toHaveAttribute("aria-pressed", "true");
+    });
+  });
 });
