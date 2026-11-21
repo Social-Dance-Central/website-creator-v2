@@ -105,7 +105,11 @@ type BaseUiStringKey =
   | "chromeSpotifyInvalid"
   | "chromeErrorTitle"
   | "chromeErrorBody"
-  | "chromeErrorRefresh";
+  | "chromeErrorRefresh"
+  | "countdownDays"
+  | "countdownHours"
+  | "countdownMinutes"
+  | "countdownSeconds";
 
 /** Every built-in UI string key (the festival-app ones live in ./ui-strings-app.ts, the Accounts plugin's in ./ui-strings-account.ts). */
 export type UiStringKey = BaseUiStringKey | AppUiStringKey | AccountUiStringKey;
@@ -1117,6 +1121,48 @@ export const BASE_UI_STRINGS: Record<BaseUiStringKey, LangTable> = {
     it: "Aggiorna",
     pt: "Atualizar",
     nl: "Vernieuwen",
+  },
+  // Countdown section (CountdownSection.tsx) unit labels, rendered uppercase to
+  // match the section's visual. English is the fallback for any locale not listed.
+  countdownDays: {
+    en: "DAYS",
+    es: "DÍAS",
+    ca: "DIES",
+    fr: "JOURS",
+    de: "TAGE",
+    it: "GIORNI",
+    pt: "DIAS",
+    nl: "DAGEN",
+  },
+  countdownHours: {
+    en: "HOURS",
+    es: "HORAS",
+    ca: "HORES",
+    fr: "HEURES",
+    de: "STUNDEN",
+    it: "ORE",
+    pt: "HORAS",
+    nl: "UREN",
+  },
+  countdownMinutes: {
+    en: "MINUTES",
+    es: "MINUTOS",
+    ca: "MINUTS",
+    fr: "MINUTES",
+    de: "MINUTEN",
+    it: "MINUTI",
+    pt: "MINUTOS",
+    nl: "MINUTEN",
+  },
+  countdownSeconds: {
+    en: "SECONDS",
+    es: "SEGUNDOS",
+    ca: "SEGONS",
+    fr: "SECONDES",
+    de: "SEKUNDEN",
+    it: "SECONDI",
+    pt: "SEGUNDOS",
+    nl: "SECONDEN",
   },
 };
 

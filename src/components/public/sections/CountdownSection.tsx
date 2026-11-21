@@ -2,6 +2,8 @@ import { useState, useEffect } from "react";
 import { zonedTimeToInstant } from "@shared/session-reminders";
 import { withAlpha } from "@/lib/colors";
 import { pad2 } from "@/lib/utils";
+import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
+import { t } from "@/lib/public/ui-strings";
 
 interface CountdownSectionProps {
   targetDate?: string;
@@ -11,6 +13,8 @@ interface CountdownSectionProps {
   style?: string;
   alignment?: string;
   glowColor?: string;
+  /** When explicitly false, the seconds unit is omitted. Defaults to shown. */
+  showSeconds?: boolean;
 }
 
 /**
@@ -39,7 +43,9 @@ export default function CountdownSection({
   style = "cards",
   alignment = "center",
   glowColor,
+  showSeconds = true,
 }: CountdownSectionProps) {
+  const lang = usePublicLanguageCode();
   const [timeLeft, setTimeLeft] = useState<TimeLeft | null>(null);
   const [isExpired, setIsExpired] = useState(false);
 
@@ -102,10 +108,12 @@ export default function CountdownSection({
   if (!timeLeft) return null;
 
   const units = [
-    { value: timeLeft.days, label: "DAYS", max: 365 },
-    { value: timeLeft.hours, label: "HOURS", max: 24 },
-    { value: timeLeft.minutes, label: "MINUTES", max: 60 },
-    { value: timeLeft.seconds, label: "SECONDS", max: 60 },
+    { value: timeLeft.days, label: t("countdownDays", lang), max: 365 },
+    { value: timeLeft.hours, label: t("countdownHours", lang), max: 24 },
+    { value: timeLeft.minutes, label: t("countdownMinutes", lang), max: 60 },
+    ...(showSeconds
+      ? [{ value: timeLeft.seconds, label: t("countdownSeconds", lang), max: 60 }]
+      : []),
   ];
 
   if (style === "simple") {

@@ -1,6 +1,7 @@
 import { afterEach, describe, it, expect, vi } from "vitest";
 import { render } from "@testing-library/react";
 import CountdownSection from "../CountdownSection";
+import { PublicLanguageProvider } from "@/components/public/PublicLanguageContext";
 
 // Returns a local date string (YYYY-MM-DD) that is `daysAhead` days from now.
 function localDateString(daysAhead: number): string {
@@ -107,6 +108,46 @@ describe("CountdownSection — style variants", () => {
       <CountdownSection targetDate={TARGET} targetTime="12:00" style="underline" />,
     );
     expect(getByText("DAYS")).toBeTruthy();
+  });
+});
+
+describe("CountdownSection — localized unit labels", () => {
+  it("renders Spanish unit labels under a Spanish language provider", () => {
+    const { getByText } = render(
+      <PublicLanguageProvider value="es">
+        <CountdownSection targetDate={localDateString(5)} targetTime="12:00" />
+      </PublicLanguageProvider>,
+    );
+    expect(getByText("DÍAS")).toBeTruthy();
+    expect(getByText("HORAS")).toBeTruthy();
+    expect(getByText("MINUTOS")).toBeTruthy();
+    expect(getByText("SEGUNDOS")).toBeTruthy();
+  });
+
+  it("falls back to English labels outside a provider", () => {
+    const { getByText } = render(
+      <CountdownSection targetDate={localDateString(5)} targetTime="12:00" />,
+    );
+    expect(getByText("DAYS")).toBeTruthy();
+    expect(getByText("SECONDS")).toBeTruthy();
+  });
+});
+
+describe("CountdownSection — hide seconds", () => {
+  it("omits the seconds unit when showSeconds is false", () => {
+    const { getByText, queryByText } = render(
+      <CountdownSection targetDate={localDateString(5)} targetTime="12:00" showSeconds={false} />,
+    );
+    expect(getByText("DAYS")).toBeTruthy();
+    expect(getByText("MINUTES")).toBeTruthy();
+    expect(queryByText("SECONDS")).toBeNull();
+  });
+
+  it("shows the seconds unit by default", () => {
+    const { getByText } = render(
+      <CountdownSection targetDate={localDateString(5)} targetTime="12:00" />,
+    );
+    expect(getByText("SECONDS")).toBeTruthy();
   });
 });
 
