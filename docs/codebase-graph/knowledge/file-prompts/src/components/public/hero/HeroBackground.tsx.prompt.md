@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/hero/HeroBackground.tsx",
-  "purpose": "Render the hero section's layered background — image as a <picture>/<img> using precomputed variants with onError fallback (blur+overlay), video with overlay, or gradient fallback.",
+  "purpose": "Render the hero section's layered background — image as a <picture>/<img> using precomputed variants with onError fallback (blur+overlay); video with overlay plus an optional poster still that is the mobile backdrop (video plays only >=md), the <video poster>, and the full-width fallback on failure; or gradient fallback. Honors hero_background_fixed to pin the backdrop to the viewport.",
   "confidence": "verified",
-  "reviewed_hash": "a07d269e73f5",
+  "reviewed_hash": "ea9927215d3c",
   "symbols": {
     "HeroBackground": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/HeroBackground.tsx" language="tsx" blast_radius="medium" current_hash="a07d269e73f5" review_status="verified">
+<file_context path="src/components/public/hero/HeroBackground.tsx" language="tsx" blast_radius="medium" current_hash="ea9927215d3c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -85,6 +85,7 @@
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/public/hero/__tests__/hero-mobile-image.test.tsx
+- src/components/public/hero/__tests__/hero-video-poster.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 - `hero-mobile-image.test.tsx` covers: mobile `<source media>` swap, bare `<picture>` with no mobile image, media-CDN hero serving `.v2.avif`/`.v2.webp` variants (regression guard: no `/cdn-cgi/image/`), and the blur/scale wrapper. Test manually: video bg with overlay opacity, video fallback (corrupt/HEVC video → videoFailed), gradient-only (no image/video set).

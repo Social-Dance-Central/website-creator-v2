@@ -75,4 +75,27 @@ describe("BackgroundMedia", () => {
     expect(img?.getAttribute("loading")).toBe("eager");
     expect(img?.getAttribute("fetchpriority")).toBe("high");
   });
+
+  it("scrolls with its section by default (absolute, no fixed/-z-10)", () => {
+    const { container } = render(<BackgroundMedia image={MEDIA} />);
+    const wrapper = container.firstElementChild as HTMLElement;
+    expect(wrapper.className).toContain("absolute");
+    expect(wrapper.className).not.toContain("fixed");
+    expect(wrapper.className).not.toContain("-z-10");
+  });
+
+  it("pins the layer and its overlay to the viewport when fixed", () => {
+    const { container } = render(
+      <BackgroundMedia image={MEDIA} fixed overlayOpacity={40} />,
+    );
+    const wrapper = container.firstElementChild as HTMLElement;
+    expect(wrapper.className).toContain("fixed");
+    expect(wrapper.className).toContain("-z-10");
+    expect(wrapper.className).not.toContain("absolute");
+    const overlay = Array.from(container.querySelectorAll("div")).find(
+      (d) => d.style.opacity === "0.4",
+    );
+    expect(overlay?.className).toContain("fixed");
+    expect(overlay?.className).toContain("-z-10");
+  });
 });

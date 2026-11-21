@@ -38,6 +38,20 @@ describe("FallbackVideo: normal render", () => {
     );
     expect(container.querySelector("video")?.classList.contains("bg-cover")).toBe(true);
   });
+
+  it("sets the poster attribute when a poster is supplied", () => {
+    const { container } = render(
+      <FallbackVideo src="https://cdn.test/v.mp4" poster="https://cdn.test/still.jpg" />,
+    );
+    expect(container.querySelector("video")?.getAttribute("poster")).toBe(
+      "https://cdn.test/still.jpg",
+    );
+  });
+
+  it("omits the poster attribute when no poster is supplied", () => {
+    const { container } = render(<FallbackVideo src="https://cdn.test/v.mp4" />);
+    expect(container.querySelector("video")?.hasAttribute("poster")).toBe(false);
+  });
 });
 
 describe("FallbackVideo: onError handler", () => {
