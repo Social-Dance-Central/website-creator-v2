@@ -75,4 +75,37 @@ describe("BackgroundMedia", () => {
     expect(img?.getAttribute("loading")).toBe("eager");
     expect(img?.getAttribute("fetchpriority")).toBe("high");
   });
+
+  it("scrolls with its section by default (absolute, no fixed/-z-10) — wrapper AND overlay", () => {
+    // Render WITH a nonzero overlay so the overlay layer is actually exercised:
+    // otherwise an overlay made unconditionally `fixed -z-10` would slip through.
+    const { container } = render(<BackgroundMedia image={MEDIA} overlayOpacity={40} />);
+    const wrapper = container.firstElementChild as HTMLElement;
+    expect(wrapper.className).toContain("absolute");
+    expect(wrapper.className).not.toContain("fixed");
+    expect(wrapper.className).not.toContain("-z-10");
+
+    const overlay = Array.from(container.querySelectorAll("div")).find(
+      (d) => d.style.opacity === "0.4",
+    ) as HTMLElement;
+    expect(overlay).toBeTruthy();
+    expect(overlay.className).toContain("absolute");
+    expect(overlay.className).not.toContain("fixed");
+    expect(overlay.className).not.toContain("-z-10");
+  });
+
+  it("pins the layer and its overlay to the viewport when fixed", () => {
+    const { container } = render(
+      <BackgroundMedia image={MEDIA} fixed overlayOpacity={40} />,
+    );
+    const wrapper = container.firstElementChild as HTMLElement;
+    expect(wrapper.className).toContain("fixed");
+    expect(wrapper.className).toContain("-z-10");
+    expect(wrapper.className).not.toContain("absolute");
+    const overlay = Array.from(container.querySelectorAll("div")).find(
+      (d) => d.style.opacity === "0.4",
+    );
+    expect(overlay?.className).toContain("fixed");
+    expect(overlay?.className).toContain("-z-10");
+  });
 });

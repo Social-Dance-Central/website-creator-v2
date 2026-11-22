@@ -3,6 +3,11 @@ import { useEffect, useRef, useState } from "react";
 interface FallbackVideoProps {
   /** MP4 (or other) source URL. */
   src: string;
+  /**
+   * Still image URL painted by the browser until the first video frame is ready —
+   * covers the buffering gap on a slow connection so the hero never flashes empty.
+   */
+  poster?: string;
   className?: string;
   /**
    * Called once per URL when the video fails to load/decode (e.g. an unsupported
@@ -26,7 +31,7 @@ interface FallbackVideoProps {
  * Failure is latched per URL: the component renders `null` for a failed URL but
  * retries automatically when `src` changes.
  */
-export function FallbackVideo({ src, className, onFail }: FallbackVideoProps) {
+export function FallbackVideo({ src, poster, className, onFail }: FallbackVideoProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
 
@@ -80,6 +85,7 @@ export function FallbackVideo({ src, className, onFail }: FallbackVideoProps) {
     <video
       ref={videoRef}
       src={src}
+      {...(poster ? { poster } : {})}
       autoPlay
       loop
       muted

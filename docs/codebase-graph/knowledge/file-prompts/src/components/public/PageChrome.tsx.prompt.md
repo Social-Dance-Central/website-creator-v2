@@ -6,7 +6,7 @@
   "path": "src/components/public/PageChrome.tsx",
   "purpose": "Compose public-page providers, theme variables, navigation, one main landmark, footer, language controls and tracker-gated consent UI.",
   "confidence": "verified",
-  "reviewed_hash": "0bbe1ccc1c29",
+  "reviewed_hash": "6f6bb7fbc5bb",
   "symbols": {
     "PageChrome": {
       "purpose": "Render the shared public-page shell around host-owned content and CTA slots, preserving supplied navigation and language context.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/PageChrome.tsx" language="tsx" blast_radius="medium" current_hash="0bbe1ccc1c29" review_status="verified">
+<file_context path="src/components/public/PageChrome.tsx" language="tsx" blast_radius="medium" current_hash="6f6bb7fbc5bb" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -106,6 +106,7 @@
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - The themed root `<div>` carries `data-theme-root`: public portals (ScheduleSection's popup, the announcements inbox) mount inside it to inherit the theme variables/fonts. Keep the attribute on the element that holds `buildThemeVars`, and never give that element a transform/filter (it would break `position: fixed` portalled content).
+- When `page.hero_background_fixed` is set, the themed root gets `isolation: isolate` so it becomes a stacking context: the fixed hero background (`-z-10`, HeroBackground.tsx) then paints ABOVE this div's own opaque `backgroundColor` and shows through transparent ("Default") sections. `isolation` is used deliberately because — unlike transform/filter — it does NOT change the containing block of `position: fixed` descendants, so portalled fixed content is unaffected. Only opt in under the flag, to leave the z-index scope unchanged for every other page.
 - Mounts AppInstallBanner when !isPreview && app mode && app.installBanner (App mode admin setting).
 - The lazy AppPluginChrome Suspense sits inside the shared `OptionalChromeBoundary` (OptionalChromeBoundary.tsx, name "app chrome"): if the chunk still fails after lazyWithReload's one reload, or the chrome throws, it renders nothing and logs through the export-safe `logger`, instead of the error reaching the exported app's top-level ErrorBoundary (which would blank the page). PageChrome also provides the public select layer (`SelectLayerProvider value={APP_Z.popup}`), so every ui/select popup on the site opens above the app banners and dialogs.
 - Notifications: AppNotifications only when !isPreview; the preview draws just a still NotificationBell (PREVIEW_PUSH, no inbox) on the app home when the plugin is live.

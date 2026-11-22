@@ -172,6 +172,7 @@
 - src/components/public/__tests__/PageChrome.app-chunk-error.test.tsx
 - src/components/public/__tests__/PageChrome.app-chunk.test.tsx
 - src/components/public/__tests__/PageChrome.app-plugins.test.tsx
+- src/components/public/__tests__/PageChrome.fixed-hero-isolation.test.tsx
 - src/components/public/__tests__/PageChrome.plugin-wiring.test.tsx
 - src/components/public/__tests__/PublicLanding.app-mode.test.tsx
 - src/components/public/__tests__/PublicLanding.coverage.test.tsx
@@ -195,6 +196,7 @@
 - src/components/public/hero/__tests__/hero-logo.test.tsx
 - src/components/public/hero/__tests__/hero-mobile-image.test.tsx
 - src/components/public/hero/__tests__/hero-text-colors.test.tsx
+- src/components/public/hero/__tests__/hero-video-poster.test.tsx
 - src/components/public/navigation/__tests__/NavigationHeader.coverage.test.tsx
 - src/components/public/navigation/__tests__/NavigationHeader.draft-page.test.tsx
 - src/components/public/navigation/__tests__/NavigationHeader.dropdown-parent.test.tsx

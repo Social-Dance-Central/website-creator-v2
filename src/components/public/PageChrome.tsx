@@ -141,6 +141,14 @@ export function PageChrome({
       style={{
         overflowX: "clip",
         backgroundColor: toCSS(colors.background),
+        // A fixed hero background renders at `-z-10`. Without a stacking context here
+        // that negative layer would paint BEHIND this div's own opaque page background
+        // (the page color sits above it in the root paint order) and never show. Making
+        // the themed root a stacking context (`isolation: isolate`) re-roots the `-z-10`
+        // layer INSIDE it, so it paints above the page background and shows through any
+        // transparent ("Default") sections scrolling over it. Only opt in when a fixed
+        // hero exists, to keep the z-index scope unchanged for every other page.
+        ...((page.hero_background_fixed ?? false) ? { isolation: "isolate" as const } : {}),
         color: toCSS(colors.text),
         // Theme CSS variables — shared across the three renderers via buildThemeVars
         // so they can't drift apart.
