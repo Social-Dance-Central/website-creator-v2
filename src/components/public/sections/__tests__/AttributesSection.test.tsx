@@ -114,6 +114,57 @@ describe("AttributesSection — alignment", () => {
   });
 });
 
+describe("AttributesSection — staggered one-by-one reveal", () => {
+  it("does not add the entrance class or a delay when revealStagger is off (default)", () => {
+    const { getByText } = render(
+      <AttributesSection attributes={[{ label: "One" }, { label: "Two" }]} />,
+    );
+    const first = getByText("One").closest("span, a") as HTMLElement;
+    expect(first.className).not.toContain("animate-fade-in-up");
+    expect(first.style.animationDelay).toBe("");
+  });
+
+  it("adds the entrance class to every item when revealStagger is on", () => {
+    const { getByText } = render(
+      <AttributesSection
+        attributes={[{ label: "One" }, { label: "Two" }, { label: "Three" }]}
+        revealStagger
+      />,
+    );
+    for (const label of ["One", "Two", "Three"]) {
+      const el = getByText(label).closest("span, a") as HTMLElement;
+      expect(el.className).toContain("animate-fade-in-up");
+    }
+  });
+
+  it("gives each item an increasing animation-delay (120ms apart) when staggered", () => {
+    const { getByText } = render(
+      <AttributesSection
+        attributes={[{ label: "One" }, { label: "Two" }, { label: "Three" }]}
+        revealStagger
+      />,
+    );
+    expect((getByText("One").closest("span, a") as HTMLElement).style.animationDelay).toBe("0ms");
+    expect((getByText("Two").closest("span, a") as HTMLElement).style.animationDelay).toBe("120ms");
+    expect((getByText("Three").closest("span, a") as HTMLElement).style.animationDelay).toBe("240ms");
+  });
+
+  it("staggers link items too (anchors carry the entrance class and delay)", () => {
+    const { getByRole } = render(
+      <AttributesSection
+        attributes={[
+          { label: "First", url: "https://a.com" },
+          { label: "Second", url: "https://b.com" },
+        ]}
+        revealStagger
+      />,
+    );
+    const second = getByRole("link", { name: /Second/ });
+    expect(second.className).toContain("animate-fade-in-up");
+    expect(second.style.animationDelay).toBe("120ms");
+  });
+});
+
 describe("AttributesSection — preview intercept (internal paths)", () => {
   it("calls previewNavigate for internal paths when a PreviewNavProvider is present", () => {
     const previewNavigate = vi.fn();

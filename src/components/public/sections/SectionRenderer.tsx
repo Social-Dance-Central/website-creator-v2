@@ -218,6 +218,7 @@ export function SectionRenderer({
             attributes={toAttributeItems(readArr(c, "attributes"))}
             glowColor={effectiveColors.glow}
             alignment={readStr(c, "alignment")}
+            revealStagger={readBool(c, "revealStagger")}
           />
         );
       }

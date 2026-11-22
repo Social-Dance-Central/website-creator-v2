@@ -4,6 +4,7 @@ import type { AttributeItem } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
+import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
 import { Badge } from "@/components/ui/badge";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { ChromeSegmented } from "@/components/editor/shared/ChromeSegmented";
@@ -42,6 +43,7 @@ export default function AttributesEditor({ content, onContentChange }: Attribute
 
   const attributes = normalizeAttributes(content.attributes);
   const alignment = typeof content.alignment === "string" ? content.alignment : "left";
+  const revealStagger = content.revealStagger === true;
 
   const save = (updated: AttributeItem[]) => { onContentChange({ attributes: updated }); };
 
@@ -82,6 +84,13 @@ export default function AttributesEditor({ content, onContentChange }: Attribute
           options={ALIGNMENT_OPTIONS}
         />
       </FieldRow>
+
+      <ChromeSwitchRow
+        label={t("Reveal items one by one")}
+        help={t("Labels fade in with a staggered cascade as the section scrolls into view")}
+        checked={revealStagger}
+        onChange={(checked) => { onContentChange({ revealStagger: checked }); }}
+      />
 
       <FieldRow label={t("Feature attributes")}>
         <div className="space-y-2">
