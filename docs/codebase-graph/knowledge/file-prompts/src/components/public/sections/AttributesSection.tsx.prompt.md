@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/sections/AttributesSection.tsx",
-  "purpose": "Renders a flex-wrap row of icon+label attribute badges with optional URLs, glow-color theming, and preview-nav intercept for internal links.",
+  "purpose": "Renders a flex-wrap row of icon+label attribute badges with optional URLs, glow-color theming, and preview-nav intercept for internal links. An optional revealStagger prop gives each badge the animate-fade-in-up entrance plus an incremental animation-delay so the labels cascade one-by-one when the scroll-reveal section enters view.",
   "confidence": "verified",
-  "reviewed_hash": "789339b61f75",
+  "reviewed_hash": "e8f0e655a946",
   "symbols": {
     "AttributesSection": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/AttributesSection.tsx" language="tsx" blast_radius="medium" current_hash="789339b61f75" review_status="verified">
+<file_context path="src/components/public/sections/AttributesSection.tsx" language="tsx" blast_radius="medium" current_hash="e8f0e655a946" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

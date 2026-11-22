@@ -48,6 +48,8 @@ export const attributesContentSchema = z.object({
   attributes: z.array(attributeItemSchema).optional(),
   title: z.string().optional(),
   alignment: alignmentSchema,
+  /** Reveal the labels one-by-one (staggered entrance) as the section scrolls into view. */
+  revealStagger: z.boolean().optional(),
 }).loose();
 
 export const testimonialsContentSchema = z.object({
