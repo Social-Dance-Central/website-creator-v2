@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/BackgroundMedia.tsx",
-  "purpose": "The single shared cover-image background layer used by the hero, section line-backgrounds, card boxes, and the bottom CTA — a <picture>/<img object-cover> anchored by an object-position focal point, with optional stacked mobile image, overlay, blur, and zoom.",
+  "purpose": "The single shared cover-image background layer used by the hero, section line-backgrounds, card boxes, and the bottom CTA — a <picture>/<img object-cover> anchored by an object-position focal point, with optional stacked mobile image, overlay, blur, zoom, and an optional `fixed` mode that pins the layer (and overlay) to the viewport (fixed -z-10) as a parallax backdrop.",
   "confidence": "verified",
-  "reviewed_hash": "bc14f6dbab9b",
+  "reviewed_hash": "f8e9f43864a5",
   "symbols": {
     "BackgroundImageLayer": {
       "purpose": "Render one <picture> cover layer (precomputed AVIF/WebP srcSet + onError variant fallback) with object-position from the focal point and an optional Tailwind visibility class for the mobile/desktop split.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/BackgroundMedia.tsx" language="tsx" blast_radius="high" current_hash="bc14f6dbab9b" review_status="verified">
+<file_context path="src/components/public/BackgroundMedia.tsx" language="tsx" blast_radius="high" current_hash="f8e9f43864a5" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

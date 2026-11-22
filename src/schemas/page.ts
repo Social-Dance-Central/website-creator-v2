@@ -72,8 +72,25 @@ export const pageSchema = z.object({
   /** Crop focus for hero_image_mobile (0–1, top-left origin). Unset → center. */
   hero_image_mobile_focal: focalPointSchema,
   hero_video: z.string().optional(),
+  /**
+   * Still image shown in place of (or before) the hero video: it is the background
+   * on small screens (the video plays only ≥768px to spare mobile data/battery and
+   * dodge iOS low-power autoplay blocks), the `poster` painted while the video buffers
+   * on a slow connection, and the fallback if the video fails to decode. Unset → the
+   * video plays on mobile too and failures fall back to the gradient, as before.
+   */
+  hero_video_poster: z.string().optional(),
+  /** Crop focus for hero_video_poster (0–1, top-left origin). Unset → center. */
+  hero_video_poster_focal: focalPointSchema,
   hero_image_alt: z.string().optional(),
   hero_background_type: z.string().optional(),
+  /**
+   * When true, the hero background (image or video) is pinned to the viewport so it
+   * stays put while the page scrolls over it (a fixed/parallax backdrop). Unset/false
+   * → the background scrolls away with the hero as before. Uses `position: fixed`
+   * (not `background-attachment: fixed`, which iOS ignores), so it also works on iOS.
+   */
+  hero_background_fixed: z.boolean().optional(),
   hero_layout: z.enum(["centered", "split", "left", "right", "stacked", "minimal"]).optional(),
   hero_height: z.string().optional(),
   show_hero_section: z.boolean().optional(),

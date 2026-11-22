@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/hero/HeroBackground.tsx",
-  "purpose": "Render the hero section's layered background — image as a <picture>/<img> using precomputed variants with onError fallback (blur+overlay), video with overlay, or gradient fallback.",
+  "purpose": "Render the hero section's layered background — image as a <picture>/<img> using precomputed variants with onError fallback (blur+overlay); video with overlay plus an optional poster still that is the mobile backdrop, the <video poster>, and the fallback on failure; or gradient fallback. When a poster exists the <video> is MOUNTED (and downloaded) only at >=md via useMinWidth — a real mount gate, not CSS-hide — so phones fetch only the poster; with no poster the video mounts at all widths. Honors hero_background_fixed to pin the backdrop to the viewport.",
   "confidence": "verified",
-  "reviewed_hash": "a07d269e73f5",
+  "reviewed_hash": "9b300231329f",
   "symbols": {
     "HeroBackground": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/HeroBackground.tsx" language="tsx" blast_radius="medium" current_hash="a07d269e73f5" review_status="verified">
+<file_context path="src/components/public/hero/HeroBackground.tsx" language="tsx" blast_radius="medium" current_hash="9b300231329f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -36,10 +36,12 @@
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/public/BackgroundMedia.tsx::BackgroundMedia (calls, medium)
 - -> src/components/public/FallbackVideo.tsx::FallbackVideo (calls, medium)
+- -> src/hooks/public/use-min-width.ts::useMinWidth (calls, medium)
 - -> src/hooks/public/use-video-fallback.ts::useVideoFallback (calls, medium)
 - -> src/lib/colors.ts::toCSS (calls, medium)
 - -> src/components/public/BackgroundMedia.tsx (imports, medium)
 - -> src/components/public/FallbackVideo.tsx (imports, medium)
+- -> src/hooks/public/use-min-width.ts (imports, medium)
 - -> src/hooks/public/use-video-fallback.ts (imports, medium)
 - -> src/lib/colors.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
@@ -64,8 +66,10 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Layer ordering (absolute, inset-0): image div → image overlay div → video container → video overlay div → gradient fallback div. Each layer is conditionally rendered and mutually exclusive: gradient only shows when neither usable image nor usable video exists.
-- `useVideoFallback` latches a per-URL `failed` flag; when the video fails to decode/autoplay (e.g. HEVC on Android, non-faststart on iOS), the gradient fallback renders instead without requiring a page reload.
+- Layer ordering (position via `posClass`, inset-0): image → gradient fallback → video poster still → video container → shared video overlay. Layers are conditionally rendered; the gradient shows only when there is neither a usable image nor a video backdrop, where a "video backdrop" is a mounted live video OR the poster still (`hasVideoBackdrop = showVideo || showPoster`).
+- Poster semantics (`hero_video_poster`): the still is the backdrop whenever the live video is NOT mounted — the mobile backdrop, the desktop first-paint/slow-connection fallback, and the failure fallback. It is ALSO the native `<video poster>`.
+- Mount gate, not CSS-hide: `showVideo = videoUsable && (!posterUrl || isDesktop)` with `isDesktop = useMinWidth(768)`. When a poster exists the `<video>` element is mounted only at >=md, so a phone never sources/downloads the clip (data/battery); with no poster it mounts at all widths. `isDesktop` starts false on the server + first client render (poster-first), so prerender and hydration agree, then flips on desktop.
+- `useVideoFallback` latches a per-URL `failed` flag; when the video fails to decode/autoplay (e.g. HEVC on Android, non-faststart on iOS), the poster still renders instead if one is set, else the gradient — without requiring a page reload.
 - The `pulseGlow` / hero glow animation for the hero is NOT in this file — it lives in the parent HeroSection. This file is purely background layers.
 - Blur is applied via CSS `filter: blur(Xpx)` on the image/video container div (not the overlay), paired with `scale(1.1)` to prevent edge artifacts from the blur; the image wrapper is `overflow-hidden` so the scaled `<img>` doesn't show edges.
 - The hero IMAGE renders as a real `<picture>`/`<img>` (NOT a CSS `background-image`), built from `cdnPictureSources(effectiveHeroImage, { widths: HERO_WIDTHS, displayWidth: 2560 })`. It therefore uses the precomputed AVIF/WebP variant srcsets plus the shared `handleImgVariantError` onError chain (variant → CF transform → raw original) — the same resilient path every other `<img>` uses. A missing variant degrades gracefully instead of blanking the banner. This is why the hero no longer depends on the Cloudflare `/cdn-cgi/image/` runtime transform (the removed `cdnHeroUrl`).
@@ -76,7 +80,8 @@
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Gradient fallback condition `!(bgType === "image" && effectiveHeroImage) && !(bgType === "video" && page.hero_video && !videoFailed)` must cover exactly the cases where no usable image or video exists. Simplifying it incorrectly can show the gradient on top of a valid image/video.
+- Gradient fallback condition `!(bgType === "image" && effectiveHeroImage) && !hasVideoBackdrop` must cover exactly the cases where no usable image or video backdrop exists. `hasVideoBackdrop` deliberately includes the poster still (so a failed video with a poster shows the poster, NOT the gradient). Simplifying it back to the old `page.hero_video && !videoFailed` predicate would wrongly show the gradient over the poster.
+- Do NOT replace the `showVideo`/`isDesktop` mount gate with a CSS `display:none` hide: hiding the `<video>` with CSS still sources/downloads it on mobile, defeating the poster's data-saving intent. The viewport split must gate MOUNTING.
 - `handleImgVariantError` recovery removes sibling `<source>` elements on error before swapping the `<img>` src — keep the mobile `<source>`s inside the same `<picture>` so the fallback chain behaves (on mobile, recovery falls back to the desktop image, an accepted error-path edge).
 - `backgroundColor: "#1a0a2e"` on the image wrapper div is the hardcoded dark fallback shown before the image decodes — changing it affects the flash-of-background color.
 <!-- SEMANTIC:END danger-zones -->
@@ -85,6 +90,7 @@
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/public/hero/__tests__/hero-mobile-image.test.tsx
+- src/components/public/hero/__tests__/hero-video-poster.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 - `hero-mobile-image.test.tsx` covers: mobile `<source media>` swap, bare `<picture>` with no mobile image, media-CDN hero serving `.v2.avif`/`.v2.webp` variants (regression guard: no `/cdn-cgi/image/`), and the blur/scale wrapper. Test manually: video bg with overlay opacity, video fallback (corrupt/HEVC video → videoFailed), gradient-only (no image/video set).
