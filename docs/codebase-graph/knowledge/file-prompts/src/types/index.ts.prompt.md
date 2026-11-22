@@ -172,6 +172,7 @@
 - src/components/public/__tests__/PageChrome.app-chunk-error.test.tsx
 - src/components/public/__tests__/PageChrome.app-chunk.test.tsx
 - src/components/public/__tests__/PageChrome.app-plugins.test.tsx
+- src/components/public/__tests__/PageChrome.fixed-hero-isolation.test.tsx
 - src/components/public/__tests__/PageChrome.plugin-wiring.test.tsx
 - src/components/public/__tests__/PublicLanding.app-mode.test.tsx
 - src/components/public/__tests__/PublicLanding.coverage.test.tsx
