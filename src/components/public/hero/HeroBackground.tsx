@@ -2,7 +2,12 @@ import { toCSS } from "@/lib/colors";
 import type { Page } from "@/types";
 import { FallbackVideo } from "@/components/public/FallbackVideo";
 import { useVideoFallback } from "@/hooks/public/use-video-fallback";
+import { useMinWidth } from "@/hooks/public/use-min-width";
 import { BackgroundMedia } from "@/components/public/BackgroundMedia";
+
+/** Matches Tailwind's `md` breakpoint — the width at and above which the hero
+ *  plays the video; below it the poster still is the backdrop. */
+const MD_BREAKPOINT_PX = 768;
 
 /** Candidate widths for the full-bleed hero, snapped onto the variant ladder. */
 const HERO_WIDTHS = [1200, 1600, 2048, 2560];
@@ -42,13 +47,18 @@ export function HeroBackground({
   const posClass = fixed ? "fixed -z-10" : "absolute";
 
   const posterUrl = page.hero_video_poster;
-  // The live video is the backdrop only once it hasn't failed; below md it is hidden
-  // whenever a poster still exists (spares mobile data/battery + iOS low-power autoplay).
-  const showVideo = bgType === "video" && !!page.hero_video && !videoFailed;
-  // Poster still: the mobile backdrop (and the slow-connection / failure fallback).
-  // Beneath the live video on desktop (md:hidden) when the video still plays; shown at
-  // every width once the video has failed.
-  const showPoster = bgType === "video" && !!posterUrl && (showVideo || videoFailed);
+  // Real viewport gate (not CSS): starts false on the server + first client render, so
+  // the prerendered HTML and hydration both show the poster, then flips true on desktop.
+  const isDesktop = useMinWidth(MD_BREAKPOINT_PX);
+  const videoUsable = bgType === "video" && !!page.hero_video && !videoFailed;
+  // The video is MOUNTED (its <video src> downloaded) only when it should actually play:
+  // at every width when there is no poster, but desktop-only when a poster exists — so a
+  // phone genuinely never fetches the clip (spares mobile data/battery + dodges iOS
+  // low-power autoplay blocks), which CSS `display:none` could not guarantee.
+  const showVideo = videoUsable && (!posterUrl || isDesktop);
+  // Poster still: the backdrop whenever the live video is NOT mounted — the mobile
+  // backdrop, the first-paint/slow-connection fallback on desktop, and the failure fallback.
+  const showPoster = bgType === "video" && !!posterUrl && !showVideo;
   // Gradient shows only when neither an image backdrop nor a video backdrop (live video
   // OR poster still) is available.
   const hasVideoBackdrop = showVideo || showPoster;
@@ -93,9 +103,9 @@ export function HeroBackground({
         />
       )}
 
-      {/* Video poster still — the mobile backdrop, the slow-connection fallback, and
-          the failure fallback. `md:hidden` keeps it mobile-only while the video plays;
-          full-width once the video has failed. No own overlay (one is drawn below). */}
+      {/* Video poster still — the backdrop whenever the live video isn't mounted: the
+          mobile backdrop, the desktop first-paint/slow-connection fallback, and the
+          failure fallback. No own overlay (one is drawn below). */}
       {bgType === "video" && posterUrl && showPoster && (
         <BackgroundMedia
           image={posterUrl}
@@ -108,15 +118,14 @@ export function HeroBackground({
           eager
           placeholderColor="#1a0a2e"
           fixed={fixed}
-          className={videoFailed ? "" : "md:hidden"}
         />
       )}
 
-      {/* Video background — hidden below md when a poster still exists (mobile shows the
-          still); plays at every width when there is no poster. */}
+      {/* Video background — mounted (and so downloaded) only when showVideo: all widths
+          with no poster, desktop-only when a poster exists. */}
       {bgType === "video" && page.hero_video && showVideo && (
         <div
-          className={`${posClass} inset-0 overflow-hidden ${posterUrl ? "hidden md:block" : ""}`.trim()}
+          className={`${posClass} inset-0 overflow-hidden`}
           style={{
             ...(heroBlur > 0 ? { transform: "scale(1.1)" } : {}),
             ...(heroBlur > 0 ? { filter: `blur(${String(heroBlur)}px)` } : {}),

@@ -1,28 +1,37 @@
-import { describe, it, expect, vi, beforeAll } from "vitest";
+import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, act, fireEvent } from "@testing-library/react";
 import { HeroBackground } from "@/components/public/hero/HeroBackground";
 import type { Page } from "@/types";
 
-beforeAll(() => {
-  if (!window.matchMedia) {
-    Object.defineProperty(window, "matchMedia", {
-      writable: true,
-      value: vi.fn().mockImplementation((query: string) => ({
-        matches: false,
-        media: query,
-        onchange: null,
-        addListener: vi.fn(),
-        removeListener: vi.fn(),
-        addEventListener: vi.fn(),
-        removeEventListener: vi.fn(),
-        dispatchEvent: vi.fn(),
-      })),
-    });
-  }
-});
-
 const VIDEO = "https://cdn.example/clip.mp4";
 const POSTER = "https://cdn.example/still.jpg";
+
+/**
+ * Install a matchMedia stub that reports the given viewport. `useMinWidth` reads
+ * `matchMedia(...).matches` in an effect, so this decides whether the hero mounts
+ * the <video> (desktop) or stays on the poster still (mobile) — a real mount gate,
+ * not a CSS visibility toggle.
+ */
+function setViewport(isDesktop: boolean) {
+  Object.defineProperty(window, "matchMedia", {
+    writable: true,
+    configurable: true,
+    value: vi.fn().mockImplementation((query: string) => ({
+      matches: isDesktop,
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })),
+  });
+}
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 function renderVideoHero(page: Partial<Page>) {
   return render(
@@ -38,50 +47,53 @@ function renderVideoHero(page: Partial<Page>) {
 }
 
 /** The poster still is rendered by BackgroundMedia; its outer wrapper carries the
- *  visibility class we pass. Find that wrapper from the poster <img>. */
+ *  position class. Find that wrapper from the poster <img>. */
 function posterWrapperOf(container: HTMLElement): HTMLElement | null {
   const img = container.querySelector("img");
   return (img?.closest("div.overflow-hidden") as HTMLElement | null) ?? null;
 }
 
 describe("HeroBackground — video with poster still", () => {
-  it("plays the video on desktop and shows the poster still on mobile", () => {
+  it("on desktop mounts the video (with native poster) and NOT the poster image", () => {
+    setViewport(true);
     const { container } = renderVideoHero({ hero_video: VIDEO, hero_video_poster: POSTER });
 
     const video = container.querySelector("video");
     expect(video).not.toBeNull();
-    // Poster is also the native <video poster> so the buffering gap never flashes empty.
     expect(video?.getAttribute("poster")).toBe(POSTER);
-    // The video layer is desktop-only when a poster exists.
-    expect((video?.closest("div") as HTMLElement).className).toContain("hidden md:block");
-
-    // The poster still renders as an <img>, hidden on desktop (mobile backdrop).
-    const posterImg = container.querySelector("img");
-    expect(posterImg?.getAttribute("src")).toBe(POSTER);
-    expect(posterWrapperOf(container)?.className).toContain("md:hidden");
-  });
-
-  it("plays the video at every width when no poster is set", () => {
-    const { container } = renderVideoHero({ hero_video: VIDEO });
-    const video = container.querySelector("video");
-    expect(video?.getAttribute("poster")).toBeNull();
-    expect((video?.closest("div") as HTMLElement).className).not.toContain("md:block");
-    // No poster image.
+    // Desktop shows the live video only — no separate poster <img> is rendered.
     expect(container.querySelector("img")).toBeNull();
   });
 
-  it("falls back to the poster still (full width) when the video fails", () => {
+  it("on mobile does NOT mount the video at all — only the poster still", () => {
+    setViewport(false);
+    const { container } = renderVideoHero({ hero_video: VIDEO, hero_video_poster: POSTER });
+
+    // The whole point of the fallback: the phone never sources/downloads the clip.
+    expect(container.querySelector("video")).toBeNull();
+    const posterImg = container.querySelector("img");
+    expect(posterImg?.getAttribute("src")).toBe(POSTER);
+  });
+
+  it("plays the video at every width when no poster is set (even on mobile)", () => {
+    setViewport(false);
+    const { container } = renderVideoHero({ hero_video: VIDEO });
+    const video = container.querySelector("video");
+    expect(video).not.toBeNull();
+    expect(video?.getAttribute("poster")).toBeNull();
+    expect(container.querySelector("img")).toBeNull();
+  });
+
+  it("falls back to the poster still when the video fails", () => {
+    setViewport(true);
     const { container } = renderVideoHero({ hero_video: VIDEO, hero_video_poster: POSTER });
 
     act(() => {
       fireEvent.error(container.querySelector("video")!);
     });
 
-    // Video gone; poster now the backdrop at every width (no md:hidden gate).
     expect(container.querySelector("video")).toBeNull();
-    const posterImg = container.querySelector("img");
-    expect(posterImg?.getAttribute("src")).toBe(POSTER);
-    expect(posterWrapperOf(container)?.className).not.toContain("md:hidden");
+    expect(container.querySelector("img")?.getAttribute("src")).toBe(POSTER);
     // Overlay still drawn over the poster.
     const overlay = Array.from(container.querySelectorAll("div")).find(
       (d) => d.style.opacity === "0.5",
@@ -90,6 +102,7 @@ describe("HeroBackground — video with poster still", () => {
   });
 
   it("falls back to the gradient when the video fails and there is no poster", () => {
+    setViewport(true);
     const { container } = renderVideoHero({ hero_video: VIDEO });
 
     act(() => {
@@ -104,7 +117,8 @@ describe("HeroBackground — video with poster still", () => {
     expect(gradient).toBeTruthy();
   });
 
-  it("pins the video and poster to the viewport when hero_background_fixed is set", () => {
+  it("pins the video to the viewport when hero_background_fixed is set (desktop)", () => {
+    setViewport(true);
     const { container } = renderVideoHero({
       hero_video: VIDEO,
       hero_video_poster: POSTER,
@@ -113,6 +127,16 @@ describe("HeroBackground — video with poster still", () => {
     const videoWrapper = container.querySelector("video")?.closest("div") as HTMLElement;
     expect(videoWrapper.className).toContain("fixed");
     expect(videoWrapper.className).toContain("-z-10");
+  });
+
+  it("pins the poster still to the viewport when fixed (mobile)", () => {
+    setViewport(false);
+    const { container } = renderVideoHero({
+      hero_video: VIDEO,
+      hero_video_poster: POSTER,
+      hero_background_fixed: true,
+    });
     expect(posterWrapperOf(container)?.className).toContain("fixed");
+    expect(posterWrapperOf(container)?.className).toContain("-z-10");
   });
 });

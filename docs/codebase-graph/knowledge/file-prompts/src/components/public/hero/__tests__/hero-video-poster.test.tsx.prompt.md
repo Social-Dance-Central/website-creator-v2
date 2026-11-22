@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/components/public/hero/__tests__/hero-video-poster.test.tsx",
-  "purpose": "Verify HeroBackground's video backdrop: desktop plays the video while mobile shows the hero_video_poster still, the native <video poster> is set, the poster is the full-width fallback when the video fails (gradient when there is no poster), and hero_background_fixed pins both layers to the viewport.",
+  "purpose": "Verify HeroBackground's video backdrop via a matchMedia stub: desktop MOUNTS the <video> (native poster set, no separate poster <img>) while mobile mounts NO <video> at all (only the hero_video_poster still — real data saving, not CSS-hide); no poster → video at every width; poster is the fallback on failure (gradient when there is no poster); hero_background_fixed pins video (desktop) and poster (mobile) to the viewport.",
   "confidence": "heuristic",
   "symbols": {},
   "edges_extra": [],
@@ -24,11 +24,14 @@
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
-Renders HeroBackground directly with a video-type page and asserts on the DOM: the
-`<video>` poster attribute, the `hidden md:block` / `md:hidden` visibility split
-between the live video and the poster still, the failure fallback (fire an error on
-the video → poster shown full-width, or gradient when no poster), and the
-`fixed -z-10` classes when `hero_background_fixed` is set. Uses a `matchMedia` shim.
+Renders HeroBackground directly with a video-type page. A `setViewport(isDesktop)`
+helper installs a matchMedia stub so `useMinWidth` resolves to desktop or mobile,
+and assertions check the actual MOUNTED DOM (not CSS classes): desktop → a `<video>`
+with the native poster and NO poster `<img>`; mobile → NO `<video>` at all, only the
+poster `<img>` (proving the clip is never sourced on phones); no-poster → `<video>`
+at every width. Firing an error on the video exercises the failure fallback (poster,
+or gradient when no poster). `fixed` paths assert the `fixed -z-10` classes on the
+mounted video (desktop) and poster (mobile) wrappers.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 
