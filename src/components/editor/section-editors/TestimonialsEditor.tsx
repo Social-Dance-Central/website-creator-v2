@@ -171,7 +171,7 @@ export default function TestimonialsEditor({ pageId, content, onContentChange }:
 
         <FieldRow
           label={t("Google Place ID")}
-          help={t("When set, your site owner enables the GOOGLE_PLACES_API_KEY on the publish worker, and publishing bakes your live rating and up to 5 Google reviews into this section. Leave empty to use the testimonials below.")}
+          help={t("When set, and this site's Google Places API key is entered in Advanced → Google reviews (admin only), publishing bakes your live rating and up to 5 Google reviews into this section. Leave empty to use the testimonials below.")}
         >
           <Input
             value={googlePlaceId}

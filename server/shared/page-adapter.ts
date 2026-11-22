@@ -240,6 +240,9 @@ export const SETTINGS_JSONB_FIELDS = [
   // The staff app's own https origin (Admin → App backend, admin-only): where server.js
   // serves the organizer screen alone.
   "app_manage_url",
+  // The site owner's own Google Places API key (Advanced → Google reviews, admin-only):
+  // the export worker reads it to fetch reviews; never baked into the published site.
+  "google_places_api_key",
   "nav_dropdown_parent_link",
   // Navbar personalisation (Branding → Navbar). Flat nav_* fields; nav colours
   // proper (color_nav / color_nav_text) ride in COLOR_DB_KEYS above.

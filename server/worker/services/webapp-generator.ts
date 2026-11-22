@@ -558,20 +558,20 @@ export async function generateWebapp(
     }
 
     // ── Step 2c: Google reviews (testimonials section) ────────────────────────
-    // When a testimonials section has a Place ID AND the worker's server-only
-    // GOOGLE_PLACES_API_KEY is configured, fetch the live rating + up to 5 reviews and
-    // bake them into the section's content. The key stays server-side (only the fetched
-    // review text is baked). No key or no Place ID → the section keeps its manual
-    // testimonials, so nothing breaks without credentials. Non-fatal: failures are
-    // collected into `errors[]` and leave the manual data in place.
-    if (env.GOOGLE_PLACES_API_KEY) {
-      getLogger().info("step 2c: baking Google reviews");
-      const reviewsResult = await bakeGoogleReviews(rewrittenPageData, {
-        apiKey: env.GOOGLE_PLACES_API_KEY,
-      });
-      rewrittenPageData = reviewsResult.rewrittenPageData;
-      errors.push(...reviewsResult.errors);
-    }
+    // Multi-tenant: the Places API key is resolved PER PAGE from the admin-entered
+    // `google_places_api_key` (Advanced → Google reviews), so each client fetches with —
+    // and pays for — their own key; GOOGLE_PLACES_API_KEY is only a last-resort platform
+    // fallback. For every testimonials section with a Place ID, fetch the live rating +
+    // up to 5 reviews and bake them into the section's content. The key stays server-side
+    // (it is read here and never written back into the page, so only the fetched review
+    // text is baked). No key or no Place ID → the section keeps its manual testimonials, so
+    // nothing breaks without credentials. Non-fatal: failures go into `errors[]`.
+    getLogger().info("step 2c: baking Google reviews");
+    const reviewsResult = await bakeGoogleReviews(rewrittenPageData, {
+      envApiKey: env.GOOGLE_PLACES_API_KEY,
+    });
+    rewrittenPageData = reviewsResult.rewrittenPageData;
+    errors.push(...reviewsResult.errors);
 
     // ── Step 2a: Scheduled blog posts ─────────────────────────────────────────
     // A published post dated in the future is scheduled: out of the bundle, sitemap and

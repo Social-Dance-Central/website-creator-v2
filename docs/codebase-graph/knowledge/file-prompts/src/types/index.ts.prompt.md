@@ -48,6 +48,7 @@
 - <- src/components/editor/panels/advanced/color-maintenance.ts (imports, medium)
 - <- src/components/editor/panels/advanced/github-group.tsx (imports, medium)
 - <- src/components/editor/panels/advanced/plugins-group.tsx (imports, medium)
+- <- src/components/editor/panels/advanced/reviews-group.tsx (imports, medium)
 - <- src/components/editor/panels/advanced/tracking-settings-groups.tsx (imports, medium)
 - <- src/components/editor/panels/advanced/use-full-page-transfer.ts (imports, medium)
 - <- src/components/editor/panels/advanced/use-ownership-transfer.ts (imports, medium)
@@ -78,8 +79,7 @@
 - <- src/components/editor/panels/pages/SortablePageRow.tsx (imports, medium)
 - <- src/components/editor/panels/pages/use-page-actions.ts (imports, medium)
 - <- src/components/editor/panels/pages/use-page-tree.ts (imports, medium)
-- <- src/components/editor/panels/schedule/SchedulePanel.tsx (imports, medium)
-- …and 154 more — query the graph parts for the full list
+- …and 155 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

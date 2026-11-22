@@ -6,7 +6,7 @@
   "path": "server/worker/services/google-reviews.ts",
   "purpose": "Export-time Google Places integration for the testimonials section: fetches each section's Place ID (server-only GOOGLE_PLACES_API_KEY) and bakes rating, total and up to 5 reviews into the section content, non-fatally, keeping manual testimonials as the fallback.",
   "confidence": "heuristic",
-  "reviewed_hash": "b678cdcf24d0",
+  "reviewed_hash": "55a00e20e0ce",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/google-reviews.ts" language="ts" blast_radius="medium" current_hash="b678cdcf24d0" review_status="verified">
+<file_context path="server/worker/services/google-reviews.ts" language="ts" blast_radius="medium" current_hash="55a00e20e0ce" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

@@ -64,11 +64,12 @@ export const workerEnvSchema = baseEnvSchema.extend({
   GITHUB_APP_INSTALLATION_ID: z.string().optional(),
   // Not used by the worker at all — only baked into exported sites' own runtime.
   RESEND_API_KEY: z.string().optional(),
-  // Server-only key for the Google Places integration (testimonials section). When set,
-  // the export fetches each testimonials section's `googlePlaceId` and bakes its rating +
-  // total + up to 5 reviews into the published page (server/worker/services/google-reviews.ts).
-  // Never reaches the client bundle — only the fetched review text is baked. Unset → every
-  // testimonials section renders its manually-entered testimonials (graceful fallback).
+  // OPTIONAL platform-wide fallback key for the Google Places integration (testimonials
+  // section). The PRIMARY, documented path is per-client: each page carries its own
+  // admin-entered `google_places_api_key` (Advanced → Google reviews), because this is a
+  // multi-tenant builder where every client pays for their own Google usage. This env var
+  // is only a last-resort fallback for pages with a Place ID but no per-page key — leave it
+  // unset in multi-tenant deployments. Server-only; never baked into any site.
   GOOGLE_PLACES_API_KEY: z.string().optional(),
   R2_EXPORTS_BUCKET: z.string().default("sdc-exports"),
   // Local-only: when set, the generated site and the "GitHub push" are written to

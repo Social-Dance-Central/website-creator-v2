@@ -103,20 +103,25 @@ describe("fetchPlaceDetails", () => {
 });
 
 describe("bakeGoogleReviews", () => {
-  const pageWith = (content: Record<string, unknown>) => ({
+  const okFetch = () =>
+    vi.fn().mockResolvedValue(jsonResponse({ status: "OK", result: SAMPLE_RESULT })) as unknown as FetchImpl;
+
+  const pageWith = (content: Record<string, unknown>, extra: Record<string, unknown> = {}) => ({
+    ...extra,
     sections: [
       { id: "a", type: "about", content: { text: "hi" } },
       { id: "t", type: "testimonials", content },
     ],
   });
 
-  it("bakes Google data into a testimonials section that has a Place ID", async () => {
-    const fetchImpl = vi.fn().mockResolvedValue(
-      jsonResponse({ status: "OK", result: SAMPLE_RESULT }),
-    ) as unknown as FetchImpl;
-    const page = pageWith({ googlePlaceId: "place-1", testimonials: [{ authorName: "Manual", quote: "m" }] });
+  it("bakes Google data using the PER-PAGE key, never writing the key back", async () => {
+    const fetchImpl = okFetch();
+    const page = pageWith(
+      { googlePlaceId: "place-1", testimonials: [{ authorName: "Manual", quote: "m" }] },
+      { google_places_api_key: "per-page-key" },
+    );
 
-    const { rewrittenPageData, errors } = await bakeGoogleReviews(page, { apiKey: "key", fetchImpl });
+    const { rewrittenPageData, errors } = await bakeGoogleReviews(page, { fetchImpl });
     expect(errors).toEqual([]);
     const sections = rewrittenPageData.sections as Array<Record<string, unknown>>;
     const baked = sections[1]?.content as Record<string, unknown>;
@@ -124,15 +129,47 @@ describe("bakeGoogleReviews", () => {
     expect((baked.googleReviews as unknown[]).length).toBe(2);
     // Manual testimonials are preserved alongside the baked data.
     expect(baked.testimonials).toEqual([{ authorName: "Manual", quote: "m" }]);
+    // The per-page key was used for the fetch…
+    const calledUrl = (fetchImpl as unknown as ReturnType<typeof vi.fn>).mock.calls[0]?.[0] as string;
+    expect(calledUrl).toContain("key=per-page-key");
+    // …and the key is NEVER baked into the section content.
+    expect(JSON.stringify(baked)).not.toContain("per-page-key");
+  });
+
+  it("falls back to the platform envApiKey only when the page has no key", async () => {
+    const fetchImpl = okFetch();
+    const page = pageWith({ googlePlaceId: "place-1" });
+    await bakeGoogleReviews(page, { fetchImpl, envApiKey: "platform-fallback" });
+    const calledUrl = (fetchImpl as unknown as ReturnType<typeof vi.fn>).mock.calls[0]?.[0] as string;
+    expect(calledUrl).toContain("key=platform-fallback");
+  });
+
+  it("prefers the per-page key over the envApiKey fallback", async () => {
+    const fetchImpl = okFetch();
+    const page = pageWith({ googlePlaceId: "place-1" }, { google_places_api_key: "per-page-key" });
+    await bakeGoogleReviews(page, { fetchImpl, envApiKey: "platform-fallback" });
+    const calledUrl = (fetchImpl as unknown as ReturnType<typeof vi.fn>).mock.calls[0]?.[0] as string;
+    expect(calledUrl).toContain("key=per-page-key");
+  });
+
+  it("is a no-op (no fetch) when NO key resolves, keeping manual testimonials", async () => {
+    const fetchImpl = vi.fn() as unknown as FetchImpl;
+    const page = pageWith({ googlePlaceId: "place-1", testimonials: [{ authorName: "Manual", quote: "m" }] });
+    const { rewrittenPageData, errors } = await bakeGoogleReviews(page, { fetchImpl });
+    expect(errors).toEqual([]);
+    expect((fetchImpl as unknown as ReturnType<typeof vi.fn>).mock.calls).toHaveLength(0);
+    const sections = rewrittenPageData.sections as Array<Record<string, unknown>>;
+    expect((sections[1]?.content as Record<string, unknown>).googleReviews).toBeUndefined();
   });
 
   it("keeps manual testimonials and records an error when the fetch fails", async () => {
-    const fetchImpl = vi.fn().mockResolvedValue(
-      jsonResponse({ status: "NOT_FOUND" }),
-    ) as unknown as FetchImpl;
-    const page = pageWith({ googlePlaceId: "missing", testimonials: [{ authorName: "Manual", quote: "m" }] });
+    const fetchImpl = vi.fn().mockResolvedValue(jsonResponse({ status: "NOT_FOUND" })) as unknown as FetchImpl;
+    const page = pageWith(
+      { googlePlaceId: "missing", testimonials: [{ authorName: "Manual", quote: "m" }] },
+      { google_places_api_key: "per-page-key" },
+    );
 
-    const { rewrittenPageData, errors } = await bakeGoogleReviews(page, { apiKey: "key", fetchImpl });
+    const { rewrittenPageData, errors } = await bakeGoogleReviews(page, { fetchImpl });
     expect(errors).toHaveLength(1);
     expect(errors[0]).toContain("missing");
     const sections = rewrittenPageData.sections as Array<Record<string, unknown>>;
@@ -143,29 +180,28 @@ describe("bakeGoogleReviews", () => {
 
   it("ignores testimonials sections without a Place ID and non-testimonials sections", async () => {
     const fetchImpl = vi.fn() as unknown as FetchImpl;
-    const page = pageWith({ testimonials: [{ authorName: "Manual", quote: "m" }] });
-    const { errors } = await bakeGoogleReviews(page, { apiKey: "key", fetchImpl });
+    const page = pageWith({ testimonials: [{ authorName: "Manual", quote: "m" }] }, { google_places_api_key: "k" });
+    const { errors } = await bakeGoogleReviews(page, { fetchImpl });
     expect(errors).toEqual([]);
     expect((fetchImpl as unknown as ReturnType<typeof vi.fn>).mock.calls).toHaveLength(0);
   });
 
   it("fetches each distinct Place ID only once across sections", async () => {
-    const fetchImpl = vi.fn().mockResolvedValue(
-      jsonResponse({ status: "OK", result: SAMPLE_RESULT }),
-    ) as unknown as FetchImpl;
+    const fetchImpl = okFetch();
     const page = {
+      google_places_api_key: "k",
       sections: [
         { id: "t1", type: "testimonials", content: { googlePlaceId: "dup" } },
         { id: "t2", type: "testimonials", content: { googlePlaceId: "dup" } },
       ],
     };
-    await bakeGoogleReviews(page, { apiKey: "key", fetchImpl });
+    await bakeGoogleReviews(page, { fetchImpl });
     expect((fetchImpl as unknown as ReturnType<typeof vi.fn>).mock.calls).toHaveLength(1);
   });
 
   it("is a no-op for a page with no sections array", async () => {
-    const { rewrittenPageData, errors } = await bakeGoogleReviews({}, { apiKey: "key" });
+    const { rewrittenPageData, errors } = await bakeGoogleReviews({ google_places_api_key: "k" }, {});
     expect(errors).toEqual([]);
-    expect(rewrittenPageData).toEqual({});
+    expect(rewrittenPageData).toEqual({ google_places_api_key: "k" });
   });
 });

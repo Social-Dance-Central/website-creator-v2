@@ -34,6 +34,7 @@ import { buildImportGroup } from "./advanced/import-group";
 import { buildAppModeGroup } from "./advanced/app-mode-group";
 import { buildPluginsGroup } from "./advanced/plugins-group";
 import { buildAppBackendGroup } from "./advanced/app-backend-group";
+import { buildReviewsGroup } from "./advanced/reviews-group";
 import { ImportConfirmDialog } from "./advanced/ImportConfirmDialog";
 import { buildOwnershipGroup } from "./advanced/ownership-group";
 import { buildClonePageGroup } from "./advanced/clone-page-group";
@@ -61,6 +62,7 @@ interface AdvancedPanelProps {
 export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps) {
   const { t } = useTranslation("editor");
   const userId = useAuthStore((state) => state.user?.id ?? "");
+  const isAdmin = useAuthStore((state) => state.isAdmin);
   const [protectedRepository, setProtectedRepository] = useState("");
   const [repositoryError, setRepositoryError] = useState<string | null>(null);
   const repositoryScope = `${userId}:${page.id}`;
@@ -158,6 +160,9 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
         {buildPluginsGroup(page, updatePage)}
 
         {page.app_mode === true && buildAppBackendGroup(page, updatePage)}
+
+        {/* Admin-only: a billable per-client Google Places key, decided by SDC. */}
+        {isAdmin && buildReviewsGroup(page, updatePage)}
 
         {buildImportGroup(fullPageTransfer)}
 

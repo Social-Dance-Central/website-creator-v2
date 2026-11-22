@@ -101,6 +101,34 @@ describe("PUBLIC_PAGE_FIELDS classification", () => {
   });
 });
 
+describe("google_places_api_key is admin-only server config, never public", () => {
+  it("is classified NON_PUBLIC and absent from PUBLIC_PAGE_FIELDS", () => {
+    expect(PUBLIC_PAGE_FIELDS.has("google_places_api_key")).toBe(false);
+    expect(NON_PUBLIC.has("google_places_api_key")).toBe(true);
+  });
+
+  it("is never baked into the exported page data or any shipped file", async () => {
+    const SECRET = "AIza-SECRET-TEST-KEY-should-never-ship";
+    const files = await generate({
+      id: "site",
+      slug: "site",
+      title: "Reviews",
+      google_places_api_key: SECRET,
+      // A testimonials section with NO Place ID: nothing to fetch (so no network call),
+      // but the page still carries the key through the generator.
+      sections: [
+        { id: "t", type: "testimonials", show: true, content: { testimonials: [{ authorName: "A", quote: "q" }] } },
+      ],
+    });
+    const baked = parseShippedPageData(files);
+    expect(baked).not.toHaveProperty("google_places_api_key");
+    const code = await shippedCode(files);
+    const bakedText = files.find((f) => f.path === "src/data/pageData.ts")?.content ?? "";
+    expect(code).not.toContain(SECRET);
+    expect(bakedText).not.toContain(SECRET);
+  });
+});
+
 describe("PUBLIC_PAGE_FIELDS covers every Page field the exported site reads", () => {
   let code = "";
   /** Every identifier-like word of the shipped program (property names, string keys). */

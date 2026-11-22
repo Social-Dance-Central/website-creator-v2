@@ -149,15 +149,29 @@ export async function fetchPlaceDetails(
 /**
  * Walk the page's sections; for every testimonials section with a non-empty
  * `googlePlaceId`, fetch its Google reviews and bake them into the section's content.
+ *
+ * MULTI-TENANT: the key is resolved PER PAGE from the admin-entered
+ * `pageData.google_places_api_key` (never a shared platform key), so each client fetches
+ * with — and pays for — their own Google credential. `envApiKey` is only a last-resort
+ * platform fallback for a page that has a Place ID but no per-page key. The key is read
+ * here and never written back into the page, so it cannot leak into the baked site.
+ *
  * Returns a shallow-rewritten `pageData` (never mutates the input) and a list of
  * non-fatal error strings (the caller pushes them into the export's `errors[]`). Repeated
- * Place IDs across sections share a single fetch.
+ * Place IDs across sections share a single fetch. A no-op when no key resolves.
  */
 export async function bakeGoogleReviews(
   pageData: Record<string, unknown>,
-  opts: { apiKey: string; fetchImpl?: FetchImpl; language?: string },
+  opts: { envApiKey?: string; fetchImpl?: FetchImpl; language?: string } = {},
 ): Promise<{ rewrittenPageData: Record<string, unknown>; errors: string[] }> {
   const errors: string[] = [];
+  const pageKey = typeof pageData.google_places_api_key === "string"
+    ? pageData.google_places_api_key.trim()
+    : "";
+  const apiKey = pageKey || (opts.envApiKey ?? "").trim();
+  // No key anywhere → nothing to fetch; every testimonials section keeps its manual data.
+  if (apiKey.length === 0) return { rewrittenPageData: pageData, errors };
+
   const sections = pageData.sections;
   if (!Array.isArray(sections)) return { rewrittenPageData: pageData, errors };
 
@@ -180,7 +194,7 @@ export async function bakeGoogleReviews(
 
       let pending = cache.get(placeId);
       if (!pending) {
-        pending = fetchPlaceDetails(placeId, opts.apiKey, {
+        pending = fetchPlaceDetails(placeId, apiKey, {
           fetchImpl: opts.fetchImpl,
           language: opts.language,
         });

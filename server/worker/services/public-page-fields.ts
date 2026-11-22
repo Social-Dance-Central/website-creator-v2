@@ -110,4 +110,9 @@ export const NON_PUBLIC_PAGE_FIELDS = [
   // Visitor statistics switch: the export bakes the beacon into index.html (or leaves it
   // out); the site's bundle never reads it.
   "visit_stats_enabled",
+  // The site owner's own Google Places API key (Advanced → Google reviews, admin-only).
+  // A billable third-party credential the export worker uses to FETCH reviews at publish;
+  // only the fetched review text/rating/count is baked into the section content — the key
+  // itself must NEVER reach the client bundle or any exported asset.
+  "google_places_api_key",
 ] as const;

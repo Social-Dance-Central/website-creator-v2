@@ -9,8 +9,8 @@
       "scopes": [
         "src/components/editor/"
       ],
-      "node_count": 671,
-      "edge_count": 3247
+      "node_count": 673,
+      "edge_count": 3259
     },
     {
       "file": "graph.part-02.json",
@@ -64,22 +64,22 @@
     }
   ],
   "stats": {
-    "files": 1311,
+    "files": 1312,
     "nodes_by_type": {
       "api_endpoint": 21,
       "class": 18,
-      "file": 1311,
-      "function": 2251
+      "file": 1312,
+      "function": 2252
     },
     "edges_by_relationship": {
-      "calls": 3764,
-      "imports": 4329,
+      "calls": 3769,
+      "imports": 4336,
       "instantiates": 8,
       "shares_data_with": 192
     },
     "review_status": {
       "untracked": 579,
-      "verified": 732
+      "verified": 733
     },
     "semantic_debt": {
       "empty_purposes": 0,

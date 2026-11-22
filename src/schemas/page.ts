@@ -408,6 +408,14 @@ export const pageSchema = z.object({
   // /manage there. Unset = /manage stays on the site's address. Same bound and format
   // as app_published_url.
   app_manage_url: degradingString(APP_ADDRESS_MAX, "drop"),
+  // The site owner's OWN Google Cloud API key (Places API enabled), entered by an SDC
+  // admin in Advanced → Google reviews. Admin-only (collab guard + page_settings
+  // trigger) and NEVER public: the export worker uses it to fetch each testimonials
+  // section's reviews at publish, then bakes only the review text/rating/count — never
+  // the key — into the site (NON_PUBLIC_PAGE_FIELDS; clone_page strips it). Multi-tenant:
+  // each client pays for their own Google usage, so there is no shared platform key.
+  // Bounded string (degradingString "drop") for the same reason as the app-backend keys.
+  google_places_api_key: degradingString(256, "drop"),
   // Festival time zone (IANA, e.g. "Europe/Madrid") used to schedule bookmark
   // reminders (baked at export, server/shared/reminder-plan.ts) and to pick
   // the schedule's "today"; unset = reminders off, "today" = the visitor's date.

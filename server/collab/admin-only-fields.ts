@@ -49,6 +49,10 @@ export const ADMIN_ONLY_PAGE_FIELDS: ReadonlySet<string> = new Set([
   // The staff app's address (Admin → App backend): server.js sends /manage there, so a
   // page editor changing it could send organizers to sign in somewhere else.
   "app_manage_url",
+  // The site owner's own Google Places API key (Advanced → Google reviews): a billable
+  // third-party credential, stored server-side only. Admin-only so a page editor can't
+  // read or swap another client's key; never baked into the published site.
+  "google_places_api_key",
 ]);
 
 /** Transaction origin of the server's own reverts (persisted like any other change). */
