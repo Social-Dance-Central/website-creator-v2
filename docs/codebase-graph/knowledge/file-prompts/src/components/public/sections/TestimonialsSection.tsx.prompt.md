@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/TestimonialsSection.tsx",
   "purpose": "Render a responsive grid of testimonial cards with author avatar, star rating, and rich-text quote, all color-tokenized via effectiveColors.",
   "confidence": "verified",
-  "reviewed_hash": "18fd7ef83c4a",
+  "reviewed_hash": "1278618a3f13",
   "symbols": {
     "TestimonialsSection": {
       "purpose": "default-exported public section component; renders testimonial cards grid",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/TestimonialsSection.tsx" language="tsx" blast_radius="medium" current_hash="18fd7ef83c4a" review_status="verified">
+<file_context path="src/components/public/sections/TestimonialsSection.tsx" language="tsx" blast_radius="medium" current_hash="1278618a3f13" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -29,6 +29,10 @@ Receives pre-validated effectiveColors from the SectionWrapper layer; does not r
 
 <owns>
 <!-- AUTO:BEGIN owns -->
+- [fn] usePrefersReducedMotion — `true` while the visitor asks for reduced motion. [docstring]
+- [fn] TestimonialCard — One review card. [docstring]
+- [fn] ReviewBadgeView — The aggregate "★ 4.9 · 166 reviews on Google" badge. [docstring]
+- [fn] ReviewsCarousel — Auto-rotating one-card-at-a-time carousel. [docstring]
 - [fn] TestimonialsSection (exported) — default-exported public section component; renders testimonial cards grid [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -40,6 +44,7 @@ Receives pre-validated effectiveColors from the SectionWrapper layer; does not r
 - -> src/lib/colors.ts::withAlpha (calls, medium)
 - -> src/components/shared/SafeHtml.tsx (imports, medium)
 - -> src/lib/colors.ts (imports, medium)
+- -> src/lib/public/reviews.ts (imports, medium)
 - -> src/lib/public/section-items.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -76,6 +81,7 @@ Receives pre-validated effectiveColors from the SectionWrapper layer; does not r
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/public/sections/__tests__/TestimonialsSection.carousel.test.tsx
 - src/components/public/sections/__tests__/TestimonialsSection.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

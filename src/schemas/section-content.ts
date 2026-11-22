@@ -52,6 +52,41 @@ export const attributesContentSchema = z.object({
 
 export const testimonialsContentSchema = z.object({
   testimonials: z.array(testimonialItemSchema).optional(),
+  /** Presentation: a static grid (default, legacy behaviour) or an auto-rotating
+   *  carousel of review cards. */
+  displayMode: z.enum(["grid", "carousel"]).optional(),
+  /** Carousel: auto-advance cards on a timer (default on). Always suppressed for
+   *  visitors with `prefers-reduced-motion: reduce`. */
+  autoRotate: z.boolean().optional(),
+  /** Carousel auto-advance interval in seconds (default 6; clamped 2–30 at render). */
+  rotationSeconds: z.number().optional(),
+  /** Show the aggregate "★ {rating} · {count} {label}" badge above the cards. */
+  showReviewBadge: z.boolean().optional(),
+  /** Manual badge rating (e.g. 4.9). Overridden by a Google sync when present. */
+  reviewRating: z.number().optional(),
+  /** Manual badge review count (e.g. 166). Overridden by a Google sync when present. */
+  reviewCount: z.number().optional(),
+  /** Badge trailing label (e.g. "reviews on Google"). */
+  reviewSourceLabel: z.string().optional(),
+  /** Optional link the badge points at (the public Google reviews / profile page). */
+  reviewProfileUrl: z.string().optional(),
+  /** Google Place ID for real reviews. When set AND the worker's server-only
+   *  GOOGLE_PLACES_API_KEY is configured, the export bakes rating + total + up to 5
+   *  reviews into the google* fields below. Empty (or no key) → the manual
+   *  `testimonials` are used instead (graceful fallback). */
+  googlePlaceId: z.string().optional(),
+  /** Baked by the export worker (server/worker/services/google-reviews.ts): up to 5
+   *  Google reviews as cards. Machine-written, refreshed on every publish — not
+   *  hand-edited. */
+  googleReviews: z.array(testimonialItemSchema).optional(),
+  /** Baked aggregate rating from Google Places (`result.rating`). */
+  googleRating: z.number().optional(),
+  /** Baked total number of Google ratings (`result.user_ratings_total`). */
+  googleReviewCount: z.number().optional(),
+  /** Baked Google Maps profile URL (`result.url`). */
+  googleProfileUrl: z.string().optional(),
+  /** ISO timestamp of the last successful Google sync (editor freshness hint). */
+  googleSyncedAt: z.string().optional(),
   title: z.string().optional(),
   alignment: alignmentSchema,
 }).loose();

@@ -102,6 +102,7 @@ Introduced by audit T4. Ten section components each hand-rolled the same kind of
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/sections/SectionRenderer.tsx::SectionRenderer (calls, medium)
+- <- src/lib/public/reviews.ts::resolveReviewsPresentation (calls, medium)
 - <- src/lib/public/schema-org.ts::buildFaqSchema (calls, medium)
 - <- src/components/public/sections/DownloadsSection.tsx (imports, medium)
 - <- src/components/public/sections/FormSection.tsx (imports, medium)
@@ -109,6 +110,7 @@ Introduced by audit T4. Ten section components each hand-rolled the same kind of
 - <- src/components/public/sections/PricingSection.tsx (imports, medium)
 - <- src/components/public/sections/SectionRenderer.tsx (imports, medium)
 - <- src/components/public/sections/TestimonialsSection.tsx (imports, medium)
+- <- src/lib/public/reviews.ts (imports, medium)
 - <- src/lib/public/schema-org.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
@@ -145,6 +147,7 @@ Introduced by audit T4. Ten section components each hand-rolled the same kind of
 - src/components/public/sections/__tests__/InfoSection.test.tsx
 - src/components/public/sections/__tests__/LinksSection.test.tsx
 - src/components/public/sections/__tests__/PricingSection.test.tsx
+- src/components/public/sections/__tests__/TestimonialsSection.carousel.test.tsx
 - src/components/public/sections/__tests__/TestimonialsSection.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

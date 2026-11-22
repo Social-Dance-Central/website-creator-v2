@@ -6,7 +6,7 @@
   "path": "server/worker/services/webapp-generator.ts",
   "purpose": "Assemble complete exported sites with saved form configurations and reproducible package/build artifacts.",
   "confidence": "verified",
-  "reviewed_hash": "667c6b8c321f",
+  "reviewed_hash": "b96601253956",
   "symbols": {
     "collectIndexCss": {
       "purpose": "Read src/index.css from project root into an InMemoryFile, or return null if absent",
@@ -67,7 +67,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/webapp-generator.ts" language="ts" blast_radius="medium" current_hash="667c6b8c321f" review_status="verified">
+<file_context path="server/worker/services/webapp-generator.ts" language="ts" blast_radius="medium" current_hash="b96601253956" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -122,6 +122,7 @@
 - -> server/worker/services/file-collector.ts::collectTypeFiles (calls, medium)
 - -> server/worker/services/file-collector.ts::collectUIComponentFiles (calls, medium)
 - -> server/worker/services/file-collector.ts::pruneUnreachableUiComponents (calls, medium)
+- -> server/worker/services/google-reviews.ts::bakeGoogleReviews (calls, medium)
 - -> server/worker/services/media-embedder.ts::embedMedia (calls, medium)
 - -> server/worker/services/public-blog-fields.ts::withPublicBlogFields (calls, medium)
 - -> server/worker/services/pwa-assets.ts::buildPwaFiles (calls, medium)
@@ -139,8 +140,7 @@
 - -> server/shared/app-plugins.ts (imports, medium)
 - -> server/shared/blog-order.ts (imports, medium)
 - -> server/shared/logger.ts (imports, medium)
-- -> server/shared/media-keys.ts (imports, medium)
-- …and 13 more — query the graph parts for the full list
+- …and 15 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 

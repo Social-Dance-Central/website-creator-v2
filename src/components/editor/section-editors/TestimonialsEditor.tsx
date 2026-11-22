@@ -6,6 +6,9 @@ import { ImageUpload } from "@/components/editor/shared/ImageUpload";
 import { InlineTitleInput } from "@/components/editor/shared/InlineTitleInput";
 import { ChromeItemList } from "@/components/editor/shared/ChromeItemList";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
+import { ChromeSegmented } from "@/components/editor/shared/ChromeSegmented";
+import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
+import { PanelFieldLabel } from "@/components/editor/shared/PanelGroup";
 
 interface Testimonial {
   id?: string;
@@ -50,7 +53,140 @@ export default function TestimonialsEditor({ pageId, content, onContentChange }:
     save(updated);
   };
 
+  const displayMode = content.displayMode === "carousel" ? "carousel" : "grid";
+  const autoRotate = content.autoRotate !== false;
+  const rotationSeconds = typeof content.rotationSeconds === "number" ? content.rotationSeconds : 6;
+  const showReviewBadge = content.showReviewBadge === true;
+  const reviewRating = typeof content.reviewRating === "number" ? content.reviewRating : undefined;
+  const reviewCount = typeof content.reviewCount === "number" ? content.reviewCount : undefined;
+  const reviewSourceLabel = typeof content.reviewSourceLabel === "string" ? content.reviewSourceLabel : "";
+  const reviewProfileUrl = typeof content.reviewProfileUrl === "string" ? content.reviewProfileUrl : "";
+  const googlePlaceId = typeof content.googlePlaceId === "string" ? content.googlePlaceId : "";
+  const googleSyncedAt = typeof content.googleSyncedAt === "string" ? content.googleSyncedAt : "";
+
+  const parseOptionalNumber = (raw: string): number | undefined => {
+    const trimmed = raw.trim();
+    if (trimmed === "") return undefined;
+    const n = Number(trimmed);
+    return Number.isFinite(n) ? n : undefined;
+  };
+
   return (
+    <div className="space-y-5">
+      <div className="space-y-3">
+        <PanelFieldLabel>{t("Layout")}</PanelFieldLabel>
+
+        <FieldRow label={t("Display style")}>
+          <ChromeSegmented
+            ariaLabel={t("Display style")}
+            value={displayMode}
+            onChange={(v) => { onContentChange({ displayMode: v }); }}
+            options={[
+              { value: "grid", label: t("Grid") },
+              { value: "carousel", label: t("Carousel") },
+            ]}
+          />
+        </FieldRow>
+
+        {displayMode === "carousel" && (
+          <>
+            <ChromeSwitchRow
+              label={t("Auto-rotate")}
+              help={t("Cards advance on a timer. Always off for visitors who prefer reduced motion.")}
+              checked={autoRotate}
+              onChange={(checked) => { onContentChange({ autoRotate: checked }); }}
+            />
+            {autoRotate && (
+              <FieldRow label={t("Seconds per card")} help={t("Between 2 and 30")}>
+                <Input
+                  type="number"
+                  min={2}
+                  max={30}
+                  value={String(rotationSeconds)}
+                  onChange={(e) => {
+                    onContentChange({ rotationSeconds: parseOptionalNumber(e.target.value) ?? 6 });
+                  }}
+                />
+              </FieldRow>
+            )}
+          </>
+        )}
+      </div>
+
+      <div className="space-y-3">
+        <PanelFieldLabel>{t("Rating badge")}</PanelFieldLabel>
+
+        <ChromeSwitchRow
+          label={t("Show rating badge")}
+          help={t('A summary pill above the cards, e.g. "★ 4.9 · 166 reviews on Google".')}
+          checked={showReviewBadge}
+          onChange={(checked) => { onContentChange({ showReviewBadge: checked }); }}
+        />
+
+        {showReviewBadge && (
+          <>
+            <FieldRow label={t("Rating")} help={t("Overridden by Google when a Place ID is synced")}>
+              <Input
+                type="number"
+                min={0}
+                max={5}
+                step={0.1}
+                value={reviewRating === undefined ? "" : String(reviewRating)}
+                placeholder="4.9"
+                onChange={(e) => { onContentChange({ reviewRating: parseOptionalNumber(e.target.value) }); }}
+              />
+            </FieldRow>
+
+            <FieldRow label={t("Review count")} help={t("Overridden by Google when a Place ID is synced")}>
+              <Input
+                type="number"
+                min={0}
+                value={reviewCount === undefined ? "" : String(reviewCount)}
+                placeholder="166"
+                onChange={(e) => { onContentChange({ reviewCount: parseOptionalNumber(e.target.value) }); }}
+              />
+            </FieldRow>
+
+            <FieldRow label={t("Badge label")}>
+              <Input
+                value={reviewSourceLabel}
+                placeholder={t("reviews on Google")}
+                onChange={(e) => { onContentChange({ reviewSourceLabel: e.target.value }); }}
+              />
+            </FieldRow>
+
+            <FieldRow label={t("Badge link")} help={t("Optional — opens your Google reviews page")}>
+              <Input
+                value={reviewProfileUrl}
+                placeholder="https://g.page/r/..."
+                onChange={(e) => { onContentChange({ reviewProfileUrl: e.target.value }); }}
+              />
+            </FieldRow>
+          </>
+        )}
+      </div>
+
+      <div className="space-y-3">
+        <PanelFieldLabel>{t("Google reviews")}</PanelFieldLabel>
+
+        <FieldRow
+          label={t("Google Place ID")}
+          help={t("When set, your site owner enables the GOOGLE_PLACES_API_KEY on the publish worker, and publishing bakes your live rating and up to 5 Google reviews into this section. Leave empty to use the testimonials below.")}
+        >
+          <Input
+            value={googlePlaceId}
+            placeholder="ChIJ..."
+            onChange={(e) => { onContentChange({ googlePlaceId: e.target.value }); }}
+          />
+        </FieldRow>
+
+        {googleSyncedAt && (
+          <p className="text-[11px] text-chrome-ink-3">
+            {t("Last synced from Google: {{when}}", { when: new Date(googleSyncedAt).toLocaleString() })}
+          </p>
+        )}
+      </div>
+
     <ChromeItemList
       items={testimonials}
       getKey={(testimonial, i) => testimonial.id ?? String(i)}
@@ -116,5 +252,6 @@ export default function TestimonialsEditor({ pageId, content, onContentChange }:
         ),
       })}
     />
+    </div>
   );
 }

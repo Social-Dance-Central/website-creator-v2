@@ -42,8 +42,8 @@ import {
   toLinkItems,
   toPricingTiers,
   toSpamProtection,
-  toTestimonialItems,
 } from "@/lib/public/section-items";
+import { resolveReviewsPresentation } from "@/lib/public/reviews";
 import { scheduleFromContent, scheduleFromSections, toSessionListItems } from "@/lib/public/schedule";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
 import { useAppConfig } from "@/components/public/AppConfigContext";
@@ -224,9 +224,14 @@ export function SectionRenderer({
 
       case SECTION_TYPE.TESTIMONIALS: {
         const c = sectionFields(section, type);
+        const reviews = resolveReviewsPresentation(c);
         return (
           <TestimonialsSection
-            testimonials={toTestimonialItems(readArr(c, "testimonials"))}
+            testimonials={reviews.cards}
+            displayMode={reviews.displayMode}
+            autoRotate={reviews.autoRotate}
+            rotationSeconds={reviews.rotationSeconds}
+            badge={reviews.badge}
             effectiveColors={{
               cardBackground: effectiveColors.cardBg,
               text: effectiveColors.text,

@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/TestimonialsEditor.tsx",
   "purpose": "Manage an ordered list of testimonial items with rich-text quotes, author metadata, star ratings, and optional author photos.",
   "confidence": "verified",
-  "reviewed_hash": "861f94d79659",
+  "reviewed_hash": "38ea41b1947d",
   "symbols": {
     "TestimonialsEditor": {
       "purpose": "Editor that adds/removes/updates Testimonial objects stored as content.testimonials array via onContentChange.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/TestimonialsEditor.tsx" language="tsx" blast_radius="medium" current_hash="861f94d79659" review_status="verified">
+<file_context path="src/components/editor/section-editors/TestimonialsEditor.tsx" language="tsx" blast_radius="medium" current_hash="38ea41b1947d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -36,15 +36,21 @@ Each testimonial is stored inline as an element of the content.testimonials arra
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/editor/shared/ChromeItemList.tsx::ChromeItemList (calls, medium)
+- -> src/components/editor/shared/ChromeSegmented.tsx::ChromeSegmented (calls, medium)
+- -> src/components/editor/shared/ChromeSwitchRow.tsx::ChromeSwitchRow (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/editor/shared/ImageUpload.tsx::ImageUpload (calls, medium)
 - -> src/components/editor/shared/InlineTitleInput.tsx::InlineTitleInput (calls, medium)
+- -> src/components/editor/shared/PanelGroup.tsx::PanelFieldLabel (calls, medium)
 - -> src/components/editor/shared/RichTextEditor.tsx::RichTextEditor (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
 - -> src/components/editor/shared/ChromeItemList.tsx (imports, medium)
+- -> src/components/editor/shared/ChromeSegmented.tsx (imports, medium)
+- -> src/components/editor/shared/ChromeSwitchRow.tsx (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/editor/shared/ImageUpload.tsx (imports, medium)
 - -> src/components/editor/shared/InlineTitleInput.tsx (imports, medium)
+- -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/components/editor/shared/RichTextEditor.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 <!-- AUTO:END depends_on -->

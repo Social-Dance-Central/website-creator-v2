@@ -92,7 +92,9 @@
 - <- src/components/public/sections/AttributesSection.tsx::AttributesSection (calls, medium)
 - <- src/components/public/sections/CountdownSection.tsx::CountdownSection (calls, medium)
 - <- src/components/public/sections/EnhancedGallerySection.tsx::EnhancedGallerySection (calls, medium)
-- <- src/components/public/sections/TestimonialsSection.tsx::TestimonialsSection (calls, medium)
+- <- src/components/public/sections/TestimonialsSection.tsx::ReviewBadgeView (calls, medium)
+- <- src/components/public/sections/TestimonialsSection.tsx::ReviewsCarousel (calls, medium)
+- <- src/components/public/sections/TestimonialsSection.tsx::TestimonialCard (calls, medium)
 - <- src/components/public/SectionWrapper.tsx::getBackgroundStyle (calls, medium)
 - <- src/components/public/SectionWrapper.tsx::getCardFillStyle (calls, medium)
 - <- src/components/public/SectionWrapper.tsx::SectionWrapper (calls, medium)
@@ -101,9 +103,7 @@
 - <- src/lib/public/cta-props.ts::buttonProps (calls, medium)
 - <- src/lib/public/footer-style.ts::getFooterBackgroundStyle (calls, medium)
 - <- src/lib/public/theme-vars.ts::buildThemeVars (calls, medium)
-- <- src/pages/Blog.tsx::Blog (calls, medium)
-- <- src/pages/BlogPost.tsx::BlogPost (calls, medium)
-- …and 37 more — query the graph parts for the full list
+- …and 39 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

@@ -82,7 +82,7 @@ EmbedShadow is intentionally internal (not exported). The shadow root is attache
 - <- src/components/public/sections/schedule/ScheduleSessionDialog.tsx::SessionDialog (calls, medium)
 - <- src/components/public/sections/ScriptSection.tsx::ScriptSection (calls, medium)
 - <- src/components/public/sections/ShortcodeSection.tsx::ShortcodeSection (calls, medium)
-- <- src/components/public/sections/TestimonialsSection.tsx::TestimonialsSection (calls, medium)
+- <- src/components/public/sections/TestimonialsSection.tsx::TestimonialCard (calls, medium)
 - <- src/components/shared/RichButtonLabel.tsx::RichButtonLabel (calls, medium)
 - <- src/components/shared/RichTextContent.tsx::RichTextContent (calls, medium)
 - <- src/components/public/AppHighlight.tsx (imports, medium)

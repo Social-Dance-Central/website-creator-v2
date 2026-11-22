@@ -90,7 +90,7 @@
 - <- src/components/editor/panels/sections/layout-pickers.tsx::LayoutPicker (calls, medium)
 - <- src/components/editor/panels/sections/layout-pickers.tsx::SpacingPicker (calls, medium)
 - <- src/components/editor/panels/sections/navigation-group.tsx::buildNavigationGroup (calls, medium)
-- …and 70 more — query the graph parts for the full list
+- …and 72 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

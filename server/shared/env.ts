@@ -64,6 +64,12 @@ export const workerEnvSchema = baseEnvSchema.extend({
   GITHUB_APP_INSTALLATION_ID: z.string().optional(),
   // Not used by the worker at all — only baked into exported sites' own runtime.
   RESEND_API_KEY: z.string().optional(),
+  // Server-only key for the Google Places integration (testimonials section). When set,
+  // the export fetches each testimonials section's `googlePlaceId` and bakes its rating +
+  // total + up to 5 reviews into the published page (server/worker/services/google-reviews.ts).
+  // Never reaches the client bundle — only the fetched review text is baked. Unset → every
+  // testimonials section renders its manually-entered testimonials (graceful fallback).
+  GOOGLE_PLACES_API_KEY: z.string().optional(),
   R2_EXPORTS_BUCKET: z.string().default("sdc-exports"),
   // Local-only: when set, the generated site and the "GitHub push" are written to
   // this directory instead of Cloudflare R2 / the GitHub API (a filesystem mock of

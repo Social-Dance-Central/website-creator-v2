@@ -27,6 +27,7 @@ import {
   collectFontAssets,
 } from "./file-collector.js";
 import { embedMedia } from "./media-embedder.js";
+import { bakeGoogleReviews } from "./google-reviews.js";
 import { buildFaviconIcoFile } from "./favicon-asset.js";
 import { buildPwaFiles } from "./pwa-assets.js";
 import { PUBLIC_PAGE_FIELDS } from "./public-page-fields.js";
@@ -554,6 +555,22 @@ export async function generateWebapp(
       rewrittenBlogData = embedResult.rewrittenBlogData;
       mediaFiles = embedResult.mediaFiles;
       errors.push(...embedResult.errors);
+    }
+
+    // ── Step 2c: Google reviews (testimonials section) ────────────────────────
+    // When a testimonials section has a Place ID AND the worker's server-only
+    // GOOGLE_PLACES_API_KEY is configured, fetch the live rating + up to 5 reviews and
+    // bake them into the section's content. The key stays server-side (only the fetched
+    // review text is baked). No key or no Place ID → the section keeps its manual
+    // testimonials, so nothing breaks without credentials. Non-fatal: failures are
+    // collected into `errors[]` and leave the manual data in place.
+    if (env.GOOGLE_PLACES_API_KEY) {
+      getLogger().info("step 2c: baking Google reviews");
+      const reviewsResult = await bakeGoogleReviews(rewrittenPageData, {
+        apiKey: env.GOOGLE_PLACES_API_KEY,
+      });
+      rewrittenPageData = reviewsResult.rewrittenPageData;
+      errors.push(...reviewsResult.errors);
     }
 
     // ── Step 2a: Scheduled blog posts ─────────────────────────────────────────
