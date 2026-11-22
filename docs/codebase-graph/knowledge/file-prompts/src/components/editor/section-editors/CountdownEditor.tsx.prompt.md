@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/CountdownEditor.tsx",
   "purpose": "Render the editor panel for countdown sections, writing target date/time, expired message, display style, and alignment into section content.",
   "confidence": "verified",
-  "reviewed_hash": "936d59d1ce85",
+  "reviewed_hash": "5710c753bace",
   "symbols": {
     "CountdownEditor": {
       "purpose": "Default-exported editor component for the countdown section type.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/CountdownEditor.tsx" language="tsx" blast_radius="medium" current_hash="936d59d1ce85" review_status="verified">
+<file_context path="src/components/editor/section-editors/CountdownEditor.tsx" language="tsx" blast_radius="medium" current_hash="5710c753bace" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -35,6 +35,7 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/editor/shared/ChromeSegmented.tsx::ChromeSegmented (calls, medium)
+- -> src/components/editor/shared/ChromeSwitchRow.tsx::ChromeSwitchRow (calls, medium)
 - -> src/components/editor/shared/DatePair.tsx::DateBox (calls, medium)
 - -> src/components/editor/shared/DatePair.tsx::toDateInputValue (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
@@ -44,6 +45,7 @@
 - -> src/components/ui/radio-group.tsx::RadioGroupItem (calls, medium)
 - -> src/components/ui/textarea.tsx::Textarea (calls, medium)
 - -> src/components/editor/shared/ChromeSegmented.tsx (imports, medium)
+- -> src/components/editor/shared/ChromeSwitchRow.tsx (imports, medium)
 - -> src/components/editor/shared/DatePair.tsx (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)

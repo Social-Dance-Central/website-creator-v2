@@ -5,6 +5,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { ChromeSegmented } from "@/components/editor/shared/ChromeSegmented";
+import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
 import { DateBox, toDateInputValue } from "@/components/editor/shared/DatePair";
 
 interface CountdownEditorProps {
@@ -38,6 +39,7 @@ export default function CountdownEditor({ content, onContentChange }: CountdownE
   const expiredText = typeof content.countdownExpiredText === "string" ? content.countdownExpiredText : "Event Started!";
   const style: CountdownStyle = content.countdownStyle === "cards" || content.countdownStyle === "simple" || content.countdownStyle === "flip" || content.countdownStyle === "minimal" || content.countdownStyle === "circles" || content.countdownStyle === "underline" ? content.countdownStyle : "cards";
   const alignment: Alignment = content.countdownAlignment === "left" || content.countdownAlignment === "right" ? content.countdownAlignment : "center";
+  const showSeconds = typeof content.countdownShowSeconds === "boolean" ? content.countdownShowSeconds : true;
 
   return (
     <div className="space-y-4">
@@ -101,6 +103,15 @@ export default function CountdownEditor({ content, onContentChange }: CountdownE
           options={ALIGNMENTS}
         />
       </FieldRow>
+
+      <ChromeSwitchRow
+        label={t("Show seconds")}
+        help={t("Turn off to show only days, hours and minutes")}
+        checked={showSeconds}
+        onChange={(checked) => {
+          onContentChange({ countdownShowSeconds: checked });
+        }}
+      />
     </div>
   );
 }

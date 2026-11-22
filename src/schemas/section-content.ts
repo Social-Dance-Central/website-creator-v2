@@ -71,6 +71,8 @@ export const countdownContentSchema = z.object({
   countdownExpiredText: z.string().optional(),
   countdownStyle: z.enum(["cards", "simple", "flip", "minimal", "circles", "underline"]).optional(),
   countdownAlignment: alignmentSchema,
+  // When explicitly false, the seconds unit is hidden. Unset/true = seconds shown.
+  countdownShowSeconds: z.boolean().optional(),
   title: z.string().optional(),
   alignment: alignmentSchema,
 }).loose();

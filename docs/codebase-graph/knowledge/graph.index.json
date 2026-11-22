@@ -10,7 +10,7 @@
         "src/components/editor/"
       ],
       "node_count": 671,
-      "edge_count": 3239
+      "edge_count": 3241
     },
     {
       "file": "graph.part-02.json",
@@ -18,7 +18,7 @@
         "src/components/public/"
       ],
       "node_count": 590,
-      "edge_count": 2381
+      "edge_count": 2387
     },
     {
       "file": "graph.part-03.json",
@@ -72,10 +72,10 @@
       "function": 2241
     },
     "edges_by_relationship": {
-      "calls": 3751,
-      "imports": 4313,
+      "calls": 3754,
+      "imports": 4317,
       "instantiates": 8,
-      "shares_data_with": 191
+      "shares_data_with": 192
     },
     "review_status": {
       "untracked": 576,

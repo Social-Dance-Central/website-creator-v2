@@ -268,6 +268,7 @@ export function SectionRenderer({
             expiredText={readStr(c, "countdownExpiredText")}
             style={readStr(c, "countdownStyle")}
             alignment={readStr(c, "countdownAlignment")}
+            showSeconds={readBool(c, "countdownShowSeconds")}
             glowColor={effectiveColors.glow}
           />
         );

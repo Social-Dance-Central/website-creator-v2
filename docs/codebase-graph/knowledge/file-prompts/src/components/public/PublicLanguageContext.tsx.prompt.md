@@ -89,7 +89,7 @@
 - <- src/components/public/notifications/NotificationPopup.tsx::NotificationPopup (calls, medium)
 - <- src/components/public/notifications/NotificationPrompt.tsx::NotificationPrompt (calls, medium)
 - <- src/components/public/PageChrome.tsx::PageChrome (calls, medium)
-- …and 80 more — query the graph parts for the full list
+- …and 82 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -131,6 +131,7 @@
 - shares_data_with <- src/components/public/notifications/NotificationPopup.tsx (medium)
 - shares_data_with <- src/components/public/notifications/NotificationPrompt.tsx (medium)
 - shares_data_with <- src/components/public/sections/BlogSection.tsx (medium)
+- shares_data_with <- src/components/public/sections/CountdownSection.tsx (medium)
 - shares_data_with <- src/components/public/sections/EnhancedGallerySection.tsx (medium)
 - shares_data_with <- src/components/public/sections/FormSection.tsx (medium)
 - shares_data_with <- src/components/public/sections/PageMenuSection.tsx (medium)
@@ -186,6 +187,7 @@
 - src/components/public/notifications/__tests__/NotificationPopup.replace.test.tsx
 - src/components/public/notifications/__tests__/NotificationPrompt.test.tsx
 - src/components/public/sections/__tests__/BlogSection.test.tsx
+- src/components/public/sections/__tests__/CountdownSection.test.tsx
 - src/components/public/sections/__tests__/FormSection.behavior.test.tsx
 - src/components/public/sections/__tests__/PricingSection.test.tsx
 - src/components/public/sections/schedule/__tests__/ScheduleSection.i18n.test.tsx
