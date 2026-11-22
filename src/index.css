@@ -395,10 +395,12 @@
     animation-play-state: running;
   }
 
-  /* Above-the-fold at mount (see use-scroll-reveal.ts): show entrance-animated
-     content instantly with no fade, so a page load / SPA navigation doesn't flash
-     opacity:0 → fade-in. Only entrance animations are neutralized — infinite
-     attention loops (pulse-glow, heartbeat, …) are untouched. */
+  /* Above-the-fold at mount during a client-side SPA page switch (see
+     use-scroll-reveal.ts): show entrance-animated content instantly with no fade,
+     so switching pages doesn't flash opacity:0 → fade-in. The FIRST page load
+     keeps `is-visible` only and still animates. Only entrance animations are
+     neutralized — infinite attention loops (pulse-glow, heartbeat, …) are
+     untouched. */
   .scroll-reveal.reveal-instant .animate-fade-in-up,
   .scroll-reveal.reveal-instant .animate-fade-in,
   .scroll-reveal.reveal-instant .animate-slide-in-left,
