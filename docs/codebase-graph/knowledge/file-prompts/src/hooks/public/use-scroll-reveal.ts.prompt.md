@@ -6,8 +6,16 @@
   "path": "src/hooks/public/use-scroll-reveal.ts",
   "purpose": "Expose a ref-callback hook that triggers CSS entrance animations via IntersectionObserver, with reduced-motion and SSR fallbacks.",
   "confidence": "verified",
-  "reviewed_hash": "0f274d2a322a",
+  "reviewed_hash": "3114273c079c",
   "symbols": {
+    "__setScrollRevealSettledForTests": {
+      "purpose": "Test-only setter that forces the first-load vs SPA-navigation state deterministically and suppresses the real rAF scheduler.",
+      "confidence": "verified"
+    },
+    "scheduleInitialLoadSettle": {
+      "purpose": "Flip the module-level initialLoadSettled flag to true once, after the first page paints (double requestAnimationFrame, setTimeout fallback), so later SPA-nav mounts take the instant anti-flash path.",
+      "confidence": "verified"
+    },
     "useScrollReveal": {
       "purpose": "fn",
       "confidence": "verified"
@@ -19,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-scroll-reveal.ts" language="ts" blast_radius="medium" current_hash="0f274d2a322a" review_status="verified">
+<file_context path="src/hooks/public/use-scroll-reveal.ts" language="ts" blast_radius="medium" current_hash="3114273c079c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,6 +36,8 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
+- [fn] scheduleInitialLoadSettle — Flip the module-level initialLoadSettled flag to true once, after the first page paints (double requestAnimationFrame, setTimeout fallback), so later SPA-nav mounts take the instant anti-flash path. [verified]
+- [fn] __setScrollRevealSettledForTests (exported) — Test-only setter that forces the first-load vs SPA-navigation state deterministically and suppresses the real rAF scheduler. [verified]
 - [fn] useScrollReveal (exported) — fn [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -61,7 +71,7 @@
 - SSR / no-IO guard: if `typeof IntersectionObserver === "undefined"` (jsdom, old browsers), content is revealed immediately.
 - `disabled` prop suppresses both observation and the `scroll-reveal` className — used by preview mode to avoid animations.
 - Observer is disconnected on unmount (cleanup in both the ref-callback and a useEffect) — no leaks.
-- Above-the-fold instant reveal: if the node is already in the viewport at mount (`getBoundingClientRect` intersects `innerHeight`), the ref-callback adds BOTH `is-visible` and `reveal-instant` and does NOT observe — so content already visible on a page load / SPA navigation appears with no entrance fade (the `.reveal-instant` CSS in index.css sets `animation:none;opacity:1` on the entrance classes). This kills the opacity:0 → fade-in "jump" between pages. jsdom returns all-zero rects (viewport check fails) so it falls through to the observer there, matching prior behavior.
+- Above-the-fold reveal (first-load vs SPA-nav): if the node is already in the viewport at mount (`getBoundingClientRect` intersects `innerHeight`), the ref-callback reveals it without observing. On the FIRST page load it adds only `is-visible`, so above-the-fold content still plays its entrance animation (without this, a wide/tall desktop — where nearly every section starts in view — would freeze every section and show no animation). On a later client-side SPA page switch it also adds `reveal-instant`, which the `.reveal-instant` CSS in index.css turns into `animation:none;opacity:1` on the entrance classes, killing the opacity:0 → fade-in "jump" between pages. First-load vs SPA-nav is tracked by a module-level `initialLoadSettled` flag that starts false on every hard navigation (module re-evaluated) and flips true after the first page paints (scheduled via a double `requestAnimationFrame`, falling back to `setTimeout` without rAF). jsdom returns all-zero rects (viewport check fails) so it falls through to the observer there. `__setScrollRevealSettledForTests` forces that flag deterministically in tests.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

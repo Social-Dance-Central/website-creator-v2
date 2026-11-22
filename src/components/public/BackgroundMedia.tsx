@@ -102,6 +102,13 @@ interface BackgroundMediaProps {
   placeholderColor?: string;
   /** Extra classes on the clipping wrapper (e.g. a card's border-radius). */
   className?: string;
+  /**
+   * Pin the layer (and its overlay) to the viewport with `position: fixed` instead of
+   * `absolute`, so it stays put while the page scrolls over it (a fixed/parallax
+   * backdrop). It sits behind content (`-z-10`) so the hero's own `z-10` body and the
+   * opaque sections below still paint on top. Default false = scrolls with its section.
+   */
+  fixed?: boolean;
 }
 
 /**
@@ -123,12 +130,16 @@ export function BackgroundMedia({
   eager = false,
   placeholderColor,
   className = "",
+  fixed = false,
 }: BackgroundMediaProps) {
   const hasMobile = !!imageMobile;
+  // `fixed` pins the layer to the viewport (parallax backdrop) and drops it behind
+  // content (-z-10); default stays `absolute`, scrolling with its section.
+  const posClass = fixed ? "fixed -z-10" : "absolute";
   return (
     <>
       <div
-        className={`absolute inset-0 overflow-hidden ${className}`.trim()}
+        className={`${posClass} inset-0 overflow-hidden ${className}`.trim()}
         style={placeholderColor ? { backgroundColor: placeholderColor } : undefined}
       >
         <div
@@ -164,7 +175,7 @@ export function BackgroundMedia({
       </div>
       {overlayOpacity > 0 && (
         <div
-          className="absolute inset-0"
+          className={`${posClass} inset-0`}
           style={{ backgroundColor: overlayColor, opacity: overlayOpacity / 100 }}
         />
       )}

@@ -10,6 +10,47 @@
 
 import { useRef, useCallback, useEffect, useState } from "react";
 
+// --- first-load vs SPA-navigation detection --------------------------------
+// `reveal-instant` (added in #315) suppresses the entrance animation for
+// above-the-fold content so a page switch doesn't flash opacity:0 → fade-in.
+// That anti-flash is only wanted on client-side SPA navigation *between* pages;
+// on the FIRST page load above-the-fold content should still animate in.
+// (On a wide/tall DESKTOP viewport almost every section starts in view, so the
+// old "any section in view at mount → instant" shortcut froze all of them —
+// the desktop-only "no entrance animations" bug.)
+//
+// `initialLoadSettled` starts false on every hard navigation (the module is
+// freshly evaluated) and flips to true once the first page has painted. Section
+// refs for the initial page run during that first commit, while it is still
+// false, so they animate; sections that mount later (i.e. after a client-side
+// SPA page switch) see true and take the instant anti-flash path.
+let initialLoadSettled = false;
+let settleScheduled = false;
+
+function scheduleInitialLoadSettle(): void {
+  if (settleScheduled || typeof window === "undefined") return;
+  settleScheduled = true;
+  const mark = () => { initialLoadSettled = true; };
+  // Defer across two animation frames so the whole initial commit is covered
+  // (including sections that mount within the first frame); fall back to a
+  // macrotask where rAF is unavailable (e.g. jsdom / SSR).
+  if (typeof requestAnimationFrame === "function") {
+    requestAnimationFrame(() => requestAnimationFrame(mark));
+  } else {
+    setTimeout(mark, 0);
+  }
+}
+
+/**
+ * Test-only: force the first-load vs SPA-navigation state deterministically and
+ * suppress the real rAF scheduler so it can't flip the flag mid-test. Not used
+ * by application code.
+ */
+export function __setScrollRevealSettledForTests(settled: boolean): void {
+  initialLoadSettled = settled;
+  settleScheduled = true;
+}
+
 interface UseScrollRevealOptions {
   /** Disable scroll-reveal (e.g. in preview mode). */
   disabled?: boolean;
@@ -48,6 +89,8 @@ export function useScrollReveal({
   }, []);
 
   useEffect(() => {
+    // After the first page has painted, later mounts are SPA page switches.
+    scheduleInitialLoadSettle();
     return () => {
       observerRef.current?.disconnect();
     };
@@ -70,17 +113,21 @@ export function useScrollReveal({
         return;
       }
 
-      // Above-the-fold at mount: reveal INSTANTLY with no entrance animation, so
-      // content already in view on a page load / SPA navigation doesn't flash from
-      // opacity:0 → fade-in (a visible "jump" between pages). Below-the-fold
-      // sections keep the scroll-reveal animation via the observer below. Guarded
-      // for jsdom (getBoundingClientRect returns all-zeros there → not "in view",
-      // so it falls through to the observer, matching the prior behavior).
+      // Above-the-fold at mount. On a client-side SPA page switch, reveal
+      // INSTANTLY with no entrance animation so content already in view doesn't
+      // flash opacity:0 → fade-in (a visible "jump" between pages). On the FIRST
+      // page load, still play the entrance animation (add only `is-visible`) —
+      // otherwise a wide/tall desktop, where everything starts in view, would
+      // freeze every section with `reveal-instant` and show no animation at all.
+      // Below-the-fold sections keep the scroll-reveal animation via the observer
+      // below. Guarded for jsdom (getBoundingClientRect returns all-zeros there →
+      // not "in view", so it falls through to the observer).
       const rect = node.getBoundingClientRect();
       const viewportH = window.innerHeight || document.documentElement.clientHeight || 0;
       const inViewportNow = viewportH > 0 && rect.top < viewportH && rect.bottom > 0;
       if (inViewportNow) {
-        node.classList.add("is-visible", "reveal-instant");
+        node.classList.add("is-visible");
+        if (initialLoadSettled) node.classList.add("reveal-instant");
         hasRevealedRef.current = true;
         return;
       }

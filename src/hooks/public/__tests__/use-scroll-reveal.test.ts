@@ -1,6 +1,9 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { renderHook, act } from "@testing-library/react";
-import { useScrollReveal } from "@/hooks/public/use-scroll-reveal";
+import {
+  useScrollReveal,
+  __setScrollRevealSettledForTests,
+} from "@/hooks/public/use-scroll-reveal";
 
 // IntersectionObserver is not available in jsdom; we provide a controllable mock.
 type IOCallback = (entries: IntersectionObserverEntry[]) => void;
@@ -57,6 +60,8 @@ beforeEach(() => {
     configurable: true,
     writable: true,
   });
+  // Default to first-load mode (deterministic; suppresses the rAF scheduler).
+  __setScrollRevealSettledForTests(false);
 });
 
 afterEach(() => {
@@ -124,11 +129,26 @@ describe("useScrollReveal — IntersectionObserver usage", () => {
   });
 });
 
-describe("useScrollReveal — above-the-fold instant reveal", () => {
-  it("reveals in-viewport-at-mount elements instantly (no fade) and does not observe them", () => {
+describe("useScrollReveal — above-the-fold reveal", () => {
+  it("animates (is-visible, NOT instant) an in-viewport element on the FIRST page load", () => {
+    // Desktop bug regression guard: above-the-fold content must still play its
+    // entrance animation on the initial load, not be frozen with reveal-instant.
+    __setScrollRevealSettledForTests(false);
     const { result } = renderHook(() => useScrollReveal());
     const div = document.createElement("div");
-    // Simulate an element already within the viewport at mount.
+    Object.defineProperty(window, "innerHeight", { value: 800, configurable: true });
+    div.getBoundingClientRect = () =>
+      ({ top: 10, bottom: 200, left: 0, right: 0, width: 0, height: 190, x: 0, y: 10, toJSON: () => ({}) }) as DOMRect;
+    act(() => { result.current.ref(div); });
+    expect(div.classList.contains("is-visible")).toBe(true);
+    expect(div.classList.contains("reveal-instant")).toBe(false);
+    expect(mockObserve).not.toHaveBeenCalled();
+  });
+
+  it("reveals an in-viewport element instantly (no fade) after a SPA navigation", () => {
+    __setScrollRevealSettledForTests(true);
+    const { result } = renderHook(() => useScrollReveal());
+    const div = document.createElement("div");
     Object.defineProperty(window, "innerHeight", { value: 800, configurable: true });
     div.getBoundingClientRect = () =>
       ({ top: 10, bottom: 200, left: 0, right: 0, width: 0, height: 190, x: 0, y: 10, toJSON: () => ({}) }) as DOMRect;

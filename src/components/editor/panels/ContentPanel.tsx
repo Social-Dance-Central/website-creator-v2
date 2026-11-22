@@ -328,19 +328,25 @@ export function HeroMediaFields({ page, storeApi }: HeroFieldsProps) {
   const { t } = useTranslation("editor");
   const { up } = useHeroFields(page, storeApi);
   const bgType = page.hero_background_type ?? "image";
-  const [uploading, setUploading] = useState<"main" | "mobile" | null>(null);
+  const [uploading, setUploading] = useState<"main" | "mobile" | "poster" | null>(null);
+
+  const FOCAL_FIELD = {
+    hero_image: "hero_image_focal",
+    hero_image_mobile: "hero_image_mobile_focal",
+    hero_video_poster: "hero_video_poster_focal",
+  } as const;
 
   const uploadHero = async (
     file: File,
-    field: "hero_image" | "hero_image_mobile",
-    which: "main" | "mobile",
+    field: "hero_image" | "hero_image_mobile" | "hero_video_poster",
+    which: "main" | "mobile" | "poster",
   ) => {
     setUploading(which);
     try {
       const { uploadImage, enqueueImageVariants } = await import("@/lib/media-upload");
       const result = await uploadImage(file, page.id);
-      const focalField = field === "hero_image" ? "hero_image_focal" : "hero_image_mobile_focal";
-      const existingFocal = field === "hero_image" ? page.hero_image_focal : page.hero_image_mobile_focal;
+      const focalField = FOCAL_FIELD[field];
+      const existingFocal = page[focalField];
       up({ [field]: result.url, [focalField]: existingFocal ?? DEFAULT_FOCAL });
       void enqueueImageVariants([result.url]);
     } catch (error) {
@@ -370,12 +376,31 @@ export function HeroMediaFields({ page, storeApi }: HeroFieldsProps) {
       </FieldRow>
 
       {bgType === "video" ? (
-        <VideoUpload
-          label={t("Hero video")}
-          value={page.hero_video ?? ""}
-          onChange={(url) => { up({ hero_video: url }); }}
-          pageId={page.id}
-        />
+        <>
+          <VideoUpload
+            label={t("Hero video")}
+            value={page.hero_video ?? ""}
+            onChange={(url) => { up({ hero_video: url }); }}
+            pageId={page.id}
+          />
+          <ChromeUpload
+            label={t("Fallback image (mobile & slow connections)")}
+            value={page.hero_video_poster ?? ""}
+            onFile={(f) => { void uploadHero(f, "hero_video_poster", "poster"); }}
+            onUrlChange={(url) => {
+              up(url ? { hero_video_poster: url, hero_video_poster_focal: page.hero_video_poster_focal ?? DEFAULT_FOCAL } : { hero_video_poster: url });
+            }}
+            help={t("Shown instead of the video on phones, while it loads on a slow connection, and if it can't play")}
+            uploading={uploading === "poster"}
+          />
+          {page.hero_video_poster && (
+            <FocalPointPicker
+              image={page.hero_video_poster}
+              value={page.hero_video_poster_focal}
+              onChange={(f) => { up({ hero_video_poster_focal: f }); }}
+            />
+          )}
+        </>
       ) : (
         <>
           <ChromeUpload
@@ -435,6 +460,13 @@ export function HeroMediaFields({ page, storeApi }: HeroFieldsProps) {
         max={100}
         step={5}
         unit="%"
+      />
+
+      <ChromeSwitchRow
+        label={t("Fixed background on scroll")}
+        checked={page.hero_background_fixed ?? false}
+        onChange={(v) => { up({ hero_background_fixed: v }); }}
+        help={t("Pin the hero background in place so the page scrolls over it")}
       />
 
       <ChromeSwitchRow
