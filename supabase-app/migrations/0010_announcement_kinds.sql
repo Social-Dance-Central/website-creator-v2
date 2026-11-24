@@ -24,7 +24,12 @@ insert into public.app_schema_version (version) values (10) on conflict (version
 -- ── 1. The announcement type ────────────────────────────────────────────────
 alter table public.announcements add column if not exists kind text not null default 'info';
 alter table public.announcements drop constraint if exists announcements_kind_check;
-alter table public.announcements add constraint announcements_kind_check check (kind in ('info', 'schedule', 'urgent'));
+-- `not valid`: enforced for new rows, but existing rows are NOT re-checked here. When the
+-- whole setup.sql is re-run on a project already at schema 25+, a House announcement
+-- (kind = 'team', added by 0025) would otherwise fail this narrower check before 0025 runs
+-- again to widen it; 0025 drops this and re-adds the validated 'team'-inclusive constraint,
+-- so the end state is still a validated constraint over the current rows.
+alter table public.announcements add constraint announcements_kind_check check (kind in ('info', 'schedule', 'urgent')) not valid;
 
 -- ── 2 + 4. Grants ───────────────────────────────────────────────────────────
 revoke all on public.announcements from anon, authenticated;
