@@ -37,9 +37,10 @@ describe("danceRoleBucket", () => {
 });
 
 describe("personTicketCategory", () => {
-  it("prefers Artist, then Quest Dancer, over a plain participant", () => {
+  it("prefers Artist, then Quest Dancer, then Staff, over a plain participant", () => {
     expect(personTicketCategory([ticket({ ticket_type: "Artist" })])).toBe("artist");
     expect(personTicketCategory([ticket({ ticket_type: "Quest Dancer" })])).toBe("quest");
+    expect(personTicketCategory([ticket({ ticket_type: "Staff", pass_kind: "Full pass" })])).toBe("staff");
     expect(personTicketCategory([ticket({ ticket_type: "Mystery Full Pass" })])).toBe("participant");
     // Artist wins when a person holds more than one ticket.
     expect(personTicketCategory([ticket({ ticket_type: "Full Pass" }), ticket({ id: "t2", ticket_type: "Artist" })])).toBe("artist");
@@ -69,7 +70,7 @@ describe("computeManageStats", () => {
     const stats = computeManageStats(attendees, tickets);
     expect(stats.total).toBe(4);
     expect(stats.roles).toEqual({ rotation: 1, leader: 1, follower: 1, other: 0, unset: 1 });
-    expect(stats.categories).toEqual({ participant: 2, artist: 0, quest: 1, none: 1 });
+    expect(stats.categories).toEqual({ participant: 2, artist: 0, quest: 1, staff: 0, none: 1 });
     // a2 holds a Battle pass; a1 Full; a3 (Quest Dancer) counts as a Full pass.
     expect(stats.passKinds).toEqual([{ name: "Full pass", count: 2 }, { name: "Battle pass", count: 1 }]);
     // Whole roster: houses ranked, ties by name; a4 has none.
@@ -83,6 +84,18 @@ describe("computeManageStats", () => {
     expect(stats.profilePublic).toBe(2);
     // a1 is linked (has email); a2/a3 have no email; a4 has no ticket — 3 need an email.
     expect(stats.noEmail).toBe(3);
+  });
+
+  it("counts a Staff full-pass role in the staff category and its own house split", () => {
+    const attendees: Attendee[] = [attendee({ id: "s1", team: "Spinvokers" })];
+    const tickets: TicketsByAttendee = new Map([
+      ["s1", [ticket({ attendee_id: "s1", ticket_type: "Staff", pass_kind: "Full pass" })]],
+    ]);
+    const stats = computeManageStats(attendees, tickets);
+    expect(stats.categories).toEqual({ participant: 0, artist: 0, quest: 0, staff: 1, none: 0 });
+    // A Staff ticket counts as a Full pass (fullPassRoleOf).
+    expect(stats.passKinds).toEqual([{ name: "Full pass", count: 1 }]);
+    expect(stats.housesByCategory.staff).toEqual({ houses: [{ name: "Spinvokers", count: 1 }], noHouse: 0 });
   });
 
   it("counts a friend on a group order (only the buyer's email, no holder email) as needing an email", () => {
@@ -106,11 +119,12 @@ describe("computeManageStats", () => {
       total: 0,
       roles: { rotation: 0, leader: 0, follower: 0, other: 0, unset: 0 },
       linked: 0, checkedIn: 0, profilePublic: 0, noEmail: 0,
-      categories: { artist: 0, quest: 0, participant: 0, none: 0 },
+      categories: { artist: 0, quest: 0, staff: 0, participant: 0, none: 0 },
       housesByCategory: {
         all: { houses: [], noHouse: 0 },
         artist: { houses: [], noHouse: 0 },
         quest: { houses: [], noHouse: 0 },
+        staff: { houses: [], noHouse: 0 },
         participant: { houses: [], noHouse: 0 },
       },
       passKinds: [],

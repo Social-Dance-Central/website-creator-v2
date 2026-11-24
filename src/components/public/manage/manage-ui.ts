@@ -89,7 +89,7 @@ export function findByTicketCode(
 
 /** The pass Artists and Quest Dancers get (when their ticket is not labelled with a full pass already). */
 export const FULL_PASS = "Full pass";
-const FULL_PASS_ROLES = [/\bartists?\b/i, /\b[gq]uest[\s-]*dancers?\b/i] as const;
+const FULL_PASS_ROLES = [/\bartists?\b/i, /\b[gq]uest[\s-]*dancers?\b/i, /\bstaff\b/i] as const;
 
 /** "Artist" or "Quest Dancer" as the ticket type or pass kind writes it: those tickets come with a full pass. Null for any other ticket. */
 export function fullPassRoleOf(ticket: Ticket): string | null {
@@ -108,9 +108,10 @@ export function ticketPassKind(ticket: Ticket): string {
   return fullPassRoleOf(ticket) && !/full/i.test(kind) ? FULL_PASS : kind;
 }
 
-/** The ticket type that marks the two full-pass roles, so the door reads "Artist · Full pass" (see fullPassRoleOf). */
+/** The ticket type that marks the full-pass roles, so the door reads "Artist · Full pass" (see fullPassRoleOf). */
 const ARTIST_TICKET_TYPE = "Artist";
 const QUEST_DANCER_TICKET_TYPE = "Quest Dancer";
+const STAFF_TICKET_TYPE = "Staff";
 
 /** A pass an admin can give by hand when adding someone on /manage. */
 export interface PassChoice {
@@ -126,8 +127,8 @@ export interface PassChoice {
 }
 
 /**
- * The passes to choose from when adding someone by hand: Battle pass, Full pass, and the two
- * full-pass roles (Artist, Quest Dancer), each spelled with the project's own Battle/Full wording.
+ * The passes to choose from when adding someone by hand: Battle pass, Full pass, and the
+ * full-pass roles (Artist, Quest Dancer, Staff), each spelled with the project's own Battle/Full wording.
  * Empty on a project before schema 15 (tickets without the column), which cannot store a pass.
  */
 export function passChoices(tickets: Iterable<Ticket>): PassChoice[] {
@@ -147,6 +148,7 @@ export function passChoices(tickets: Iterable<Ticket>): PassChoice[] {
     { label: full, passKind: full, ticketType: full },
     { label: `${full} ${ARTIST_TICKET_TYPE}`, passKind: full, ticketType: ARTIST_TICKET_TYPE, autoIdPrefix: "ARTIST" },
     { label: `${full} ${QUEST_DANCER_TICKET_TYPE}`, passKind: full, ticketType: QUEST_DANCER_TICKET_TYPE, autoIdPrefix: "QUESTDANCER" },
+    { label: `${full} ${STAFF_TICKET_TYPE}`, passKind: full, ticketType: STAFF_TICKET_TYPE, autoIdPrefix: "STAFF" },
   ];
 }
 
@@ -216,24 +218,27 @@ export function danceRoleBucket(role: string | null | undefined): DanceRoleBucke
 }
 
 /**
- * The pass category a person's valid tickets put them in: an Artist or Quest Dancer ticket
+ * The pass category a person's valid tickets put them in: an Artist, Quest Dancer or Staff ticket
  * (by its type or pass kind, see fullPassRoleOf) wins; any other valid ticket is a participant;
  * "none" is nobody with a valid ticket (a guest or door entry added without one).
  */
-export type TicketCategory = "artist" | "quest" | "participant" | "none";
+export type TicketCategory = "artist" | "quest" | "staff" | "participant" | "none";
 export function personTicketCategory(tickets: readonly Ticket[]): TicketCategory {
   let hasValid = false;
   let artist = false;
   let quest = false;
+  let staff = false;
   for (const t of tickets) {
     if (t.status !== "valid") continue;
     hasValid = true;
     const role = fullPassRoleOf(t);
     if (role && /artist/i.test(role)) artist = true;
+    else if (role && /staff/i.test(role)) staff = true;
     else if (role) quest = true;
   }
   if (artist) return "artist";
   if (quest) return "quest";
+  if (staff) return "staff";
   return hasValid ? "participant" : "none";
 }
 
@@ -261,7 +266,7 @@ export interface ManageStats {
 }
 
 /** The categories the Stats "Houses" card can be filtered to. */
-export type HouseFilter = "all" | "artist" | "quest" | "participant";
+export type HouseFilter = "all" | "artist" | "quest" | "staff" | "participant";
 export interface HouseSplit {
   /** People by house/team, most first (ties by name). */
   houses: { name: string; count: number }[];
@@ -278,9 +283,9 @@ function rankedCounts(counts: ReadonlyMap<string, number>): { name: string; coun
 
 export function computeManageStats(attendees: readonly Attendee[], tickets: TicketsByAttendee): ManageStats {
   const roles = { rotation: 0, leader: 0, follower: 0, other: 0, unset: 0 };
-  const categories = { artist: 0, quest: 0, participant: 0, none: 0 };
-  const houseMaps: Record<HouseFilter, Map<string, number>> = { all: new Map(), artist: new Map(), quest: new Map(), participant: new Map() };
-  const noHouse: Record<HouseFilter, number> = { all: 0, artist: 0, quest: 0, participant: 0 };
+  const categories = { artist: 0, quest: 0, staff: 0, participant: 0, none: 0 };
+  const houseMaps: Record<HouseFilter, Map<string, number>> = { all: new Map(), artist: new Map(), quest: new Map(), staff: new Map(), participant: new Map() };
+  const noHouse: Record<HouseFilter, number> = { all: 0, artist: 0, quest: 0, staff: 0, participant: 0 };
   const passKindCounts = new Map<string, number>();
   let linked = 0;
   let checkedIn = 0;
@@ -317,7 +322,7 @@ export function computeManageStats(attendees: readonly Attendee[], tickets: Tick
     profilePublic,
     noEmail,
     categories,
-    housesByCategory: { all: split("all"), artist: split("artist"), quest: split("quest"), participant: split("participant") },
+    housesByCategory: { all: split("all"), artist: split("artist"), quest: split("quest"), staff: split("staff"), participant: split("participant") },
     passKinds: rankedCounts(passKindCounts),
   };
 }

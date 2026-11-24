@@ -64,6 +64,7 @@ const MANAGE_STRINGS = {
   statsParticipants: { en: "Participants", es: "Participantes", ca: "Participants" },
   statsArtists: { en: "Artists", es: "Artistas", ca: "Artistes" },
   statsQuestDancers: { en: "Quest Dancers", es: "Quest Dancers", ca: "Quest Dancers" },
+  statsStaff: { en: "Staff", es: "Staff", ca: "Staff" },
   statsNoTicket: { en: "No ticket", es: "Sin entrada", ca: "Sense entrada" },
   statsPassKinds: { en: "Pass kind", es: "Tipo de pase", ca: "Tipus de passi" },
   statsHouses: { en: "Houses", es: "Casas", ca: "Cases" },

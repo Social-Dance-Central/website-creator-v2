@@ -5,9 +5,10 @@ import { MANAGE_STRING_KEYS, tm, type ManageStringKey } from "../manage-strings"
 const IDENTICAL_OK = new Set<ManageStringKey>([
   "instagram",
   "roleAdmin",
-  // "Participants" is the same word in Catalan; "Quest Dancers" is a festival role name kept as-is.
+  // "Participants" is the same word in Catalan; "Quest Dancers" and "Staff" are festival role names kept as-is.
   "statsParticipants",
   "statsQuestDancers",
+  "statsStaff",
   // URL placeholders are the same in every language.
   "artistWebsitePlaceholder",
   "artistLinkImagePlaceholder",

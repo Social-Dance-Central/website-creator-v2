@@ -40,6 +40,7 @@ const HOUSE_FILTERS: { key: HouseFilter; label: (t: ManageText) => string }[] = 
   { key: "all", label: (t) => t("statsAll") },
   { key: "artist", label: (t) => t("statsArtists") },
   { key: "quest", label: (t) => t("statsQuestDancers") },
+  { key: "staff", label: (t) => t("statsStaff") },
   { key: "participant", label: (t) => t("statsParticipants") },
 ];
 
@@ -62,6 +63,7 @@ export function StatsPanel({ attendees, tickets }: { attendees: readonly Attende
         <StatRow label={text("statsParticipants")} value={stats.categories.participant} />
         <StatRow label={text("statsArtists")} value={stats.categories.artist} />
         <StatRow label={text("statsQuestDancers")} value={stats.categories.quest} />
+        {stats.categories.staff > 0 && <StatRow label={text("statsStaff")} value={stats.categories.staff} />}
         {stats.categories.none > 0 && <StatRow label={text("statsNoTicket")} value={stats.categories.none} />}
       </StatCard>
 

@@ -941,14 +941,14 @@ describe("ManageApp: the pass of someone added by hand", () => {
     return user;
   };
 
-  it("offers Battle, Full and the two full-pass roles, spelled as the list spells them, and saves the choice as a manual ticket", async () => {
+  it("offers Battle, Full and the full-pass roles, spelled as the list spells them, and saves the choice as a manual ticket", async () => {
     const api = fakeApi(signed, people(), [], { tickets: [ticket({ pass_kind: "Full pass" }), ticket({ id: "t2", pass_kind: "Party pass" }), ticket({ id: "t3", pass_kind: "Battle Pass" })] });
     const user = userEvent.setup();
     render(<ManageApp page={page} api={api} />);
     await user.click(await screen.findByRole("button", { name: /Attendees/ }));
     await user.click(await screen.findByRole("button", { name: /^Add/ }));
     expect([...screen.getByLabelText("Pass").querySelectorAll("option")].map((o) => o.textContent)).toEqual([
-      "No pass", "Battle Pass", "Full pass", "Full pass Artist", "Full pass Quest Dancer",
+      "No pass", "Battle Pass", "Full pass", "Full pass Artist", "Full pass Quest Dancer", "Full pass Staff",
     ]);
     await user.type(screen.getByLabelText("Name"), "Dani");
     await user.selectOptions(screen.getByLabelText("Pass"), "Battle Pass");
