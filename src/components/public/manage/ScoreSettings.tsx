@@ -18,6 +18,7 @@ export function ScoreSettings({ api, setup, onChanged }: { api: OrganizerApi; se
   const [classPoints, setClassPoints] = useState(String(setup.classPoints));
   const [name, setName] = useState("");
   const [points, setPoints] = useState("");
+  const [repeatable, setRepeatable] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
 
@@ -46,9 +47,10 @@ export function ScoreSettings({ api, setup, onChanged }: { api: OrganizerApi; se
   const addEvent = (event: SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault();
     void run(async () => {
-      await api.savePointsEvent({ name, points: Number(points) });
+      await api.savePointsEvent({ name, points: Number(points), repeatable });
       setName("");
       setPoints("");
+      setRepeatable(false);
     });
   };
 
@@ -79,6 +81,7 @@ export function ScoreSettings({ api, setup, onChanged }: { api: OrganizerApi; se
           {setup.events.map((ev) => (
             <li key={ev.id} className="flex items-center gap-2 py-2">
               <span className="min-w-0 flex-1 truncate">{ev.name}</span>
+              <span className="shrink-0 text-xs text-muted-foreground">{text(ev.repeatable ? "eventEachScan" : "eventOncePerPerson")}</span>
               <span className="font-semibold">+{ev.points}</span>
               <button
                 type="button"
@@ -124,6 +127,17 @@ export function ScoreSettings({ api, setup, onChanged }: { api: OrganizerApi; se
             <Plus className="h-4 w-4" aria-hidden="true" /> {text("eventAdd")}
           </button>
         </div>
+        <label className="flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={repeatable}
+            onChange={(e) => {
+              setRepeatable(e.target.checked);
+            }}
+            className="h-4 w-4"
+          />
+          {text("eventRepeatable")}
+        </label>
       </form>
       {error !== null && <ErrorNotice error={error} className="text-sm text-red-700" />}
     </section>

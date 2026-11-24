@@ -55,6 +55,9 @@
 - <- src/components/public/manage/SignIn.tsx::SignIn (calls, medium)
 - <- src/components/public/manage/SyncStatus.tsx::SyncStatus (calls, medium)
 - <- src/components/public/manage/TeamPanel.tsx::TeamPanel (calls, medium)
+- <- src/components/public/manage/TeamPointsPanel.tsx::AddToTeam (calls, medium)
+- <- src/components/public/manage/TeamPointsPanel.tsx::TeamPointsPanel (calls, medium)
+- <- src/components/public/manage/TeamPointsPanel.tsx::TeamPresets (calls, medium)
 - <- src/components/public/manage/Workspace.tsx::ListWorkspace (calls, medium)
 - <- src/components/public/manage/Workspace.tsx::Workspace (calls, medium)
 - <- src/components/public/manage/AnnouncementsPanel.tsx (imports, medium)
@@ -67,6 +70,7 @@
 - <- src/components/public/manage/SignIn.tsx (imports, medium)
 - <- src/components/public/manage/SyncStatus.tsx (imports, medium)
 - <- src/components/public/manage/TeamPanel.tsx (imports, medium)
+- <- src/components/public/manage/TeamPointsPanel.tsx (imports, medium)
 - <- src/components/public/manage/Workspace.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

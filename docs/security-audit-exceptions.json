@@ -28,5 +28,15 @@
     "expires": "2027-01-31T00:00:00Z",
     "reason": "No patched minimatch release inside the dependents' ranges (fix is minimatch 11.0.1; reached only through the shadcn devDependency → ts-morph, needed at build time for shadcn/tailwind.css). Patterns are fixed and evaluated during the export build; the deployed site server never loads it. Re-check for a bumped shadcn/ts-morph before expiry.",
     "owner": "Repository maintainers"
+  },
+  {
+    "advisory": "https://github.com/advisories/GHSA-6jcc-5g8w-32mx",
+    "package": "i18next",
+    "range": "<26.3.4",
+    "directory": ".",
+    "severity": "moderate",
+    "expires": "2027-01-31T00:00:00Z",
+    "reason": "Production i18next is 26.4.2 (patched; `npm audit --omit=dev` is clean of this advisory). The vulnerable copy is i18next 24.2.3 nested under the i18next-parser devDependency, which pins an older i18next and has no patched release in range. i18next-parser runs only as `npm run i18n:extract` over the repository's own source files at build time (deepExtend over fixed translation keys), never on user input or at runtime. Re-check for a bumped i18next-parser before expiry.",
+    "owner": "Repository maintainers"
   }
 ]

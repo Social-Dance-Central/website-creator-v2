@@ -61,6 +61,7 @@ Moved here verbatim from `.size-limit.cjs` on 2026-11-01. Entries are `+default 
 - Total +5 KB (2026-11-12, festival schema 23: the door gives a friend's ticket to the friend, Artist and Quest Dancer tickets show as full passes): the setup.sql chunk carries the new migration and the lazy /manage chunk gains the door's email form, the full-pass rule and their en/es/ca strings. Startup unchanged. Clean local builds, main 9eeec9bf -> this PR: total 1025.92 -> 1026.34 KB (main sat 0.08 KB under its 1026 KB cap), startup 771.14 -> 771.13 KB (cap 784, unchanged). Total cap 1026 -> 1031 KB (measured + ~5 KB).
 - Total +5 KB (2026-11-12, festival schema 25: house announcements): the setup.sql chunk carries the new migration, the lazy Notifications tab gains the House type (house picker, "Only this house" switch, house-coloured history) and the app chrome chunk the house mark (name and colour) in the inbox, banner and popup plus the account-token inbox read. Startup unchanged in kind (772.80 KB, cap 784). The PR adds ~3.5 KB (1026.34 -> 1029.81 KB measured on its original base 9eeec9bf); rebased on main e8b0af0c (#741-#744) the clean build measures 1032.95 KB against the 1031 KB cap. Total cap 1031 -> 1036 KB (measured + ~3 KB).
 - +7 KB (2026-11-18): Analytics → Visitors (visitor statistics panel: range picker, headline tiles, daily chart, top countries/pages/sources/devices, es/en strings). Clean local builds: main c49cdbfa 1.03 MB -> this PR 1036.15 KB against the 1036 KB cap; re-set to measured + ~7 KB for CI's larger measurement.
+- +10 KB (2026-11-24): Team points in the app (schema 27: TeamPointsPanel in the lazy /manage chunk, adjustTeamScore/teamPointsSetup/presets client methods, Trophy entry in ScorePanel) + repeatable special events (schema 28: ScoreSettings checkbox, score_event flag) + es/en/ca manage strings; minus the removed editor Publish-scores UI/hook. Net lands on the lazy manage chunk + shared organizer-api/manage-strings, so startup is unaffected (776.8 KB under the 784 cap). Clean local total 1046.73 KB over the 1043 cap; re-set to 1053 KB (measured + ~6 KB for CI's ~1.5-1.8 KB larger measurement).
 
 ## Exported site budget (`npm run size:export`)
 
@@ -152,3 +153,10 @@ Raised on 2026-11-18 (visitor statistics PR, merged with origin/main b12681fa): 
 | --- | --- | --- |
 | plain (blog) | 255 | 400 |
 | app-mode | 263 | 492 -> 498 |
+
+Raised on 2026-11-24 for team points in the app (schema 27) + repeatable special events (schema 28): the lazy `/manage` chunk gains the TeamPointsPanel screen and the ScoreSettings repeatable toggle; attendees never load it, so the app-mode startup is unchanged (251.09 KB) and plain is untouched. Clean local build of this PR: app-mode total 498.24 KB against the 498 KB cap. Re-set to measured + ~5 KB:
+
+| Site | Startup cap | Total cap |
+| --- | --- | --- |
+| plain (blog) | 255 | 400 |
+| app-mode | 263 | 498 -> 503 |

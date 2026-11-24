@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/manage/ScorePanel.tsx",
-  "purpose": "Points scanner of /manage (schemas 21-22): pick a room (its class open now, ±20 min of the start, is used) or, admins, a special event; scans go through the queue with their time.",
+  "purpose": "Points scanner of /manage (schemas 21-22): pick a room (its class open now, ±20 min of the start, is used) or, admins, a special event or the Team points screen (schema 27); scans go through the queue with their time.",
   "confidence": "verified",
-  "reviewed_hash": "83fcf1623594",
+  "reviewed_hash": "765c29b7288f",
   "symbols": {
     "entryLines": {
       "purpose": "Tone, big line and detail of a scan entry (scored, already, busy, closed, blocked, unknown, sending, not saved).",
@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/ScorePanel.tsx" language="tsx" blast_radius="medium" current_hash="83fcf1623594" review_status="verified">
+<file_context path="src/components/public/manage/ScorePanel.tsx" language="tsx" blast_radius="medium" current_hash="765c29b7288f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -63,6 +63,7 @@
 - -> src/components/public/manage/manage-ui.ts::useManageText (calls, medium)
 - -> src/components/public/manage/QrScannerView.tsx::QrScannerView (calls, medium)
 - -> src/components/public/manage/ScoreSettings.tsx::ScoreSettings (calls, medium)
+- -> src/components/public/manage/TeamPointsPanel.tsx::TeamPointsPanel (calls, medium)
 - -> src/components/public/manage/use-score-queue.ts (calls, medium)
 - -> src/components/public/manage/use-score-queue.ts::useScoreQueue (calls, medium)
 - -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
@@ -70,6 +71,7 @@
 - -> src/lib/public/manage-sync.ts::saveManageChoice (calls, medium)
 - -> src/lib/public/organizer-api.ts (calls, medium)
 - -> src/lib/public/pass-qr.ts::parsePassScan (calls, medium)
+- -> src/lib/public/schedule.ts::scheduleFromSections (calls, medium)
 - -> src/lib/public/score-classes.ts::nextClass (calls, medium)
 - -> src/lib/public/score-classes.ts::openClass (calls, medium)
 - -> src/lib/public/score-classes.ts::scoreRooms (calls, medium)
@@ -80,12 +82,14 @@
 - -> src/components/public/manage/manage-ui.ts (imports, medium)
 - -> src/components/public/manage/QrScannerView.tsx (imports, medium)
 - -> src/components/public/manage/ScoreSettings.tsx (imports, medium)
+- -> src/components/public/manage/TeamPointsPanel.tsx (imports, medium)
 - -> src/components/public/manage/use-manage-data.ts (imports, medium)
 - -> src/components/public/manage/use-score-queue.ts (imports, medium)
 - -> src/components/public/PublicLanguageContext.tsx (imports, medium)
 - -> src/lib/public/manage-sync.ts (imports, medium)
 - -> src/lib/public/organizer-api.ts (imports, medium)
 - -> src/lib/public/pass-qr.ts (imports, medium)
+- -> src/lib/public/schedule.ts (imports, medium)
 - -> src/lib/public/score-classes.ts (imports, medium)
 - -> src/lib/public/wristband-id.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)

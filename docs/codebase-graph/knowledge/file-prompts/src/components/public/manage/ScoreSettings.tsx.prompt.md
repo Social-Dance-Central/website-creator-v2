@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/manage/ScoreSettings.tsx",
-  "purpose": "Admins' points settings on /manage (schema 21): the points one class gives, and special events (name + points once per person) to add or remove.",
+  "purpose": "Admins' points settings on /manage (schema 21): the points one class gives, and special events (name + points, once per person or — schema 28 — repeatable each scan) to add or remove.",
   "confidence": "verified",
-  "reviewed_hash": "1e841693f7c2",
+  "reviewed_hash": "e6e0c479e94d",
   "symbols": {
     "ScoreSettings": {
       "purpose": "Forms over set_class_points / save_points_event / remove_points_event; reloads the scanner setup after each change.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/ScoreSettings.tsx" language="tsx" blast_radius="medium" current_hash="1e841693f7c2" review_status="verified">
+<file_context path="src/components/public/manage/ScoreSettings.tsx" language="tsx" blast_radius="medium" current_hash="e6e0c479e94d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

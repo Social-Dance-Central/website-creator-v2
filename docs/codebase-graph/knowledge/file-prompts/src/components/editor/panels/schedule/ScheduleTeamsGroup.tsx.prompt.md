@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/components/editor/panels/schedule/ScheduleTeamsGroup.tsx",
-  "purpose": "Body of the Schedule tab's Teams group: team list (incl. each team's WhatsApp group link, saved with the page), a pointer to the Highlight section and Publish scores, or the festival sign-in.",
+  "purpose": "Body of the Schedule tab's Teams group: team list (incl. each team's baseline points and WhatsApp group link, saved with the page) and a pointer to the Highlight section; live team scores are added in the app (Points → Team points), not published from here.",
   "confidence": "verified",
-  "reviewed_hash": "976f315e4cad",
+  "reviewed_hash": "095146fcd575",
   "symbols": {
     "TeamsGroupBody": {
-      "purpose": "Teams list editor (incl. the WhatsApp group field with its invite check), the Highlight-section note, and Publish scores (with its destination-specific note) or FestivalSignIn while scores.needsSignIn.",
+      "purpose": "Teams list editor (incl. each team's baseline Points and the WhatsApp group field with its invite check) and the Highlight-section note; live team scores are added in the app, not here.",
       "confidence": "verified"
     }
   },
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/schedule/ScheduleTeamsGroup.tsx" language="tsx" blast_radius="medium" current_hash="976f315e4cad" review_status="verified">
+<file_context path="src/components/editor/panels/schedule/ScheduleTeamsGroup.tsx" language="tsx" blast_radius="medium" current_hash="095146fcd575" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,13 +28,12 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] TeamsGroupBody (exported) — Teams list editor (incl. the WhatsApp group field with its invite check), the Highlight-section note, and Publish scores (with its destination-specific note) or FestivalSignIn while scores.needsSignIn. [verified]
+- [fn] TeamsGroupBody (exported) — Teams list editor (incl. each team's baseline Points and the WhatsApp group field with its invite check) and the Highlight-section note; live team scores are added in the app, not here. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/components/editor/panels/notifications/FestivalSignIn.tsx::FestivalSignIn (calls, medium)
 - -> src/components/editor/panels/schedule/use-schedule-list.ts (calls, medium)
 - -> src/components/editor/panels/schedule/use-schedule-list.ts::useScheduleList (calls, medium)
 - -> src/components/editor/shared/ChromeItemList.tsx::ChromeItemList (calls, medium)
@@ -43,14 +42,11 @@
 - -> src/components/editor/shared/ImageUpload.tsx::ImageUpload (calls, medium)
 - -> src/components/editor/shared/InlineTitleInput.tsx::InlineTitleInput (calls, medium)
 - -> src/components/editor/shared/PanelNote.tsx::PanelNote (calls, medium)
-- -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
-- -> src/hooks/editor/use-publish-scores.ts (calls, medium)
 - -> src/lib/editor/schedule-editing.ts::nextPaletteColor (calls, medium)
 - -> src/lib/editor/schedule-editing.ts::removeTeamPatch (calls, medium)
 - -> src/lib/public/schedule.ts::teamGroupUrl (calls, medium)
 - -> src/lib/public/schedule.ts::teamPointsValue (calls, medium)
-- -> src/components/editor/panels/notifications/FestivalSignIn.tsx (imports, medium)
 - -> src/components/editor/panels/schedule/use-schedule-list.ts (imports, medium)
 - -> src/components/editor/shared/ChromeItemList.tsx (imports, medium)
 - -> src/components/editor/shared/ColorField.tsx (imports, medium)
@@ -58,9 +54,7 @@
 - -> src/components/editor/shared/ImageUpload.tsx (imports, medium)
 - -> src/components/editor/shared/InlineTitleInput.tsx (imports, medium)
 - -> src/components/editor/shared/PanelNote.tsx (imports, medium)
-- -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
-- -> src/hooks/editor/use-publish-scores.ts (imports, medium)
 - -> src/lib/editor/schedule-editing.ts (imports, medium)
 - -> src/lib/public/organizer-api.ts (imports, medium)
 - -> src/lib/public/schedule.ts (imports, medium)

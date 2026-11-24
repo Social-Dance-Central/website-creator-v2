@@ -13,7 +13,7 @@
  * so door staff may give Eli's ticket to his email (schema 23). Dev-only; never imported by product code.
  */
 
-import type { Attendee, OrganizerRole, PointsAward, PointsEvent, Ticket, WristbandBlock } from "@/lib/public/organizer-api";
+import type { Attendee, OrganizerRole, PointsAward, PointsEvent, TeamPreset, Ticket, WristbandBlock } from "@/lib/public/organizer-api";
 import { generateWristbandId } from "@/lib/public/wristband-id";
 
 export const FAKE_MANAGE_URL = "https://abcdefghijklmnopqrst.supabase.co";
@@ -25,7 +25,13 @@ export function fakeManageBackend(options: { role?: OrganizerRole } = {}): typeo
     { email: "score@fest.test", role: "score" },
   ];
   let classPoints = 10;
-  const events: PointsEvent[] = [{ id: "e1", name: "Friday battle", points: 50 }];
+  const events: PointsEvent[] = [{ id: "e1", name: "Friday battle", points: 50, repeatable: true }];
+  const presets: TeamPreset[] = [
+    { id: "p1", name: "Winning a Battle", points: 2 },
+    { id: "p2", name: "Choreo 1st", points: 40 },
+  ];
+  const teamScores = new Map<string, number>([["piroufae", 10], ["spinvokers", 3]]);
+  const teamClientRefs = new Set<string>();
   const scored: { attendee: string; place: string; room?: string; reason: string; start?: number; end?: number }[] = [];
   const rows: Attendee[] = [
     { id: "a1", name: "Ana Dancer", email: "ana@example.com", ticket_id: null, wristband_id: generateWristbandId(), profile_public: true, photo_url: null, bio: "Lead & follow", instagram: "ana.dances", website: null, notes: null, wristband_attached_at: new Date().toISOString(), updated_at: new Date().toISOString(), ref: "K7QX3M9", kind: "ticket", user_id: "u1", link_method: "email_auto", checked_in_at: new Date().toISOString(), team: "Piroufae", dance_role: "Role Rotation" },
@@ -100,9 +106,9 @@ export function fakeManageBackend(options: { role?: OrganizerRole } = {}): typeo
       return json(classPoints);
     }
     if (url.includes("/rest/v1/rpc/save_points_event")) {
-      const args = parsed as unknown as { p_id: string | null; p_name: string; p_points: number };
+      const args = parsed as unknown as { p_id: string | null; p_name: string; p_points: number; p_repeatable?: boolean };
       if (events.some((e) => e.name.toLowerCase() === args.p_name.trim().toLowerCase() && e.id !== args.p_id)) return json({ code: "23505", message: "event_exists" }, 409);
-      const saved = { id: args.p_id ?? `e${String(events.length + 1)}`, name: args.p_name.trim(), points: args.p_points };
+      const saved = { id: args.p_id ?? `e${String(events.length + 1)}`, name: args.p_name.trim(), points: args.p_points, repeatable: args.p_repeatable === true };
       events.push(saved);
       return json(saved);
     }
@@ -110,6 +116,36 @@ export function fakeManageBackend(options: { role?: OrganizerRole } = {}): typeo
       const id = (parsed as unknown as { p_id: string }).p_id;
       if (scored.some((s) => s.place === id)) return json({ code: "23503", message: "event_has_points" }, 409);
       events.splice(events.findIndex((e) => e.id === id), 1);
+      return json(null);
+    }
+    if (url.includes("/rest/v1/rpc/team_points_setup")) {
+      return json({ presets, teams: [...teamScores].map(([team_id, points]) => ({ team_id, points })) });
+    }
+    if (url.includes("/rest/v1/rpc/adjust_team_score")) {
+      const args = parsed as unknown as { p_team_id: string; p_points: number; p_reason: string | null; p_client_ref: string | null };
+      const teamId = args.p_team_id.trim();
+      if (args.p_client_ref && teamClientRefs.has(args.p_client_ref)) return json({ team_id: teamId, points: args.p_points, total: teamScores.get(teamId) ?? 0 });
+      if (args.p_client_ref) teamClientRefs.add(args.p_client_ref);
+      const total = (teamScores.get(teamId) ?? 0) + args.p_points;
+      teamScores.set(teamId, total);
+      return json({ team_id: teamId, points: args.p_points, total });
+    }
+    if (url.includes("/rest/v1/rpc/save_team_preset")) {
+      const args = parsed as unknown as { p_id: string | null; p_name: string; p_points: number };
+      if (presets.some((p) => p.name.toLowerCase() === args.p_name.trim().toLowerCase() && p.id !== args.p_id)) return json({ code: "23505", message: "preset_exists" }, 409);
+      const existing = args.p_id ? presets.find((p) => p.id === args.p_id) : undefined;
+      if (existing) {
+        existing.name = args.p_name.trim();
+        existing.points = args.p_points;
+        return json(existing);
+      }
+      const saved = { id: args.p_id ?? `p${String(presets.length + 1)}`, name: args.p_name.trim(), points: args.p_points };
+      presets.push(saved);
+      return json(saved);
+    }
+    if (url.includes("/rest/v1/rpc/remove_team_preset")) {
+      const id = (parsed as unknown as { p_id: string }).p_id;
+      presets.splice(presets.findIndex((p) => p.id === id), 1);
       return json(null);
     }
     if (url.includes("/rest/v1/rpc/score_class") || url.includes("/rest/v1/rpc/score_event")) {
@@ -120,8 +156,9 @@ export function fakeManageBackend(options: { role?: OrganizerRole } = {}): typeo
       const total = () => awards.filter((a) => a.attendee_id === person.id).reduce((sum, a) => sum + a.points, 0);
       const answer = (status: string, points: number, extra: object = {}) => json({ status, name: person.name, team: person.team ?? null, points, total: total(), ...extra });
       const place = args.p_session_ref ?? args.p_event_id ?? "";
-      if (scored.some((s) => s.attendee === person.id && s.place === place)) return answer("already", 0);
       const event = events.find((e) => e.id === args.p_event_id);
+      // A repeatable event (a battle, schema 28) scores every scan; everything else once per place.
+      if (!event?.repeatable && scored.some((s) => s.attendee === person.id && s.place === place)) return answer("already", 0);
       const start = args.p_start ? Date.parse(args.p_start) : undefined;
       // Schema 22: a class only within 20 minutes of its start.
       const at = Math.min(args.p_scanned_at ? Date.parse(args.p_scanned_at) : Date.now(), Date.now());

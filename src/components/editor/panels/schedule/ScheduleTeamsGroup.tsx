@@ -2,17 +2,14 @@
  * @file ScheduleTeamsGroup.tsx
  * @description Body of the Schedule tab's Teams group (shown only while Admin → App
  * mode → Teams & scores is on): the team list (names, points, WhatsApp group, colour,
- * emblem, logo, background artwork), a pointer to the Highlight section (the spot under the
- * points), and the live "Publish
- * scores" button. With a valid festival app backend the points go to the festival
- * project with the organizer's session (usePublishScores), so while signed out the
- * button is replaced by the same email-code sign-in as the Notifications tab
- * (FestivalSignIn). The publish state is owned by `SchedulePanel` (so the "sent at"
- * note survives opening a session's detail view). Editor-only.
+ * emblem, logo, background artwork) and a pointer to the Highlight section (the spot
+ * under the points). The team `points` here are the scoreboard's published baseline,
+ * baked into the app; live changes during the event are made in the app itself
+ * (/manage → Points → Team points, festival schema 27), which the installed app reads
+ * live. The editor no longer pushes ("publishes") team scores. Editor-only.
  */
-import { Radio, Shield } from "lucide-react";
+import { Shield } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ChromeItemList } from "@/components/editor/shared/ChromeItemList";
 import { InlineTitleInput } from "@/components/editor/shared/InlineTitleInput";
@@ -20,12 +17,10 @@ import { ColorField } from "@/components/editor/shared/ColorField";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { ImageUpload } from "@/components/editor/shared/ImageUpload";
 import { nextPaletteColor, removeTeamPatch, SCHEDULE_PALETTE, type ScheduleContent } from "@/lib/editor/schedule-editing";
-import type { usePublishScores } from "@/hooks/editor/use-publish-scores";
 import { useScheduleList, type ScheduleUpdate } from "./use-schedule-list";
 import { PanelNote } from "@/components/editor/shared/PanelNote";
 import { LIVE_SCORE_POINTS_MAX } from "@/lib/public/organizer-api";
 import { teamGroupUrl, teamPointsValue } from "@/lib/public/schedule";
-import { FestivalSignIn } from "../notifications/FestivalSignIn";
 
 interface TeamsGroupBodyProps {
   content: ScheduleContent;
@@ -33,10 +28,9 @@ interface TeamsGroupBodyProps {
   raw: Record<string, unknown>;
   pageId: string;
   update: ScheduleUpdate;
-  scores: ReturnType<typeof usePublishScores>;
 }
 
-export function TeamsGroupBody({ content, raw, pageId, update, scores }: TeamsGroupBodyProps) {
+export function TeamsGroupBody({ content, raw, pageId, update }: TeamsGroupBodyProps) {
   const { t } = useTranslation("editor");
   const list = useScheduleList(content.teams, "teams", update);
   return (
@@ -80,7 +74,7 @@ export function TeamsGroupBody({ content, raw, pageId, update, scores }: TeamsGr
                     placeholder={t("Optional")}
                   />
                 </FieldRow>
-                <FieldRow label={t("Points")} help={t("Shown on the scoreboard above the app's home menu.")}>
+                <FieldRow label={t("Points")} help={t("The scoreboard's starting points. Add points live during the event in the app (Points → Team points).")}>
                   <Input
                     type="number"
                     inputMode="numeric"
@@ -146,36 +140,10 @@ export function TeamsGroupBody({ content, raw, pageId, update, scores }: TeamsGr
       <PanelNote className="mt-2">
         {t("Optional: teams, houses or crews. Pick a team on a session to show it in the team's colours, and add a Teams section to show team cards. Deleting a team keeps its sessions.")}
       </PanelNote>
-      {content.teams.length > 0 && scores.needsSignIn && scores.api && (
-        <div className="mt-3 space-y-1.5" data-scores-sign-in>
-          <FestivalSignIn
-            api={scores.api}
-            intro={t("Live scores go to the festival's own project. Sign in with an organizer email to publish them: we email you a one-time code.")}
-          />
-        </div>
-      )}
-      {content.teams.length > 0 && !scores.needsSignIn && (
-        <div className="mt-3 space-y-1.5">
-          <Button
-            size="sm"
-            variant="outline"
-            className="w-full"
-            disabled={scores.state.status === "sending"}
-            onClick={() => { void scores.publish(content.teams); }}
-          >
-            <Radio className="mr-1 h-4 w-4" />
-            {scores.state.status === "sending" ? t("Publishing scores…") : t("Publish scores")}
-          </Button>
-          <PanelNote aria-live="polite">
-            {scores.state.status === "sent"
-              ? t("Scores sent at {{time}}. Open apps update within a minute.", {
-                  time: scores.state.at.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-                })
-              : scores.destination === "backend"
-                ? t("Sends only the points to the festival's project, signed in as {{email}}, and a copy to the media CDN for apps published before the project was connected; the installed app shows them live, without a full publish. The app must have been published once with Teams & scores on.", { email: scores.session?.email ?? "" })
-                : t("Sends only the points to the installed app, live, without a full publish. The app must have been published once with Teams & scores on.")}
-          </PanelNote>
-        </div>
+      {content.teams.length > 0 && (
+        <PanelNote className="mt-2">
+          {t("Add points to a team during the event in the app: Points → Team points. The installed app shows the new total within a minute.")}
+        </PanelNote>
       )}
     </>
   );
