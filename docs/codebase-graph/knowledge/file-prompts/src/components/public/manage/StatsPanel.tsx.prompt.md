@@ -6,7 +6,7 @@
   "path": "src/components/public/manage/StatsPanel.tsx",
   "purpose": "The admin Stats tab on /manage: a read-only roster overview (passes by category, dance-role split, app accounts linked, check-ins, public profiles) counted on the phone via computeManageStats from the attendees and tickets already loaded, so it needs no extra request.",
   "confidence": "heuristic",
-  "reviewed_hash": "cb93c4f9e354",
+  "reviewed_hash": "b67f2f866e12",
   "symbols": {
     "StatCard": {
       "purpose": "A titled card wrapping a divided list of StatRow rows.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/StatsPanel.tsx" language="tsx" blast_radius="medium" current_hash="cb93c4f9e354" review_status="verified">
+<file_context path="src/components/public/manage/StatsPanel.tsx" language="tsx" blast_radius="medium" current_hash="b67f2f866e12" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

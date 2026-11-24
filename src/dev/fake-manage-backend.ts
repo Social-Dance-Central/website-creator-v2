@@ -39,6 +39,7 @@ export function fakeManageBackend(options: { role?: OrganizerRole } = {}): typeo
     { id: "a4", name: "Dora Artist", email: "dora@example.com", ticket_id: null, wristband_id: null, profile_public: false, photo_url: null, bio: null, instagram: null, website: null, notes: null, wristband_attached_at: null, updated_at: new Date().toISOString(), ref: "D0RA4RT", kind: "ticket", user_id: null, link_method: null, checked_in_at: null, team: null, dance_role: "Follower", assigned_email: null },
     { id: "a5", name: "Eli Quest", email: null, ticket_id: null, wristband_id: null, profile_public: false, photo_url: null, bio: null, instagram: null, website: null, notes: null, wristband_attached_at: null, updated_at: new Date().toISOString(), ref: "E1QVE5T", kind: "ticket", user_id: null, link_method: null, checked_in_at: null, team: null, dance_role: "Leader", assigned_email: null },
     { id: "a3", name: "Carlos Lead", email: null, ticket_id: null, wristband_id: null, profile_public: false, photo_url: null, bio: null, instagram: null, website: null, notes: null, wristband_attached_at: null, updated_at: new Date().toISOString(), ref: "C4RL05D", kind: "guest", user_id: null, link_method: null, checked_in_at: null, team: "Spinvokers", dance_role: "Leader" },
+    { id: "a6", name: "Fede Staff", email: "fede@example.com", ticket_id: null, wristband_id: null, profile_public: false, photo_url: null, bio: null, instagram: null, website: null, notes: null, wristband_attached_at: null, updated_at: new Date().toISOString(), ref: "F3DE5TF", kind: "ticket", user_id: null, link_method: null, checked_in_at: null, team: "Eledancer", dance_role: null, assigned_email: null },
   ];
   const ticket = (id: string, attendee_id: string, external_id: string, ticket_type: string, pass_kind: string, status: Ticket["status"] = "valid"): Ticket => ({
     id, attendee_id, source: "tickettailor", external_id, order_ref: null, ticket_type, holder_name: null, holder_email: null, buyer_email: null, match_email: null, status, missing_since: null, email_changed_at: null,
@@ -52,6 +53,8 @@ export function fakeManageBackend(options: { role?: OrganizerRole } = {}): typeo
     // One buyer, two passes: Dora's own (Artist) and her friend Eli's (Quest Dancer).
     { ...ticket("t6", "a4", "TT-1004", "Artist", "Artist"), buyer_email: "dora@example.com", match_email: "dora@example.com" },
     { ...ticket("t7", "a5", "TT-1005", "Quest Dancer", "Full pass"), buyer_email: "dora@example.com", match_email: "dora@example.com" },
+    // A staff member: a full-pass role added by hand (STAFF-<ref>), door reads "Staff · Full pass".
+    ticket("t8", "a6", "STAFF-F3DE5TF", "Staff", "Full pass"),
   ];
   const awards: PointsAward[] = [{ id: 1, attendee_id: "a1", points: 5, reason: "Warm-up challenge", created_at: new Date().toISOString() }];
   const blocks: WristbandBlock[] = [{ wristband_id: "ABCDEFGN", reason: "lost", attendee_name: "Dani Old", blocked_at: new Date().toISOString() }];

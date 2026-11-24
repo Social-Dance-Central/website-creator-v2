@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/manage/manage-ui.ts",
-  "purpose": "Shared bits of the /manage screens: control classes, the site-language translator, the person search (incl. codes and tickets), pass kinds (Artist / Quest Dancer tickets count as a full pass), shared ticket emails, subtitles and formatRef.",
+  "purpose": "Shared bits of the /manage screens: control classes, the site-language translator, the person search (incl. codes and tickets), pass kinds (Artist / Quest Dancer / Staff tickets count as a full pass), shared ticket emails, subtitles and formatRef.",
   "confidence": "verified",
-  "reviewed_hash": "e4afd47e4d5f",
+  "reviewed_hash": "e5356286929f",
   "symbols": {
     "attendeeSubtitle": {
       "purpose": "Ticket types (or ids) of valid tickets, else the legacy ticket id, then the email.",
@@ -37,7 +37,7 @@
       "confidence": "verified"
     },
     "fullPassRoleOf": {
-      "purpose": "'Artist' or 'Quest Dancer' (also Guest Dancer) as the ticket type or pass kind writes it, else null.",
+      "purpose": "'Artist', 'Quest Dancer' (also Guest Dancer) or 'Staff' as the ticket type or pass kind writes it, else null.",
       "confidence": "verified"
     },
     "ghostButton": {
@@ -65,7 +65,7 @@
       "confidence": "verified"
     },
     "personTicketCategory": {
-      "purpose": "A person's pass category from their valid tickets: Artist then Quest Dancer win over participant; 'none' when no valid ticket.",
+      "purpose": "A person's pass category from their valid tickets: Artist then Quest Dancer then Staff win over participant; 'none' when no valid ticket.",
       "confidence": "verified"
     },
     "primaryButton": {
@@ -85,11 +85,11 @@
       "confidence": "verified"
     },
     "TicketCategory": {
-      "purpose": "A person's pass category: 'artist' | 'quest' | 'participant' | 'none'.",
+      "purpose": "A person's pass category: 'artist' | 'quest' | 'staff' | 'participant' | 'none'.",
       "confidence": "verified"
     },
     "ticketPassKind": {
-      "purpose": "A valid ticket's pass kind; an Artist or Quest Dancer ticket not labelled full counts as FULL_PASS.",
+      "purpose": "A valid ticket's pass kind; an Artist, Quest Dancer or Staff ticket not labelled full counts as FULL_PASS.",
       "confidence": "verified"
     },
     "useManageText": {
@@ -103,7 +103,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/manage-ui.ts" language="ts" blast_radius="high" current_hash="e4afd47e4d5f" review_status="verified">
+<file_context path="src/components/public/manage/manage-ui.ts" language="ts" blast_radius="high" current_hash="e5356286929f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -116,16 +116,16 @@
 - [fn] timeOf (exported) — "18:42" in the site language; "" without a time. [docstring]
 - [fn] matches (exported) — Search predicate: name, email, legacy ticket id, wristband, desk code (hyphen optional) and every ticket's id/order/holder/emails. [verified]
 - [fn] findByTicketCode (exported) — The person a scanned/typed ticket code belongs to: exact match, then ignoring case/spaces/hyphens; valid beats cancelled; legacy ticket_id counts. [verified]
-- [fn] fullPassRoleOf (exported) — 'Artist' or 'Quest Dancer' (also Guest Dancer) as the ticket type or pass kind writes it, else null. [verified]
-- [fn] ticketPassKind (exported) — A valid ticket's pass kind; an Artist or Quest Dancer ticket not labelled full counts as FULL_PASS. [verified]
-- [fn] passChoices (exported) — The passes to choose from when adding someone by hand: Battle pass, Full pass, and the two full-pass roles (Artist, Quest Dancer), each spelled with the project's own Battle/Full wording. [docstring]
+- [fn] fullPassRoleOf (exported) — 'Artist', 'Quest Dancer' (also Guest Dancer) or 'Staff' as the ticket type or pass kind writes it, else null. [verified]
+- [fn] ticketPassKind (exported) — A valid ticket's pass kind; an Artist, Quest Dancer or Staff ticket not labelled full counts as FULL_PASS. [verified]
+- [fn] passChoices (exported) — The passes to choose from when adding someone by hand: Battle pass, Full pass, and the full-pass roles (Artist, Quest Dancer, Staff), each spelled with the project's own Battle/Full wording. [docstring]
 - [fn] autoPassTicketId (exported) — The auto-generated ticket id for a role pass given by hand: the type prefix and the person's desk code. [docstring]
 - [fn] passKindsOf (exported) — Distinct pass kinds of a person's valid tickets (via ticketPassKind). [verified]
 - [fn] sharedTicketEmails (exported) — Ticket emails on more than one valid ticket (one buyer, several passes). [verified]
 - [fn] canGiveTicket (exported) — Schema 23: the door may give this person's ticket to a friend's email (no app account, a valid ticket whose email is on another valid ticket). [verified]
 - [fn] bandKindMismatch (exported) — True when a labelled band's kind is none of the person's kinds (both known). [verified]
 - [fn] danceRoleBucket (exported) — Buckets a free-text dance role (varied spellings) into leader/follower/rotation/other; null when unset. [verified]
-- [fn] personTicketCategory (exported) — A person's pass category from their valid tickets: Artist then Quest Dancer win over participant; 'none' when no valid ticket. [verified]
+- [fn] personTicketCategory (exported) — A person's pass category from their valid tickets: Artist then Quest Dancer then Staff win over participant; 'none' when no valid ticket. [verified]
 - [fn] rankedCounts — The entries of a name→count map, most first and ties by name. [docstring]
 - [fn] computeManageStats (exported) — Roster overview for the Stats tab: totals, dance-role buckets, pass categories, and linked/checked-in/public-profile counts, all from the attendees and tickets already on the phone. [verified]
 - [fn] attendeeSubtitle (exported) — Ticket types (or ids) of valid tickets, else the legacy ticket id, then the email. [verified]
@@ -199,8 +199,8 @@
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - canGiveTicket mirrors organizer_set_assigned_email()'s door rule (schema 23); the project enforces it, the UI only hides the button.
-- Artist / Quest Dancer tickets are full passes for band matching (passKindsOf) and the pass bar (PersonPass.passesOf).
-- passChoices returns PassChoice[] (schema 15): Battle, Full, and the two full-pass roles. A role pass carries ticketType "Artist"/"Quest Dancer" (= ARTIST_TICKET_TYPE / QUEST_DANCER_TICKET_TYPE, matched by fullPassRoleOf) with passKind = the full-pass spelling, and an autoIdPrefix; autoPassTicketId(prefix, ref) builds its external id (`${prefix}-${ref}`). A plain pass has ticketType === passKind and no prefix.
+- Artist / Quest Dancer / Staff tickets are full passes for band matching (passKindsOf) and the pass bar (PersonPass.passesOf).
+- passChoices returns PassChoice[] (schema 15): Battle, Full, and the full-pass roles (Artist, Quest Dancer, Staff). A role pass carries ticketType "Artist"/"Quest Dancer"/"Staff" (= ARTIST_TICKET_TYPE / QUEST_DANCER_TICKET_TYPE / STAFF_TICKET_TYPE, matched by fullPassRoleOf) with passKind = the full-pass spelling, and an autoIdPrefix; autoPassTicketId(prefix, ref) builds its external id (`${prefix}-${ref}`). A plain pass has ticketType === passKind and no prefix.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
