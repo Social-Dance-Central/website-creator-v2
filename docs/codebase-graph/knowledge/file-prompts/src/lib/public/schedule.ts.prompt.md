@@ -139,6 +139,7 @@ The schedule model carries no logo override (the admin Instagram export's `expor
 - <- src/components/public/account/AppAccount.tsx::AppAccount (calls, medium)
 - <- src/components/public/AppScoreboard.tsx::AppScoreboard (calls, medium)
 - <- src/components/public/manage/AttendeeDetail.tsx::AttendeeDetail (calls, medium)
+- <- src/components/public/manage/ScorePanel.tsx::ScorePanel (calls, medium)
 - <- src/components/public/manage/Workspace.tsx::ListWorkspace (calls, medium)
 - <- src/components/public/PublicLanding.tsx::PublicLanding (calls, medium)
 - <- src/components/public/sections/schedule/ScheduleDayGrid.tsx::ScheduleDayGrid (calls, medium)
@@ -150,8 +151,6 @@ The schedule model carries no logo override (the admin Instagram export's `expor
 - <- src/components/public/sections/SectionRenderer.tsx::SectionRenderer (calls, medium)
 - <- src/components/public/sections/SessionListSection.tsx::SessionListSection (calls, medium)
 - <- src/components/public/sections/TeamsSection.tsx::TeamsSection (calls, medium)
-- <- src/hooks/editor/use-publish-scores.ts::outOfBoundsTeam (calls, medium)
-- <- src/hooks/editor/use-publish-scores.ts::teamPoints (calls, medium)
 - <- src/lib/public/schedule-plan.ts::planScheduleDay (calls, medium)
 - <- src/lib/public/schedule-plan.ts::trackHeaders (calls, medium)
 - <- src/lib/public/schedule-share-image.ts::layoutContent (calls, medium)
@@ -169,6 +168,7 @@ The schedule model carries no logo override (the admin Instagram export's `expor
 - <- src/components/editor/section-editors/section-editor-props.ts (imports, medium)
 - <- src/components/editor/section-editors/SessionListEditor.tsx (imports, medium)
 - <- src/components/public/account/account-ui.ts (imports, medium)
+- <- src/components/public/account/AccountHome.tsx (imports, medium)
 - …and 31 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
@@ -210,6 +210,7 @@ The schedule model carries no logo override (the admin Instagram export's `expor
 - src/components/editor/section-editors/__tests__/SessionListEditor.test.tsx
 - src/components/public/__tests__/app-chrome-i18n.test.tsx
 - src/components/public/account/__tests__/AccountSheet.test.tsx
+- src/components/public/manage/__tests__/TeamPointsPanel.test.tsx
 - src/components/public/manage/__tests__/announcements-panel.test.tsx
 - src/components/public/sections/__tests__/SectionRenderer.schedule-memo.test.tsx
 - src/components/public/sections/__tests__/SessionListSection.test.tsx

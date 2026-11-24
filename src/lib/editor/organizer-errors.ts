@@ -8,9 +8,8 @@
  * `reason`, then the error `kind` (network, sign-in, not an organizer, conflict, busy,
  * server). Every client-side input check in organizer-api.ts carries a reason (pinned by
  * organizer-errors.test.ts); an "invalid" error with neither a reason nor a backend code
- * keeps its own message. Used by "Publish scores" (`use-publish-scores.ts`), the
- * Notifications panel (`Announcements.tsx` `describeError`) and the organizer sign-in
- * (`FestivalSignIn.tsx`). Editor-only.
+ * keeps its own message. Used by the Notifications panel (`Announcements.tsx`
+ * `describeError`) and the organizer sign-in (`FestivalSignIn.tsx`). Editor-only.
  */
 import { i18nextEditor } from "@/i18n/i18n";
 import { LIVE_SCORE_POINTS_MAX, LIVE_SCORE_TEAMS_MAX, MAX_CODES_PER_BATCH, OrganizerApiError } from "@/lib/public/organizer-api";

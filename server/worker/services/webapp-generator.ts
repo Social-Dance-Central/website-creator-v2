@@ -607,14 +607,13 @@ export async function generateWebapp(
     };
     const plugins = resolveAppPlugins(pageRecord, pluginContext);
     // App mode + Teams & scores: where server.js's /api/live-scores reads the scoreboard,
-    // fixed for this build until the next publish. The editor's "Publish scores"
-    // (use-publish-scores.ts) writes the project AND the CDN copy when the page has a
-    // valid backend, so a build baked before the backend existed keeps updating:
+    // fixed for this build until the next publish. Admins change team scores live in the
+    // app (/manage → Points → Team points, schema 27 `adjust_team_score`), which writes
+    // the festival project's live_scores tables:
     //  - a valid app backend (resolveAppBackendConfig; Teams & scores does NOT need the
-    //    Notifications plugin) → the festival project's live_scores tables, which the
-    //    organizer writes; server.js reads them with the baked anon key (`liveScores`);
-    //  - otherwise → the media-CDN JSON the editor's server writes (needs R2; the no-R2
-    //    fallback has no live scores).
+    //    Notifications plugin) → the festival project's live_scores tables; server.js
+    //    reads them with the baked anon key (`liveScores`);
+    //  - otherwise → the media-CDN JSON (needs R2; the no-R2 fallback has no live scores).
     const liveScoresFromBackend = plugins.teams.ready && appBackendPublic !== null;
     const liveScoresUrl =
       !liveScoresFromBackend && isR2Configured() && plugins.teams.ready && typeof pageRecord.id === "string"

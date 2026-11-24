@@ -2,13 +2,12 @@
  * SchedulePanel tests: create-schedule flow, the session master → detail editor,
  * and structural edits, against a real editor store.
  */
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { axe } from "vitest-axe";
 import "vitest-axe/extend-expect";
 import { SchedulePanel } from "../SchedulePanel";
-import { resetFestivalOrganizerClients } from "@/hooks/editor/use-festival-organizer";
 import { createEditorStore } from "@/store/editor-store";
 import { useUIStore } from "@/store";
 import { SCHEDULE_PALETTE, readScheduleContent, scheduleSections } from "@/lib/editor/schedule-editing";
@@ -238,10 +237,8 @@ describe("SchedulePanel", () => {
     ]);
   });
 
-  it("shows and publishes imported string points like the app reads them", async () => {
+  it("shows imported string points like the app reads them", async () => {
     const user = userEvent.setup();
-    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: () => Promise.resolve({ updatedAt: "x" }) });
-    vi.stubGlobal("fetch", fetchMock);
     const sections = seeded();
     const scheduleSection = sections[1] as Section & { content: Record<string, unknown> };
     scheduleSection.content.teams = [{ id: " reds ", name: "Reds", points: "12" }];
@@ -250,10 +247,6 @@ describe("SchedulePanel", () => {
     renderPanel(store);
     await user.click(screen.getByRole("button", { name: /^Teams/ }));
     expect(screen.getByLabelText("Team 1 points")).toHaveValue(12);
-    await user.click(screen.getByRole("button", { name: /Publish scores/ }));
-    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
-    expect(JSON.parse(init.body as string)).toEqual({ pageId: "p1", points: { reds: 12 } });
-    vi.unstubAllGlobals();
   });
 
   it("edits a team's scoreboard points", async () => {
@@ -283,77 +276,6 @@ describe("SchedulePanel", () => {
     slider.focus();
     fireEvent.keyDown(slider, { key: "ArrowRight" });
     expect(scheduleContent(store).artists.map((a) => a.size)).toEqual([125, undefined]);
-  });
-
-  it("publishes only the team points to the live app", async () => {
-    const user = userEvent.setup();
-    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: () => Promise.resolve({ updatedAt: "x" }) });
-    vi.stubGlobal("fetch", fetchMock);
-    const store = makeStore(seeded(), { app_teams: true });
-    renderPanel(store);
-    await user.click(screen.getByRole("button", { name: /^Teams/ }));
-    expect(screen.queryByRole("button", { name: /Publish scores/ })).not.toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: /Add team/ }));
-    await user.type(screen.getByLabelText("Team 1 points"), "42");
-    await user.click(screen.getByRole("button", { name: /Publish scores/ }));
-
-    const teamId = scheduleContent(store).teams[0]?.id ?? "";
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
-    expect(url).toBe("/api/v1/live-scores");
-    expect(JSON.parse(init.body as string)).toEqual({ pageId: "p1", points: { [teamId]: 42 } });
-    expect(await screen.findByText(/Scores sent at/)).toBeInTheDocument();
-    vi.unstubAllGlobals();
-  });
-
-  describe("with a valid festival app backend (Teams & scores needs no Notifications)", () => {
-    const BACKEND = { app_teams: true, app_backend_url: "https://abcdefghijklmnopqrst.supabase.co", app_backend_anon_key: "sb_publishable_anon" };
-    beforeEach(() => { resetFestivalOrganizerClients(); });
-    afterEach(() => { vi.unstubAllGlobals(); });
-
-    it("offers the organizer email-code sign-in instead of the button while signed out", async () => {
-      const user = userEvent.setup();
-      const fetchMock = vi.fn();
-      vi.stubGlobal("fetch", fetchMock);
-      renderPanel(makeStore(seeded(), BACKEND));
-      await user.click(screen.getByRole("button", { name: /^Teams/ }));
-      await user.click(screen.getByRole("button", { name: /Add team/ }));
-      expect(screen.queryByRole("button", { name: /Publish scores/ })).not.toBeInTheDocument();
-      expect(screen.getByText(/Live scores go to the festival's own project/)).toBeInTheDocument();
-      expect(screen.getByLabelText("Organizer email")).toBeInTheDocument();
-      expect(fetchMock).not.toHaveBeenCalled();
-    });
-
-    it("signed in, writes the points into the festival project and the media-CDN copy for older builds", async () => {
-      const user = userEvent.setup();
-      localStorage.setItem("sdc-organizer-session:abcdefghijklmnopqrst.supabase.co", JSON.stringify({ accessToken: "org", refreshToken: "r", expiresAt: 9_999_999_999, email: "org@fest.test" }));
-      const calls: { method: string; url: string; body?: string; auth?: string }[] = [];
-      vi.stubGlobal("fetch", vi.fn(async (input: string, init?: RequestInit) => {
-        calls.push({ method: init?.method ?? "GET", url: input.replace(BACKEND.app_backend_url, ""), body: init?.body as string | undefined, auth: (init?.headers as Record<string, string> | undefined)?.Authorization });
-        if (input.includes("/rest/v1/rpc/publish_live_scores")) return new Response(JSON.stringify("2026-11-05T20:00:00.123456+00:00"), { status: 200, headers: { "content-type": "application/json" } });
-        return new Response(null, { status: 204 });
-      }));
-      const store = makeStore(seeded(), BACKEND);
-      renderPanel(store);
-      await user.click(screen.getByRole("button", { name: /^Teams/ }));
-      await user.click(screen.getByRole("button", { name: /Add team/ }));
-      await user.type(screen.getByLabelText("Team 1 points"), "42");
-      expect(screen.getByText(/signed in as org@fest.test/)).toBeInTheDocument();
-      await user.click(screen.getByRole("button", { name: /Publish scores/ }));
-      expect(await screen.findByText(/Scores sent at/)).toBeInTheDocument();
-      const teamId = scheduleContent(store).teams[0]?.id ?? "";
-      const project = calls.filter((c) => c.url.startsWith("/rest/v1/"));
-      // Schema 13: one call, one transaction (organizer-api.test.ts covers the schema-12 fallback).
-      expect(project.map((c) => `${c.method} ${c.url.split("?")[0] ?? ""}`)).toEqual(["POST /rest/v1/rpc/publish_live_scores"]);
-      expect(JSON.parse(project[0]?.body ?? "{}")).toEqual({ points: { [teamId]: 42 } });
-      expect(project.every((c) => c.auth === "Bearer org")).toBe(true);
-      // The CDN copy goes through the editor's server with the EDITOR session, never the organizer token.
-      const cdn = calls.filter((c) => c.url === "/api/v1/live-scores");
-      expect(cdn).toHaveLength(1);
-      expect(cdn[0]?.auth).toBe("Bearer t");
-      expect(JSON.parse(cdn[0]?.body ?? "{}")).toEqual({ pageId: "p1", points: { [teamId]: 42 } });
-      expect(calls).toHaveLength(2);
-    });
   });
 
   it("adds a level and assigns it to a session; the filters switch is a display option", async () => {

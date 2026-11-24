@@ -1470,7 +1470,7 @@ describe("ManageApp: door, score and the points scanner (schemas 21-22)", () => 
     await user.type(within(settings).getByLabelText("Event name"), "Friday battle");
     await user.type(within(settings).getByLabelText("Points"), "50");
     await user.click(within(settings).getByRole("button", { name: /Add event/ }));
-    expect(api.savePointsEvent).toHaveBeenCalledWith({ name: "Friday battle", points: 50 });
+    expect(api.savePointsEvent).toHaveBeenCalledWith({ name: "Friday battle", points: 50, repeatable: false });
     expect(await within(settings).findByText("Friday battle")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /Special event/ }));
     await user.click(await screen.findByRole("button", { name: /Friday battle/ }));

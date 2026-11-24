@@ -3,8 +3,8 @@
 <!-- META:BEGIN -->
 ```json
 {
-  "path": "src/hooks/editor/__tests__/use-publish-scores.test.tsx",
-  "purpose": "Verify live score publishing request shape and success, HTTP and network failure states.",
+  "path": "src/components/public/manage/__tests__/TeamPointsPanel.test.tsx",
+  "purpose": "Unit tests for TeamPointsPanel: lists teams with totals, adds preset/typed points to a team, and manages the quick-button presets, against a fake OrganizerApi.",
   "confidence": "verified",
   "symbols": {},
   "edges_extra": [],
@@ -13,19 +13,18 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/__tests__/use-publish-scores.test.tsx" language="tsx" template="light">
+<file_context path="src/components/public/manage/__tests__/TeamPointsPanel.test.tsx" language="tsx" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->
-- src/hooks/editor/use-publish-scores.ts
-- src/i18n/i18n.ts
+- src/components/public/manage/TeamPointsPanel.tsx
 - src/lib/public/organizer-api.ts
+- src/lib/public/schedule.ts
 <!-- AUTO:END covers -->
 </covers>
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
-Run `npx vitest run src/hooks/editor/__tests__/use-publish-scores.test.tsx`. Deterministic: no real network, no sleeps.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

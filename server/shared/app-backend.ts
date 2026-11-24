@@ -23,7 +23,7 @@
 import { base64UrlToBytes } from "./base64url.js";
 
 /** `app_schema_version` the editor expects the festival project to be at (supabase-app/migrations). */
-export const EXPECTED_APP_SCHEMA_VERSION = 26;
+export const EXPECTED_APP_SCHEMA_VERSION = 28;
 
 /** Every table the app schema creates; the health check requires RLS on each one. */
 export const APP_BACKEND_TABLES = [
@@ -50,6 +50,8 @@ export const APP_BACKEND_TABLES = [
   "points_settings",
   "points_events",
   "team_groups",
+  "team_points_presets",
+  "team_points_awards",
 ] as const;
 
 /** Hosted Supabase project URLs: `https://<20-char project ref>.supabase.co`. */

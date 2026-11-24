@@ -13,7 +13,7 @@ DECLARE
 BEGIN
   FOREACH f IN ARRAY ARRAY[
     'public.score_class(text,text,text,text,timestamptz,timestamptz,uuid,timestamptz)', 'public.score_event(text,uuid,uuid)', 'public.score_setup()',
-    'public.set_class_points(int)', 'public.save_points_event(uuid,text,int)', 'public.remove_points_event(uuid)', 'public.is_app_scorer()'
+    'public.set_class_points(int)', 'public.save_points_event(uuid,text,int,boolean)', 'public.remove_points_event(uuid)', 'public.is_app_scorer()'
   ] LOOP
     PERFORM test_support.assert_true(NOT has_function_privilege('anon', f, 'EXECUTE') AND has_function_privilege('authenticated', f, 'EXECUTE'), f || ' is for signed-in sessions only');
   END LOOP;
@@ -127,7 +127,7 @@ INSERT INTO test_support.vars VALUES ('battle', public.save_points_event(NULL, '
 SELECT test_support.assert_error($q$SELECT public.save_points_event(NULL, 'friday battle', 20)$q$, '23505', 'event_exists');
 SELECT test_support.assert_error($q$SELECT public.save_points_event(gen_random_uuid(), 'Ghost', 20)$q$, '22023', 'event_gone');
 SELECT test_support.assert_true(
-  public.score_setup() -> 'events' = jsonb_build_array(jsonb_build_object('id', (SELECT value FROM test_support.vars WHERE name = 'battle'), 'name', 'Friday battle', 'points', 50)),
+  public.score_setup() -> 'events' = jsonb_build_array(jsonb_build_object('id', (SELECT value FROM test_support.vars WHERE name = 'battle'), 'name', 'Friday battle', 'points', 50, 'repeatable', false)),
   'the admin sees the events');
 DO $$
 DECLARE
@@ -152,6 +152,28 @@ $$;
 SELECT test_support.assert_error(format('SELECT public.remove_points_event(%L)', (SELECT value FROM test_support.vars WHERE name = 'battle')), '23503', 'event_has_points');
 SELECT public.remove_points_event((public.save_points_event(NULL, 'Saturday battle', 30) ->> 'id')::uuid);
 SELECT test_support.assert_true(jsonb_array_length(public.score_setup() -> 'events') = 1, 'an event without points is removed');
+-- A repeatable event (schema 28): the same person scores it every scan; a retry still counts once.
+DO $$
+DECLARE
+  rep uuid := (public.save_points_event(NULL, 'Winning a Battle', 5, true) ->> 'id')::uuid;
+  r jsonb;
+  t0 int;
+BEGIN
+  PERFORM test_support.assert_true(
+    (SELECT e ->> 'repeatable' FROM jsonb_array_elements(public.score_setup() -> 'events') e WHERE e ->> 'id' = rep::text) = 'true',
+    'a repeatable event is marked repeatable');
+  r := public.score_event('SC0RE002', rep, 'd0000000-0000-4000-8000-000000000001');
+  PERFORM test_support.assert_true(r ->> 'status' = 'scored' AND (r ->> 'points')::int = 5, 'a repeatable event scores: ' || r::text);
+  t0 := (r ->> 'total')::int;
+  r := public.score_event('SC0RE002', rep, 'd0000000-0000-4000-8000-000000000002');
+  PERFORM test_support.assert_true(r ->> 'status' = 'scored' AND (r ->> 'points')::int = 5 AND (r ->> 'total')::int = t0 + 5, 'a repeatable event scores again for the same person: ' || r::text);
+  r := public.score_event('SC0RE002', rep, 'd0000000-0000-4000-8000-000000000002');
+  PERFORM test_support.assert_true(r ->> 'status' = 'scored' AND (r ->> 'total')::int = t0 + 5, 'the same client_ref does not double-score a repeatable event: ' || r::text);
+  -- Leave the event list as the assertions above expect (remove_points_event needs no awards).
+  DELETE FROM public.points_awards WHERE event_id = rep;
+  PERFORM public.remove_points_event(rep);
+END;
+$$;
 -- Hand-given points stay as they were.
 SELECT test_support.assert_true(public.award_points(test_support.person('Tia Twice'), 3, 'Helped') = 48, 'manual awards still add');
 RESET ROLE;
@@ -197,6 +219,69 @@ SELECT public.set_team_group('blue', ARRAY['Blue House'], '');
 SELECT test_support.assert_true(jsonb_array_length(public.team_groups()) = 1, 'an empty link clears it');
 SELECT test_support.act('b0000000-0000-4000-8000-000000000002', false);
 SELECT test_support.assert_true(public.my_festival_pass() -> 'pass' -> 'team_group_url' = 'null'::jsonb, 'a cleared link is gone from the pass');
+
+-- ── Team points (schema 27): admins add points to a team's scoreboard ────────
+DO $$
+DECLARE
+  f text;
+BEGIN
+  FOREACH f IN ARRAY ARRAY[
+    'public.adjust_team_score(text,int,text,uuid)', 'public.team_points_setup()',
+    'public.save_team_preset(uuid,text,int)', 'public.remove_team_preset(uuid)'
+  ] LOOP
+    PERFORM test_support.assert_true(NOT has_function_privilege('anon', f, 'EXECUTE') AND has_function_privilege('authenticated', f, 'EXECUTE'), f || ' is for signed-in sessions only');
+  END LOOP;
+  PERFORM test_support.assert_true(
+    NOT has_table_privilege('authenticated', 'public.team_points_presets', 'SELECT') AND NOT has_table_privilege('authenticated', 'public.team_points_awards', 'SELECT'),
+    'team points are read through team_points_setup() only');
+END;
+$$;
+
+SET ROLE authenticated;
+SELECT test_support.act_org();
+-- Validation.
+SELECT test_support.assert_error($q$SELECT public.adjust_team_score('  ', 5, NULL, NULL)$q$, '22023', 'bad_team');
+SELECT test_support.assert_error($q$SELECT public.adjust_team_score('reds', 0, NULL, NULL)$q$, '22023', 'bad_points');
+SELECT test_support.assert_error($q$SELECT public.adjust_team_score('reds', 1001, NULL, NULL)$q$, '22023', 'bad_points');
+-- The first add creates the team's scoreboard row, the next ones move the running total.
+SELECT test_support.assert_true(
+  public.adjust_team_score('reds', 10, 'Floor points', NULL) = '{"team_id": "reds", "points": 10, "total": 10}'::jsonb,
+  'the first add creates the team at its points');
+SELECT test_support.assert_true(public.adjust_team_score('reds', 5, NULL, NULL) -> 'total' = '15'::jsonb, 'the next add increments the total');
+SELECT test_support.assert_true(public.adjust_team_score('reds', -3, NULL, NULL) -> 'total' = '12'::jsonb, 'a negative amount subtracts');
+-- Idempotent on client_ref: the same add sent twice counts once.
+SELECT public.adjust_team_score('blues', 7, NULL, '11111111-1111-4111-8111-111111111111');
+SELECT test_support.assert_true(
+  public.adjust_team_score('blues', 7, NULL, '11111111-1111-4111-8111-111111111111') -> 'total' = '7'::jsonb,
+  'the same client_ref does not add twice');
+-- The running total may not leave the scoreboard bounds (±1e9).
+UPDATE public.live_scores SET points = 1000000000 WHERE team_id = 'reds';
+SELECT test_support.assert_error($q$SELECT public.adjust_team_score('reds', 5, NULL, NULL)$q$, '22023', 'score_out_of_bounds');
+-- Presets (the quick buttons): unique name, listed, removable.
+SELECT test_support.assert_true(public.save_team_preset(NULL, 'Winning a Battle', 2) ? 'id', 'the admin adds a preset');
+SELECT test_support.assert_error($q$SELECT public.save_team_preset(NULL, 'winning a battle', 3)$q$, '23505', 'preset_exists');
+SELECT test_support.assert_true(
+  (public.team_points_setup() -> 'presets' -> 0 ->> 'name') = 'Winning a Battle', 'team_points_setup lists the preset');
+SELECT test_support.assert_true(
+  jsonb_array_length(public.team_points_setup() -> 'teams') >= 2, 'team_points_setup lists the teams with points');
+DO $$
+DECLARE
+  pid uuid := (public.team_points_setup() -> 'presets' -> 0 ->> 'id')::uuid;
+BEGIN
+  PERFORM public.remove_team_preset(pid);
+  IF jsonb_array_length(public.team_points_setup() -> 'presets') <> 0 THEN
+    RAISE EXCEPTION 'the preset was not removed';
+  END IF;
+END;
+$$;
+-- A scorer (not an organizer) is refused every team-points call.
+SELECT test_support.act('b0000000-0000-4000-8000-000000000014', false);
+SELECT test_support.assert_error($q$SELECT public.adjust_team_score('reds', 5, NULL, NULL)$q$, '42501', 'organizers only');
+SELECT test_support.assert_error($q$SELECT public.team_points_setup()$q$, '42501', 'organizers only');
+SELECT test_support.assert_error($q$SELECT public.save_team_preset(NULL, 'x', 1)$q$, '42501', 'organizers only');
+-- Leave the shared scoreboard as the earlier tests left it (rerun.sql expects only their two rows).
+SELECT test_support.act_org();
+DELETE FROM public.live_scores WHERE team_id IN ('reds', 'blues');
 RESET ROLE;
 
-SELECT 'app door + score roles (schema 21) and team groups (schema 24) tests passed';
+SELECT 'app door + score roles (schema 21), team groups (schema 24) and team points (schema 27) tests passed';

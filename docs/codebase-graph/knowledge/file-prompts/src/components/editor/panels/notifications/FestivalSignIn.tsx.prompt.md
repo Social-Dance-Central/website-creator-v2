@@ -58,9 +58,7 @@ Moved out of NotificationsPanel (live-scores PR) so ScheduleTeamsGroup can offer
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx::NotificationsPanel (calls, medium)
-- <- src/components/editor/panels/schedule/ScheduleTeamsGroup.tsx::TeamsGroupBody (calls, medium)
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx (imports, medium)
-- <- src/components/editor/panels/schedule/ScheduleTeamsGroup.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

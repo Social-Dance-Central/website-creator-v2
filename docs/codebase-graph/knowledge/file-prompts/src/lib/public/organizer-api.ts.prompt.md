@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/public/organizer-api.ts",
-  "purpose": "Client for the festival app backend (/manage, editor Notifications tab): organizer code sign-in, people, tickets, wristbands, codes, roles, points scanner, announcements, live scores.",
+  "purpose": "Client for the festival app backend (/manage, editor Notifications tab): organizer code sign-in, people, tickets, wristbands, codes, roles, points scanner (incl. repeatable events), team-points scoreboard adds + presets, announcements, live scores.",
   "confidence": "verified",
-  "reviewed_hash": "7ab3f1d057f1",
+  "reviewed_hash": "018aa4ca89a1",
   "symbols": {
     "appBackendFromPage": {
       "purpose": "The page's published backend {url, anonKey}, or null unless resolveAppBackendConfig accepts it (local CLI gateway only in a Vite dev build).",
@@ -55,7 +55,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/organizer-api.ts" language="ts" blast_radius="high" current_hash="7ab3f1d057f1" review_status="verified">
+<file_context path="src/lib/public/organizer-api.ts" language="ts" blast_radius="high" current_hash="018aa4ca89a1" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -138,14 +138,15 @@ Wave 8 (2026-11-06): the session store DEFAULTS to a new memory-only store (crea
 - <- src/components/public/manage/ScoreSettings.tsx::ScoreSettings (calls, medium)
 - <- src/components/public/manage/SignIn.tsx::SignIn (calls, medium)
 - <- src/components/public/manage/TeamPanel.tsx::TeamPanel (calls, medium)
+- <- src/components/public/manage/TeamPointsPanel.tsx::AddToTeam (calls, medium)
+- <- src/components/public/manage/TeamPointsPanel.tsx::TeamPointsPanel (calls, medium)
+- <- src/components/public/manage/TeamPointsPanel.tsx::TeamPresets (calls, medium)
 - <- src/components/public/manage/use-manage-data.ts::useManageData (calls, medium)
 - <- src/components/public/manage/use-score-queue.ts::useScoreQueue (calls, medium)
 - <- src/components/public/manage/Workspace.tsx::useTeamRole (calls, medium)
 - <- src/components/public/manage/Workspace.tsx::Workspace (calls, medium)
 - <- src/hooks/editor/use-festival-organizer.ts::festivalOrganizerApi (calls, medium)
 - <- src/hooks/editor/use-festival-organizer.ts::useOrganizerSessionOf (calls, medium)
-- <- src/hooks/editor/use-publish-scores.ts::outOfBoundsTeam (calls, medium)
-- <- src/hooks/editor/use-publish-scores.ts::usePublishScores (calls, medium)
 - <- src/hooks/public/use-organizer-session.ts::useOrganizerSession (calls, medium)
 - <- src/lib/public/manage-sync.ts::loadSnapshot (calls, medium)
 - <- src/pages/DevManagePreview.tsx::DevManagePreview (calls, medium)
@@ -155,8 +156,7 @@ Wave 8 (2026-11-06): the session store DEFAULTS to a new memory-only store (crea
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx (imports, medium)
 - <- src/components/editor/panels/notifications/TicketImport.tsx (imports, medium)
 - <- src/components/editor/panels/schedule/ScheduleTeamsGroup.tsx (imports, medium)
-- <- src/components/public/manage/AnnouncementsPanel.tsx (imports, medium)
-- …and 32 more — query the graph parts for the full list
+- …and 33 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -196,9 +196,9 @@ Wave 8 (2026-11-06): the session store DEFAULTS to a new memory-only store (crea
 - src/components/editor/panels/notifications/__tests__/NotificationsPanel.test.tsx
 - src/components/editor/panels/notifications/__tests__/TicketImport.test.tsx
 - src/components/public/manage/__tests__/ManageApp.test.tsx
+- src/components/public/manage/__tests__/TeamPointsPanel.test.tsx
 - src/components/public/manage/__tests__/announcements-panel.test.tsx
 - src/components/public/manage/__tests__/manage-stats.test.ts
-- src/hooks/editor/__tests__/use-publish-scores.test.tsx
 - src/hooks/public/__tests__/use-organizer-session.test.tsx
 - src/lib/editor/__tests__/organizer-errors.test.ts
 - src/lib/public/__tests__/live-scores-bounds.parity.test.ts

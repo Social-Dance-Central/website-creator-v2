@@ -225,17 +225,45 @@ export function organizerRoleOf(value: unknown): OrganizerRole | null {
   return value === "admin" || value === "door" || value === "score" ? value : null;
 }
 
-/** A special event (a battle) and the points it gives each person once (schema 21). */
+/** A special event (a battle) and the points it gives a person (schema 21; `repeatable` schema 28). */
 export interface PointsEvent {
   id: string;
   name: string;
   points: number;
+  /** Schema 28: give the points on every scan (a battle), not once per person. */
+  repeatable?: boolean;
 }
 
 /** What the points scanner needs (schema 21): the points one class gives, and (admins) the events. */
 export interface ScoreSetup {
   classPoints: number;
   events: PointsEvent[];
+}
+
+/** A preset amount for a team-points quick button (schema 27). */
+export interface TeamPreset {
+  id: string;
+  name: string;
+  points: number;
+}
+
+/** A team's current scoreboard total (schema 27). */
+export interface TeamScore {
+  teamId: string;
+  points: number;
+}
+
+/** What the /manage team-points screen needs (schema 27): the presets and every team's current total. */
+export interface TeamPointsSetup {
+  presets: TeamPreset[];
+  teams: TeamScore[];
+}
+
+/** Adjusting a team's score returns (schema 27) the delta added and the team's new total. */
+export interface TeamScoreResult {
+  teamId: string;
+  points: number;
+  total: number;
 }
 
 /** A class of the published schedule a scan is for: `sessionRef` = `<schedule section id>/<session id>`, times ISO. */
@@ -1069,7 +1097,9 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
     /** What the points scanner needs (schema 21; `needs_setup` before it). */
     async scoreSetup(): Promise<ScoreSetup> {
       const data = (await scoreRpc("score_setup", {})) as { class_points?: unknown; events?: unknown } | null;
-      const events = Array.isArray(data?.events) ? (data.events as PointsEvent[]) : [];
+      const events = Array.isArray(data?.events)
+        ? (data.events as PointsEvent[]).map((e) => ({ id: e.id, name: e.name, points: e.points, repeatable: e.repeatable === true }))
+        : [];
       return { classPoints: typeof data?.class_points === "number" ? data.class_points : 0, events };
     },
 
@@ -1112,12 +1142,12 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
       return typeof data === "number" ? data : points;
     },
 
-    /** Add (no id) or change a special event (admins, schema 21). */
-    async savePointsEvent(event: { id?: string; name: string; points: number }): Promise<PointsEvent> {
+    /** Add (no id) or change a special event (admins, schema 21; `repeatable` schema 28). */
+    async savePointsEvent(event: { id?: string; name: string; points: number; repeatable?: boolean }): Promise<PointsEvent> {
       if (!Number.isInteger(event.points) || event.points < 1 || event.points > POINTS_AWARD_MAX) {
         throw new OrganizerApiError("invalid", 400, "Not a points award.", "", "bad_points", { max: String(POINTS_AWARD_MAX) });
       }
-      const data = await scoreRpc("save_points_event", { p_id: event.id ?? null, p_name: event.name, p_points: event.points });
+      const data = await scoreRpc("save_points_event", { p_id: event.id ?? null, p_name: event.name, p_points: event.points, p_repeatable: event.repeatable === true });
       if (!data || typeof data !== "object") throw new OrganizerApiError("server", 200, "The event was not returned after saving.");
       return data as PointsEvent;
     },
@@ -1125,6 +1155,52 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
     /** Remove a special event that gave no points yet (admins, schema 21; `event_has_points` otherwise). */
     async removePointsEvent(id: string): Promise<void> {
       await scoreRpc("remove_points_event", { p_id: id });
+    },
+
+    /** The team-points presets and every team's current scoreboard total (admins, schema 27; `needs_setup` before it). */
+    async teamPointsSetup(): Promise<TeamPointsSetup> {
+      const data = (await scoreRpc("team_points_setup", {})) as { presets?: unknown; teams?: unknown } | null;
+      const presets = Array.isArray(data?.presets) ? (data.presets as TeamPreset[]) : [];
+      const teams = Array.isArray(data?.teams)
+        ? (data.teams as { team_id: string; points: number }[]).map((t) => ({ teamId: t.team_id, points: t.points }))
+        : [];
+      return { presets, teams };
+    },
+
+    /**
+     * Add (or subtract) points to a team's scoreboard total (admins, schema 27). `clientRef`
+     * (a uuid) makes a retry count once; the published app shows the new total within a minute.
+     */
+    async adjustTeamScore(teamId: string, points: number, reason: string | null, clientRef: string): Promise<TeamScoreResult> {
+      if (!Number.isInteger(points) || points < -POINTS_AWARD_MAX || points > POINTS_AWARD_MAX || points === 0) {
+        throw new OrganizerApiError("invalid", 400, "Not a points amount.", "", "bad_points", { max: String(POINTS_AWARD_MAX) });
+      }
+      const data = (await scoreRpc("adjust_team_score", {
+        p_team_id: teamId,
+        p_points: points,
+        p_reason: reason,
+        p_client_ref: clientRef,
+      })) as { team_id?: unknown; points?: unknown; total?: unknown } | null;
+      return {
+        teamId: typeof data?.team_id === "string" ? data.team_id : teamId,
+        points: typeof data?.points === "number" ? data.points : points,
+        total: typeof data?.total === "number" ? data.total : 0,
+      };
+    },
+
+    /** Add (no id) or change a team-points preset (admins, schema 27). */
+    async saveTeamPreset(preset: { id?: string; name: string; points: number }): Promise<TeamPreset> {
+      if (!Number.isInteger(preset.points) || preset.points < -POINTS_AWARD_MAX || preset.points > POINTS_AWARD_MAX || preset.points === 0) {
+        throw new OrganizerApiError("invalid", 400, "Not a points amount.", "", "bad_points", { max: String(POINTS_AWARD_MAX) });
+      }
+      const data = await scoreRpc("save_team_preset", { p_id: preset.id ?? null, p_name: preset.name, p_points: preset.points });
+      if (!data || typeof data !== "object") throw new OrganizerApiError("server", 200, "The preset was not returned after saving.");
+      return data as TeamPreset;
+    },
+
+    /** Remove a team-points preset (admins, schema 27). */
+    async removeTeamPreset(id: string): Promise<void> {
+      await scoreRpc("remove_team_preset", { p_id: id });
     },
 
     /** Remove a team member (admins only; never the last admin). */

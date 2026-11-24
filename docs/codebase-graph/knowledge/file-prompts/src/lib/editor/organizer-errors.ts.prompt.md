@@ -41,10 +41,8 @@ OrganizerApiError messages are English (written for the exported /manage screens
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/notifications/Announcements.tsx::describeError (calls, medium)
 - <- src/components/editor/panels/notifications/FestivalSignIn.tsx::FestivalSignIn (calls, medium)
-- <- src/hooks/editor/use-publish-scores.ts::usePublishScores (calls, medium)
 - <- src/components/editor/panels/notifications/Announcements.tsx (imports, medium)
 - <- src/components/editor/panels/notifications/FestivalSignIn.tsx (imports, medium)
-- <- src/hooks/editor/use-publish-scores.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -72,7 +70,7 @@ OrganizerApiError messages are English (written for the exported /manage screens
 - src/lib/editor/__tests__/organizer-errors.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-`src/lib/editor/__tests__/organizer-errors.test.ts` (Spanish catalog, reason/kind mapping, Announcements' describeError delegates) and the Spanish toast case in `src/hooks/editor/__tests__/use-publish-scores.test.tsx`.
+`src/lib/editor/__tests__/organizer-errors.test.ts` (Spanish catalog, reason/kind mapping, Announcements' describeError delegates).
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

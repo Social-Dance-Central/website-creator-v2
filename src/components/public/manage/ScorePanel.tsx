@@ -15,17 +15,19 @@
  * Export-safe.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type SyntheticEvent } from "react";
-import { ChevronLeft, ChevronRight, Clock, QrCode, Swords } from "lucide-react";
+import { ChevronLeft, ChevronRight, Clock, QrCode, Swords, Trophy } from "lucide-react";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
 import { loadManageChoice, saveManageChoice } from "@/lib/public/manage-sync";
 import type { OrganizerApi, PointsEvent, ScoreSetup } from "@/lib/public/organizer-api";
 import { parsePassScan, PASS_QR_PREFIX } from "@/lib/public/pass-qr";
+import { scheduleFromSections } from "@/lib/public/schedule";
 import { nextClass, openClass, scoreRooms, scoreTimeZone, scoreWindow, type ScoreClassOption, type ScoreRoom } from "@/lib/public/score-classes";
 import { parseWristbandScan } from "@/lib/public/wristband-id";
 import type { Page } from "@/types";
 import { ErrorNotice } from "./ErrorNotice";
 import { QrScannerView } from "./QrScannerView";
 import { ScoreSettings } from "./ScoreSettings";
+import { TeamPointsPanel } from "./TeamPointsPanel";
 import { ghostButton, inputClass, primaryButton, useManageText, type ManageText } from "./manage-ui";
 import type { ManageDevice } from "./use-manage-data";
 import { useScoreQueue, type ScoreEntry } from "./use-score-queue";
@@ -119,6 +121,10 @@ export function ScorePanel({ api, page, device, admin }: { api: OrganizerApi; pa
   const now = useClock();
   const timeZone = useMemo(() => scoreTimeZone(page.app_timezone), [page.app_timezone]);
   const rooms = useMemo(() => scoreRooms(page.sections, { timeZone, language: lang }), [page.sections, timeZone, lang]);
+  const teams = useMemo(
+    () => scheduleFromSections(page.sections, { teams: true, mySchedule: false, timeZone, language: lang }).teams,
+    [page.sections, timeZone, lang],
+  );
   const queue = useScoreQueue(api, device);
 
   const [setup, setSetup] = useState<ScoreSetup | null>(null);
@@ -141,6 +147,7 @@ export function ScorePanel({ api, page, device, admin }: { api: OrganizerApi; pa
     saveManageChoice(device.store, device.key, "score-place", next);
   };
   const [browsingEvents, setBrowsingEvents] = useState(false);
+  const [showingTeams, setShowingTeams] = useState(false);
   // "10:20" in the festival's time zone.
   const clock = useMemo(() => new Intl.DateTimeFormat(lang, { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone }), [lang, timeZone]);
   const when = (option: ScoreClassOption) => `${option.dayLabel} · ${clock.format(scoreWindow(option).opens)}`;
@@ -347,6 +354,19 @@ export function ScorePanel({ api, page, device, admin }: { api: OrganizerApi; pa
     );
   }
 
+  // ── Team points (admins) ──
+  if (showingTeams && admin) {
+    return (
+      <TeamPointsPanel
+        api={api}
+        teams={teams}
+        onBack={() => {
+          setShowingTeams(false);
+        }}
+      />
+    );
+  }
+
   // ── Where are you scoring? ──
   return (
     <div className="flex flex-col gap-3" data-testid="score-places">
@@ -391,6 +411,22 @@ export function ScorePanel({ api, page, device, admin }: { api: OrganizerApi; pa
           <span className="min-w-0 flex-1">
             <span className="block text-base font-semibold">{text("scoreSpecialEvent")}</span>
             <span className="block text-sm text-muted-foreground">{text("scoreSpecialEventHint")}</span>
+          </span>
+          <ChevronRight className="h-5 w-5" aria-hidden="true" />
+        </button>
+      )}
+      {admin && (
+        <button
+          type="button"
+          className={choiceButton}
+          onClick={() => {
+            setShowingTeams(true);
+          }}
+        >
+          <Trophy className="h-5 w-5 shrink-0" aria-hidden="true" />
+          <span className="min-w-0 flex-1">
+            <span className="block text-base font-semibold">{text("scoreTeamPoints")}</span>
+            <span className="block text-sm text-muted-foreground">{text("scoreTeamPointsHint")}</span>
           </span>
           <ChevronRight className="h-5 w-5" aria-hidden="true" />
         </button>

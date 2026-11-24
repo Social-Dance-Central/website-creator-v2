@@ -151,16 +151,9 @@ describe("TeamsGroupBody", () => {
     { id: "t1", name: "Red", color: SCHEDULE_PALETTE[0], points: 12 },
     { id: "t2", name: "Blue", color: SCHEDULE_PALETTE[1] },
   ];
-  const publish = vi.fn();
-  const scores = (status: string, extra: object = {}) => ({ state: { status, ...extra }, publish }) as never;
-
-  function renderTeams(raw: Record<string, unknown> = {}, state = scores("idle"), withTeams: readonly Record<string, unknown>[] = teams) {
-    return render(<TeamsGroupBody content={content({ teams: withTeams, sessions: SESSIONS })} raw={raw} pageId="p1" update={update} scores={state} />);
+  function renderTeams(raw: Record<string, unknown> = {}, withTeams: readonly Record<string, unknown>[] = teams) {
+    return render(<TeamsGroupBody content={content({ teams: withTeams, sessions: SESSIONS })} raw={raw} pageId="p1" update={update} />);
   }
-
-  beforeEach(() => {
-    publish.mockReset();
-  });
 
   it("adds a team with the next palette colour", async () => {
     renderTeams();
@@ -216,20 +209,10 @@ describe("TeamsGroupBody", () => {
     expect(screen.getByText(/now lives in a Highlight section/)).toBeInTheDocument();
   });
 
-  it("publishes the current teams, and reflects the sending / sent states", async () => {
-    const { unmount } = renderTeams();
-    await userEvent.click(screen.getByRole("button", { name: "Publish scores" }));
-    expect(publish).toHaveBeenCalledTimes(1);
-    expect((publish.mock.calls[0]?.[0] as { id: string }[]).map((t) => t.id)).toEqual(["t1", "t2"]);
-    unmount();
-
-    const sending = renderTeams({}, scores("sending"));
-    const button = screen.getByRole("button", { name: "Publishing scores…" });
-    expect(button).toBeDisabled();
-    sending.unmount();
-
-    renderTeams({}, scores("sent", { at: new Date(2026, 10, 2, 9, 5) }));
-    expect(screen.getByText(/Scores sent at/)).toBeInTheDocument();
+  it("points to Team points in the app for live scoring", () => {
+    renderTeams();
+    expect(screen.getByText(/Add points to a team during the event in the app/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Publish scores" })).not.toBeInTheDocument();
   });
 
   it("saves the team's WhatsApp group with the page and flags a link that isn't a group invite", () => {
@@ -239,13 +222,12 @@ describe("TeamsGroupBody", () => {
     expect(update).toHaveBeenLastCalledWith({ teams: [teams[0], { ...teams[1], groupUrl: "https://chat.whatsapp.com/AbCdEfGhIj123?s=cl" }] });
     expect(screen.queryByText(/isn't a WhatsApp group invite/)).not.toBeInTheDocument();
     cleanup();
-    renderTeams({}, scores("idle"), [{ id: "t2", name: "Blue", groupUrl: "https://example.com/group" }]);
+    renderTeams({}, [{ id: "t2", name: "Blue", groupUrl: "https://example.com/group" }]);
     expect(screen.getByText(/isn't a WhatsApp group invite/)).toBeInTheDocument();
   });
 
-  it("hides the publish button when there are no teams", () => {
-    renderTeams({}, scores("idle"), []);
-    expect(screen.queryByRole("button", { name: "Publish scores" })).not.toBeInTheDocument();
+  it("shows no teams yet when there are none", () => {
+    renderTeams({}, []);
     expect(screen.getByText("No teams yet")).toBeInTheDocument();
   });
 });

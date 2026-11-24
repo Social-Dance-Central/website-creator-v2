@@ -10,7 +10,7 @@
  * collaborative path as the Sections tab's content editors (default language).
  *
  * This file is the composition: it owns the state that must survive opening a
- * session's detail view (chosen schedule, selected day, publish-scores status) and
+ * session's detail view (chosen schedule, selected day) and
  * renders one `PanelGroup` per group (`PanelList` reads their title/summary from its
  * direct children), whose bodies live in the sibling `Schedule*Group` files.
  */
@@ -26,7 +26,6 @@ import { newPageNodeOverrides, assignToPageNodePatch } from "@/lib/page-nodes";
 import { scheduleFromContent } from "@/lib/public/schedule";
 import { resolveAppConfig } from "@/lib/public/app-config";
 import { readScheduleContent, scheduleSections, starterScheduleContent } from "@/lib/editor/schedule-editing";
-import { usePublishScores } from "@/hooks/editor/use-publish-scores";
 import { useUIStore } from "@/store/ui-store";
 import type { EditorStoreApi } from "@/store";
 import type { Page, Section } from "@/types";
@@ -78,7 +77,6 @@ export function SchedulePanel({ page, storeApi }: SchedulePanelProps) {
   const [chosenId, setChosenId] = useState<string | null>(null);
   const [dayId, setDayId] = useState<string | null>(null);
   const [editingSessionId, setEditingSessionId] = useState<string | null>(null);
-  const scores = usePublishScores(page);
 
   const section = sections.find((s) => s.id === chosenId) ?? sections[0];
   const app = resolveAppConfig(page);
@@ -216,7 +214,7 @@ export function SchedulePanel({ page, storeApi }: SchedulePanelProps) {
             icon={Shield}
             summary={content.teams.length > 0 ? t("{{count}} teams", { count: content.teams.length }) : t("Optional")}
           >
-            <TeamsGroupBody content={content} raw={raw} pageId={page.id} update={update} scores={scores} />
+            <TeamsGroupBody content={content} raw={raw} pageId={page.id} update={update} />
           </PanelGroup>
         )}
 
