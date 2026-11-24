@@ -22,6 +22,11 @@ BEGIN
   IF public.public_profile_card('B0000006') ->> 'link_image' <> 'https://img.example/ana.png' THEN
     RAISE EXCEPTION 'the card does not return the stored link image';
   END IF;
+  -- The pre-existing House announcement (kind 'team') survived re-running setup.sql: migration
+  -- 0010's narrower kind check is `not valid`, so it does not re-reject it before 0025 widens it.
+  IF NOT EXISTS (SELECT 1 FROM public.announcements WHERE kind = 'team' AND title = 'House cheer') THEN
+    RAISE EXCEPTION 'the House announcement did not survive the setup.sql re-run';
+  END IF;
 END;
 $$;
 SELECT 'app schema upgrade (25 → 26) tests passed';
