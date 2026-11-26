@@ -910,6 +910,27 @@ describe("ManageApp: pass kinds and teams (schema 15)", () => {
     expect(api.updateAttendee.mock.calls[0]?.[1]).toMatchObject({ team: "Spinvokers", dance_role: "Follower" });
   });
 
+  it("gives the door a \"No team yet\" chip (not the admin filters) that toggles back to everyone", async () => {
+    const api = fakeApi(signed, people(), [], { tickets, role: "door" });
+    const user = userEvent.setup();
+    render(<ManageApp page={page} api={api} />);
+    await user.click(await screen.findByRole("button", { name: /Attendees/ }));
+    expect(await screen.findByRole("button", { name: /Jonas Becker/ })).toBeInTheDocument();
+    // The admin-only dropdowns stay hidden for the door.
+    expect(screen.queryByRole("combobox", { name: "Team" })).not.toBeInTheDocument();
+    const chip = screen.getByRole("button", { name: "No team yet (1)" });
+    expect(chip).toHaveAttribute("aria-pressed", "false");
+    await user.click(chip);
+    expect(screen.queryByRole("button", { name: /Jonas Becker/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Katharina Brandt/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Lena Vogel/ })).toBeInTheDocument();
+    const back = screen.getByRole("button", { name: "Show everyone" });
+    expect(back).toHaveAttribute("aria-pressed", "true");
+    await user.click(back);
+    expect(screen.getByRole("button", { name: /Jonas Becker/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "No team yet (1)" })).toBeInTheDocument();
+  });
+
   it("says at the scanner which pass and team the wearer has", async () => {
     const api = fakeApi(signed, people(), [], { tickets });
     const user = userEvent.setup();
