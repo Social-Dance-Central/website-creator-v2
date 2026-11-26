@@ -211,6 +211,7 @@ The schedule model carries no logo override (the admin Instagram export's `expor
 - src/components/public/__tests__/AppScoreboard.test.tsx
 - src/components/public/__tests__/app-chrome-i18n.test.tsx
 - src/components/public/account/__tests__/AccountSheet.test.tsx
+- src/components/public/manage/__tests__/PodiumReveal.test.tsx
 - src/components/public/manage/__tests__/TeamPointsPanel.test.tsx
 - src/components/public/manage/__tests__/announcements-panel.test.tsx
 - src/components/public/sections/__tests__/SectionRenderer.schedule-memo.test.tsx

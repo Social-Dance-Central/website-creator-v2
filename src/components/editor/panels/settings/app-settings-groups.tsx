@@ -143,6 +143,14 @@ export function buildAppSettingsGroups(page: Page, updatePage: (updates: Partial
           />
         </FieldRow>
       )}
+      {app.teams && (
+        <ImageUpload
+          label={t("Podium background (for the /podium big-screen reveal)")}
+          value={page.app_podium_background ?? ""}
+          onChange={(url) => { updatePage({ app_podium_background: url }); }}
+          pageId={page.id}
+        />
+      )}
       <PanelNote>
         {t("Page titles and their glow: Pages → a page → Page title.")}
       </PanelNote>

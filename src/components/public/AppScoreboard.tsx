@@ -106,13 +106,17 @@ function TeamCard({
         )}
         <div className="absolute inset-0 bg-gradient-to-b from-black/25 via-black/45 to-black/80" />
       </div>
-      <span
-        className="absolute -top-3 left-1/2 z-10 flex h-6 min-w-6 -translate-x-1/2 items-center justify-center rounded-full px-1.5 text-xs font-black"
-        style={{ backgroundColor: color, color: "var(--background)" }}
-      >
-        <span className="sr-only">{t("scoreRank", lang)} </span>
-        {rank}
-      </span>
+      {/* The rank badge is hidden along with the points: the number would give the
+          standings away before the reveal. */}
+      {!hidden && (
+        <span
+          className="absolute -top-3 left-1/2 z-10 flex h-6 min-w-6 -translate-x-1/2 items-center justify-center rounded-full px-1.5 text-xs font-black"
+          style={{ backgroundColor: color, color: "var(--background)" }}
+        >
+          <span className="sr-only">{t("scoreRank", lang)} </span>
+          {rank}
+        </span>
+      )}
       {team.emblem && <img {...scheduleImage(team.emblem, "emblem")} alt="" className="relative mt-1 h-10 w-auto" />}
       {/* Shrinks with the card (container units) so long names in wide display
           fonts ("SPINVOKERS" in Orbitron) fit on one line instead of truncating. */}
