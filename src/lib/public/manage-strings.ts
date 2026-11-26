@@ -313,6 +313,10 @@ const MANAGE_STRINGS = {
   noPass: { en: "No pass", es: "Sin pase", ca: "Sense passi" },
   teamName: { en: "Team {team}", es: "Equipo {team}", ca: "Equip {team}" },
   danceRole: { en: "Dance role", es: "Rol de baile", ca: "Rol de ball" },
+  noRole: { en: "No role", es: "Sin rol", ca: "Sense rol" },
+  roleLeader: { en: "Leader", es: "Líder", ca: "Líder" },
+  roleFollower: { en: "Follower", es: "Seguidor", ca: "Seguidor" },
+  roleRotation: { en: "Role rotation", es: "Rol rotativo", ca: "Rol rotatiu" },
   withoutTeam: { en: "No team yet ({count})", es: "Sin equipo aún ({count})", ca: "Encara sense equip ({count})" },
   showEveryone: { en: "Show everyone", es: "Mostrar a todos", ca: "Mostra tothom" },
   // Personal points (schema 16)

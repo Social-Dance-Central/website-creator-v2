@@ -6,7 +6,7 @@
   "path": "src/components/public/manage/AttendeeForm.tsx",
   "purpose": "Add/edit one attendee on /manage: name, email, team (from the list's teams) and dance role, Instagram, notes, and (for an Artist or Quest Dancer ticket) the public-profile Website + Link image override. Adding picks a pass (Battle/Full = door, takes the typed Ticket Tailor code; Full pass Artist/Quest Dancer = auto id ARTIST-/QUESTDANCER-), with the ticket id after the pass; the wristband and legacy ticket-id fields are editing-only. Profile flag read-only.",
   "confidence": "verified",
-  "reviewed_hash": "319652bc8327",
+  "reviewed_hash": "d30ebca6f850",
   "symbols": {
     "AttendeeForm": {
       "purpose": "Validates the wristband code locally, saves or deletes through the organizer API.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/AttendeeForm.tsx" language="tsx" blast_radius="medium" current_hash="319652bc8327" review_status="verified">
+<file_context path="src/components/public/manage/AttendeeForm.tsx" language="tsx" blast_radius="medium" current_hash="d30ebca6f850" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -66,6 +66,7 @@
 <!-- SEMANTIC:BEGIN invariants -->
 - 'Ticket given to (email)' shows only when the row has assigned_email (schema 18+); on save it calls api.setAssignedEmail ONLY when the value changed (after updateAttendee), never on create. assigned_email is never in the PATCH: organizers have no column grant on it.
 - The Website + Link image override fields (schema 26) show only when the person has an Artist OR Quest Dancer ticket (personTicketCategory(tickets) is "artist" or "quest") AND the row carries link_image_url (column present); website/link_image_url go into the PATCH only then, so a participant is never written. Artists usually get their link box from Schedule → Artists (that takes precedence); Quest Dancers aren't scheduled artists, so these are their only way to get one — hence the "(override)" labels. Needs `tickets` passed in (AttendeesPanel supplies them on the edit path).
+- The dance role (shown only when the project uses teams, like the Team select) is a dropdown, not free text: the choices are Leader/Follower/Role rotation, whose stored values ("Leader", "Follower", "Role Rotation") stay compatible with danceRoleBucket and existing data (no migration). An older free-text value matching none of the three is kept as an extra option so editing never silently overwrites it.
 - Adding (not editing) shows the Pass select (passChoices, schema 15): Battle pass, Full pass, Full pass Artist, Full pass Quest Dancer. A role pass (autoIdPrefix set) generates its own external id via autoPassTicketId(prefix, created.ref || id) and stores ticketType "Artist"/"Quest Dancer" with pass_kind = the full-pass spelling, so the door reads "Artist · Full pass"; a plain door pass uses the typed Ticket Tailor code, else the desk ref. The ticket-id field sits AFTER the pass and is hidden for a role pass (a hint replaces it). The wristband field and the legacy ticket-id field render only when editing — a new person's wristband is scanned later.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
