@@ -7,7 +7,7 @@
  * the list (what the search and filter show, uncapped) as CSV.
  * Export-safe.
  */
-import { useContext, useMemo, useState } from "react";
+import { useContext, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Download, RefreshCw, Search, UserPlus } from "lucide-react";
 import { findTeam } from "@/components/public/account/account-ui";
 import type { Attendee, OrganizerApi, Ticket } from "@/lib/public/organizer-api";
@@ -55,6 +55,15 @@ export function AttendeesPanel({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
   const [adding, setAdding] = useState(false);
+  // Opening a person unmounts the list, so remember the page scroll on the way in and
+  // put it back when we land on the list again (tapping back), instead of jumping to the top.
+  const savedScroll = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    if (!selectedId && !adding && savedScroll.current !== null) {
+      window.scrollTo(0, savedScroll.current);
+      savedScroll.current = null;
+    }
+  }, [selectedId, adding]);
   // Teams are set by name (schema 15): the ones already in the list are the choices; the
   // "no team yet" filter finds the people the desk still has to place.
   const [withoutTeamOnly, setWithoutTeamOnly] = useState(false);
@@ -195,6 +204,7 @@ export function AttendeesPanel({
               <button
                 type="button"
                 onClick={() => {
+                  savedScroll.current = window.scrollY;
                   setSelectedId(a.id);
                 }}
                 // The house colour as a stripe down the left edge (inset, so rows without a house line up).
