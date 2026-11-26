@@ -27,7 +27,7 @@ function startupChunks(site) {
 
 const LIMITS = {
   plain: { startup: "255 KB", total: "405 KB" },
-  app: { startup: "263 KB", total: "503 KB" },
+  app: { startup: "263 KB", total: "509 KB" },
 };
 
 module.exports = Object.entries(LIMITS).flatMap(([site, limit]) => [

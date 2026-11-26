@@ -167,3 +167,10 @@ Raised on 2026-11-26 for the hide-points toggle + big-screen podium reveal: the 
 | --- | --- | --- |
 | plain (blog) | 255 | 400 -> 405 |
 | app-mode | 263 | 503 |
+
+Raised on 2026-11-26 for editing scheduled announcements on /manage: the lazy `/manage` chunk's AnnouncementsPanel gains the edit flow (prefilled composer, `updateAnnouncement`, an Edit button + Pencil icon) and its en/es/ca strings; attendees never load it, so the app-mode startup is unchanged (251.21 KB) and plain is untouched. Clean local build of this PR: app-mode total 503.49 KB against the 503 KB cap. Re-set to measured + ~5 KB:
+
+| Site | Startup cap | Total cap |
+| --- | --- | --- |
+| plain (blog) | 255 | 405 |
+| app-mode | 263 | 503 -> 509 |

@@ -40,6 +40,8 @@ const BY_REASON: Record<string, ManageStringKey> = {
   bad_name: "errInvalidName",
   already_linked: "errAlreadyLinked",
   ticket_not_shared: "errTicketNotShared",
+  announcement_sent: "errAnnSent",
+  kind_unsupported: "errAnnOutOfDate",
 };
 
 /** Violated `attendees_*_check` constraints, by column. */

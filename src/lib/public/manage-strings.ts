@@ -505,6 +505,12 @@ const MANAGE_STRINGS = {
   annDeleteOf: { en: "Delete “{title}”", es: "Eliminar «{title}»", ca: "Elimina «{title}»" },
   annConfirmDelete: { en: "Delete?", es: "¿Eliminar?", ca: "Eliminar?" },
   annCancel: { en: "Cancel", es: "Cancelar", ca: "Cancel·la" },
+  annEdit: { en: "Edit", es: "Editar", ca: "Edita" },
+  annEditOf: { en: "Edit “{title}”", es: "Editar «{title}»", ca: "Edita «{title}»" },
+  annEditing: { en: "Editing a scheduled announcement", es: "Editando un aviso programado", ca: "Editant un avís programat" },
+  annSaveChanges: { en: "Save changes", es: "Guardar cambios", ca: "Desa els canvis" },
+  annCancelEdit: { en: "Cancel edit", es: "Cancelar la edición", ca: "Cancel·la l'edició" },
+  annUpdated: { en: "Changes saved.", es: "Cambios guardados.", ca: "Canvis desats." },
   // Friendly errors (see manage-errors.ts)
   errDetails: { en: "Technical details", es: "Detalles técnicos", ca: "Detalls tècnics" },
   errUnknown: { en: "Something went wrong. Try again.", es: "Algo ha fallado. Inténtalo de nuevo.", ca: "Alguna cosa ha fallat. Torna-ho a provar." },
@@ -533,6 +539,16 @@ const MANAGE_STRINGS = {
     en: "Too many attempts. Wait a moment and try again.",
     es: "Demasiados intentos. Espera un momento y vuelve a intentarlo.",
     ca: "Massa intents. Espera un moment i torna-ho a provar.",
+  },
+  errAnnSent: {
+    en: "This announcement was already sent or removed, so it can't be edited.",
+    es: "Este aviso ya se envió o se eliminó, así que no se puede editar.",
+    ca: "Aquest avís ja s'ha enviat o s'ha eliminat, així que no es pot editar.",
+  },
+  errAnnOutOfDate: {
+    en: "This festival backend is out of date. Open Admin → App backend and run the latest setup to use typed or house announcements.",
+    es: "El backend de este festival está desactualizado. Abre Admin → App backend y ejecuta la última configuración para usar avisos con tipo o de casa.",
+    ca: "El backend d'aquest festival està desactualitzat. Obre Admin → App backend i executa la darrera configuració per usar avisos amb tipus o de casa.",
   },
   errLimit: {
     en: "The limit for this list has been reached. Remove something before adding more.",

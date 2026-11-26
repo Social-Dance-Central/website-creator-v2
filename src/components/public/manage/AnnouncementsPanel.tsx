@@ -11,7 +11,10 @@
  *   scores, schema 25, offered while that plugin has teams, with "Only this house"), a title,
  *   message and optional link, sent now or scheduled.
  * - History: the announcements sent or scheduled, each deletable (a two-tap confirm): the row
- *   leaves the festival project, so every phone's inbox drops it on its next read.
+ *   leaves the festival project, so every phone's inbox drops it on its next read. A row that
+ *   is still scheduled (a future send the app has not run) also has Edit, which opens it back
+ *   in Compose to change its text, type, house or time in place instead of deleting and
+ *   re-adding it.
  *
  * Announcements are rows in the festival's own Supabase project; the insert is admin-only at
  * the database (`is_app_organizer()` = admin, schema 16), so this tab only needs the same
@@ -21,8 +24,8 @@
  * server's minute timer regardless. Nothing here touches the editor's own database.
  * Export-safe.
  */
-import { useCallback, useEffect, useState, type SyntheticEvent } from "react";
-import { RefreshCw, Send, Trash2 } from "lucide-react";
+import { useCallback, useEffect, useRef, useState, type SyntheticEvent } from "react";
+import { Pencil, RefreshCw, Send, Trash2 } from "lucide-react";
 import type { Announcement, OrganizerApi, PushStats } from "@/lib/public/organizer-api";
 import { ANNOUNCEMENT_KINDS, DEFAULT_ANNOUNCEMENT_KIND, announcementTeamColor, teamMatchKeys, type AnnouncementKind } from "@shared/announcement-kinds";
 import type { PublicScheduleTeam } from "@/lib/public/schedule";
@@ -109,13 +112,36 @@ export function AnnouncementsPanel({ api, teams = NO_TEAMS }: { api: OrganizerAp
   const [error, setError] = useState<unknown>(null);
   const onError = useCallback((err: unknown) => { setError(err); }, []);
   const state = useAnnouncements(api, onError);
+  // Which scheduled announcement is open in the composer for editing (null = composing a new one).
+  const [editing, setEditing] = useState<Announcement | null>(null);
+  // A confirmation shown after an edit closes the composer (the composer itself is gone by then).
+  const [editNote, setEditNote] = useState<string | null>(null);
+
+  // Drop the edit if its row leaves the history (deleted, or the app sent it meanwhile).
+  useEffect(() => {
+    if (editing && state.history && !state.history.some((a) => a.id === editing.id)) setEditing(null);
+  }, [editing, state.history]);
+
+  const openEdit = useCallback((a: Announcement) => { setEditNote(null); setEditing(a); }, []);
+  const closeEdit = useCallback((note?: string) => { setEditing(null); setEditNote(note ?? null); }, []);
 
   return (
     <div className="flex flex-col gap-4" data-testid="announcements-panel">
       {error !== null && <ErrorNotice error={error} className="text-sm text-red-700" />}
       <Subscribers api={api} state={state} text={text} />
-      <Compose api={api} state={state} teams={teams} text={text} lang={lang} onError={onError} />
-      <History api={api} state={state} text={text} lang={lang} onError={onError} />
+      <Compose
+        key={editing?.id ?? "new"}
+        api={api}
+        state={state}
+        teams={teams}
+        text={text}
+        lang={lang}
+        onError={onError}
+        editing={editing}
+        onCancelEdit={closeEdit}
+      />
+      {!editing && editNote !== null && <p className="-mt-2 text-sm text-muted-foreground" role="status">{editNote}</p>}
+      <History api={api} state={state} text={text} lang={lang} onError={onError} editingId={editing?.id ?? null} onEdit={openEdit} />
     </div>
   );
 }
@@ -159,24 +185,39 @@ function Subscribers({ api, state, text }: { api: OrganizerApi; state: State; te
   );
 }
 
-function Compose({ api, state, teams, text, lang, onError }: {
+function Compose({ api, state, teams, text, lang, onError, editing, onCancelEdit }: {
   api: OrganizerApi;
   state: State;
   teams: readonly PublicScheduleTeam[];
   text: ManageText;
   lang: string;
   onError: (err: unknown) => void;
+  /** A scheduled announcement being edited (null = composing a new one). */
+  editing: Announcement | null;
+  /** Leave edit mode; an optional note is shown by the (still-mounted) panel after a save. */
+  onCancelEdit: (note?: string) => void;
 }) {
-  const [title, setTitle] = useState("");
-  const [body, setBody] = useState("");
-  const [url, setUrl] = useState("");
-  const [chosenKind, setKind] = useState<AnnouncementKind>(DEFAULT_ANNOUNCEMENT_KIND);
-  const [teamId, setTeamId] = useState("");
-  const [teamOnly, setTeamOnly] = useState(false);
-  const [when, setWhen] = useState<"now" | "later">("now");
-  const [at, setAt] = useState(() => toLocalInput(new Date(Date.now() + DEFAULT_SCHEDULE_OFFSET_MS)));
+  // When editing, prefill from the row (this form is remounted per edit via its React key).
+  const [title, setTitle] = useState(editing?.title ?? "");
+  const [body, setBody] = useState(editing?.body ?? "");
+  const [url, setUrl] = useState(editing?.url ?? "");
+  const [chosenKind, setKind] = useState<AnnouncementKind>(editing?.kind ?? DEFAULT_ANNOUNCEMENT_KIND);
+  const [teamId, setTeamId] = useState(() =>
+    editing?.team ? teams.find((t) => houseName(t) === editing.team)?.id ?? "" : "");
+  const [teamOnly, setTeamOnly] = useState(editing?.team_only ?? false);
+  const [when, setWhen] = useState<"now" | "later">(editing ? "later" : "now");
+  const [at, setAt] = useState(() =>
+    toLocalInput(new Date(editing ? editing.publish_at : Date.now() + DEFAULT_SCHEDULE_OFFSET_MS)));
   const [sending, setSending] = useState(false);
   const [note, setNote] = useState<string | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  // Opening an edit brings the composer into view (History sits below it on a phone).
+  useEffect(() => {
+    const el = formRef.current;
+    // `scrollIntoView` is absent in jsdom (tests) — guard rather than optional-chain.
+    if (editing && el && typeof el.scrollIntoView === "function") el.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [editing]);
 
   const kinds: readonly AnnouncementKind[] = teams.length > 0 ? ANNOUNCEMENT_KINDS : ANNOUNCEMENT_KINDS.filter((k) => k !== "team");
   // Teams switched off (or emptied) while House was picked: back to info.
@@ -197,17 +238,28 @@ function Compose({ api, state, teams, text, lang, onError }: {
     }
     setSending(true);
     try {
-      await api.createAnnouncement({
-        title, body, url, kind, publish_at: publishAt ? publishAt.toISOString() : undefined,
+      const input = {
+        title, body, url, kind,
         team: team ? { name: houseName(team), color: team.color, keys: teamMatchKeys(team), only: teamOnly } : undefined,
-      });
-      setTitle("");
-      setBody("");
-      setUrl("");
-      setKind(DEFAULT_ANNOUNCEMENT_KIND);
-      setTeamOnly(false);
+      };
+      if (editing) {
+        // Editing a scheduled row: the time is always written (so moving "later" → "now"
+        // takes effect), then "now" is dispatched like a fresh send.
+        await api.updateAnnouncement(editing.id, {
+          ...input,
+          publish_at: (publishAt ?? new Date()).toISOString(),
+        });
+      } else {
+        await api.createAnnouncement({ ...input, publish_at: publishAt ? publishAt.toISOString() : undefined });
+        setTitle("");
+        setBody("");
+        setUrl("");
+        setKind(DEFAULT_ANNOUNCEMENT_KIND);
+        setTeamOnly(false);
+      }
+      let resultNote: string;
       if (publishAt) {
-        setNote(text("annScheduledFor", { time: formatDate(publishAt.toISOString(), lang) }));
+        resultNote = editing ? text("annUpdated") : text("annScheduledFor", { time: formatDate(publishAt.toISOString(), lang) });
       } else {
         // On the app's own origin: ask it to send now; the minute timer is the fallback.
         try {
@@ -216,15 +268,19 @@ function Compose({ api, state, teams, text, lang, onError }: {
           if (res.ok && result?.ok) {
             const sent = result.results.reduce((n, r) => n + r.sent, 0);
             const failed = result.results.reduce((n, r) => n + r.failed, 0);
-            setNote(failed ? text("annSentPartial", { sent, failed }) : text("annSentTo", { count: sent }));
+            resultNote = failed ? text("annSentPartial", { sent, failed }) : text("annSentTo", { count: sent });
           } else {
-            setNote(text("annSavedMinute"));
+            resultNote = text("annSavedMinute");
           }
         } catch {
-          setNote(text("annSavedMinute"));
+          resultNote = text("annSavedMinute");
         }
       }
       await state.reload();
+      // An edit closes the composer, so its confirmation is shown by the panel (which stays
+      // mounted); a new announcement keeps the form open and shows it inline.
+      if (editing) onCancelEdit(resultNote);
+      else setNote(resultNote);
     } catch (err) {
       onError(err);
     } finally {
@@ -233,7 +289,15 @@ function Compose({ api, state, teams, text, lang, onError }: {
   };
 
   return (
-    <form onSubmit={(e) => { void send(e); }} className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 text-card-foreground">
+    <form ref={formRef} onSubmit={(e) => { void send(e); }} className={`flex flex-col gap-3 rounded-2xl border bg-card p-4 text-card-foreground ${editing ? "border-primary ring-1 ring-primary/40" : "border-border"}`}>
+      {editing && (
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-sm font-semibold text-primary">{text("annEditing")}</p>
+          <button type="button" className="shrink-0 text-sm font-semibold text-muted-foreground underline" onClick={() => { onCancelEdit(); }}>
+            {text("annCancelEdit")}
+          </button>
+        </div>
+      )}
       <label className="flex flex-col gap-1 text-sm font-semibold">
         {text("annType")}
         <select value={kind} onChange={(e) => { setKind(e.target.value as AnnouncementKind); }} aria-label={text("annType")} className={selectClass}>
@@ -290,8 +354,9 @@ function Compose({ api, state, teams, text, lang, onError }: {
         <Send className="h-4 w-4" aria-hidden="true" />
         {sending
           ? text("annSending")
-          : when === "later" ? text("annScheduleBtn")
-            : team && teamOnly ? text("annSendHouse", { house: houseName(team) }) : text("annSendAll")}
+          : editing ? text("annSaveChanges")
+            : when === "later" ? text("annScheduleBtn")
+              : team && teamOnly ? text("annSendHouse", { house: houseName(team) }) : text("annSendAll")}
       </button>
       {note !== null && <p className="text-sm text-muted-foreground" role="status">{note}</p>}
     </form>
@@ -308,16 +373,21 @@ function announcementStatus(a: Announcement, text: ManageText, lang: string): st
 }
 
 /** One announcement card, with its two-tap delete confirm. Shared by both lists. */
-function AnnouncementRow({ a, confirmId, setConfirmId, remove, text, lang }: {
+function AnnouncementRow({ a, confirmId, setConfirmId, remove, text, lang, onEdit, editable = false, isEditing = false }: {
   a: Announcement;
   confirmId: string | null;
   setConfirmId: (id: string | null) => void;
   remove: (id: string) => void;
   text: ManageText;
   lang: string;
+  /** Open this row in the composer for editing (scheduled rows only). */
+  onEdit?: (a: Announcement) => void;
+  editable?: boolean;
+  /** This row is the one currently open in the composer. */
+  isEditing?: boolean;
 }) {
   return (
-    <li className="rounded-xl border border-border bg-background p-3">
+    <li className={`rounded-xl border bg-background p-3 ${isEditing ? "border-primary ring-1 ring-primary/40" : "border-border"}`}>
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
           <p className="text-sm font-bold">
@@ -338,16 +408,32 @@ function AnnouncementRow({ a, confirmId, setConfirmId, remove, text, lang }: {
             <button type="button" className="rounded-full px-2.5 py-1 text-xs font-semibold text-muted-foreground" onClick={() => { setConfirmId(null); }}>{text("annCancel")}</button>
           </span>
         ) : (
-          <button type="button" className="shrink-0 rounded-full p-2" aria-label={text("annDeleteOf", { title: a.title })} onClick={() => { setConfirmId(a.id); }}>
-            <Trash2 className="h-4 w-4" aria-hidden="true" />
-          </button>
+          <span className="flex shrink-0 items-center gap-0.5">
+            {editable && onEdit && (
+              <button type="button" className="shrink-0 rounded-full p-2" aria-label={text("annEditOf", { title: a.title })} onClick={() => { onEdit(a); }}>
+                <Pencil className="h-4 w-4" aria-hidden="true" />
+              </button>
+            )}
+            <button type="button" className="shrink-0 rounded-full p-2" aria-label={text("annDeleteOf", { title: a.title })} onClick={() => { setConfirmId(a.id); }}>
+              <Trash2 className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </span>
         )}
       </div>
     </li>
   );
 }
 
-function History({ api, state, text, lang, onError }: { api: OrganizerApi; state: State; text: ManageText; lang: string; onError: (err: unknown) => void }) {
+function History({ api, state, text, lang, onError, editingId, onEdit }: {
+  api: OrganizerApi;
+  state: State;
+  text: ManageText;
+  lang: string;
+  onError: (err: unknown) => void;
+  /** The announcement currently open in the composer (so its row is highlighted). */
+  editingId: string | null;
+  onEdit: (a: Announcement) => void;
+}) {
   const { history, setHistory } = state;
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const remove = (id: string) => {
@@ -389,7 +475,7 @@ function History({ api, state, text, lang, onError }: { api: OrganizerApi; state
           <p className="text-sm text-muted-foreground">{text("annScheduledNone")}</p>
         ) : (
           <ul className="flex flex-col gap-2">
-            {scheduled.map((a) => <AnnouncementRow key={a.id} a={a} {...rowProps} />)}
+            {scheduled.map((a) => <AnnouncementRow key={a.id} a={a} {...rowProps} editable onEdit={onEdit} isEditing={a.id === editingId} />)}
           </ul>
         )}
       </div>
