@@ -113,6 +113,8 @@ export interface PublicScheduleSession {
   description?: string;
   /** Background artwork behind the card; takes precedence over the team's `background`. */
   background?: string;
+  /** Points scoring. `0` = gives no points (dropped from the points scanner); unset = scorable. */
+  points?: number;
 }
 
 export interface PublicSchedule {
@@ -274,6 +276,7 @@ export function toSchedule(content: ScheduleContentInput, language?: string): Pu
       location: nonEmpty(item.location),
       description: nonEmpty(item.description),
       background: nonEmpty(item.background),
+      points: typeof item.points === "number" ? item.points : undefined,
     };
   });
   return {

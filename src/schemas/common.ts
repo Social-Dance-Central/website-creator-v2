@@ -224,6 +224,11 @@ export const scheduleSessionSchema = z.object({
   /** Background artwork behind this session's card (image URL). Takes precedence
    *  over the team's `background` when set. */
   background: z.string().optional(),
+  /** Points scoring. `0` means this session gives no points: it stays on the
+   *  schedule but drops out of the `/manage` points scanner (a show, talk or
+   *  tour). Unset (or any other value) = scorable with the festival's class
+   *  points, like a normal class. */
+  points: z.number().optional(),
 }).loose();
 
 export const pricingTierSchema = z.object({

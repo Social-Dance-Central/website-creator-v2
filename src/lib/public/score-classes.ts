@@ -6,7 +6,8 @@
  * the all-rooms label, and each class with its start and end as instants in the festival's
  * time zone (`app_timezone`, else the phone's). A class is sent to the project as
  * `<schedule section id>/<session id>` (`bookmarkKey`), so one class is the same on every
- * phone; sessions without a day date or a start time cannot be scored and are left out.
+ * phone; sessions without a day date or a start time cannot be scored and are left out, as
+ * is any session set to give `0` points (a show, talk or tour: on the schedule, not scorable).
  * The scanner does not ask for the class (festival schema 22): a scan in a room is for the
  * class whose start is within 20 minutes of the scan (`openClass`), none = no points.
  * Pure and export-safe.
@@ -69,7 +70,8 @@ export function scoreRooms(
     const sessionRef = bookmarkKey(section.id, session.id);
     const start = day?.date ? sessionStartInstant(day.date, session.start, timeZone) : null;
     const room = rooms.get(session.roomId);
-    if (!day?.date || !sessionRef || start === null || !room) continue;
+    // A session set to give 0 points gives none: keep it on the schedule but out of the scanner.
+    if (!day?.date || !sessionRef || start === null || !room || session.points === 0) continue;
     const startMinutes = sortMinutes(session.start) ?? 0;
     const length = (endMinutes(session) ?? startMinutes) - startMinutes;
     const title = [session.artists, session.title].map((t) => t.trim()).filter(Boolean).join(" · ") || sessionTime(session);

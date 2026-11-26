@@ -6,7 +6,7 @@
   "path": "src/lib/public/score-classes.ts",
   "purpose": "Rooms and classes the /manage points scanner uses, from the page's shown schedule: refs, start/end instants in the festival zone, and the 20-minute scanning window around each start.",
   "confidence": "verified",
-  "reviewed_hash": "10f69d0ec453",
+  "reviewed_hash": "076083c16e04",
   "symbols": {
     "nextClass": {
       "purpose": "The room's next class whose scanning window has not opened yet.",
@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/score-classes.ts" language="ts" blast_radius="medium" current_hash="10f69d0ec453" review_status="verified">
+<file_context path="src/lib/public/score-classes.ts" language="ts" blast_radius="medium" current_hash="076083c16e04" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
