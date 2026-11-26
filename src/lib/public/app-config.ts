@@ -48,6 +48,13 @@ export interface AppConfig {
   titleGlow: boolean;
   /** Teams & scores plugin: team-styled sessions, the Teams section and the home scoreboard. */
   teams: boolean;
+  /**
+   * Teams & scores: hide the home scoreboard's point numbers. Every team shows "??"
+   * and the order freezes at the real ranking it had when hiding took effect (it
+   * stops reshuffling as live points come in), ready for a reveal. Only meaningful
+   * with `teams` on. Set in Settings → App layout.
+   */
+  scoresHidden: boolean;
   /** My schedule plugin: session bookmarks and the share-to-Instagram story image. */
   mySchedule: boolean;
   /** App mode setting (Admin → App mode, on by default): phone-only "add to home screen" banner. */
@@ -100,6 +107,7 @@ export function resolveAppConfig(page: Partial<Page>): AppConfig {
     footerLinks: pick(page.app_footer_links, ["icons", "contact"], "icons"),
     titleGlow: page.app_title_glow === true,
     teams: plugins.teams.ready,
+    scoresHidden: plugins.teams.ready && page.app_scores_hidden === true,
     mySchedule: plugins.my_schedule.ready,
     installBanner: page.app_mode === true && page.app_install_banner !== false,
     notifications: plugins.notifications.ready,

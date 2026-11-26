@@ -380,6 +380,10 @@ export const pageSchema = z.object({
   // App mode setting (Admin → App mode, admin-only): phone-only "add to home
   // screen" banner, never on desktop. On by default (unset = on).
   app_install_banner: z.boolean().optional(),
+  // Teams & scores (Settings → App layout): hide the scoreboard point numbers —
+  // every team shows "??" and the order freezes at the real ranking it had when
+  // hiding took effect, so it stops reshuffling before the big reveal. Unset = show.
+  app_scores_hidden: z.boolean().optional(),
   /** The https address printed in wristband QR codes (Notifications tab). */
   app_wristband_url: degradingString(APP_ADDRESS_MAX, "drop"),
   // App backend (Admin → App backend, admin-only): the PUBLIC half of the festival's

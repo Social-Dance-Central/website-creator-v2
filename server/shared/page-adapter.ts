@@ -230,7 +230,7 @@ export const SETTINGS_JSONB_FIELDS = [
   // App-mode plugin switches (Admin → App mode → Plugins), derived from the plugin
   // registry (server/shared/app-plugins.ts), then the wristband address and the
   // install-banner setting.
-  ...APP_PLUGIN_FIELDS, "app_wristband_url", "app_install_banner",
+  ...APP_PLUGIN_FIELDS, "app_wristband_url", "app_install_banner", "app_scores_hidden",
   // App backend public settings (Admin → App backend; admin-only on the collab
   // server) and the festival time zone (Settings → App).
   "app_backend_url", "app_backend_anon_key", "app_push_public_key", "app_timezone",

@@ -6,7 +6,7 @@
   "path": "src/components/public/AppScoreboard.tsx",
   "purpose": "Render the app-mode home scoreboard: top three teams as equal cards (artwork, rank, emblem, name, points), 1st centre.",
   "confidence": "verified",
-  "reviewed_hash": "1fb90ff183b0",
+  "reviewed_hash": "3f54f64a9a48",
   "symbols": {
     "AppScoreboard": {
       "purpose": "Equal team cards from a PublicSchedule (CSS order puts 1st in the centre; DOM stays in rank order); extra teams below; null without teams.",
@@ -23,17 +23,19 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/AppScoreboard.tsx" language="tsx" blast_radius="medium" current_hash="1fb90ff183b0" review_status="verified">
+<file_context path="src/components/public/AppScoreboard.tsx" language="tsx" blast_radius="medium" current_hash="3f54f64a9a48" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Rendered by PublicLanding only when resolveAppConfig(page).teams (Admin → App mode → Teams & scores) and the page's schedule has teams. Points are edited in the Schedule tab → Teams. The logo or button under the cards is `AppHighlight`, placed by PublicLanding after this section (a Highlight section, or the older Schedule → Teams competition logo).
 In an installed app the points come through useLiveTeams (src/hooks/public/use-live-scores.ts), updated live by Publish scores.
+When `scoresHidden` (resolveAppConfig → Settings → App layout → Scoreboard points), every number renders as `??` and `useFrozenRanking` pins the order to the ranking at the first hidden render, so the board stops reshuffling as live points come in (ready for the /manage big-screen reveal). Rank badges stay.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
+- [fn] useFrozenRanking — While `hidden`, pins the ranking to the order the teams had the first time it was rendered hidden, so later live-score updates stop reshuffling the cards before the reveal. [docstring]
 - [fn] TeamCard — One equal-size team card: darkened team background artwork, rank badge, emblem, name, points. [verified]
 - [fn] AppScoreboard (exported) — Equal team cards from a PublicSchedule (CSS order puts 1st in the centre; DOM stays in rank order); extra teams below; null without teams. [verified]
 <!-- AUTO:END owns -->
@@ -77,6 +79,7 @@ In an installed app the points come through useLiveTeams (src/hooks/public/use-l
 <!-- SEMANTIC:BEGIN invariants -->
 - Export-safe; reads PageChrome theme vars (--background, --heading-color, --font-heading).
 - Positions via CSS `order` (PODIUM_ORDER) so screen readers still read 1st, 2nd, 3rd; 2 teams → 2nd left, 1st right.
+- Hidden mode freezes order per component lifetime via a ref (`useFrozenRanking`); it does not persist across reloads, and clears when `scoresHidden` goes false.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -87,6 +90,7 @@ In an installed app the points come through useLiveTeams (src/hooks/public/use-l
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/public/__tests__/AppScoreboard.test.tsx
 - src/components/public/__tests__/app-chrome-i18n.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

@@ -6,7 +6,7 @@
   "path": "src/components/public/manage/TeamPointsPanel.tsx",
   "purpose": "Admin /manage screen (festival schema 27) to add points to a team's live scoreboard: pick a schedule team, tap a preset or type an amount+reason, and manage the quick-button presets.",
   "confidence": "verified",
-  "reviewed_hash": "815e67e4991d",
+  "reviewed_hash": "e7b45ae18072",
   "symbols": {
     "AddToTeam": {
       "purpose": "Add-to-one-team view: preset buttons and the amount/reason form call adjustTeamScore (a fresh clientRef per add) and show the new total.",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/TeamPointsPanel.tsx" language="tsx" blast_radius="medium" current_hash="815e67e4991d" review_status="verified">
+<file_context path="src/components/public/manage/TeamPointsPanel.tsx" language="tsx" blast_radius="medium" current_hash="e7b45ae18072" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -43,7 +43,8 @@ Mounted by `ScorePanel` on the admin "Where are you scoring?" screen (the Trophy
 points" entry). Team names/colours come from the published Schedule section (`schedule.ts`
 teams, passed in); the current total per team comes from `api.teamPointsSetup()`. Adds go
 through `api.adjustTeamScore`, which increments the festival project's `live_scores` so the
-installed app shows the new total within a minute.
+installed app shows the new total within a minute. A "Big screen" button opens `PodiumReveal`
+(full-screen animated podium of the top three on the live totals) for a laptop at the ceremony.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -61,9 +62,11 @@ installed app shows the new total within a minute.
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/public/manage/ErrorNotice.tsx::ErrorNotice (calls, medium)
 - -> src/components/public/manage/manage-ui.ts::useManageText (calls, medium)
+- -> src/components/public/manage/PodiumReveal.tsx::PodiumReveal (calls, medium)
 - -> src/lib/public/organizer-api.ts (calls, medium)
 - -> src/components/public/manage/ErrorNotice.tsx (imports, medium)
 - -> src/components/public/manage/manage-ui.ts (imports, medium)
+- -> src/components/public/manage/PodiumReveal.tsx (imports, medium)
 - -> src/lib/public/organizer-api.ts (imports, medium)
 - -> src/lib/public/schedule.ts (imports, medium)
 <!-- AUTO:END depends_on -->

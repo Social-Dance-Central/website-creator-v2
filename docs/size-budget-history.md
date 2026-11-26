@@ -160,3 +160,10 @@ Raised on 2026-11-24 for team points in the app (schema 27) + repeatable special
 | --- | --- | --- |
 | plain (blog) | 255 | 400 |
 | app-mode | 263 | 498 -> 503 |
+
+Raised on 2026-11-26 for the hide-points toggle + big-screen podium reveal: the scoreboard's hide logic (`useFrozenRanking`, `??`) rides in the shared public bundle every export carries, and the `PodiumReveal` ceremony stays in the lazy `/manage` chunk attendees never load. Clean local build of this PR: plain total 400.09 KB against the 400 KB cap (app-mode total 500.5 KB, still under 503). The plain total is re-set to measured + ~5 KB:
+
+| Site | Startup cap | Total cap |
+| --- | --- | --- |
+| plain (blog) | 255 | 400 -> 405 |
+| app-mode | 263 | 503 |

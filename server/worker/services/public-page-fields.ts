@@ -66,7 +66,7 @@ const READ_BY_EXPORTED_SITE = [
   "language_switcher_style", "language_switcher_text_color", "language_switcher_bg_color",
   "show_home_nav_link", "home_nav_label", "app_mode", "app_home_layout", "app_menu_style",
   "app_menu_depth", "app_header_style", "app_footer_style", "app_footer_links", "app_title_glow",
-  "app_install_banner", "app_backend_url", "app_backend_anon_key", "app_push_public_key", "app_timezone",
+  "app_install_banner", "app_scores_hidden", "app_backend_url", "app_backend_anon_key", "app_push_public_key", "app_timezone",
   "app_name", "app_short_name", "app_manage_name",
   // The staff app's address: /manage keeps organizers signed in only there (no author pages on
   // that origin). Not a secret: /manage on the site's address already redirects to it.
