@@ -429,6 +429,9 @@ export const pageSchema = z.object({
   app_theme_color: degradingString(APP_IDENTITY_MAX.color, "drop"),
   // Background of the installed app's launch (splash) screen; unset = the page background.
   app_splash_color: degradingString(APP_IDENTITY_MAX.color, "drop"),
+  // Full-stage background image for the standalone /podium big-screen reveal (Teams &
+  // scores). Unset = a dark gradient. An over-long URL is dropped, never fatal.
+  app_podium_background: degradingString(2048, "drop"),
   // Opt-in: every dropdown also lists its parent page as the FIRST option, under the
   // parent's own name (visitors rarely click the parent label itself).
   nav_dropdown_parent_link: z.boolean().optional(),

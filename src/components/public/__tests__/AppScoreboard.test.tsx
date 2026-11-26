@@ -32,8 +32,18 @@ describe("AppScoreboard hidden points", () => {
     expect(screen.queryByText("30")).not.toBeInTheDocument();
     expect(screen.queryByText("10")).not.toBeInTheDocument();
     expect(screen.getAllByText("??")).toHaveLength(2);
+    // The rank badges are gone too — the numbers would give the standings away.
+    expect(screen.queryByText("1")).not.toBeInTheDocument();
+    expect(screen.queryByText("2")).not.toBeInTheDocument();
+    expect(screen.queryByText("Rank")).not.toBeInTheDocument();
     // Order still reflects the real ranking (Beta ahead of Alpha).
     expect(domOrder()).toEqual(["b", "a"]);
+  });
+
+  it("shows the rank badges when not hidden", () => {
+    render(<AppScoreboard schedule={schedule([team("a", "Alpha", 10), team("b", "Beta", 30)])} />);
+    expect(screen.getByText("1")).toBeInTheDocument();
+    expect(screen.getByText("2")).toBeInTheDocument();
   });
 
   it("freezes the order once hidden, so a later score change does not reshuffle it", () => {

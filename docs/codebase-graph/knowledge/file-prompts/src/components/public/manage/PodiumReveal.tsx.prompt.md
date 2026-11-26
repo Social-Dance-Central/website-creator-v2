@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/components/public/manage/PodiumReveal.tsx",
-  "purpose": "Full-screen big-screen results ceremony for /manage: podium (2nd/1st/3rd) that reveals the top three teams one place at a time on the real live totals.",
+  "purpose": "Full-screen big-screen results ceremony: podium (2nd left/1st centre/3rd right) that reveals the top three teams 3rd → 2nd → 1st on the points the caller passes.",
   "confidence": "verified",
-  "reviewed_hash": "f38038a6bdf4",
+  "reviewed_hash": "bd57b9d7adb9",
   "symbols": {
     "PodiumReveal": {
-      "purpose": "Exported overlay: ranks teams on live totals, takes the top three, and reveals them (2nd then 1st then 3rd) under presenter control (button/click/Space/→), with Replay, Fullscreen and Close; reads real points so it ignores the app's hide-points setting.",
+      "purpose": "Exported overlay: ranks the given teams, takes the top three, and reveals them 3rd→2nd→1st. Two modes: organizer (showControls — Reveal button/click/Space/→, Replay/Fullscreen/Close) and public (autoAdvanceMs — one click plays the sequence with that pause, no controls, optional backgroundImage). Reads real points so it ignores the app's hide-points setting.",
       "confidence": "verified"
     },
     "PodiumSlot": {
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/PodiumReveal.tsx" language="tsx" blast_radius="medium" current_hash="f38038a6bdf4" review_status="verified">
+<file_context path="src/components/public/manage/PodiumReveal.tsx" language="tsx" blast_radius="medium" current_hash="bd57b9d7adb9" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -39,7 +39,7 @@ only for attendees before the reveal.
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] PodiumSlot — One podium column: a team card (emblem, name, points, medal badge) over a pedestal, placed by rank via CSS order (2nd left, 1st centre, 3rd right) and transitioned in when revealed. [verified]
-- [fn] PodiumReveal (exported) — Exported overlay: ranks teams on live totals, takes the top three, and reveals them (2nd then 1st then 3rd) under presenter control (button/click/Space/→), with Replay, Fullscreen and Close; reads real points so it ignores the app's hide-points setting. [verified]
+- [fn] PodiumReveal (exported) — Exported overlay: ranks the given teams, takes the top three, and reveals them 3rd→2nd→1st. Two modes: organizer (showControls — Reveal button/click/Space/→, Replay/Fullscreen/Close) and public (autoAdvanceMs — one click plays the sequence with that pause, no controls, optional backgroundImage). Reads real points so it ignores the app's hide-points setting. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -75,12 +75,15 @@ only for attendees before the reveal.
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Reveal sequence is the single constant `REVEAL_ORDER = [2, 1, 3]` (ranks, 1-based, in reveal
+- Reveal sequence is the single constant `REVEAL_ORDER = [3, 2, 1]` (ranks, 1-based, in reveal
   order); ranks with no team are filtered out so 1–2 team podiums still work. Flip this one line
-  to change the order (e.g. 3→2→1).
+  to change the order.
 - Visual columns use `COLUMN_ORDER` (2nd left, 1st centre, 3rd right) — same podium convention as
-  AppScoreboard. A revealed slot keeps its layout space (opacity/translate transition only), so
-  revealing never reflows the row.
+  AppScoreboard, independent of the reveal order. A revealed slot keeps its layout space
+  (opacity/translate transition only), so revealing never reflows the row.
+- Auto mode (`autoAdvanceMs` set, public page): a click/Space calls `play()`, which resets and
+  reveals one place every `autoAdvanceMs` via a single `timerRef` chain (cleared on unmount and on
+  replay). Manual mode steps one place per click/press and shows the control buttons.
 - Points are the live totals passed in; this component must stay independent of
   `app_scores_hidden` (the reveal is the authoritative final result).
 <!-- SEMANTIC:END invariants -->
@@ -96,7 +99,7 @@ only for attendees before the reveal.
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-No direct test imports detected; transitive coverage is not measured here.
+- src/components/public/manage/__tests__/PodiumReveal.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->
