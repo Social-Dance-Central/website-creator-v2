@@ -49,6 +49,7 @@
 - <- src/components/public/account/AccountHome.tsx::AccountHome (calls, medium)
 - <- src/components/public/account/ProfileEditor.tsx::ProfileEditor (calls, medium)
 - <- src/components/public/manage/AttendeeDetail.tsx::AttendeeDetail (calls, medium)
+- <- src/components/public/manage/AttendeesPanel.tsx::AttendeesPanel (calls, medium)
 - <- src/components/public/manage/PersonPass.tsx::PersonPass (calls, medium)
 - <- src/components/public/manage/StatsPanel.tsx::StatsPanel (calls, medium)
 - <- src/components/public/account/AccountHome.tsx (imports, medium)
@@ -57,6 +58,7 @@
 - <- src/components/public/account/ProfileEditor.tsx (imports, medium)
 - <- src/components/public/account/PublicProfileCard.tsx (imports, medium)
 - <- src/components/public/manage/AttendeeDetail.tsx (imports, medium)
+- <- src/components/public/manage/AttendeesPanel.tsx (imports, medium)
 - <- src/components/public/manage/PersonPass.tsx (imports, medium)
 - <- src/components/public/manage/StatsPanel.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->

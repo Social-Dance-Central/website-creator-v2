@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/PersonPass.tsx" language="tsx" blast_radius="medium" current_hash="81dbad8aa83d" review_status="verified">
+<file_context path="src/components/public/manage/PersonPass.tsx" language="tsx" blast_radius="high" current_hash="81dbad8aa83d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -48,6 +48,7 @@
 - <- src/components/public/manage/AttendeeDetail.tsx::AttendeeDetail (calls, medium)
 - <- src/components/public/manage/ScanResult.tsx::ScanResult (calls, medium)
 - <- src/components/public/manage/AttendeeDetail.tsx (imports, medium)
+- <- src/components/public/manage/AttendeesPanel.tsx (imports, medium)
 - <- src/components/public/manage/ScanResult.tsx (imports, medium)
 - <- src/components/public/manage/StatsPanel.tsx (imports, medium)
 - <- src/components/public/manage/Workspace.tsx (imports, medium)

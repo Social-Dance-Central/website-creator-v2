@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/manage/AttendeesPanel.tsx",
-  "purpose": "Attendees tab: searchable list (codes, tickets, aliases) with a 'no team yet' filter; a tap opens the person, Edit details the form.",
+  "purpose": "Attendees tab: searchable list (codes, tickets, aliases) with a 'no team yet' filter and a house-colour stripe per row; admins export the filtered list as CSV; a tap opens the person, Edit details the form.",
   "confidence": "verified",
-  "reviewed_hash": "d8456e0015a5",
+  "reviewed_hash": "c7481fe61a3e",
   "symbols": {
     "AttendeesPanel": {
       "purpose": "List, search and counts; switches to AttendeeForm for edit or add.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/AttendeesPanel.tsx" language="tsx" blast_radius="medium" current_hash="d8456e0015a5" review_status="verified">
+<file_context path="src/components/public/manage/AttendeesPanel.tsx" language="tsx" blast_radius="medium" current_hash="c7481fe61a3e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -34,16 +34,20 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/public/account/account-ui.ts::findTeam (calls, medium)
 - -> src/components/public/manage/AttendeeDetail.tsx::AttendeeDetail (calls, medium)
 - -> src/components/public/manage/AttendeeForm.tsx::AttendeeForm (calls, medium)
+- -> src/components/public/manage/manage-ui.ts::attendeesCsv (calls, medium)
 - -> src/components/public/manage/manage-ui.ts::attendeeSubtitle (calls, medium)
 - -> src/components/public/manage/manage-ui.ts::matches (calls, medium)
 - -> src/components/public/manage/manage-ui.ts::passChoices (calls, medium)
 - -> src/components/public/manage/manage-ui.ts::useManageText (calls, medium)
 - -> src/lib/public/attendee-pass.ts::formatRef (calls, medium)
+- -> src/components/public/account/account-ui.ts (imports, medium)
 - -> src/components/public/manage/AttendeeDetail.tsx (imports, medium)
 - -> src/components/public/manage/AttendeeForm.tsx (imports, medium)
 - -> src/components/public/manage/manage-ui.ts (imports, medium)
+- -> src/components/public/manage/PersonPass.tsx (imports, medium)
 - -> src/lib/public/organizer-api.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

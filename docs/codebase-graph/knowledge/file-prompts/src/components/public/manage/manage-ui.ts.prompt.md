@@ -6,8 +6,12 @@
   "path": "src/components/public/manage/manage-ui.ts",
   "purpose": "Shared bits of the /manage screens: control classes, the site-language translator, the person search (incl. codes and tickets), pass kinds (Artist / Quest Dancer / Staff tickets count as a full pass), shared ticket emails, subtitles and formatRef.",
   "confidence": "verified",
-  "reviewed_hash": "e5356286929f",
+  "reviewed_hash": "0ba04bbdd51a",
   "symbols": {
+    "attendeesCsv": {
+      "purpose": "The attendance list as BOM-prefixed CSV (name, code, email, house, role, passes, ticket ids, wristband, check-in, kind); escapes quotes and neutralises formula-leading cells.",
+      "confidence": "verified"
+    },
     "attendeeSubtitle": {
       "purpose": "Ticket types (or ids) of valid tickets, else the legacy ticket id, then the email.",
       "confidence": "verified"
@@ -103,7 +107,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/manage-ui.ts" language="ts" blast_radius="high" current_hash="e5356286929f" review_status="verified">
+<file_context path="src/components/public/manage/manage-ui.ts" language="ts" blast_radius="high" current_hash="0ba04bbdd51a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -129,6 +133,8 @@
 - [fn] rankedCounts — The entries of a name→count map, most first and ties by name. [docstring]
 - [fn] computeManageStats (exported) — Roster overview for the Stats tab: totals, dance-role buckets, pass categories, and linked/checked-in/public-profile counts, all from the attendees and tickets already on the phone. [verified]
 - [fn] attendeeSubtitle (exported) — Ticket types (or ids) of valid tickets, else the legacy ticket id, then the email. [verified]
+- [fn] csvCell — One spreadsheet cell: quoted when needed; a leading = + - @ is neutralised so Excel never runs it as a formula. [docstring]
+- [fn] attendeesCsv (exported) — The attendance list as BOM-prefixed CSV (name, code, email, house, role, passes, ticket ids, wristband, check-in, kind); escapes quotes and neutralises formula-leading cells. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
