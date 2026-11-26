@@ -897,7 +897,8 @@ describe("ManageApp: pass kinds and teams (schema 15)", () => {
     await user.type(await screen.findByLabelText("Search attendees"), "kati");
     expect(screen.getByRole("button", { name: /Katharina Brandt/ })).toHaveTextContent("Battle pass");
     await user.clear(screen.getByLabelText("Search attendees"));
-    await user.click(screen.getByRole("button", { name: "No team yet (1)" }));
+    // Admins filter by house with the Team dropdown (#797); "No team" finds the ones still to place.
+    await user.selectOptions(screen.getByRole("combobox", { name: "Team" }), "No team");
     expect(screen.queryByRole("button", { name: /Jonas Becker/ })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /Lena Vogel/ }));
     await user.click(screen.getByRole("button", { name: "Edit details" }));
