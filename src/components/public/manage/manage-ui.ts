@@ -167,6 +167,20 @@ export function passKindsOf(tickets: readonly Ticket[]): string[] {
   return [...seen.values()];
 }
 
+/** Every distinct pass kind present across all valid tickets (schema 15), most people first, for a filter dropdown. */
+export function allPassKinds(tickets: Iterable<Ticket>): string[] {
+  const counts = new Map<string, { label: string; count: number }>();
+  for (const t of tickets) {
+    const kind = ticketPassKind(t);
+    if (!kind) continue;
+    const key = kind.toLowerCase();
+    const cur = counts.get(key);
+    if (cur) cur.count += 1;
+    else counts.set(key, { label: kind, count: 1 });
+  }
+  return [...counts.values()].sort((a, b) => b.count - a.count || a.label.localeCompare(b.label)).map((v) => v.label);
+}
+
 /** The ticket emails on more than one valid ticket: one buyer, several passes (the friends' among them). */
 export function sharedTicketEmails(tickets: Iterable<Ticket>): ReadonlySet<string> {
   const seen = new Set<string>();
@@ -240,6 +254,34 @@ export function personTicketCategory(tickets: readonly Ticket[]): TicketCategory
   if (quest) return "quest";
   if (staff) return "staff";
   return hasValid ? "participant" : "none";
+}
+
+/** The admin attendee-list filters (schema 15/29): each dimension, "all" = no filter on it. */
+export type RoleFilter = "all" | DanceRoleBucket | "unset";
+export type CategoryFilter = "all" | TicketCategory;
+/** The Team filter's sentinel for "people with no house set" (a real house name is any other value). */
+export const TEAM_FILTER_NONE = "\u0000none";
+export interface AttendeeFilters {
+  /** Dance-role bucket, or "unset" for people with no role. */
+  role: RoleFilter;
+  /** A house/team name, TEAM_FILTER_NONE for no house, or "all". */
+  team: string;
+  /** Pass category (one per person): participant/artist/quest/staff/none. */
+  category: CategoryFilter;
+  /** A pass-kind label (matched case-insensitively), or "all". */
+  kind: string;
+}
+
+/** Does this person pass every active admin filter (an "all" dimension never excludes)? */
+export function passesAttendeeFilters(attendee: Attendee, personTickets: readonly Ticket[], f: AttendeeFilters): boolean {
+  if (f.role !== "all" && (danceRoleBucket(attendee.dance_role) ?? "unset") !== f.role) return false;
+  if (f.team !== "all") {
+    const house = attendee.team?.trim() ?? "";
+    if (f.team === TEAM_FILTER_NONE ? house !== "" : house !== f.team) return false;
+  }
+  if (f.category !== "all" && personTicketCategory(personTickets) !== f.category) return false;
+  if (f.kind !== "all" && !passKindsOf(personTickets).some((k) => k.toLowerCase() === f.kind.toLowerCase())) return false;
+  return true;
 }
 
 /** A roster overview (the Stats tab): counts computed from the attendees and their tickets already on the phone. */
