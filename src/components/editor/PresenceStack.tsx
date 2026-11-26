@@ -29,8 +29,8 @@ interface PresenceStackProps {
 }
 
 function initialFor(name: string): string {
-  const trimmed = name.trim();
-  return trimmed.length > 0 ? trimmed.charAt(0).toUpperCase() : "?";
+  // First actual letter, skipping leading emoji or symbols ("🎉 Alex" → "A").
+  return name.match(/\p{L}/u)?.[0]?.toUpperCase() ?? "?";
 }
 
 export function PresenceStack({ users, max = 4, className }: PresenceStackProps) {
