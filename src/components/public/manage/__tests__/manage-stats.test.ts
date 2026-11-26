@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Attendee, Ticket } from "@/lib/public/organizer-api";
-import { computeManageStats, danceRoleBucket, personTicketCategory, type TicketsByAttendee } from "../manage-ui";
+import { attendeesCsv, computeManageStats, danceRoleBucket, personTicketCategory, type TicketsByAttendee } from "../manage-ui";
 
 function attendee(over: Partial<Attendee> = {}): Attendee {
   return {
@@ -129,5 +129,21 @@ describe("computeManageStats", () => {
       },
       passKinds: [],
     });
+  });
+});
+
+describe("attendeesCsv", () => {
+  it("writes one row per person with house, passes and wristband, quoting and neutralising formulas", () => {
+    const people = [
+      attendee({ id: "a1", name: "Ana, \"Ani\"", email: "ana@example.test", team: "Eledancers", dance_role: "Leader", wristband_id: "W1" }),
+      attendee({ id: "a2", name: "=SUM(A1)", ref: "ZZZZZZ9" }),
+    ];
+    const tickets: TicketsByAttendee = new Map([["a1", [ticket(), ticket({ id: "t2", external_id: "X2", status: "void" })]]]);
+    const csv = attendeesCsv(people, tickets);
+    expect(csv.startsWith("﻿Name,Code,Email,House")).toBe(true);
+    const lines = csv.trim().split("\r\n");
+    expect(lines).toHaveLength(3);
+    expect(lines[1]).toBe('"Ana, ""Ani""",ABCDEF1,ana@example.test,Eledancers,Leader,Full pass,X1,W1,,ticket');
+    expect(lines[2]).toBe("'=SUM(A1),ZZZZZZ9,,,,,,,,ticket");
   });
 });

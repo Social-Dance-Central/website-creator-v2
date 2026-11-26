@@ -203,6 +203,7 @@ const MANAGE_STRINGS = {
     es: "{count} asistentes · {withBand} con pulsera",
     ca: "{count} assistents · {withBand} amb polsera",
   },
+  exportAttendees: { en: "Export the attendance list (CSV)", es: "Exportar la lista de asistentes (CSV)", ca: "Exporta la llista d'assistents (CSV)" },
   noWristband: { en: "no wristband", es: "sin pulsera", ca: "sense polsera" },
   noAttendeesMatch: { en: "No attendees match.", es: "Ningún asistente coincide.", ca: "Cap assistent coincideix." },
   // Attendee form

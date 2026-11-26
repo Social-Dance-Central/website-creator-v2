@@ -335,3 +335,31 @@ export function attendeeSubtitle(attendee: Attendee, tickets: readonly Ticket[],
     : attendee.ticket_id ? text("ticketNumber", { ticket: attendee.ticket_id }) : "";
   return [ticketText, attendee.email].filter(Boolean).join(" · ") || text("noTicket");
 }
+
+/** One spreadsheet cell: quoted when needed; a leading = + - @ is neutralised so Excel never runs it as a formula. */
+function csvCell(value: string | null | undefined): string {
+  let v = value ?? "";
+  if (/^[=+\-@\t\r]/.test(v)) v = `'${v}`;
+  return /[",\r\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
+}
+
+/** The attendance list as CSV (with a BOM so Excel reads accents): one row per person, in the given order. */
+export function attendeesCsv(attendees: readonly Attendee[], tickets: TicketsByAttendee): string {
+  const header = ["Name", "Code", "Email", "House", "Dance role", "Passes", "Ticket ids", "Wristband", "Checked in at", "Added as"];
+  const lines = attendees.map((a) => {
+    const valid = (tickets.get(a.id) ?? []).filter((t) => t.status === "valid");
+    return [
+      a.name,
+      a.ref ?? "",
+      a.assigned_email || a.email || "",
+      a.team?.trim() ?? "",
+      a.dance_role?.trim() ?? "",
+      [...new Set(valid.map((t) => t.pass_kind ?? t.ticket_type ?? ""))].filter(Boolean).join("; "),
+      (valid.length ? valid.map((t) => t.external_id) : a.ticket_id ? [a.ticket_id] : []).join("; "),
+      a.wristband_id ?? "",
+      a.checked_in_at ?? "",
+      a.kind ?? "",
+    ].map(csvCell).join(",");
+  });
+  return `\uFEFF${[header.join(","), ...lines].join("\r\n")}\r\n`;
+}
