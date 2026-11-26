@@ -6,7 +6,7 @@
   "path": "src/lib/public/ui-strings-app.ts",
   "purpose": "Built-in translations (en, es, ca, fr, de, it, pt, nl) of the festival-app chrome: Schedule section, share dialog, story-image title, scoreboard, Teams/Session-list empty states, app header. Merged into the table behind t()/tf() in ui-strings.ts.",
   "confidence": "heuristic",
-  "reviewed_hash": "a0ea4c4b59b4",
+  "reviewed_hash": "5af496aec4d7",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/ui-strings-app.ts" language="ts" blast_radius="medium" current_hash="a0ea4c4b59b4" review_status="verified">
+<file_context path="src/lib/public/ui-strings-app.ts" language="ts" blast_radius="medium" current_hash="5af496aec4d7" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
