@@ -72,6 +72,16 @@ export function AttendeeForm({
   // The team field only on a project with the column (schema 15: the row has the key).
   const hasTeam = attendee ? attendee.team !== undefined : teams.length > 0;
   const teamChoices = [...new Set([...teams, ...(attendee?.team ? [attendee.team] : [])])];
+  // The dance role is one of three choices (schema 15 stores the free text, kept compatible with
+  // danceRoleBucket: "Leader" → leader, "Follower" → follower, "Role Rotation" → rotation). An older
+  // free-text value that matches none of them is kept as an extra option so editing someone never
+  // silently overwrites it.
+  const roleOptions = [
+    { value: "Leader", label: text("roleLeader") },
+    { value: "Follower", label: text("roleFollower") },
+    { value: "Role Rotation", label: text("roleRotation") },
+  ];
+  const extraRole = role && !roleOptions.some((o) => o.value === role) ? role : null;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
 
@@ -209,7 +219,27 @@ export function AttendeeForm({
           </select>
         </label>
       )}
-      {hasTeam && field("att-role", text("danceRole"), role, setRole, { autoComplete: "off" })}
+      {hasTeam && (
+        <label className="block text-sm font-medium" htmlFor="att-role">
+          {text("danceRole")}
+          <select
+            id="att-role"
+            value={role}
+            onChange={(e) => {
+              setRole(e.target.value);
+            }}
+            className={`${selectClass} mt-1 font-normal`}
+          >
+            <option value="">{text("noRole")}</option>
+            {roleOptions.map((choice) => (
+              <option key={choice.value} value={choice.value}>
+                {choice.label}
+              </option>
+            ))}
+            {extraRole && <option value={extraRole}>{extraRole}</option>}
+          </select>
+        </label>
+      )}
       {hasGivenTo && field("att-given-to", text("givenToField"), givenTo, setGivenTo, { type: "email", inputMode: "email", autoComplete: "off" })}
       {field("att-instagram", text("instagram"), instagram, setInstagram, { autoCapitalize: "none", autoCorrect: "off", placeholder: text("instagramPlaceholder") })}
       {hasLinks && (
