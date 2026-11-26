@@ -552,6 +552,29 @@ describe("announcements (Notifications tab)", () => {
     await expect(api.deleteAnnouncement("n1")).resolves.toBeUndefined();
   });
 
+  it("edits a scheduled announcement: PATCH only the unsent row, always writing kind and clearing a dropped house", async () => {
+    signedIn();
+    const row = { id: "n1", title: "Afterparty", body: null, url: null, publish_at: "2026-11-28T01:00:00Z", created_at: "2026-11-27T16:00:00Z", sent_at: null, announcement_deliveries: [], kind: "schedule", team: null, team_color: null, team_only: false };
+    const { fn, calls } = fetchMock(({ init }) => json([{ ...row, ...(JSON.parse(init.body ?? "{}") as object) }]));
+    const api = createOrganizerApi(backend, { fetch: fn });
+    const updated = await api.updateAnnouncement("n1", { title: " Afterparty moved ", body: " Tent B ", url: "", kind: "schedule", publish_at: "2026-11-28T02:00:00Z" });
+    expect(updated.kind).toBe("schedule");
+    expect(calls.at(-1)?.init.method).toBe("PATCH");
+    // Only an unsent row may be edited (the dispatcher must not have claimed it).
+    expect(calls.at(-1)?.url).toContain("/announcements?id=eq.n1&sent_at=is.null");
+    expect(JSON.parse(calls.at(-1)?.init.body ?? "{}")).toEqual({
+      title: "Afterparty moved", body: "Tent B", url: null, kind: "schedule", publish_at: "2026-11-28T02:00:00Z",
+      team: null, team_color: null, team_keys: [], team_only: false,
+    });
+  });
+
+  it("treats a zero-row announcement edit (already sent, or not an organizer) as a clear error", async () => {
+    signedIn();
+    const { fn } = fetchMock(() => json([]));
+    const api = createOrganizerApi(backend, { fetch: fn });
+    await expect(api.updateAnnouncement("n1", { title: "Too late", kind: "info" })).rejects.toMatchObject({ reason: "announcement_sent" });
+  });
+
   /** PostgREST's answer for an RPC a schema-12 project does not have. */
   const noFunction = () => json({ code: "PGRST202", message: "Could not find the function public.publish_live_scores(points) in the schema cache" }, 404);
   const teams = (n: number) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`team-${String(i)}`, i]));

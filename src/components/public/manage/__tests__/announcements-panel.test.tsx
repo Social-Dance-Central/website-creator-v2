@@ -5,29 +5,39 @@ import type { Announcement, AnnouncementInput, OrganizerApi, PushStats } from "@
 import type { PublicScheduleTeam } from "@/lib/public/schedule";
 import { AnnouncementsPanel } from "../AnnouncementsPanel";
 
-/** A fake OrganizerApi that records what the panel asked it to create or delete. */
-function fakeApi(overrides: Partial<Record<keyof OrganizerApi, unknown>> = {}) {
+/** A fake OrganizerApi that records what the panel asked it to create, edit or delete. */
+function fakeApi(overrides: Partial<Record<keyof OrganizerApi, unknown>> = {}, seed: Announcement[] = []) {
   const created: AnnouncementInput[] = [];
+  const updated: { id: string; input: AnnouncementInput }[] = [];
   const deleted: string[] = [];
-  const history: Announcement[] = [];
+  const history: Announcement[] = seed.slice();
+  const toRow = (input: AnnouncementInput, id: string): Announcement => ({
+    id, title: input.title, body: input.body ?? null, url: input.url ?? null,
+    kind: input.kind ?? "info", team: input.team?.name ?? null, team_color: input.team?.color ?? null, team_only: input.team?.only ?? false,
+    publish_at: input.publish_at ?? new Date().toISOString(), created_at: new Date().toISOString(), sent_at: null, announcement_deliveries: null,
+  });
   const api = {
     pushStats: vi.fn(async (): Promise<PushStats> => ({ subscribers: 7, stale: 0 })),
     listAnnouncements: vi.fn(async (): Promise<Announcement[]> => history.slice()),
     createAnnouncement: vi.fn(async (input: AnnouncementInput) => {
       created.push(input);
-      const row: Announcement = {
-        id: `a${String(created.length)}`, title: input.title, body: input.body ?? null, url: input.url ?? null,
-        kind: input.kind ?? "info", team: input.team?.name ?? null, team_color: input.team?.color ?? null, team_only: input.team?.only ?? false,
-        publish_at: input.publish_at ?? new Date().toISOString(), created_at: new Date().toISOString(), sent_at: null, announcement_deliveries: null,
-      };
+      const row = toRow(input, `a${String(created.length)}`);
       history.unshift(row);
+      return row;
+    }),
+    updateAnnouncement: vi.fn(async (id: string, input: AnnouncementInput) => {
+      updated.push({ id, input });
+      const prev = history.find((a) => a.id === id);
+      const row = { ...toRow(input, id), created_at: prev?.created_at ?? new Date().toISOString() };
+      const idx = history.findIndex((a) => a.id === id);
+      if (idx >= 0) history[idx] = row;
       return row;
     }),
     deleteAnnouncement: vi.fn(async (id: string) => { deleted.push(id); history.splice(0, history.length, ...history.filter((a) => a.id !== id)); }),
     accessToken: vi.fn(async () => "token"),
     ...overrides,
   };
-  return { api: api as unknown as OrganizerApi, created, deleted };
+  return { api: api as unknown as OrganizerApi, created, updated, deleted };
 }
 
 const TEAMS: PublicScheduleTeam[] = [
@@ -105,6 +115,52 @@ describe("AnnouncementsPanel", () => {
     const historyCard = screen.getByText("History").closest("div") as HTMLElement;
     expect(within(historyCard).getByText("Welcome")).toBeInTheDocument();
     expect(within(historyCard).queryByText("Afterparty")).not.toBeInTheDocument();
+  });
+
+  it("edits a scheduled announcement in place instead of recreating it", async () => {
+    // Minute-aligned: the datetime-local field the editor prefills has minute precision.
+    const futureMs = Math.floor((Date.now() + 3 * 60 * 60 * 1000) / 60000) * 60000;
+    const future = new Date(futureMs).toISOString();
+    const past = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+    const seed: Announcement[] = [
+      { id: "s1", title: "Afterparty", body: "Old plan", url: null, kind: "info", team: null, team_color: null, team_only: false, publish_at: future, created_at: past, sent_at: null, announcement_deliveries: null },
+    ];
+    const { api, created, updated } = fakeApi({ listAnnouncements: vi.fn(async () => seed.slice()) }, seed);
+    const user = userEvent.setup();
+    render(<AnnouncementsPanel api={api} />);
+    const row = await screen.findByText("Afterparty");
+    const li = row.closest("li") as HTMLElement;
+    await user.click(within(li).getByRole("button", { name: /Edit “Afterparty”/ }));
+    // The composer prefills from the row and switches to the edit affordances.
+    expect(await screen.findByText("Editing a scheduled announcement")).toBeInTheDocument();
+    const titleInput = screen.getByPlaceholderText("Doors open at 8");
+    expect(titleInput).toHaveValue("Afterparty");
+    await user.clear(titleInput);
+    await user.type(titleInput, "Afterparty moved");
+    await user.click(screen.getByRole("button", { name: "Save changes" }));
+    await waitFor(() => { expect(updated).toHaveLength(1); });
+    expect(created).toHaveLength(0);
+    const edit = updated[0];
+    expect(edit?.id).toBe("s1");
+    expect(edit?.input).toMatchObject({ title: "Afterparty moved", kind: "info" });
+    expect(edit?.input.publish_at).toBe(future);
+    // The composer closes and the panel confirms the save.
+    expect(await screen.findByText("Changes saved.")).toBeInTheDocument();
+    expect(screen.queryByText("Editing a scheduled announcement")).not.toBeInTheDocument();
+  });
+
+  it("only offers Edit on scheduled rows, not sent ones", async () => {
+    const future = new Date(Date.now() + 3 * 60 * 60 * 1000).toISOString();
+    const past = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+    const rows: Announcement[] = [
+      { id: "s1", title: "Afterparty", body: null, url: null, kind: "info", team: null, team_color: null, team_only: false, publish_at: future, created_at: past, sent_at: null, announcement_deliveries: null },
+      { id: "h1", title: "Welcome", body: null, url: null, kind: "info", team: null, team_color: null, team_only: false, publish_at: past, created_at: past, sent_at: past, announcement_deliveries: [{ sent: 3, failed: 0, finished_at: past }] },
+    ];
+    const { api } = fakeApi({ listAnnouncements: vi.fn(async () => rows) });
+    render(<AnnouncementsPanel api={api} />);
+    await screen.findByText("Afterparty");
+    expect(screen.getByRole("button", { name: /Edit “Afterparty”/ })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Edit “Welcome”/ })).not.toBeInTheDocument();
   });
 
   it("deletes a history row after a confirm tap", async () => {

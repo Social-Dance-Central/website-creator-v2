@@ -6,7 +6,7 @@
   "path": "src/lib/public/manage-errors.ts",
   "purpose": "Maps anything /manage catches (client reason, Postgres/PostgREST code + constraint name, HTTP status, network) to a translation key, keeping the raw text as detail.",
   "confidence": "verified",
-  "reviewed_hash": "768a2f8e6114",
+  "reviewed_hash": "5654005cece4",
   "symbols": {
     "detailOf": {
       "purpose": "Raw message plus code/HTTP status for the collapsible details.",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/manage-errors.ts" language="ts" blast_radius="medium" current_hash="768a2f8e6114" review_status="verified">
+<file_context path="src/lib/public/manage-errors.ts" language="ts" blast_radius="medium" current_hash="5654005cece4" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

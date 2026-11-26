@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/public/organizer-api.ts",
-  "purpose": "Client for the festival app backend (/manage, editor Notifications tab): organizer code sign-in, people, tickets, wristbands, codes, roles, points scanner (incl. repeatable events), team-points scoreboard adds + presets, announcements, live scores.",
+  "purpose": "Client for the festival app backend (/manage, editor Notifications tab): organizer code sign-in, people, tickets, wristbands, codes, roles, points scanner (incl. repeatable events), team-points scoreboard adds + presets, announcements (create/edit/delete), live scores.",
   "confidence": "verified",
-  "reviewed_hash": "bbdc8f12e9cd",
+  "reviewed_hash": "65d61ce987fb",
   "symbols": {
     "appBackendFromPage": {
       "purpose": "The page's published backend {url, anonKey}, or null unless resolveAppBackendConfig accepts it (local CLI gateway only in a Vite dev build).",
@@ -55,7 +55,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/organizer-api.ts" language="ts" blast_radius="high" current_hash="bbdc8f12e9cd" review_status="verified">
+<file_context path="src/lib/public/organizer-api.ts" language="ts" blast_radius="high" current_hash="65d61ce987fb" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -179,6 +179,7 @@ Wave 8 (2026-11-06): the session store DEFAULTS to a new memory-only store (crea
 - Schema 26: the newest attendee column set adds `link_image_url` (an artist's link-box image) above the schema-18 set, stepping down 26 → 18 → 15 → 14 → 13 on 42703; cleanInput trims website and link_image_url (empty → null). The column is in AttendeeInput; organizers set it (never profile_public).
 - Schema 19: setAssignedEmail → organizer_set_assigned_email (admins only; '' clears; a malformed email is refused client-side as bad_email before any call).
 - House announcements (schema 25): createAnnouncement with kind team needs `team` (name ≤80, safe colour or null, ≤3 keys, only=true only with keys) and refuses at once with kind_unsupported on a project before 25 (PGRST204 / 23514) instead of retrying with fewer columns; reads fall back over ANNOUNCEMENT_COLUMN_SETS (25 → 10 → 9). withKind keeps team fields only on a team row with a name.
+- updateAnnouncement (edit a scheduled row): PATCH /announcements filtered `id=eq.<id>&sent_at=is.null`, so a message the app server already claimed/sent updates zero rows and raises reason "announcement_sent" (never mutated mid-send); zero rows also covers a non-organizer (RLS). Unlike create it ALWAYS writes `kind` (so switching back to info clears a type) and writes the house columns (nulled when kind≠team), using the same 25→10→9 fallback (house edit before 25 → kind_unsupported).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

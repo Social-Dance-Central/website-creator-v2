@@ -793,6 +793,67 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
     },
 
     /**
+     * Edit one announcement that has not been sent yet (the organizer changes its title,
+     * message, link, type, house or scheduled time). The filter pins `sent_at=is.null`, so
+     * an announcement the app server has already claimed (mid-send) or sent is left alone and
+     * updates zero rows ("announcement_sent"): editing it then would race the dispatcher.
+     *
+     * Unlike a create, `kind` is written on every save so switching a typed announcement back
+     * to `info` clears the type, and the house columns are written (or cleared to null) to
+     * follow the chosen type. The same schema fallback as {@link createAnnouncement} keeps an
+     * older project working: a house edit needs schema 25 ("kind_unsupported"), a typed one
+     * schema 10, and a plain one saves even at schema 9 (where `kind` is dropped).
+     */
+    async updateAnnouncement(id: string, input: AnnouncementInput): Promise<Announcement> {
+      const title = input.title.trim();
+      if (!title) throw new OrganizerApiError("invalid", 400, "Enter a title.", "", "title_required");
+      const kind = announcementKind(input.kind);
+      const base: Record<string, unknown> = { title, body: input.body?.trim() || null, url: input.url?.trim() || null, kind };
+      if (input.publish_at) base.publish_at = input.publish_at;
+      // House columns follow the type: a house announcement carries its house, every other
+      // type clears any house the row held. Both need schema 25; a plain edit on an older
+      // project drops them (the row never had a house there).
+      const teamCols: Record<string, unknown> = (() => {
+        if (kind !== "team") return { team: null, team_color: null, team_keys: [], team_only: false };
+        const name = input.team?.name.trim().slice(0, ANNOUNCEMENT_TEAM_MAX) ?? "";
+        if (!name) throw new OrganizerApiError("invalid", 400, "Pick a house.", "", "team_required");
+        const keys = (input.team?.keys ?? []).slice(0, 3);
+        return { team: name, team_color: announcementTeamColor(input.team?.color) ?? null, team_keys: keys, team_only: input.team?.only === true && keys.length > 0 };
+      })();
+      const filter = `id=eq.${encodeURIComponent(id)}&sent_at=is.null`;
+      const patch = (columns: string, payload: Record<string, unknown>) => rest(`/announcements?${filter}&select=${columns}`, {
+        method: "PATCH",
+        headers: { Prefer: "return=representation" },
+        body: JSON.stringify(payload),
+      });
+      const outOfDate = (code: string) => new OrganizerApiError("invalid", 400, "This festival backend is out of date: run the latest setup SQL (Admin → App backend) to send typed announcements.", code, "kind_unsupported");
+      const [latest, schema10, schema9] = ANNOUNCEMENT_COLUMN_SETS;
+      let data: unknown;
+      try {
+        ({ data } = await patch(latest, { ...base, ...teamCols }));
+      } catch (err) {
+        if (!(err instanceof OrganizerApiError)) throw err;
+        // A house announcement before schema 25: no house columns (PGRST204), or the kind CHECK refuses it (23514).
+        if (kind === "team" && (isMissingKindColumn(err) || err.code === "23514")) throw outOfDate(err.code);
+        if (!isMissingKindColumn(err)) throw err;
+        try {
+          // Pre-25: write content + kind only (there is no house to clear).
+          ({ data } = await patch(schema10, base));
+        } catch (err10) {
+          if (!isMissingKindColumn(err10)) throw err10;
+          if (kind !== DEFAULT_ANNOUNCEMENT_KIND) throw outOfDate((err10 as OrganizerApiError).code);
+          const noKind = { ...base };
+          delete noKind.kind;
+          ({ data } = await patch(schema9, noKind));
+        }
+      }
+      const row = Array.isArray(data) ? (data[0] as unknown) : undefined;
+      // Zero rows: RLS refused it (not an organizer), or it was already sent/removed.
+      if (!row) throw new OrganizerApiError("invalid", 409, "This announcement was already sent or removed.", "", "announcement_sent");
+      return withKind(row);
+    },
+
+    /**
      * Teams & scores → "Publish scores" into the festival project (organizers only, RLS):
      * the scoreboard becomes exactly `points` (team id → points) and the PROJECT's clock
      * stamps the publish time, never the editor's. Like `publish_live_scores()` and the

@@ -4,16 +4,16 @@
 ```json
 {
   "path": "src/components/public/manage/AnnouncementsPanel.tsx",
-  "purpose": "Admin-only /manage Announcements tab: compose, schedule, send and delete festival push announcements, reusing the editor's OrganizerApi.",
+  "purpose": "Admin-only /manage Announcements tab: compose, schedule, send, edit and delete festival push announcements, reusing the editor's OrganizerApi.",
   "confidence": "verified",
-  "reviewed_hash": "711d52bae082",
+  "reviewed_hash": "5d11b0578f3f",
   "symbols": {
     "AnnouncementRow": {
-      "purpose": "One announcement card (kind/house badge, title, body, status) with the shared two-tap delete confirm; used by both the Scheduled and History lists.",
+      "purpose": "One announcement card (kind/house badge, title, body, status) with the shared two-tap delete confirm, plus an Edit button on editable (scheduled) rows; used by both the Scheduled and History lists.",
       "confidence": "verified"
     },
     "AnnouncementsPanel": {
-      "purpose": "The tab: subscriber stats, the composer and the history under one error banner, fed by the admin's OrganizerApi and the page's houses.",
+      "purpose": "The tab: subscriber stats, the composer and the history under one error banner, fed by the admin's OrganizerApi and the page's houses; holds which scheduled row is being edited and the post-save confirmation.",
       "confidence": "verified"
     },
     "announcementStatus": {
@@ -21,11 +21,11 @@
       "confidence": "verified"
     },
     "Compose": {
-      "purpose": "The create form (type/house, title, message, link, now or schedule): writes the row, then asks the app to send now; the minute timer is the fallback.",
+      "purpose": "The create/edit form (type/house, title, message, link, now or schedule): writes a new row (then asks the app to send now; the minute timer is the fallback), or, given an `editing` row, updates it in place and reports the confirmation up so the panel shows it after the form closes.",
       "confidence": "verified"
     },
     "History": {
-      "purpose": "Two cards: a Scheduled list (future unsent rows, soonest first, shown only when non-empty) and a History list (everything else), each row deletable via two-tap confirm.",
+      "purpose": "Two cards: a Scheduled list (future unsent rows, soonest first, shown only when non-empty; each Edit-able and highlighted while being edited) and a History list (everything else), each row deletable via two-tap confirm.",
       "confidence": "verified"
     },
     "Subscribers": {
@@ -39,11 +39,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/AnnouncementsPanel.tsx" language="tsx" blast_radius="medium" current_hash="711d52bae082" review_status="verified">
+<file_context path="src/components/public/manage/AnnouncementsPanel.tsx" language="tsx" blast_radius="medium" current_hash="5d11b0578f3f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Ports the website editor's Notifications composer (src/components/editor/panels/notifications/Announcements.tsx) into the staff app so an admin can run announcements from their phone. Announcements are rows in the festival's own Supabase project; this tab only reads/writes through the admin's OrganizerApi — it never touches the editor's database.
+Ports the website editor's Notifications composer (src/components/editor/panels/notifications/Announcements.tsx) into the staff app so an admin can run announcements from their phone. Announcements are rows in the festival's own Supabase project; this tab only reads/writes through the admin's OrganizerApi — it never touches the editor's database. A still-scheduled row can be Edited in place instead of deleted and recreated: the Edit button reopens it in the same Compose form (remounted by React key so it prefills), which calls OrganizerApi.updateAnnouncement (pinned to sent_at=is.null, so a message the app server already claimed/sent is left alone). Since a save closes the composer, its confirmation is lifted to the panel (still mounted) rather than shown inside the unmounting form.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -54,12 +54,12 @@ Ports the website editor's Notifications composer (src/components/editor/panels/
 - [fn] toLocalInput — `datetime-local` value (local time) for a Date. [docstring]
 - [fn] appDispatch — Post to the app server on the current origin (where `/manage` is served) with the organizer's festival-project token. [docstring]
 - [fn] useAnnouncements — Stats + history, loaded once per signed-in client and after each send or delete. [docstring]
-- [fn] AnnouncementsPanel (exported) — The tab: subscriber stats, the composer and the history under one error banner, fed by the admin's OrganizerApi and the page's houses. [verified]
+- [fn] AnnouncementsPanel (exported) — The tab: subscriber stats, the composer and the history under one error banner, fed by the admin's OrganizerApi and the page's houses; holds which scheduled row is being edited and the post-save confirmation. [verified]
 - [fn] Subscribers — Subscribed-phone count with Refresh and a 'clean stale' that asks the app server to drop twice-failed push subscriptions. [verified]
-- [fn] Compose — The create form (type/house, title, message, link, now or schedule): writes the row, then asks the app to send now; the minute timer is the fallback. [verified]
+- [fn] Compose — The create/edit form (type/house, title, message, link, now or schedule): writes a new row (then asks the app to send now; the minute timer is the fallback), or, given an `editing` row, updates it in place and reports the confirmation up so the panel shows it after the form closes. [verified]
 - [fn] announcementStatus — A row's one-line status: sent (with delivery counts), sending, scheduled-for-time, or waiting for the minute timer. [verified]
-- [fn] AnnouncementRow — One announcement card (kind/house badge, title, body, status) with the shared two-tap delete confirm; used by both the Scheduled and History lists. [verified]
-- [fn] History — Two cards: a Scheduled list (future unsent rows, soonest first, shown only when non-empty) and a History list (everything else), each row deletable via two-tap confirm. [verified]
+- [fn] AnnouncementRow — One announcement card (kind/house badge, title, body, status) with the shared two-tap delete confirm, plus an Edit button on editable (scheduled) rows; used by both the Scheduled and History lists. [verified]
+- [fn] History — Two cards: a Scheduled list (future unsent rows, soonest first, shown only when non-empty; each Edit-able and highlighted while being edited) and a History list (everything else), each row deletable via two-tap confirm. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
