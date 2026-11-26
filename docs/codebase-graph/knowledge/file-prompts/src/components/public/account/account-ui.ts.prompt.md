@@ -6,14 +6,14 @@
   "path": "src/components/public/account/account-ui.ts",
   "purpose": "Shared look of the account screens (field/button classes, text shadow) plus findTeam (team by name/id) and initials.",
   "confidence": "verified",
-  "reviewed_hash": "8d5a42307f33",
+  "reviewed_hash": "785033c8f131",
   "symbols": {
     "findTeam": {
       "purpose": "The festival team a person's team name refers to (name, full name or id, case-insensitive), or null.",
       "confidence": "verified"
     },
     "initials": {
-      "purpose": "Avatar initials: first letters of the first two words.",
+      "purpose": "Avatar initials: first letters of the first two words, skipping leading emoji/symbols (first Unicode letter per word).",
       "confidence": "verified"
     }
   },
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/account/account-ui.ts" language="ts" blast_radius="high" current_hash="8d5a42307f33" review_status="verified">
+<file_context path="src/components/public/account/account-ui.ts" language="ts" blast_radius="high" current_hash="785033c8f131" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -33,7 +33,7 @@
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] findTeam (exported) — The festival team a person's team name refers to (name, full name or id, case-insensitive), or null. [verified]
-- [fn] initials (exported) — Avatar initials: first letters of the first two words. [verified]
+- [fn] initials (exported) — Avatar initials: first letters of the first two words, skipping leading emoji/symbols (first Unicode letter per word). [verified]
 <!-- AUTO:END owns -->
 </owns>
 
