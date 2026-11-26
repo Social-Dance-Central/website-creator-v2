@@ -71,7 +71,8 @@ describe("ScheduleSection in Spanish", () => {
     render(inLang("es", <div data-theme-root><ScheduleSection schedule={schedule} sectionId="s1" /></div>));
     await user.click(screen.getByRole("button", { name: /Musicalidad/ }));
     const dialog = await screen.findByRole("dialog");
-    expect(within(dialog).getByText("Pronto habrá más detalles.")).toBeInTheDocument();
+    // A session with no description shows nothing — no "coming soon" placeholder.
+    expect(within(dialog).queryByText("Pronto habrá más detalles.")).not.toBeInTheDocument();
     await user.click(within(dialog).getByRole("button", { name: "Añadir a mi horario" }));
     expect(within(dialog).getByRole("button", { name: "Quitar de mi horario" })).toBeInTheDocument();
   });

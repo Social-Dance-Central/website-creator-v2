@@ -155,13 +155,11 @@ export function SessionDialog({
             )}
           </div>
 
-          <DialogDescription render={<div />} className="text-sm leading-relaxed text-foreground/90">
-            {session.description ? (
+          {session.description && (
+            <DialogDescription render={<div />} className="text-sm leading-relaxed text-foreground/90">
               <SafeHtml html={session.description} mode="permissive" className="rich-text [&_p]:mb-2" />
-            ) : (
-              t("scheduleMoreDetails", lang)
-            )}
-          </DialogDescription>
+            </DialogDescription>
+          )}
 
           {enableBookmarks && (
             <Button

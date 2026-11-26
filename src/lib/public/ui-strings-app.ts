@@ -88,10 +88,6 @@ export const APP_UI_STRINGS = {
     en: "{team} emblem", es: "Emblema de {team}", ca: "Emblema de {team}", fr: "Emblème de {team}",
     de: "Emblem von {team}", it: "Emblema di {team}", pt: "Emblema de {team}", nl: "Embleem van {team}",
   },
-  scheduleMoreDetails: {
-    en: "More details coming soon.", es: "Pronto habrá más detalles.", ca: "Aviat hi haurà més detalls.", fr: "Plus de détails bientôt.",
-    de: "Weitere Details folgen in Kürze.", it: "Presto altri dettagli.", pt: "Mais detalhes em breve.", nl: "Meer details volgen binnenkort.",
-  },
   scheduleAdd: {
     en: "Add to my schedule", es: "Añadir a mi horario", ca: "Afegeix al meu horari", fr: "Ajouter à mon programme",
     de: "Zu meinem Programm hinzufügen", it: "Aggiungi al mio programma", pt: "Adicionar à minha programação", nl: "Aan mijn programma toevoegen",
