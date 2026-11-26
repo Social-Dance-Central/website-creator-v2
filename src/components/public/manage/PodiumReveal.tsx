@@ -1,15 +1,16 @@
 /**
  * @file PodiumReveal.tsx
- * @description A big-screen results ceremony launched from `/manage` → Points → Team
- * points (the "Big screen" button). A full-screen dark stage shows the top three teams
- * on a podium — 2nd on the left, 1st (tallest) in the centre, 3rd on the right — and
- * reveals them one at a time, in the order 2nd → 1st → 3rd, under the presenter's
- * control (the Reveal button, a click, or Space / →). The points are the real live
- * totals from `team_points_setup()`, so the reveal shows the true final result even
- * when the in-app scoreboard is set to hide them. Replay re-runs the reveal; Close
- * (or Esc) leaves. Tries the Fullscreen API so a laptop fills the screen. Team names,
- * colours, emblems and background art come from the published Schedule section.
- * Export-safe (used inside the exported /manage bundle).
+ * @description A big-screen results ceremony. A full-screen dark stage shows the top
+ * three teams on a podium — 2nd on the left, 1st (tallest) in the centre, 3rd on the
+ * right — and reveals them one at a time, in the order 2nd → 1st → 3rd, under the
+ * presenter's control (the Reveal button, a click, or Space / →). Replay re-runs the
+ * reveal; Close (or Esc) leaves. Tries the Fullscreen API so a laptop fills the screen.
+ * The caller passes teams that already carry their current points, so the reveal shows
+ * the true result even when the in-app scoreboard is set to hide them.
+ * Two callers: the organizer "Big screen" button in TeamPointsPanel (/manage, with an
+ * `onClose` back to the panel), and the standalone public `/podium` page (PublicPodium,
+ * no `onClose` — Close goes to the home page). Team names, colours, emblems and
+ * background art come from the published Schedule section. Export-safe.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Maximize, Play, RotateCcw, X } from "lucide-react";
@@ -111,24 +112,24 @@ function PodiumSlot({ slot, revealed, label }: { slot: Slot; revealed: boolean; 
 
 export function PodiumReveal({
   teams,
-  totals,
   onClose,
 }: {
+  /** Teams already carrying their current points (live totals merged in by the caller). */
   teams: readonly PublicScheduleTeam[];
-  /** Live team id → current total from `team_points_setup()`. */
-  totals: Map<string, number>;
-  onClose: () => void;
+  /** Back action for the /manage overlay; omitted on the standalone /podium page (Close → home). */
+  onClose?: () => void;
 }) {
   const text = useManageText();
   const stageRef = useRef<HTMLDivElement>(null);
 
-  // Real current totals ranked; top three make the podium.
-  const slots = useMemo<Slot[]>(() => {
-    const withLive = teams.map((team) => ({ ...team, points: totals.get(team.id) ?? team.points }));
-    return rankTeams(withLive)
-      .slice(0, 3)
-      .map((team, index) => ({ team, rank: index + 1 }));
-  }, [teams, totals]);
+  // Ranked on the points the teams already carry; top three make the podium.
+  const slots = useMemo<Slot[]>(
+    () =>
+      rankTeams([...teams])
+        .slice(0, 3)
+        .map((team, index) => ({ team, rank: index + 1 })),
+    [teams],
+  );
 
   // The present ranks, in reveal order (drops a rank that has no team).
   const sequence = useMemo(() => REVEAL_ORDER.filter((rank) => rank <= slots.length), [slots.length]);
@@ -152,7 +153,10 @@ export function PodiumReveal({
   }, []);
   const leave = useCallback(() => {
     if (typeof document !== "undefined" && document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
-    onClose();
+    // /manage overlay goes back to the panel; the standalone /podium page has nowhere
+    // to return to, so Close/Esc just leaves for the home page.
+    if (onClose) onClose();
+    else if (typeof window !== "undefined") window.location.assign("/");
   }, [onClose]);
 
   // Try to fill the screen (the opening click is the needed user gesture).

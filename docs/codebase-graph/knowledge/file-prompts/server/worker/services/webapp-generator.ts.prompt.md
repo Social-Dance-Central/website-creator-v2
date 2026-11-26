@@ -6,7 +6,7 @@
   "path": "server/worker/services/webapp-generator.ts",
   "purpose": "Assemble complete exported sites with saved form configurations and reproducible package/build artifacts.",
   "confidence": "verified",
-  "reviewed_hash": "667c6b8c321f",
+  "reviewed_hash": "7a38dc510d72",
   "symbols": {
     "collectIndexCss": {
       "purpose": "Read src/index.css from project root into an InMemoryFile, or return null if absent",
@@ -67,7 +67,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/webapp-generator.ts" language="ts" blast_radius="medium" current_hash="667c6b8c321f" review_status="verified">
+<file_context path="server/worker/services/webapp-generator.ts" language="ts" blast_radius="medium" current_hash="7a38dc510d72" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -188,6 +188,7 @@ Manifest path validation is covered by the collector tests; the generator no lon
 - server/worker/services/__tests__/app-plugins-export.characterization.test.ts
 - server/worker/services/__tests__/export-import-resolution.test.ts
 - server/worker/services/__tests__/manage-route-parity.test.ts
+- server/worker/services/__tests__/podium-route-parity.test.ts
 - server/worker/services/__tests__/public-blog-fields.parity.test.ts
 - server/worker/services/__tests__/public-page-fields.parity.test.ts
 - server/worker/services/__tests__/sentry-export-safety.test.ts

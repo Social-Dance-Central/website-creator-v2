@@ -21,6 +21,7 @@
     "src/components/public/PageTransition.tsx!",
     "src/components/public/PublicLanding.tsx!",
     "src/components/public/PublicLanguageContext.tsx!",
+    "src/components/public/PublicPodium.tsx!",
     "src/components/public/ScrollManager.tsx!",
     "src/components/public/SectionPagePreview.tsx!",
     "src/components/public/SiteNavigateContext.tsx!",

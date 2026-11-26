@@ -61,6 +61,7 @@ import {
   SECTION_PAGE,
   NOT_FOUND_PAGE,
   MANAGE_PAGE,
+  PODIUM_PAGE,
   BLOG_PAGE,
   BLOG_POST_PAGE,
   profilePageConfig,
@@ -730,7 +731,11 @@ export async function generateWebapp(
     getLogger().info("step 5: generating App and pages");
 
     const hasBlog = (input.blogData?.length ?? 0) > 0;
-    const appTsx = generateAppTsx(rewrittenPageData, hasBlog, wristbandsOn);
+    // The big-screen podium reveal (/podium): Teams & scores on. teams.ready needs no
+    // backend, so the route exists whenever there's a scoreboard; it reads live totals
+    // from /api/live-scores when a backend is published, baked baseline points otherwise.
+    const scoreboardOn = plugins.teams.ready;
+    const appTsx = generateAppTsx(rewrittenPageData, hasBlog, wristbandsOn, scoreboardOn);
     files.push({ path: "src/App.tsx", content: appTsx, encoding: "utf8" });
     files.push({ path: "src/pages/Index.tsx", content: INDEX_PAGE, encoding: "utf8" });
     files.push({ path: "src/pages/SectionPage.tsx", content: SECTION_PAGE, encoding: "utf8" });
@@ -738,6 +743,8 @@ export async function generateWebapp(
     // The management screen (organizer sign-in + wristband scanner): QR code
     // wristbands plugin on, with a festival project to talk to.
     if (wristbandsOn) files.push({ path: "src/pages/Manage.tsx", content: MANAGE_PAGE, encoding: "utf8" });
+    // The standalone podium page (bookmarkable laptop URL): Teams & scores on.
+    if (scoreboardOn) files.push({ path: "src/pages/Podium.tsx", content: PODIUM_PAGE, encoding: "utf8" });
 
     if (hasBlog) {
       files.push({ path: "src/pages/Blog.tsx", content: BLOG_PAGE, encoding: "utf8" });

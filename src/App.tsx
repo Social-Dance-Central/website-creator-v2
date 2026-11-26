@@ -45,6 +45,16 @@ const devAppPreviewRoute = import.meta.env.DEV
     />
   : null;
 
+// Dev-only harness for the published app's standalone podium page (big-screen reveal).
+const DEV_PODIUM_PREVIEW_PATH = "/src/pages/DevPodiumPreview.tsx";
+const devPodiumPreviewRoute = import.meta.env.DEV
+  ? <Route
+      path="/dev/podium"
+      lazy={() => import(/* @vite-ignore */ DEV_PODIUM_PREVIEW_PATH)
+        .then((module: { default: ComponentType }) => ({ Component: module.default }))}
+    />
+  : null;
+
 const router = createBrowserRouter(createRoutesFromElements(
   <Route element={<><Toaster /><ScrollManager /><Outlet /></>}>
         <Route path="/" element={<Index />} />
@@ -55,6 +65,7 @@ const router = createBrowserRouter(createRoutesFromElements(
         {devEditorPreviewRoute}
         {devManagePreviewRoute}
         {devAppPreviewRoute}
+        {devPodiumPreviewRoute}
         <Route path="/blog" element={<Blog />} />
         <Route path="/blog/:slug" element={<BlogPost />} />
         <Route path="/p/:slug" element={<PagePreview />} />

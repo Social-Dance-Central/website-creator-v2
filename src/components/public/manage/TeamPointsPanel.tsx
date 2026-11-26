@@ -69,8 +69,7 @@ export function TeamPointsPanel({ api, teams, onBack }: { api: OrganizerApi; tea
     <div className="flex flex-col gap-3" data-testid="team-points">
       {podium && (
         <PodiumReveal
-          teams={teams}
-          totals={totals}
+          teams={teams.map((team) => ({ ...team, points: totals.get(team.id) ?? team.points }))}
           onClose={() => {
             setPodium(false);
           }}

@@ -63,7 +63,9 @@ Producer: server/web/routes/live-scores.ts → R2 → server.js /api/live-scores
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/AppScoreboard.tsx::AppScoreboard (calls, medium)
+- <- src/components/public/PublicPodium.tsx::PublicPodium (calls, medium)
 - <- src/components/public/AppScoreboard.tsx (imports, medium)
+- <- src/components/public/PublicPodium.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
