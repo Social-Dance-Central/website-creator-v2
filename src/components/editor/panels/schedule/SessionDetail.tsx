@@ -135,6 +135,12 @@ export function SessionDetail({ session, content, allRoomsLabel, pageId, onBack,
             </SelectContent>
           </Select>
         </FieldRow>
+        <ChromeSwitchRow
+          label={t("Gives points when scanned")}
+          help={t("On by default. Turn off for a show, talk or tour: it stays on the schedule but gives no points and is hidden from the points scanner.")}
+          checked={session.points !== 0}
+          onChange={(gives) => { onChange({ points: gives ? undefined : 0 }); }}
+        />
         <FieldRow label={t("Category")}>
           <Select
             value={categoryValue}

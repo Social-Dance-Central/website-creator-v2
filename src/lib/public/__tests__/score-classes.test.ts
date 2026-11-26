@@ -40,6 +40,24 @@ describe("score-classes", () => {
     expect(all?.classes[0]).toMatchObject({ sessionRef: "sched/party", start: at("2026-11-27T22:00:00Z"), end: at("2026-11-28T02:00:00Z") });
   });
 
+  it("drops a session set to 0 points from the scanner but keeps its scorable neighbours", () => {
+    const withZero = [
+      {
+        id: "sched", type: "schedule", show: true, sort_order: 1,
+        content: {
+          days: [{ id: "fri", label: "Friday", date: "2026-11-27" }],
+          rooms: [{ id: "a", name: "Room A" }],
+          sessions: [
+            { id: "class", dayId: "fri", roomId: "a", title: "Bachata", start: "10:00", end: "11:00" },
+            { id: "show", dayId: "fri", roomId: "a", title: "Show", start: "12:00", end: "13:00", points: 0 },
+          ],
+        },
+      },
+    ];
+    const [roomA] = scoreRooms(withZero, { timeZone: "Europe/Amsterdam", language: "en" });
+    expect(roomA?.classes.map((c) => c.sessionRef)).toEqual(["sched/class"]);
+  });
+
   it("has no rooms without a schedule section", () => {
     expect(scoreRooms(undefined, { timeZone: "UTC" })).toEqual([]);
     expect(scoreRooms([{ id: "x", type: "hero" }], { timeZone: "UTC" })).toEqual([]);

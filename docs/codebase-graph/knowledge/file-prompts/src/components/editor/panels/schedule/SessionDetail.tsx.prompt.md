@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/schedule/SessionDetail.tsx",
   "purpose": "Schedule tab detail form for one session (title, artists, or with the 'No artist' switch a subtitle instead, times, time text, room, category, track, place, card background image, description, delete).",
   "confidence": "heuristic",
-  "reviewed_hash": "3211d480aabd",
+  "reviewed_hash": "9fb22113215c",
   "symbols": {
     "SessionDetail": {
       "purpose": "Render the session form; every change is written immediately through onChange.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/schedule/SessionDetail.tsx" language="tsx" blast_radius="medium" current_hash="3211d480aabd" review_status="verified">
+<file_context path="src/components/editor/panels/schedule/SessionDetail.tsx" language="tsx" blast_radius="medium" current_hash="9fb22113215c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
