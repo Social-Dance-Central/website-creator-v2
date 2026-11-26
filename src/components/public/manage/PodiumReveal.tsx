@@ -1,10 +1,12 @@
 /**
  * @file PodiumReveal.tsx
- * @description A big-screen results ceremony. A full-screen stage shows the top three
- * teams on a podium — 2nd on the left, 1st (tallest) in the centre, 3rd on the right —
- * and reveals them one at a time, in the order 3rd → 2nd → 1st. The caller passes teams
- * that already carry their current points, so the reveal shows the true result even when
- * the in-app scoreboard is set to hide them.
+ * @description A big-screen results ceremony that fills the whole screen. The top three
+ * teams stand on a podium — 2nd on the left, 1st (tallest) in the centre, 3rd on the
+ * right — revealed one at a time, 3rd → 2nd → 1st. As each place appears its pedestal
+ * fills from the bottom like a rising, bubbling liquid in the team's colour while the
+ * points count up from zero to the team's total, the fill and the number finishing
+ * together. The caller passes teams that already carry their current points, so the
+ * reveal shows the true result even when the in-app scoreboard is set to hide them.
  *
  * Two modes, by caller:
  *  - organizer "Big screen" button in TeamPointsPanel (/manage): `showControls` on, an
@@ -23,6 +25,7 @@ import { glow, teamColor } from "@/lib/public/festival-style";
 import { scheduleImage } from "@/lib/public/schedule-images";
 import { rankTeams, type PublicScheduleTeam } from "@/lib/public/schedule";
 import { ghostButton, useManageText } from "./manage-ui";
+import { PointBubbles } from "./PointBubbles";
 
 /**
  * Ranks (1-based) in the order they are revealed: 3rd first, then 2nd, then the winner.
@@ -34,39 +37,72 @@ const REVEAL_ORDER = [3, 2, 1] as const;
 /** Visual column per rank (1-based): 2nd left, 1st centre, 3rd right (CSS `order`). */
 const COLUMN_ORDER: Record<number, number> = { 1: 2, 2: 1, 3: 3 };
 
-/** Pedestal height per rank: the winner stands tallest. */
-const PEDESTAL_H: Record<number, string> = { 1: "9rem", 2: "6.5rem", 3: "5rem" };
+/** Pedestal height per rank, as a share of the viewport height so the podium fills the screen. */
+const PEDESTAL_VH: Record<number, number> = { 1: 62, 2: 47, 3: 37 };
 
 /** Medal ring colour per rank, layered under the team's own colour. */
 const MEDAL: Record<number, string> = { 1: "#FFD54A", 2: "#D4DCE6", 3: "#D9915B" };
 
-const READABLE_SHADOW = "0 2px 8px rgb(0 0 0 / 0.75)";
+const READABLE_SHADOW = "0 2px 10px rgb(0 0 0 / 0.8)";
+
+/** How long the pedestal fill and the points count-up take to reach the top. */
+const FILL_MS = 1600;
 
 interface Slot {
   team: PublicScheduleTeam;
   rank: number;
 }
 
+/** Count from 0 to `target` over `durationMs` while `active`; jumps to `target` without rAF (tests). */
+function useCountUp(target: number, active: boolean, durationMs: number): number {
+  const [value, setValue] = useState(0);
+  useEffect(() => {
+    if (!active) {
+      setValue(0);
+      return;
+    }
+    if (typeof requestAnimationFrame !== "function") {
+      setValue(target);
+      return;
+    }
+    let raf = 0;
+    const started = typeof performance !== "undefined" ? performance.now() : Date.now();
+    const step = (now: number) => {
+      const t = Math.min(1, (now - started) / durationMs);
+      const eased = 1 - Math.pow(1 - t, 3); // easeOutCubic
+      setValue(Math.round(target * eased));
+      if (t < 1) raf = requestAnimationFrame(step);
+      else setValue(target);
+    };
+    raf = requestAnimationFrame(step);
+    return () => {
+      cancelAnimationFrame(raf);
+    };
+  }, [target, active, durationMs]);
+  return value;
+}
+
 function PodiumSlot({ slot, revealed, label }: { slot: Slot; revealed: boolean; label: string }) {
   const { team, rank } = slot;
   const color = teamColor(team);
   const medal = MEDAL[rank] ?? color;
+  const points = useCountUp(team.points, revealed, FILL_MS);
   return (
     <li
       data-rank={rank}
       data-revealed={revealed}
-      className="flex min-w-0 flex-col items-center justify-end"
-      style={{ order: COLUMN_ORDER[rank] ?? rank }}
+      className="flex min-w-0 flex-1 flex-col items-center justify-end"
+      style={{ order: COLUMN_ORDER[rank] ?? rank, maxWidth: "22rem" }}
     >
       <div
-        className={`flex flex-col items-center transition-all duration-700 ease-out ${
+        className={`flex w-full flex-col items-center transition-all duration-700 ease-out ${
           revealed ? "translate-y-0 scale-100 opacity-100" : "pointer-events-none translate-y-10 scale-90 opacity-0"
         }`}
       >
         {/* The team card. */}
         <div
-          className="@container relative flex w-[clamp(9rem,22vw,16rem)] flex-col items-center rounded-3xl border-[3px] px-4 pb-5 pt-7 text-center"
-          style={{ borderColor: color, backgroundColor: "rgb(0 0 0 / 0.55)", boxShadow: glow(color, 28, 44) }}
+          className="@container relative flex w-[clamp(9rem,20vw,19rem)] flex-col items-center rounded-3xl border-[3px] px-4 pb-5 pt-8 text-center"
+          style={{ borderColor: color, backgroundColor: "rgb(0 0 0 / 0.55)", boxShadow: glow(color, 30, 48) }}
         >
           <div className="absolute inset-0 overflow-hidden rounded-[22px]" aria-hidden>
             {team.background && (
@@ -80,36 +116,38 @@ function PodiumSlot({ slot, revealed, label }: { slot: Slot; revealed: boolean; 
           </div>
           {/* Medal / rank badge. */}
           <span
-            className="absolute -top-6 left-1/2 z-10 flex h-12 w-12 -translate-x-1/2 items-center justify-center rounded-full text-xl font-black"
+            className="absolute -top-7 left-1/2 z-10 flex h-14 w-14 -translate-x-1/2 items-center justify-center rounded-full text-2xl font-black"
             style={{ backgroundColor: medal, color: "#1a1205", boxShadow: glow(medal, 10, 24) }}
           >
             {rank}
           </span>
-          {team.emblem && <img {...scheduleImage(team.emblem, "emblem")} alt="" className="relative mt-1 h-16 w-auto" />}
+          {team.emblem && (
+            <img {...scheduleImage(team.emblem, "emblem")} alt="" className="relative mt-1 h-[clamp(2.5rem,7vh,5.5rem)] w-auto" />
+          )}
           <span
-            className="relative mt-2 w-full text-[clamp(14px,8cqw,26px)] font-bold uppercase leading-tight tracking-wide [overflow-wrap:anywhere]"
+            className="relative mt-2 w-full text-[clamp(14px,8cqw,30px)] font-bold uppercase leading-tight tracking-wide [overflow-wrap:anywhere]"
             style={{ color, fontFamily: "var(--font-heading)", textShadow: READABLE_SHADOW }}
           >
             {team.name || team.fullName}
           </span>
           <span
-            className="relative mt-3 text-[clamp(28px,7vw,56px)] font-black leading-none text-white tabular-nums"
+            className="relative mt-3 text-[clamp(30px,6vw,72px)] font-black leading-none text-white tabular-nums"
             style={{ textShadow: READABLE_SHADOW }}
           >
-            {team.points}
+            {points}
           </span>
           <span className="relative mt-1 text-xs font-semibold uppercase tracking-widest text-white/75">{label}</span>
         </div>
-        {/* Pedestal. */}
+
+        {/* Pedestal: a tube that fills, bottom-up, with a pile of "+1" point-bubbles that
+            drop and settle with physics (PointBubbles / matter.js). */}
         <div
-          className="mt-3 w-[clamp(9rem,22vw,16rem)] rounded-t-2xl border-x-2 border-t-2"
-          style={{
-            height: PEDESTAL_H[rank] ?? "4rem",
-            borderColor: color,
-            background: `linear-gradient(to bottom, ${color}33, ${color}0a)`,
-          }}
+          className="relative mt-3 w-[clamp(9rem,20vw,19rem)] overflow-hidden rounded-t-2xl border-x-2 border-t-2"
+          style={{ height: `${String(PEDESTAL_VH[rank] ?? 20)}vh`, borderColor: color, backgroundColor: "rgb(255 255 255 / 0.04)" }}
           aria-hidden
-        />
+        >
+          <PointBubbles color={color} active={revealed} />
+        </div>
       </div>
     </li>
   );
@@ -278,16 +316,17 @@ export function PodiumReveal({
           </div>
         )}
 
-        {/* Stage: a click anywhere plays the reveal (keyboard: Space / →). */}
+        {/* Stage: a click anywhere plays the reveal (keyboard: Space / →). The podium
+            is anchored to the bottom and its tall pedestals push the cards up to fill. */}
         <div
           data-testid="podium-stage"
-          className={`flex min-h-0 flex-1 items-end justify-center px-4 pb-6 ${advance ? "cursor-pointer" : ""} ${showControls ? "" : "pt-10"}`}
+          className={`flex min-h-0 flex-1 items-end justify-center gap-4 px-4 pb-0 sm:gap-8 ${advance ? "cursor-pointer" : ""} ${showControls ? "" : "pt-6"}`}
           onClick={advance}
         >
           {slots.length === 0 ? (
             <p className="mb-24 text-xl font-semibold text-white/70">{text("podiumNoTeams")}</p>
           ) : (
-            <ol className="flex w-full max-w-5xl items-end justify-center gap-3 sm:gap-6">
+            <ol className="flex h-full w-full max-w-6xl items-end justify-center gap-3 sm:gap-6">
               {slots.map((slot) => (
                 <PodiumSlot key={slot.team.id} slot={slot} revealed={shown.has(slot.rank)} label={text("tpTotalLabel")} />
               ))}
@@ -297,7 +336,7 @@ export function PodiumReveal({
 
         {/* Reveal button (organizer mode only; the public page uses click-to-play). */}
         {showControls && slots.length > 0 && (
-          <div className="flex justify-center pb-10">
+          <div className="flex justify-center py-4">
             {done ? (
               <button
                 type="button"

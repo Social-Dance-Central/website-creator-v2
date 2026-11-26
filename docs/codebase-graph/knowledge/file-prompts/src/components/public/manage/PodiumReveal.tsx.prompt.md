@@ -6,7 +6,7 @@
   "path": "src/components/public/manage/PodiumReveal.tsx",
   "purpose": "Full-screen big-screen results ceremony: podium (2nd left/1st centre/3rd right) that reveals the top three teams 3rd → 2nd → 1st on the points the caller passes.",
   "confidence": "verified",
-  "reviewed_hash": "bd57b9d7adb9",
+  "reviewed_hash": "d51c31c9858c",
   "symbols": {
     "PodiumReveal": {
       "purpose": "Exported overlay: ranks the given teams, takes the top three, and reveals them 3rd→2nd→1st. Two modes: organizer (showControls — Reveal button/click/Space/→, Replay/Fullscreen/Close) and public (autoAdvanceMs — one click plays the sequence with that pause, no controls, optional backgroundImage). Reads real points so it ignores the app's hide-points setting.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/PodiumReveal.tsx" language="tsx" blast_radius="medium" current_hash="bd57b9d7adb9" review_status="verified">
+<file_context path="src/components/public/manage/PodiumReveal.tsx" language="tsx" blast_radius="medium" current_hash="d51c31c9858c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -38,6 +38,7 @@ only for attendees before the reveal.
 
 <owns>
 <!-- AUTO:BEGIN owns -->
+- [fn] useCountUp — Count from 0 to `target` over `durationMs` while `active`; jumps to `target` without rAF (tests). [docstring]
 - [fn] PodiumSlot — One podium column: a team card (emblem, name, points, medal badge) over a pedestal, placed by rank via CSS order (2nd left, 1st centre, 3rd right) and transitioned in when revealed. [verified]
 - [fn] PodiumReveal (exported) — Exported overlay: ranks the given teams, takes the top three, and reveals them 3rd→2nd→1st. Two modes: organizer (showControls — Reveal button/click/Space/→, Replay/Fullscreen/Close) and public (autoAdvanceMs — one click plays the sequence with that pause, no controls, optional backgroundImage). Reads real points so it ignores the app's hide-points setting. [verified]
 <!-- AUTO:END owns -->
@@ -46,11 +47,13 @@ only for attendees before the reveal.
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/public/manage/manage-ui.ts::useManageText (calls, medium)
+- -> src/components/public/manage/PointBubbles.tsx::PointBubbles (calls, medium)
 - -> src/lib/public/festival-style.ts::glow (calls, medium)
 - -> src/lib/public/festival-style.ts::teamColor (calls, medium)
 - -> src/lib/public/schedule-images.ts::scheduleImage (calls, medium)
 - -> src/lib/public/schedule.ts::rankTeams (calls, medium)
 - -> src/components/public/manage/manage-ui.ts (imports, medium)
+- -> src/components/public/manage/PointBubbles.tsx (imports, medium)
 - -> src/lib/public/festival-style.ts (imports, medium)
 - -> src/lib/public/schedule-images.ts (imports, medium)
 - -> src/lib/public/schedule.ts (imports, medium)
@@ -86,6 +89,9 @@ only for attendees before the reveal.
   replay). Manual mode steps one place per click/press and shows the control buttons.
 - Points are the live totals passed in; this component must stay independent of
   `app_scores_hidden` (the reveal is the authoritative final result).
+- Each pedestal is a fixed-height tube (`PEDESTAL_VH`, a share of the viewport so the podium fills the
+  screen) whose fill is delegated to `PointBubbles` (matter.js physics "+1" coins). The tube clips the
+  overflow; the card's points count up over `FILL_MS` via `useCountUp`.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
