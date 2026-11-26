@@ -25,7 +25,16 @@ export function findTeam(teams: readonly PublicScheduleTeam[], name: string | nu
   return teams.find((t) => [t.name, t.fullName, t.id].some((v) => v.trim().toLowerCase() === key)) ?? null;
 }
 
-/** Initials for the avatar: first letters of the first two words. */
+/**
+ * Initials for the avatar: first letters of the first two words. Leading emoji
+ * or symbols are skipped so "🎉 Alex Rivera" yields "AR", not the emoji.
+ */
 export function initials(name: string): string {
-  return name.trim().split(/\s+/).slice(0, 2).map((w) => w.charAt(0).toUpperCase()).join("") || "?";
+  return name
+    .trim()
+    .split(/\s+/)
+    .map((w) => w.match(/\p{L}/u)?.[0]?.toUpperCase())
+    .filter((c): c is string => Boolean(c))
+    .slice(0, 2)
+    .join("") || "?";
 }

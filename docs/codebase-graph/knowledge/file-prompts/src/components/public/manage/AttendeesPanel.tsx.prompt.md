@@ -4,12 +4,16 @@
 ```json
 {
   "path": "src/components/public/manage/AttendeesPanel.tsx",
-  "purpose": "Attendees tab: searchable list (codes, tickets, aliases) with a 'no team yet' filter and a house-colour stripe per row; admins export the filtered list as CSV; a tap opens the person, Edit details the form.",
+  "purpose": "Attendees tab: searchable list (codes, tickets, aliases) with a house-colour stripe per row; admins get role/team/pass-category/pass-kind filter dropdowns (non-admins keep a 'no team yet' toggle) and export the filtered list as CSV; a tap opens the person, Edit details the form.",
   "confidence": "verified",
-  "reviewed_hash": "3b9f018e0fea",
+  "reviewed_hash": "a6ce030bbcfd",
   "symbols": {
     "AttendeesPanel": {
-      "purpose": "List, search and counts; switches to AttendeeForm for edit or add.",
+      "purpose": "List, search, admin filters and counts; switches to AttendeeForm for edit or add.",
+      "confidence": "verified"
+    },
+    "FilterSelect": {
+      "purpose": "One compact dropdown of the admin filter row; its own 'all' option doubles as the label.",
       "confidence": "verified"
     }
   },
@@ -19,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/AttendeesPanel.tsx" language="tsx" blast_radius="medium" current_hash="3b9f018e0fea" review_status="verified">
+<file_context path="src/components/public/manage/AttendeesPanel.tsx" language="tsx" blast_radius="medium" current_hash="a6ce030bbcfd" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,7 +32,8 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] AttendeesPanel (exported) — List, search and counts; switches to AttendeeForm for edit or add. [verified]
+- [fn] FilterSelect — One compact dropdown of the admin filter row; its own 'all' option doubles as the label. [verified]
+- [fn] AttendeesPanel (exported) — List, search, admin filters and counts; switches to AttendeeForm for edit or add. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -37,10 +42,14 @@
 - -> src/components/public/account/account-ui.ts::findTeam (calls, medium)
 - -> src/components/public/manage/AttendeeDetail.tsx::AttendeeDetail (calls, medium)
 - -> src/components/public/manage/AttendeeForm.tsx::AttendeeForm (calls, medium)
+- -> src/components/public/manage/manage-ui.ts::allPassKinds (calls, medium)
 - -> src/components/public/manage/manage-ui.ts::attendeesCsv (calls, medium)
 - -> src/components/public/manage/manage-ui.ts::attendeeSubtitle (calls, medium)
+- -> src/components/public/manage/manage-ui.ts::danceRoleBucket (calls, medium)
 - -> src/components/public/manage/manage-ui.ts::matches (calls, medium)
 - -> src/components/public/manage/manage-ui.ts::passChoices (calls, medium)
+- -> src/components/public/manage/manage-ui.ts::passesAttendeeFilters (calls, medium)
+- -> src/components/public/manage/manage-ui.ts::personTicketCategory (calls, medium)
 - -> src/components/public/manage/manage-ui.ts::useManageText (calls, medium)
 - -> src/lib/public/attendee-pass.ts::formatRef (calls, medium)
 - -> src/components/public/account/account-ui.ts (imports, medium)

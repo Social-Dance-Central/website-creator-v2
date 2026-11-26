@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Attendee, Ticket } from "@/lib/public/organizer-api";
-import { attendeesCsv, computeManageStats, danceRoleBucket, personTicketCategory, type TicketsByAttendee } from "../manage-ui";
+import { allPassKinds, attendeesCsv, computeManageStats, danceRoleBucket, passesAttendeeFilters, personTicketCategory, TEAM_FILTER_NONE, type AttendeeFilters, type TicketsByAttendee } from "../manage-ui";
 
 function attendee(over: Partial<Attendee> = {}): Attendee {
   return {
@@ -129,6 +129,59 @@ describe("computeManageStats", () => {
       },
       passKinds: [],
     });
+  });
+});
+
+describe("allPassKinds", () => {
+  it("lists the distinct valid pass kinds, most tickets first, merging case", () => {
+    const tickets = [
+      ticket({ pass_kind: "Full pass" }),
+      ticket({ pass_kind: "full pass" }),
+      ticket({ pass_kind: "Battle pass" }),
+      ticket({ status: "void", pass_kind: "Weekend pass" }),
+      ticket({ ticket_type: "Artist", pass_kind: "VIP" }), // Artist/Quest/Staff count as a Full pass.
+    ];
+    expect(allPassKinds(tickets)).toEqual(["Full pass", "Battle pass"]);
+    expect(allPassKinds([])).toEqual([]);
+  });
+});
+
+describe("passesAttendeeFilters", () => {
+  const all: AttendeeFilters = { role: "all", team: "all", category: "all", kind: "all" };
+  const leader = attendee({ dance_role: "Leader", team: "Eledancers" });
+  const leaderTickets = [ticket({ ticket_type: "Artist", pass_kind: "Full pass" })];
+
+  it("never excludes when every dimension is 'all'", () => {
+    expect(passesAttendeeFilters(leader, leaderTickets, all)).toBe(true);
+    expect(passesAttendeeFilters(attendee(), [], all)).toBe(true);
+  });
+
+  it("filters by dance-role bucket, with 'unset' for no role", () => {
+    expect(passesAttendeeFilters(leader, leaderTickets, { ...all, role: "leader" })).toBe(true);
+    expect(passesAttendeeFilters(leader, leaderTickets, { ...all, role: "follower" })).toBe(false);
+    expect(passesAttendeeFilters(attendee({ dance_role: null }), [], { ...all, role: "unset" })).toBe(true);
+    expect(passesAttendeeFilters(leader, leaderTickets, { ...all, role: "unset" })).toBe(false);
+  });
+
+  it("filters by house name and the no-house sentinel, ignoring whitespace", () => {
+    expect(passesAttendeeFilters(leader, leaderTickets, { ...all, team: "Eledancers" })).toBe(true);
+    expect(passesAttendeeFilters(leader, leaderTickets, { ...all, team: "Spinvokers" })).toBe(false);
+    expect(passesAttendeeFilters(attendee({ team: null }), [], { ...all, team: TEAM_FILTER_NONE })).toBe(true);
+    expect(passesAttendeeFilters(attendee({ team: "  " }), [], { ...all, team: TEAM_FILTER_NONE })).toBe(true);
+    expect(passesAttendeeFilters(leader, leaderTickets, { ...all, team: TEAM_FILTER_NONE })).toBe(false);
+  });
+
+  it("filters by pass category and by pass kind (case-insensitive)", () => {
+    expect(passesAttendeeFilters(leader, leaderTickets, { ...all, category: "artist" })).toBe(true);
+    expect(passesAttendeeFilters(leader, leaderTickets, { ...all, category: "participant" })).toBe(false);
+    expect(passesAttendeeFilters(attendee(), [], { ...all, category: "none" })).toBe(true);
+    expect(passesAttendeeFilters(leader, leaderTickets, { ...all, kind: "full pass" })).toBe(true);
+    expect(passesAttendeeFilters(leader, leaderTickets, { ...all, kind: "Battle pass" })).toBe(false);
+  });
+
+  it("requires every active dimension to match (AND)", () => {
+    expect(passesAttendeeFilters(leader, leaderTickets, { role: "leader", team: "Eledancers", category: "artist", kind: "Full pass" })).toBe(true);
+    expect(passesAttendeeFilters(leader, leaderTickets, { role: "leader", team: "Spinvokers", category: "artist", kind: "Full pass" })).toBe(false);
   });
 });
 

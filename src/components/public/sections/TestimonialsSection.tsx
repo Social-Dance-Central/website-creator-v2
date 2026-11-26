@@ -75,7 +75,7 @@ export default function TestimonialsSection({
                   color: effectiveColors?.primary ? toCSS(effectiveColors.primary) : undefined,
                 }}
               >
-                {(testimonial.authorName || "A").charAt(0).toUpperCase()}
+                {(testimonial.authorName.match(/\p{L}/u)?.[0] ?? "A").toUpperCase()}
               </span>
             </div>
           )}

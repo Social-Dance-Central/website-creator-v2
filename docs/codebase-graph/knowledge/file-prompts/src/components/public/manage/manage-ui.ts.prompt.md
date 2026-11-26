@@ -4,10 +4,18 @@
 ```json
 {
   "path": "src/components/public/manage/manage-ui.ts",
-  "purpose": "Shared bits of the /manage screens: control classes, the site-language translator, the person search (incl. codes and tickets), pass kinds (Artist / Quest Dancer / Staff tickets count as a full pass), shared ticket emails, subtitles and formatRef.",
+  "purpose": "Shared bits of the /manage screens: control classes, the site-language translator, the person search (incl. codes and tickets), pass kinds (Artist / Quest Dancer / Staff tickets count as a full pass), the admin attendee-list filters, shared ticket emails, subtitles and formatRef.",
   "confidence": "verified",
-  "reviewed_hash": "0ba04bbdd51a",
+  "reviewed_hash": "16ab4ea75014",
   "symbols": {
+    "allPassKinds": {
+      "purpose": "Every distinct valid pass kind across all tickets, most people first, for the attendee-list pass-kind filter dropdown.",
+      "confidence": "verified"
+    },
+    "AttendeeFilters": {
+      "purpose": "The admin attendee-list filter state: role bucket, team (name / TEAM_FILTER_NONE / 'all'), pass category and pass-kind label.",
+      "confidence": "verified"
+    },
     "attendeesCsv": {
       "purpose": "The attendance list as BOM-prefixed CSV (name, code, email, house, role, passes, ticket ids, wristband, check-in, kind); escapes quotes and neutralises formula-leading cells.",
       "confidence": "verified"
@@ -22,6 +30,10 @@
     },
     "canGiveTicket": {
       "purpose": "Schema 23: the door may give this person's ticket to a friend's email (no app account, a valid ticket whose email is on another valid ticket).",
+      "confidence": "verified"
+    },
+    "CategoryFilter": {
+      "purpose": "A pass-category filter value: 'all' or a TicketCategory.",
       "confidence": "verified"
     },
     "computeManageStats": {
@@ -64,6 +76,10 @@
       "purpose": "Search predicate: name, email, legacy ticket id, wristband, desk code (hyphen optional) and every ticket's id/order/holder/emails.",
       "confidence": "verified"
     },
+    "passesAttendeeFilters": {
+      "purpose": "Whether a person clears every active admin attendee-list filter (role/team/category/kind); an 'all' dimension never excludes.",
+      "confidence": "verified"
+    },
     "passKindsOf": {
       "purpose": "Distinct pass kinds of a person's valid tickets (via ticketPassKind).",
       "confidence": "verified"
@@ -76,6 +92,10 @@
       "purpose": "Tailwind classes of the primary button.",
       "confidence": "verified"
     },
+    "RoleFilter": {
+      "purpose": "A dance-role filter value: 'all', a DanceRoleBucket, or 'unset' for no role.",
+      "confidence": "verified"
+    },
     "selectChevron": {
       "purpose": "Tailwind classes that drop a native <select>'s browser chrome (appearance-none) and draw a themed currentColor chevron.",
       "confidence": "verified"
@@ -86,6 +106,10 @@
     },
     "sharedTicketEmails": {
       "purpose": "Ticket emails on more than one valid ticket (one buyer, several passes).",
+      "confidence": "verified"
+    },
+    "TEAM_FILTER_NONE": {
+      "purpose": "The Team filter's sentinel for people with no house set (any other value is a real house name).",
       "confidence": "verified"
     },
     "TicketCategory": {
@@ -107,7 +131,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/manage-ui.ts" language="ts" blast_radius="high" current_hash="0ba04bbdd51a" review_status="verified">
+<file_context path="src/components/public/manage/manage-ui.ts" language="ts" blast_radius="high" current_hash="16ab4ea75014" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -125,11 +149,13 @@
 - [fn] passChoices (exported) — The passes to choose from when adding someone by hand: Battle pass, Full pass, and the full-pass roles (Artist, Quest Dancer, Staff), each spelled with the project's own Battle/Full wording. [docstring]
 - [fn] autoPassTicketId (exported) — The auto-generated ticket id for a role pass given by hand: the type prefix and the person's desk code. [docstring]
 - [fn] passKindsOf (exported) — Distinct pass kinds of a person's valid tickets (via ticketPassKind). [verified]
+- [fn] allPassKinds (exported) — Every distinct valid pass kind across all tickets, most people first, for the attendee-list pass-kind filter dropdown. [verified]
 - [fn] sharedTicketEmails (exported) — Ticket emails on more than one valid ticket (one buyer, several passes). [verified]
 - [fn] canGiveTicket (exported) — Schema 23: the door may give this person's ticket to a friend's email (no app account, a valid ticket whose email is on another valid ticket). [verified]
 - [fn] bandKindMismatch (exported) — True when a labelled band's kind is none of the person's kinds (both known). [verified]
 - [fn] danceRoleBucket (exported) — Buckets a free-text dance role (varied spellings) into leader/follower/rotation/other; null when unset. [verified]
 - [fn] personTicketCategory (exported) — A person's pass category from their valid tickets: Artist then Quest Dancer then Staff win over participant; 'none' when no valid ticket. [verified]
+- [fn] passesAttendeeFilters (exported) — Whether a person clears every active admin attendee-list filter (role/team/category/kind); an 'all' dimension never excludes. [verified]
 - [fn] rankedCounts — The entries of a name→count map, most first and ties by name. [docstring]
 - [fn] computeManageStats (exported) — Roster overview for the Stats tab: totals, dance-role buckets, pass categories, and linked/checked-in/public-profile counts, all from the attendees and tickets already on the phone. [verified]
 - [fn] attendeeSubtitle (exported) — Ticket types (or ids) of valid tickets, else the legacy ticket id, then the email. [verified]

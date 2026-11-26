@@ -58,7 +58,8 @@ export function PublicProfileCard({
   const color = team ? teamColor(team) : "var(--accent)";
   const label = team ? team.fullName || team.name : teamName;
   // The profile shows the first name only (the photo still matches on the full name).
-  const firstName = name.trim().split(/\s+/)[0] || name.trim();
+  // Leading emoji or symbols are stripped so "🎉 Alex Rivera" shows "Alex", not the emoji.
+  const firstName = name.trim().split(/\s+/).map((w) => w.replace(/^[^\p{L}\p{N}]+/u, "")).find((w) => w.length > 0) || name.trim();
   const site = website?.trim() || null;
   const box = linkImage?.trim() && site ? { image: linkImage.trim(), href: site } : null;
 

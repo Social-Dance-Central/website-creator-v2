@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/TestimonialsSection.tsx",
   "purpose": "Render a responsive grid of testimonial cards with author avatar, star rating, and rich-text quote, all color-tokenized via effectiveColors.",
   "confidence": "verified",
-  "reviewed_hash": "18fd7ef83c4a",
+  "reviewed_hash": "dda08aa30e3d",
   "symbols": {
     "TestimonialsSection": {
       "purpose": "default-exported public section component; renders testimonial cards grid",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/TestimonialsSection.tsx" language="tsx" blast_radius="medium" current_hash="18fd7ef83c4a" review_status="verified">
+<file_context path="src/components/public/sections/TestimonialsSection.tsx" language="tsx" blast_radius="medium" current_hash="dda08aa30e3d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

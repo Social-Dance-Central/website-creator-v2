@@ -7,14 +7,42 @@
  * the list (what the search and filter show, uncapped) as CSV.
  * Export-safe.
  */
-import { useContext, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useContext, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Download, RefreshCw, Search, UserPlus } from "lucide-react";
 import { findTeam } from "@/components/public/account/account-ui";
 import type { Attendee, OrganizerApi, Ticket } from "@/lib/public/organizer-api";
 import { AttendeeDetail } from "./AttendeeDetail";
 import { AttendeeForm } from "./AttendeeForm";
 import { ManageTeamsContext } from "./PersonPass";
-import { attendeesCsv, attendeeSubtitle, formatRef, ghostButton, inputClass, matches, passChoices, primaryButton, useManageText, type BandKinds, type PointsData, type TicketsByAttendee } from "./manage-ui";
+import { allPassKinds, attendeesCsv, attendeeSubtitle, danceRoleBucket, formatRef, ghostButton, inputClass, matches, passChoices, passesAttendeeFilters, personTicketCategory, primaryButton, selectChevron, TEAM_FILTER_NONE, useManageText, type BandKinds, type CategoryFilter, type ManageText, type PointsData, type RoleFilter, type TicketsByAttendee } from "./manage-ui";
+
+/** One compact dropdown of the admin filter row: its own "all" option doubles as the label. */
+function FilterSelect({ label, value, onChange, children }: { label: string; value: string; onChange: (v: string) => void; children: ReactNode }) {
+  return (
+    <select
+      value={value}
+      onChange={(e) => { onChange(e.target.value); }}
+      aria-label={label}
+      className={`rounded-lg border border-border bg-card py-1 pl-2 pr-7 text-sm text-card-foreground outline-none focus:ring-2 focus:ring-primary bg-[right_0.4rem_center] bg-[length:0.7rem] ${selectChevron}`}
+    >
+      {children}
+    </select>
+  );
+}
+
+const ROLE_OPTIONS: { key: RoleFilter; label: (t: ManageText) => string }[] = [
+  { key: "unset", label: (t) => t("noRole") },
+  { key: "leader", label: (t) => t("roleLeader") },
+  { key: "follower", label: (t) => t("roleFollower") },
+  { key: "rotation", label: (t) => t("roleRotation") },
+];
+const CATEGORY_OPTIONS: { key: Exclude<CategoryFilter, "all">; label: (t: ManageText) => string }[] = [
+  { key: "participant", label: (t) => t("statsParticipants") },
+  { key: "artist", label: (t) => t("statsArtists") },
+  { key: "quest", label: (t) => t("statsQuestDancers") },
+  { key: "staff", label: (t) => t("statsStaff") },
+  { key: "none", label: (t) => t("statsNoTicket") },
+];
 
 const NO_TICKETS: readonly never[] = [];
 
@@ -67,15 +95,42 @@ export function AttendeesPanel({
   // Teams are set by name (schema 15): the ones already in the list are the choices; the
   // "no team yet" filter finds the people the desk still has to place.
   const [withoutTeamOnly, setWithoutTeamOnly] = useState(false);
+  // Admin-only filters (the same roster dimensions the Stats tab counts): dance role, house, pass
+  // category and pass kind. Each defaults to "all" (no filter) and they stack with the search.
+  const [roleFilter, setRoleFilter] = useState<RoleFilter>("all");
+  const [teamFilter, setTeamFilter] = useState<string>("all");
+  const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>("all");
+  const [kindFilter, setKindFilter] = useState<string>("all");
   const teams = useMemo(
     () => [...new Set((attendees ?? []).map((a) => a.team?.trim()).filter((t): t is string => Boolean(t)))].sort((a, b) => a.localeCompare(b)),
     [attendees],
   );
   const withoutTeam = useMemo(() => (attendees ?? []).filter((a) => a.team === null).length, [attendees]);
+  const allTickets = useMemo(() => [...tickets.values()].flat(), [tickets]);
+  const kinds = useMemo(() => allPassKinds(allTickets), [allTickets]);
+  // Which optional dropdown options actually occur, so the lists don't offer empty buckets.
+  const present = useMemo(() => {
+    let other = false;
+    let staff = false;
+    let none = false;
+    for (const a of attendees ?? []) {
+      if (danceRoleBucket(a.dance_role) === "other") other = true;
+      const cat = personTicketCategory(tickets.get(a.id) ?? NO_TICKETS);
+      if (cat === "staff") staff = true;
+      else if (cat === "none") none = true;
+    }
+    return { other, staff, none };
+  }, [attendees, tickets]);
   const houses = useContext(ManageTeamsContext);
   const filtered = useMemo(
-    () => (attendees ?? []).filter((a) => (!withoutTeamOnly || a.team === null) && matches(a, query, tickets.get(a.id) ?? NO_TICKETS)),
-    [attendees, query, tickets, withoutTeamOnly],
+    () =>
+      (attendees ?? []).filter((a) => {
+        const personTickets = tickets.get(a.id) ?? NO_TICKETS;
+        if (!matches(a, query, personTickets)) return false;
+        if (isAdmin) return passesAttendeeFilters(a, personTickets, { role: roleFilter, team: teamFilter, category: categoryFilter, kind: kindFilter });
+        return !withoutTeamOnly || a.team === null;
+      }),
+    [attendees, query, tickets, isAdmin, roleFilter, teamFilter, categoryFilter, kindFilter, withoutTeamOnly],
   );
   const rows = useMemo(() => filtered.slice(0, 200), [filtered]);
   const exportCsv = () => {
@@ -179,10 +234,49 @@ export function AttendeesPanel({
           </button>
         )}
       </div>
+      {isAdmin && attendees && attendees.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          <FilterSelect label={text("danceRole")} value={roleFilter} onChange={(v) => { setRoleFilter(v as RoleFilter); }}>
+            <option value="all">{text("danceRole")}</option>
+            {ROLE_OPTIONS.map((o) => (
+              <option key={o.key} value={o.key}>{o.label(text)}</option>
+            ))}
+            {present.other && <option value="other">{text("statsRoleOther")}</option>}
+          </FilterSelect>
+          {teams.length > 0 && (
+            <FilterSelect label={text("team")} value={teamFilter} onChange={setTeamFilter}>
+              <option value="all">{text("team")}</option>
+              {teams.map((t) => (
+                <option key={t} value={t}>{t}</option>
+              ))}
+              <option value={TEAM_FILTER_NONE}>{text("noTeam")}</option>
+            </FilterSelect>
+          )}
+          {allTickets.length > 0 && (
+            <FilterSelect label={text("pass")} value={categoryFilter} onChange={(v) => { setCategoryFilter(v as CategoryFilter); }}>
+              <option value="all">{text("pass")}</option>
+              {CATEGORY_OPTIONS.filter((o) => (o.key === "staff" ? present.staff : o.key === "none" ? present.none : true)).map((o) => (
+                <option key={o.key} value={o.key}>{o.label(text)}</option>
+              ))}
+            </FilterSelect>
+          )}
+          {kinds.length > 0 && (
+            <FilterSelect label={text("statsPassKinds")} value={kindFilter} onChange={setKindFilter}>
+              <option value="all">{text("statsPassKinds")}</option>
+              {kinds.map((k) => (
+                <option key={k} value={k}>{k}</option>
+              ))}
+            </FilterSelect>
+          )}
+        </div>
+      )}
       {attendees && (
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-xs text-muted-foreground">{text("attendeeCount", { count: attendees.length, withBand })}</p>
-          {(withoutTeam > 0 && teams.length > 0) || withoutTeamOnly ? (
+          <p className="text-xs text-muted-foreground">
+            {text("attendeeCount", { count: attendees.length, withBand })}
+            {filtered.length !== attendees.length && <> · {text("attendeeShown", { count: filtered.length })}</>}
+          </p>
+          {!isAdmin && ((withoutTeam > 0 && teams.length > 0) || withoutTeamOnly) ? (
             <button
               type="button"
               aria-pressed={withoutTeamOnly}
