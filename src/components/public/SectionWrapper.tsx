@@ -312,7 +312,10 @@ export function SectionWrapper({
     (cardBackgroundType === "image" && !!cardBackgroundImage) || cardBackgroundType === "video";
 
   // "Transparent" card (via the cardHideBorder toggle) OR a transparent card fill:
-  // remove the border AND the shadow/glow design effect (keeps fill + padding).
+  // remove the border, the shadow/glow design effect AND the `backdrop-blur-sm`
+  // frost (keeps fill + padding). The blur used to be invisible — the opaque page
+  // background sat right behind the card — but now a fixed hero shows through
+  // transparent sections, so a see-through card would otherwise frost the hero.
   const isCardTransparentFill = cardBackgroundType === "transparent";
   const showCardBorder = !isBorderless && !cardHideBorder;
   const suppressCardEffect = isBorderless || cardHideBorder || isCardTransparentFill;
@@ -440,7 +443,7 @@ export function SectionWrapper({
           className={`h-full ${
             isBorderless
               ? "p-4 md:p-6"
-              : `${embedSafe ? "" : "backdrop-blur-sm "}${showCardBorder ? "border" : ""} p-4 md:p-6${embedSafe ? "" : " hover-lift-effect"}`
+              : `${embedSafe || suppressCardEffect ? "" : "backdrop-blur-sm "}${showCardBorder ? "border" : ""} p-4 md:p-6${embedSafe ? "" : " hover-lift-effect"}`
           } ${entranceAnim} ${suppressCardEffect ? "" : effectClass} relative overflow-hidden`}
           style={
             {
@@ -492,7 +495,7 @@ export function SectionWrapper({
                   : `${cardMaxWidthClass} mx-auto ${
                       isBorderless
                         ? "p-4 sm:p-6 md:p-8"
-                        : `${embedSafe ? "" : "backdrop-blur-sm "}${showCardBorder ? "border" : ""} p-4 sm:p-6 md:p-8${embedSafe ? "" : " hover-lift-effect"}`
+                        : `${embedSafe || suppressCardEffect ? "" : "backdrop-blur-sm "}${showCardBorder ? "border" : ""} p-4 sm:p-6 md:p-8${embedSafe ? "" : " hover-lift-effect"}`
                     }`
               } ${entranceAnim} scroll-mt-24 ${suppressCardEffect || flushToNav ? "" : effectClass} relative overflow-hidden ${groupClass}`}
               style={

@@ -235,8 +235,10 @@ describe("SectionWrapper — onClick handler", () => {
 });
 
 describe("SectionWrapper — card background", () => {
-  // The card box is the blurred, bordered inner div (non-borderless card chrome).
-  const cardBox = (container: HTMLElement) => container.querySelector(".backdrop-blur-sm");
+  // The card box always sets border-radius inline, so it is selectable whether or
+  // not the backdrop-blur chrome is present (transparent cards drop the blur).
+  const cardBox = (container: HTMLElement) =>
+    container.querySelector('[style*="border-radius"]');
 
   it("uses the theme card fill by default (color-mix)", () => {
     const { container } = render(<SectionWrapper {...DEFAULT_PROPS} layout="card" />);
@@ -257,7 +259,7 @@ describe("SectionWrapper — card background", () => {
     expect(style).toContain("background-color");
   });
 
-  it("transparent card fill keeps the border but removes the shadow/glow effect", () => {
+  it("transparent card fill keeps the border but removes the blur + shadow/glow effect", () => {
     const { container } = render(
       <SectionWrapper
         {...DEFAULT_PROPS}
@@ -271,9 +273,11 @@ describe("SectionWrapper — card background", () => {
     expect(box?.className).toContain("border"); // border retained
     expect(box?.className).not.toContain("card-glow"); // effect removed
     expect(box?.getAttribute("style") ?? "").not.toContain("box-shadow");
+    // The frost is dropped so the see-through fill does not blur what shows behind.
+    expect(box?.className).not.toContain("backdrop-blur-sm");
   });
 
-  it("cardHideBorder makes the card transparent: no border AND no effect (keeps blur + fill)", () => {
+  it("cardHideBorder makes the card transparent: no border, no effect, no blur (keeps fill)", () => {
     const { container } = render(
       <SectionWrapper
         {...DEFAULT_PROPS}
@@ -287,8 +291,8 @@ describe("SectionWrapper — card background", () => {
     expect(box?.className.split(/\s+/)).not.toContain("border");
     expect(box?.className).not.toContain("card-glow"); // glow effect removed
     expect(box?.getAttribute("style") ?? "").not.toContain("box-shadow");
-    // Base chrome (blur) + the fill are kept.
-    expect(box?.className).toContain("backdrop-blur-sm");
+    // The frost is dropped too; only the fill is kept.
+    expect(box?.className).not.toContain("backdrop-blur-sm");
     expect(box?.getAttribute("style") ?? "").not.toContain("border-color");
   });
 
