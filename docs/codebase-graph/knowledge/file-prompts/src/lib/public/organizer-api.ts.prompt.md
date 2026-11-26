@@ -6,7 +6,7 @@
   "path": "src/lib/public/organizer-api.ts",
   "purpose": "Client for the festival app backend (/manage, editor Notifications tab): organizer code sign-in, people, tickets, wristbands, codes, roles, points scanner (incl. repeatable events), team-points scoreboard adds + presets, announcements, live scores.",
   "confidence": "verified",
-  "reviewed_hash": "018aa4ca89a1",
+  "reviewed_hash": "bbdc8f12e9cd",
   "symbols": {
     "appBackendFromPage": {
       "purpose": "The page's published backend {url, anonKey}, or null unless resolveAppBackendConfig accepts it (local CLI gateway only in a Vite dev build).",
@@ -33,7 +33,7 @@
       "confidence": "verified"
     },
     "organizerRoleOf": {
-      "purpose": "A project's role answer as admin/door/score (pre-21 staff = door), else null.",
+      "purpose": "A project's role answer as admin/door/score/door_score (pre-21 staff = door; door_score schema 29), else null.",
       "confidence": "verified"
     },
     "saveOrganizerSession": {
@@ -55,7 +55,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/organizer-api.ts" language="ts" blast_radius="high" current_hash="018aa4ca89a1" review_status="verified">
+<file_context path="src/lib/public/organizer-api.ts" language="ts" blast_radius="high" current_hash="bbdc8f12e9cd" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -72,7 +72,7 @@ Wave 8 (2026-11-06): the session store DEFAULTS to a new memory-only store (crea
 - [fn] saveOrganizerSession (exported) — Persist or clear the organizer session in localStorage (best effort). [verified]
 - [fn] createMemoryOrganizerSessionStore (exported) — Memory only: the tokens live as long as the page, so a reload signs the organizer out (they sign in again with a code). [docstring]
 - [class] OrganizerApiError (exported) — Error with a UI-facing kind (network/auth/forbidden/conflict/invalid/server), HTTP status and Postgres code. [verified]
-- [fn] organizerRoleOf (exported) — A project's role answer as admin/door/score (pre-21 staff = door), else null. [verified]
+- [fn] organizerRoleOf (exported) — A project's role answer as admin/door/score/door_score (pre-21 staff = door; door_score schema 29), else null. [verified]
 - [fn] isLiveScoreEntry (exported) — Is this team id → points entry inside the live-score bounds (id 1–80 chars, points finite and within ±1e9)? [docstring]
 - [fn] isMissingFunction — PostgREST's answer for an RPC the project does not have yet (a schema-12 project has no publish_live_scores). [docstring]
 - [fn] needsSetup — The needs_setup error for a schema-21 function the project lacks (an admin reruns the setup SQL). [verified]

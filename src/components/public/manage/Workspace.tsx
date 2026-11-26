@@ -10,9 +10,11 @@
  *   the sync status under the tabs: scan, look people up, attach wristbands, give a friend's
  *   ticket to their email (schema 23: one email on several tickets, no app account yet); no
  *   adding, editing, points or team.
+ * - Door + Score (schema 29): the door's screens plus a Points tab with the score scanner
+ *   (no special events, no settings): a volunteer who works the entrance and the rooms.
  * - Admin: everything, plus the Points tab (the scanner with special events and the points
- *   settings) and the Team tab, and "View as" Door or Score, so an admin can work a room or
- *   the door without full access on screen (an older project has no roles: admin).
+ *   settings) and the Team tab, and "View as" Door, Score or Door + Score, so an admin can
+ *   work a room or the door without full access on screen (an older project has no roles: admin).
  *
  * Export-safe.
  */
@@ -36,7 +38,7 @@ import { useManageData, type ManageDevice } from "./use-manage-data";
 
 type Tab = "scan" | "attendees" | "stats" | "points" | "team" | "announce";
 
-/** Tabs only an admin sees; a door view falls back to Scan. */
+/** Tabs only an admin sees (Points also door + score); a door view falls back to Scan. */
 const ADMIN_TABS: ReadonlySet<Tab> = new Set(["stats", "points", "team", "announce"]);
 
 interface WorkspaceProps {
@@ -46,7 +48,8 @@ interface WorkspaceProps {
   page: Partial<Page>;
 }
 
-const ROLE_TEXT = { admin: "roleAdmin", door: "roleDoor", score: "roleScore" } as const;
+const ROLE_TEXT = { admin: "roleAdmin", door: "roleDoor", score: "roleScore", door_score: "roleDoorScore" } as const;
+const VIEW_ROLES = ["admin", "door", "score", "door_score"] as const;
 
 /** This organizer's role: the one kept on the phone at once, then the project's answer. Undefined until known. */
 function useTeamRole(api: OrganizerApi, email: string, device: ManageDevice) {
@@ -101,8 +104,8 @@ export function Workspace({ api, session, device, page }: WorkspaceProps) {
       {role === "admin" && (
         <div className="mb-4 flex flex-wrap items-center justify-end gap-x-2 gap-y-1" data-testid="view-as">
           <span className="text-xs font-medium text-muted-foreground">{text("viewAs")}</span>
-          <div className="inline-grid grid-cols-3 gap-0.5 rounded-full border border-border p-0.5" role="group" aria-label={text("viewAs")}>
-            {(["admin", "door", "score"] as const).map((r) => (
+          <div className="inline-grid grid-cols-4 gap-0.5 rounded-full border border-border p-0.5" role="group" aria-label={text("viewAs")}>
+            {VIEW_ROLES.map((r) => (
               <button
                 key={r}
                 type="button"
@@ -123,18 +126,21 @@ export function Workspace({ api, session, device, page }: WorkspaceProps) {
       {shown === "score" ? (
         <ScorePanel api={api} page={page} device={device} admin={false} />
       ) : (
-        <ListWorkspace api={api} session={session} device={device} page={page} isAdmin={shown === "admin"} />
+        <ListWorkspace api={api} session={session} device={device} page={page} isAdmin={shown === "admin"} canScore={shown === "door_score"} />
       )}
     </>
   );
 }
 
-/** Door and admin: the attendee list (kept on the phone and in step, see use-manage-data) shared by the Scan and Attendees tabs. */
-function ListWorkspace({ api: projectApi, session, device, page, isAdmin }: WorkspaceProps & { isAdmin: boolean }) {
+/**
+ * Door, door + score and admin: the attendee list (kept on the phone and in step, see use-manage-data)
+ * shared by the Scan and Attendees tabs. `canScore` (door + score) adds the Points tab's score scanner.
+ */
+function ListWorkspace({ api: projectApi, session, device, page, isAdmin, canScore = false }: WorkspaceProps & { isAdmin: boolean; canScore?: boolean }) {
   const text = useManageText();
   const [chosenTab, setTab] = useState<Tab>("scan");
-  // Viewing as door, the admin tabs are gone.
-  const tab: Tab = !isAdmin && ADMIN_TABS.has(chosenTab) ? "scan" : chosenTab;
+  // Viewing as door, the admin tabs are gone (door + score keeps Points).
+  const tab: Tab = !isAdmin && ADMIN_TABS.has(chosenTab) && !(canScore && chosenTab === "points") ? "scan" : chosenTab;
   const sync = useManageData(projectApi, session.email, device);
   const { data, api, loading, loadError, reload, upsert, upsertTicket, remove } = sync;
   const attendees = data?.attendees ?? null;
@@ -183,12 +189,16 @@ function ListWorkspace({ api: projectApi, session, device, page, isAdmin }: Work
   return (
     <ManageArtistsContext.Provider value={schedule.artists}>
     <ManageTeamsContext.Provider value={schedule.teams}>
-      <nav className={`mb-4 grid gap-1 border border-border p-1 ${isAdmin ? "grid-cols-3 rounded-2xl" : "grid-cols-2 rounded-full"}`} aria-label={text("sections")}>
+      <nav className={`mb-4 grid gap-1 border border-border p-1 ${isAdmin ? "grid-cols-3 rounded-2xl" : canScore ? "grid-cols-3 rounded-full" : "grid-cols-2 rounded-full"}`} aria-label={text("sections")}>
         {(
           [
             ["scan", text("tabScan"), ScanLine],
             ["attendees", text("tabAttendees"), Users],
-            ...(isAdmin ? ([["stats", text("tabStats"), BarChart3], ["points", text("tabPoints"), Trophy], ["announce", text("tabAnnounce"), Megaphone], ["team", text("tabTeam"), ShieldCheck]] as const) : []),
+            ...(isAdmin
+              ? ([["stats", text("tabStats"), BarChart3], ["points", text("tabPoints"), Trophy], ["announce", text("tabAnnounce"), Megaphone], ["team", text("tabTeam"), ShieldCheck]] as const)
+              : canScore
+                ? ([["points", text("tabPoints"), Trophy]] as const)
+                : []),
           ] as const
         ).map(([id, label, Icon]) => (
           <button
@@ -201,7 +211,7 @@ function ListWorkspace({ api: projectApi, session, device, page, isAdmin }: Work
             className={`inline-flex min-w-0 items-center justify-center gap-1.5 rounded-full px-2 py-2 text-sm font-semibold ${tab === id ? "bg-primary text-primary-foreground" : ""}`}
           >
             <Icon className="h-4 w-4 shrink-0" aria-hidden="true" /> <span className="truncate">{label}</span>
-            {id === "attendees" && attendees && !isAdmin && <span className="text-xs opacity-80">({attendees.length})</span>}
+            {id === "attendees" && attendees && !isAdmin && !canScore && <span className="text-xs opacity-80">({attendees.length})</span>}
           </button>
         ))}
       </nav>
@@ -235,7 +245,7 @@ function ListWorkspace({ api: projectApi, session, device, page, isAdmin }: Work
       ) : tab === "stats" ? (
         <StatsPanel attendees={attendees} tickets={tickets} />
       ) : tab === "points" ? (
-        <ScorePanel api={projectApi} page={page} device={device} admin />
+        <ScorePanel api={projectApi} page={page} device={device} admin={isAdmin} />
       ) : tab === "scan" ? (
         <ScanPanel api={api} attendees={attendees ?? []} tickets={tickets} registered={registered} blocks={blocks} bandKinds={bandKinds} sharedEmails={sharedEmails} points={isAdmin ? points : undefined} canCreate={isAdmin} onSaved={upsert} />
       ) : (

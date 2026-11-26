@@ -327,11 +327,12 @@ const MANAGE_STRINGS = {
   pointsReason: { en: "Reason (optional)", es: "Motivo (opcional)", ca: "Motiu (opcional)" },
   pointsRecent: { en: "Latest points", es: "Últimos puntos", ca: "Últims punts" },
   pointsUndo: { en: "Undo", es: "Deshacer", ca: "Desfés" },
-  // The festival team: admin, door and score (schema 21; door was "staff" in schema 16)
+  // The festival team: admin, door, score (schema 21; door was "staff" in schema 16) and door + score (schema 29)
   tabTeam: { en: "Team", es: "Equipo", ca: "Equip" },
   roleAdmin: { en: "Admin", es: "Admin", ca: "Admin" },
   roleDoor: { en: "Door", es: "Puerta", ca: "Porta" },
   roleScore: { en: "Score", es: "Puntos", ca: "Punts" },
+  roleDoorScore: { en: "Door + Score", es: "Puerta + Puntos", ca: "Porta + Punts" },
   roleAdminHint: {
     en: "Everything: lists, points, special events, edits, team.",
     es: "Todo: listas, puntos, eventos especiales, cambios, equipo.",
@@ -346,6 +347,11 @@ const MANAGE_STRINGS = {
     en: "Only the points scanner in the rooms. No lists.",
     es: "Solo el escáner de puntos en las salas. Sin listas.",
     ca: "Només l'escàner de punts a les sales. Sense llistes.",
+  },
+  roleDoorScoreHint: {
+    en: "Both: the entrance and the points scanner. Not an admin.",
+    es: "Las dos: la entrada y el escáner de puntos. No es admin.",
+    ca: "Les dues: l'entrada i l'escàner de punts. No és admin.",
   },
   viewAs: { en: "View as", es: "Ver como", ca: "Veure com a" },
   viewAsHint: {

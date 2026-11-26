@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/components/public/manage/Workspace.tsx",
-  "purpose": "Signed-in /manage by role: score → the points scanner only; door → Scan + Attendees; admin → also Stats, Points, Announcements and Team tabs, with View as Admin/Door/Score kept on the phone.",
+  "purpose": "Signed-in /manage by role: score → the points scanner only; door → Scan + Attendees; door_score (schema 29) → Scan + Attendees + Points (score scanner, no events/settings); admin → also Stats, Points, Announcements and Team tabs, with View as Admin/Door/Score/Door + Score kept on the phone.",
   "confidence": "verified",
-  "reviewed_hash": "fb797829b863",
+  "reviewed_hash": "ffd637d9f265",
   "symbols": {
     "ListWorkspace": {
-      "purpose": "Door and admin: derives the shared maps from useManageData, passes its queued api to the tabs, shows SyncStatus and the tab switch (Points and Team for admins).",
+      "purpose": "Door, door + score and admin: derives the shared maps from useManageData, passes its queued api to the tabs, shows SyncStatus and the tab switch (Points and Team for admins; Points alone for door + score via canScore).",
       "confidence": "verified"
     },
     "useTeamRole": {
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/Workspace.tsx" language="tsx" blast_radius="medium" current_hash="fb797829b863" review_status="verified">
+<file_context path="src/components/public/manage/Workspace.tsx" language="tsx" blast_radius="medium" current_hash="ffd637d9f265" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -38,7 +38,7 @@
 <!-- AUTO:BEGIN owns -->
 - [fn] useTeamRole — This organizer's role: kept copy at once, then the project's answer (saved per email); error + retry while unknown. [verified]
 - [fn] Workspace (exported) — Resolves the role (kept, then my_organizer_role), shows the admin's View as switch and the screens of the shown role. [verified]
-- [fn] ListWorkspace — Door and admin: derives the shared maps from useManageData, passes its queued api to the tabs, shows SyncStatus and the tab switch (Points and Team for admins). [verified]
+- [fn] ListWorkspace — Door, door + score and admin: derives the shared maps from useManageData, passes its queued api to the tabs, shows SyncStatus and the tab switch (Points and Team for admins; Points alone for door + score via canScore). [verified]
 <!-- AUTO:END owns -->
 </owns>
 

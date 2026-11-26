@@ -50,10 +50,11 @@ function devSchedule() {
 }
 
 export default function DevManagePreview() {
-  // `?role=door` signs in as door (the entrance), `?role=score` as score (the points scanner), else an admin.
+  // `?role=door` signs in as door (the entrance), `?role=score` as score (the points scanner),
+  // `?role=door_score` as both (schema 29), else an admin.
   const api = useMemo(() => {
     const param = new URLSearchParams(window.location.search).get("role");
-    const role = param === "door" || param === "score" ? param : "admin";
+    const role = param === "door" || param === "score" || param === "door_score" ? param : "admin";
     return createOrganizerApi({ url: FAKE_MANAGE_URL, anonKey: "sb_publishable_dev" }, { fetch: fakeManageBackend({ role }), sessionStore: persistentOrganizerSessionStore });
   }, []);
   const page = useMemo(
