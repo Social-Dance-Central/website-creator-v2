@@ -6,7 +6,7 @@
   "path": "src/components/public/manage/AttendeesPanel.tsx",
   "purpose": "Attendees tab: searchable list (codes, tickets, aliases) with a 'no team yet' filter and a house-colour stripe per row; admins export the filtered list as CSV; a tap opens the person, Edit details the form.",
   "confidence": "verified",
-  "reviewed_hash": "c7481fe61a3e",
+  "reviewed_hash": "3b9f018e0fea",
   "symbols": {
     "AttendeesPanel": {
       "purpose": "List, search and counts; switches to AttendeeForm for edit or add.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/AttendeesPanel.tsx" language="tsx" blast_radius="medium" current_hash="c7481fe61a3e" review_status="verified">
+<file_context path="src/components/public/manage/AttendeesPanel.tsx" language="tsx" blast_radius="medium" current_hash="3b9f018e0fea" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
