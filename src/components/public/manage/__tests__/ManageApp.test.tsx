@@ -1369,6 +1369,27 @@ describe("ManageApp: door, score and the points scanner (schemas 21-22)", () => 
     expect(api.listAttendees).not.toHaveBeenCalled();
   });
 
+  it("gives door + score the entrance and the points scanner, without admin tabs, special events or settings (schema 29)", async () => {
+    const api = fakeApi(signed, people(), [], { role: "door_score" });
+    const user = userEvent.setup();
+    render(<ManageApp page={schedulePage} api={api} />);
+    // The door's screens first: the entrance scanner and the list.
+    expect(await screen.findByRole("button", { name: /Start camera/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Attendees/ })).toBeInTheDocument();
+    expect(screen.queryByTestId("view-as")).not.toBeInTheDocument();
+    for (const adminTab of [/Team/, /Stats/, /Announce/]) expect(screen.queryByRole("button", { name: adminTab })).not.toBeInTheDocument();
+    // Points: the score scanner, as Score sees it.
+    await user.click(screen.getByRole("button", { name: /^Points$/ }));
+    expect(await screen.findByText("Where are you scoring?")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Special event/ })).not.toBeInTheDocument();
+    expect(screen.queryByTestId("score-settings")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Room A/ }));
+    await screen.findByTestId("score-scanner");
+    await typeCode(user, ID);
+    expect(await screen.findByTestId("score-result")).toHaveTextContent("+15 for Ana Dancer");
+    expect(api.listPointsAwards).not.toHaveBeenCalled();
+  });
+
   it("says a room has no points to award outside its classes' scanning time, and hides the scanner", async () => {
     const api = fakeApi(signed, people(), [], { role: "score" });
     const user = userEvent.setup();
@@ -1447,6 +1468,10 @@ describe("ManageApp: door, score and the points scanner (schemas 21-22)", () => 
     expect(await screen.findByRole("button", { name: /Start camera/ })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Team/ })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /^Points$/ })).not.toBeInTheDocument();
+    await user.click(within(viewAs).getByRole("button", { name: "Door + Score" }));
+    expect(await screen.findByRole("button", { name: /^Points$/ })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Team/ })).not.toBeInTheDocument();
+    await user.click(within(viewAs).getByRole("button", { name: "Door" }));
     unmount();
     render(<ManageApp page={schedulePage} api={api} deviceStore={store} />);
     const again = await screen.findByTestId("view-as");

@@ -23,6 +23,7 @@ export function fakeManageBackend(options: { role?: OrganizerRole } = {}): typeo
     { email: "org@fest.test", role: "admin" },
     { email: "door@fest.test", role: "door" },
     { email: "score@fest.test", role: "score" },
+    { email: "both@fest.test", role: "door_score" },
   ];
   let classPoints = 10;
   const events: PointsEvent[] = [{ id: "e1", name: "Friday battle", points: 50, repeatable: true }];
@@ -103,7 +104,7 @@ export function fakeManageBackend(options: { role?: OrganizerRole } = {}): typeo
       return init?.method === "DELETE" ? new Response(null, { status: 204 }) : json(awards.filter((a) => a.id > after));
     }
     if (url.includes("/rest/v1/wristband_blocks")) return json(blocks);
-    if (url.includes("/rest/v1/rpc/score_setup")) return json({ class_points: classPoints, events: options.role === "score" ? [] : events });
+    if (url.includes("/rest/v1/rpc/score_setup")) return json({ class_points: classPoints, events: options.role === "score" || options.role === "door_score" ? [] : events });
     if (url.includes("/rest/v1/rpc/set_class_points")) {
       classPoints = (parsed as unknown as { p_points: number }).p_points;
       return json(classPoints);
@@ -189,7 +190,7 @@ export function fakeManageBackend(options: { role?: OrganizerRole } = {}): typeo
       if (!row) return json({ code: "22023", message: "attendee_gone" }, 400);
       if (options.role === "score") return json({ code: "42501", message: "organizers only" }, 403);
       // Door: a person without an app account whose ticket email is on another ticket too (schema 23).
-      if (options.role === "door") {
+      if (options.role === "door" || options.role === "door_score") {
         if (row.user_id) return json({ code: "42501", message: "already_linked" }, 403);
         const own = tickets.filter((t) => t.attendee_id === row.id && t.status === "valid" && t.match_email);
         if (!own.some((t) => tickets.some((o) => o.id !== t.id && o.status === "valid" && o.match_email === t.match_email))) return json({ code: "42501", message: "ticket_not_shared" }, 403);
