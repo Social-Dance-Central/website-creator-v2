@@ -6,7 +6,7 @@
   "path": "src/pages/DevPodiumPreview.tsx",
   "purpose": "Dev-only /dev/podium harness: mount PublicPodium against a sample page with teams+points so the big-screen reveal can be eyeballed without an export or backend.",
   "confidence": "verified",
-  "reviewed_hash": "833d7ec8bac8",
+  "reviewed_hash": "63af519a7e66",
   "symbols": {
     "DevPodiumPreview": {
       "purpose": "Render PublicPodium with a fixture page (app mode + teams on, three teams with baseline points; ?dark=1 for a dark theme).",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/DevPodiumPreview.tsx" language="tsx" blast_radius="low" current_hash="833d7ec8bac8" review_status="verified">
+<file_context path="src/pages/DevPodiumPreview.tsx" language="tsx" blast_radius="low" current_hash="63af519a7e66" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

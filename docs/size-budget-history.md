@@ -174,3 +174,10 @@ Raised on 2026-11-26 for editing scheduled announcements on /manage: the lazy `/
 | --- | --- | --- |
 | plain (blog) | 255 | 405 |
 | app-mode | 263 | 503 -> 509 |
+
+Raised on 2026-11-27 for the podium reveal's physics bubbles: the big-screen `/podium` (and the /manage "Big screen") fills each pedestal with "+1" coins that drop and settle with matter.js, dynamically imported so it sits only in the lazy podium/manage chunk — attendees and plain sites never load it. Clean local build of this PR: app-mode total 530.65 KB against the 509 KB cap (matter.js ≈ 22 KB gzipped); plain total 399.99 KB, unchanged (no podium without Teams & scores). The app-mode total is re-set to measured + ~5 KB:
+
+| Site | Startup cap | Total cap |
+| --- | --- | --- |
+| plain (blog) | 255 | 405 |
+| app-mode | 263 | 509 -> 536 |
