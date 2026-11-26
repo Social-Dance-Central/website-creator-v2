@@ -273,6 +273,7 @@ export function PublicLanding({
     ? (
       <AppScoreboard
         schedule={scoreSchedule}
+        scoresHidden={app.scoresHidden}
         // Overlay: tuck the cards up into the hero's bottom padding so they sit
         // just under the logo / caption instead of a band below it.
         className={appOverlay ? "-mt-12 pt-4" : undefined}

@@ -26,7 +26,7 @@ function startupChunks(site) {
 }
 
 const LIMITS = {
-  plain: { startup: "255 KB", total: "400 KB" },
+  plain: { startup: "255 KB", total: "405 KB" },
   app: { startup: "263 KB", total: "503 KB" },
 };
 

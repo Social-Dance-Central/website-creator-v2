@@ -409,6 +409,24 @@ const MANAGE_STRINGS = {
   tpPresetPoints: { en: "Points", es: "Puntos", ca: "Punts" },
   tpPresetAdd: { en: "Add button", es: "Añadir botón", ca: "Afegeix botó" },
   tpPresetRemove: { en: "Remove {name}", es: "Quitar {name}", ca: "Treu {name}" },
+  // Big-screen podium reveal (admins): a full-screen results ceremony for a laptop.
+  tpBigScreen: { en: "Big screen", es: "Pantalla grande", ca: "Pantalla gran" },
+  tpBigScreenHint: {
+    en: "Full-screen podium with an animated reveal",
+    es: "Podio a pantalla completa con revelación animada",
+    ca: "Podi a pantalla completa amb revelació animada",
+  },
+  tpTotalLabel: { en: "points", es: "puntos", ca: "punts" },
+  podiumTitle: { en: "Final results", es: "Resultado final", ca: "Resultat final" },
+  podiumReveal: { en: "Reveal next", es: "Revelar siguiente", ca: "Revela el següent" },
+  podiumReplay: { en: "Replay", es: "Repetir", ca: "Repeteix" },
+  podiumFullscreen: { en: "Full screen", es: "Pantalla completa", ca: "Pantalla completa" },
+  podiumClose: { en: "Close", es: "Cerrar", ca: "Tanca" },
+  podiumNoTeams: {
+    en: "Add teams and points first.",
+    es: "Primero añade equipos y puntos.",
+    ca: "Primer afegeix equips i punts.",
+  },
   // Announcements (admin): the composer and history ported from the editor's Notifications tab (schema 10 + 25).
   tabAnnounce: { en: "Announcements", es: "Avisos", ca: "Avisos" },
   annSubscribersTitle: { en: "Phones subscribed", es: "Teléfonos suscritos", ca: "Telèfons subscrits" },

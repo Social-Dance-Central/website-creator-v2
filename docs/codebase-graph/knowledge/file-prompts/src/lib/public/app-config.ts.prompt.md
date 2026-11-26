@@ -6,7 +6,7 @@
   "path": "src/lib/public/app-config.ts",
   "purpose": "Resolve a page's app_* settings into one normalized AppConfig with defaults (app-mode look/install, the Teams & scores and My schedule plugin gates via app-plugins.ts, plus the site-wide title glow), shared by public renderers and editor panels.",
   "confidence": "verified",
-  "reviewed_hash": "a83322769bb9",
+  "reviewed_hash": "276b68bb5cf9",
   "symbols": {
     "pick": {
       "purpose": "Return value when it is one of the allowed enum strings, else the fallback.",
@@ -27,11 +27,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/app-config.ts" language="ts" blast_radius="high" current_hash="a83322769bb9" review_status="verified">
+<file_context path="src/lib/public/app-config.ts" language="ts" blast_radius="high" current_hash="276b68bb5cf9" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Single source of app-mode defaults: stacked home, theme buttons, all-pages home menu, app header, compact footer, no glow, teams off. Header/footer/menu/teams only apply in app mode (owner decision: the admin App mode toggle is what makes a site an app); only the title glow is site-wide (with showsPageTitle). Plugin flags come from the plugin contract (`resolveAppPlugins(...).ready`, @shared/app-plugins; `wristbands` included) with the backend from appBackendFromPage (resolveAppBackendConfig) and the push key from isVapidPublicKey — the same validators as the export and the editor. Name / short name / icon / colours are `resolveAppIdentity(page)` (@shared/app-identity), identical to the manifest and the export head.
+Single source of app-mode defaults: stacked home, theme buttons, all-pages home menu, app header, compact footer, no glow, teams off. Header/footer/menu/teams only apply in app mode (owner decision: the admin App mode toggle is what makes a site an app); only the title glow is site-wide (with showsPageTitle). Plugin flags come from the plugin contract (`resolveAppPlugins(...).ready`, @shared/app-plugins; `wristbands` included) with the backend from appBackendFromPage (resolveAppBackendConfig) and the push key from isVapidPublicKey — the same validators as the export and the editor. Name / short name / icon / colours are `resolveAppIdentity(page)` (@shared/app-identity), identical to the manifest and the export head. `scoresHidden` (page.app_scores_hidden) is gated on `teams` being ready — it hides the home scoreboard's numbers (?? ) and freezes its order; only meaningful with Teams & scores on.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 

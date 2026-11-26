@@ -127,6 +127,22 @@ export function buildAppSettingsGroups(page: Page, updatePage: (updates: Partial
           />
         </FieldRow>
       )}
+      {app.teams && (
+        <FieldRow
+          label={t("Scoreboard points")}
+          help={t("Hide shows “??” on every team and freezes the order where it is — ready for the big-screen reveal in /manage → Points.")}
+        >
+          <ChromeSegmented<"show" | "hidden">
+            ariaLabel={t("Scoreboard points")}
+            value={app.scoresHidden ? "hidden" : "show"}
+            onChange={(v) => { updatePage({ app_scores_hidden: v === "hidden" }); }}
+            options={[
+              { value: "show", label: t("Show") },
+              { value: "hidden", label: t("Hide (??)") },
+            ]}
+          />
+        </FieldRow>
+      )}
       <PanelNote>
         {t("Page titles and their glow: Pages → a page → Page title.")}
       </PanelNote>

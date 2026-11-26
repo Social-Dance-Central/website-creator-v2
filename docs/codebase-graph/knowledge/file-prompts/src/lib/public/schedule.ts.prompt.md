@@ -139,6 +139,7 @@ The schedule model carries no logo override (the admin Instagram export's `expor
 - <- src/components/public/account/AppAccount.tsx::AppAccount (calls, medium)
 - <- src/components/public/AppScoreboard.tsx::AppScoreboard (calls, medium)
 - <- src/components/public/manage/AttendeeDetail.tsx::AttendeeDetail (calls, medium)
+- <- src/components/public/manage/PodiumReveal.tsx::PodiumReveal (calls, medium)
 - <- src/components/public/manage/ScorePanel.tsx::ScorePanel (calls, medium)
 - <- src/components/public/manage/Workspace.tsx::ListWorkspace (calls, medium)
 - <- src/components/public/PublicLanding.tsx::PublicLanding (calls, medium)
@@ -168,8 +169,7 @@ The schedule model carries no logo override (the admin Instagram export's `expor
 - <- src/components/editor/section-editors/section-editor-props.ts (imports, medium)
 - <- src/components/editor/section-editors/SessionListEditor.tsx (imports, medium)
 - <- src/components/public/account/account-ui.ts (imports, medium)
-- <- src/components/public/account/AccountHome.tsx (imports, medium)
-- …and 31 more — query the graph parts for the full list
+- …and 33 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -208,6 +208,7 @@ The schedule model carries no logo override (the admin Instagram export's `expor
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/editor/section-editors/__tests__/SessionListEditor.test.tsx
+- src/components/public/__tests__/AppScoreboard.test.tsx
 - src/components/public/__tests__/app-chrome-i18n.test.tsx
 - src/components/public/account/__tests__/AccountSheet.test.tsx
 - src/components/public/manage/__tests__/TeamPointsPanel.test.tsx

@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/settings/app-settings-groups.tsx",
   "purpose": "Build the Settings tab's app-mode PanelGroups: App layout (home layout, menu style, header, footer, title glow) and App install (name, short name, the staff app name with the wristbands plugin on, icon, theme colour).",
   "confidence": "verified",
-  "reviewed_hash": "9c05288c7d92",
+  "reviewed_hash": "3a2497fbc268",
   "symbols": {
     "buildAppSettingsGroups": {
       "purpose": "Return the two app-mode PanelGroups; values shown via resolveAppConfig defaults.",
@@ -19,11 +19,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/settings/app-settings-groups.tsx" language="tsx" blast_radius="medium" current_hash="9c05288c7d92" review_status="verified">
+<file_context path="src/components/editor/panels/settings/app-settings-groups.tsx" language="tsx" blast_radius="medium" current_hash="3a2497fbc268" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Only mounted by SettingsPanel when page.app_mode === true. The app_mode switch itself is admin-only (Advanced tab, app-mode-group.tsx).
+Only mounted by SettingsPanel when page.app_mode === true. The app_mode switch itself is admin-only (Advanced tab, app-mode-group.tsx). The App layout group also carries the Teams & scores "Scoreboard points" Show / Hide (??) toggle (`app_scores_hidden`), shown only when `app.teams`.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 

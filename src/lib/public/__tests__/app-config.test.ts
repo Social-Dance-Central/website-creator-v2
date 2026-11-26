@@ -98,6 +98,14 @@ describe("resolveAppConfig", () => {
     expect(resolveAppConfig(page({ app_mode: false, app_teams: true })).teams).toBe(false);
   });
 
+  it("hides the scoreboard points only when Teams & scores is on and the page opts in", () => {
+    expect(resolveAppConfig(page({ app_mode: true, app_teams: true })).scoresHidden).toBe(false);
+    expect(resolveAppConfig(page({ app_mode: true, app_teams: true, app_scores_hidden: true })).scoresHidden).toBe(true);
+    // No effect without the plugin on (nothing to hide).
+    expect(resolveAppConfig(page({ app_mode: true, app_scores_hidden: true })).scoresHidden).toBe(false);
+    expect(resolveAppConfig(page({ app_mode: false, app_teams: true, app_scores_hidden: true })).scoresHidden).toBe(false);
+  });
+
   it("strips markup from the title for the app name", () => {
     expect(resolveAppConfig(page({ title: "<strong>Neon</strong> Fest" })).name).toBe("Neon Fest");
   });

@@ -13,6 +13,7 @@
  * AppHighlight, placed by PublicLanding. Export-safe.
  */
 
+import { useRef } from "react";
 import { glow, teamColor } from "@/lib/public/festival-style";
 import { scheduleImage } from "@/lib/public/schedule-images";
 import { rankTeams, type PublicSchedule, type PublicScheduleTeam } from "@/lib/public/schedule";
@@ -23,7 +24,40 @@ import { usePublicLanguageCode } from "./PublicLanguageContext";
 
 interface AppScoreboardProps {
   schedule: PublicSchedule;
+  /**
+   * Hide the point numbers (Settings → App layout): every team shows "??" and the
+   * order is frozen to the ranking at the moment hiding took effect — see
+   * `useFrozenRanking`.
+   */
+  scoresHidden?: boolean;
   className?: string;
+}
+
+/** What replaces a team's points while the scoreboard is hidden. */
+const HIDDEN_POINTS = "??";
+
+/**
+ * While `hidden`, pins the ranking to the order the teams had the first time it was
+ * rendered hidden, so later live-score updates stop reshuffling the cards before the
+ * reveal. New teams (none when hidden in practice) fall in after the frozen ones in
+ * their current rank order. Returns `ranked` unchanged while not hidden, and clears
+ * the freeze so turning hiding back off ranks live again.
+ */
+function useFrozenRanking(
+  ranked: readonly PublicScheduleTeam[],
+  hidden: boolean,
+): readonly PublicScheduleTeam[] {
+  const frozenIds = useRef<readonly string[] | null>(null);
+  if (!hidden) {
+    frozenIds.current = null;
+    return ranked;
+  }
+  if (!frozenIds.current) frozenIds.current = ranked.map((team) => team.id);
+  const byId = new Map(ranked.map((team) => [team.id, team]));
+  const head = frozenIds.current.map((id) => byId.get(id)).filter((team): team is PublicScheduleTeam => team !== undefined);
+  const frozen = new Set(frozenIds.current);
+  const tail = ranked.filter((team) => !frozen.has(team.id));
+  return [...head, ...tail];
 }
 
 /**
@@ -38,10 +72,12 @@ const READABLE_SHADOW = "0 1px 3px rgb(0 0 0 / 0.7)";
 function TeamCard({
   team,
   rank,
+  hidden = false,
   style,
 }: {
   team: PublicScheduleTeam;
   rank: number;
+  hidden?: boolean;
   style?: React.CSSProperties;
 }) {
   const lang = usePublicLanguageCode();
@@ -87,16 +123,16 @@ function TeamCard({
         {team.name || team.fullName}
       </span>
       <span className="relative mt-auto text-2xl font-black leading-tight text-white" style={{ textShadow: READABLE_SHADOW }}>
-        {team.points}
+        {hidden ? HIDDEN_POINTS : team.points}
       </span>
       <span className="relative text-[10px] font-semibold uppercase text-white/80">{t("scorePoints", lang)}</span>
     </li>
   );
 }
 
-export function AppScoreboard({ schedule, className }: AppScoreboardProps) {
+export function AppScoreboard({ schedule, scoresHidden = false, className }: AppScoreboardProps) {
   const lang = usePublicLanguageCode();
-  const teams = rankTeams(useLiveTeams(schedule.teams));
+  const teams = useFrozenRanking(rankTeams(useLiveTeams(schedule.teams)), scoresHidden);
   if (teams.length === 0) return null;
   const podium = teams.slice(0, 3);
   const rest = teams.slice(3);
@@ -114,6 +150,7 @@ export function AppScoreboard({ schedule, className }: AppScoreboardProps) {
             key={team.id}
             team={team}
             rank={index + 1}
+            hidden={scoresHidden}
             style={{ order: PODIUM_ORDER[index] }}
           />
         ))}
@@ -121,7 +158,7 @@ export function AppScoreboard({ schedule, className }: AppScoreboardProps) {
       {rest.length > 0 && (
         <ol start={4} className="mt-5 grid grid-cols-3 gap-2">
           {rest.map((team, index) => (
-            <TeamCard key={team.id} team={team} rank={index + 4} />
+            <TeamCard key={team.id} team={team} rank={index + 4} hidden={scoresHidden} />
           ))}
         </ol>
       )}
