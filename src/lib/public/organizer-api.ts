@@ -215,14 +215,15 @@ export interface PointsAward {
 
 /**
  * A festival team member's role (schema 21): admins do everything, door runs the entrance,
- * score only scans points. Schemas 16–20 call door "staff" (read as door here).
+ * score only scans points; door_score (schema 29) does both, never as an admin. Schemas 16–20
+ * call door "staff" (read as door here).
  */
-export type OrganizerRole = "admin" | "door" | "score";
+export type OrganizerRole = "admin" | "door" | "score" | "door_score";
 
 /** A role as the project answers it: schema 16–20's "staff" is door. */
 export function organizerRoleOf(value: unknown): OrganizerRole | null {
   if (value === "staff") return "door";
-  return value === "admin" || value === "door" || value === "score" ? value : null;
+  return value === "admin" || value === "door" || value === "score" || value === "door_score" ? value : null;
 }
 
 /** A special event (a battle) and the points it gives a person (schema 21; `repeatable` schema 28). */

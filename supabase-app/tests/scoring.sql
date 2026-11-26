@@ -3,7 +3,8 @@
 -- reuses the test_support helpers of rls.sql and identity.sql, and the admin org@fest.test.
 INSERT INTO auth.users (id, email, email_confirmed_at, is_anonymous) VALUES
   ('b0000000-0000-4000-8000-000000000014', 'score@fest.test', now(), false),
-  ('b0000000-0000-4000-8000-000000000015', 'gate@fest.test', now(), false);
+  ('b0000000-0000-4000-8000-000000000015', 'gate@fest.test', now(), false),
+  ('b0000000-0000-4000-8000-000000000044', 'both@fest.test', now(), false);
 INSERT INTO public.attendees (name, wristband_id) VALUES ('Sam Scored', 'SC0RE001'), ('Tia Twice', 'SC0RE002');
 INSERT INTO public.wristband_blocks (wristband_id, reason, attendee_name) VALUES ('SC0RE009', 'lost', 'Old Band');
 
@@ -62,6 +63,22 @@ SELECT test_support.assert_true(public.is_app_staff() AND NOT public.is_app_scor
 SELECT test_support.assert_error($q$SELECT public.score_setup()$q$, '42501', 'scorers only');
 SELECT test_support.assert_error(
   $q$SELECT public.score_class('SC0RE001', 'sched/s1', 'Room A', 'Bachata 1', '2026-01-10 10:00+01', '2026-01-10 11:00+01')$q$, '42501', 'scorers only');
+
+-- Door + Score (schema 29): the entrance and the scanner, never an admin.
+SELECT test_support.act_org();
+SELECT public.set_organizer('both@fest.test', 'door_score');
+SELECT test_support.act('b0000000-0000-4000-8000-000000000044', false);
+SELECT test_support.assert_true(
+  public.my_organizer_role() = 'door_score' AND public.is_app_staff() AND public.is_app_scorer() AND NOT public.is_app_organizer(),
+  'door + score is door and score, not admin');
+SELECT test_support.assert_true((SELECT count(*) > 0 FROM public.attendees), 'door + score reads the entrance list');
+SELECT test_support.assert_true(public.score_setup() = '{"class_points": 15, "events": []}'::jsonb, 'door + score sees the points per class, no events');
+SELECT test_support.assert_error(format('SELECT public.award_points(%L, 1)', test_support.person('Tia Twice')), '42501', 'organizers only');
+SELECT test_support.assert_error($q$SELECT public.set_class_points(5)$q$, '42501', 'organizers only');
+SELECT test_support.assert_error($q$SELECT public.save_points_event(NULL, 'Battle', 10)$q$, '42501', 'organizers only');
+SELECT test_support.assert_error($q$SELECT public.set_organizer('x@fest.test', 'door')$q$, '42501', 'organizers only');
+SELECT test_support.act_org();
+SELECT public.remove_organizer('both@fest.test');
 
 -- ── A class: once per person, one room at a time ────────────────────────────
 SELECT test_support.act('b0000000-0000-4000-8000-000000000014', false);

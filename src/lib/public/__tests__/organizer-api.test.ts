@@ -811,6 +811,8 @@ describe("schema 16: admins and staff; schema 21: door and score", () => {
     expect(calls[0]?.url).toBe(`${URL_}/rest/v1/rpc/my_organizer_role`);
     answer = json("score");
     expect(await api.myRole()).toBe("score");
+    answer = json("door_score");
+    expect(await api.myRole()).toBe("door_score");
     answer = json("owner");
     expect(await api.myRole()).toBeNull();
     answer = json(null);

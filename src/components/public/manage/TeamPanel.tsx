@@ -1,8 +1,9 @@
 /**
  * @file TeamPanel.tsx
  * @description The Team tab of `/manage`, for admins (festival schema 16; three roles since
- * schema 21): who can sign in here and as what. Admins do everything; door runs the entrance
- * (scan, look people up, attach wristbands); score only scans points in the rooms. Add an
+ * schema 21, door + score since schema 29): who can sign in here and as what. Admins do
+ * everything; door runs the entrance (scan, look people up, attach wristbands); score only
+ * scans points in the rooms; door + score does both, without admin rights. Add an
  * email with a role, change a role, remove someone. The
  * project refuses to leave the festival without an admin (`last_admin`). Export-safe.
  */
@@ -57,12 +58,13 @@ export function TeamPanel({ api, me }: { api: OrganizerApi; me: string }) {
       value={value}
       onChange={(e) => { onChange(e.target.value as OrganizerRole); }}
       aria-label={label}
-      className={`w-36 shrink-0 rounded-xl border border-border bg-card py-2.5 pl-3 pr-9 text-base text-card-foreground outline-none focus:ring-2 focus:ring-primary bg-[right_0.6rem_center] bg-[length:0.7rem] ${selectChevron}`}
+      className={`w-44 shrink-0 rounded-xl border border-border bg-card py-2.5 pl-3 pr-9 text-base text-card-foreground outline-none focus:ring-2 focus:ring-primary bg-[right_0.6rem_center] bg-[length:0.7rem] ${selectChevron}`}
       disabled={busy}
     >
       <option value="admin">{text("roleAdmin")}</option>
       <option value="door">{text("roleDoor")}</option>
       <option value="score">{text("roleScore")}</option>
+      <option value="door_score">{text("roleDoorScore")}</option>
     </select>
   );
 
@@ -72,6 +74,7 @@ export function TeamPanel({ api, me }: { api: OrganizerApi; me: string }) {
         <p><span className="font-semibold">{text("roleAdmin")}</span> · {text("roleAdminHint")}</p>
         <p className="mt-1"><span className="font-semibold">{text("roleDoor")}</span> · {text("roleDoorHint")}</p>
         <p className="mt-1"><span className="font-semibold">{text("roleScore")}</span> · {text("roleScoreHint")}</p>
+        <p className="mt-1"><span className="font-semibold">{text("roleDoorScore")}</span> · {text("roleDoorScoreHint")}</p>
       </div>
       <form onSubmit={add} className="flex flex-col gap-2 rounded-2xl border border-border bg-card p-4 text-card-foreground">
         <input

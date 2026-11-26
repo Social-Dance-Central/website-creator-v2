@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/pages/DevManagePreview.tsx",
-  "purpose": "Dev-only harness (/dev/manage): mounts ManageApp against an in-memory fake festival project (?role=door|score, &dark=1) with today's three-room schedule and house-coloured teams.",
+  "purpose": "Dev-only harness (/dev/manage): mounts ManageApp against an in-memory fake festival project (?role=door|score|door_score, &dark=1) with today's three-room schedule and house-coloured teams.",
   "confidence": "verified",
-  "reviewed_hash": "7ce5f7081249",
+  "reviewed_hash": "590420bbb912",
   "symbols": {
     "DevManagePreview": {
       "purpose": "Page component wiring the fake api (role from ?role) into ManageApp with a green-themed partial page and a schedule of today.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/DevManagePreview.tsx" language="tsx" blast_radius="low" current_hash="7ce5f7081249" review_status="verified">
+<file_context path="src/pages/DevManagePreview.tsx" language="tsx" blast_radius="low" current_hash="590420bbb912" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
