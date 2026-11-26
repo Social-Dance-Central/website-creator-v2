@@ -897,7 +897,8 @@ describe("ManageApp: pass kinds and teams (schema 15)", () => {
     await user.type(await screen.findByLabelText("Search attendees"), "kati");
     expect(screen.getByRole("button", { name: /Katharina Brandt/ })).toHaveTextContent("Battle pass");
     await user.clear(screen.getByLabelText("Search attendees"));
-    await user.click(screen.getByRole("button", { name: "No team yet (1)" }));
+    // Admins filter by house with the Team dropdown (#797); "No team" finds the ones still to place.
+    await user.selectOptions(screen.getByRole("combobox", { name: "Team" }), "No team");
     expect(screen.queryByRole("button", { name: /Jonas Becker/ })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /Lena Vogel/ }));
     await user.click(screen.getByRole("button", { name: "Edit details" }));
@@ -907,6 +908,27 @@ describe("ManageApp: pass kinds and teams (schema 15)", () => {
     await user.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() => { expect(api.updateAttendee).toHaveBeenCalled(); });
     expect(api.updateAttendee.mock.calls[0]?.[1]).toMatchObject({ team: "Spinvokers", dance_role: "Follower" });
+  });
+
+  it("gives the door a \"No team yet\" chip (not the admin filters) that toggles back to everyone", async () => {
+    const api = fakeApi(signed, people(), [], { tickets, role: "door" });
+    const user = userEvent.setup();
+    render(<ManageApp page={page} api={api} />);
+    await user.click(await screen.findByRole("button", { name: /Attendees/ }));
+    expect(await screen.findByRole("button", { name: /Jonas Becker/ })).toBeInTheDocument();
+    // The admin-only dropdowns stay hidden for the door.
+    expect(screen.queryByRole("combobox", { name: "Team" })).not.toBeInTheDocument();
+    const chip = screen.getByRole("button", { name: "No team yet (1)" });
+    expect(chip).toHaveAttribute("aria-pressed", "false");
+    await user.click(chip);
+    expect(screen.queryByRole("button", { name: /Jonas Becker/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Katharina Brandt/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Lena Vogel/ })).toBeInTheDocument();
+    const back = screen.getByRole("button", { name: "Show everyone" });
+    expect(back).toHaveAttribute("aria-pressed", "true");
+    await user.click(back);
+    expect(screen.getByRole("button", { name: /Jonas Becker/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "No team yet (1)" })).toBeInTheDocument();
   });
 
   it("says at the scanner which pass and team the wearer has", async () => {
