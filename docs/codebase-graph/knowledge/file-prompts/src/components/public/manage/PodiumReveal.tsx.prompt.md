@@ -6,7 +6,7 @@
   "path": "src/components/public/manage/PodiumReveal.tsx",
   "purpose": "Full-screen big-screen results ceremony for /manage: podium (2nd/1st/3rd) that reveals the top three teams one place at a time on the real live totals.",
   "confidence": "verified",
-  "reviewed_hash": "223baac5db43",
+  "reviewed_hash": "f38038a6bdf4",
   "symbols": {
     "PodiumReveal": {
       "purpose": "Exported overlay: ranks teams on live totals, takes the top three, and reveals them (2nd then 1st then 3rd) under presenter control (button/click/Space/→), with Replay, Fullscreen and Close; reads real points so it ignores the app's hide-points setting.",
@@ -23,15 +23,16 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/PodiumReveal.tsx" language="tsx" blast_radius="medium" current_hash="223baac5db43" review_status="verified">
+<file_context path="src/components/public/manage/PodiumReveal.tsx" language="tsx" blast_radius="medium" current_hash="f38038a6bdf4" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Launched from TeamPointsPanel (/manage → Points → Team points → "Big screen"). It is handed the
-schedule teams (visuals) and a `totals` map (live team id → points from `team_points_setup()`),
-merges the totals onto the teams, `rankTeams` them, and shows the top three. Points shown are the
-true live totals — this screen deliberately ignores the app scoreboard's hide-points setting
-(`app_scores_hidden`); the hiding is only for attendees before the reveal.
+Two callers: TeamPointsPanel (/manage → Points → Team points → "Big screen", with an `onClose` back
+to the panel) and the public PublicPodium (/podium page, no `onClose` → Close/Esc goes to the home
+page). It is handed `teams` that ALREADY carry their current points (the caller merges live totals in),
+`rankTeams` them and shows the top three. Points shown are the true live totals — this screen
+deliberately ignores the app scoreboard's hide-points setting (`app_scores_hidden`); the hiding is
+only for attendees before the reveal.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -60,7 +61,9 @@ true live totals — this screen deliberately ignores the app scoreboard's hide-
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/manage/TeamPointsPanel.tsx::TeamPointsPanel (calls, medium)
+- <- src/components/public/PublicPodium.tsx::PublicPodium (calls, medium)
 - <- src/components/public/manage/TeamPointsPanel.tsx (imports, medium)
+- <- src/components/public/PublicPodium.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

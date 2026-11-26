@@ -6,7 +6,7 @@
   "path": "server/worker/templates/scaffold.ts",
   "purpose": "Generate static-site files with editable blog landing precedence, shared article data and unique sitemap routes.",
   "confidence": "verified",
-  "reviewed_hash": "7116de316071",
+  "reviewed_hash": "2df7216f0567",
   "symbols": {
     "AppBackendServerConfig": {
       "purpose": "Public app-backend settings baked into server.js (URL, anon key, VAPID public key, notifications flag, expected schema version + tables).",
@@ -187,7 +187,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="7116de316071" review_status="verified">
+<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="2df7216f0567" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -197,6 +197,7 @@
 - Dependency filtering (`EDITOR_ONLY_DEPENDENCIES`) is inlined from oldeditor; keeping it in sync with actual package.json additions is a manual responsibility. Worker-only native binaries (`sharp`, `ffmpeg-static`, `ffprobe-static`) must stay denied so customer exports do not download or retain them.
 - The prerender implementation is native `server/worker/templates/prerender.mjs`, loaded via import.meta.url and emitted unchanged as generated `prerender.mjs`. The root build copies this non-TypeScript asset beside compiled scaffold.js; the graph scanner excludes .mjs, so this prompt documents that boundary.
 - App mode (Wave 8): appHead starts with LOGIN_LINK_STRIP_JS, a CSP-free inline script that moves a `#sdc-login=` fragment into window.__sdcLoginHash and replaceState()s it out of the URL before the PostHog/Meta/Google head snippets run; parameter + variable pinned by src/lib/public/__tests__/sign-in-link.parity.test.ts (vm sandbox run).
+- Gated app routes come in three coordinated pieces (generateAppTsx `<Route>` + lazy import, a `*_PAGE` template, and a `getRoutes()` push). `/manage` is gated on wristbands.ready; `/podium` (the public big-screen reveal → PODIUM_PAGE → PublicPodium) is gated on teams.ready (`app_mode && app_teams`, no backend). getRoutes() is the single prerender source of truth — a route missing there hard-404s on direct hits. Both are prerendered but excluded from the sitemap; parity is pinned by services/__tests__/{manage,podium}-route-parity.test.ts.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -343,6 +344,7 @@ Static/public template changes require republishing existing customer sites. Kee
 - server/web/routes/__tests__/forms-missing-value.parity.test.ts
 - server/worker/services/__tests__/app-plugins-export.characterization.test.ts
 - server/worker/services/__tests__/manage-route-parity.test.ts
+- server/worker/services/__tests__/podium-route-parity.test.ts
 - server/worker/templates/__tests__/app-backend-health.test.ts
 - server/worker/templates/__tests__/app-push.test.ts
 - server/worker/templates/__tests__/business-type-parity.test.ts

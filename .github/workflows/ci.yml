@@ -100,6 +100,7 @@ jobs:
           server/worker/config/__tests__/export-shared-allowlist.test.ts
           server/collab/__tests__/admin-only-fields-sql-parity.test.ts
           server/worker/services/__tests__/manage-route-parity.test.ts
+          server/worker/services/__tests__/podium-route-parity.test.ts
           server/worker/services/__tests__/public-page-fields.parity.test.ts
           server/worker/services/__tests__/public-blog-fields.parity.test.ts
           server/worker/services/__tests__/export-package-pins.parity.test.ts

@@ -509,8 +509,12 @@ export function getRoutes(): string[] {
   const routes: string[] = ["/"];
   // The management screen (wristband scanner): QR code wristbands plugin on, with an
   // app backend (pageData keeps its public connection; see withPublicAppBackendFields).
-  const app = pageData as { app_mode?: boolean; app_wristbands?: boolean; app_backend_url?: string; app_backend_anon_key?: string };
+  const app = pageData as { app_mode?: boolean; app_wristbands?: boolean; app_teams?: boolean; app_backend_url?: string; app_backend_anon_key?: string };
   if (app.app_mode === true && app.app_wristbands === true && app.app_backend_url && app.app_backend_anon_key) routes.push("/manage");
+  // The big-screen podium reveal (bookmarkable laptop URL): Teams & scores plugin on.
+  // teams.ready needs no backend (app-plugins.ts), so this mirrors the generator's
+  // resolveAppPlugins(page).teams.ready — see services/__tests__/manage-route-parity.test.ts.
+  if (app.app_mode === true && app.app_teams === true) routes.push("/podium");
 
   const childPages =
     (pageData as { child_pages?: Array<{ slug?: string }> }).child_pages ?? [];
@@ -1656,7 +1660,7 @@ ${generateGoogleTagsSnippet(pageData)}
 
 // ── App.tsx generator ─────────────────────────────────────────────────────────
 
-export function generateAppTsx(pageData: Record<string, unknown>, hasBlog: boolean, hasManage = false): string {
+export function generateAppTsx(pageData: Record<string, unknown>, hasBlog: boolean, hasManage = false, hasPodium = false): string {
   // Page-to-page fade duration (ms) from the editor's Animation → Page Transition
   // control: "sharp" → 400, "none" → 0 (disabled), everything else (incl. unset) →
   // 800 ("relaxing", the default). PageTransition treats <= 0 as no fade.
@@ -1668,7 +1672,7 @@ import { Toaster } from "sonner";
 import Index from "@/pages/Index";
 import SectionPage from "@/pages/SectionPage";
 import NotFound from "@/pages/NotFound";
-${hasManage ? 'import { lazyWithReload } from "@/lib/lazy-with-reload";\n' : ""}import { ScrollManager } from "@/components/public/ScrollManager";
+${hasManage || hasPodium ? 'import { lazyWithReload } from "@/lib/lazy-with-reload";\n' : ""}import { ScrollManager } from "@/components/public/ScrollManager";
 import { SiteNavigateProvider } from "@/components/public/SiteNavigateContext";
 import { AuthorScriptsProvider, RUN_AUTHOR_SCRIPTS } from "@/components/public/AuthorScriptsContext";
 import { BlogPostsProvider } from "@/components/public/blog/BlogPostsContext";
@@ -1696,6 +1700,9 @@ function isChunkLoadError(error: unknown): boolean {
 ${hasManage ? `// The organizer screen is its own chunk: attendees never download it. Prerender waits for it;
 // on the client its Suspense keeps the prerendered HTML until the chunk is in.
 const Manage = lazyWithReload(() => import("@/pages/Manage"));
+
+` : ""}${hasPodium ? `// The big-screen podium reveal is its own chunk too (only the ceremony laptop loads it).
+const Podium = lazyWithReload(() => import("@/pages/Podium"));
 
 ` : ""}// Stale-chunk recovery: the same snippet as main.tsx (STALE_CHUNK_RECOVERY in scaffold.ts).
 ${STALE_CHUNK_RECOVERY}
@@ -1793,6 +1800,7 @@ function App() {
               <Routes>
                 <Route path="/" element={<Index />} />
   ${hasManage ? '            <Route path="/manage" element={<React.Suspense fallback={null}><Manage /></React.Suspense>} />' : ""}
+  ${hasPodium ? '            <Route path="/podium" element={<React.Suspense fallback={null}><Podium /></React.Suspense>} />' : ""}
                 <Route path="/:slug" element={<SectionPage />} />
   ${hasBlog ? '            <Route path="/blog" element={<Blog />} />\n            <Route path="/blog/:slug" element={<BlogPost />} />' : ""}
                 <Route path="*" element={<NotFound />} />
@@ -1829,6 +1837,20 @@ import { ManageApp } from "@/components/public/manage/ManageApp";
 
 export default function Manage() {
   return <ManageApp page={pageData} />;
+}`;
+
+/**
+ * The big-screen podium reveal (`/podium`, Teams & scores on): a bookmarkable URL for
+ * the ceremony laptop — the top-three podium with an animated reveal, on the real live
+ * totals (`/api/live-scores`), no /manage sign-in. Prerendered as a neutral shell
+ * (PublicPodium renders the baked teams before mount, then applies live scores) so a
+ * cold load has HTML at once; server.js serves dist/podium/index.html like any route.
+ */
+export const PODIUM_PAGE = `import { pageData } from "@/data/pageData";
+import { PublicPodium } from "@/components/public/PublicPodium";
+
+export default function Podium() {
+  return <PublicPodium page={pageData} />;
 }`;
 
 export const SECTION_PAGE = `import { useParams } from "react-router";

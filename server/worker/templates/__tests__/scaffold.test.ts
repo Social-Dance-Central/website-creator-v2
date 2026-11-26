@@ -1305,6 +1305,17 @@ describe("generateAppTsx", () => {
     expect(tsx).toContain("<SectionPage");
   });
 
+  it("adds the /podium route and its lazy chunk only when hasPodium is true", () => {
+    const off = generateAppTsx({}, false, false, false);
+    expect(off).not.toContain('path="/podium"');
+    expect(off).not.toContain("@/pages/Podium");
+    const on = generateAppTsx({}, false, false, true);
+    expect(on).toContain('<Route path="/podium"');
+    expect(on).toContain('const Podium = lazyWithReload(() => import("@/pages/Podium"));');
+    // The /podium route must precede the /:slug catch so it is never read as a page slug.
+    expect(on.indexOf('path="/podium"')).toBeLessThan(on.indexOf('path="/:slug"'));
+  });
+
   it("always includes the NotFound catch-all route", () => {
     const tsx = generateAppTsx({}, false);
     expect(tsx).toContain("<NotFound");

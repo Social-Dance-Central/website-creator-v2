@@ -6,7 +6,7 @@
   "path": "src/components/public/manage/TeamPointsPanel.tsx",
   "purpose": "Admin /manage screen (festival schema 27) to add points to a team's live scoreboard: pick a schedule team, tap a preset or type an amount+reason, and manage the quick-button presets.",
   "confidence": "verified",
-  "reviewed_hash": "e7b45ae18072",
+  "reviewed_hash": "7eb0b92d03ea",
   "symbols": {
     "AddToTeam": {
       "purpose": "Add-to-one-team view: preset buttons and the amount/reason form call adjustTeamScore (a fresh clientRef per add) and show the new total.",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/TeamPointsPanel.tsx" language="tsx" blast_radius="medium" current_hash="e7b45ae18072" review_status="verified">
+<file_context path="src/components/public/manage/TeamPointsPanel.tsx" language="tsx" blast_radius="medium" current_hash="7eb0b92d03ea" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

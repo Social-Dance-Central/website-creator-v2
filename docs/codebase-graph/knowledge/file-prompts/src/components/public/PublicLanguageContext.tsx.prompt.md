@@ -89,7 +89,7 @@
 - <- src/components/public/notifications/NotificationPopup.tsx::NotificationPopup (calls, medium)
 - <- src/components/public/notifications/NotificationPrompt.tsx::NotificationPrompt (calls, medium)
 - <- src/components/public/PageChrome.tsx::PageChrome (calls, medium)
-- …and 82 more — query the graph parts for the full list
+- …and 84 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -104,6 +104,7 @@
 - shares_data_with <- src/components/public/CookieBanner.tsx (medium)
 - shares_data_with <- src/components/public/CookieConsent.tsx (medium)
 - shares_data_with <- src/components/public/PageChrome.tsx (medium)
+- shares_data_with <- src/components/public/PublicPodium.tsx (medium)
 - shares_data_with <- src/components/public/account/AccountButton.tsx (medium)
 - shares_data_with <- src/components/public/account/AccountHome.tsx (medium)
 - shares_data_with <- src/components/public/account/AccountSheet.tsx (medium)
