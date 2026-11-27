@@ -313,7 +313,7 @@ export function PublicLanding({
         styleSettings={styleSettings}
         menuStyle={app.menuStyle}
         menuDepth={app.menuDepth}
-        className={cn((appScoreboard || appHighlight) && (appOverlay ? "pt-2" : "pt-4"), appOverlay && "pb-4")}
+        className={cn((appScoreboard || appHighlight) && (appOverlay ? "pt-1" : "pt-2"), appOverlay && "pb-4")}
       />
     </div>
   );
