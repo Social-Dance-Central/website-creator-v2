@@ -6,7 +6,7 @@
   "path": "src/hooks/public/use-live-scores.ts",
   "purpose": "Overlay live team points on the baked scoreboard teams in an installed app: polls /api/live-scores, newest-after-build wins, offline cache; a team scores its scoreboard total plus its members' personal points (schema 34 `members`).",
   "confidence": "verified",
-  "reviewed_hash": "683f5376ad4d",
+  "reviewed_hash": "bbe052373d08",
   "symbols": {
     "appRuntime": {
       "purpose": "Read the window.__SDC_APP__ object index.html bakes for installed apps (null in the editor and on websites).",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-live-scores.ts" language="ts" blast_radius="medium" current_hash="683f5376ad4d" review_status="verified">
+<file_context path="src/hooks/public/use-live-scores.ts" language="ts" blast_radius="medium" current_hash="bbe052373d08" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -87,7 +87,7 @@ Producer: server/web/routes/live-scores.ts → R2 → server.js /api/live-scores
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - No fetch unless window.__SDC_APP__.liveScores === true (set by generateIndexHtml only for app_mode + Teams & scores + R2): the editor preview always shows the editor's own points.
-- Scores with updatedAt <= builtAt are ignored so a newer full publish is never undone; later polls never move backwards (latest guard).
+- Scores with updatedAt <= builtAt are ignored so a newer full publish is never undone — EXCEPT a copy carrying `members` (festival project at schema 34, which owns the scores): it applies even when older than the build, so a republish never hides the scores behind the baked points. Later polls never move backwards (latest guard).
 - Live data is applied in an effect, after hydration — first render equals the prerendered HTML.
 - Teams missing from the scores keep their baked points; members' points (schema 34) are ADDED on top of the scoreboard (or baked) total, never replace it.
 - `members` keys are lower-cased, trimmed `attendees.team` names (team_member_points()), matched like a person's team everywhere (findTeam).

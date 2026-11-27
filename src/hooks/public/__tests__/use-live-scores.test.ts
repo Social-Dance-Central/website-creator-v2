@@ -117,6 +117,14 @@ describe("useLiveTeams", () => {
     }
   });
 
+  it("applies a festival-project copy (schema 34, with members) even when it predates the build: a republish never hides the app's scores", async () => {
+    setRuntime({ build: "b", builtAt: BUILT_AT, liveScores: true });
+    const body = { ...scores("2026-10-28T09:00:00Z", { red: 0, blue: 0 }), members: { red: 14, blue: 20 } };
+    fetchMock.mockResolvedValue({ status: 200, json: () => Promise.resolve(body) });
+    const { result } = renderHook(() => useLiveTeams(TEAMS));
+    await waitFor(() => { expect(result.current.map((t) => t.points)).toEqual([14, 20]); });
+  });
+
   it("shows the last stored scores when the network is unavailable", async () => {
     setRuntime({ build: "b", builtAt: BUILT_AT, liveScores: true });
     localStorage.setItem(LIVE_SCORES_STORAGE_KEY, JSON.stringify(scores("2026-10-28T11:00:00Z", { blue: 40 })));

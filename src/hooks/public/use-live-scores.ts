@@ -6,7 +6,9 @@
  * at `/api/live-scores`; the editor preview and websites keep the baked points.
  * Polls every 15s while the app is visible and at once on every return to the
  * foreground. Scores older than the build (`builtAt`) are ignored, so a later full
- * publish is never undone by older live scores. The last accepted copy is kept in
+ * publish is never undone by older live scores — except a copy from the festival project
+ * at schema 34 (it carries `members`): the app owns those scores, so a republish never
+ * hides them behind the baked points. The last accepted copy is kept in
  * localStorage for offline launches. Applied after mount so hydration matches the
  * prerendered HTML. Export-safe.
  */
@@ -121,7 +123,11 @@ export function useLiveTeams(teams: readonly PublicScheduleTeam[]): readonly Pub
     let controller: TimeoutSignal | null = null;
 
     const accept = (next: LiveScores | null, raw?: unknown) => {
-      if (stopped || !next || next.updatedAt <= builtAt || next.updatedAt <= latest) return;
+      // The build gate keeps an older editor publish from undoing a newer full publish. A copy
+      // with `members` comes from the festival project at schema 34, which owns the scores (the
+      // editor no longer publishes them): it always applies, even when it predates a republish.
+      if (stopped || !next || next.updatedAt <= latest) return;
+      if (next.updatedAt <= builtAt && !next.members) return;
       latest = next.updatedAt;
       setLive(next);
       if (raw === undefined) return;
