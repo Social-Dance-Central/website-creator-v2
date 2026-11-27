@@ -24,7 +24,7 @@ import { APP_Z } from "@/components/public/app-layers";
 import { APP_SURFACE_STYLE } from "@/components/public/app-surface";
 import { t, tf } from "@/lib/public/ui-strings";
 import { readStorageString, writeStorageString } from "@/lib/storage";
-import { setInstallBannerShowing, useCookieBannerShowing } from "@/lib/public/install-banner-state";
+import { setInstallBannerDeciding, setInstallBannerShowing, useCookieBannerShowing } from "@/lib/public/install-banner-state";
 import { APP_FOOTER_OFFSET_BOTTOM, appFooterOffsetPadding } from "./app-footer-offset";
 
 export const INSTALL_BANNER_DISMISSED_KEY = "app-install-banner-dismissed";
@@ -33,6 +33,13 @@ export const INSTALL_BANNER_INSTALLED_KEY = "app-install-banner-installed";
 const SNOOZE_MS = 14 * 24 * 60 * 60 * 1000;
 /** iOS has no install event: show the steps once the visitor has settled in. */
 const IOS_DELAY_MS = 2500;
+/**
+ * Grace window after mount while we wait to see whether the browser will offer the install
+ * (Android's `beforeinstallprompt` usually fires a beat after load). The notification prompt
+ * holds back while we are "deciding", so it cannot slip in ahead of the install banner. When it
+ * passes with no event the notification prompt is free to show.
+ */
+export const INSTALL_DECISION_MS = 2000;
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -97,6 +104,9 @@ export function AppInstallBanner({ appName, iconUrl = "/app-icons/icon-192.png" 
   const [platform, setPlatform] = useState<InstallPlatform>(null);
   const [promptEvent, setPromptEvent] = useState<BeforeInstallPromptEvent | null>(null);
   const [visible, setVisible] = useState(false);
+  // The grace window is over: either it showed, the time passed, or it was dismissed. Latches
+  // true so the notification prompt stops waiting even if the install never gets offered.
+  const [decided, setDecided] = useState(false);
   const [iconOk, setIconOk] = useState(true);
 
   useEffect(() => {
@@ -127,11 +137,32 @@ export function AppInstallBanner({ appName, iconUrl = "/app-icons/icon-192.png" 
   // The cookie banner (same bottom edge) goes first: wait while it is up.
   const cookieBannerShowing = useCookieBannerShowing();
   const showing = visible && platform !== null && !cookieBannerShowing;
+  // Still deciding whether we will show: a candidate device, not on screen yet, the grace window
+  // not yet closed, and nothing else in the way. The notification prompt waits on this.
+  const deciding = platform !== null && !visible && !decided && !cookieBannerShowing;
+
+  // Close the grace window after INSTALL_DECISION_MS without the install being offered. The timer
+  // runs only while we are a waiting candidate; a showing card or the cookie banner pauses it.
+  useEffect(() => {
+    if (platform === null || visible || decided || cookieBannerShowing) return;
+    const timer = window.setTimeout(() => { setDecided(true); }, INSTALL_DECISION_MS);
+    return () => { window.clearTimeout(timer); };
+  }, [platform, visible, decided, cookieBannerShowing]);
+
   // Tell the notification prompt (same bottom edge) whether the card is really on screen.
   useEffect(() => {
     setInstallBannerShowing(showing);
     return () => { setInstallBannerShowing(false); };
   }, [showing]);
+  // The install banner shows: the decision window is over for good.
+  useEffect(() => {
+    if (showing) setDecided(true);
+  }, [showing]);
+  // Tell the notification prompt to hold back while the decision window is open.
+  useEffect(() => {
+    setInstallBannerDeciding(deciding);
+    return () => { setInstallBannerDeciding(false); };
+  }, [deciding]);
 
   if (!showing) return null;
 

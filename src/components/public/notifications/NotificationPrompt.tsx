@@ -12,7 +12,7 @@ import { Bell } from "lucide-react";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
 import { APP_Z } from "@/components/public/app-layers";
 import { APP_SURFACE_STYLE } from "@/components/public/app-surface";
-import { useCookieBannerShowing, useInstallBannerShowing } from "@/lib/public/install-banner-state";
+import { useCookieBannerShowing, useInstallBannerDeciding, useInstallBannerShowing } from "@/lib/public/install-banner-state";
 import { t } from "@/lib/public/ui-strings";
 import type { PushNotifications } from "@/hooks/public/use-push-notifications";
 import { APP_FOOTER_OFFSET_BOTTOM, appFooterOffsetPadding } from "@/components/public/app-footer-offset";
@@ -21,10 +21,13 @@ export function NotificationPrompt({ push }: { push: PushNotifications }) {
   const lang = usePublicLanguageCode();
   // The banner publishes whether it is really on screen (it appears only after the browser's
   // install event, and not at all when the App mode setting is off), so the prompt waits
-  // only while it is actually in the way.
+  // only while it is actually in the way. It also waits during the banner's short "deciding"
+  // grace window after load, so it cannot pop up ahead of a `beforeinstallprompt` that is about
+  // to arrive; once that window closes (no install was offered) the prompt is free to show.
   const bannerShowing = useInstallBannerShowing();
+  const bannerDeciding = useInstallBannerDeciding();
   const cookieBannerShowing = useCookieBannerShowing();
-  if (!push.shouldPrompt || bannerShowing || cookieBannerShowing) return null;
+  if (!push.shouldPrompt || bannerShowing || bannerDeciding || cookieBannerShowing) return null;
   return (
     <div data-notification-prompt role="region" aria-label={t("notifyPromptTitle", lang)} className={`fixed inset-x-0 ${APP_Z.edge} px-3`} style={{ bottom: APP_FOOTER_OFFSET_BOTTOM, paddingBottom: appFooterOffsetPadding("12px") }}>
       <div className="mx-auto flex max-w-md items-center gap-3 rounded-2xl p-3" style={APP_SURFACE_STYLE}>

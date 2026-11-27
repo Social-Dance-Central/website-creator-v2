@@ -6,7 +6,7 @@
   "path": "src/lib/public/install-banner-state.ts",
   "purpose": "Tiny shared store of which bottom-edge cards are actually on screen (cookie banner, install banner) so they take turns: cookie banner first, then the install banner, then the notifications prompt.",
   "confidence": "heuristic",
-  "reviewed_hash": "81c7646b1f2a",
+  "reviewed_hash": "b9233c7c481e",
   "symbols": {
     "emit": {
       "purpose": "Notifies every subscriber after a card's visibility changed.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/install-banner-state.ts" language="ts" blast_radius="medium" current_hash="81c7646b1f2a" review_status="verified">
+<file_context path="src/lib/public/install-banner-state.ts" language="ts" blast_radius="medium" current_hash="b9233c7c481e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -42,9 +42,11 @@
 <!-- AUTO:BEGIN owns -->
 - [fn] emit — Notifies every subscriber after a card's visibility changed. [verified]
 - [fn] setInstallBannerShowing (exported) — Called by the install banner: true while its card is rendered, false when it hides or unmounts. [docstring]
+- [fn] setInstallBannerDeciding (exported) — Called by the install banner: true while still deciding whether it will show (grace window). [docstring]
 - [fn] setCookieBannerShowing (exported) — Called by CookieBanner with whether it is rendered; the install banner and the notifications prompt wait while it is. [verified]
 - [fn] subscribe — useSyncExternalStore subscription: register a listener, return its unsubscribe. [verified]
 - [fn] useInstallBannerShowing (exported) — True while the install banner is visible. [docstring]
+- [fn] useInstallBannerDeciding (exported) — True while the install banner is still deciding whether it will show (its grace window). [docstring]
 - [fn] useCookieBannerShowing (exported) — useSyncExternalStore read of the cookie banner's visibility (false on the server). [verified]
 <!-- AUTO:END owns -->
 </owns>
