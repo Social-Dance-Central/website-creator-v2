@@ -895,7 +895,7 @@ describe("schema 16: admins and staff; schema 21: door and score", () => {
     let answer = json({ class_points: 15, events: [{ id: "e1", name: "Battle", points: 50 }] });
     const { fn, calls } = fetchMock(() => answer);
     const api = createOrganizerApi(backend, { fetch: fn });
-    expect(await api.scoreSetup()).toEqual({ classPoints: 15, events: [{ id: "e1", name: "Battle", points: 50, repeatable: false }] });
+    expect(await api.scoreSetup()).toEqual({ classPoints: 15, events: [{ id: "e1", name: "Battle", points: 50, repeatable: false, scoreAllowed: false }] });
     answer = json({ status: "scored", name: "Sam", team: null, points: 15, total: 15 });
     const cls = { sessionRef: "sched/s1", room: "Room A", title: "Bachata 1", start: "2026-11-27T09:00:00.000Z", end: "2026-11-27T10:00:00.000Z" };
     expect(await api.scoreClass("SC0RE001", cls, "ref-1")).toMatchObject({ status: "scored", total: 15 });
@@ -940,9 +940,9 @@ describe("schema 16: admins and staff; schema 21: door and score", () => {
     const api = createOrganizerApi(backend, { fetch: fn });
     expect(await api.setClassPoints(20)).toBe(20);
     await expect(api.setClassPoints(0)).rejects.toMatchObject({ reason: "bad_points" });
-    answer = json({ id: "e2", name: "Saturday battle", points: 30 });
-    expect(await api.savePointsEvent({ name: "Saturday battle", points: 30 })).toEqual({ id: "e2", name: "Saturday battle", points: 30 });
-    expect(JSON.parse(calls[1]?.init.body ?? "{}")).toEqual({ p_id: null, p_name: "Saturday battle", p_points: 30, p_repeatable: false });
+    answer = json({ id: "e2", name: "Saturday battle", points: 30, repeatable: false, score_allowed: true });
+    expect(await api.savePointsEvent({ name: "Saturday battle", points: 30, scoreAllowed: true })).toEqual({ id: "e2", name: "Saturday battle", points: 30, repeatable: false, scoreAllowed: true });
+    expect(JSON.parse(calls[1]?.init.body ?? "{}")).toEqual({ p_id: null, p_name: "Saturday battle", p_points: 30, p_repeatable: false, p_score_allowed: true });
     answer = json({ code: "23503", message: "event_has_points" }, 409);
     await expect(api.removePointsEvent("e2")).rejects.toMatchObject({ reason: "event_has_points" });
     answer = json({ code: "PGRST202", message: "Could not find the function" }, 404);

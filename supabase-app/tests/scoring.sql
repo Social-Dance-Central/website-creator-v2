@@ -14,7 +14,7 @@ DECLARE
 BEGIN
   FOREACH f IN ARRAY ARRAY[
     'public.score_class(text,text,text,text,timestamptz,timestamptz,uuid,timestamptz,int,int,int)', 'public.score_event(text,uuid,uuid)', 'public.score_setup()',
-    'public.set_class_points(int)', 'public.save_points_event(uuid,text,int,boolean)', 'public.remove_points_event(uuid)', 'public.is_app_scorer()'
+    'public.set_class_points(int)', 'public.save_points_event(uuid,text,int,boolean,boolean)', 'public.remove_points_event(uuid)', 'public.is_app_scorer()'
   ] LOOP
     PERFORM test_support.assert_true(NOT has_function_privilege('anon', f, 'EXECUTE') AND has_function_privilege('authenticated', f, 'EXECUTE'), f || ' is for signed-in sessions only');
   END LOOP;
@@ -144,7 +144,7 @@ INSERT INTO test_support.vars VALUES ('battle', public.save_points_event(NULL, '
 SELECT test_support.assert_error($q$SELECT public.save_points_event(NULL, 'friday battle', 20)$q$, '23505', 'event_exists');
 SELECT test_support.assert_error($q$SELECT public.save_points_event(gen_random_uuid(), 'Ghost', 20)$q$, '22023', 'event_gone');
 SELECT test_support.assert_true(
-  public.score_setup() -> 'events' = jsonb_build_array(jsonb_build_object('id', (SELECT value FROM test_support.vars WHERE name = 'battle'), 'name', 'Friday battle', 'points', 50, 'repeatable', false)),
+  public.score_setup() -> 'events' = jsonb_build_array(jsonb_build_object('id', (SELECT value FROM test_support.vars WHERE name = 'battle'), 'name', 'Friday battle', 'points', 50, 'repeatable', false, 'score_allowed', false)),
   'the admin sees the events');
 DO $$
 DECLARE
@@ -191,6 +191,34 @@ BEGIN
   PERFORM public.remove_points_event(rep);
 END;
 $$;
+-- A score-allowed event (schema 32): the score team gives its points too, not admins alone.
+SELECT test_support.act_org();
+INSERT INTO test_support.vars VALUES ('open', public.save_points_event(NULL, 'Open Battle', 7, false, true) ->> 'id');
+SELECT test_support.assert_true(
+  (SELECT (e ->> 'score_allowed')::boolean FROM jsonb_array_elements(public.score_setup() -> 'events') e WHERE e ->> 'id' = (SELECT value FROM test_support.vars WHERE name = 'open')),
+  'the admin marks an event score-allowed');
+-- The score team member sees only the score-allowed event, scores it, is refused the admin-only one.
+SELECT test_support.act('b0000000-0000-4000-8000-000000000014', false);
+SELECT test_support.assert_true(
+  (SELECT array_agg(e ->> 'name') FROM jsonb_array_elements(public.score_setup() -> 'events') e) = ARRAY['Open Battle'],
+  'the score team sees only score-allowed events (never Friday battle)');
+SELECT test_support.assert_error(
+  format($q$SELECT public.score_event('SC0RE001', %L)$q$, (SELECT value FROM test_support.vars WHERE name = 'battle')), '42501', 'organizers only');
+SELECT test_support.assert_error($q$SELECT public.score_event('SC0RE001', gen_random_uuid())$q$, '42501', 'organizers only');
+DO $$
+DECLARE
+  open_id uuid := (SELECT value FROM test_support.vars WHERE name = 'open')::uuid;
+  r jsonb;
+BEGIN
+  r := public.score_event('SC0RE002', open_id, 'a1000000-0000-4000-8000-000000000001');
+  PERFORM test_support.assert_true(r ->> 'status' = 'scored' AND (r ->> 'points')::int = 7, 'the score team gives a score-allowed event: ' || r::text);
+END;
+$$;
+-- Clean up: delete its award and remove it, so the totals below are unchanged.
+SELECT test_support.act_org();
+DELETE FROM public.points_awards WHERE event_id = (SELECT value FROM test_support.vars WHERE name = 'open')::uuid;
+SELECT public.remove_points_event((SELECT value FROM test_support.vars WHERE name = 'open')::uuid);
+
 -- Hand-given points stay as they were.
 SELECT test_support.assert_true(public.award_points(test_support.person('Tia Twice'), 3, 'Helped') = 48, 'manual awards still add');
 RESET ROLE;

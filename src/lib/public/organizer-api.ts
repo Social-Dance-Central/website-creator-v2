@@ -233,6 +233,8 @@ export interface PointsEvent {
   points: number;
   /** Schema 28: give the points on every scan (a battle), not once per person. */
   repeatable?: boolean;
+  /** Schema 32: a score-role team member (not only an admin) may give this event's points. */
+  scoreAllowed?: boolean;
 }
 
 /** What the points scanner needs (schema 21): the points one class gives, and (admins) the events. */
@@ -1176,7 +1178,13 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
     async scoreSetup(): Promise<ScoreSetup> {
       const data = (await scoreRpc("score_setup", {})) as { class_points?: unknown; events?: unknown } | null;
       const events = Array.isArray(data?.events)
-        ? (data.events as PointsEvent[]).map((e) => ({ id: e.id, name: e.name, points: e.points, repeatable: e.repeatable === true }))
+        ? (data.events as Array<PointsEvent & { score_allowed?: boolean }>).map((e) => ({
+            id: e.id,
+            name: e.name,
+            points: e.points,
+            repeatable: e.repeatable === true,
+            scoreAllowed: e.score_allowed === true,
+          }))
         : [];
       return { classPoints: typeof data?.class_points === "number" ? data.class_points : 0, events };
     },
@@ -1211,7 +1219,7 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
       return scoreAnswer(await scoreRpc("score_class", args));
     },
 
-    /** A scan at a special event (admins, schema 21): its points, once per person. */
+    /** A scan at a special event (admins; a scorer for a score-allowed event, schema 32): its points, once per person. */
     async scoreEvent(code: string, eventId: string, clientRef: string): Promise<ScoreAnswer> {
       return scoreAnswer(await scoreRpc("score_event", { p_code: code, p_event_id: eventId, p_client_ref: clientRef }));
     },
@@ -1225,14 +1233,20 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
       return typeof data === "number" ? data : points;
     },
 
-    /** Add (no id) or change a special event (admins, schema 21; `repeatable` schema 28). */
-    async savePointsEvent(event: { id?: string; name: string; points: number; repeatable?: boolean }): Promise<PointsEvent> {
+    /** Add (no id) or change a special event (admins, schema 21; `repeatable` schema 28, `scoreAllowed` schema 32). */
+    async savePointsEvent(event: { id?: string; name: string; points: number; repeatable?: boolean; scoreAllowed?: boolean }): Promise<PointsEvent> {
       if (!Number.isInteger(event.points) || event.points < 1 || event.points > POINTS_AWARD_MAX) {
         throw new OrganizerApiError("invalid", 400, "Not a points award.", "", "bad_points", { max: String(POINTS_AWARD_MAX) });
       }
-      const data = await scoreRpc("save_points_event", { p_id: event.id ?? null, p_name: event.name, p_points: event.points, p_repeatable: event.repeatable === true });
+      const data = (await scoreRpc("save_points_event", {
+        p_id: event.id ?? null,
+        p_name: event.name,
+        p_points: event.points,
+        p_repeatable: event.repeatable === true,
+        p_score_allowed: event.scoreAllowed === true,
+      })) as (PointsEvent & { score_allowed?: boolean }) | null;
       if (!data || typeof data !== "object") throw new OrganizerApiError("server", 200, "The event was not returned after saving.");
-      return data as PointsEvent;
+      return { id: data.id, name: data.name, points: data.points, repeatable: data.repeatable === true, scoreAllowed: data.score_allowed === true };
     },
 
     /** Remove a special event that gave no points yet (admins, schema 21; `event_has_points` otherwise). */

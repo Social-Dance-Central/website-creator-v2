@@ -19,6 +19,7 @@ export function ScoreSettings({ api, setup, onChanged }: { api: OrganizerApi; se
   const [name, setName] = useState("");
   const [points, setPoints] = useState("");
   const [repeatable, setRepeatable] = useState(false);
+  const [scoreAllowed, setScoreAllowed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
 
@@ -47,10 +48,11 @@ export function ScoreSettings({ api, setup, onChanged }: { api: OrganizerApi; se
   const addEvent = (event: SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault();
     void run(async () => {
-      await api.savePointsEvent({ name, points: Number(points), repeatable });
+      await api.savePointsEvent({ name, points: Number(points), repeatable, scoreAllowed });
       setName("");
       setPoints("");
       setRepeatable(false);
+      setScoreAllowed(false);
     });
   };
 
@@ -79,7 +81,7 @@ export function ScoreSettings({ api, setup, onChanged }: { api: OrganizerApi; se
       {setup.events.length > 0 && (
         <ul className="flex flex-col divide-y divide-border">
           {setup.events.map((ev) => (
-            <li key={ev.id} className="flex items-center gap-2 py-2">
+            <li key={ev.id} className="flex flex-wrap items-center gap-x-2 gap-y-1 py-2">
               <span className="min-w-0 flex-1 truncate">{ev.name}</span>
               <span className="shrink-0 text-xs text-muted-foreground">{text(ev.repeatable ? "eventEachScan" : "eventOncePerPerson")}</span>
               <span className="font-semibold">+{ev.points}</span>
@@ -94,6 +96,21 @@ export function ScoreSettings({ api, setup, onChanged }: { api: OrganizerApi; se
               >
                 <Trash2 className="h-5 w-5" aria-hidden="true" />
               </button>
+              <label className="flex w-full items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={ev.scoreAllowed ?? false}
+                  disabled={busy}
+                  onChange={() => {
+                    void run(() =>
+                      api.savePointsEvent({ id: ev.id, name: ev.name, points: ev.points, repeatable: ev.repeatable, scoreAllowed: !(ev.scoreAllowed ?? false) }),
+                    );
+                  }}
+                  className="h-4 w-4"
+                  aria-label={text("eventScoreAllowedToggle", { name: ev.name })}
+                />
+                {text("eventScoreAllowed")}
+              </label>
             </li>
           ))}
         </ul>
@@ -137,6 +154,17 @@ export function ScoreSettings({ api, setup, onChanged }: { api: OrganizerApi; se
             className="h-4 w-4"
           />
           {text("eventRepeatable")}
+        </label>
+        <label className="flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={scoreAllowed}
+            onChange={(e) => {
+              setScoreAllowed(e.target.checked);
+            }}
+            className="h-4 w-4"
+          />
+          {text("eventScoreAllowed")}
         </label>
       </form>
       {error !== null && <ErrorNotice error={error} className="text-sm text-red-700" />}
