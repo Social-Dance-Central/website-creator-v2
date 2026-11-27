@@ -30,6 +30,10 @@ export interface ScoreClassOption {
   time: string;
   start: number;
   end: number;
+  /** Points this session gives when scanned, when it overrides the festival's class
+   *  points (the schedule's per-session `points`). Undefined = the normal class points.
+   *  A `0`-point session never reaches here — it is dropped from the room. */
+  points?: number;
 }
 
 export interface ScoreRoom {
@@ -83,6 +87,7 @@ export function scoreRooms(
       time: sessionTime(session),
       start,
       end: start + (length > 0 ? length : DEFAULT_CLASS_MINUTES) * 60_000,
+      points: typeof session.points === "number" ? session.points : undefined,
     });
   }
   return [...rooms.values()]

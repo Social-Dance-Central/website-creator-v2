@@ -274,6 +274,10 @@ export interface ScoredClass {
   title: string;
   start: string;
   end: string;
+  /** Points to give for this session, when it overrides the festival's class points
+   *  (the schedule's per-session `points`, e.g. a Chore Challenge worth 4). Omitted
+   *  (or undefined) = the normal class points. */
+  points?: number;
 }
 
 /**
@@ -1179,6 +1183,7 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
         p_start: cls.start,
         p_end: cls.end,
         p_client_ref: clientRef,
+        p_points: typeof cls.points === "number" ? cls.points : null,
       };
       if (scannedAt) {
         try {

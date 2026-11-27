@@ -187,7 +187,7 @@ export function ScorePanel({ api, page, device, admin }: { api: OrganizerApi; pa
       queue.scan({
         kind: "class",
         code,
-        cls: { sessionRef: option.sessionRef, room: room.name, title: option.title, start: new Date(option.start).toISOString(), end: new Date(option.end).toISOString() },
+        cls: { sessionRef: option.sessionRef, room: room.name, title: option.title, start: new Date(option.start).toISOString(), end: new Date(option.end).toISOString(), points: option.points },
       });
     } else {
       queue.scan({ kind: "event", code, eventId: place.event.id, eventName: place.event.name });
@@ -213,7 +213,8 @@ export function ScorePanel({ api, page, device, admin }: { api: OrganizerApi; pa
     const upcoming = place.kind === "room" && !option ? nextClass(place.room.classes, now) : undefined;
     const latest = queue.entries.filter((e) => (e.op.kind === "class" ? place.kind === "room" && e.op.cls.room === place.room.name : place.kind === "event" && e.op.eventId === place.event.id));
     const [first, ...rest] = latest;
-    const perScan = place.kind === "room" ? setup?.classPoints : place.event.points;
+    // A session can override the festival's class points (e.g. a Chore Challenge worth 4).
+    const perScan = place.kind === "room" ? (option?.points ?? setup?.classPoints) : place.event.points;
     const canScan = place.kind === "event" || option !== undefined;
     const roomName = place.kind === "room" ? place.room.name : "";
     return (

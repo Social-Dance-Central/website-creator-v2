@@ -135,12 +135,25 @@ export function SessionDetail({ session, content, allRoomsLabel, pageId, onBack,
             </SelectContent>
           </Select>
         </FieldRow>
-        <ChromeSwitchRow
-          label={t("Gives points when scanned")}
-          help={t("On by default. Turn off for a show, talk or tour: it stays on the schedule but gives no points and is hidden from the points scanner.")}
-          checked={session.points !== 0}
-          onChange={(gives) => { onChange({ points: gives ? undefined : 0 }); }}
-        />
+        <FieldRow
+          label={t("Points when scanned (optional)")}
+          help={t("Blank = the usual class points. 0 = no points, and hidden from the points scanner (a show, talk or tour). Or set an amount, e.g. 4 for the Chore Challenge or 1 for a party.")}
+        >
+          <Input
+            type="number"
+            min={0}
+            max={1000}
+            inputMode="numeric"
+            value={session.points === undefined ? "" : String(session.points)}
+            onChange={(e) => {
+              const raw = e.target.value.trim();
+              if (raw === "") { onChange({ points: undefined }); return; }
+              const n = Math.trunc(Number(raw));
+              if (Number.isFinite(n)) onChange({ points: Math.max(0, Math.min(1000, n)) });
+            }}
+            placeholder={t("Default")}
+          />
+        </FieldRow>
         <FieldRow label={t("Category")}>
           <Select
             value={categoryValue}
