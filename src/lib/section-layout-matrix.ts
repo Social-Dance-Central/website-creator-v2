@@ -124,6 +124,7 @@ export const ALLOWED_LAYOUTS: Record<SectionType, readonly SectionLayout[]> = {
   store: WIDE_ONLY,
   app_highlight: NARROW_OK,
   spotify: NARROW_OK,
+  poll: NARROW_OK,
   // section-scaffold:allowed-layout
 };
 

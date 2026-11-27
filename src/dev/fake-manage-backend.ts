@@ -125,6 +125,16 @@ export function fakeManageBackend(options: { role?: OrganizerRole } = {}): typeo
     if (url.includes("/rest/v1/rpc/team_points_setup")) {
       return json({ presets, teams: [...teamScores].map(([team_id, points]) => ({ team_id, points })) });
     }
+    if (url.includes("/rest/v1/rpc/poll_vote_counts")) {
+      return json([
+        { poll_id: "name-the-wise-one", option_id: "owly", votes: 12 },
+        { poll_id: "name-the-wise-one", option_id: "yuki", votes: 7 },
+        { poll_id: "name-the-wise-one", option_id: "nightwing", votes: 3 },
+        { poll_id: "name-the-racoon", option_id: "rooney-raccooney", votes: 9 },
+        { poll_id: "name-the-racoon", option_id: "bandido", votes: 5 },
+        { poll_id: "name-the-racoon", option_id: "tofu", votes: 2 },
+      ]);
+    }
     if (url.includes("/rest/v1/rpc/adjust_team_score")) {
       const args = parsed as unknown as { p_team_id: string; p_points: number; p_reason: string | null; p_client_ref: string | null };
       const teamId = args.p_team_id.trim();

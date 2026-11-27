@@ -330,6 +330,43 @@ describe("bookmark sync calls (schema 7)", () => {
   });
 });
 
+describe("poll vote calls (schema 31)", () => {
+  function signedIn(handler: (url: string) => Response) {
+    const calls: { method: string; url: string; body?: string; headers: Record<string, string> }[] = [];
+    const fetchFn = vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
+      const url = href(input);
+      calls.push({ method: init?.method ?? "GET", url: url.replace(backend.url, ""), body: init?.body as string | undefined, headers: init?.headers as Record<string, string> });
+      return handler(url);
+    }) as unknown as typeof fetch;
+    const storage = memoryStorage();
+    storage.setItem(attendeeSessionKey(backend), JSON.stringify({ accessToken: "tok", refreshToken: "r", expiresAt: 9_999_999_999, userId: "u1" }));
+    return { api: createAttendeeApi(backend, { fetch: fetchFn, storage, now: () => 1_000_000 }), calls };
+  }
+
+  it("casts a vote through the upsert rpc with the attendee's token", async () => {
+    const { api, calls } = signedIn(() => new Response(null, { status: 204 }));
+    await api.castPollVote("name-the-wise-one", "owly");
+    expect(calls[0]).toMatchObject({ method: "POST", url: "/rest/v1/rpc/cast_poll_vote" });
+    expect(JSON.parse(calls[0]?.body ?? "{}")).toEqual({ p_poll_id: "name-the-wise-one", p_option_id: "owly" });
+    expect(calls[0]?.headers.Authorization).toBe("Bearer tok");
+  });
+
+  it("reads the attendee's own votes as a poll→option map, dropping malformed rows", async () => {
+    const { api, calls } = signedIn(() => json([
+      { poll_id: "name-the-wise-one", option_id: "owly" },
+      { poll_id: "name-the-racoon", option_id: "tofu" },
+      { nope: 1 },
+    ]));
+    await expect(api.listPollVotes()).resolves.toEqual({ "name-the-wise-one": "owly", "name-the-racoon": "tofu" });
+    expect(calls[0]).toMatchObject({ method: "GET", url: "/rest/v1/poll_votes?select=poll_id,option_id" });
+  });
+
+  it("throws a friendly error when a vote is refused without a message", async () => {
+    const { api } = signedIn(() => json({ code: "42501" }, 403));
+    await expect(api.castPollVote("p", "o")).rejects.toThrow("Could not save your vote.");
+  });
+});
+
 describe("attendee api identity switching (attendee accounts)", () => {
   function memory() {
     const map = new Map<string, string>();

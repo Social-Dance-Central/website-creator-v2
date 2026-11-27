@@ -6,7 +6,7 @@
   "path": "src/lib/public/organizer-api.ts",
   "purpose": "Client for the festival app backend (/manage, editor Notifications tab): organizer code sign-in, people, tickets, wristbands, codes, roles, points scanner (incl. repeatable events), team-points scoreboard adds + presets, announcements (create/edit/delete), live scores.",
   "confidence": "verified",
-  "reviewed_hash": "4683e83d0a23",
+  "reviewed_hash": "f01a51ada625",
   "symbols": {
     "appBackendFromPage": {
       "purpose": "The page's published backend {url, anonKey}, or null unless resolveAppBackendConfig accepts it (local CLI gateway only in a Vite dev build).",
@@ -55,7 +55,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/organizer-api.ts" language="ts" blast_radius="high" current_hash="4683e83d0a23" review_status="verified">
+<file_context path="src/lib/public/organizer-api.ts" language="ts" blast_radius="high" current_hash="f01a51ada625" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -137,6 +137,7 @@ Wave 8 (2026-11-06): the session store DEFAULTS to a new memory-only store (crea
 - <- src/components/public/manage/ScorePanel.tsx::ScorePanel (calls, medium)
 - <- src/components/public/manage/ScoreSettings.tsx::ScoreSettings (calls, medium)
 - <- src/components/public/manage/SignIn.tsx::SignIn (calls, medium)
+- <- src/components/public/manage/StatsPanel.tsx::StatsPanel (calls, medium)
 - <- src/components/public/manage/TeamPanel.tsx::TeamPanel (calls, medium)
 - <- src/components/public/manage/TeamPointsPanel.tsx::AddToTeam (calls, medium)
 - <- src/components/public/manage/TeamPointsPanel.tsx::TeamPointsPanel (calls, medium)
@@ -155,8 +156,7 @@ Wave 8 (2026-11-06): the session store DEFAULTS to a new memory-only store (crea
 - <- src/components/editor/panels/notifications/FestivalSignIn.tsx (imports, medium)
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx (imports, medium)
 - <- src/components/editor/panels/notifications/TicketImport.tsx (imports, medium)
-- <- src/components/editor/panels/schedule/ScheduleTeamsGroup.tsx (imports, medium)
-- …and 33 more — query the graph parts for the full list
+- …and 34 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -197,6 +197,7 @@ Wave 8 (2026-11-06): the session store DEFAULTS to a new memory-only store (crea
 - src/components/editor/panels/notifications/__tests__/NotificationsPanel.test.tsx
 - src/components/editor/panels/notifications/__tests__/TicketImport.test.tsx
 - src/components/public/manage/__tests__/ManageApp.test.tsx
+- src/components/public/manage/__tests__/StatsPanel.test.tsx
 - src/components/public/manage/__tests__/TeamPointsPanel.test.tsx
 - src/components/public/manage/__tests__/announcements-panel.test.tsx
 - src/components/public/manage/__tests__/manage-stats.test.ts

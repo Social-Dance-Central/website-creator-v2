@@ -6,7 +6,7 @@
   "path": "src/lib/public/attendee-api.ts",
   "purpose": "Published app's attendee client for the festival app backend: one session per browser and project (anonymous by default, or an attendee account handed over via replaceSession), identity-change listeners, same-identity renewal listeners (onSessionRenewed, the organizer re-check hook), push-subscription calls, bookmark sync, session-less reads of published announcements (inbox list and one by id) with their type, and the page-wide sharedAttendeeApi.",
   "confidence": "verified",
-  "reviewed_hash": "66b1f9afba0e",
+  "reviewed_hash": "909337301008",
   "symbols": {
     "applicationServerKey": {
       "purpose": "base64url VAPID public key → ArrayBuffer-backed bytes for PushManager.subscribe.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/attendee-api.ts" language="ts" blast_radius="high" current_hash="66b1f9afba0e" review_status="verified">
+<file_context path="src/lib/public/attendee-api.ts" language="ts" blast_radius="high" current_hash="909337301008" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -112,6 +112,7 @@ Wave 8 (2026-11-06): the renewal body is `renew(pinned)`; one per-tab flight (`r
 - <- src/components/public/account/AppAccount.tsx::AppAccount (calls, medium)
 - <- src/components/public/notifications/AppNotifications.tsx::AppNotifications (calls, medium)
 - <- src/components/public/notifications/NotificationPopup.tsx::NotificationPopup (calls, medium)
+- <- src/components/public/sections/PollSection.tsx::PollLive (calls, medium)
 - <- src/hooks/public/use-push-notifications.ts::subscriptionForKey (calls, medium)
 - <- src/hooks/public/use-push-notifications.ts::usePushNotifications (calls, medium)
 - <- src/lib/public/attendee-account.ts::createAccountApi (calls, medium)
@@ -121,6 +122,7 @@ Wave 8 (2026-11-06): the renewal body is `renew(pinned)`; one per-tab flight (`r
 - <- src/components/public/notifications/AppNotifications.tsx (imports, medium)
 - <- src/components/public/notifications/InAppBanners.tsx (imports, medium)
 - <- src/components/public/notifications/NotificationPopup.tsx (imports, medium)
+- <- src/components/public/sections/PollSection.tsx (imports, medium)
 - <- src/hooks/public/use-announcement-inbox.ts (imports, medium)
 - <- src/hooks/public/use-push-notifications.ts (imports, medium)
 - <- src/lib/public/announcement-inbox.ts (imports, medium)
