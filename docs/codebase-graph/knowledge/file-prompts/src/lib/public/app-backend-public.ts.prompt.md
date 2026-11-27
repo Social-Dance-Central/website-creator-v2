@@ -49,18 +49,21 @@ Small on purpose: only @shared/app-backend is imported. organizer-api.ts and app
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/advanced/app-backend-group.tsx::AppBackendSettings (calls, medium)
 - <- src/components/public/manage/ManageApp.tsx::ManageScreen (calls, medium)
+- <- src/components/public/PublicLanding.tsx::PublicLanding (calls, medium)
 - <- src/hooks/public/use-organizer-session.ts::useOrganizerSession (calls, medium)
 - <- src/lib/public/app-config.ts::resolveAppConfig (calls, medium)
 - <- src/components/editor/panels/advanced/app-backend-group.tsx (imports, medium)
 - <- src/components/public/account/AppAccount.tsx (imports, medium)
 - <- src/components/public/notifications/AppNotifications.tsx (imports, medium)
 - <- src/components/public/notifications/NotificationPopup.tsx (imports, medium)
+- <- src/components/public/PublicLanding.tsx (imports, medium)
 - <- src/components/public/sections/PollSection.tsx (imports, medium)
 - <- src/components/public/sections/schedule/ScheduleSection.tsx (imports, medium)
 - <- src/components/public/sections/schedule/ShareScheduleDialog.tsx (imports, medium)
 - <- src/hooks/editor/use-festival-organizer.ts (imports, medium)
 - <- src/hooks/public/use-announcement-inbox.ts (imports, medium)
 - <- src/hooks/public/use-in-app-reminders.ts (imports, medium)
+- <- src/hooks/public/use-live-scores.ts (imports, medium)
 - <- src/lib/public/app-backend-client.ts (imports, medium)
 - <- src/lib/public/app-config.ts (imports, medium)
 - <- src/lib/public/attendee-account-store.ts (imports, medium)
@@ -90,6 +93,7 @@ Do not make this validate differently from the server export (@shared/app-backen
 <!-- AUTO:BEGIN test-files -->
 - src/components/public/__tests__/AppDialog.test.tsx
 - src/components/public/notifications/__tests__/NotificationPopup.replace.test.tsx
+- src/hooks/public/__tests__/use-live-scores.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

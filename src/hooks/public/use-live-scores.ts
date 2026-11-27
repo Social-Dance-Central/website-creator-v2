@@ -1,20 +1,25 @@
 /**
  * @file use-live-scores.ts
  * @description Live team points for the app's home scoreboard (editor: Schedule
- * tab → Teams → "Publish scores"). Only active in an exported app whose index.html
- * set `window.__SDC_APP__.liveScores` — its server.js then proxies the scores JSON
- * at `/api/live-scores`; the editor preview and websites keep the baked points.
- * Polls every 15s while the app is visible and at once on every return to the
- * foreground. Scores older than the build (`builtAt`) are ignored, so a later full
- * publish is never undone by older live scores — except a copy from the festival project
- * at schema 34 (it carries `members`): the app owns those scores, so a republish never
- * hides them behind the baked points. The last accepted copy is kept in
- * localStorage for offline launches. Applied after mount so hydration matches the
- * prerendered HTML. Export-safe.
+ * tab → Teams → "Publish scores"). Two live sources, same overlay:
+ *  - An exported app whose index.html set `window.__SDC_APP__.liveScores`: its
+ *    server.js proxies the scores JSON at `/api/live-scores`.
+ *  - The editor preview with a valid festival app backend: it reads the SAME rows
+ *    the app's server.js serves straight from the backend (anon key, public RLS
+ *    read) via `fetchBackendScores`, so the preview matches the installed app.
+ * Websites and a preview without a backend keep the baked points. Polls every 15s
+ * while visible and at once on every return to the foreground. Scores older than the
+ * build (`builtAt`) are ignored, so a later full publish is never undone by older live
+ * scores — except a copy from the festival project at schema 34 (it carries `members`):
+ * the app owns those scores, so a republish never hides them behind the baked points.
+ * The preview has no build, so it accepts any publish. The last accepted copy is kept in
+ * localStorage for offline launches (installed app only; the preview never touches that
+ * storage). Applied after mount so hydration matches the prerendered HTML. Export-safe.
  */
 import { useEffect, useMemo, useState } from "react";
 import { findTeam } from "@/components/public/account/account-ui";
 import { listenForeground } from "@/lib/public/foreground-events";
+import type { AppBackendPublic } from "@/lib/public/app-backend-public";
 import type { PublicScheduleTeam } from "@/lib/public/schedule";
 import { readStorageString, writeStorageString } from "@/lib/storage";
 import { timeoutSignal, type TimeoutSignal } from "@/lib/public/timeout-signal";
@@ -110,13 +115,85 @@ function readStored(): LiveScores | null {
   }
 }
 
-export function useLiveTeams(teams: readonly PublicScheduleTeam[]): readonly PublicScheduleTeam[] {
+/**
+ * The live scoreboard read straight from the festival app backend with the PUBLIC
+ * anon key — the same rows the installed app's server.js serves (live-scores.mjs),
+ * so the editor preview shows exactly what the app shows: the publish time
+ * (`live_scores_meta`), the team points (`live_scores`) and each team's members'
+ * personal points (`team_member_points`, schema 34; a project before it answers 404
+ * and the scoreboard shows alone). Preview-only: no seqlock retry — a momentary
+ * mixed read self-heals on the next poll. Never throws on an HTTP status; a network
+ * failure (or an aborted poll) rejects and the caller swallows it. `null` when there
+ * is nothing published yet or the answer is unusable.
+ */
+export async function fetchBackendScores(
+  backend: AppBackendPublic,
+  signal: AbortSignal,
+): Promise<LiveScores | null> {
+  const base = `${backend.url}/rest/v1/`;
+  const headers: Record<string, string> = { apikey: backend.anonKey, Accept: "application/json" };
+  // A legacy anon key is a JWT and also goes in Authorization; a publishable key does not.
+  if (backend.anonKey.split(".").length === 3) headers.Authorization = `Bearer ${backend.anonKey}`;
+  const read = async (path: string): Promise<unknown> => {
+    const res = await fetch(base + path, { headers, signal, redirect: "error" });
+    if (!res.ok) {
+      res.body?.cancel().catch(() => undefined);
+      return null;
+    }
+    return res.json() as Promise<unknown>;
+  };
+
+  const meta = await read("live_scores_meta?select=updated_at&id=eq.1");
+  const metaRow = Array.isArray(meta) ? (meta[0] as { updated_at?: unknown } | undefined) : undefined;
+  const updatedAt = typeof metaRow?.updated_at === "string" ? metaRow.updated_at : null;
+  if (!updatedAt) return null; // Never published (or no backend table): keep the baked points.
+
+  const rows = await read("live_scores?select=team_id,points&order=team_id.asc&limit=1000");
+  if (!Array.isArray(rows)) return null;
+  const points: Record<string, number> = {};
+  for (const row of rows as { team_id?: unknown; points?: unknown }[]) {
+    // PostgREST may send a numeric column as a string.
+    const n = typeof row.points === "string" ? Number(row.points) : row.points;
+    if (typeof row.team_id === "string" && typeof n === "number" && Number.isFinite(n)) points[row.team_id] = n;
+  }
+
+  // Members' personal points (schema 34); a 404/other failure just omits them.
+  const memberRows = await read("rpc/team_member_points");
+  const payload: { updatedAt: string; points: Record<string, number>; members?: Record<string, number> } = { updatedAt, points };
+  if (memberRows && typeof memberRows === "object" && !Array.isArray(memberRows)) {
+    const members: Record<string, number> = {};
+    for (const [team, value] of Object.entries(memberRows as Record<string, unknown>)) {
+      const n = typeof value === "string" ? Number(value) : value;
+      if (typeof n === "number" && Number.isFinite(n)) members[team] = n;
+    }
+    payload.members = members;
+  }
+  return parseLiveScores(payload);
+}
+
+/** The festival app backend the editor preview reads live scores from (none → baked points). */
+export interface LiveScoresPreview {
+  backend: AppBackendPublic;
+}
+
+export function useLiveTeams(
+  teams: readonly PublicScheduleTeam[],
+  preview?: LiveScoresPreview | null,
+): readonly PublicScheduleTeam[] {
   const [live, setLive] = useState<LiveScores | null>(null);
+  // Primitive deps so the exported app (both undefined) runs the effect once, and the
+  // preview re-subscribes only when the backend connection actually changes.
+  const previewUrl = preview?.backend.url;
+  const previewKey = preview?.backend.anonKey;
 
   useEffect(() => {
-    const runtime = appRuntime();
-    if (runtime?.liveScores !== true) return;
-    const builtAt = typeof runtime.builtAt === "number" ? runtime.builtAt : 0;
+    const backend = previewUrl && previewKey ? { url: previewUrl, anonKey: previewKey } : null;
+    // Preview: read the festival backend directly. Exported app: the window flag its
+    // index.html baked in gates the /api/live-scores poll. Anything else keeps the baked points.
+    const runtime = backend ? null : appRuntime();
+    if (!backend && runtime?.liveScores !== true) return;
+    // The preview has no build, so no publish is "older than the build": accept any.
+    const builtAt = backend ? 0 : typeof runtime?.builtAt === "number" ? runtime.builtAt : 0;
     let latest = 0;
     let stopped = false;
     let inFlight = false;
@@ -143,18 +220,27 @@ export function useLiveTeams(teams: readonly PublicScheduleTeam[]): readonly Pub
       // covers a stalled body read.
       const own = timeoutSignal(FETCH_TIMEOUT_MS);
       controller = own;
+      const done = () => {
+        own.clear();
+        if (controller === own) controller = null;
+        inFlight = false;
+      };
+      if (backend) {
+        // No localStorage copy: the preview must never pollute (or read) an installed app's cache.
+        fetchBackendScores(backend, own.signal)
+          .then((next) => { accept(next); })
+          .catch(() => undefined)
+          .finally(done);
+        return;
+      }
       fetch("/api/live-scores", { cache: "no-store", signal: own.signal })
         .then((res) => (res.status === 200 ? (res.json() as Promise<unknown>) : null))
         .then((raw) => { accept(parseLiveScores(raw), raw); })
         .catch(() => undefined)
-        .finally(() => {
-          own.clear();
-          if (controller === own) controller = null;
-          inFlight = false;
-        });
+        .finally(done);
     };
 
-    accept(readStored());
+    if (!backend) accept(readStored());
     poll();
     const timer = window.setInterval(poll, POLL_MS);
     const stopForeground = listenForeground({ onVisible: poll });
@@ -164,7 +250,7 @@ export function useLiveTeams(teams: readonly PublicScheduleTeam[]): readonly Pub
       window.clearInterval(timer);
       stopForeground();
     };
-  }, []);
+  }, [previewUrl, previewKey]);
 
   return useMemo(() => applyLiveScores(teams, live), [teams, live]);
 }

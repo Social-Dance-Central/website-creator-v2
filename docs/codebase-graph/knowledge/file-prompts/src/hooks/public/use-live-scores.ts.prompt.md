@@ -4,12 +4,16 @@
 ```json
 {
   "path": "src/hooks/public/use-live-scores.ts",
-  "purpose": "Overlay live team points on the baked scoreboard teams in an installed app: polls /api/live-scores, newest-after-build wins, offline cache; a team scores its scoreboard total plus its members' personal points (schema 34 `members`).",
+  "purpose": "Overlay live team points on the baked scoreboard teams from one of two sources: an installed app polls /api/live-scores (newest-after-build wins, offline cache); the editor preview with a festival backend reads live_scores / team_member_points straight from it (fetchBackendScores). A team scores its scoreboard total plus its members' personal points (schema 34 `members`).",
   "confidence": "verified",
-  "reviewed_hash": "bbe052373d08",
+  "reviewed_hash": "dc44680da505",
   "symbols": {
     "appRuntime": {
       "purpose": "Read the window.__SDC_APP__ object index.html bakes for installed apps (null in the editor and on websites).",
+      "confidence": "verified"
+    },
+    "fetchBackendScores": {
+      "purpose": "Read the live scoreboard straight from the festival app backend with the public anon key (live_scores_meta time, live_scores points, team_member_points members) — the same rows server.js serves — so the editor preview matches the app. Preview-only; never throws on HTTP status.",
       "confidence": "verified"
     },
     "readStored": {
@@ -21,7 +25,7 @@
       "confidence": "verified"
     },
     "useLiveTeams": {
-      "purpose": "Return teams with live points; active only when window.__SDC_APP__.liveScores; polls every 15s while visible and on foreground.",
+      "purpose": "Return teams with live points; active in an exported app (window.__SDC_APP__.liveScores → /api/live-scores) or the editor preview given a festival backend (second arg → fetchBackendScores); polls every 15s while visible and on foreground.",
       "confidence": "verified"
     }
   },
@@ -31,11 +35,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-live-scores.ts" language="ts" blast_radius="medium" current_hash="bbe052373d08" review_status="verified">
+<file_context path="src/hooks/public/use-live-scores.ts" language="ts" blast_radius="medium" current_hash="dc44680da505" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Producer: server/web/routes/live-scores.ts → R2 → server.js /api/live-scores (scaffold.ts generateServerJs LIVE_SCORES_URL). Consumer: AppScoreboard.
+Producers: (installed app) festival project live_scores / live_scores_meta / team_member_points → server.js /api/live-scores (live-scores.mjs readBackendScores), or the R2 CDN copy for backend-less builds; (editor preview) the festival backend read directly via fetchBackendScores (app-backend-public config off the page). Consumer: AppScoreboard (PublicLanding passes the preview backend only when isPreview).
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -46,7 +50,8 @@ Producer: server/web/routes/live-scores.ts → R2 → server.js /api/live-scores
 - [fn] applyLiveScores (exported) — `teams` with their live points: the scoreboard total (teams the scores don't mention keep theirs) plus their members' personal points. [docstring]
 - [fn] appRuntime — Read the window.__SDC_APP__ object index.html bakes for installed apps (null in the editor and on websites). [verified]
 - [fn] readStored — Last accepted scores JSON from localStorage (sdc:live-scores), parsed; null when absent/invalid. [verified]
-- [fn] useLiveTeams (exported) — Return teams with live points; active only when window.__SDC_APP__.liveScores; polls every 15s while visible and on foreground. [verified]
+- [fn] fetchBackendScores (exported) — Read the live scoreboard straight from the festival app backend with the public anon key (live_scores_meta time, live_scores points, team_member_points members) — the same rows server.js serves — so the editor preview matches the app. Preview-only; never throws on HTTP status. [verified]
+- [fn] useLiveTeams (exported) — Return teams with live points; active in an exported app (window.__SDC_APP__.liveScores → /api/live-scores) or the editor preview given a festival backend (second arg → fetchBackendScores); polls every 15s while visible and on foreground. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -59,6 +64,7 @@ Producer: server/web/routes/live-scores.ts → R2 → server.js /api/live-scores
 - -> src/lib/storage.ts::readStorageString (calls, medium)
 - -> src/lib/storage.ts::writeStorageString (calls, medium)
 - -> src/components/public/account/account-ui.ts (imports, medium)
+- -> src/lib/public/app-backend-public.ts (imports, medium)
 - -> src/lib/public/foreground-events.ts (imports, medium)
 - -> src/lib/public/schedule.ts (imports, medium)
 - -> src/lib/public/timeout-signal.ts (imports, medium)
@@ -86,8 +92,8 @@ Producer: server/web/routes/live-scores.ts → R2 → server.js /api/live-scores
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- No fetch unless window.__SDC_APP__.liveScores === true (set by generateIndexHtml only for app_mode + Teams & scores + R2): the editor preview always shows the editor's own points.
-- Scores with updatedAt <= builtAt are ignored so a newer full publish is never undone — EXCEPT a copy carrying `members` (festival project at schema 34, which owns the scores): it applies even when older than the build, so a republish never hides the scores behind the baked points. Later polls never move backwards (latest guard).
+- Two live sources, picked per call: an exported app fetches /api/live-scores only when window.__SDC_APP__.liveScores === true (set by generateIndexHtml for app_mode + Teams & scores + R2); the editor preview fetches the festival backend directly only when given a backend (PublicLanding passes it only under isPreview). Neither present → no fetch, baked points. The preview never reads or writes the app's localStorage cache.
+- Scores with updatedAt <= builtAt are ignored so a newer full publish is never undone — EXCEPT a copy carrying `members` (festival project at schema 34, which owns the scores): it applies even when older than the build, so a republish never hides the scores behind the baked points. The preview has no build (builtAt 0), so it accepts any publish. Later polls never move backwards (latest guard).
 - Live data is applied in an effect, after hydration — first render equals the prerendered HTML.
 - Teams missing from the scores keep their baked points; members' points (schema 34) are ADDED on top of the scoreboard (or baked) total, never replace it.
 - `members` keys are lower-cased, trimmed `attendees.team` names (team_member_points()), matched like a person's team everywhere (findTeam).
@@ -105,7 +111,7 @@ Producer: server/web/routes/live-scores.ts → R2 → server.js /api/live-scores
 - src/hooks/public/__tests__/use-live-scores.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-__tests__/use-live-scores.test.ts: parse/apply (incl. members by name/fullName/id), inactive outside an app, applies + stores newer scores, ignores pre-build scores, offline falls back to localStorage.
+__tests__/use-live-scores.test.ts: parse/apply (incl. members by name/fullName/id), inactive outside an app, applies + stores newer scores, ignores pre-build scores (members-carrying copy applies anyway), offline falls back to localStorage; fetchBackendScores reads time/points/members (string-number coercion, JWT vs publishable key auth header, no-meta → null, rpc 404 → scoreboard only); preview overlays the backend without an app runtime and never touches the localStorage cache.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

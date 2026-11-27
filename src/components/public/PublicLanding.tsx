@@ -31,6 +31,7 @@ import { HeroBackground } from "./hero/HeroBackground";
 import { withRenderableTypes } from "@/lib/public/app-config";
 import { AppConfigProvider, useBuiltAppConfig } from "./AppConfigContext";
 import { scheduleFromSections } from "@/lib/public/schedule";
+import { appBackendFromPage } from "@/lib/public/app-backend-public";
 import { findHighlightSection, readHighlight } from "@/lib/public/app-highlight";
 import { toPlainText } from "@/lib/public/rich-text";
 import { SafeHtml } from "@/components/shared/SafeHtml";
@@ -228,6 +229,13 @@ export function PublicLanding({
     () => (scoreTeams ? scheduleFromSections(sections, { teams: true, mySchedule: scoreMySchedule, language: currentLanguage }) : null),
     [scoreTeams, scoreMySchedule, sections, currentLanguage],
   );
+  // The editor preview reads the live scoreboard from the festival backend (if the page
+  // has a valid one) so it shows the same points the installed app does; the exported
+  // app has no backend here (null) and polls its own /api/live-scores instead.
+  const scorePreview = useMemo(
+    () => (isPreview && page ? appBackendFromPage(page) : null),
+    [isPreview, page],
+  );
 
   if (!page || !appConfig) return null;
 
@@ -274,6 +282,7 @@ export function PublicLanding({
       <AppScoreboard
         schedule={scoreSchedule}
         scoresHidden={app.scoresHidden}
+        livePreview={scorePreview ? { backend: scorePreview } : null}
         // Overlay: tuck the cards up into the hero's bottom padding so they sit
         // just under the logo / caption instead of a band below it.
         className={appOverlay ? "-mt-12 pt-4" : undefined}
