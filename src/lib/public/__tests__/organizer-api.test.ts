@@ -255,6 +255,26 @@ describe("attendees", () => {
     expect(calls).toHaveLength(3);
   });
 
+  it("parses live poll tallies, and tolerates a project without the function", async () => {
+    signedIn();
+    const rows = [
+      { poll_id: "name-the-wise-one", option_id: "owly", votes: 12 },
+      { poll_id: "name-the-wise-one", option_id: "yuki", votes: 7 },
+    ];
+    const { fn, calls } = fetchMock(() => json(rows));
+    const api = createOrganizerApi(backend, { fetch: fn });
+    expect(await api.pollResults()).toEqual([
+      { pollId: "name-the-wise-one", optionId: "owly", votes: 12 },
+      { pollId: "name-the-wise-one", optionId: "yuki", votes: 7 },
+    ]);
+    expect(calls[0]?.url).toContain("/rest/v1/rpc/poll_vote_counts");
+
+    const missing = createOrganizerApi(backend, {
+      fetch: fetchMock(() => json({ code: "PGRST202", message: "Could not find the function" }, 404)).fn,
+    });
+    expect(await missing.pollResults()).toEqual([]);
+  });
+
   it("refreshes an expiring token once before a call, and signs out when the refresh is refused", async () => {
     signedIn(Math.floor(NOW / 1000) + 30);
     const { fn, calls } = fetchMock(({ url }) => {

@@ -243,7 +243,7 @@ function ListWorkspace({ api: projectApi, session, device, page, isAdmin, canSco
       ) : tab === "announce" ? (
         <AnnouncementsPanel api={projectApi} teams={schedule.teams} />
       ) : tab === "stats" ? (
-        <StatsPanel attendees={attendees} tickets={tickets} />
+        <StatsPanel attendees={attendees} tickets={tickets} api={projectApi} />
       ) : tab === "points" ? (
         <ScorePanel api={projectApi} page={page} device={device} admin={isAdmin} />
       ) : tab === "scan" ? (

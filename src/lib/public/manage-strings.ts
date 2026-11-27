@@ -85,6 +85,7 @@ const MANAGE_STRINGS = {
   statsCheckedIn: { en: "Checked in", es: "Han accedido", ca: "Han accedit" },
   statsProfilePublic: { en: "Public profile", es: "Perfil público", ca: "Perfil públic" },
   statsOf: { en: "of {total}", es: "de {total}", ca: "de {total}" },
+  statsPollResults: { en: "Poll results", es: "Resultados de las votaciones", ca: "Resultats de les votacions" },
   noAttendeesYet: {
     en: "No attendees yet. If you expected some, check that {email} is listed as an organizer.",
     es: "Aún no hay asistentes. Si esperabas verlos, comprueba que {email} figure como organizador.",

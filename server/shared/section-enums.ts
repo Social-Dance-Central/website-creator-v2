@@ -49,6 +49,7 @@ export const SECTION_TYPE_VALUES = [
   "store",
   "app_highlight",
   "spotify",
+  "poll",
   "empty",
   "metadata",
 ] as const;

@@ -6,8 +6,8 @@
  * on the phone from the attendees and tickets already loaded (see computeManageStats), so it
  * needs no extra request. Export-safe.
  */
-import { useContext, useMemo, useState, type ReactNode } from "react";
-import type { Attendee } from "@/lib/public/organizer-api";
+import { useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import type { Attendee, OrganizerApi, PollTally } from "@/lib/public/organizer-api";
 import { findTeam } from "@/components/public/account/account-ui";
 import { computeManageStats, selectChevron, useManageText, type HouseFilter, type ManageText, type TicketsByAttendee } from "./manage-ui";
 import { ManageTeamsContext } from "./PersonPass";
@@ -44,13 +44,57 @@ const HOUSE_FILTERS: { key: HouseFilter; label: (t: ManageText) => string }[] = 
   { key: "participant", label: (t) => t("statsParticipants") },
 ];
 
-export function StatsPanel({ attendees, tickets }: { attendees: readonly Attendee[] | null; tickets: TicketsByAttendee }) {
+/** Turn a stored slug ("name-the-wise-one", "rooney-raccooney") into a readable label. */
+function prettifySlug(slug: string): string {
+  return slug.replace(/[-_]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()).trim() || slug;
+}
+
+interface PollGroup {
+  pollId: string;
+  options: PollTally[];
+}
+
+export function StatsPanel({
+  attendees,
+  tickets,
+  api,
+}: {
+  attendees: readonly Attendee[] | null;
+  tickets: TicketsByAttendee;
+  api?: OrganizerApi | null;
+}) {
   const text = useManageText();
   const teams = useContext(ManageTeamsContext);
   const stats = useMemo(() => computeManageStats(attendees ?? [], tickets), [attendees, tickets]);
   const of = text("statsOf", { total: stats.total });
   const [houseFilter, setHouseFilter] = useState<HouseFilter>("all");
   const split = stats.housesByCategory[houseFilter];
+
+  // Live poll tallies, refreshed every 10s (like the rest of /manage) and on focus.
+  const [tallies, setTallies] = useState<PollTally[]>([]);
+  useEffect(() => {
+    if (!api || typeof api.pollResults !== "function") return;
+    let live = true;
+    const load = () => { api.pollResults().then((r) => { if (live) setTallies(r); }, () => { /* ignore a transient read */ }); };
+    load();
+    const timer = setInterval(load, 10_000);
+    const onVisible = () => { if (document.visibilityState === "visible") load(); };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => { live = false; clearInterval(timer); document.removeEventListener("visibilitychange", onVisible); };
+  }, [api]);
+
+  const polls = useMemo<PollGroup[]>(() => {
+    const byPoll = new Map<string, PollTally[]>();
+    for (const t of tallies) {
+      const list = byPoll.get(t.pollId) ?? [];
+      list.push(t);
+      byPoll.set(t.pollId, list);
+    }
+    return [...byPoll.entries()].map(([pollId, options]) => ({
+      pollId,
+      options: [...options].sort((a, b) => b.votes - a.votes || a.optionId.localeCompare(b.optionId)),
+    }));
+  }, [tallies]);
 
   return (
     <div className="flex flex-col gap-4" data-testid="stats-panel">
@@ -114,6 +158,19 @@ export function StatsPanel({ attendees, tickets }: { attendees: readonly Attende
         <StatRow label={text("statsProfilePublic")} value={stats.profilePublic} of={of} />
         <StatRow label={text("statsNoEmail")} value={stats.noEmail} of={of} />
       </StatCard>
+
+      {polls.length > 0 && (
+        <div className="flex flex-col gap-4" data-testid="poll-results">
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">{text("statsPollResults")}</h2>
+          {polls.map((p) => (
+            <StatCard key={p.pollId} title={prettifySlug(p.pollId)}>
+              {p.options.map((o) => (
+                <StatRow key={o.optionId} label={prettifySlug(o.optionId)} value={o.votes} />
+              ))}
+            </StatCard>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

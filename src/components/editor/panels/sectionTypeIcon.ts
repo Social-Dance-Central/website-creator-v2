@@ -39,6 +39,7 @@ import {
   ShoppingBag,
   Sparkle,
   Music,
+  Vote,
   // section-scaffold:icon-import
   Files,
   type LucideIcon,
@@ -79,6 +80,7 @@ const ICON_MAP = {
   ShoppingBag,
   Sparkle,
   Music,
+  Vote,
   // section-scaffold:icon-entry
 } satisfies Record<SectionIconName, LucideIcon>;
 

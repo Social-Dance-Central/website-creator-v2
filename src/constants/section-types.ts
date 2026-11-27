@@ -38,6 +38,7 @@ export const SECTION_TYPE = {
   STORE: "store",
   APP_HIGHLIGHT: "app_highlight",
   SPOTIFY: "spotify",
+  POLL: "poll",
   // section-scaffold:type-constant
   EMPTY: "empty",
   // Page node. Structural-only "section" that carries the navigation fields for a
@@ -125,6 +126,7 @@ export const SECTION_TYPES = [
   { value: "store", label: "Store", icon: "ShoppingBag", description: "Products, basket and checkout", category: "commerce", plugin: "store" },
   { value: "app_highlight", label: "Highlight", icon: "Sparkle", description: "Logo or special button under the points", category: "layout", appModeOnly: true },
   { value: "spotify", label: "Spotify", icon: "Music", description: "Embed a Spotify playlist, album or track", category: "embed" },
+  { value: "poll", label: "Poll", icon: "Vote", description: "Let signed-in attendees vote on named options", category: "content", appModeOnly: true },
   // section-scaffold:type-config
 ] as const satisfies readonly SectionTypeConfig[];
 

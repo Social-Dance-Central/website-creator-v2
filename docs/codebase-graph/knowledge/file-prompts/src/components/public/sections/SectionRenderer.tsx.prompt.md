@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/SectionRenderer.tsx",
   "purpose": "Adapt section content and render environment into props for the typed lazy public section components.",
   "confidence": "verified",
-  "reviewed_hash": "19698314eb13",
+  "reviewed_hash": "2ced363103cc",
   "symbols": {
     "SectionFallback": {
       "purpose": "Suspense skeleton (animate-pulse) shown while lazy chunk loads",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/SectionRenderer.tsx" language="tsx" blast_radius="medium" current_hash="19698314eb13" review_status="verified">
+<file_context path="src/components/public/sections/SectionRenderer.tsx" language="tsx" blast_radius="medium" current_hash="2ced363103cc" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -70,6 +70,7 @@ The enhanced-gallery overlay label is the first bug those readers surfaced and t
 - -> src/lib/public/section-items.ts::toFormFields (calls, medium)
 - -> src/lib/public/section-items.ts::toHighlightItems (calls, medium)
 - -> src/lib/public/section-items.ts::toLinkItems (calls, medium)
+- -> src/lib/public/section-items.ts::toPollOptions (calls, medium)
 - -> src/lib/public/section-items.ts::toPricingTiers (calls, medium)
 - -> src/lib/public/section-items.ts::toSpamProtection (calls, medium)
 - -> src/lib/public/section-items.ts::toTestimonialItems (calls, medium)
