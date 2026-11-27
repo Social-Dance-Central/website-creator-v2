@@ -9,11 +9,10 @@
  * app owns them. Export-safe.
  */
 import { useCallback, useEffect, useMemo, useState, type SyntheticEvent } from "react";
-import { ChevronLeft, ChevronRight, Plus, Trash2, Tv } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus, Trash2 } from "lucide-react";
 import { POINTS_AWARD_MAX, type OrganizerApi, type TeamPointsSetup, type TeamPreset, type TeamScoreResult } from "@/lib/public/organizer-api";
 import type { PublicScheduleTeam } from "@/lib/public/schedule";
 import { ErrorNotice } from "./ErrorNotice";
-import { PodiumReveal } from "./PodiumReveal";
 import { ghostButton, inputClass, primaryButton, useManageText, type ManageText } from "./manage-ui";
 
 const numberInput = inputClass.replace("w-full", "w-24 shrink-0");
@@ -33,7 +32,6 @@ export function TeamPointsPanel({ api, teams, onBack }: { api: OrganizerApi; tea
   const [setup, setSetup] = useState<TeamPointsSetup | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [selected, setSelected] = useState<string | null>(null);
-  const [podium, setPodium] = useState(false);
 
   const reload = useCallback(async () => {
     try {
@@ -67,35 +65,11 @@ export function TeamPointsPanel({ api, teams, onBack }: { api: OrganizerApi; tea
 
   return (
     <div className="flex flex-col gap-3" data-testid="team-points">
-      {podium && (
-        <PodiumReveal
-          teams={teams.map((team) => ({ ...team, points: totals.get(team.id) ?? team.points }))}
-          onClose={() => {
-            setPodium(false);
-          }}
-        />
-      )}
       <button type="button" className={`${ghostButton} self-start`} onClick={onBack}>
         <ChevronLeft className="h-4 w-4" aria-hidden="true" /> {text("back")}
       </button>
       <h2 className="text-lg font-bold">{text("tpPickTeam")}</h2>
       {error !== null && <ErrorNotice error={error} className="rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700" />}
-      {teams.length > 0 && (
-        <button
-          type="button"
-          className={choiceButton}
-          onClick={() => {
-            setPodium(true);
-          }}
-        >
-          <Tv className="h-5 w-5 shrink-0" aria-hidden="true" />
-          <span className="min-w-0 flex-1">
-            <span className="block font-semibold">{text("tpBigScreen")}</span>
-            <span className="block text-sm text-muted-foreground">{text("tpBigScreenHint")}</span>
-          </span>
-          <ChevronRight className="h-5 w-5" aria-hidden="true" />
-        </button>
-      )}
       {teams.length === 0 && <p className="text-sm text-muted-foreground">{text("tpNoTeams")}</p>}
       {teams.map((team) => (
         <button

@@ -27,9 +27,9 @@
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Two callers: TeamPointsPanel (/manage → Points → Team points → "Big screen", with an `onClose` back
-to the panel) and the public PublicPodium (/podium page, no `onClose` → Close/Esc goes to the home
-page). It is handed `teams` that ALREADY carry their current points (the caller merges live totals in),
+Caller: the public PublicPodium (/podium page, no `onClose` → Close/Esc goes to the home page). The
+admin /manage "Big screen" launcher was removed; the component still supports an organizer mode
+(showControls + `onClose`) in case a caller wants it. It is handed `teams` that ALREADY carry their current points (the caller merges live totals in),
 `rankTeams` them and shows the top three. Points shown are the true live totals — this screen
 deliberately ignores the app scoreboard's hide-points setting (`app_scores_hidden`); the hiding is
 only for attendees before the reveal.
@@ -63,9 +63,7 @@ only for attendees before the reveal.
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/public/manage/TeamPointsPanel.tsx::TeamPointsPanel (calls, medium)
 - <- src/components/public/PublicPodium.tsx::PublicPodium (calls, medium)
-- <- src/components/public/manage/TeamPointsPanel.tsx (imports, medium)
 - <- src/components/public/PublicPodium.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

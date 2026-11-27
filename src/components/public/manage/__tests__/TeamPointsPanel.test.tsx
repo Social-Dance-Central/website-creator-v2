@@ -81,27 +81,6 @@ describe("TeamPointsPanel", () => {
     expect(mocks.removeTeamPreset).toHaveBeenCalledWith("p1");
   });
 
-  it("opens the big-screen podium and reveals 2nd place before the winner", async () => {
-    const { api } = fakeApi();
-    const user = userEvent.setup();
-    render(<TeamPointsPanel api={api} teams={TEAMS} onBack={vi.fn()} />);
-    // Wait for the live totals so the podium ranks on the real score (Piroufae 10 > Spinvokers 0).
-    await screen.findByText("10 points");
-    await user.click(screen.getByRole("button", { name: /Big screen/ }));
-    const stage = await screen.findByTestId("podium-reveal");
-    const rankEl = (rank: string) => stage.querySelector(`[data-rank="${rank}"]`);
-    // Nothing shown until the presenter reveals.
-    expect(rankEl("1")?.getAttribute("data-revealed")).toBe("false");
-    expect(rankEl("2")?.getAttribute("data-revealed")).toBe("false");
-    // First reveal → 2nd place (Spinvokers), winner still hidden.
-    await user.click(screen.getByRole("button", { name: /Reveal next/ }));
-    expect(rankEl("2")?.getAttribute("data-revealed")).toBe("true");
-    expect(rankEl("1")?.getAttribute("data-revealed")).toBe("false");
-    // Second reveal → the winner.
-    await user.click(screen.getByRole("button", { name: /Reveal next/ }));
-    expect(rankEl("1")?.getAttribute("data-revealed")).toBe("true");
-  });
-
   it("goes back to the places screen", async () => {
     const onBack = vi.fn();
     const { api } = fakeApi();
