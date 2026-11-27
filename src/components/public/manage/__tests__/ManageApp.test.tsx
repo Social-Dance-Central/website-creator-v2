@@ -46,14 +46,14 @@ function fakeApi(
   initial: OrganizerSession | null,
   rows: Attendee[],
   codes: string[] = [],
-  extra: { tickets?: Ticket[]; blocks?: WristbandBlock[]; codeKinds?: Record<string, string>; awards?: PointsAward[]; role?: OrganizerRole } = {},
+  extra: { tickets?: Ticket[]; blocks?: WristbandBlock[]; codeKinds?: Record<string, string>; awards?: PointsAward[]; role?: OrganizerRole; events?: PointsEvent[] } = {},
 ) {
   let session = initial;
   const awards: PointsAward[] = [...(extra.awards ?? [])];
   const team: { email: string; role: OrganizerRole }[] = [{ email: "org@fest.test", role: "admin" }];
   // The points scanner (schema 21): who scored where, as the project keeps it.
   let classPoints = 15;
-  const events: PointsEvent[] = [];
+  const events: PointsEvent[] = [...(extra.events ?? [])];
   const scored = new Set<string>();
   const totals = new Map<string, number>();
   const score = (code: string, place: string, points: number): ScoreAnswer => {
@@ -1517,7 +1517,7 @@ describe("ManageApp: door, score and the points scanner (schemas 21-22)", () => 
     await user.type(within(settings).getByLabelText("Event name"), "Friday battle");
     await user.type(within(settings).getByLabelText("Points"), "50");
     await user.click(within(settings).getByRole("button", { name: /Add event/ }));
-    expect(api.savePointsEvent).toHaveBeenCalledWith({ name: "Friday battle", points: 50, repeatable: false });
+    expect(api.savePointsEvent).toHaveBeenCalledWith({ name: "Friday battle", points: 50, repeatable: false, scoreAllowed: false });
     expect(await within(settings).findByText("Friday battle")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /Special event/ }));
     await user.click(await screen.findByRole("button", { name: /Friday battle/ }));
@@ -1526,6 +1526,21 @@ describe("ManageApp: door, score and the points scanner (schemas 21-22)", () => 
     expect(await screen.findByTestId("score-result")).toHaveTextContent("+50 for Ana Dancer");
     await typeCode(user, ID);
     await waitFor(() => { expect(screen.getByTestId("score-result")).toHaveTextContent("Ana Dancer already scored here"); });
+    expect(api.scoreEvent).toHaveBeenCalledWith(ID, "e1", expect.any(String));
+  });
+
+  it("lets the score team scan a score-allowed special event, but not the settings (schema 32)", async () => {
+    const api = fakeApi(signed, people(), [], { role: "score", events: [{ id: "e1", name: "Open Battle", points: 7, repeatable: false, scoreAllowed: true }] });
+    const user = userEvent.setup();
+    render(<ManageApp page={schedulePage} api={api} />);
+    expect(await screen.findByText("Where are you scoring?")).toBeInTheDocument();
+    // No admin-only settings, but the special-event button is there now there is one to give.
+    expect(screen.queryByTestId("score-settings")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Special event/ }));
+    await user.click(await screen.findByRole("button", { name: /Open Battle/ }));
+    expect(await screen.findByTestId("score-scanner")).toHaveTextContent("+7 points per person");
+    await typeCode(user, ID);
+    expect(await screen.findByTestId("score-result")).toHaveTextContent("+7 for Ana Dancer");
     expect(api.scoreEvent).toHaveBeenCalledWith(ID, "e1", expect.any(String));
   });
 

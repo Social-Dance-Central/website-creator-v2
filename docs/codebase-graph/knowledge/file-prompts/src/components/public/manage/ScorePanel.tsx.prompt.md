@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/manage/ScorePanel.tsx",
-  "purpose": "Points scanner of /manage (schemas 21-22): pick a room (its class open now, ±20 min of the start, is used) or, admins, a special event or the Team points screen (schema 27); scans go through the queue with their time.",
+  "purpose": "Points scanner of /manage (schemas 21-22): pick a room (its class open now, ±20 min of the start, is used) or a special event — every event for an admin, a score-allowed one (schema 32) for the score team — or, admins, the Team points screen (schema 27); scans go through the queue with their time.",
   "confidence": "verified",
-  "reviewed_hash": "4c563f8f0410",
+  "reviewed_hash": "d253f8053be4",
   "symbols": {
     "entryLines": {
       "purpose": "Tone, big line and detail of a scan entry (scored, already, busy, closed, blocked, unknown, sending, not saved).",
@@ -25,7 +25,7 @@
       "confidence": "verified"
     },
     "ScorePanel": {
-      "purpose": "Room list (open class or next one), room scanner for the class open now (no points + scanner hidden when none), event scanner for admins, big last answer, latest scans; admins get ScoreSettings.",
+      "purpose": "Room list (open class or next one), room scanner for the class open now (no points + scanner hidden when none), event scanner (admins for any event, the score team for score-allowed ones), big last answer, latest scans; admins get ScoreSettings.",
       "confidence": "verified"
     },
     "useClock": {
@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/ScorePanel.tsx" language="tsx" blast_radius="medium" current_hash="4c563f8f0410" review_status="verified">
+<file_context path="src/components/public/manage/ScorePanel.tsx" language="tsx" blast_radius="medium" current_hash="d253f8053be4" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -53,7 +53,7 @@
 - [fn] useClock — Re-renders every 15 s so the room's open class follows the clock. [verified]
 - [fn] entryLines — Tone, big line and detail of a scan entry (scored, already, busy, closed, blocked, unknown, sending, not saved). [verified]
 - [fn] ScanLine — One scan as a coloured card: sending, scored (+points, total), already, busy (other room), unknown, blocked or not saved. [verified]
-- [fn] ScorePanel (exported) — Room list (open class or next one), room scanner for the class open now (no points + scanner hidden when none), event scanner for admins, big last answer, latest scans; admins get ScoreSettings. [verified]
+- [fn] ScorePanel (exported) — Room list (open class or next one), room scanner for the class open now (no points + scanner hidden when none), event scanner (admins for any event, the score team for score-allowed ones), big last answer, latest scans; admins get ScoreSettings. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

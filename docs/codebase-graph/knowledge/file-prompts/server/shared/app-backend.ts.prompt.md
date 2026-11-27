@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/shared/app-backend.ts",
-  "purpose": "Pure, browser-safe rules for a festival's app backend: Supabase URL guard, key classification, the one VAPID key check, expected schema version (29) + table list, bakeable public config.",
+  "purpose": "Pure, browser-safe rules for a festival's app backend: Supabase URL guard, key classification, the one VAPID key check, the expected app-backend schema version + table list, bakeable public config.",
   "confidence": "verified",
-  "reviewed_hash": "0ae2608a1927",
+  "reviewed_hash": "bc5cc37b5d0e",
   "symbols": {
     "APP_BACKEND_TABLES": {
       "purpose": "Every table supabase-app creates (points_settings and points_events since schema 21); the health check requires RLS on each.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/app-backend.ts" language="ts" blast_radius="high" current_hash="0ae2608a1927" review_status="verified">
+<file_context path="server/shared/app-backend.ts" language="ts" blast_radius="high" current_hash="bc5cc37b5d0e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

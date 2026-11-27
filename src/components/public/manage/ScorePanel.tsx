@@ -2,8 +2,9 @@
  * @file ScorePanel.tsx
  * @description The points scanner of `/manage` (festival schemas 21–22): the whole screen of a
  * score team member (and an admin viewing as one), the Points tab of an admin. First "Where
- * are you scoring?": a room of the published schedule (score-classes.ts) or, for admins only,
- * a special event. A room has no class to pick: a scan is for the room's class whose start is
+ * are you scoring?": a room of the published schedule (score-classes.ts) or a special event —
+ * every event for an admin, a score-allowed one (schema 32) for the score team. A room has no
+ * class to pick: a scan is for the room's class whose start is
  * within 20 minutes of the scan (`openClass`); with none, the room says there are no points to
  * award now (and when the next class opens) and the scanner hides. Every scanned wristband or
  * pass (or a typed band or desk code) goes into the scan queue (use-score-queue) with its scan
@@ -163,12 +164,14 @@ export function ScorePanel({ api, page, device, admin }: { api: OrganizerApi; pa
       const room = rooms.find((r) => r.id === saved.roomId);
       return room ? { kind: "room", room } : null;
     }
-    if (saved?.kind === "event" && admin) {
+    if (saved?.kind === "event") {
+      // The scanner's event list is already scoped (a scorer gets only score-allowed events),
+      // so a kept id the member may no longer give simply isn't found.
       const event = setup?.events.find((e) => e.id === saved.eventId);
       return event ? { kind: "event", event } : null;
     }
     return null;
-  }, [saved, rooms, setup, admin]);
+  }, [saved, rooms, setup]);
 
   const [camera, setCamera] = useState(false);
   const [manual, setManual] = useState("");
@@ -332,8 +335,8 @@ export function ScorePanel({ api, page, device, admin }: { api: OrganizerApi; pa
     );
   }
 
-  // ── Special events (admins) ──
-  if (browsingEvents && admin) {
+  // ── Special events (admins; the score team for score-allowed ones) ──
+  if (browsingEvents) {
     const events = setup?.events ?? [];
     return (
       <div className="flex flex-col gap-3">
@@ -405,7 +408,7 @@ export function ScorePanel({ api, page, device, admin }: { api: OrganizerApi; pa
           </button>
         );
       })}
-      {admin && (
+      {(admin || (setup?.events.length ?? 0) > 0) && (
         <button
           type="button"
           className={choiceButton}
