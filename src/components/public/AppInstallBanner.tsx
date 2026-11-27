@@ -8,11 +8,13 @@
  * when the browser offers it, so never once installed. iPhone/iPad (no install
  * API): the Share → "Add to Home Screen" steps. Never on desktop, inside the
  * installed app, in social in-app browsers (they cannot install), or in the
- * editor preview (PageChrome gates on isPreview). "Not now" hides it for 14 days.
- * An accepted install (the Install dialog or the browser's `appinstalled`) is
- * remembered in storage, so the card never comes back in that browser; the
- * captured event is dropped from `window` once `prompt()` uses it (it works once),
- * so a remount on the next page cannot re-offer it.
+ * editor preview (PageChrome gates on isPreview).
+ * Shown once per visit, to keep nudging people who have not installed yet: "Not
+ * now" and a completed install both hide it only for THIS visit (sessionStorage,
+ * cleared when the tab/session ends), so the next visit offers it again. Only the
+ * installed app itself (standalone) never shows it — there is nothing left to
+ * install. The captured event is still dropped from `window` once `prompt()` uses
+ * it (it works once), so a remount within the visit cannot re-offer a spent event.
  * Sits above the visible part of the compact app footer (app-footer-offset), so
  * the footer's bell and account button stay tappable while it shows.
  * Decided after mount (hydration-safe). Export-safe.
@@ -23,14 +25,14 @@ import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext
 import { APP_Z } from "@/components/public/app-layers";
 import { APP_SURFACE_STYLE } from "@/components/public/app-surface";
 import { t, tf } from "@/lib/public/ui-strings";
-import { readStorageString, writeStorageString } from "@/lib/storage";
+import { browserSessionStorage, readStorageString, writeStorageString } from "@/lib/storage";
 import { setInstallBannerDeciding, setInstallBannerShowing, useCookieBannerShowing } from "@/lib/public/install-banner-state";
 import { APP_FOOTER_OFFSET_BOTTOM, appFooterOffsetPadding } from "./app-footer-offset";
 
+/** Set in sessionStorage when "Not now" is tapped: hidden for this visit only, back next visit. */
 export const INSTALL_BANNER_DISMISSED_KEY = "app-install-banner-dismissed";
-/** Set (to the time) once the app was installed from this browser: no banner any more. */
+/** Set in sessionStorage once installed this visit: no point re-offering until the next visit. */
 export const INSTALL_BANNER_INSTALLED_KEY = "app-install-banner-installed";
-const SNOOZE_MS = 14 * 24 * 60 * 60 * 1000;
 /** iOS has no install event: show the steps once the visitor has settled in. */
 const IOS_DELAY_MS = 2500;
 /**
@@ -79,18 +81,21 @@ function isStandalone(): boolean {
   );
 }
 
-function isSnoozed(): boolean {
-  if (readStorageString(INSTALL_BANNER_INSTALLED_KEY)) return true;
-  // Unavailable storage reads as "never dismissed" (0), which is not snoozed.
-  const at = Number(readStorageString(INSTALL_BANNER_DISMISSED_KEY) ?? "0");
-  return Date.now() - at < SNOOZE_MS;
+/** Dismissed or installed earlier in THIS visit (sessionStorage): don't show again until next visit. */
+function isHiddenThisVisit(): boolean {
+  const session = browserSessionStorage();
+  return Boolean(
+    readStorageString(INSTALL_BANNER_INSTALLED_KEY, session) ??
+      readStorageString(INSTALL_BANNER_DISMISSED_KEY, session),
+  );
 }
 
-/** The app is installed: forget the (spent) prompt event and never offer the banner again. */
+/** The app is installed: forget the (spent) prompt event and don't re-offer for the rest of this visit. */
 function rememberInstalled(): void {
   window.__sdcInstallPrompt = undefined;
-  // Storage unavailable: hidden for this page only.
-  writeStorageString(INSTALL_BANNER_INSTALLED_KEY, String(Date.now()));
+  // Session-scoped on purpose: the next visit should nudge again (in the browser; the installed
+  // app runs standalone, where the banner never shows). Storage unavailable: hidden for this page only.
+  writeStorageString(INSTALL_BANNER_INSTALLED_KEY, "1", browserSessionStorage());
 }
 
 interface AppInstallBannerProps {
@@ -111,7 +116,7 @@ export function AppInstallBanner({ appName, iconUrl = "/app-icons/icon-192.png" 
 
   useEffect(() => {
     const detected = installPlatform(navigator, isStandalone());
-    if (!detected || isSnoozed()) return;
+    if (!detected || isHiddenThisVisit()) return;
     setPlatform(detected);
 
     const offer = (event: Event) => {
@@ -168,8 +173,9 @@ export function AppInstallBanner({ appName, iconUrl = "/app-icons/icon-192.png" 
 
   const dismiss = () => {
     setVisible(false);
-    // Storage unavailable: hidden for this visit only.
-    writeStorageString(INSTALL_BANNER_DISMISSED_KEY, String(Date.now()));
+    // Session-scoped: hidden for this visit, offered again next visit. Storage
+    // unavailable (Safari private mode): hidden for this page view only.
+    writeStorageString(INSTALL_BANNER_DISMISSED_KEY, "1", browserSessionStorage());
   };
   const install = async () => {
     if (!promptEvent) return;

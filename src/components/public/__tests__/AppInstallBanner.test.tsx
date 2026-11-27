@@ -34,6 +34,7 @@ describe("AppInstallBanner", () => {
 
   beforeEach(() => {
     localStorage.clear();
+    sessionStorage.clear();
     ua = ANDROID;
     vi.spyOn(navigator, "userAgent", "get").mockImplementation(() => ua);
     vi.stubGlobal("matchMedia", (query: string) => ({ matches: false, media: query, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
@@ -100,18 +101,28 @@ describe("AppInstallBanner", () => {
     expect(screen.getByRole("region")).toHaveAttribute("aria-label", "Instala Fiesta $& $1");
   });
 
-  it("'Not now' hides it and keeps it hidden on the next visit", async () => {
+  it("'Not now' hides it for this visit (a remount stays hidden), but offers it again next visit", async () => {
     const user = userEvent.setup();
     const view = render(<AppInstallBanner appName="BB 2026" />);
     act(() => { window.dispatchEvent(installEvent("dismissed")); });
     await user.click(screen.getByRole("button", { name: "Not now" }));
     expect(screen.queryByRole("region")).not.toBeInTheDocument();
-    expect(localStorage.getItem(INSTALL_BANNER_DISMISSED_KEY)).not.toBeNull();
+    // Session-scoped (this visit), not a persistent snooze.
+    expect(sessionStorage.getItem(INSTALL_BANNER_DISMISSED_KEY)).not.toBeNull();
+    expect(localStorage.getItem(INSTALL_BANNER_DISMISSED_KEY)).toBeNull();
 
+    // A remount within the same visit stays hidden.
     view.unmount();
-    render(<AppInstallBanner appName="BB 2026" />);
+    const same = render(<AppInstallBanner appName="BB 2026" />);
     act(() => { window.dispatchEvent(installEvent("dismissed")); });
     expect(screen.queryByRole("region")).not.toBeInTheDocument();
+
+    // A new visit (the tab's session storage is gone) offers it again.
+    same.unmount();
+    sessionStorage.clear();
+    render(<AppInstallBanner appName="BB 2026" />);
+    act(() => { window.dispatchEvent(installEvent("dismissed")); });
+    expect(screen.getByRole("region", { name: "Install BB 2026" })).toBeInTheDocument();
   });
 
   it("stays hidden on desktop even when Chrome offers an install", () => {
@@ -122,8 +133,8 @@ describe("AppInstallBanner", () => {
   });
 
   // A prompt event works once. After an accepted install the next
-  // page (PageChrome remounts the banner on home <-> sub-page) must not re-offer it.
-  it("after an accepted install, a remount does not re-offer the spent event", async () => {
+  // page (PageChrome remounts the banner on home <-> sub-page) must not re-offer it this visit.
+  it("after an accepted install, a remount in the same visit does not re-offer the spent event", async () => {
     const user = userEvent.setup();
     const event = installEvent("accepted");
     window.__sdcInstallPrompt = event;
@@ -131,11 +142,13 @@ describe("AppInstallBanner", () => {
     await user.click(screen.getByRole("button", { name: "Install" }));
     expect(event.prompt).toHaveBeenCalledTimes(1);
     expect(window.__sdcInstallPrompt).toBeUndefined();
-    expect(localStorage.getItem(INSTALL_BANNER_INSTALLED_KEY)).not.toBeNull();
+    // Session-scoped: remembered for this visit, not forever.
+    expect(sessionStorage.getItem(INSTALL_BANNER_INSTALLED_KEY)).not.toBeNull();
+    expect(localStorage.getItem(INSTALL_BANNER_INSTALLED_KEY)).toBeNull();
     first.unmount();
 
     render(<AppInstallBanner appName="BB 2026" />);
-    // Even a fresh event (another tab, a later visit) gets no banner once installed.
+    // A fresh event within the same visit gets no banner — it was just installed.
     act(() => { window.dispatchEvent(installEvent("dismissed")); });
     expect(screen.queryByRole("region")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Install" })).not.toBeInTheDocument();
@@ -166,13 +179,14 @@ describe("AppInstallBanner", () => {
     expect(unhandled).not.toHaveBeenCalled();
   });
 
-  it("the browser's appinstalled event is remembered too", () => {
+  it("the browser's appinstalled event is remembered for this visit too", () => {
     const view = render(<AppInstallBanner appName="BB 2026" />);
     act(() => { window.dispatchEvent(installEvent("dismissed")); });
     expect(screen.getByRole("region")).toBeInTheDocument();
     act(() => { window.dispatchEvent(new Event("appinstalled")); });
     expect(screen.queryByRole("region")).not.toBeInTheDocument();
-    expect(localStorage.getItem(INSTALL_BANNER_INSTALLED_KEY)).not.toBeNull();
+    expect(sessionStorage.getItem(INSTALL_BANNER_INSTALLED_KEY)).not.toBeNull();
+    expect(localStorage.getItem(INSTALL_BANNER_INSTALLED_KEY)).toBeNull();
     view.unmount();
     window.__sdcInstallPrompt = installEvent("dismissed");
     render(<AppInstallBanner appName="BB 2026" />);

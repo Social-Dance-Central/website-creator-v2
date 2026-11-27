@@ -63,7 +63,7 @@
 - <- src/components/editor/shared/PanelList.tsx::readStored (calls, medium)
 - <- src/components/editor/shared/PanelList.tsx::writeStored (calls, medium)
 - <- src/components/public/AppInstallBanner.tsx::AppInstallBanner (calls, medium)
-- <- src/components/public/AppInstallBanner.tsx::isSnoozed (calls, medium)
+- <- src/components/public/AppInstallBanner.tsx::isHiddenThisVisit (calls, medium)
 - <- src/components/public/AppInstallBanner.tsx::rememberInstalled (calls, medium)
 - <- src/components/public/sections/schedule/ShareScheduleDialog.tsx::readStored (calls, medium)
 - <- src/components/public/sections/schedule/ShareScheduleDialog.tsx::store (calls, medium)
