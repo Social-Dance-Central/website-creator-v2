@@ -6,7 +6,7 @@
   "path": "src/components/public/PublicLanding.tsx",
   "purpose": "Orchestrate the full public landing page: hero, sorted section list (with card-grid row packing), bottom/floating CTAs, footer, cookie consent, and language switcher.",
   "confidence": "verified",
-  "reviewed_hash": "c2705cfa2720",
+  "reviewed_hash": "0f9161cf2276",
   "symbols": {
     "PublicLanding": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/PublicLanding.tsx" language="tsx" blast_radius="medium" current_hash="c2705cfa2720" review_status="verified">
+<file_context path="src/components/public/PublicLanding.tsx" language="tsx" blast_radius="medium" current_hash="0f9161cf2276" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -62,6 +62,7 @@ App mode (`page.app_mode === true`): the home body is replaced by the hero (no s
 - -> src/hooks/public/use-style-settings.ts::useStyleSettings (calls, medium)
 - -> src/hooks/public/use-theme-fonts.ts::useThemeFonts (calls, medium)
 - -> src/lib/colors.ts::toCSS (calls, medium)
+- -> src/lib/public/app-backend-public.ts::appBackendFromPage (calls, medium)
 - -> src/lib/public/app-config.ts::withRenderableTypes (calls, medium)
 - -> src/lib/public/app-highlight.ts::findHighlightSection (calls, medium)
 - -> src/lib/public/app-highlight.ts::readHighlight (calls, medium)
@@ -76,8 +77,7 @@ App mode (`page.app_mode === true`): the home body is replaced by the hero (no s
 - -> src/lib/utils.ts::cn (calls, medium)
 - -> src/components/public/AppConfigContext.tsx (imports, medium)
 - -> src/components/public/AppFooter.tsx (imports, medium)
-- -> src/components/public/AppHighlight.tsx (imports, medium)
-- …and 31 more — query the graph parts for the full list
+- …and 33 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -104,6 +104,7 @@ App mode (`page.app_mode === true`): the home body is replaced by the hero (no s
 - The main hero is skipped when `!isHeroEffectivelyVisible(page)` — i.e. `show_hero_section === false` OR every hero content flag is off/empty so the hero would render as a full-height empty band (used when the site builds a custom hero as a content section, or turns off all display items). In that case the visible `HeroSection` is NOT rendered, but a canonical page `<h1>` (from `page.title`, via `SafeHtml`+`parseSimpleMarkdown`, `sr-only`) is emitted in its place as an SEO fallback — and only when `pageHasVisibleH1(sortedSections)` is false, so the page never ends up with two H1s. JSON-LD (`useSchemaOrg`) and meta/OG tags are page-level and therefore unaffected by hiding the hero. Mirrors the sr-only-`<h1>` fallback in `SectionPagePreview`. When the hero is not effectively visible, `buildSectionBlocks` is called with `collapseFirstTop: true` so the first content section collapses its top padding (`pt-0`) and sits flush under the navbar instead of leaving an empty band.
 - App-mode home: with Teams & scores on, `AppScoreboard` sits directly above the menu — except in the `overlay` layout, where it follows the hero (pulled up into the hero's bottom padding with `-mt-12 pt-4`) and only the menu stays in the bottom-pinned `mt-auto` block (overlay also tightens the hero top to `pt-6` and the menu top to `pt-1` so the home fits a ~800px phone screen), so the screen reads logo · points · highlight, then the menu at the bottom.
 - The highlight (`AppHighlight`) follows the scoreboard (or the hero without one): the first visible Highlight section of the main page (`findHighlightSection(sortedSections)`, pulled out of the section flow like every home section), else — only with the scoreboard, as before — the older Schedule → Teams `competitionLogo`.
+- `AppScoreboard` gets a `livePreview` backend ONLY in preview: `scorePreview = isPreview && page ? appBackendFromPage(page) : null` (memoised), so the editor preview reads the live scoreboard from the festival backend and matches the app; the exported app passes none and polls its own `/api/live-scores`.
 - `sortedSections` comes from the shared `mainPageSections` (section-navigation.ts) and is also handed to `useSchemaOrg` as `routeSections`, so the home FAQPage JSON-LD is built from exactly the sections this page renders (the same list `route-head.ts` bakes via `sectionsForRoute(…, null)`). Never pass the whole document's sections.
 - Sections with `navigation_mode === "page"` are excluded from the main page render (via `mainPageSections`). They are rendered by `SectionPagePreview` / `SectionPage` on their own route. Sections with `navigation_mode === "hidden"` and `hidden_location === "main"` (or no `hidden_location`) are shown on the main page.
 - Card-grid sections (those whose `layout` returns a non-null column count from `getCardGridColumns`) are grouped into `CardGridRow` spans — consecutive same-layout sections are packed until the row is full by span units. Non-grid sections are wrapped individually in `SectionWrapper`.

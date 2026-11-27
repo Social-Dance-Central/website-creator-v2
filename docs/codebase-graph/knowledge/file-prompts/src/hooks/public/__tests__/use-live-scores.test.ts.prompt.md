@@ -18,6 +18,7 @@
 <covers>
 <!-- AUTO:BEGIN covers -->
 - src/hooks/public/use-live-scores.ts
+- src/lib/public/app-backend-public.ts
 - src/lib/public/schedule.ts
 <!-- AUTO:END covers -->
 </covers>

@@ -2,11 +2,13 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import {
   applyLiveScores,
+  fetchBackendScores,
   LIVE_SCORES_STORAGE_KEY,
   parseLiveScores,
   useLiveTeams,
 } from "@/hooks/public/use-live-scores";
 import type { PublicScheduleTeam } from "@/lib/public/schedule";
+import type { AppBackendPublic } from "@/lib/public/app-backend-public";
 
 const team = (id: string, points: number): PublicScheduleTeam => ({ id, name: id, fullName: id, points });
 const TEAMS = [team("red", 1), team("blue", 2)];
@@ -171,5 +173,112 @@ describe("useLiveTeams", () => {
     expect(signal.aborted).toBe(false);
     unmount();
     expect(signal.aborted).toBe(true);
+  });
+});
+
+describe("fetchBackendScores (editor preview reads the festival backend)", () => {
+  const BACKEND: AppBackendPublic = { url: "https://proj.supabase.co", anonKey: "sb_publishable_abc" };
+  const JWT_BACKEND: AppBackendPublic = { url: "https://proj.supabase.co", anonKey: "aaa.bbb.ccc" };
+
+  function ok(body: unknown) {
+    return { ok: true, status: 200, json: () => Promise.resolve(body), body: { cancel: () => Promise.resolve() } };
+  }
+  /** Route a fetch by the first matching URL fragment; anything unmatched is a 404. */
+  function routed(map: Array<[string, unknown]>) {
+    return vi.fn<(url: string, init?: RequestInit) => Promise<unknown>>((url) => {
+      for (const [frag, body] of map) if (url.includes(frag)) return Promise.resolve(ok(body));
+      return Promise.resolve({ ok: false, status: 404, json: () => Promise.resolve(null), body: { cancel: () => Promise.resolve() } });
+    });
+  }
+  const FULL: Array<[string, unknown]> = [
+    ["live_scores_meta", [{ updated_at: "2026-11-05T20:00:00Z" }]],
+    ["live_scores?select=team_id", [{ team_id: "red", points: "30" }, { team_id: "blue", points: 7 }]],
+    ["rpc/team_member_points", { red: 3 }],
+  ];
+
+  it("reads the publish time, the points (coercing string numbers) and the members (schema 34)", async () => {
+    const fetchMock = routed(FULL);
+    vi.stubGlobal("fetch", fetchMock);
+    try {
+      expect(await fetchBackendScores(BACKEND, new AbortController().signal)).toEqual({
+        updatedAt: Date.parse("2026-11-05T20:00:00Z"),
+        points: { red: 30, blue: 7 },
+        members: { red: 3 },
+      });
+      // Anon reads carry the apikey; a publishable (non-JWT) key gets no Authorization header.
+      const headers = fetchMock.mock.calls[0]?.[1]?.headers as Record<string, string> | undefined;
+      expect(headers?.apikey).toBe("sb_publishable_abc");
+      expect(headers?.Authorization).toBeUndefined();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("sends Authorization for a legacy JWT anon key", async () => {
+    const fetchMock = routed(FULL);
+    vi.stubGlobal("fetch", fetchMock);
+    try {
+      await fetchBackendScores(JWT_BACKEND, new AbortController().signal);
+      const headers = fetchMock.mock.calls[0]?.[1]?.headers as Record<string, string> | undefined;
+      expect(headers?.Authorization).toBe("Bearer aaa.bbb.ccc");
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("returns null when nothing is published yet (no meta row)", async () => {
+    vi.stubGlobal("fetch", routed([["live_scores?select=team_id", [{ team_id: "red", points: 5 }]]]));
+    try {
+      expect(await fetchBackendScores(BACKEND, new AbortController().signal)).toBeNull();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("falls back to the scoreboard alone when the project predates members (rpc 404)", async () => {
+    vi.stubGlobal("fetch", routed([
+      ["live_scores_meta", [{ updated_at: "2026-11-05T20:00:00Z" }]],
+      ["live_scores?select=team_id", [{ team_id: "red", points: 9 }]],
+    ]));
+    try {
+      expect(await fetchBackendScores(BACKEND, new AbortController().signal)).toEqual({
+        updatedAt: Date.parse("2026-11-05T20:00:00Z"),
+        points: { red: 9 },
+      });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+});
+
+describe("useLiveTeams in the editor preview", () => {
+  const BACKEND: AppBackendPublic = { url: "https://proj.supabase.co", anonKey: "sb_publishable_abc" };
+
+  beforeEach(() => { localStorage.clear(); });
+  afterEach(() => { vi.unstubAllGlobals(); setRuntime(undefined); });
+
+  it("overlays the backend scoreboard without an app runtime, and never touches the offline cache", async () => {
+    const fetchMock = vi.fn((url: string) => {
+      const body = url.includes("live_scores_meta")
+        ? [{ updated_at: "2026-11-05T20:00:00Z" }]
+        : url.includes("rpc/team_member_points")
+          ? {}
+          : [{ team_id: "red", points: 30 }];
+      return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(body), body: { cancel: () => Promise.resolve() } });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    const { result } = renderHook(() => useLiveTeams(TEAMS, { backend: BACKEND }));
+    await waitFor(() => { expect(result.current.map((t) => t.points)).toEqual([30, 2]); });
+    expect(fetchMock.mock.calls.some(([url]) => url.startsWith("https://proj.supabase.co/rest/v1/"))).toBe(true);
+    expect(fetchMock).not.toHaveBeenCalledWith("/api/live-scores", expect.anything());
+    expect(localStorage.getItem(LIVE_SCORES_STORAGE_KEY)).toBeNull();
+  });
+
+  it("keeps the baked points when the preview page has no backend", () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const { result } = renderHook(() => useLiveTeams(TEAMS, null));
+    expect(result.current).toBe(TEAMS);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });

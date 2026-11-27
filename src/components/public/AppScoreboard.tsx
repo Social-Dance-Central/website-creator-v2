@@ -17,7 +17,7 @@ import { useRef } from "react";
 import { glow, teamColor } from "@/lib/public/festival-style";
 import { scheduleImage } from "@/lib/public/schedule-images";
 import { rankTeams, type PublicSchedule, type PublicScheduleTeam } from "@/lib/public/schedule";
-import { useLiveTeams } from "@/hooks/public/use-live-scores";
+import { useLiveTeams, type LiveScoresPreview } from "@/hooks/public/use-live-scores";
 import { cn } from "@/lib/utils";
 import { t } from "@/lib/public/ui-strings";
 import { usePublicLanguageCode } from "./PublicLanguageContext";
@@ -31,6 +31,12 @@ interface AppScoreboardProps {
    */
   scoresHidden?: boolean;
   className?: string;
+  /**
+   * Editor preview only: the festival app backend to read live points from, so the
+   * preview shows the same scoreboard the installed app does. Absent on the exported
+   * app (which polls its own `/api/live-scores`) and on sites without a backend.
+   */
+  livePreview?: LiveScoresPreview | null;
 }
 
 /** What replaces a team's points while the scoreboard is hidden. */
@@ -134,9 +140,9 @@ function TeamCard({
   );
 }
 
-export function AppScoreboard({ schedule, scoresHidden = false, className }: AppScoreboardProps) {
+export function AppScoreboard({ schedule, scoresHidden = false, className, livePreview }: AppScoreboardProps) {
   const lang = usePublicLanguageCode();
-  const teams = useFrozenRanking(rankTeams(useLiveTeams(schedule.teams)), scoresHidden);
+  const teams = useFrozenRanking(rankTeams(useLiveTeams(schedule.teams, livePreview)), scoresHidden);
   if (teams.length === 0) return null;
   const podium = teams.slice(0, 3);
   const rest = teams.slice(3);
