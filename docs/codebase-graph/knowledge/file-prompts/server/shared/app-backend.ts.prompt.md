@@ -6,14 +6,14 @@
   "path": "server/shared/app-backend.ts",
   "purpose": "Pure, browser-safe rules for a festival's app backend: Supabase URL guard, key classification, the one VAPID key check, the expected app-backend schema version + table list, bakeable public config.",
   "confidence": "verified",
-  "reviewed_hash": "f3dee2dd2da2",
+  "reviewed_hash": "9fe9ea583546",
   "symbols": {
     "APP_BACKEND_TABLES": {
       "purpose": "Every table supabase-app creates (points_settings and points_events since schema 21); the health check requires RLS on each.",
       "confidence": "verified"
     },
     "EXPECTED_APP_SCHEMA_VERSION": {
-      "purpose": "app_schema_version the editor/published app expects (29: the Door + Score team role).",
+      "purpose": "app_schema_version the editor/published app expects (34: a team's score includes its members' personal points).",
       "confidence": "verified"
     },
     "isVapidPublicKey": {
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/app-backend.ts" language="ts" blast_radius="high" current_hash="f3dee2dd2da2" review_status="verified">
+<file_context path="server/shared/app-backend.ts" language="ts" blast_radius="high" current_hash="9fe9ea583546" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -116,8 +116,7 @@ The editor stores only the PUBLIC half of a festival's Supabase connection on th
 - parseAppBackendUrl accepts only `https://<20-char ref>.supabase.co` (origin-only: no path/query/hash/credentials/port) or, with allowLocalDev, the Supabase CLI gateway on :54321.
 - isPublicAnonKey refuses secret AND unknown key shapes: whatever passes is published inside the app.
 - APP_BACKEND_TABLES / EXPECTED_APP_SCHEMA_VERSION must match supabase-app/migrations (scripts/__tests__/app-setup-sql.test.ts).
-- EXPECTED_APP_SCHEMA_VERSION is 19 (0019_admin_friend_email.sql: admins set or clear the email a ticket was given to). Bump it with every supabase-app migration.
-- EXPECTED_APP_SCHEMA_VERSION is 26 (0026_artist_links.sql: attendees.link_image_url, public_profile_card() returns link_image for the artist link box).
+- EXPECTED_APP_SCHEMA_VERSION is 34 (0034_team_member_points.sql: team_member_points(), scoreboard stamp triggers, team_points_setup().members). Bump it with every supabase-app migration.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

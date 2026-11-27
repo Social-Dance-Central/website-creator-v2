@@ -5,11 +5,13 @@
  * an optional reason, and the live scoreboard (schema 1 `live_scores`, which the published
  * server.js serves at `/api/live-scores`) changes within a minute. Admins also manage the
  * quick buttons (`team_points_presets`). Team names and colours come from the schedule; the
- * current total from `team_points_setup()`. The editor no longer publishes team scores — the
- * app owns them. Export-safe.
+ * current total from `team_points_setup()`: the scoreboard total plus the members' personal
+ * points (schema 34), the same sum the app's scoreboard shows. The editor no longer publishes
+ * team scores — the app owns them. Export-safe.
  */
 import { useCallback, useEffect, useMemo, useState, type SyntheticEvent } from "react";
 import { ChevronLeft, ChevronRight, Plus, Trash2 } from "lucide-react";
+import { teamMemberPoints } from "@/hooks/public/use-live-scores";
 import { POINTS_AWARD_MAX, type OrganizerApi, type TeamPointsSetup, type TeamPreset, type TeamScoreResult } from "@/lib/public/organizer-api";
 import type { PublicScheduleTeam } from "@/lib/public/schedule";
 import { ErrorNotice } from "./ErrorNotice";
@@ -45,7 +47,10 @@ export function TeamPointsPanel({ api, teams, onBack }: { api: OrganizerApi; tea
     void reload();
   }, [reload]);
 
-  const totals = useMemo(() => new Map((setup?.teams ?? []).map((t) => [t.teamId, t.points])), [setup]);
+  // A team's score: its scoreboard total (admin adds) plus its members' personal points.
+  const board = useMemo(() => new Map((setup?.teams ?? []).map((t) => [t.teamId, t.points])), [setup]);
+  const members = useMemo(() => teamMemberPoints(teams, setup?.members), [teams, setup]);
+  const totalOf = (teamId: string) => (board.get(teamId) ?? 0) + (members.get(teamId) ?? 0);
   const selectedTeam = selected !== null ? teams.find((t) => t.id === selected) ?? null : null;
 
   if (selectedTeam) {
@@ -54,7 +59,8 @@ export function TeamPointsPanel({ api, teams, onBack }: { api: OrganizerApi; tea
         api={api}
         team={selectedTeam}
         presets={setup?.presets ?? []}
-        total={totals.get(selectedTeam.id) ?? 0}
+        total={totalOf(selectedTeam.id)}
+        memberPoints={members.get(selectedTeam.id) ?? 0}
         onBack={() => {
           setSelected(null);
         }}
@@ -82,7 +88,7 @@ export function TeamPointsPanel({ api, teams, onBack }: { api: OrganizerApi; tea
         >
           {colorDot(team.color)}
           <span className="min-w-0 flex-1 truncate font-semibold">{team.name || team.fullName}</span>
-          <span className="font-semibold tabular-nums">{text("tpTotal", { total: totals.get(team.id) ?? 0 })}</span>
+          <span className="font-semibold tabular-nums">{text("tpTotal", { total: totalOf(team.id) })}</span>
           <ChevronRight className="h-5 w-5" aria-hidden="true" />
         </button>
       ))}
@@ -96,6 +102,7 @@ function AddToTeam({
   team,
   presets,
   total,
+  memberPoints,
   onBack,
   onAdded,
 }: {
@@ -103,6 +110,8 @@ function AddToTeam({
   team: PublicScheduleTeam;
   presets: readonly TeamPreset[];
   total: number;
+  /** The members' personal points, part of the team's score but not of `adjust_team_score`'s total. */
+  memberPoints: number;
   onBack: () => void;
   onAdded: () => Promise<void>;
 }) {
@@ -138,7 +147,7 @@ function AddToTeam({
   };
 
   // The live total after any add this session, else the total the list loaded with.
-  const current = result ? result.total : total;
+  const current = result ? result.total + memberPoints : total;
   return (
     <div className="flex flex-col gap-3" data-testid="team-points-add">
       <button type="button" className={`${ghostButton} self-start`} onClick={onBack}>
@@ -155,7 +164,7 @@ function AddToTeam({
       </div>
       {result && (
         <p className="rounded-2xl border-2 border-green-600 bg-green-50 p-3 font-semibold text-green-900" role="status" data-testid="team-points-result">
-          {text("tpAdded", { points: signed(result.points), team: name, total: result.total })}
+          {text("tpAdded", { points: signed(result.points), team: name, total: result.total + memberPoints })}
         </p>
       )}
       {error !== null && <ErrorNotice error={error} className="text-sm text-red-700" />}

@@ -11,6 +11,7 @@
  * prerendered HTML. Export-safe.
  */
 import { useEffect, useMemo, useState } from "react";
+import { findTeam } from "@/components/public/account/account-ui";
 import { listenForeground } from "@/lib/public/foreground-events";
 import type { PublicScheduleTeam } from "@/lib/public/schedule";
 import { readStorageString, writeStorageString } from "@/lib/storage";
@@ -21,6 +22,11 @@ export interface LiveScores {
   updatedAt: number;
   /** Team id → points. */
   points: Record<string, number>;
+  /**
+   * Lower-cased team name → the personal points of everyone on it (festival schema 34),
+   * added to that team's score. Absent from an older project or the media CDN copy.
+   */
+  members?: Record<string, number>;
 }
 
 /** What index.html bakes in for an installed app (server/worker/templates/scaffold.ts). */
@@ -44,18 +50,47 @@ export function parseLiveScores(value: unknown): LiveScores | null {
   for (const [id, n] of Object.entries(record.points as Record<string, unknown>)) {
     if (typeof n === "number" && Number.isFinite(n)) points[id] = n;
   }
-  return { updatedAt, points };
+  if (!record.members || typeof record.members !== "object" || Array.isArray(record.members)) return { updatedAt, points };
+  const members: Record<string, number> = {};
+  for (const [team, n] of Object.entries(record.members as Record<string, unknown>)) {
+    if (typeof n === "number" && Number.isFinite(n)) members[team] = n;
+  }
+  return { updatedAt, points, members };
 }
 
-/** `teams` with their live points; teams the scores don't mention keep theirs. */
+/**
+ * Team id → the personal points of its members: each team name in `members` is matched to
+ * its team like a person's team is everywhere else (id, name or full name, case-insensitive).
+ * A name no team matches counts for nobody.
+ */
+export function teamMemberPoints(
+  teams: readonly PublicScheduleTeam[],
+  members: Readonly<Record<string, number>> | undefined,
+): Map<string, number> {
+  const byTeam = new Map<string, number>();
+  if (!members) return byTeam;
+  for (const [name, points] of Object.entries(members)) {
+    const team = findTeam(teams, name);
+    if (team) byTeam.set(team.id, (byTeam.get(team.id) ?? 0) + points);
+  }
+  return byTeam;
+}
+
+/**
+ * `teams` with their live points: the scoreboard total (teams the scores don't mention keep
+ * theirs) plus their members' personal points.
+ */
 export function applyLiveScores(
   teams: readonly PublicScheduleTeam[],
   live: LiveScores | null,
 ): readonly PublicScheduleTeam[] {
   if (!live) return teams;
+  const members = teamMemberPoints(teams, live.members);
   return teams.map((team) => {
-    const points = live.points[team.id];
-    return typeof points === "number" ? { ...team, points } : team;
+    const board = live.points[team.id];
+    const fromMembers = members.get(team.id) ?? 0;
+    if (typeof board !== "number" && fromMembers === 0) return team;
+    return { ...team, points: (typeof board === "number" ? board : team.points) + fromMembers };
   });
 }
 

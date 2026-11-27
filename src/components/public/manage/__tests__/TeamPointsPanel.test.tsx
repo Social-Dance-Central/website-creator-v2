@@ -11,11 +11,11 @@ const TEAMS: PublicScheduleTeam[] = [
 ];
 
 /** A fake OrganizerApi for the team-points screen: a live scoreboard and a preset, kept in memory. */
-function fakeApi() {
+function fakeApi(members: Record<string, number> = {}) {
   const presets: TeamPreset[] = [{ id: "p1", name: "Winning a Battle", points: 2 }];
   const totals = new Map<string, number>([["piroufae", 10]]);
   const teamPointsSetup = vi.fn(
-    async (): Promise<TeamPointsSetup> => ({ presets: [...presets], teams: [...totals].map(([teamId, points]) => ({ teamId, points })) }),
+    async (): Promise<TeamPointsSetup> => ({ presets: [...presets], teams: [...totals].map(([teamId, points]) => ({ teamId, points })), members }),
   );
   const adjustTeamScore = vi.fn(async (teamId: string, points: number) => {
     const total = (totals.get(teamId) ?? 0) + points;
@@ -44,6 +44,18 @@ describe("TeamPointsPanel", () => {
     expect(screen.getByText("10 points")).toBeInTheDocument();
     // A team with no scoreboard row yet shows 0.
     expect(screen.getByText("0 points")).toBeInTheDocument();
+  });
+
+  it("counts the members' personal points in each team's total (schema 34), matched by team name", async () => {
+    const { api } = fakeApi({ piroufae: 7, spinvokers: 3, nobody: 50 });
+    const user = userEvent.setup();
+    render(<TeamPointsPanel api={api} teams={TEAMS} onBack={vi.fn()} />);
+    expect(await screen.findByText("17 points")).toBeInTheDocument();
+    expect(screen.getByText("3 points")).toBeInTheDocument();
+    // An add shows the scoreboard's new total plus the members' points.
+    await user.click(screen.getByRole("button", { name: /Piroufae/ }));
+    await user.click(await screen.findByRole("button", { name: /Winning a Battle/ }));
+    expect(await screen.findByTestId("team-points-result")).toHaveTextContent("+2 to Piroufae · now 19");
   });
 
   it("adds a preset's points to a team and shows the new total", async () => {

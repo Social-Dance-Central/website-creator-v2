@@ -43,6 +43,32 @@ describe("parseLiveScores / applyLiveScores", () => {
     expect(applyLiveScores(TEAMS, live).map((t) => t.points)).toEqual([1, 9]);
     expect(applyLiveScores(TEAMS, null)).toBe(TEAMS);
   });
+
+  it("parses the members' points (schema 34) and drops non-numeric ones", () => {
+    expect(parseLiveScores({ ...scores("2026-10-28T11:00:00Z", { red: 5 }), members: { red: 3, blue: "x" } })).toEqual({
+      updatedAt: Date.parse("2026-10-28T11:00:00Z"),
+      points: { red: 5 },
+      members: { red: 3 },
+    });
+    expect(parseLiveScores({ ...scores("2026-10-28T11:00:00Z", {}), members: [1] })).toEqual({ updatedAt: Date.parse("2026-10-28T11:00:00Z"), points: {} });
+  });
+
+  it("adds each team's members' points to its score, matching the team by name, full name or id", () => {
+    const teams: PublicScheduleTeam[] = [
+      { id: "t1", name: "Eledancers", fullName: "House of Eledancers", points: 4 },
+      { id: "t2", name: "Spinvokers", fullName: "Spinvokers", points: 6 },
+      { id: "t3", name: "Piroufae", fullName: "Piroufae", points: 0 },
+    ];
+    const live = {
+      updatedAt: 1,
+      points: { t1: 10 },
+      // "house of eledancers" and "eledancers" are the same team; "nobody" matches no team.
+      members: { eledancers: 5, "house of eledancers": 2, t2: 7, nobody: 100 },
+    };
+    // t1: scoreboard 10 + members 7; t2: no scoreboard row, keeps its baked 6 + members 7; t3 untouched.
+    expect(applyLiveScores(teams, live).map((t) => t.points)).toEqual([17, 13, 0]);
+    expect(applyLiveScores(teams, live)[2]).toBe(teams[2]);
+  });
 });
 
 describe("useLiveTeams", () => {

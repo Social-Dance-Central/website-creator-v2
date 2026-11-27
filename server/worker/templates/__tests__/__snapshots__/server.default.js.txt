@@ -362,7 +362,9 @@ app.get("/api/health", (req, res) => {
 });
 
 // Teams & scores live scoreboard (editor: Schedule tab → Teams → "Publish scores"). Two
-// sources, one response: `{ v: 1, updatedAt, points }` (the app's parseLiveScores shape).
+// sources, one response: `{ v: 1, updatedAt, points }` (the app's parseLiveScores shape;
+// from the festival project at schema 34 also `members`, each team's members' personal
+// points by lower-cased team name, which the app adds to the team it names).
 //  - An app with a valid festival app backend (APP_BACKEND.liveScores, baked when Teams &
 //    scores is ready with that backend): the organizer's "Publish scores" writes
 //    live_scores (team points) and live_scores_meta (the publish time, set by the
@@ -429,6 +431,18 @@ async function readBackendScores() {
   if (!Number.isFinite(before)) return liveScores.body;
   const rows = await read("live_scores?select=team_id,points&order=team_id.asc&limit=" + LIVE_SCORES_MAX_TEAMS);
   if (!Array.isArray(rows)) return liveScores.body;
+  // The members' personal points per lower-cased team name (schema 34), read inside the same
+  // seqlock: every change to them stamps live_scores_meta. A project before schema 34 has no
+  // such function (404): the scoreboard alone. Any other failure keeps the last copy, so a
+  // copy without the members is never served under a time phones would then hold on to.
+  const membersRes = await fetch(url + "rpc/team_member_points", { headers: headers, signal: signal, redirect: "error" });
+  let memberRows = null;
+  if (membersRes.ok) memberRows = await readCappedJson(membersRes, LIVE_SCORES_MAX_BYTES);
+  else {
+    membersRes.body?.cancel().catch(function () {});
+    if (membersRes.status !== 404) return liveScores.body;
+  }
+  if (membersRes.ok && (!memberRows || typeof memberRows !== "object" || Array.isArray(memberRows))) return liveScores.body;
   const after = publishedAt(await read(META));
   if (after !== before) return liveScores.body;
   const points = {};
@@ -436,7 +450,16 @@ async function readBackendScores() {
     const n = row && typeof row.points === "string" ? Number(row.points) : row && row.points;
     if (row && typeof row.team_id === "string" && typeof n === "number" && Number.isFinite(n)) points[row.team_id] = n;
   }
-  return JSON.stringify({ v: 1, updatedAt: new Date(before).toISOString(), points: points });
+  const body = { v: 1, updatedAt: new Date(before).toISOString(), points: points };
+  if (memberRows) {
+    const members = {};
+    for (const [team, value] of Object.entries(/** @type {Record<string, unknown>} */ (memberRows)).slice(0, LIVE_SCORES_MAX_TEAMS)) {
+      const n = typeof value === "string" ? Number(value) : value;
+      if (team.length > 0 && team.length <= 80 && typeof n === "number" && Number.isFinite(n)) members[team] = n;
+    }
+    body.members = members;
+  }
+  return JSON.stringify(body);
 }
 /** The scoreboard JSON from the media CDN (no redirects followed), or the last good copy. */
 function readCdnScoresCopy(now) {
