@@ -3,7 +3,8 @@
  * @description The Accounts plugin's sheet (a modal dialog in the app's own look:
  * page background, heading colour, hairline border, 16px text). Signed out: email
  * → "check your email" (the code, or the link on this device) → for a new account,
- * the display name. Signed in: the account home (AccountHome: the person, their team
+ * the display name. A code already emailed from this app (the pending request, last hour)
+ * reopens the sheet on the code step, not the email box. Signed in: the account home (AccountHome: the person, their team
  * as a festival card with their own points and an encouraging line, the pass and wristband, the public profile
  * switch), "Edit profile" (ProfileEditor: preview + name + Instagram), the pass QR (PassQrView),
  * the friends' tickets (FriendTicketsView, schema 18), and sign out (confirmed: it also removes this
@@ -88,9 +89,12 @@ export function AccountSheet({ api, account, linkToken = null, initialError = nu
   const [step, setStep] = useState<Step>(() => {
     // A link for the account already signed in here: nothing to switch, nothing to spend.
     if (linkToken && !(account && pendingLink?.email === account.email.toLowerCase())) return { kind: "link" };
-    return account ? { kind: "account" } : { kind: "email" };
+    if (account) return { kind: "account" };
+    // A code was already emailed from this app (in the last hour): reopening goes back to where it is typed.
+    const pending = api.pendingSignIn();
+    return pending ? { kind: "code", email: pending.email } : { kind: "email" };
   });
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(() => (account || linkToken ? "" : api.pendingSignIn()?.email ?? ""));
   const [code, setCode] = useState("");
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
