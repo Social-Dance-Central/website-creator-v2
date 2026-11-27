@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/account/AccountSheet.tsx",
-  "purpose": "Accounts plugin modal in the app's own look: email → emailed code (or link) → display name for new accounts; signed-in view with device count, change name and confirmed sign-out that clears this phone's schedule; a link switch verifies before signing out, check_failed focuses Resend, initialError shows organizer_signed_out.",
+  "purpose": "Accounts plugin modal in the app's own look: email → emailed code (or link) → display name for new accounts; a code already sent from this app (pending request, last hour) reopens on the code step, not the email box; signed-in view with device count, change name and confirmed sign-out that clears this phone's schedule; a link switch verifies before signing out, check_failed focuses Resend, initialError shows organizer_signed_out.",
   "confidence": "verified",
-  "reviewed_hash": "8d57c378f8a5",
+  "reviewed_hash": "11ce379b14d5",
   "symbols": {
     "AccountSheet": {
       "purpose": "Step machine (email/code/name/account/profile/pass/friends/sign_out/verifying) over an AccountApi; verifies a sign-in link token once and maps AccountApiError reasons to translated messages.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/account/AccountSheet.tsx" language="tsx" blast_radius="medium" current_hash="8d57c378f8a5" review_status="verified">
+<file_context path="src/components/public/account/AccountSheet.tsx" language="tsx" blast_radius="medium" current_hash="11ce379b14d5" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

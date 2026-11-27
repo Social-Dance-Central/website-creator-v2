@@ -79,6 +79,19 @@ describe("AccountSheet", () => {
     expect(await screen.findByRole("button", { name: "Change name" })).toBeInTheDocument();
   });
 
+  it("reopens on the code step, not the email box, when a code was already sent from this app", async () => {
+    const user = userEvent.setup();
+    const api = fakeApi();
+    api.pendingSignIn.mockReturnValue({ email: "dancer@fest.test", at: Date.now() });
+    render(<Harness api={api} />);
+    expect(screen.getByText("We sent a code to dancer@fest.test.")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Email")).not.toBeInTheDocument();
+    await user.type(screen.getByLabelText("Code"), "123456");
+    await user.click(screen.getByRole("button", { name: "Sign in" }));
+    expect(api.verifyCode).toHaveBeenCalledWith("dancer@fest.test", "123456");
+    expect(api.requestCode).not.toHaveBeenCalled();
+  });
+
   it("shows why a code was refused and can send a new one", async () => {
     const user = userEvent.setup();
     const api = fakeApi();
