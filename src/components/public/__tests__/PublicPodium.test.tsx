@@ -34,4 +34,19 @@ describe("PublicPodium", () => {
     const winner = document.querySelector('[data-rank="1"]');
     expect(winner?.textContent).toContain("Beta");
   });
+
+  it("falls back to the app's hero image when no dedicated podium background is set", () => {
+    render(<PublicPodium page={{ ...page, hero_image: "https://cdn.example/bg.jpg" } as unknown as Partial<Page>} />);
+    expect(document.querySelector('img[src="https://cdn.example/bg.jpg"]')).toBeInTheDocument();
+  });
+
+  it("prefers the dedicated podium background over the hero image", () => {
+    render(
+      <PublicPodium
+        page={{ ...page, app_podium_background: "https://cdn.example/podium.jpg", hero_image: "https://cdn.example/bg.jpg" } as unknown as Partial<Page>}
+      />,
+    );
+    expect(document.querySelector('img[src="https://cdn.example/podium.jpg"]')).toBeInTheDocument();
+    expect(document.querySelector('img[src="https://cdn.example/bg.jpg"]')).not.toBeInTheDocument();
+  });
 });

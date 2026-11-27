@@ -6,8 +6,10 @@
  * colours, emblems, backgrounds) from the baked pageData and overlays the live totals
  * from the public `/api/live-scores` feed (useLiveTeams) — the same source the in-app
  * scoreboard uses — then hands them to PodiumReveal in its bare, click-to-play mode: no
- * controls, a custom `app_podium_background` image, and one click reveals 3rd → 2nd → 1st
- * two seconds apart. No `onClose`: Close/Esc leaves for the home page. Only generated into
+ * controls, and one click reveals 3rd → 2nd → 1st two seconds apart. The full-screen
+ * background is the dedicated `app_podium_background` (upload a landscape image), falling
+ * back to the app's own full background (`page.hero_image`, the same the app home uses) so
+ * it matches the app without a second upload. No `onClose`: Close/Esc leaves for home. Only generated into
  * the export when Teams & scores is on (see the scaffold's getRoutes + webapp-generator).
  * Prerender/hydration-safe: baked points render first, live totals apply after mount.
  * Export-safe.
@@ -32,7 +34,10 @@ export function PublicPodium({ page }: { page: Partial<Page> }) {
         teams={liveTeams}
         showControls={false}
         autoAdvanceMs={PODIUM_REVEAL_GAP_MS}
-        backgroundImage={page.app_podium_background || undefined}
+        // The dedicated full-screen (landscape) Podium background if set, else the app's own
+        // full background (the page hero image — the same one the app home uses), so the
+        // podium matches the app without a second upload. `hero_image_mobile` is the phone one.
+        backgroundImage={page.app_podium_background || page.hero_image || undefined}
       />
     </PublicLanguageProvider>
   );
