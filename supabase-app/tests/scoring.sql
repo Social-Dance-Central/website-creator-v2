@@ -13,7 +13,7 @@ DECLARE
   f text;
 BEGIN
   FOREACH f IN ARRAY ARRAY[
-    'public.score_class(text,text,text,text,timestamptz,timestamptz,uuid,timestamptz)', 'public.score_event(text,uuid,uuid)', 'public.score_setup()',
+    'public.score_class(text,text,text,text,timestamptz,timestamptz,uuid,timestamptz,int)', 'public.score_event(text,uuid,uuid)', 'public.score_setup()',
     'public.set_class_points(int)', 'public.save_points_event(uuid,text,int,boolean)', 'public.remove_points_event(uuid)', 'public.is_app_scorer()'
   ] LOOP
     PERFORM test_support.assert_true(NOT has_function_privilege('anon', f, 'EXECUTE') AND has_function_privilege('authenticated', f, 'EXECUTE'), f || ' is for signed-in sessions only');

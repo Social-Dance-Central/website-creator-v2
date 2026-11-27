@@ -3239,9 +3239,19 @@ grant execute on function public.public_profile_card(text) to anon, authenticate
 
 -- ── 6. Admins and staff ─────────────────────────────────────────────────────
 alter table public.app_organizers add column if not exists role text not null default 'admin';
-alter table public.app_organizers drop constraint if exists app_organizers_role_check;
--- Schema 21 renames staff to door and adds score: a re-run of this file must accept them.
-alter table public.app_organizers add constraint app_organizers_role_check check (role in ('admin', 'staff', 'door', 'score'));
+-- Re-adding the constraint re-validates every row against this era's roles, so a re-run on
+-- a project already past this version (e.g. a schema-29 `door_score` member) would fail. A
+-- later migration owns the current constraint, so only (re-)apply this one while the project
+-- is not yet beyond schema 16. Schema 21 renames staff to door and adds score; this set still
+-- accepts them for a first upgrade through here.
+do $$
+begin
+  if not exists (select 1 from public.app_schema_version where version > 16) then
+    alter table public.app_organizers drop constraint if exists app_organizers_role_check;
+    alter table public.app_organizers add constraint app_organizers_role_check check (role in ('admin', 'staff', 'door', 'score'));
+  end if;
+end
+$$;
 
 -- A team member's role for this session: listed, confirmed, non-anonymous, signed in with
 -- an emailed code (schema 8's rules), else null.
@@ -3825,9 +3835,18 @@ grant execute on function public.award_points(uuid, int, text, uuid) to authenti
 insert into public.app_schema_version (version) values (21) on conflict (version) do nothing;
 
 -- ── 1. Admin, door, score ───────────────────────────────────────────────────
-alter table public.app_organizers drop constraint if exists app_organizers_role_check;
-update public.app_organizers set role = 'door' where role = 'staff';
-alter table public.app_organizers add constraint app_organizers_role_check check (role in ('admin', 'door', 'score'));
+-- Only (re-)apply this era's constraint while the project is not yet beyond schema 21: a
+-- re-run on a later project (schema 29 `door_score`) would re-validate the rows against this
+-- narrower set and fail. A later migration owns the current constraint.
+do $$
+begin
+  if not exists (select 1 from public.app_schema_version where version > 21) then
+    alter table public.app_organizers drop constraint if exists app_organizers_role_check;
+    update public.app_organizers set role = 'door' where role = 'staff';
+    alter table public.app_organizers add constraint app_organizers_role_check check (role in ('admin', 'door', 'score'));
+  end if;
+end
+$$;
 
 -- The entrance: admin or door.
 create or replace function public.is_app_staff()
