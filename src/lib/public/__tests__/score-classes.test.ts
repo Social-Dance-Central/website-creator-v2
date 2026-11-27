@@ -58,6 +58,24 @@ describe("score-classes", () => {
     expect(roomA?.classes.map((c) => c.sessionRef)).toEqual(["sched/class"]);
   });
 
+  it("carries a session's own points onto its class option (schema 30 override)", () => {
+    const withPoints = [
+      {
+        id: "sched", type: "schedule", show: true, sort_order: 1,
+        content: {
+          days: [{ id: "fri", label: "Friday", date: "2026-11-27" }],
+          rooms: [{ id: "a", name: "Room A" }],
+          sessions: [
+            { id: "chore", dayId: "fri", roomId: "a", title: "Chore Challenge", start: "10:00", end: "11:00", points: 4 },
+            { id: "class", dayId: "fri", roomId: "a", title: "Bachata", start: "12:00", end: "13:00" },
+          ],
+        },
+      },
+    ];
+    const [roomA] = scoreRooms(withPoints, { timeZone: "Europe/Amsterdam", language: "en" });
+    expect(roomA?.classes.map((c) => [c.sessionRef, c.points])).toEqual([["sched/chore", 4], ["sched/class", undefined]]);
+  });
+
   it("has no rooms without a schedule section", () => {
     expect(scoreRooms(undefined, { timeZone: "UTC" })).toEqual([]);
     expect(scoreRooms([{ id: "x", type: "hero" }], { timeZone: "UTC" })).toEqual([]);

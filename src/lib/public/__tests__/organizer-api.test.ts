@@ -883,10 +883,15 @@ describe("schema 16: admins and staff; schema 21: door and score", () => {
     expect(JSON.parse(calls[1]?.init.body ?? "{}")).toEqual({
       p_code: "SC0RE001", p_session_ref: "sched/s1", p_room: "Room A", p_title: "Bachata 1",
       p_start: "2026-11-27T09:00:00.000Z", p_end: "2026-11-27T10:00:00.000Z", p_client_ref: "ref-1",
+      p_points: null,
     });
+    // A session with its own points (schema 30: a Chore Challenge worth 4) sends the override.
+    answer = json({ status: "scored", name: "Sam", team: null, points: 4, total: 19 });
+    expect(await api.scoreClass("SC0RE001", { ...cls, points: 4 }, "ref-1b")).toMatchObject({ status: "scored", points: 4 });
+    expect((JSON.parse(calls[2]?.init.body ?? "{}") as { p_points?: number }).p_points).toBe(4);
     answer = json({ status: "already", name: "Sam", points: 0, total: 65 });
     expect(await api.scoreEvent("SC0RE001", "e1", "ref-2")).toMatchObject({ status: "already" });
-    expect(JSON.parse(calls[2]?.init.body ?? "{}")).toEqual({ p_code: "SC0RE001", p_event_id: "e1", p_client_ref: "ref-2" });
+    expect(JSON.parse(calls[3]?.init.body ?? "{}")).toEqual({ p_code: "SC0RE001", p_event_id: "e1", p_client_ref: "ref-2" });
     answer = json({ status: "maybe" });
     await expect(api.scoreEvent("SC0RE001", "e1", "ref-3")).rejects.toMatchObject({ kind: "server" });
   });
