@@ -1,7 +1,7 @@
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { AppInstallBanner } from "@/components/public/AppInstallBanner";
+import { AppInstallBanner, INSTALL_DECISION_MS } from "@/components/public/AppInstallBanner";
 import { NotificationPrompt } from "../NotificationPrompt";
 import { PublicLanguageProvider } from "@/components/public/PublicLanguageContext";
 import { CookieBanner } from "@/components/public/CookieBanner";
@@ -59,24 +59,43 @@ describe("NotificationPrompt vs the install banner", () => {
 
   it("shows when the install banner setting is off (Android, not installed)", () => {
     renderChrome(false);
+    // No install banner mounted: nothing to wait for, the prompt shows at once.
     expect(screen.getByText("Stay updated!")).toBeInTheDocument();
   });
 
-  it("shows when the banner is on but the browser never fires beforeinstallprompt", () => {
+  it("holds back during the grace window, then shows when no beforeinstallprompt arrives", () => {
+    vi.useFakeTimers();
+    try {
+      renderChrome(true);
+      // The banner is still deciding whether it can offer the install: the prompt waits.
+      expect(screen.queryByText("Stay updated!")).not.toBeInTheDocument();
+      // The window closes with no install on offer.
+      act(() => { vi.advanceTimersByTime(INSTALL_DECISION_MS); });
+      expect(screen.queryByRole("region", { name: /^Install/ })).not.toBeInTheDocument();
+      expect(screen.getByText("Stay updated!")).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("does not slip in ahead of a beforeinstallprompt that arrives within the grace window", () => {
     renderChrome(true);
-    expect(screen.queryByRole("region", { name: /^Install/ })).not.toBeInTheDocument();
-    expect(screen.getByText("Stay updated!")).toBeInTheDocument();
+    expect(screen.queryByText("Stay updated!")).not.toBeInTheDocument();
+    fireInstallEvent();
+    // The install banner won the slot; the prompt stays hidden behind it.
+    expect(screen.getByRole("region", { name: /^Install/ })).toBeInTheDocument();
+    expect(screen.queryByText("Stay updated!")).not.toBeInTheDocument();
   });
 
   it("waits while the banner is visible, and returns when it is dismissed", async () => {
     const user = userEvent.setup();
     renderChrome(true);
-    expect(screen.getByText("Stay updated!")).toBeInTheDocument();
     fireInstallEvent();
     expect(screen.getByRole("region", { name: /^Install/ })).toBeInTheDocument();
     expect(screen.queryByText("Stay updated!")).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Not now" }));
     expect(screen.queryByRole("region", { name: /^Install/ })).not.toBeInTheDocument();
+    // The banner is done deciding (it showed), so the prompt returns at once.
     expect(screen.getByText("Stay updated!")).toBeInTheDocument();
   });
 
