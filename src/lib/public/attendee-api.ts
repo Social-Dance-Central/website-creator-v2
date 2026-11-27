@@ -696,6 +696,36 @@ export function createAttendeeApi(backend: AppBackendPublic, deps: Deps = {}) {
       if (status < 200 || status >= 300) throw new AttendeeApiError(status, "Could not remove the subscription.");
     },
 
+    /**
+     * Cast or change the signed-in attendee's vote on one poll (schema 31). Account-only
+     * server-side (`cast_poll_vote` refuses anonymous sessions); upserts on (attendee, poll)
+     * so re-voting replaces the earlier choice.
+     */
+    async castPollVote(pollId: string, optionId: string): Promise<void> {
+      const { status, body } = await authed("/rest/v1/rpc/cast_poll_vote", {
+        method: "POST",
+        body: JSON.stringify({ p_poll_id: pollId, p_option_id: optionId }),
+      });
+      if (status < 200 || status >= 300) {
+        const b = (typeof body === "object" && body !== null ? body : {}) as Record<string, unknown>;
+        throw new AttendeeApiError(status, typeof b.message === "string" ? b.message : "Could not save your vote.");
+      }
+    },
+
+    /** The signed-in attendee's own votes, poll_id → option_id (row-level security: their own only). */
+    async listPollVotes(): Promise<Record<string, string>> {
+      const { status, body } = await authed("/rest/v1/poll_votes?select=poll_id,option_id");
+      if (status !== 200 || !Array.isArray(body)) throw new AttendeeApiError(status, "Could not load your votes.");
+      const out: Record<string, string> = {};
+      for (const row of body) {
+        if (typeof row === "object" && row !== null) {
+          const r = row as Record<string, unknown>;
+          if (typeof r.poll_id === "string" && typeof r.option_id === "string") out[r.poll_id] = r.option_id;
+        }
+      }
+      return out;
+    },
+
     ...bookmarkCalls(authed),
   };
 }

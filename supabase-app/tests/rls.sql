@@ -141,7 +141,7 @@ INSERT INTO public.announcements (id, title, publish_at) VALUES
 INSERT INTO public.announcement_deliveries (announcement_id, sent, failed)
   VALUES ('b0000000-0000-4000-8000-000000000001', 10, 1);
 SELECT test_support.assert_true(
-  (SELECT count(*) = 25 AND bool_and(rls_enabled) FROM public.app_rls_status()), 'app_rls_status reports every table with RLS on');
+  (SELECT count(*) = 26 AND bool_and(rls_enabled) FROM public.app_rls_status()), 'app_rls_status reports every table with RLS on');
 RESET ROLE;
 
 -- Visitors without a session: published announcements only, nothing else.
@@ -912,6 +912,71 @@ SELECT test_support.assert_true(
   (SELECT jsonb_object_agg(team_id, points) FROM public.live_scores) = '{"red": 1, "blue": 2}'::jsonb
   AND (SELECT updated_at = '2026-01-01T00:00:00Z' FROM public.live_scores_meta),
   'a publish that failed at its last write changed neither the points, the teams nor the publish time');
+
+-- ── Poll votes (schema 31) ──────────────────────────────────────────────────
+SELECT test_support.assert_true(
+  has_table_privilege('authenticated', 'public.poll_votes', 'SELECT,INSERT,UPDATE,DELETE')
+  AND NOT has_table_privilege('anon', 'public.poll_votes', 'SELECT,INSERT,UPDATE,DELETE'),
+  'accounts read, cast, change and clear their own vote; anon nothing');
+
+-- An anonymous attendee cannot vote (accounts only): neither the RPC nor a direct insert.
+SET ROLE authenticated;
+SELECT test_support.act('a0000000-0000-4000-8000-000000000001', true);
+DO $$
+BEGIN
+  PERFORM public.cast_poll_vote('name-the-wise-one', 'owly');
+  RAISE EXCEPTION 'an anonymous session was allowed to vote';
+EXCEPTION WHEN insufficient_privilege THEN NULL;
+END;
+$$;
+SELECT test_support.assert_denied($q$INSERT INTO public.poll_votes (poll_id, option_id) VALUES ('name-the-wise-one', 'owly')$q$);
+RESET ROLE;
+
+-- A signed-in account casts a vote, then changes it — one row per poll, in place.
+SET ROLE authenticated;
+SELECT test_support.act('a0000000-0000-4000-8000-000000000004', false);
+SELECT public.cast_poll_vote('name-the-wise-one', 'owly');
+SELECT public.cast_poll_vote('name-the-racoon', 'mambo');
+SELECT test_support.assert_true(
+  (SELECT count(*) = 2 FROM public.poll_votes)
+  AND (SELECT option_id = 'owly' FROM public.poll_votes WHERE poll_id = 'name-the-wise-one'),
+  'the account has exactly one vote per poll');
+SELECT public.cast_poll_vote('name-the-wise-one', 'yuki');
+SELECT test_support.assert_true(
+  (SELECT count(*) = 2 FROM public.poll_votes)
+  AND (SELECT option_id = 'yuki' AND updated_at >= created_at FROM public.poll_votes WHERE poll_id = 'name-the-wise-one'),
+  're-voting overwrites the choice in place and keeps one row');
+RESET ROLE;
+
+-- A second account casts its own vote and, under RLS, sees only that one (not account A's two).
+SET ROLE authenticated;
+SELECT test_support.act('a0000000-0000-4000-8000-000000000003', false);
+SELECT public.cast_poll_vote('name-the-wise-one', 'rise');
+SELECT test_support.assert_true(
+  (SELECT count(*) = 1 FROM public.poll_votes)
+  AND (SELECT option_id = 'rise' FROM public.poll_votes WHERE poll_id = 'name-the-wise-one'),
+  'an account reads only its own vote, never another attendee''s');
+RESET ROLE;
+
+-- Aggregated tallies are organizer-only; a plain account is refused.
+SET ROLE authenticated;
+SELECT test_support.act('a0000000-0000-4000-8000-000000000004', false);
+DO $$
+BEGIN
+  PERFORM public.poll_vote_counts();
+  RAISE EXCEPTION 'a non-organizer read the poll tallies';
+EXCEPTION WHEN insufficient_privilege THEN NULL;
+END;
+$$;
+RESET ROLE;
+SET ROLE authenticated;
+SELECT test_support.act('a0000000-0000-4000-8000-000000000003', false);
+SELECT test_support.assert_true(
+  (SELECT jsonb_agg(e ->> 'option_id' ORDER BY e ->> 'option_id')
+     FROM jsonb_array_elements(public.poll_vote_counts()) e
+     WHERE e ->> 'poll_id' = 'name-the-wise-one') = '["rise", "yuki"]'::jsonb,
+  'organizers read per-option tallies aggregated across every account');
+RESET ROLE;
 
 -- Re-running the setup is safe (idempotent) — exercised by the runner applying it twice.
 SELECT 'app schema RLS tests passed';

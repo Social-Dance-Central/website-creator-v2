@@ -6,7 +6,7 @@
   "path": "src/components/public/manage/StatsPanel.tsx",
   "purpose": "The admin Stats tab on /manage: a read-only roster overview (passes by category, dance-role split, app accounts linked, check-ins, public profiles) counted on the phone via computeManageStats from the attendees and tickets already loaded, so it needs no extra request.",
   "confidence": "heuristic",
-  "reviewed_hash": "b67f2f866e12",
+  "reviewed_hash": "76b42e9c98c3",
   "symbols": {
     "StatCard": {
       "purpose": "A titled card wrapping a divided list of StatRow rows.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/StatsPanel.tsx" language="tsx" blast_radius="medium" current_hash="b67f2f866e12" review_status="verified">
+<file_context path="src/components/public/manage/StatsPanel.tsx" language="tsx" blast_radius="medium" current_hash="76b42e9c98c3" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -38,6 +38,7 @@
 <!-- AUTO:BEGIN owns -->
 - [fn] StatRow — One label/number row; optional 'of {total}' suffix for share-of-roster counts. [verified]
 - [fn] StatCard — A titled card wrapping a divided list of StatRow rows. [verified]
+- [fn] prettifySlug — Turn a stored slug ("name-the-wise-one", "rooney-raccooney") into a readable label. [docstring]
 - [fn] StatsPanel (exported) — Admin Stats tab: memoizes computeManageStats over the loaded attendees/tickets and renders the total, pass categories, dance-role split and app/check-in/profile counts as read-only cards. [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -47,6 +48,7 @@
 - -> src/components/public/account/account-ui.ts::findTeam (calls, medium)
 - -> src/components/public/manage/manage-ui.ts::computeManageStats (calls, medium)
 - -> src/components/public/manage/manage-ui.ts::useManageText (calls, medium)
+- -> src/lib/public/organizer-api.ts (calls, medium)
 - -> src/components/public/account/account-ui.ts (imports, medium)
 - -> src/components/public/manage/manage-ui.ts (imports, medium)
 - -> src/components/public/manage/PersonPass.tsx (imports, medium)
@@ -80,7 +82,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-No direct test imports detected; transitive coverage is not measured here.
+- src/components/public/manage/__tests__/StatsPanel.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

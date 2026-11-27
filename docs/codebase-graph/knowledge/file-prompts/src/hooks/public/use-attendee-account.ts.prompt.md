@@ -44,8 +44,10 @@
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/account/AppAccount.tsx::AppAccount (calls, medium)
 - <- src/components/public/notifications/AppNotifications.tsx::AppNotifications (calls, medium)
+- <- src/components/public/sections/PollSection.tsx::PollLive (calls, medium)
 - <- src/components/public/account/AppAccount.tsx (imports, medium)
 - <- src/components/public/notifications/AppNotifications.tsx (imports, medium)
+- <- src/components/public/sections/PollSection.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

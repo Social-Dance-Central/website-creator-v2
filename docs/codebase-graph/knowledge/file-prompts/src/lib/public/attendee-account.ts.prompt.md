@@ -86,6 +86,7 @@ Wave 8 (2026-11-06): after every successful verify (code or link) and the expect
 - <- src/components/public/account/AppAccount.tsx::AppAccount (calls, medium)
 - <- src/components/public/account/ProfileEditor.tsx::ProfileEditor (calls, medium)
 - <- src/components/public/notifications/AppNotifications.tsx::AppNotifications (calls, medium)
+- <- src/components/public/sections/PollSection.tsx::PollLive (calls, medium)
 - <- src/hooks/public/use-attendee-account.ts::useAttendeeAccount (calls, medium)
 - <- src/components/public/account/AccountButton.tsx (imports, medium)
 - <- src/components/public/account/AccountHome.tsx (imports, medium)
@@ -93,6 +94,7 @@ Wave 8 (2026-11-06): after every successful verify (code or link) and the expect
 - <- src/components/public/account/AppAccount.tsx (imports, medium)
 - <- src/components/public/account/ProfileEditor.tsx (imports, medium)
 - <- src/components/public/notifications/AppNotifications.tsx (imports, medium)
+- <- src/components/public/sections/PollSection.tsx (imports, medium)
 - <- src/hooks/public/use-attendee-account.ts (imports, medium)
 - <- src/lib/editor/app-backend-email.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->

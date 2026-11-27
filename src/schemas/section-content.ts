@@ -398,6 +398,28 @@ export const spotifyContentSchema = z.object({
   alignment: alignmentSchema,
 }).loose();
 
+/** One option on a poll: a stable slug (the stored vote key, never changed once
+ *  attendees have voted) and the label shown to voters. */
+export const pollOptionSchema = z.object({
+  /** Stable slug stored as poll_votes.option_id, e.g. "owly". */
+  id: z.string(),
+  /** The option's shown text, e.g. "Owly". */
+  label: z.string().optional(),
+}).loose();
+
+/** Festival app: a poll section ("Name the mascot"). A signed-in attendee account
+ *  picks one option; the vote is stored in the festival backend (poll_votes) and can
+ *  be changed later. Results are admin-only (the /manage Stats tab). */
+export const pollContentSchema = z.object({
+  /** Stable slug stored as poll_votes.poll_id, e.g. "name-the-wise-one". */
+  poll_id: z.string().optional(),
+  /** The question shown above the options. */
+  question: z.string().optional(),
+  title: z.string().optional(),
+  options: z.array(pollOptionSchema).optional(),
+  alignment: alignmentSchema,
+}).loose();
+
 // section-scaffold:content-schema
 /**
  * "empty" = the deliberate blank/spacer section type (see EMPTY in
@@ -508,6 +530,7 @@ export const sectionContentSchemaMap: Record<SectionTypeValue, z.ZodType> = {
   store: storeContentSchema,
   app_highlight: appHighlightContentSchema,
   spotify: spotifyContentSchema,
+  poll: pollContentSchema,
   // section-scaffold:content-map
   empty: emptyContentSchema,
   metadata: metadataContentSchema,

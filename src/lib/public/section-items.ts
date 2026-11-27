@@ -195,3 +195,23 @@ export const DEFAULT_SPAM_PROTECTION: SpamProtection = {
 export function toSpamProtection(input: unknown): SpamProtection {
   return isRecord(input) ? (input as SpamProtection) : DEFAULT_SPAM_PROTECTION;
 }
+
+/** One poll option handed to PollSection: a stable vote-key id and a non-empty label. */
+export interface PollOptionItem {
+  id: string;
+  label: string;
+}
+
+/**
+ * Poll options: kept only when the entry carries a non-empty string `id` (the stored
+ * vote key). The label falls back to the id so a half-filled option still renders.
+ */
+export function toPollOptions(input: unknown[] | undefined): PollOptionItem[] {
+  return (input ?? []).flatMap((item) => {
+    if (!isRecord(item)) return [];
+    const id = str(item.id);
+    if (!id) return [];
+    const label = str(item.label);
+    return [{ id, label: label && label.length > 0 ? label : id }];
+  });
+}

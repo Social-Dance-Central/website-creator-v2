@@ -33,7 +33,7 @@ describe("section-types deprecation", () => {
 });
 
 describe("section-types app-mode-only types", () => {
-  const FESTIVAL = ["schedule", "teams", "session_list", "page_menu", "app_highlight"];
+  const FESTIVAL = ["schedule", "teams", "session_list", "page_menu", "app_highlight", "poll"];
   const values = (appMode: boolean) => Object.values(sectionTypesByCategory(appMode)).flat().map((s) => s.value as string);
 
   it("marks the festival-app types, the page menu and the highlight app-mode-only", () => {
