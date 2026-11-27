@@ -1502,6 +1502,29 @@ describe("ManageApp: door, score and the points scanner (schemas 21-22)", () => 
     expect(await screen.findByRole("button", { name: /Team/ })).toBeInTheDocument();
   });
 
+  it("scopes special events to the viewed role: an admin viewing as Score sees only score-allowed ones (schema 33)", async () => {
+    const api = fakeApi(signed, people(), [], {
+      events: [
+        { id: "e1", name: "Admin Battle", points: 50, repeatable: false, scoreAllowed: false },
+        { id: "e2", name: "Open Battle", points: 7, repeatable: false, scoreAllowed: true },
+      ],
+    });
+    const user = userEvent.setup();
+    render(<ManageApp page={schedulePage} api={api} />);
+    const viewAs = await screen.findByTestId("view-as");
+    // As admin, the event picker lists every event.
+    await user.click(await screen.findByRole("button", { name: /^Points$/ }));
+    await user.click(await screen.findByRole("button", { name: /Special event/ }));
+    expect(await screen.findByRole("button", { name: /Admin Battle/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Open Battle/ })).toBeInTheDocument();
+    // View as Score (same admin session, so score_setup still returns both): only the
+    // score-allowed event is offered.
+    await user.click(within(viewAs).getByRole("button", { name: "Score" }));
+    await user.click(await screen.findByRole("button", { name: /Special event/ }));
+    expect(await screen.findByRole("button", { name: /Open Battle/ })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Admin Battle/ })).not.toBeInTheDocument();
+  });
+
   it("lets an admin set the points per class, add a special event and score it once per person", async () => {
     const api = fakeApi(signed, people());
     const user = userEvent.setup();

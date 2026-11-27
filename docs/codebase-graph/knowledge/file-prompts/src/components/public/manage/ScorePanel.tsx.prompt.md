@@ -6,7 +6,7 @@
   "path": "src/components/public/manage/ScorePanel.tsx",
   "purpose": "Points scanner of /manage (schemas 21-22): pick a room (its class open now, ±20 min of the start, is used) or a special event — every event for an admin, a score-allowed one (schema 32) for the score team — or, admins, the Team points screen (schema 27); scans go through the queue with their time.",
   "confidence": "verified",
-  "reviewed_hash": "d253f8053be4",
+  "reviewed_hash": "b6a67153916c",
   "symbols": {
     "entryLines": {
       "purpose": "Tone, big line and detail of a scan entry (scored, already, busy, closed, blocked, unknown, sending, not saved).",
@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/ScorePanel.tsx" language="tsx" blast_radius="medium" current_hash="d253f8053be4" review_status="verified">
+<file_context path="src/components/public/manage/ScorePanel.tsx" language="tsx" blast_radius="medium" current_hash="b6a67153916c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

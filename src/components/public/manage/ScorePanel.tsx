@@ -158,20 +158,23 @@ export function ScorePanel({ api, page, device, admin }: { api: OrganizerApi; pa
   const clock = useMemo(() => new Intl.DateTimeFormat(lang, { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone }), [lang, timeZone]);
   const when = (option: ScoreClassOption) => `${option.dayLabel} · ${clock.format(scoreWindow(option).opens)}`;
 
-  // The kept choice, found again (a room gone from the schedule, or an event for an admin viewing as score: none).
+  // The events this role may give: an admin, every event; a scorer (incl. an admin viewing as
+  // one) only the score-allowed ones. A real scorer's score_setup() is already scoped by the
+  // backend, but an admin's "View as" runs it under the admin session, so filter here too.
+  const events = useMemo(() => (setup?.events ?? []).filter((e) => admin || e.scoreAllowed === true), [setup, admin]);
+
+  // The kept choice, found again (a room gone from the schedule, or an event this role may no longer give: none).
   const place = useMemo<Place | null>(() => {
     if (saved?.kind === "room") {
       const room = rooms.find((r) => r.id === saved.roomId);
       return room ? { kind: "room", room } : null;
     }
     if (saved?.kind === "event") {
-      // The scanner's event list is already scoped (a scorer gets only score-allowed events),
-      // so a kept id the member may no longer give simply isn't found.
-      const event = setup?.events.find((e) => e.id === saved.eventId);
+      const event = events.find((e) => e.id === saved.eventId);
       return event ? { kind: "event", event } : null;
     }
     return null;
-  }, [saved, rooms, setup]);
+  }, [saved, rooms, events]);
 
   const [camera, setCamera] = useState(false);
   const [manual, setManual] = useState("");
@@ -337,7 +340,6 @@ export function ScorePanel({ api, page, device, admin }: { api: OrganizerApi; pa
 
   // ── Special events (admins; the score team for score-allowed ones) ──
   if (browsingEvents) {
-    const events = setup?.events ?? [];
     return (
       <div className="flex flex-col gap-3">
         {backButton(() => {
@@ -408,7 +410,7 @@ export function ScorePanel({ api, page, device, admin }: { api: OrganizerApi; pa
           </button>
         );
       })}
-      {(admin || (setup?.events.length ?? 0) > 0) && (
+      {(admin || events.length > 0) && (
         <button
           type="button"
           className={choiceButton}
