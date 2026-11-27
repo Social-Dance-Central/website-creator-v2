@@ -115,6 +115,8 @@ export interface PublicScheduleSession {
   background?: string;
   /** Points scoring. `0` = gives no points (dropped from the points scanner); unset = scorable. */
   points?: number;
+  /** A party: the scanner offers an arrival scan and a closing scan (schema 31). */
+  party?: boolean;
 }
 
 export interface PublicSchedule {
@@ -277,6 +279,7 @@ export function toSchedule(content: ScheduleContentInput, language?: string): Pu
       description: nonEmpty(item.description),
       background: nonEmpty(item.background),
       points: typeof item.points === "number" ? item.points : undefined,
+      party: item.party === true ? true : undefined,
     };
   });
   return {

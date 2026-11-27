@@ -278,6 +278,11 @@ export interface ScoredClass {
    *  (the schedule's per-session `points`, e.g. a Chore Challenge worth 4). Omitted
    *  (or undefined) = the normal class points. */
   points?: number;
+  /** Minutes before `start` the scan window opens (a party = 0). Omitted = the default 20. */
+  before?: number;
+  /** Minutes after `start` the scan window closes (a party arrival = 30, closing = 120).
+   *  Omitted = the default 20. */
+  after?: number;
 }
 
 /**
@@ -1185,6 +1190,10 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
         p_client_ref: clientRef,
         p_points: typeof cls.points === "number" ? cls.points : null,
       };
+      // A non-default scan window (a party, schema 31); omitting it keeps the project's
+      // default 20, so a normal class still matches a project not yet on schema 31.
+      if (typeof cls.before === "number" && cls.before !== 20) args.p_before = cls.before;
+      if (typeof cls.after === "number" && cls.after !== 20) args.p_after = cls.after;
       if (scannedAt) {
         try {
           return scoreAnswer(await scoreRpc("score_class", { ...args, p_scanned_at: scannedAt }));

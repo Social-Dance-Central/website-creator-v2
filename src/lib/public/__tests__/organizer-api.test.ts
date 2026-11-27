@@ -889,9 +889,13 @@ describe("schema 16: admins and staff; schema 21: door and score", () => {
     answer = json({ status: "scored", name: "Sam", team: null, points: 4, total: 19 });
     expect(await api.scoreClass("SC0RE001", { ...cls, points: 4 }, "ref-1b")).toMatchObject({ status: "scored", points: 4 });
     expect((JSON.parse(calls[2]?.init.body ?? "{}") as { p_points?: number }).p_points).toBe(4);
+    // A party scan sends its non-default window (schema 31: a closing scan, start → +120, no early scan).
+    answer = json({ status: "scored", name: "Sam", team: null, points: 1, total: 20 });
+    await api.scoreClass("SC0RE001", { ...cls, points: 1, before: 0, after: 120 }, "ref-1c");
+    expect(JSON.parse(calls[3]?.init.body ?? "{}")).toMatchObject({ p_points: 1, p_before: 0, p_after: 120 });
     answer = json({ status: "already", name: "Sam", points: 0, total: 65 });
     expect(await api.scoreEvent("SC0RE001", "e1", "ref-2")).toMatchObject({ status: "already" });
-    expect(JSON.parse(calls[3]?.init.body ?? "{}")).toEqual({ p_code: "SC0RE001", p_event_id: "e1", p_client_ref: "ref-2" });
+    expect(JSON.parse(calls[4]?.init.body ?? "{}")).toEqual({ p_code: "SC0RE001", p_event_id: "e1", p_client_ref: "ref-2" });
     answer = json({ status: "maybe" });
     await expect(api.scoreEvent("SC0RE001", "e1", "ref-3")).rejects.toMatchObject({ kind: "server" });
   });

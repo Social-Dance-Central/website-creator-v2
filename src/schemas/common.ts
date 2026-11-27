@@ -229,6 +229,10 @@ export const scheduleSessionSchema = z.object({
    *  tour). Unset (or any other value) = scorable with the festival's class
    *  points, like a normal class. */
   points: z.number().optional(),
+  /** A party: the points scanner offers it twice — an arrival scan (start → +30
+   *  min) and a closing scan (scheduled end → +2 h) — so a person scores `points`
+   *  on arriving and again at the end. Needs a start and an end time. */
+  party: z.boolean().optional(),
 }).loose();
 
 export const pricingTierSchema = z.object({
