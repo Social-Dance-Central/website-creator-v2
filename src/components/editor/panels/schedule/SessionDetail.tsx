@@ -154,6 +154,12 @@ export function SessionDetail({ session, content, allRoomsLabel, pageId, onBack,
             placeholder={t("Default")}
           />
         </FieldRow>
+        <ChromeSwitchRow
+          label={t("Party (two scan points)")}
+          help={t("Scored twice per person: on arriving (from the start, for 30 min) and again at the end (from the end time, for 2 hours as the night may run long). Each gives the points above. Needs a start and an end time.")}
+          checked={session.party === true}
+          onChange={(party) => { onChange({ party: party ? true : undefined }); }}
+        />
         <FieldRow label={t("Category")}>
           <Select
             value={categoryValue}

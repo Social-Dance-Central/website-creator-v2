@@ -1,4 +1,4 @@
--- Festival app backend — schema version 31: attendee poll votes ("Name the mascot").
+-- Festival app backend — schema version 32: attendee poll votes ("Name the mascot").
 --
 -- A `poll` section on a page asks a question and lists named options. A SIGNED-IN
 -- attendee account (not an anonymous session) casts one vote per poll, and may change
@@ -15,7 +15,7 @@
 
 begin;
 
-insert into public.app_schema_version (version) values (31) on conflict (version) do nothing;
+insert into public.app_schema_version (version) values (32) on conflict (version) do nothing;
 
 -- A real attendee ACCOUNT: signed in, non-anonymous, with an emailed-code (otp)
 -- session. Anonymous browsers and organizers' plain sessions are excluded, so only

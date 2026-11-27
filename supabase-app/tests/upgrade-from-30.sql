@@ -1,36 +1,33 @@
 -- After upgrade-from-30-fixture.sql and the full setup.sql (run twice): upgrading a live
--- schema-30 festival project to schema 31 (attendee poll votes).
+-- schema-30 festival project to schema 31 (a configurable class scan window).
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM public.app_schema_version WHERE version = 31) THEN
     RAISE EXCEPTION 'upgrade did not record schema 31';
   END IF;
-  -- Existing team and class points survive the re-run untouched.
+  -- The chosen class points are untouched.
   IF (SELECT class_points FROM public.points_settings WHERE id) <> 7 THEN
     RAISE EXCEPTION 'the upgrade changed the class points';
   END IF;
+  -- Existing team members keep their roles.
   IF (SELECT array_agg(email || ':' || role ORDER BY email) FROM public.app_organizers WHERE email LIKE 'upg-%')
-     IS DISTINCT FROM ARRAY['upg-admin@fest.test:admin', 'upg-score@fest.test:score'] THEN
+     IS DISTINCT FROM ARRAY['upg-admin@fest.test:admin', 'upg-doorscore@fest.test:door_score'] THEN
     RAISE EXCEPTION 'the upgrade changed existing roles';
   END IF;
-  -- The poll_votes table exists with RLS enabled.
-  IF NOT EXISTS (
-    SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
-    WHERE n.nspname = 'public' AND c.relname = 'poll_votes' AND c.relrowsecurity
-  ) THEN
-    RAISE EXCEPTION 'poll_votes is missing or has RLS disabled after upgrade';
+  -- score_class now takes the scan-window arguments, and the 9-arg version is gone.
+  IF to_regprocedure('public.score_class(text,text,text,text,timestamptz,timestamptz,uuid,timestamptz,int)') IS NOT NULL THEN
+    RAISE EXCEPTION 'the 9-argument score_class is still there';
   END IF;
-  -- The vote/upsert, admin tally and account-gate functions are present.
-  IF (SELECT count(DISTINCT p.proname) FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
-      WHERE n.nspname = 'public' AND p.proname IN ('cast_poll_vote', 'poll_vote_counts', 'is_app_account')) <> 3 THEN
-    RAISE EXCEPTION 'the poll vote functions are missing after upgrade';
-  END IF;
-  -- The per-attendee row cap trigger is wired to poll_votes.
   IF NOT EXISTS (
-    SELECT 1 FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid
-    WHERE c.relname = 'poll_votes' AND t.tgname = 'poll_votes_row_cap'
+    SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+    WHERE n.nspname = 'public' AND p.proname = 'score_class'
+      AND 'p_before' = ANY (p.proargnames) AND 'p_after' = ANY (p.proargnames)
   ) THEN
-    RAISE EXCEPTION 'poll_votes is missing the row-cap trigger';
+    RAISE EXCEPTION 'score_class is missing the scan-window arguments';
+  END IF;
+  IF (SELECT count(*) FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+      WHERE n.nspname = 'public' AND p.proname = 'score_class') <> 1 THEN
+    RAISE EXCEPTION 'expected exactly one score_class function after upgrade';
   END IF;
 END;
 $$;

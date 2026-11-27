@@ -913,7 +913,7 @@ SELECT test_support.assert_true(
   AND (SELECT updated_at = '2026-01-01T00:00:00Z' FROM public.live_scores_meta),
   'a publish that failed at its last write changed neither the points, the teams nor the publish time');
 
--- ── Poll votes (schema 31) ──────────────────────────────────────────────────
+-- ── Poll votes (schema 32) ──────────────────────────────────────────────────
 SELECT test_support.assert_true(
   has_table_privilege('authenticated', 'public.poll_votes', 'SELECT,INSERT,UPDATE,DELETE')
   AND NOT has_table_privilege('anon', 'public.poll_votes', 'SELECT,INSERT,UPDATE,DELETE'),
