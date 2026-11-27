@@ -421,14 +421,8 @@ const MANAGE_STRINGS = {
   tpPresetPoints: { en: "Points", es: "Puntos", ca: "Punts" },
   tpPresetAdd: { en: "Add button", es: "Añadir botón", ca: "Afegeix botó" },
   tpPresetRemove: { en: "Remove {name}", es: "Quitar {name}", ca: "Treu {name}" },
-  // Big-screen podium reveal (admins): a full-screen results ceremony for a laptop.
-  tpBigScreen: { en: "Big screen", es: "Pantalla grande", ca: "Pantalla gran" },
-  tpBigScreenHint: {
-    en: "Full-screen podium with an animated reveal",
-    es: "Podio a pantalla completa con revelación animada",
-    ca: "Podi a pantalla completa amb revelació animada",
-  },
   tpTotalLabel: { en: "points", es: "puntos", ca: "punts" },
+  // Public big-screen podium reveal (/podium): a full-screen results ceremony for a laptop.
   podiumTitle: { en: "Final results", es: "Resultado final", ca: "Resultat final" },
   podiumReveal: { en: "Reveal next", es: "Revelar siguiente", ca: "Revela el següent" },
   podiumReplay: { en: "Replay", es: "Repetir", ca: "Repeteix" },
