@@ -6,7 +6,7 @@
   "path": "src/lib/public/schedule.ts",
   "purpose": "Pure model for the festival-app Schedule section: normalize stored schedule content (levels, teams with points and WhatsApp group, artist photos, display flags) and derive day order, grid rows, columns, labels, initial day, filters.",
   "confidence": "verified",
-  "reviewed_hash": "9508fa6eae3b",
+  "reviewed_hash": "81d18d1c2832",
   "symbols": {
     "nonEmpty": {
       "purpose": "Trimmed string, or undefined when missing/blank.",
@@ -51,7 +51,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/schedule.ts" language="ts" blast_radius="high" current_hash="9508fa6eae3b" review_status="verified">
+<file_context path="src/lib/public/schedule.ts" language="ts" blast_radius="high" current_hash="81d18d1c2832" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

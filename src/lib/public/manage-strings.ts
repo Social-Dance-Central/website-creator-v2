@@ -380,6 +380,8 @@ const MANAGE_STRINGS = {
   scoreChange: { en: "Change", es: "Cambiar", ca: "Canvia" },
   scorePerScan: { en: "+{points} points per person", es: "+{points} puntos por persona", ca: "+{points} punts per persona" },
   scoreOncePerEvent: { en: "Once per person.", es: "Una vez por persona.", ca: "Un cop per persona." },
+  scoreArrival: { en: "Arrival", es: "Llegada", ca: "Arribada" },
+  scoreClosing: { en: "Closing", es: "Cierre", ca: "Tancament" },
   scoreManual: { en: "Or type the wristband or desk code", es: "O escribe el código de la pulsera o del mostrador", ca: "O escriu el codi de la polsera o del taulell" },
   scoreScored: { en: "+{points} for {name}", es: "+{points} para {name}", ca: "+{points} per a {name}" },
   scoreTotal: { en: "{total} points in total", es: "{total} puntos en total", ca: "{total} punts en total" },

@@ -120,7 +120,12 @@ export function ScorePanel({ api, page, device, admin }: { api: OrganizerApi; pa
   const lang = usePublicLanguageCode();
   const now = useClock();
   const timeZone = useMemo(() => scoreTimeZone(page.app_timezone), [page.app_timezone]);
-  const rooms = useMemo(() => scoreRooms(page.sections, { timeZone, language: lang }), [page.sections, timeZone, lang]);
+  const partyArrive = text("scoreArrival");
+  const partyClose = text("scoreClosing");
+  const rooms = useMemo(
+    () => scoreRooms(page.sections, { timeZone, language: lang, partyLabels: { arrive: partyArrive, close: partyClose } }),
+    [page.sections, timeZone, lang, partyArrive, partyClose],
+  );
   const teams = useMemo(
     () => scheduleFromSections(page.sections, { teams: true, mySchedule: false, timeZone, language: lang }).teams,
     [page.sections, timeZone, lang],
@@ -187,7 +192,7 @@ export function ScorePanel({ api, page, device, admin }: { api: OrganizerApi; pa
       queue.scan({
         kind: "class",
         code,
-        cls: { sessionRef: option.sessionRef, room: room.name, title: option.title, start: new Date(option.start).toISOString(), end: new Date(option.end).toISOString(), points: option.points },
+        cls: { sessionRef: option.sessionRef, room: room.name, title: option.title, start: new Date(option.start).toISOString(), end: new Date(option.end).toISOString(), points: option.points, before: option.before, after: option.after },
       });
     } else {
       queue.scan({ kind: "event", code, eventId: place.event.id, eventName: place.event.name });

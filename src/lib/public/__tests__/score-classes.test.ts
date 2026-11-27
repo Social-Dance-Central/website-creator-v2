@@ -76,6 +76,35 @@ describe("score-classes", () => {
     expect(roomA?.classes.map((c) => [c.sessionRef, c.points])).toEqual([["sched/chore", 4], ["sched/class", undefined]]);
   });
 
+  it("splits a party into an arrival scan (start→+30) and a closing scan (end→+120) with distinct refs", () => {
+    const withParty = [
+      {
+        id: "sched", type: "schedule", show: true, sort_order: 1,
+        content: {
+          days: [{ id: "fri", label: "Friday", date: "2026-11-27" }],
+          rooms: [{ id: "a", name: "Hall" }],
+          sessions: [
+            { id: "pty", dayId: "fri", roomId: "a", title: "Night Party", start: "23:00", end: "03:00", points: 1, party: true },
+          ],
+        },
+      },
+    ];
+    const [room] = scoreRooms(withParty, { timeZone: "Europe/Amsterdam", language: "en", partyLabels: { arrive: "Arrival", close: "Closing" } });
+    const classes = room?.classes ?? [];
+    expect(classes.map((c) => c.sessionRef)).toEqual(["sched/pty", "sched/pty:close"]);
+    const [arrival, closing] = classes;
+    if (!arrival || !closing) throw new Error("missing party scans");
+    // Arrival anchored at the 23:00 start (22:00Z), window 0→+30; closing at the 03:00 end (02:00Z next day), 0→+120.
+    expect(arrival).toMatchObject({ title: "Night Party · Arrival", points: 1, before: 0, after: 30, start: at("2026-11-27T22:00:00Z") });
+    expect(closing).toMatchObject({ title: "Night Party · Closing", points: 1, before: 0, after: 120, start: at("2026-11-28T02:00:00Z") });
+    expect(scoreWindow(arrival)).toEqual({ opens: at("2026-11-27T22:00:00Z"), closes: at("2026-11-27T22:30:00Z") });
+    expect(scoreWindow(closing)).toEqual({ opens: at("2026-11-28T02:00:00Z"), closes: at("2026-11-28T04:00:00Z") });
+    // No early scanning; the same person's arrival and closing scans are each open in turn.
+    expect(openClass(classes, at("2026-11-27T21:50:00Z"))).toBeUndefined();
+    expect(openClass(classes, at("2026-11-27T22:15:00Z"))?.sessionRef).toBe("sched/pty");
+    expect(openClass(classes, at("2026-11-28T03:30:00Z"))?.sessionRef).toBe("sched/pty:close");
+  });
+
   it("has no rooms without a schedule section", () => {
     expect(scoreRooms(undefined, { timeZone: "UTC" })).toEqual([]);
     expect(scoreRooms([{ id: "x", type: "hero" }], { timeZone: "UTC" })).toEqual([]);
@@ -89,7 +118,7 @@ describe("score-classes", () => {
     expect(openClass(roomB.classes, at("2026-11-27T09:10:00Z"))?.sessionRef).toBe("sched/s3");
     expect(openClass(roomB.classes, at("2026-11-27T09:50:00Z"))?.sessionRef).toBe("sched/s3");
     expect(openClass(roomB.classes, at("2026-11-27T09:51:00Z"))).toBeUndefined();
-    expect(scoreWindow({ start: at("2026-11-27T09:30:00Z") })).toEqual({ opens: at("2026-11-27T09:10:00Z"), closes: at("2026-11-27T09:50:00Z") });
+    expect(scoreWindow({ start: at("2026-11-27T09:30:00Z"), before: SCORE_WINDOW_MINUTES, after: SCORE_WINDOW_MINUTES })).toEqual({ opens: at("2026-11-27T09:10:00Z"), closes: at("2026-11-27T09:50:00Z") });
     // Back-to-back classes (09:00 and 10:00 UTC): each around its own start, nothing in between.
     expect(openClass(roomA.classes, at("2026-11-27T09:20:00Z"))?.sessionRef).toBe("sched/s1");
     expect(openClass(roomA.classes, at("2026-11-27T09:30:00Z"))).toBeUndefined();
