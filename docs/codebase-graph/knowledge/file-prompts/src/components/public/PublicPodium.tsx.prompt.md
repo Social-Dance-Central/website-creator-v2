@@ -6,10 +6,10 @@
   "path": "src/components/public/PublicPodium.tsx",
   "purpose": "The standalone /podium page of a published app: build the podium from the Schedule teams + live /api/live-scores totals and render the full-screen PodiumReveal (no sign-in).",
   "confidence": "verified",
-  "reviewed_hash": "255380de505c",
+  "reviewed_hash": "f7f728023c9d",
   "symbols": {
     "PublicPodium": {
-      "purpose": "Derive teams from pageData via scheduleFromSections, overlay live totals (useLiveTeams), wrap in the page's language and render PodiumReveal in bare mode (no controls, click-to-play 3rd→2nd→1st at 2s, app_podium_background image, no onClose → Close/Esc home).",
+      "purpose": "Derive teams from pageData via scheduleFromSections, overlay live totals (useLiveTeams), wrap in the page's language and render PodiumReveal in bare mode (no controls, click-to-play 3rd→2nd→1st at 2s, app_podium_background or, when unset, the app's hero_image, no onClose → Close/Esc home).",
       "confidence": "verified"
     }
   },
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/PublicPodium.tsx" language="tsx" blast_radius="medium" current_hash="255380de505c" review_status="verified">
+<file_context path="src/components/public/PublicPodium.tsx" language="tsx" blast_radius="medium" current_hash="f7f728023c9d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -33,7 +33,7 @@ so the prerender and the pre-mount client render match (hydration-safe).
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] PublicPodium (exported) — Derive teams from pageData via scheduleFromSections, overlay live totals (useLiveTeams), wrap in the page's language and render PodiumReveal in bare mode (no controls, click-to-play 3rd→2nd→1st at 2s, app_podium_background image, no onClose → Close/Esc home). [verified]
+- [fn] PublicPodium (exported) — Derive teams from pageData via scheduleFromSections, overlay live totals (useLiveTeams), wrap in the page's language and render PodiumReveal in bare mode (no controls, click-to-play 3rd→2nd→1st at 2s, app_podium_background or, when unset, the app's hero_image, no onClose → Close/Esc home). [verified]
 <!-- AUTO:END owns -->
 </owns>
 

@@ -144,12 +144,17 @@ export function buildAppSettingsGroups(page: Page, updatePage: (updates: Partial
         </FieldRow>
       )}
       {app.teams && (
-        <ImageUpload
-          label={t("Podium background (for the /podium big-screen reveal)")}
-          value={page.app_podium_background ?? ""}
-          onChange={(url) => { updatePage({ app_podium_background: url }); }}
-          pageId={page.id}
-        />
+        <>
+          <ImageUpload
+            label={t("Podium background (full-screen /podium reveal)")}
+            value={page.app_podium_background ?? ""}
+            onChange={(url) => { updatePage({ app_podium_background: url }); }}
+            pageId={page.id}
+          />
+          <PanelNote>
+            {t("A landscape image for the big-screen podium. Leave empty to reuse the app’s background (Hero image).")}
+          </PanelNote>
+        </>
       )}
       <PanelNote>
         {t("Page titles and their glow: Pages → a page → Page title.")}
