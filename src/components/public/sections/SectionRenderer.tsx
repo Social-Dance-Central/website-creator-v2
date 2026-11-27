@@ -40,6 +40,7 @@ import {
   toFormFields,
   toHighlightItems,
   toLinkItems,
+  toPollOptions,
   toPricingTiers,
   toSpamProtection,
   toTestimonialItems,
@@ -80,6 +81,7 @@ import {
   StoreSection,
   AppHighlightSection,
   SpotifySection,
+  PollSection,
   // section-scaffold:public-import
 } from "./section-loaders";
 
@@ -542,6 +544,22 @@ export function SectionRenderer({
             size={readStr(c, "spotifySize")}
             theme={readStr(c, "spotifyTheme")}
             alignment={readStr(c, "spotifyAlignment")}
+          />
+        );
+      }
+
+      case SECTION_TYPE.POLL: {
+        const c = sectionFields(section, type);
+        return (
+          <PollSection
+            pollId={readStr(c, "poll_id")}
+            question={readStr(c, "question")}
+            title={readStr(c, "title")}
+            alignment={readStr(c, "alignment")}
+            options={toPollOptions(readArr(c, "options"))}
+            backend={app.backend}
+            accountsEnabled={app.accounts}
+            isPreview={isPreview}
           />
         );
       }

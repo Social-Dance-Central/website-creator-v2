@@ -417,6 +417,13 @@ export interface PushStats {
   stale: number;
 }
 
+/** One option's live vote count for the Stats tab (schema 31). */
+export interface PollTally {
+  pollId: string;
+  optionId: string;
+  votes: number;
+}
+
 const ANNOUNCEMENT_DELIVERY_COLUMNS = "created_at,sent_at,announcement_deliveries(sent,failed,finished_at)";
 /**
  * The announcement columns, newest schema first: a project before schema 25 has no house
@@ -1248,6 +1255,31 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
     },
 
     /** The team-points presets and every team's current scoreboard total (admins, schema 27; `needs_setup` before it). */
+    /**
+     * Live per-option poll tallies for the Stats tab (admins, schema 31). Only options
+     * with at least one vote are returned; a project not yet on schema 31 (no function)
+     * yields an empty list rather than an error, so the Stats block just shows nothing.
+     */
+    async pollResults(): Promise<PollTally[]> {
+      let data: unknown;
+      try {
+        data = (await rest("/rpc/poll_vote_counts", { method: "POST", body: "{}" })).data;
+      } catch (err) {
+        if (isMissingFunction(err)) return [];
+        throw err;
+      }
+      if (!Array.isArray(data)) return [];
+      return data.flatMap((row) => {
+        if (typeof row !== "object" || row === null) return [];
+        const r = row as Record<string, unknown>;
+        const pollId = typeof r.poll_id === "string" ? r.poll_id : null;
+        const optionId = typeof r.option_id === "string" ? r.option_id : null;
+        const votes = typeof r.votes === "number" ? r.votes : Number(r.votes);
+        if (!pollId || !optionId || !Number.isFinite(votes)) return [];
+        return [{ pollId, optionId, votes }];
+      });
+    },
+
     async teamPointsSetup(): Promise<TeamPointsSetup> {
       const data = (await scoreRpc("team_points_setup", {})) as { presets?: unknown; teams?: unknown } | null;
       const presets = Array.isArray(data?.presets) ? (data.presets as TeamPreset[]) : [];

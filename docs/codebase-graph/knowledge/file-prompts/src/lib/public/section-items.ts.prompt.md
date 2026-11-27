@@ -6,7 +6,7 @@
   "path": "src/lib/public/section-items.ts",
   "purpose": "Normalize a public section's stored list items (highlights, links, tiers, form fields) into typed items once, at the SectionRenderer boundary.",
   "confidence": "verified",
-  "reviewed_hash": "06222421ea78",
+  "reviewed_hash": "2899189bc568",
   "symbols": {
     "DEFAULT_SPAM_PROTECTION": {
       "purpose": "the honeypot + time-check defaults applied when a form stores no usable config",
@@ -67,7 +67,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/section-items.ts" language="ts" blast_radius="high" current_hash="06222421ea78" review_status="verified">
+<file_context path="src/lib/public/section-items.ts" language="ts" blast_radius="high" current_hash="2899189bc568" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -89,6 +89,7 @@ Introduced by audit T4. Ten section components each hand-rolled the same kind of
 - [fn] toCustomDetails (exported) — keeps any object row - every custom-detail field is optional [verified]
 - [fn] toFormFields (exported) — keeps entries carrying an `id`, deliberately tolerating an unknown field `type` [verified]
 - [fn] toSpamProtection (exported) — returns the stored spam-protection config or the honeypot + time-check defaults [verified]
+- [fn] toPollOptions (exported) — Poll options: kept only when the entry carries a non-empty string `id` (the stored vote key). [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -106,6 +107,7 @@ Introduced by audit T4. Ten section components each hand-rolled the same kind of
 - <- src/components/public/sections/DownloadsSection.tsx (imports, medium)
 - <- src/components/public/sections/FormSection.tsx (imports, medium)
 - <- src/components/public/sections/LinksSection.tsx (imports, medium)
+- <- src/components/public/sections/PollSection.tsx (imports, medium)
 - <- src/components/public/sections/PricingSection.tsx (imports, medium)
 - <- src/components/public/sections/SectionRenderer.tsx (imports, medium)
 - <- src/components/public/sections/TestimonialsSection.tsx (imports, medium)

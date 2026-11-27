@@ -1,29 +1,36 @@
 -- After upgrade-from-31-fixture.sql and the full setup.sql (run twice): upgrading a live
--- schema-31 festival project to schema 32 (a special event can let the score team give its points).
+-- schema-31 festival project to schema 32 (attendee poll votes).
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM public.app_schema_version WHERE version = 32) THEN
     RAISE EXCEPTION 'upgrade did not record schema 32';
   END IF;
-  -- The chosen class points are untouched.
+  -- Existing team and class points survive the re-run untouched.
   IF (SELECT class_points FROM public.points_settings WHERE id) <> 7 THEN
     RAISE EXCEPTION 'the upgrade changed the class points';
   END IF;
-  -- Existing team members keep their roles.
   IF (SELECT array_agg(email || ':' || role ORDER BY email) FROM public.app_organizers WHERE email LIKE 'upg-%')
-     IS DISTINCT FROM ARRAY['upg-admin@fest.test:admin', 'upg-doorscore@fest.test:door_score'] THEN
+     IS DISTINCT FROM ARRAY['upg-admin@fest.test:admin', 'upg-score@fest.test:score'] THEN
     RAISE EXCEPTION 'the upgrade changed existing roles';
   END IF;
-  -- The new flag exists and existing events stay admin-only (score_allowed defaults false).
-  IF (SELECT bool_or(score_allowed) FROM public.points_events WHERE name = 'Old Battle') IS DISTINCT FROM false THEN
-    RAISE EXCEPTION 'the upgrade did not default existing events to admin-only';
+  -- The poll_votes table exists with RLS enabled.
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+    WHERE n.nspname = 'public' AND c.relname = 'poll_votes' AND c.relrowsecurity
+  ) THEN
+    RAISE EXCEPTION 'poll_votes is missing or has RLS disabled after upgrade';
   END IF;
-  -- save_points_event now takes the score-allowed argument, and the 4-argument version is gone.
-  IF to_regprocedure('public.save_points_event(uuid,text,int,boolean)') IS NOT NULL THEN
-    RAISE EXCEPTION 'the 4-argument save_points_event is still there';
+  -- The vote/upsert, admin tally and account-gate functions are present.
+  IF (SELECT count(DISTINCT p.proname) FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+      WHERE n.nspname = 'public' AND p.proname IN ('cast_poll_vote', 'poll_vote_counts', 'is_app_account')) <> 3 THEN
+    RAISE EXCEPTION 'the poll vote functions are missing after upgrade';
   END IF;
-  IF to_regprocedure('public.save_points_event(uuid,text,int,boolean,boolean)') IS NULL THEN
-    RAISE EXCEPTION 'save_points_event is missing the score-allowed argument';
+  -- The per-attendee row cap trigger is wired to poll_votes.
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid
+    WHERE c.relname = 'poll_votes' AND t.tgname = 'poll_votes_row_cap'
+  ) THEN
+    RAISE EXCEPTION 'poll_votes is missing the row-cap trigger';
   END IF;
 END;
 $$;

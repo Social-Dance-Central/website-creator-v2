@@ -1,4 +1,4 @@
--- Festival app backend — schema version 32: a special event can let the score team give its points.
+-- Festival app backend — schema version 33: a special event can let the score team give its points.
 --
 -- Special events (schema 21, `points_events`) were scored by admins only: `score_event()` was
 -- gated on `is_app_organizer()`, and `score_setup()` returned the event list to admins alone, so
@@ -18,7 +18,7 @@
 
 begin;
 
-insert into public.app_schema_version (version) values (32) on conflict (version) do nothing;
+insert into public.app_schema_version (version) values (33) on conflict (version) do nothing;
 
 -- ── 1. The flag on the event ────────────────────────────────────────────────
 alter table public.points_events add column if not exists score_allowed boolean not null default false;

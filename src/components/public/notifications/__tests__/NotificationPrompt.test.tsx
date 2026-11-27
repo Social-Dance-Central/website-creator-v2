@@ -47,6 +47,7 @@ function fireInstallEvent() {
 describe("NotificationPrompt vs the install banner", () => {
   beforeEach(() => {
     localStorage.clear();
+    sessionStorage.clear();
     delete window.__sdcInstallPrompt;
     vi.spyOn(navigator, "userAgent", "get").mockReturnValue(ANDROID);
     vi.stubGlobal("matchMedia", (query: string) => ({ matches: false, media: query, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
@@ -126,6 +127,7 @@ function cookieBanner() {
 describe("the cookie banner goes first among the bottom cards", () => {
   beforeEach(() => {
     localStorage.clear();
+    sessionStorage.clear();
     delete window.__sdcInstallPrompt;
     (window as unknown as { posthog?: unknown }).posthog = { set_config: vi.fn(), opt_in_capturing: vi.fn(), opt_out_capturing: vi.fn(), reset: vi.fn() };
     vi.spyOn(navigator, "userAgent", "get").mockReturnValue(ANDROID);

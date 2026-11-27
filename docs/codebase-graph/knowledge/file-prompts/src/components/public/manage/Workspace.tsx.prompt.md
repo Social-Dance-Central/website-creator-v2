@@ -6,7 +6,7 @@
   "path": "src/components/public/manage/Workspace.tsx",
   "purpose": "Signed-in /manage by role: score → the points scanner only; door → Scan + Attendees; door_score (schema 29) → Scan + Attendees + Points (score scanner, no events/settings); admin → also Stats, Points, Announcements and Team tabs, with View as Admin/Door/Score/Door + Score kept on the phone.",
   "confidence": "verified",
-  "reviewed_hash": "ffd637d9f265",
+  "reviewed_hash": "49c5a44111b6",
   "symbols": {
     "ListWorkspace": {
       "purpose": "Door, door + score and admin: derives the shared maps from useManageData, passes its queued api to the tabs, shows SyncStatus and the tab switch (Points and Team for admins; Points alone for door + score via canScore).",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/Workspace.tsx" language="tsx" blast_radius="medium" current_hash="ffd637d9f265" review_status="verified">
+<file_context path="src/components/public/manage/Workspace.tsx" language="tsx" blast_radius="medium" current_hash="49c5a44111b6" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
