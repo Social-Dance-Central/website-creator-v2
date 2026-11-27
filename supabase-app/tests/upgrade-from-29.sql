@@ -9,9 +9,10 @@ BEGIN
   IF (SELECT class_points FROM public.points_settings WHERE id) <> 7 THEN
     RAISE EXCEPTION 'the upgrade changed the class points';
   END IF;
-  -- Existing team members keep their roles.
+  -- Existing team members keep their roles — including a door_score member, which the
+  -- re-run of the schema-16/21 constraints must not reject.
   IF (SELECT array_agg(email || ':' || role ORDER BY email) FROM public.app_organizers WHERE email LIKE 'upg-%')
-     IS DISTINCT FROM ARRAY['upg-admin@fest.test:admin', 'upg-score@fest.test:score'] THEN
+     IS DISTINCT FROM ARRAY['upg-admin@fest.test:admin', 'upg-doorscore@fest.test:door_score', 'upg-score@fest.test:score'] THEN
     RAISE EXCEPTION 'the upgrade changed existing roles';
   END IF;
   -- score_class now takes a per-session points override, and the old overload is gone.

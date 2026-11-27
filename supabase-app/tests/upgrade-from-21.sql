@@ -8,9 +8,9 @@ BEGIN
   IF to_regprocedure('public.score_class(text,text,text,text,timestamptz,timestamptz,uuid)') IS NOT NULL THEN
     RAISE EXCEPTION 'the 7-argument score_class is still there';
   END IF;
-  IF to_regprocedure('public.score_class(text,text,text,text,timestamptz,timestamptz,uuid,timestamptz)') IS NULL
-     OR has_function_privilege('anon', 'public.score_class(text,text,text,text,timestamptz,timestamptz,uuid,timestamptz)', 'EXECUTE')
-     OR NOT has_function_privilege('authenticated', 'public.score_class(text,text,text,text,timestamptz,timestamptz,uuid,timestamptz)', 'EXECUTE') THEN
+  IF to_regprocedure('public.score_class(text,text,text,text,timestamptz,timestamptz,uuid,timestamptz,int)') IS NULL
+     OR has_function_privilege('anon', 'public.score_class(text,text,text,text,timestamptz,timestamptz,uuid,timestamptz,int)', 'EXECUTE')
+     OR NOT has_function_privilege('authenticated', 'public.score_class(text,text,text,text,timestamptz,timestamptz,uuid,timestamptz,int)', 'EXECUTE') THEN
     RAISE EXCEPTION 'score_class is missing, open to anon or closed to signed-in sessions';
   END IF;
   IF NOT EXISTS (SELECT 1 FROM public.points_awards WHERE kind = 'class' AND session_ref = 'sched/s1' AND points = 10)

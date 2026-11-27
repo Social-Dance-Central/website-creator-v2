@@ -7,6 +7,8 @@ BEGIN
   END IF;
 END;
 $$;
+-- A door_score member (schema 29): the full setup.sql re-run must not re-validate this row
+-- against the schema-16/21 role sets, which predate door_score.
 INSERT INTO public.app_organizers (email, role) VALUES
-  ('upg-admin@fest.test', 'admin'), ('upg-score@fest.test', 'score');
+  ('upg-admin@fest.test', 'admin'), ('upg-score@fest.test', 'score'), ('upg-doorscore@fest.test', 'door_score');
 UPDATE public.points_settings SET class_points = 7 WHERE id;
