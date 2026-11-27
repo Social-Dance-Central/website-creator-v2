@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/hooks/public/use-live-scores.ts",
-  "purpose": "Overlay live team points (Publish scores) on the baked scoreboard teams in an installed app: polls /api/live-scores, newest-after-build wins, offline cache.",
+  "purpose": "Overlay live team points on the baked scoreboard teams in an installed app: polls /api/live-scores, newest-after-build wins, offline cache; a team scores its scoreboard total plus its members' personal points (schema 34 `members`).",
   "confidence": "verified",
-  "reviewed_hash": "9c7640f98586",
+  "reviewed_hash": "683f5376ad4d",
   "symbols": {
     "appRuntime": {
       "purpose": "Read the window.__SDC_APP__ object index.html bakes for installed apps (null in the editor and on websites).",
@@ -14,6 +14,10 @@
     },
     "readStored": {
       "purpose": "Last accepted scores JSON from localStorage (sdc:live-scores), parsed; null when absent/invalid.",
+      "confidence": "verified"
+    },
+    "teamMemberPoints": {
+      "purpose": "Team id → members' personal points: matches each lower-cased team name in `members` to a team via findTeam (id/name/fullName); unmatched names count for nobody. Shared with /manage TeamPointsPanel.",
       "confidence": "verified"
     },
     "useLiveTeams": {
@@ -27,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-live-scores.ts" language="ts" blast_radius="medium" current_hash="9c7640f98586" review_status="verified">
+<file_context path="src/hooks/public/use-live-scores.ts" language="ts" blast_radius="medium" current_hash="683f5376ad4d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -38,7 +42,8 @@ Producer: server/web/routes/live-scores.ts → R2 → server.js /api/live-scores
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] parseLiveScores (exported) — The scores JSON (`{ v, updatedAt, points }`), or null when it is not usable. [docstring]
-- [fn] applyLiveScores (exported) — `teams` with their live points; teams the scores don't mention keep theirs. [docstring]
+- [fn] teamMemberPoints (exported) — Team id → members' personal points: matches each lower-cased team name in `members` to a team via findTeam (id/name/fullName); unmatched names count for nobody. Shared with /manage TeamPointsPanel. [verified]
+- [fn] applyLiveScores (exported) — `teams` with their live points: the scoreboard total (teams the scores don't mention keep theirs) plus their members' personal points. [docstring]
 - [fn] appRuntime — Read the window.__SDC_APP__ object index.html bakes for installed apps (null in the editor and on websites). [verified]
 - [fn] readStored — Last accepted scores JSON from localStorage (sdc:live-scores), parsed; null when absent/invalid. [verified]
 - [fn] useLiveTeams (exported) — Return teams with live points; active only when window.__SDC_APP__.liveScores; polls every 15s while visible and on foreground. [verified]
@@ -47,11 +52,13 @@ Producer: server/web/routes/live-scores.ts → R2 → server.js /api/live-scores
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/public/account/account-ui.ts::findTeam (calls, medium)
 - -> src/lib/public/foreground-events.ts::listenForeground (calls, medium)
 - -> src/lib/public/timeout-signal.ts (calls, medium)
 - -> src/lib/public/timeout-signal.ts::timeoutSignal (calls, medium)
 - -> src/lib/storage.ts::readStorageString (calls, medium)
 - -> src/lib/storage.ts::writeStorageString (calls, medium)
+- -> src/components/public/account/account-ui.ts (imports, medium)
 - -> src/lib/public/foreground-events.ts (imports, medium)
 - -> src/lib/public/schedule.ts (imports, medium)
 - -> src/lib/public/timeout-signal.ts (imports, medium)
@@ -63,8 +70,10 @@ Producer: server/web/routes/live-scores.ts → R2 → server.js /api/live-scores
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/AppScoreboard.tsx::AppScoreboard (calls, medium)
+- <- src/components/public/manage/TeamPointsPanel.tsx::TeamPointsPanel (calls, medium)
 - <- src/components/public/PublicPodium.tsx::PublicPodium (calls, medium)
 - <- src/components/public/AppScoreboard.tsx (imports, medium)
+- <- src/components/public/manage/TeamPointsPanel.tsx (imports, medium)
 - <- src/components/public/PublicPodium.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
@@ -80,13 +89,14 @@ Producer: server/web/routes/live-scores.ts → R2 → server.js /api/live-scores
 - No fetch unless window.__SDC_APP__.liveScores === true (set by generateIndexHtml only for app_mode + Teams & scores + R2): the editor preview always shows the editor's own points.
 - Scores with updatedAt <= builtAt are ignored so a newer full publish is never undone; later polls never move backwards (latest guard).
 - Live data is applied in an effect, after hydration — first render equals the prerendered HTML.
-- Teams missing from the scores keep their baked points.
+- Teams missing from the scores keep their baked points; members' points (schema 34) are ADDED on top of the scoreboard (or baked) total, never replace it.
+- `members` keys are lower-cased, trimmed `attendees.team` names (team_member_points()), matched like a person's team everywhere (findTeam).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- parseLiveScores is the compatibility boundary for every installed app; keep accepting `{updatedAt: ISO string, points}`.
+- parseLiveScores is the compatibility boundary for every installed app; keep accepting `{updatedAt: ISO string, points}` (`members` optional: absent from the CDN copy and pre-34 projects).
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -95,7 +105,7 @@ Producer: server/web/routes/live-scores.ts → R2 → server.js /api/live-scores
 - src/hooks/public/__tests__/use-live-scores.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-__tests__/use-live-scores.test.ts: parse/apply, inactive outside an app, applies + stores newer scores, ignores pre-build scores, offline falls back to localStorage.
+__tests__/use-live-scores.test.ts: parse/apply (incl. members by name/fullName/id), inactive outside an app, applies + stores newer scores, ignores pre-build scores, offline falls back to localStorage.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

@@ -329,4 +329,61 @@ SELECT test_support.act_org();
 DELETE FROM public.live_scores WHERE team_id IN ('reds', 'blues');
 RESET ROLE;
 
-SELECT 'app door + score roles (schema 21), team groups (schema 24) and team points (schema 27) tests passed';
+-- ── A team's score includes its members' points (schema 34) ─────────────────
+DO $$
+BEGIN
+  PERFORM test_support.assert_true(
+    has_function_privilege('anon', 'public.team_member_points()', 'EXECUTE')
+    AND has_function_privilege('authenticated', 'public.team_member_points()', 'EXECUTE'),
+    'anyone reads the members'' points, like the public scoreboard');
+  PERFORM test_support.assert_true(
+    NOT has_function_privilege('anon', 'public.app_stamp_live_scores()', 'EXECUTE')
+    AND NOT has_function_privilege('authenticated', 'public.app_stamp_live_scores()', 'EXECUTE')
+    AND NOT has_function_privilege('authenticated', 'public.app_live_scores_meta_forward()', 'EXECUTE'),
+    'the trigger functions are not callable');
+END;
+$$;
+INSERT INTO public.attendees (name, team) VALUES
+  ('Mia Member', 'Green House'), ('Max Member', ' green HOUSE '), ('Noa Nobody', NULL), ('Eve Empty', '  ');
+INSERT INTO public.live_scores_meta (id, updated_at) VALUES (1, now() - interval '1 hour')
+  ON CONFLICT (id) DO UPDATE SET updated_at = excluded.updated_at;
+CREATE TEMP TABLE stamp AS SELECT updated_at AS at FROM public.live_scores_meta WHERE id = 1;
+GRANT SELECT, UPDATE ON stamp TO PUBLIC;
+-- Awards to people with a team add up per lower-cased, trimmed team name; no team counts for nobody.
+INSERT INTO public.points_awards (attendee_id, points, reason) VALUES
+  (test_support.person('Mia Member'), 5, 'Class'), (test_support.person('Max Member'), 3, 'Class'),
+  (test_support.person('Noa Nobody'), 9, 'Class'), (test_support.person('Eve Empty'), 9, 'Class');
+SELECT test_support.assert_true((public.team_member_points() -> 'green house')::int = 8 AND NOT (public.team_member_points() ? ''),
+  'the members'' points add up per team name: ' || public.team_member_points()::text);
+SELECT test_support.assert_true((SELECT updated_at > (SELECT at FROM stamp) FROM public.live_scores_meta WHERE id = 1),
+  'a new award stamps the scoreboard time');
+UPDATE stamp SET at = (SELECT updated_at FROM public.live_scores_meta WHERE id = 1);
+-- A person changing team moves their points, and stamps the time.
+UPDATE public.attendees SET team = 'Red House' WHERE id = test_support.person('Max Member');
+SELECT test_support.assert_true((public.team_member_points() -> 'green house')::int = 5 AND (public.team_member_points() -> 'red house')::int = 3,
+  'a team change moves the person''s points: ' || public.team_member_points()::text);
+SELECT test_support.assert_true((SELECT updated_at > (SELECT at FROM stamp) FROM public.live_scores_meta WHERE id = 1),
+  'a team change stamps the scoreboard time');
+UPDATE stamp SET at = (SELECT updated_at FROM public.live_scores_meta WHERE id = 1);
+-- A removed award leaves the sum (a team at 0 is left out) and stamps the time.
+DELETE FROM public.points_awards WHERE attendee_id = test_support.person('Max Member');
+SELECT test_support.assert_true(NOT (public.team_member_points() ? 'red house'), 'a removed award leaves the team''s sum');
+SELECT test_support.assert_true((SELECT updated_at > (SELECT at FROM stamp) FROM public.live_scores_meta WHERE id = 1),
+  'a removed award stamps the scoreboard time');
+UPDATE stamp SET at = (SELECT updated_at FROM public.live_scores_meta WHERE id = 1);
+-- The scoreboard time never goes back.
+UPDATE public.live_scores_meta SET updated_at = now() - interval '1 day' WHERE id = 1;
+SELECT test_support.assert_true((SELECT updated_at > (SELECT at FROM stamp) FROM public.live_scores_meta WHERE id = 1),
+  'the scoreboard time only moves forward');
+-- Anyone reads the sums; the admin's team points screen gets them too.
+SET ROLE anon;
+SELECT test_support.assert_true((public.team_member_points() -> 'green house')::int = 5, 'anon reads the members'' points');
+RESET ROLE;
+SET ROLE authenticated;
+SELECT test_support.act_org();
+SELECT test_support.assert_true((public.team_points_setup() -> 'members' -> 'green house')::int = 5, 'team_points_setup returns the members'' points');
+RESET ROLE;
+DELETE FROM public.attendees WHERE name IN ('Mia Member', 'Max Member', 'Noa Nobody', 'Eve Empty');
+DROP TABLE stamp;
+
+SELECT 'app door + score roles (schema 21), team groups (schema 24), team points (schema 27) and members'' points (schema 34) tests passed';

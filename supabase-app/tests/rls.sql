@@ -888,7 +888,10 @@ SET ROLE authenticated;
 SELECT test_support.act('a0000000-0000-4000-8000-000000000003', false);
 SELECT public.publish_live_scores('{"red": 1, "blue": 2}'::jsonb);
 RESET ROLE;
+-- A known time to compare with (the schema-34 trigger never lets the time go back: off for this write).
+ALTER TABLE public.live_scores_meta DISABLE TRIGGER live_scores_meta_forward;
 UPDATE public.live_scores_meta SET updated_at = '2026-01-01T00:00:00Z';
+ALTER TABLE public.live_scores_meta ENABLE TRIGGER live_scores_meta_forward;
 CREATE FUNCTION test_support.refuse_meta() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
   RAISE EXCEPTION 'meta write refused (test)' USING ERRCODE = 'P0099';

@@ -950,6 +950,18 @@ describe("schema 16: admins and staff; schema 21: door and score", () => {
   });
 });
 
+describe("schema 34: team points setup carries the members' points", () => {
+  it("parses members per team name and drops non-numeric ones; a schema-33 answer has none", async () => {
+    signedIn();
+    let answer = json({ presets: [], teams: [{ team_id: "red", points: 10 }], members: { "red house": 7, bad: "x" } });
+    const { fn } = fetchMock(() => answer);
+    const api = createOrganizerApi(backend, { fetch: fn });
+    expect(await api.teamPointsSetup()).toEqual({ presets: [], teams: [{ teamId: "red", points: 10 }], members: { "red house": 7 } });
+    answer = json({ presets: [], teams: [] });
+    expect(await api.teamPointsSetup()).toEqual({ presets: [], teams: [], members: {} });
+  });
+});
+
 describe("schema 17: only an admin unlinks an app account", () => {
   it("unlinks through organizer_unlink_account and maps a staff refusal", async () => {
     signedIn();

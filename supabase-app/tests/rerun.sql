@@ -54,12 +54,14 @@ SELECT test_support.assert_true(
   'schema 13 publish function, its grants and the published scores survive re-running the setup');
 -- Schema 14: the legacy-ticket copy is one-time (rls.sql's TT-100x were entered after the
 -- first setup, so they never become tickets); refs are stable; the attendee triggers are
--- the schema-14 ones; organizers keep the kind column.
+-- the schema-14 ones (plus schema 34's scoreboard stamp on a team change); organizers keep
+-- the kind column.
 SELECT test_support.assert_true(
   NOT EXISTS (SELECT 1 FROM public.tickets WHERE source = 'manual')
   AND (SELECT ref FROM public.attendees WHERE name = 'Maria Garcia') = (SELECT value FROM test_support.vars WHERE name = 'maria_ref')
   AND pg_get_functiondef('public.attendees_before_write()'::regprocedure) LIKE '%wristband_blocks%'
-  AND (SELECT count(*) = 2 FROM pg_trigger WHERE tgrelid = 'public.attendees'::regclass AND NOT tgisinternal)
+  AND (SELECT count(*) = 3 FROM pg_trigger WHERE tgrelid = 'public.attendees'::regclass AND NOT tgisinternal)
+  AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgrelid = 'public.attendees'::regclass AND tgname = 'attendees_team_stamp_live_scores')
   AND has_column_privilege('authenticated', 'public.attendees', 'kind', 'INSERT,UPDATE')
   AND NOT has_column_privilege('authenticated', 'public.attendees', 'user_id', 'INSERT,UPDATE')
   AND (SELECT count(*) = 1 FROM pg_constraint WHERE conname = 'attendees_ref_format'),

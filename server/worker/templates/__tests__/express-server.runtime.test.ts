@@ -745,10 +745,14 @@ describe("express-server runtime: /api/live-scores", () => {
 
   describe("from the festival project (a valid app backend)", () => {
     const LIVE_BACKEND: AppBackendServerConfig = { ...BACKEND, notifications: false, liveScores: true };
-    /** A fake festival project serving live_scores + live_scores_meta to the anon key. */
-    const project = (meta: unknown[], rows: unknown[], status = 200) => (call: Call) => {
+    /**
+     * A fake festival project serving live_scores + live_scores_meta to the anon key; `members`
+     * answers team_member_points() (schema 34), else the function is missing (404, schema 33).
+     */
+    const project = (meta: unknown[], rows: unknown[], status = 200, members?: Record<string, unknown>) => (call: Call) => {
       if (call.url.includes("/rest/v1/live_scores_meta?")) return json(meta, status);
       if (call.url.includes("/rest/v1/live_scores?")) return json(rows, status);
+      if (call.url.endsWith("/rest/v1/rpc/team_member_points")) return members ? json(members, status) : json({ code: "PGRST202" }, 404);
       return json({ error: "unexpected outbound call" }, 500);
     };
 
@@ -766,10 +770,11 @@ describe("express-server runtime: /api/live-scores", () => {
       expect(res.headers["content-type"]).toContain("application/json");
       expect(res.body).toEqual({ v: 1, updatedAt: "2026-11-05T20:00:00.123Z", points: { red: 12, blue: 7.5 } });
       await Promise.all([site.api.get("/api/live-scores"), site.api.get("/api/live-scores")]);
-      // One read = the publish time, the points, the publish time again (a seqlock), once.
+      // One read = the publish time, the points, the members' points, the publish time again (a seqlock), once.
       expect(site.calls.map((c) => c.url.replace(SUPABASE, ""))).toEqual([
         "/rest/v1/live_scores_meta?select=updated_at&id=eq.1",
         "/rest/v1/live_scores?select=team_id,points&order=team_id.asc&limit=1000",
+        "/rest/v1/rpc/team_member_points",
         "/rest/v1/live_scores_meta?select=updated_at&id=eq.1",
       ]);
       for (const call of site.calls) {
@@ -779,7 +784,30 @@ describe("express-server runtime: /api/live-scores", () => {
       }
       clockOffset = 6000;
       await site.api.get("/api/live-scores");
-      expect(site.calls).toHaveLength(6);
+      expect(site.calls).toHaveLength(8);
+    });
+
+    it("adds the members' points per team name (schema 34); any failure but a missing function keeps the last copy", async () => {
+      clockOffset = 0;
+      const META = [{ updated_at: "2026-11-05T20:00:00+00:00" }];
+      const site = await startSite({
+        appBackend: LIVE_BACKEND,
+        handler: project(META, [{ team_id: "red", points: 12 }], 200, { eledancers: 30, spinvokers: "4", bad: "x" }),
+      });
+      const first = await site.api.get("/api/live-scores");
+      expect(first.body).toEqual({ v: 1, updatedAt: "2026-11-05T20:00:00.000Z", points: { red: 12 }, members: { eledancers: 30, spinvokers: 4 } });
+
+      // The members' read fails (not a missing function): never a copy without them.
+      site.setHandler((call) => (call.url.endsWith("/rest/v1/rpc/team_member_points")
+        ? json({ message: "boom" }, 500)
+        : project([{ updated_at: "2026-11-05T20:05:00+00:00" }], [{ team_id: "red", points: 13 }])(call)));
+      clockOffset = 6000;
+      expect((await site.api.get("/api/live-scores")).body).toEqual(first.body);
+
+      // A project before schema 34 (no such function): the scoreboard alone.
+      site.setHandler(project([{ updated_at: "2026-11-05T20:05:00+00:00" }], [{ team_id: "red", points: 13 }]));
+      clockOffset = 12000;
+      expect((await site.api.get("/api/live-scores")).body).toEqual({ v: 1, updatedAt: "2026-11-05T20:05:00.000Z", points: { red: 13 } });
     });
 
     it("never pairs a new publish time with the points of the publish before it: a publish landing mid-read keeps the last copy until a clean read", async () => {
@@ -794,6 +822,7 @@ describe("express-server runtime: /api/live-scores", () => {
       const next = { at: "2026-11-05T20:05:00+00:00", rows: [{ team_id: "red", points: 9 }] };
       let publishAfterPoints = false;
       const torn: Handler = async (call) => {
+        if (call.url.endsWith("/rest/v1/rpc/team_member_points")) return json({ code: "PGRST202" }, 404);
         if (call.url.includes("/rest/v1/live_scores_meta?")) {
           await new Promise((resolve) => setTimeout(resolve, 30));
           return json([{ updated_at: state.at }]);
@@ -825,6 +854,7 @@ describe("express-server runtime: /api/live-scores", () => {
       let metas: unknown[][] = [[{ updated_at: OLD }], [{ updated_at: OLD }]];
       let rows: unknown[] = [{ team_id: "red", points: 1 }];
       const scripted: Handler = (call) => {
+        if (call.url.endsWith("/rest/v1/rpc/team_member_points")) return json({ code: "PGRST202" }, 404);
         if (call.url.includes("/rest/v1/live_scores_meta?")) return json(metas.shift() ?? []);
         return json(rows);
       };

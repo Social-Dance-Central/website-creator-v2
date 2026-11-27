@@ -260,6 +260,8 @@ export interface TeamScore {
 export interface TeamPointsSetup {
   presets: TeamPreset[];
   teams: TeamScore[];
+  /** Lower-cased team name → its members' personal points, part of the team's score (schema 34; empty before). */
+  members: Record<string, number>;
 }
 
 /** Adjusting a team's score returns (schema 27) the delta added and the team's new total. */
@@ -1281,12 +1283,18 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
     },
 
     async teamPointsSetup(): Promise<TeamPointsSetup> {
-      const data = (await scoreRpc("team_points_setup", {})) as { presets?: unknown; teams?: unknown } | null;
+      const data = (await scoreRpc("team_points_setup", {})) as { presets?: unknown; teams?: unknown; members?: unknown } | null;
       const presets = Array.isArray(data?.presets) ? (data.presets as TeamPreset[]) : [];
       const teams = Array.isArray(data?.teams)
         ? (data.teams as { team_id: string; points: number }[]).map((t) => ({ teamId: t.team_id, points: t.points }))
         : [];
-      return { presets, teams };
+      const members: Record<string, number> = {};
+      if (data?.members && typeof data.members === "object" && !Array.isArray(data.members)) {
+        for (const [team, n] of Object.entries(data.members as Record<string, unknown>)) {
+          if (typeof n === "number" && Number.isFinite(n)) members[team] = n;
+        }
+      }
+      return { presets, teams, members };
     },
 
     /**

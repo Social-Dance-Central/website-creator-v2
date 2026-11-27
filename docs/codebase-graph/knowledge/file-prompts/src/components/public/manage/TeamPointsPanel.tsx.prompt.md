@@ -6,7 +6,7 @@
   "path": "src/components/public/manage/TeamPointsPanel.tsx",
   "purpose": "Admin /manage screen (festival schema 27) to add points to a team's live scoreboard: pick a schedule team, tap a preset or type an amount+reason, and manage the quick-button presets.",
   "confidence": "verified",
-  "reviewed_hash": "815e67e4991d",
+  "reviewed_hash": "0b1cce4bd132",
   "symbols": {
     "AddToTeam": {
       "purpose": "Add-to-one-team view: preset buttons and the amount/reason form call adjustTeamScore (a fresh clientRef per add) and show the new total.",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/TeamPointsPanel.tsx" language="tsx" blast_radius="medium" current_hash="815e67e4991d" review_status="verified">
+<file_context path="src/components/public/manage/TeamPointsPanel.tsx" language="tsx" blast_radius="medium" current_hash="0b1cce4bd132" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -62,9 +62,11 @@ public `/podium` URL — `PodiumReveal`/`PublicPodium` — not in this admin pan
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/public/manage/ErrorNotice.tsx::ErrorNotice (calls, medium)
 - -> src/components/public/manage/manage-ui.ts::useManageText (calls, medium)
+- -> src/hooks/public/use-live-scores.ts::teamMemberPoints (calls, medium)
 - -> src/lib/public/organizer-api.ts (calls, medium)
 - -> src/components/public/manage/ErrorNotice.tsx (imports, medium)
 - -> src/components/public/manage/manage-ui.ts (imports, medium)
+- -> src/hooks/public/use-live-scores.ts (imports, medium)
 - -> src/lib/public/organizer-api.ts (imports, medium)
 - -> src/lib/public/schedule.ts (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -88,7 +90,7 @@ public `/podium` URL — `PodiumReveal`/`PublicPodium` — not in this admin pan
 <!-- SEMANTIC:BEGIN invariants -->
 - Admin-only: rendered only when `ScorePanel`'s `admin` prop is true; the server (`adjust_team_score`, `team_points_setup`) is organizers-only regardless.
 - Each add generates a fresh `crypto.randomUUID()` clientRef so a retry counts once (the RPC is idempotent on it).
-- The team list is the schedule's teams; a team's total is matched by team **id** against `setup.teams`, defaulting to 0 when absent. Export-safe (no Node-only APIs).
+- The team list is the schedule's teams; a team's total = its `setup.teams` scoreboard row (matched by team **id**, 0 when absent) + its members' personal points (`setup.members`, schema 34, matched by name via `teamMemberPoints`). After an add the shown total is `result.total` (scoreboard only) + those members' points. Export-safe (no Node-only APIs).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
