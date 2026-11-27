@@ -156,12 +156,14 @@ export default function EnhancedGallerySection({
       }
     };
 
+    // Scroll locking is handled by the modal Dialog (Base UI) itself. We must
+    // not also write body.style.overflow here: two independent owners of the
+    // same style race on close and can leave the page stuck with overflow
+    // hidden (unscrollable) after the lightbox is dismissed.
     const view = previewDoc.defaultView ?? window;
-    previewDoc.body.style.overflow = "hidden";
     view.addEventListener("keydown", handleKeyDown);
     return () => {
       view.removeEventListener("keydown", handleKeyDown);
-      previewDoc.body.style.overflow = "";
     };
   }, [lightboxIndex, normalizedImages.length, previewDoc]);
 

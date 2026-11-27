@@ -61,6 +61,20 @@ describe("gallery lightbox dialog", () => {
     }
   });
 
+  it("leaves the page scrollable after the lightbox is closed", async () => {
+    const user = userEvent.setup();
+    // Start from a clean baseline (other tests in this file leave a dialog open).
+    document.body.style.overflow = "";
+    const { container } = renderInThemedRoot();
+    openAt(container, 0);
+    const dialog = await screen.findByRole("dialog");
+    await user.click(within(dialog).getByRole("button", { name: "Close lightbox" }));
+    await waitFor(() => { expect(screen.queryByRole("dialog")).not.toBeInTheDocument(); });
+    // The gallery must not leave the body locked with overflow:hidden; doing so
+    // made the whole page unscrollable after dismissing a photo.
+    await waitFor(() => { expect(document.body.style.overflow).toBe(""); });
+  });
+
   it("returns focus to where it was when closed", async () => {
     const user = userEvent.setup();
     const { container } = renderInThemedRoot();
