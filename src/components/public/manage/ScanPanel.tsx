@@ -121,6 +121,21 @@ export function ScanPanel({
 
   return (
     <div className="flex flex-col gap-4">
+      {camera ? (
+        <QrScannerView onScan={resolve} paused={sheetOpen} className="aspect-[4/5] w-full" />
+      ) : (
+        <button
+          type="button"
+          onClick={() => {
+            setCamera(true);
+          }}
+          className="flex aspect-[4/5] w-full flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-border bg-card text-card-foreground"
+        >
+          <QrCode className="h-12 w-12" aria-hidden="true" />
+          <span className="text-base font-semibold">{text("startCamera")}</span>
+          <span className="px-6 text-center text-sm text-muted-foreground">{text("pointAtQr")}</span>
+        </button>
+      )}
       {sheetOpen && (
         <ScanResult
           scan={scan}
@@ -140,21 +155,6 @@ export function ScanPanel({
           }}
           onClose={close}
         />
-      )}
-      {camera ? (
-        <QrScannerView onScan={resolve} paused={sheetOpen} className="aspect-[4/5] w-full" />
-      ) : (
-        <button
-          type="button"
-          onClick={() => {
-            setCamera(true);
-          }}
-          className="flex aspect-[4/5] w-full flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-border bg-card text-card-foreground"
-        >
-          <QrCode className="h-12 w-12" aria-hidden="true" />
-          <span className="text-base font-semibold">{text("startCamera")}</span>
-          <span className="px-6 text-center text-sm text-muted-foreground">{text("pointAtQr")}</span>
-        </button>
       )}
       <form onSubmit={submitManual} className="flex gap-2">
         <input
