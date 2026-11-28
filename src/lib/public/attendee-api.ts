@@ -79,16 +79,25 @@ export interface PushSubscriptionInput {
   pushPublicKey?: string;
 }
 
-/** The server's answer to a points-pool answer (`answer_poll`):
+/** The server's answer to a points-pool answer (`answer_poll`). The first answer locks the
+ *  question, right or wrong (schema 36):
  *  - `correct` — the pick earned points (now locked); `points` is what was awarded.
- *  - `wrong`   — the pick earned nothing; the attendee may try again (not locked).
- *  - `already` — the attendee already answered this pool correctly; `optionId` is that choice.
+ *  - `wrong`   — the pick earned nothing (now locked, no second chance).
+ *  - `already` — the attendee answered before; `optionId` / `correct` are that answer.
  *  `total` is the attendee's new points total. */
 export interface PollAnswerResult {
   status: "correct" | "wrong" | "already";
   optionId: string;
+  /** Whether the (standing) answer earned points. */
+  correct: boolean;
   points: number;
   total: number;
+}
+
+/** An attendee's own locked answer to one pool: the option and whether it was right. */
+export interface PollOwnAnswer {
+  optionId: string;
+  correct: boolean;
 }
 
 /** A VAPID public key as push_subscriptions.push_public_key stores it: 65 bytes, base64url without padding. */
@@ -709,12 +718,12 @@ export function createAttendeeApi(backend: AppBackendPublic, deps: Deps = {}) {
     },
 
     /**
-     * Answer a points-pool quiz (schema 35). Account-only AND pass-linked server-side
-     * (`answer_poll`); a CORRECT pick awards its TRUSTED, team-weighted points (read from the
-     * backend, never sent by the client) and LOCKS; a WRONG pick earns nothing and is not
-     * recorded, so the attendee may try again. Returns the server's answer
-     * `{ status: "correct" | "wrong" | "already", optionId, points, total }`. A missing pass
-     * raises `no_pass`; an option the pool doesn't offer raises `invalid_option`.
+     * Answer a points-pool quiz (schemas 35–36). Account-only AND pass-linked server-side
+     * (`answer_poll`); the FIRST answer locks the question. A CORRECT pick awards its TRUSTED,
+     * team-weighted points (read from the backend, never sent by the client); a WRONG pick
+     * earns nothing. Returns `{ status: "correct" | "wrong" | "already", optionId, correct,
+     * points, total }`. A missing pass raises `no_pass`; an option the pool doesn't offer
+     * raises `invalid_option`.
      */
     async answerPoll(pollId: string, optionId: string): Promise<PollAnswerResult> {
       const { status, body } = await authed("/rest/v1/rpc/answer_poll", {
@@ -730,20 +739,27 @@ export function createAttendeeApi(backend: AppBackendPublic, deps: Deps = {}) {
       return {
         status: s,
         optionId: typeof b.option_id === "string" ? b.option_id : optionId,
+        correct: typeof b.correct === "boolean" ? b.correct : s === "correct",
         points: typeof b.points === "number" ? b.points : Number(b.points) || 0,
         total: typeof b.total === "number" ? b.total : Number(b.total) || 0,
       };
     },
 
-    /** The signed-in attendee's own answers, poll_id → option_id (row-level security: their own only). */
-    async listPollVotes(): Promise<Record<string, string>> {
-      const { status, body } = await authed("/rest/v1/poll_votes?select=poll_id,option_id");
-      if (status !== 200 || !Array.isArray(body)) throw new AttendeeApiError(status, "Could not load your votes.");
-      const out: Record<string, string> = {};
+    /**
+     * The signed-in attendee's own locked answers, poll_id → { optionId, correct } (row-level
+     * security: their own only; schema 36). An answer with no recorded result (stored before
+     * schema 36, when only correct answers were kept) reads as correct.
+     */
+    async listPollAnswers(): Promise<Record<string, PollOwnAnswer>> {
+      const { status, body } = await authed("/rest/v1/poll_votes?select=poll_id,option_id,correct");
+      if (status !== 200 || !Array.isArray(body)) throw new AttendeeApiError(status, "Could not load your answers.");
+      const out: Record<string, PollOwnAnswer> = {};
       for (const row of body) {
         if (typeof row === "object" && row !== null) {
           const r = row as Record<string, unknown>;
-          if (typeof r.poll_id === "string" && typeof r.option_id === "string") out[r.poll_id] = r.option_id;
+          if (typeof r.poll_id === "string" && typeof r.option_id === "string") {
+            out[r.poll_id] = { optionId: r.option_id, correct: r.correct !== false };
+          }
         }
       }
       return out;

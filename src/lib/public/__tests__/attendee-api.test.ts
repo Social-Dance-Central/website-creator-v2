@@ -344,37 +344,42 @@ describe("points pool calls (schema 35)", () => {
   }
 
   it("answers a pool through the answer rpc and returns a correct result with its points", async () => {
-    const { api, calls } = signedIn(() => json({ status: "correct", option_id: "y2020", points: 2, total: 11 }));
+    const { api, calls } = signedIn(() => json({ status: "correct", option_id: "y2020", correct: true, points: 2, total: 11 }));
     await expect(api.answerPoll("name-the-mascot", "y2020")).resolves.toEqual({
-      status: "correct", optionId: "y2020", points: 2, total: 11,
+      status: "correct", optionId: "y2020", correct: true, points: 2, total: 11,
     });
     expect(calls[0]).toMatchObject({ method: "POST", url: "/rest/v1/rpc/answer_poll" });
     expect(JSON.parse(calls[0]?.body ?? "{}")).toEqual({ p_poll_id: "name-the-mascot", p_option_id: "y2020" });
     expect(calls[0]?.headers.Authorization).toBe("Bearer tok");
   });
 
-  it("reports a wrong answer (earns nothing, not locked)", async () => {
-    const { api } = signedIn(() => json({ status: "wrong", option_id: "y2019", points: 0, total: 5 }));
+  it("reports a wrong answer (earns nothing, locked)", async () => {
+    const { api } = signedIn(() => json({ status: "wrong", option_id: "y2019", correct: false, points: 0, total: 5 }));
     await expect(api.answerPoll("name-the-mascot", "y2019")).resolves.toEqual({
-      status: "wrong", optionId: "y2019", points: 0, total: 5,
+      status: "wrong", optionId: "y2019", correct: false, points: 0, total: 5,
     });
   });
 
-  it("reports a solved pool as already answered", async () => {
-    const { api } = signedIn(() => json({ status: "already", option_id: "y2020", points: 0, total: 8 }));
+  it("reports an answered pool as already answered, with its result", async () => {
+    const { api } = signedIn(() => json({ status: "already", option_id: "y2019", correct: false, points: 0, total: 8 }));
     await expect(api.answerPoll("name-the-mascot", "y2020")).resolves.toEqual({
-      status: "already", optionId: "y2020", points: 0, total: 8,
+      status: "already", optionId: "y2019", correct: false, points: 0, total: 8,
     });
   });
 
-  it("reads the attendee's own answers as a poll→option map, dropping malformed rows", async () => {
+  it("reads the attendee's own answers with their result, dropping malformed rows", async () => {
     const { api, calls } = signedIn(() => json([
-      { poll_id: "name-the-wise-one", option_id: "owly" },
-      { poll_id: "name-the-racoon", option_id: "tofu" },
+      { poll_id: "quiz-a", option_id: "y2020", correct: true },
+      { poll_id: "quiz-b", option_id: "rot-8", correct: false },
+      { poll_id: "quiz-c", option_id: "old", correct: null }, // before schema 36: only correct answers were stored
       { nope: 1 },
     ]));
-    await expect(api.listPollVotes()).resolves.toEqual({ "name-the-wise-one": "owly", "name-the-racoon": "tofu" });
-    expect(calls[0]).toMatchObject({ method: "GET", url: "/rest/v1/poll_votes?select=poll_id,option_id" });
+    await expect(api.listPollAnswers()).resolves.toEqual({
+      "quiz-a": { optionId: "y2020", correct: true },
+      "quiz-b": { optionId: "rot-8", correct: false },
+      "quiz-c": { optionId: "old", correct: true },
+    });
+    expect(calls[0]).toMatchObject({ method: "GET", url: "/rest/v1/poll_votes?select=poll_id,option_id,correct" });
   });
 
   it("surfaces the server error code when an answer is refused (e.g. no_pass)", async () => {
