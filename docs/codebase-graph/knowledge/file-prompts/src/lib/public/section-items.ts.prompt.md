@@ -89,7 +89,7 @@ Introduced by audit T4. Ten section components each hand-rolled the same kind of
 - [fn] toCustomDetails (exported) — keeps any object row - every custom-detail field is optional [verified]
 - [fn] toFormFields (exported) — keeps entries carrying an `id`, deliberately tolerating an unknown field `type` [verified]
 - [fn] toSpamProtection (exported) — returns the stored spam-protection config or the honeypot + time-check defaults [verified]
-- [fn] toPollOptions (exported) — Poll options: kept only when the entry carries a non-empty string `id` (the stored vote key). [docstring]
+- [fn] toPollOptions (exported) — Pool options: kept only when the entry carries a non-empty string `id` (the stored answer key). [docstring]
 <!-- AUTO:END owns -->
 </owns>
 

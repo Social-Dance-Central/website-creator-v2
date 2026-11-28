@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useStore } from "zustand";
 import { toast } from "sonner";
 import { i18nextEditor } from "@/i18n/i18n";
 import { useExport } from "@/hooks/editor/use-export";
+import { useFestivalOrganizer } from "@/hooks/editor/use-festival-organizer";
+import { organizerErrorMessage } from "@/lib/editor/organizer-errors";
+import { collectPollOptionSyncs } from "@/lib/editor/poll-options-sync";
 import { getSupabaseClient } from "@/lib/supabase/client";
 import { awaitWithSignal } from "@/lib/operation-timeout";
 import {
@@ -114,6 +118,11 @@ export function useEditorPublish(store: EditorStoreApi) {
   const [isSavingForPublish, setIsSavingForPublish] = useState(false);
   const publishingRef = useRef(false);
   const collab = store.collab;
+  // The festival organizer client, for pushing points-pool weights to the backend on
+  // publish. `api`/`session` are null until an organizer signs in to the festival (the
+  // Notifications panel) — the sync then skips gracefully with a note.
+  const page = useStore(store, (s) => s.page);
+  const { api: organizerApi, session: organizerSession } = useFestivalOrganizer(page ?? {});
 
   const handlePublish = useCallback(async () => {
     const page = store.getState().page;
@@ -192,6 +201,35 @@ export function useEditorPublish(store: EditorStoreApi) {
     }
   }, [store, startExport, isExporting, collab]);
 
+  // After a successful publish, push each points-pool section's trusted option weights to
+  // the festival backend so the server enforces them when attendees answer. Requires an
+  // organizer signed in to the festival (same gate as announcements/live scores); when
+  // there is no session it skips with a note, leaving normal publishing untouched.
+  const syncPollPoints = useCallback(async () => {
+    const polls = collectPollOptionSyncs(store.getState().page?.sections);
+    if (polls.length === 0) return;
+    if (!organizerApi || !organizerSession) {
+      toast.message(i18nextEditor.t("Points pool not activated"), {
+        description: i18nextEditor.t(
+          "Sign in to the festival under Notifications, then publish again, so the point values go live.",
+        ),
+      });
+      return;
+    }
+    try {
+      for (const poll of polls) {
+        await organizerApi.savePollOptions(poll.pollId, poll.options);
+      }
+      toast.success(i18nextEditor.t("Points pool activated"), {
+        description: i18nextEditor.t("The point values are live."),
+      });
+    } catch (err) {
+      toast.error(i18nextEditor.t("Couldn't activate the points pool"), {
+        description: organizerErrorMessage(err, i18nextEditor.t("Please try publishing again.")),
+      });
+    }
+  }, [store, organizerApi, organizerSession]);
+
   useEffect(() => {
     if (status === "done") {
       // The site now carries every blog change (BlogPanel's "publish to update" note).
@@ -200,13 +238,14 @@ export function useEditorPublish(store: EditorStoreApi) {
         className: "chrome-publish-toast",
         description: i18nextEditor.t("May take up to 2 min to go live."),
       });
+      void syncPollPoints();
     } else if (status === "failed") {
       toast.error(i18nextEditor.t("Publish failed"), {
         description: exportError?.trim()
           || i18nextEditor.t("Something went wrong while publishing. Please try again."),
       });
     }
-  }, [status, result, exportError]);
+  }, [status, result, exportError, syncPollPoints]);
 
   return { handlePublish, isPublishing: isSavingForPublish || isExporting, isMonitoringPaused, exportError, checkAgain };
 }

@@ -6,7 +6,7 @@
   "path": "src/lib/public/attendee-api.ts",
   "purpose": "Published app's attendee client for the festival app backend: one session per browser and project (anonymous by default, or an attendee account handed over via replaceSession), identity-change listeners, same-identity renewal listeners (onSessionRenewed, the organizer re-check hook), push-subscription calls, bookmark sync, session-less reads of published announcements (inbox list and one by id) with their type, and the page-wide sharedAttendeeApi.",
   "confidence": "verified",
-  "reviewed_hash": "909337301008",
+  "reviewed_hash": "bf5b072a6c39",
   "symbols": {
     "applicationServerKey": {
       "purpose": "base64url VAPID public key → ArrayBuffer-backed bytes for PushManager.subscribe.",
@@ -32,6 +32,10 @@
       "purpose": "True only for an https endpoint of a browser push service (FCM, Mozilla autopush, Apple, Windows WNS), ≤1024 chars.",
       "confidence": "verified"
     },
+    "PollAnswerResult": {
+      "purpose": "The answer_poll result: status correct (awarded + locked) | wrong (nothing stored, retry) | already (solved earlier), the option id, points awarded and the attendee's new total.",
+      "confidence": "verified"
+    },
     "sessionFrom": {
       "purpose": "Parse a GoTrue session payload into AttendeeSession (null when incomplete).",
       "confidence": "verified"
@@ -43,7 +47,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/attendee-api.ts" language="ts" blast_radius="high" current_hash="909337301008" review_status="verified">
+<file_context path="src/lib/public/attendee-api.ts" language="ts" blast_radius="high" current_hash="bf5b072a6c39" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

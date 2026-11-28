@@ -3,25 +3,32 @@ import { describe, expect, it } from "vitest";
 import PollSection from "../PollSection";
 
 const OPTIONS = [
-  { id: "owly", label: "Owly" },
-  { id: "yuki", label: "Yuki" },
+  { id: "y2020", label: "2020" },
+  { id: "y2019", label: "2019" },
 ];
 
 describe("PollSection", () => {
   it("renders the question and its options", () => {
     render(
       <PollSection
-        pollId="name-the-wise-one"
-        question="Name the Wise One"
+        pollId="name-the-mascot"
+        question="When did Annika and Lisa meet?"
         options={OPTIONS}
         backend={null}
         accountsEnabled={false}
         isPreview
       />,
     );
-    expect(screen.getByText("Name the Wise One")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Owly/ })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Yuki/ })).toBeInTheDocument();
+    expect(screen.getByText("When did Annika and Lisa meet?")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "2020" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "2019" })).toBeInTheDocument();
+  });
+
+  it("never shows point values (the quiz must not reveal its answer)", () => {
+    const { container } = render(
+      <PollSection pollId="p" question="Q" options={OPTIONS} backend={null} accountsEnabled isPreview />,
+    );
+    expect(container.textContent).not.toMatch(/\+\d|pts|points/i);
   });
 
   it("renders nothing without options", () => {
@@ -35,6 +42,6 @@ describe("PollSection", () => {
     render(
       <PollSection pollId="p" question="Q" options={OPTIONS} backend={null} accountsEnabled isPreview />,
     );
-    expect(screen.getByRole("button", { name: /Owly/ })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "2020" })).toBeDisabled();
   });
 });

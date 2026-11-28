@@ -6,7 +6,7 @@
   "path": "src/lib/public/organizer-api.ts",
   "purpose": "Client for the festival app backend (/manage, editor Notifications tab): organizer code sign-in, people, tickets, wristbands, codes, roles, points scanner (incl. repeatable events), team-points scoreboard adds + presets, announcements (create/edit/delete), live scores.",
   "confidence": "verified",
-  "reviewed_hash": "63f60bf6f16b",
+  "reviewed_hash": "2e6369c29a70",
   "symbols": {
     "appBackendFromPage": {
       "purpose": "The page's published backend {url, anonKey}, or null unless resolveAppBackendConfig accepts it (local CLI gateway only in a Vite dev build).",
@@ -55,7 +55,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/organizer-api.ts" language="ts" blast_radius="high" current_hash="63f60bf6f16b" review_status="verified">
+<file_context path="src/lib/public/organizer-api.ts" language="ts" blast_radius="high" current_hash="2e6369c29a70" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -146,6 +146,7 @@ Wave 8 (2026-11-06): the session store DEFAULTS to a new memory-only store (crea
 - <- src/components/public/manage/use-score-queue.ts::useScoreQueue (calls, medium)
 - <- src/components/public/manage/Workspace.tsx::useTeamRole (calls, medium)
 - <- src/components/public/manage/Workspace.tsx::Workspace (calls, medium)
+- <- src/hooks/editor/use-editor-publish.ts::useEditorPublish (calls, medium)
 - <- src/hooks/editor/use-festival-organizer.ts::festivalOrganizerApi (calls, medium)
 - <- src/hooks/editor/use-festival-organizer.ts::useOrganizerSessionOf (calls, medium)
 - <- src/hooks/public/use-organizer-session.ts::useOrganizerSession (calls, medium)
@@ -155,8 +156,7 @@ Wave 8 (2026-11-06): the session store DEFAULTS to a new memory-only store (crea
 - <- src/components/editor/panels/notifications/Announcements.tsx (imports, medium)
 - <- src/components/editor/panels/notifications/FestivalSignIn.tsx (imports, medium)
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx (imports, medium)
-- <- src/components/editor/panels/notifications/TicketImport.tsx (imports, medium)
-- …and 34 more — query the graph parts for the full list
+- …and 35 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

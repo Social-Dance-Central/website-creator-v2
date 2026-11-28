@@ -398,20 +398,36 @@ export const spotifyContentSchema = z.object({
   alignment: alignmentSchema,
 }).loose();
 
-/** One option on a poll: a stable slug (the stored vote key, never changed once
- *  attendees have voted) and the label shown to voters. */
-export const pollOptionSchema = z.object({
-  /** Stable slug stored as poll_votes.option_id, e.g. "owly". */
-  id: z.string(),
-  /** The option's shown text, e.g. "Owly". */
-  label: z.string().optional(),
+/** A per-team points override on a pool option: members of `team` earn `points` for
+ *  choosing it instead of the option's base points (e.g. Eledancers earn 2). */
+export const pollTeamBonusSchema = z.object({
+  team: z.string(),
+  points: z.number().int().min(0).max(1000),
 }).loose();
 
-/** Festival app: a poll section ("Name the mascot"). A signed-in attendee account
- *  picks one option; the vote is stored in the festival backend (poll_votes) and can
- *  be changed later. Results are admin-only (the /manage Stats tab). */
+/** One option on a points-pool quiz: a stable slug (the stored answer key, never changed
+ *  once attendees have answered), the label shown to them, the base `points` a correct
+ *  answer earns (0 = a wrong option), and optional per-team bonuses. The weights are
+ *  published to the festival backend, which enforces them AND keeps them off the client,
+ *  so the app never reveals which option is correct. */
+export const pollOptionSchema = z.object({
+  /** Stable slug stored as poll_votes.option_id / pool_options.option_id, e.g. "y2020". */
+  id: z.string(),
+  /** The option's shown text, e.g. "2020". */
+  label: z.string().optional(),
+  /** Base points a correct answer earns (0–1000; 0 = a wrong option). */
+  points: z.number().int().min(0).max(1000).optional(),
+  /** Per-team overrides of the base points (e.g. Eledancers earn 2). */
+  team_bonuses: z.array(pollTeamBonusSchema).optional(),
+}).loose();
+
+/** Festival app: a points-pool quiz section (formerly the "Name the mascot" poll). A
+ *  signed-in attendee account that has linked a pass answers; a CORRECT answer adds points
+ *  to their profile — the same ledger a workshop scan writes to — and locks, while a wrong
+ *  answer earns nothing and lets them try again. Points can depend on the attendee's team.
+ *  The weights are published to the festival backend so the server enforces them. */
 export const pollContentSchema = z.object({
-  /** Stable slug stored as poll_votes.poll_id, e.g. "name-the-wise-one". */
+  /** Stable slug stored as poll_votes.poll_id / pool_options.poll_id, e.g. "name-the-mascot". */
   poll_id: z.string().optional(),
   /** The question shown above the options. */
   question: z.string().optional(),

@@ -1256,6 +1256,36 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
       await scoreRpc("remove_points_event", { p_id: id });
     },
 
+    /**
+     * Publish the TRUSTED per-option point weights for one points-pool quiz (admins, schema
+     * 35). The editor pushes a pool section's options here on publish so the backend can
+     * enforce them when an attendee answers (`answer_poll` reads the points from
+     * `pool_options`, never from the answering client, so the app never reveals the answer).
+     * Replaces the pool's option set: options no longer listed are dropped. Each option is
+     * `{ optionId, points, teamPoints?, label? }`; `teamPoints` maps a team name to the
+     * points its members earn (the backend lower-cases the keys).
+     */
+    async savePollOptions(
+      pollId: string,
+      options: { optionId: string; points: number; teamPoints?: Record<string, number>; label?: string }[],
+    ): Promise<void> {
+      await scoreRpc("save_poll_options", {
+        p_poll_id: pollId,
+        p_options: options
+          .filter((o) => o.optionId.trim().length > 0)
+          .map((o) => ({
+            option_id: o.optionId,
+            points: Math.min(1000, Math.max(0, Math.round(o.points))),
+            team_points: Object.fromEntries(
+              Object.entries(o.teamPoints ?? {})
+                .filter(([team]) => team.trim().length > 0)
+                .map(([team, pts]) => [team, Math.min(1000, Math.max(0, Math.round(pts)))]),
+            ),
+            label: o.label ?? null,
+          })),
+      });
+    },
+
     /** The team-points presets and every team's current scoreboard total (admins, schema 27; `needs_setup` before it). */
     /**
      * Live per-option poll tallies for the Stats tab (admins, schema 31). Only options

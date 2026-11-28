@@ -275,6 +275,25 @@ describe("attendees", () => {
     expect(await missing.pollResults()).toEqual([]);
   });
 
+  it("publishes a pool's trusted option weights and team bonuses, clamping and dropping empties", async () => {
+    signedIn();
+    const { fn, calls } = fetchMock(() => new Response(null, { status: 204 }));
+    const api = createOrganizerApi(backend, { fetch: fn });
+    await api.savePollOptions("name-the-mascot", [
+      { optionId: "y2020", points: 1, teamPoints: { Eledancers: 2000, "": 9 }, label: "2020" }, // clamp 2000→1000, drop empty team
+      { optionId: "y2019", points: 0, label: "2019" },
+      { optionId: "", points: 9, label: "Dropped" }, // no stored id → dropped
+    ]);
+    expect(calls[0]?.url).toContain("/rest/v1/rpc/save_poll_options");
+    expect(JSON.parse(calls[0]?.init.body ?? "{}")).toEqual({
+      p_poll_id: "name-the-mascot",
+      p_options: [
+        { option_id: "y2020", points: 1, team_points: { Eledancers: 1000 }, label: "2020" },
+        { option_id: "y2019", points: 0, team_points: {}, label: "2019" },
+      ],
+    });
+  });
+
   it("refreshes an expiring token once before a call, and signs out when the refresh is refused", async () => {
     signedIn(Math.floor(NOW / 1000) + 30);
     const { fn, calls } = fetchMock(({ url }) => {

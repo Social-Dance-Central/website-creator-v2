@@ -4,16 +4,16 @@
 ```json
 {
   "path": "src/components/public/sections/PollSection.tsx",
-  "purpose": "Public renderer for the app-only 'poll' section ('Name the mascot'): shows a question and named options a signed-in attendee account votes on, storing the vote in the festival backend (poll_votes, schema 31) straight from the attendee session under RLS. A signed-out tap opens the real account sign-in sheet and records the intended vote once signed in; the editor preview, a plain site, or Accounts-off renders a non-interactive preview. Results are admin-only (the /manage Stats tab).",
+  "purpose": "Public renderer for the app-only points-pool quiz section (type 'poll'): shows a question and named options a signed-in attendee with a linked pass answers via answer_poll. A CORRECT answer awards team-weighted points to their profile (the points_awards ledger a workshop scan writes to) and locks; a WRONG answer earns nothing and lets them retry. The options carry no points, so the quiz never reveals its answer. A signed-out tap opens the account sign-in sheet and submits the intended answer once signed in; the editor preview, a plain site, or Accounts-off renders a non-interactive preview.",
   "confidence": "verified",
-  "reviewed_hash": "5819b29cee81",
+  "reviewed_hash": "bef7fae38083",
   "symbols": {
     "alignClass": {
       "purpose": "Maps the section alignment to the frame's flex/text alignment classes.",
       "confidence": "verified"
     },
     "OptionButton": {
-      "purpose": "One option button; `selected` paints it as the attendee's current choice.",
+      "purpose": "One option button; `selected` paints it as the attendee's locked correct answer (never shows points).",
       "confidence": "verified"
     },
     "PollFrame": {
@@ -21,11 +21,11 @@
       "confidence": "verified"
     },
     "PollLive": {
-      "purpose": "The live, vote-able poll for a signed-in (or about-to-sign-in) attendee: loads their current vote, casts/changes it optimistically via sharedAttendeeApi.castPollVote, and opens the account sign-in sheet for a signed-out tap.",
+      "purpose": "The live quiz for a signed-in (or about-to-sign-in) attendee: loads their solved answer (listPollVotes), submits a pick via sharedAttendeeApi.answerPoll and reacts to correct (lock + '+N points'), wrong (try again) or already (locked); opens the account sign-in sheet for a signed-out tap.",
       "confidence": "verified"
     },
     "PollSection": {
-      "purpose": "Default export. Hook-free switch: renders the vote-able PollLive when interactive (app mode + Accounts on + a backend + a poll id), else the non-interactive PollStatic preview.",
+      "purpose": "Default export. Hook-free switch: renders the answerable PollLive when interactive (app mode + Accounts on + a backend + a poll id), else the non-interactive PollStatic preview.",
       "confidence": "verified"
     },
     "PollStatic": {
@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/PollSection.tsx" language="tsx" blast_radius="medium" current_hash="5819b29cee81" review_status="verified">
+<file_context path="src/components/public/sections/PollSection.tsx" language="tsx" blast_radius="medium" current_hash="bef7fae38083" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -49,11 +49,11 @@
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] alignClass — Maps the section alignment to the frame's flex/text alignment classes. [verified]
-- [fn] OptionButton — One option button; `selected` paints it as the attendee's current choice. [verified]
+- [fn] OptionButton — One option button; `selected` paints it as the attendee's locked correct answer (never shows points). [verified]
 - [fn] PollFrame — Shared layout frame: optional heading, the question, the options and a hint line. [verified]
 - [fn] PollStatic — Non-interactive preview of the question and options (editor preview, plain site, or Accounts off). [verified]
-- [fn] PollLive — The live, vote-able poll for a signed-in (or about-to-sign-in) attendee: loads their current vote, casts/changes it optimistically via sharedAttendeeApi.castPollVote, and opens the account sign-in sheet for a signed-out tap. [verified]
-- [fn] PollSection (exported) — Default export. Hook-free switch: renders the vote-able PollLive when interactive (app mode + Accounts on + a backend + a poll id), else the non-interactive PollStatic preview. [verified]
+- [fn] PollLive — The live quiz for a signed-in (or about-to-sign-in) attendee: loads their solved answer (listPollVotes), submits a pick via sharedAttendeeApi.answerPoll and reacts to correct (lock + '+N points'), wrong (try again) or already (locked); opens the account sign-in sheet for a signed-out tap. [verified]
+- [fn] PollSection (exported) — Default export. Hook-free switch: renders the answerable PollLive when interactive (app mode + Accounts on + a backend + a poll id), else the non-interactive PollStatic preview. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

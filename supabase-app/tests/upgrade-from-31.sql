@@ -20,10 +20,12 @@ BEGIN
   ) THEN
     RAISE EXCEPTION 'poll_votes is missing or has RLS disabled after upgrade';
   END IF;
-  -- The vote/upsert, admin tally and account-gate functions are present.
+  -- The answer, admin tally and account-gate functions are present. (`cast_poll_vote`,
+  -- the schema-32 upsert, is retired at schema 35 when the poll became a points pool;
+  -- `answer_poll` replaces it.)
   IF (SELECT count(DISTINCT p.proname) FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
-      WHERE n.nspname = 'public' AND p.proname IN ('cast_poll_vote', 'poll_vote_counts', 'is_app_account')) <> 3 THEN
-    RAISE EXCEPTION 'the poll vote functions are missing after upgrade';
+      WHERE n.nspname = 'public' AND p.proname IN ('answer_poll', 'poll_vote_counts', 'is_app_account')) <> 3 THEN
+    RAISE EXCEPTION 'the poll functions are missing after upgrade';
   END IF;
   -- The per-attendee row cap trigger is wired to poll_votes.
   IF NOT EXISTS (
