@@ -92,12 +92,29 @@ export interface PollAnswerResult {
   correct: boolean;
   points: number;
   total: number;
+  /** The question's explanation, revealed now that it is answered (schema 37). */
+  explanation?: string;
 }
 
-/** An attendee's own locked answer to one pool: the option and whether it was right. */
+/** The server's answer to a free-text answer (`answer_poll_text`, schema 37). The text is
+ *  stored anonymously; the first answer locks the question. */
+export interface PollTextAnswerResult {
+  status: "answered" | "already";
+  points: number;
+  total: number;
+  explanation?: string;
+}
+
+/** An attendee's own locked answer to one pool: the option ("text" for a free-text answer),
+ *  whether it was right, and the explanation it unlocked. */
 export interface PollOwnAnswer {
   optionId: string;
   correct: boolean;
+  explanation?: string;
+}
+
+function explanationOf(value: unknown): string | undefined {
+  return typeof value === "string" && value.trim().length > 0 ? value : undefined;
 }
 
 /** A VAPID public key as push_subscriptions.push_public_key stores it: 65 bytes, base64url without padding. */
@@ -742,23 +759,53 @@ export function createAttendeeApi(backend: AppBackendPublic, deps: Deps = {}) {
         correct: typeof b.correct === "boolean" ? b.correct : s === "correct",
         points: typeof b.points === "number" ? b.points : Number(b.points) || 0,
         total: typeof b.total === "number" ? b.total : Number(b.total) || 0,
+        explanation: explanationOf(b.explanation),
       };
     },
 
     /**
-     * The signed-in attendee's own locked answers, poll_id → { optionId, correct } (row-level
-     * security: their own only; schema 36). An answer with no recorded result (stored before
-     * schema 36, when only correct answers were kept) reads as correct.
+     * Send a free-text answer to a points-pool question (schema 37). Account-only AND
+     * pass-linked server-side (`answer_poll_text`); the text is stored WITHOUT the author
+     * (the organizer reads the answers anonymously) and the first answer locks the question,
+     * earning its points. Returns `{ status: "answered" | "already", points, total, explanation }`.
+     */
+    async answerPollText(pollId: string, answer: string): Promise<PollTextAnswerResult> {
+      const { status, body } = await authed("/rest/v1/rpc/answer_poll_text", {
+        method: "POST",
+        body: JSON.stringify({ p_poll_id: pollId, p_answer: answer }),
+      });
+      const b = (typeof body === "object" && body !== null ? body : {}) as Record<string, unknown>;
+      if (status < 200 || status >= 300) {
+        const code = typeof b.message === "string" ? b.message : "";
+        throw new AttendeeApiError(status, code || "Could not send your answer.");
+      }
+      return {
+        status: b.status === "already" ? "already" : "answered",
+        points: typeof b.points === "number" ? b.points : Number(b.points) || 0,
+        total: typeof b.total === "number" ? b.total : Number(b.total) || 0,
+        explanation: explanationOf(b.explanation),
+      };
+    },
+
+    /**
+     * The signed-in attendee's own locked answers, poll_id → { optionId, correct, explanation }
+     * (schema 37: `my_pool_answers`, which also returns each answered question's explanation).
+     * A project before schema 37 has no function: the answers are read from `poll_votes` under
+     * row-level security instead, without explanations. An answer with no recorded result
+     * (stored before schema 36, when only correct answers were kept) reads as correct.
      */
     async listPollAnswers(): Promise<Record<string, PollOwnAnswer>> {
-      const { status, body } = await authed("/rest/v1/poll_votes?select=poll_id,option_id,correct");
+      let { status, body } = await authed("/rest/v1/rpc/my_pool_answers", { method: "POST", body: "{}" });
+      if (status === 404 || (status >= 400 && typeof body === "object" && body !== null && (body as { code?: unknown }).code === "PGRST202")) {
+        ({ status, body } = await authed("/rest/v1/poll_votes?select=poll_id,option_id,correct"));
+      }
       if (status !== 200 || !Array.isArray(body)) throw new AttendeeApiError(status, "Could not load your answers.");
       const out: Record<string, PollOwnAnswer> = {};
       for (const row of body) {
         if (typeof row === "object" && row !== null) {
           const r = row as Record<string, unknown>;
           if (typeof r.poll_id === "string" && typeof r.option_id === "string") {
-            out[r.poll_id] = { optionId: r.option_id, correct: r.correct !== false };
+            out[r.poll_id] = { optionId: r.option_id, correct: r.correct !== false, explanation: explanationOf(r.explanation) };
           }
         }
       }

@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/manage/StatsPanel.tsx",
-  "purpose": "The admin Stats tab on /manage: a read-only roster overview (passes by category, dance-role split, app accounts linked, check-ins, public profiles) counted on the phone via computeManageStats from the attendees and tickets already loaded, so it needs no extra request.",
+  "purpose": "The admin 'Stats' tab on /manage: roster overview computed on the phone, live per-option poll/quiz tallies (poll_vote_counts) and the anonymous free-text answers per question (pool_text_answer_list), both refreshed every 10 s.",
   "confidence": "heuristic",
-  "reviewed_hash": "76b42e9c98c3",
+  "reviewed_hash": "1db963370af1",
   "symbols": {
     "StatCard": {
       "purpose": "A titled card wrapping a divided list of StatRow rows.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/StatsPanel.tsx" language="tsx" blast_radius="medium" current_hash="76b42e9c98c3" review_status="verified">
+<file_context path="src/components/public/manage/StatsPanel.tsx" language="tsx" blast_radius="medium" current_hash="1db963370af1" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

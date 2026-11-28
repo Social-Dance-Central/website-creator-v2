@@ -4,16 +4,16 @@
 ```json
 {
   "path": "src/lib/editor/poll-options-sync.ts",
-  "purpose": "Collects a page's points-pool (poll) sections into the payloads the editor publishes to the festival backend: per pool, each option's base points (0-1000) and per-team bonus map (from team_bonuses), so answer_poll can enforce the weights server-side. Pure and unit-tested; used by useEditorPublish after a successful publish.",
+  "purpose": "Collects a page's points-pool (poll) sections into the payloads the editor publishes to the festival backend: per pool its kind (choice/text), free-text points, explanation, and each option's base points + per-team bonus map, so answer_poll / answer_poll_text enforce them server-side.",
   "confidence": "verified",
-  "reviewed_hash": "5c5c99844e91",
+  "reviewed_hash": "a7f3b9c6fc4b",
   "symbols": {
     "clampPoints": {
       "purpose": "Coerces a points value to an integer in 0-1000 (non-numbers become 0).",
       "confidence": "verified"
     },
     "collectPollOptionSyncs": {
-      "purpose": "Turns every poll section with a stable poll_id into a {pollId, options[{optionId, points, teamPoints, label}]} payload, dropping id-less options and clamping points.",
+      "purpose": "Turns every poll section with a stable poll_id into {pollId, kind, textPoints, explanation, options[...]}; a free-text question has no options.",
       "confidence": "verified"
     },
     "isRecord": {
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/poll-options-sync.ts" language="ts" blast_radius="medium" current_hash="5c5c99844e91" review_status="verified">
+<file_context path="src/lib/editor/poll-options-sync.ts" language="ts" blast_radius="medium" current_hash="a7f3b9c6fc4b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -38,7 +38,7 @@
 <!-- AUTO:BEGIN owns -->
 - [fn] isRecord — Narrows an unknown value to a plain object record. [verified]
 - [fn] clampPoints — Coerces a points value to an integer in 0-1000 (non-numbers become 0). [verified]
-- [fn] collectPollOptionSyncs (exported) — Turns every poll section with a stable poll_id into a {pollId, options[{optionId, points, teamPoints, label}]} payload, dropping id-less options and clamping points. [verified]
+- [fn] collectPollOptionSyncs (exported) — Turns every poll section with a stable poll_id into {pollId, kind, textPoints, explanation, options[...]}; a free-text question has no options. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

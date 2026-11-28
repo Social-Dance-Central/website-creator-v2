@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/section-editors/PollEditor.tsx",
-  "purpose": "Editor for the app-only points-pool quiz section (type 'poll'): sets the question and the named options. Each option carries the base points a CORRECT answer earns (0 = a wrong option) and optional per-team bonuses (team_bonuses, e.g. Eledancers earn 2). Each pool and option has a STABLE slug id (poll_id / option id, the key stored in the festival backend's poll_votes / pool_options), derived from the text once and then frozen so renaming a label never moves answers already given; a random fallback id is assigned on blur. The weights are pushed to the backend on Publish.",
+  "purpose": "Editor for the app-only points-pool section (type 'poll'): question, answer type (Multiple choice with per-option points + team bonuses, or Free text with points for answering and a placeholder), and an optional explanation shown after answering. Stable slug ids (poll_id / option id) frozen once set. Weights, free-text points and explanation are pushed to the festival backend on Publish.",
   "confidence": "verified",
-  "reviewed_hash": "d7d48bf5ed4c",
+  "reviewed_hash": "187b50cfbf11",
   "symbols": {
     "clampPoints": {
       "purpose": "Coerces a points value to an integer in 0-1000 (non-numbers become 0).",
@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/PollEditor.tsx" language="tsx" blast_radius="medium" current_hash="d7d48bf5ed4c" review_status="verified">
+<file_context path="src/components/editor/section-editors/PollEditor.tsx" language="tsx" blast_radius="medium" current_hash="187b50cfbf11" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -60,11 +60,15 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/editor/shared/ChromeItemList.tsx::ChromeItemList (calls, medium)
+- -> src/components/editor/shared/ChromeSegmented.tsx::ChromeSegmented (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
+- -> src/components/ui/textarea.tsx::Textarea (calls, medium)
 - -> src/components/editor/shared/ChromeItemList.tsx (imports, medium)
+- -> src/components/editor/shared/ChromeSegmented.tsx (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
+- -> src/components/ui/textarea.tsx (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

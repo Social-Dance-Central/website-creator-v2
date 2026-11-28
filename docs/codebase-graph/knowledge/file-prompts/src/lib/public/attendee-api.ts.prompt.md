@@ -6,7 +6,7 @@
   "path": "src/lib/public/attendee-api.ts",
   "purpose": "Published app's attendee client for the festival app backend: one session per browser and project (anonymous by default, or an attendee account handed over via replaceSession), identity-change listeners, same-identity renewal listeners (onSessionRenewed, the organizer re-check hook), push-subscription calls, bookmark sync, session-less reads of published announcements (inbox list and one by id) with their type, and the page-wide sharedAttendeeApi.",
   "confidence": "verified",
-  "reviewed_hash": "80d5ab90647d",
+  "reviewed_hash": "7db68c2ff094",
   "symbols": {
     "applicationServerKey": {
       "purpose": "base64url VAPID public key → ArrayBuffer-backed bytes for PushManager.subscribe.",
@@ -24,6 +24,10 @@
       "purpose": "Attendee client: ensureSession (anonymous sign-up/refresh) + register/remove push subscription.",
       "confidence": "verified"
     },
+    "explanationOf": {
+      "purpose": "A non-empty explanation string, else undefined.",
+      "confidence": "verified"
+    },
     "fetchPublishedAnnouncement": {
       "purpose": "One published announcement by uuid with the anon key and no session (RLS serves anon only publish_at <= now()); null for a malformed id, unknown/scheduled id or any failure.",
       "confidence": "verified"
@@ -33,11 +37,15 @@
       "confidence": "verified"
     },
     "PollAnswerResult": {
-      "purpose": "The answer_poll result: status correct (awarded + locked) | wrong (nothing earned, locked) | already (answered before), the option id, whether it was correct, points awarded and the attendee's new total.",
+      "purpose": "The answer_poll result: correct | wrong | already, option id, whether it was correct, points, new total and the explanation revealed after answering (schema 37).",
       "confidence": "verified"
     },
     "PollOwnAnswer": {
-      "purpose": "An attendee's own locked answer to one pool: the option id and whether it was right (listPollAnswers).",
+      "purpose": "An attendee's own locked answer to one pool: option id ('text' for free text), whether it was right, and the explanation it unlocked (listPollAnswers via my_pool_answers).",
+      "confidence": "verified"
+    },
+    "PollTextAnswerResult": {
+      "purpose": "The answer_poll_text result: answered | already, points awarded, new total and the unlocked explanation.",
       "confidence": "verified"
     },
     "sessionFrom": {
@@ -51,7 +59,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/attendee-api.ts" language="ts" blast_radius="high" current_hash="80d5ab90647d" review_status="verified">
+<file_context path="src/lib/public/attendee-api.ts" language="ts" blast_radius="high" current_hash="7db68c2ff094" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -66,6 +74,7 @@ Wave 8 (2026-11-06): the renewal body is `renew(pinned)`; one per-tab flight (`r
 <!-- AUTO:BEGIN owns -->
 - [fn] attendeeSessionKey (exported) — localStorage key, one per festival project host. [verified]
 - [class] AttendeeApiError (exported) — Error with the HTTP status of the failing call (0 = no connection). [verified]
+- [fn] explanationOf — A non-empty explanation string, else undefined. [verified]
 - [class] SessionChangedError (exported) — A call made for a pinned identity (`pin()`) after the device moved on to another one; nothing was sent. [docstring]
 - [fn] bookmarkCalls — The bookmark calls (schema 7), made through `request`: the current attendee, or a pinned one. [docstring]
 - [fn] isAllowedPushEndpoint (exported) — True only for an https endpoint of a browser push service (FCM, Mozilla autopush, Apple, Windows WNS), ≤1024 chars. [verified]
@@ -121,6 +130,7 @@ Wave 8 (2026-11-06): the renewal body is `renew(pinned)`; one per-tab flight (`r
 - <- src/components/public/notifications/AppNotifications.tsx::AppNotifications (calls, medium)
 - <- src/components/public/notifications/NotificationPopup.tsx::NotificationPopup (calls, medium)
 - <- src/components/public/sections/PollSection.tsx::PollLive (calls, medium)
+- <- src/components/public/sections/PollSection.tsx::PollTextLive (calls, medium)
 - <- src/hooks/public/use-push-notifications.ts::subscriptionForKey (calls, medium)
 - <- src/hooks/public/use-push-notifications.ts::usePushNotifications (calls, medium)
 - <- src/lib/public/attendee-account.ts::createAccountApi (calls, medium)

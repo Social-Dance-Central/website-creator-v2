@@ -348,13 +348,19 @@ export function stripFormSubmitOnlyFields(pageData: Record<string, unknown>): Re
 
 /** Option keys that make up a points-pool quiz's answer key (which option earns points). */
 const POLL_ANSWER_KEY_FIELDS = new Set(["points", "team_bonuses"]);
+/** Question keys that stay server-side: the explanation (it often gives the answer away)
+ *  and a free-text answer's points. The app receives the explanation only after answering. */
+const POLL_SERVER_ONLY_FIELDS = new Set(["explanation", "text_points"]);
 
-/** A poll section's content with every option's answer-key fields removed (labels and ids
- *  stay). Rebuilds new objects rather than deleting keys in place. */
+/** A poll section's content with its server-only fields and every option's answer-key fields
+ *  removed (labels and ids stay). Rebuilds new objects rather than deleting keys in place. */
 function stripPollOptionWeights(content: unknown): unknown {
   if (!content || typeof content !== "object" || Array.isArray(content)) return content;
-  const record = content as Record<string, unknown>;
-  if (!Array.isArray(record.options)) return content;
+  const record: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(content as Record<string, unknown>)) {
+    if (!POLL_SERVER_ONLY_FIELDS.has(key)) record[key] = value;
+  }
+  if (!Array.isArray(record.options)) return record;
   return {
     ...record,
     options: record.options.map((option: unknown) => {
@@ -370,7 +376,8 @@ function stripPollOptionWeights(content: unknown): unknown {
 
 /**
  * Deep-clone `pageData` and strip the points-pool answer key (each option's `points` and
- * `team_bonuses`) from every poll section's `content` — including per-language translation
+ * `team_bonuses`, plus the question's `explanation` and free-text `text_points`) from every
+ * poll section's `content` — including per-language translation
  * overrides and the raw section copies carried on `child_pages` — before it is serialized
  * into the PUBLIC client bundle (src/data/pageData.ts). A quiz's correct option is the one
  * worth points, so shipping the weights would publish the answers. The app never needs

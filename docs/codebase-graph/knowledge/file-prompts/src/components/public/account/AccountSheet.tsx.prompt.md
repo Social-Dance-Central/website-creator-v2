@@ -74,6 +74,7 @@ Link step: never verifies on open; `pendingLink = api.pendingSignIn()` decides t
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/account/AppAccount.tsx::AppAccount (calls, medium)
 - <- src/components/public/sections/PollSection.tsx::PollLive (calls, medium)
+- <- src/components/public/sections/PollSection.tsx::PollTextLive (calls, medium)
 - <- src/components/public/account/AppAccount.tsx (imports, medium)
 - <- src/components/public/sections/PollSection.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->

@@ -7,9 +7,16 @@
  * Kept separate from the publish hook so the extraction is unit-testable.
  */
 
-/** One pool's trusted option weights, ready for `OrganizerApi.savePollOptions`. */
+/** One pool's trusted settings: the question (`OrganizerApi.savePollQuestion`: kind,
+ *  free-text points, explanation) and its option weights (`savePollOptions`). */
 export interface PollOptionSync {
   pollId: string;
+  /** "choice" (pick an option) or "text" (free-text answer, sent anonymously). */
+  kind: "choice" | "text";
+  /** Points a free-text answer earns (default 1); unused for "choice". */
+  textPoints: number;
+  /** Shown to the attendee after answering; undefined when empty. */
+  explanation?: string;
   options: { optionId: string; points: number; teamPoints: Record<string, number>; label?: string }[];
 }
 
@@ -56,6 +63,17 @@ export function collectPollOptionSyncs(sections: readonly SectionLike[] | undefi
       }
       return [{ optionId, points: clampPoints(option.points), teamPoints, label }];
     });
-    return [{ pollId, options }];
+    const kind = content.answer_type === "text" ? "text" : "choice";
+    const explanation = typeof content.explanation === "string" && content.explanation.trim().length > 0
+      ? content.explanation.trim()
+      : undefined;
+    return [{
+      pollId,
+      kind,
+      textPoints: content.text_points === undefined ? 1 : clampPoints(content.text_points),
+      explanation,
+      // A free-text question has no options; an empty set clears any stale weights.
+      options: kind === "text" ? [] : options,
+    }];
   });
 }

@@ -7,7 +7,7 @@
  * needs no extra request. Export-safe.
  */
 import { useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import type { Attendee, OrganizerApi, PollTally } from "@/lib/public/organizer-api";
+import type { Attendee, OrganizerApi, PollTally, PollTextAnswers } from "@/lib/public/organizer-api";
 import { findTeam } from "@/components/public/account/account-ui";
 import { computeManageStats, selectChevron, useManageText, type HouseFilter, type ManageText, type TicketsByAttendee } from "./manage-ui";
 import { ManageTeamsContext } from "./PersonPass";
@@ -83,9 +83,25 @@ export function StatsPanel({
     return () => { live = false; clearInterval(timer); document.removeEventListener("visibilitychange", onVisible); };
   }, [api]);
 
+  // Anonymous free-text answers (schema 37), refreshed like the tallies.
+  const [textAnswers, setTextAnswers] = useState<PollTextAnswers[]>([]);
+  useEffect(() => {
+    if (!api || typeof api.pollTextAnswers !== "function") return;
+    let live = true;
+    const load = () => { api.pollTextAnswers().then((r) => { if (live) setTextAnswers(r); }, () => { /* ignore a transient read */ }); };
+    load();
+    const timer = setInterval(load, 10_000);
+    const onVisible = () => { if (document.visibilityState === "visible") load(); };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => { live = false; clearInterval(timer); document.removeEventListener("visibilitychange", onVisible); };
+  }, [api]);
+  // A free-text question's single "text" bucket in the tallies would just repeat the count.
+  const textPollIds = useMemo(() => new Set(textAnswers.map((t) => t.pollId)), [textAnswers]);
+
   const polls = useMemo<PollGroup[]>(() => {
     const byPoll = new Map<string, PollTally[]>();
     for (const t of tallies) {
+      if (textPollIds.has(t.pollId)) continue;
       const list = byPoll.get(t.pollId) ?? [];
       list.push(t);
       byPoll.set(t.pollId, list);
@@ -94,7 +110,7 @@ export function StatsPanel({
       pollId,
       options: [...options].sort((a, b) => b.votes - a.votes || a.optionId.localeCompare(b.optionId)),
     }));
-  }, [tallies]);
+  }, [tallies, textPollIds]);
 
   return (
     <div className="flex flex-col gap-4" data-testid="stats-panel">
@@ -167,6 +183,22 @@ export function StatsPanel({
               {p.options.map((o) => (
                 <StatRow key={o.optionId} label={prettifySlug(o.optionId)} value={o.votes} />
               ))}
+            </StatCard>
+          ))}
+        </div>
+      )}
+
+      {textAnswers.length > 0 && (
+        <div className="flex flex-col gap-4" data-testid="poll-text-answers">
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">{text("statsTextAnswers")}</h2>
+          <p className="text-sm text-muted-foreground">{text("statsTextAnswersNote")}</p>
+          {textAnswers.map((q) => (
+            <StatCard key={q.pollId} title={`${prettifySlug(q.pollId)} · ${String(q.answers.length)}`}>
+              <ul className="flex flex-col divide-y divide-border">
+                {q.answers.map((answer, i) => (
+                  <li key={i} className="whitespace-pre-wrap break-words py-2 text-base text-card-foreground">{answer}</li>
+                ))}
+              </ul>
             </StatCard>
           ))}
         </div>

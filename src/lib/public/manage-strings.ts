@@ -86,6 +86,12 @@ const MANAGE_STRINGS = {
   statsProfilePublic: { en: "Public profile", es: "Perfil público", ca: "Perfil públic" },
   statsOf: { en: "of {total}", es: "de {total}", ca: "de {total}" },
   statsPollResults: { en: "Poll results", es: "Resultados de las votaciones", ca: "Resultats de les votacions" },
+  statsTextAnswers: { en: "Free-text answers", es: "Respuestas de texto libre", ca: "Respostes de text lliure" },
+  statsTextAnswersNote: {
+    en: "Anonymous: no names are stored with the answers. Newest first.",
+    es: "Anónimas: no se guarda ningún nombre con las respuestas. Las más recientes primero.",
+    ca: "Anònimes: no es desa cap nom amb les respostes. Les més recents primer.",
+  },
   noAttendeesYet: {
     en: "No attendees yet. If you expected some, check that {email} is listed as an organizer.",
     es: "Aún no hay asistentes. Si esperabas verlos, comprueba que {email} figure como organizador.",

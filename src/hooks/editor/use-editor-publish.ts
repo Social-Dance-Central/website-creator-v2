@@ -201,8 +201,9 @@ export function useEditorPublish(store: EditorStoreApi) {
     }
   }, [store, startExport, isExporting, collab]);
 
-  // After a successful publish, push each points-pool section's trusted option weights to
-  // the festival backend so the server enforces them when attendees answer. Requires an
+  // After a successful publish, push each points-pool section's trusted option weights and
+  // question settings (kind, free-text points, explanation) to the festival backend, so the
+  // server enforces them when attendees answer. Requires an
   // organizer signed in to the festival (same gate as announcements/live scores); when
   // there is no session it skips with a note, leaving normal publishing untouched.
   const syncPollPoints = useCallback(async () => {
@@ -219,6 +220,11 @@ export function useEditorPublish(store: EditorStoreApi) {
     try {
       for (const poll of polls) {
         await organizerApi.savePollOptions(poll.pollId, poll.options);
+        await organizerApi.savePollQuestion(poll.pollId, {
+          kind: poll.kind,
+          points: poll.textPoints,
+          explanation: poll.explanation,
+        });
       }
       toast.success(i18nextEditor.t("Points pool activated"), {
         description: i18nextEditor.t("The point values are live."),
