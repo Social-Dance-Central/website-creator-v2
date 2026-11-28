@@ -17,6 +17,7 @@ import {
   extractChildPages,
   extractFormRecipients,
   stripFormSubmitOnlyFields,
+  stripPollAnswerKeys,
   generateWebapp,
   withPublicAppBackendFields,
   withoutHiddenPages,
@@ -92,6 +93,52 @@ describe("extractFormRecipients", () => {
       "es@example.com",
       "owner@example.com",
     ]);
+  });
+});
+
+describe("stripPollAnswerKeys", () => {
+  const quiz = {
+    poll_id: "quiz",
+    question: "When did they meet?",
+    options: [
+      { id: "y2019", label: "2019", points: 0, team_bonuses: [] },
+      { id: "y2020", label: "2020", points: 1, team_bonuses: [{ team: "Eledancers", points: 2 }] },
+    ],
+  };
+
+  it("drops every option's points and team bonuses from poll sections, keeping ids, labels and other sections", () => {
+    const pageData = {
+      sections: [
+        { id: "p1", type: "poll", content: quiz },
+        { id: "s1", type: "store", content: { options: [{ id: "x", points: 5 }] } },
+      ],
+    };
+    const result = stripPollAnswerKeys(pageData) as { sections: Array<{ content: Record<string, unknown> }> };
+    expect(result.sections[0]?.content).toEqual({
+      poll_id: "quiz",
+      question: "When did they meet?",
+      options: [{ id: "y2019", label: "2019" }, { id: "y2020", label: "2020" }],
+    });
+    // A non-poll section that happens to have `options[].points` is untouched.
+    expect(result.sections[1]?.content).toEqual({ options: [{ id: "x", points: 5 }] });
+    // The input is not mutated (the editor's copy keeps its weights).
+    expect(quiz.options[1]?.points).toBe(1);
+  });
+
+  it("strips translated overrides and child_pages copies of poll sections", () => {
+    const pageData = {
+      sections: [{ id: "p1", type: "poll", content: quiz }],
+      translations: { es: { sections: { p1: { content: quiz }, other: { content: quiz } } } },
+      child_pages: [{ slug: "quiz", section: { id: "p1", type: "poll", content: quiz } }],
+    };
+    const result = stripPollAnswerKeys(pageData) as {
+      translations: { es: { sections: Record<string, { content: { options: Array<Record<string, unknown>> } }> } };
+      child_pages: Array<{ section: { content: { options: Array<Record<string, unknown>> } } }>;
+    };
+    expect(result.translations.es.sections.p1?.content.options[1]).toEqual({ id: "y2020", label: "2020" });
+    // A translation for a section that is not a poll keeps its content as-is.
+    expect(result.translations.es.sections.other?.content.options[1]?.points).toBe(1);
+    expect(result.child_pages[0]?.section.content.options[1]).toEqual({ id: "y2020", label: "2020" });
   });
 });
 

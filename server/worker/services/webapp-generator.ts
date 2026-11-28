@@ -346,6 +346,75 @@ export function stripFormSubmitOnlyFields(pageData: Record<string, unknown>): Re
   return cloned;
 }
 
+/** Option keys that make up a points-pool quiz's answer key (which option earns points). */
+const POLL_ANSWER_KEY_FIELDS = new Set(["points", "team_bonuses"]);
+
+/** A poll section's content with every option's answer-key fields removed (labels and ids
+ *  stay). Rebuilds new objects rather than deleting keys in place. */
+function stripPollOptionWeights(content: unknown): unknown {
+  if (!content || typeof content !== "object" || Array.isArray(content)) return content;
+  const record = content as Record<string, unknown>;
+  if (!Array.isArray(record.options)) return content;
+  return {
+    ...record,
+    options: record.options.map((option: unknown) => {
+      if (!option || typeof option !== "object" || Array.isArray(option)) return option;
+      const kept: Record<string, unknown> = {};
+      for (const [key, value] of Object.entries(option as Record<string, unknown>)) {
+        if (!POLL_ANSWER_KEY_FIELDS.has(key)) kept[key] = value;
+      }
+      return kept;
+    }),
+  };
+}
+
+/**
+ * Deep-clone `pageData` and strip the points-pool answer key (each option's `points` and
+ * `team_bonuses`) from every poll section's `content` — including per-language translation
+ * overrides and the raw section copies carried on `child_pages` — before it is serialized
+ * into the PUBLIC client bundle (src/data/pageData.ts). A quiz's correct option is the one
+ * worth points, so shipping the weights would publish the answers. The app never needs
+ * them: answer_poll reads the trusted weights from the festival backend's pool_options,
+ * which the editor publishes through the organizer API.
+ */
+export function stripPollAnswerKeys(pageData: Record<string, unknown>): Record<string, unknown> {
+  const cloned = deepClone(pageData) as Record<string, unknown>;
+
+  const pollSectionIds = new Set<string>();
+  const sections = cloned.sections as Array<Record<string, unknown>> | undefined;
+  if (Array.isArray(sections)) {
+    for (const section of sections) {
+      if (section.type !== "poll") continue;
+      if (typeof section.id === "string" || typeof section.id === "number") pollSectionIds.add(section.id.toString());
+      section.content = stripPollOptionWeights(section.content);
+    }
+  }
+
+  const translations = cloned.translations;
+  if (translations && typeof translations === "object" && !Array.isArray(translations)) {
+    for (const translation of Object.values(translations)) {
+      if (!translation || typeof translation !== "object" || Array.isArray(translation)) continue;
+      const translatedSections = (translation as Record<string, unknown>).sections;
+      if (!translatedSections || typeof translatedSections !== "object" || Array.isArray(translatedSections)) continue;
+      for (const [sectionId, translatedSection] of Object.entries(translatedSections as Record<string, unknown>)) {
+        if (!pollSectionIds.has(sectionId) || !translatedSection || typeof translatedSection !== "object") continue;
+        const translatedRecord = translatedSection as Record<string, unknown>;
+        translatedRecord.content = stripPollOptionWeights(translatedRecord.content);
+      }
+    }
+  }
+
+  const childPages = cloned.child_pages as Array<Record<string, unknown>> | undefined;
+  if (Array.isArray(childPages)) {
+    for (const child of childPages) {
+      const section = child.section as Record<string, unknown> | undefined;
+      if (section && section.type === "poll") section.content = stripPollOptionWeights(section.content);
+    }
+  }
+
+  return cloned;
+}
+
 /**
  * The app-backend fields ship in the client bundle only as the validated public
  * config (resolveAppBackendConfig): a raw value that is not a Supabase URL /
@@ -388,7 +457,7 @@ export function withPublicPageFields(pageData: Record<string, unknown>): Record<
 }
 
 function generatePageDataFile(pageData: Record<string, unknown>): InMemoryFile {
-  const stripped = withPublicAppBackendFields(withPublicPageFields(stripFormSubmitOnlyFields(pageData)));
+  const stripped = withPublicAppBackendFields(withPublicPageFields(stripPollAnswerKeys(stripFormSubmitOnlyFields(pageData))));
   const sanitized = sanitizeForExport(stripped) as Record<string, unknown>;
   const content = `// Auto-generated - do not edit
 import type { Page } from "@/types";
