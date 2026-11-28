@@ -279,13 +279,6 @@ export function ScorePanel({ api, page, device, admin }: { api: OrganizerApi; pa
             {text(queue.offline ? "syncWaiting" : "syncSending", { n: queue.pending })}
           </p>
         )}
-        {notCode ? (
-          <p className="rounded-2xl border-2 border-red-500 bg-red-50 p-4 text-lg font-bold text-red-900" role="status" data-testid="score-result">
-            {text("scoreNotACode")}
-          </p>
-        ) : (
-          first && <ScanLine entry={first} big />
-        )}
         {canScan && (
           <>
             {camera ? (
@@ -325,6 +318,13 @@ export function ScorePanel({ api, page, device, admin }: { api: OrganizerApi; pa
               </button>
             </form>
           </>
+        )}
+        {notCode ? (
+          <p className="rounded-2xl border-2 border-red-500 bg-red-50 p-4 text-lg font-bold text-red-900" role="status" data-testid="score-result">
+            {text("scoreNotACode")}
+          </p>
+        ) : (
+          first && <ScanLine entry={first} big />
         )}
         {rest.length > 0 && (
           <section aria-label={text("scoreRecent")} className="flex flex-col gap-2">
