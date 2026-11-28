@@ -4,20 +4,28 @@
 ```json
 {
   "path": "src/components/editor/section-editors/PollEditor.tsx",
-  "purpose": "Editor for the app-only 'poll' section: sets the question and the named options attendees vote on. Each poll and option carries a STABLE slug id (poll_id / option id, the key stored in the festival backend's poll_votes), derived from the text once and then frozen so renaming a label never moves votes already cast; a random fallback id is assigned on blur so every option is vote-able.",
+  "purpose": "Editor for the app-only points-pool quiz section (type 'poll'): sets the question and the named options. Each option carries the base points a CORRECT answer earns (0 = a wrong option) and optional per-team bonuses (team_bonuses, e.g. Eledancers earn 2). Each pool and option has a STABLE slug id (poll_id / option id, the key stored in the festival backend's poll_votes / pool_options), derived from the text once and then frozen so renaming a label never moves answers already given; a random fallback id is assigned on blur. The weights are pushed to the backend on Publish.",
   "confidence": "verified",
-  "reviewed_hash": "60a196acbe61",
+  "reviewed_hash": "d7d48bf5ed4c",
   "symbols": {
+    "clampPoints": {
+      "purpose": "Coerces a points value to an integer in 0-1000 (non-numbers become 0).",
+      "confidence": "verified"
+    },
     "PollEditor": {
-      "purpose": "Default export. Edits the poll's heading, question and option list (add/remove/reorder via ChromeItemList), auto-assigning a stable poll_id and per-option slug ids.",
+      "purpose": "Default export. Edits the pool's heading, question and option list (add/remove/reorder via ChromeItemList): each option's label, base points and per-team bonus rows, auto-assigning a stable poll_id and per-option slug ids.",
       "confidence": "verified"
     },
     "randomId": {
       "purpose": "A short random id with the given prefix, used when a label yields no slug.",
       "confidence": "verified"
     },
+    "readTeamBonuses": {
+      "purpose": "Reads an option's team_bonuses array into {team, points} rows, tolerating malformed entries.",
+      "confidence": "verified"
+    },
     "slugify": {
-      "purpose": "A URL/vote-key-safe slug: lowercase, accents stripped, non-alphanumerics to '-', capped at 60 chars.",
+      "purpose": "A URL/answer-key-safe slug: lowercase, accents stripped, non-alphanumerics to '-', capped at 60 chars.",
       "confidence": "verified"
     },
     "uniqueId": {
@@ -31,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/PollEditor.tsx" language="tsx" blast_radius="medium" current_hash="60a196acbe61" review_status="verified">
+<file_context path="src/components/editor/section-editors/PollEditor.tsx" language="tsx" blast_radius="medium" current_hash="d7d48bf5ed4c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -40,10 +48,12 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] slugify — A URL/vote-key-safe slug: lowercase, accents stripped, non-alphanumerics to '-', capped at 60 chars. [verified]
+- [fn] slugify — A URL/answer-key-safe slug: lowercase, accents stripped, non-alphanumerics to '-', capped at 60 chars. [verified]
 - [fn] randomId — A short random id with the given prefix, used when a label yields no slug. [verified]
 - [fn] uniqueId — A slug unique among `taken`; falls back to a random id when the text has no slug. [verified]
-- [fn] PollEditor (exported) — Default export. Edits the poll's heading, question and option list (add/remove/reorder via ChromeItemList), auto-assigning a stable poll_id and per-option slug ids. [verified]
+- [fn] clampPoints — Coerces a points value to an integer in 0-1000 (non-numbers become 0). [verified]
+- [fn] readTeamBonuses — Reads an option's team_bonuses array into {team, points} rows, tolerating malformed entries. [verified]
+- [fn] PollEditor (exported) — Default export. Edits the pool's heading, question and option list (add/remove/reorder via ChromeItemList): each option's label, base points and per-team bonus rows, auto-assigning a stable poll_id and per-option slug ids. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

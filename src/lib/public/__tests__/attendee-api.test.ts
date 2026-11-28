@@ -330,7 +330,7 @@ describe("bookmark sync calls (schema 7)", () => {
   });
 });
 
-describe("poll vote calls (schema 31)", () => {
+describe("points pool calls (schema 35)", () => {
   function signedIn(handler: (url: string) => Response) {
     const calls: { method: string; url: string; body?: string; headers: Record<string, string> }[] = [];
     const fetchFn = vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
@@ -343,15 +343,31 @@ describe("poll vote calls (schema 31)", () => {
     return { api: createAttendeeApi(backend, { fetch: fetchFn, storage, now: () => 1_000_000 }), calls };
   }
 
-  it("casts a vote through the upsert rpc with the attendee's token", async () => {
-    const { api, calls } = signedIn(() => new Response(null, { status: 204 }));
-    await api.castPollVote("name-the-wise-one", "owly");
-    expect(calls[0]).toMatchObject({ method: "POST", url: "/rest/v1/rpc/cast_poll_vote" });
-    expect(JSON.parse(calls[0]?.body ?? "{}")).toEqual({ p_poll_id: "name-the-wise-one", p_option_id: "owly" });
+  it("answers a pool through the answer rpc and returns a correct result with its points", async () => {
+    const { api, calls } = signedIn(() => json({ status: "correct", option_id: "y2020", points: 2, total: 11 }));
+    await expect(api.answerPoll("name-the-mascot", "y2020")).resolves.toEqual({
+      status: "correct", optionId: "y2020", points: 2, total: 11,
+    });
+    expect(calls[0]).toMatchObject({ method: "POST", url: "/rest/v1/rpc/answer_poll" });
+    expect(JSON.parse(calls[0]?.body ?? "{}")).toEqual({ p_poll_id: "name-the-mascot", p_option_id: "y2020" });
     expect(calls[0]?.headers.Authorization).toBe("Bearer tok");
   });
 
-  it("reads the attendee's own votes as a poll→option map, dropping malformed rows", async () => {
+  it("reports a wrong answer (earns nothing, not locked)", async () => {
+    const { api } = signedIn(() => json({ status: "wrong", option_id: "y2019", points: 0, total: 5 }));
+    await expect(api.answerPoll("name-the-mascot", "y2019")).resolves.toEqual({
+      status: "wrong", optionId: "y2019", points: 0, total: 5,
+    });
+  });
+
+  it("reports a solved pool as already answered", async () => {
+    const { api } = signedIn(() => json({ status: "already", option_id: "y2020", points: 0, total: 8 }));
+    await expect(api.answerPoll("name-the-mascot", "y2020")).resolves.toEqual({
+      status: "already", optionId: "y2020", points: 0, total: 8,
+    });
+  });
+
+  it("reads the attendee's own answers as a poll→option map, dropping malformed rows", async () => {
     const { api, calls } = signedIn(() => json([
       { poll_id: "name-the-wise-one", option_id: "owly" },
       { poll_id: "name-the-racoon", option_id: "tofu" },
@@ -361,9 +377,9 @@ describe("poll vote calls (schema 31)", () => {
     expect(calls[0]).toMatchObject({ method: "GET", url: "/rest/v1/poll_votes?select=poll_id,option_id" });
   });
 
-  it("throws a friendly error when a vote is refused without a message", async () => {
-    const { api } = signedIn(() => json({ code: "42501" }, 403));
-    await expect(api.castPollVote("p", "o")).rejects.toThrow("Could not save your vote.");
+  it("surfaces the server error code when an answer is refused (e.g. no_pass)", async () => {
+    const { api } = signedIn(() => json({ message: "no_pass" }, 400));
+    await expect(api.answerPoll("p", "o")).rejects.toThrow("no_pass");
   });
 });
 

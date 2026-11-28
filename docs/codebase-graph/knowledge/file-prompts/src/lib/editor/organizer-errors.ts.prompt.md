@@ -41,8 +41,10 @@ OrganizerApiError messages are English (written for the exported /manage screens
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/notifications/Announcements.tsx::describeError (calls, medium)
 - <- src/components/editor/panels/notifications/FestivalSignIn.tsx::FestivalSignIn (calls, medium)
+- <- src/hooks/editor/use-editor-publish.ts::useEditorPublish (calls, medium)
 - <- src/components/editor/panels/notifications/Announcements.tsx (imports, medium)
 - <- src/components/editor/panels/notifications/FestivalSignIn.tsx (imports, medium)
+- <- src/hooks/editor/use-editor-publish.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

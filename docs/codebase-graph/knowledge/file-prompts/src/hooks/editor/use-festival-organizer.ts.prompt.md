@@ -51,8 +51,10 @@ Wave 8: passes persistentOrganizerSessionStore explicitly (createOrganizerApi no
 - <- src/components/editor/panels/notifications/FestivalSignIn.tsx::FestivalSignIn (calls, medium)
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx::CodeLists (calls, medium)
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx::NotificationsPanel (calls, medium)
+- <- src/hooks/editor/use-editor-publish.ts::useEditorPublish (calls, medium)
 - <- src/components/editor/panels/notifications/FestivalSignIn.tsx (imports, medium)
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx (imports, medium)
+- <- src/hooks/editor/use-editor-publish.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

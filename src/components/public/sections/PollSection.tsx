@@ -1,17 +1,18 @@
 /**
  * @file PollSection.tsx
- * @description The app-only "poll" section ("Name the mascot"). It shows a question
- * and named options; a SIGNED-IN attendee account taps one to vote, and may tap
- * another to change it. Votes are stored in the festival's own backend (poll_votes,
- * schema 31) straight from the attendee's session under row-level security — the same
- * direct-to-Supabase path the bookmarks use, no server.js endpoint. Results are
- * admin-only (the /manage Stats tab); a voter only ever sees their own choice.
+ * @description The app-only "points pool" quiz section (formerly the "Name the mascot" poll).
+ * It shows a question and named options; a SIGNED-IN attendee account that has linked a pass
+ * taps one to answer. A CORRECT answer awards team-weighted points to the attendee's profile
+ * — the same points_awards ledger a workshop scan writes to — and LOCKS. A WRONG answer earns
+ * nothing and does not lock, so they can try again (the quiz points them to hints). The point
+ * weights live only in the festival backend (answer_poll), so the app is never told which
+ * option is correct and cannot reveal it.
  *
- * Voting needs the Accounts plugin (an emailed-code sign-in). When a signed-out
- * attendee taps an option, the real account sign-in sheet opens (the "pop-up"); once
- * they are in, their intended vote is recorded. In the editor preview, on a plain
- * site, or with Accounts off, the section renders a non-interactive preview of the
- * question and options. Export-safe (src/components/public).
+ * Answering needs the Accounts plugin (an emailed-code sign-in) and a linked pass. When a
+ * signed-out attendee taps an option, the account sign-in sheet opens; once they are in,
+ * their intended answer is submitted. In the editor preview, on a plain site, or with
+ * Accounts off, the section renders a non-interactive preview. Export-safe
+ * (src/components/public).
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
@@ -43,7 +44,7 @@ function alignClass(alignment?: string): string {
   return "items-start text-left";
 }
 
-/** A single option button; `selected` paints it as the attendee's current choice. */
+/** A single option button; `selected` paints it as the attendee's locked correct answer. */
 function OptionButton({
   label,
   selected,
@@ -113,7 +114,7 @@ function PollStatic({ title, question, alignment, options, hint }: {
   );
 }
 
-/** The live, vote-able poll for a signed-in (or about-to-sign-in) attendee. */
+/** The live, answerable quiz for a signed-in (or about-to-sign-in) attendee. */
 function PollLive({
   pollId,
   title,
@@ -132,77 +133,101 @@ function PollLive({
   const attendee = useMemo(() => sharedAttendeeApi(backend), [backend]);
   const accountApi = useMemo(() => sharedAccountApi(backend), [backend]);
   const account = useAttendeeAccount(accountApi);
-  const [myVote, setMyVote] = useState<string | null>(null);
+  // The attendee's locked-in CORRECT answer for this pool (option id), or null if not solved.
+  const [answer, setAnswer] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  // Feedback after an attempt: "correct" (with points) or "wrong"/"error" message.
+  const [feedback, setFeedback] = useState<{ kind: "correct" | "wrong" | "error"; points?: number; text?: string } | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
-  // The option tapped while signed out, cast automatically once they sign in.
+  // The option tapped while signed out, submitted automatically once they sign in.
   const pendingRef = useRef<string | null>(null);
 
-  // Load (or clear) the attendee's current vote whenever the account changes.
+  // Load (or clear) the attendee's existing SOLVED answer whenever the account changes.
   useEffect(() => {
     if (!account) {
-      setMyVote(null);
+      setAnswer(null);
       return;
     }
     let live = true;
     attendee.listPollVotes().then(
-      (votes) => { if (live) setMyVote(votes[pollId] ?? null); },
-      () => { /* a failed read just leaves no pre-selection */ },
+      (answers) => { if (live) setAnswer(answers[pollId] ?? null); },
+      () => { /* a failed read just leaves it unsolved */ },
     );
     return () => { live = false; };
   }, [account, attendee, pollId]);
 
-  const cast = useMemo(
+  const submit = useMemo(
     () => async (optionId: string) => {
-      const previous = myVote;
       setBusy(true);
-      setError(null);
-      setMyVote(optionId); // optimistic
+      setFeedback(null);
       try {
-        await attendee.castPollVote(pollId, optionId);
-      } catch {
-        setMyVote(previous);
-        setError("Your vote could not be saved. Please try again.");
+        const result = await attendee.answerPoll(pollId, optionId);
+        if (result.status === "wrong") {
+          setFeedback({ kind: "wrong" });
+        } else {
+          // "correct" or "already": lock on the standing choice.
+          setAnswer(result.optionId);
+          if (result.status === "correct") setFeedback({ kind: "correct", points: result.points });
+        }
+      } catch (err) {
+        const code = err instanceof Error ? err.message : "";
+        setFeedback({
+          kind: "error",
+          text: code.includes("no_pass")
+            ? "Link your festival pass to earn points — open your profile to connect it."
+            : code.includes("invalid_option")
+              ? "That option is no longer available."
+              : "Your answer could not be saved. Please try again.",
+        });
       } finally {
         setBusy(false);
       }
     },
-    [attendee, pollId, myVote],
+    [attendee, pollId],
   );
 
-  // When the attendee signs in from the sheet, close it and record the vote they wanted.
+  // When the attendee signs in from the sheet, close it and submit the answer they wanted.
   useEffect(() => {
     if (!account) return;
     setSheetOpen(false);
     const pending = pendingRef.current;
     pendingRef.current = null;
-    if (pending) void cast(pending);
-  }, [account, cast]);
+    if (pending) void submit(pending);
+  }, [account, submit]);
 
   const onPick = (optionId: string) => {
-    if (busy) return;
+    if (busy || answer) return; // locked once solved
     if (!account) {
       pendingRef.current = optionId;
       setSheetOpen(true);
       return;
     }
-    if (optionId === myVote) return;
-    void cast(optionId);
+    void submit(optionId);
   };
 
-  const hint = error
-    ? error
-    : account
-      ? myVote
-        ? "Thanks for voting — tap another option to change your pick."
-        : "Tap an option to cast your vote."
-      : "Sign in with your email to vote.";
+  let hint: string;
+  if (answer) {
+    hint = feedback?.kind === "correct" && feedback.points
+      ? `Correct! You earned +${String(feedback.points)} points. Locked in.`
+      : "Solved — your answer is locked.";
+  } else if (feedback?.kind === "wrong") {
+    hint = "Not quite — check the hints and try again.";
+  } else if (feedback?.kind === "error") {
+    hint = feedback.text ?? "Please try again.";
+  } else {
+    hint = account ? "Tap your answer." : "Sign in with your email to answer and earn points.";
+  }
 
   return (
     <PollFrame title={title} question={question} alignment={alignment} hint={hint}>
       {options.map((o) => (
-        <OptionButton key={o.id} label={o.label} selected={o.id === myVote} disabled={busy} onClick={() => { onPick(o.id); }} />
+        <OptionButton
+          key={o.id}
+          label={o.label}
+          selected={o.id === answer}
+          disabled={busy || (answer !== null && o.id !== answer)}
+          onClick={() => { onPick(o.id); }}
+        />
       ))}
       {sheetOpen && (
         <AccountSheet
@@ -235,6 +260,6 @@ export default function PollSection({
   if (!isPreview && accountsEnabled && backend !== null && pollId) {
     return <PollLive pollId={pollId} title={title} question={question} alignment={alignment} options={options} backend={backend} />;
   }
-  const hint = accountsEnabled ? undefined : "Voting opens when the Accounts feature is on.";
+  const hint = accountsEnabled ? undefined : "Answering opens when the Accounts feature is on.";
   return <PollStatic title={title} question={question} alignment={alignment} options={options} hint={isPreview ? undefined : hint} />;
 }

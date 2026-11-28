@@ -141,7 +141,7 @@ INSERT INTO public.announcements (id, title, publish_at) VALUES
 INSERT INTO public.announcement_deliveries (announcement_id, sent, failed)
   VALUES ('b0000000-0000-4000-8000-000000000001', 10, 1);
 SELECT test_support.assert_true(
-  (SELECT count(*) = 26 AND bool_and(rls_enabled) FROM public.app_rls_status()), 'app_rls_status reports every table with RLS on');
+  (SELECT count(*) = 27 AND bool_and(rls_enabled) FROM public.app_rls_status()), 'app_rls_status reports every table with RLS on');
 RESET ROLE;
 
 -- Visitors without a session: published announcements only, nothing else.
@@ -916,58 +916,90 @@ SELECT test_support.assert_true(
   AND (SELECT updated_at = '2026-01-01T00:00:00Z' FROM public.live_scores_meta),
   'a publish that failed at its last write changed neither the points, the teams nor the publish time');
 
--- ── Poll votes (schema 32) ──────────────────────────────────────────────────
+-- ── Points pool (schema 35, formerly the poll) ──────────────────────────────
+-- Attendees only READ their own locked answer now; writes go through answer_poll, which
+-- also awards the points — no one writes poll_votes directly, and the old free re-voting
+-- RPC is gone.
 SELECT test_support.assert_true(
-  has_table_privilege('authenticated', 'public.poll_votes', 'SELECT,INSERT,UPDATE,DELETE')
+  has_table_privilege('authenticated', 'public.poll_votes', 'SELECT')
+  AND NOT has_table_privilege('authenticated', 'public.poll_votes', 'INSERT,UPDATE,DELETE')
   AND NOT has_table_privilege('anon', 'public.poll_votes', 'SELECT,INSERT,UPDATE,DELETE'),
-  'accounts read, cast, change and clear their own vote; anon nothing');
+  'accounts read only their own answer; nobody writes poll_votes directly');
+SELECT test_support.assert_true(
+  NOT EXISTS (SELECT 1 FROM pg_proc WHERE proname = 'cast_poll_vote'),
+  'cast_poll_vote is retired by the points pool');
+SELECT test_support.assert_true(
+  NOT has_function_privilege('anon', 'public.answer_poll(text,text)', 'EXECUTE')
+  AND has_function_privilege('authenticated', 'public.answer_poll(text,text)', 'EXECUTE')
+  AND NOT has_function_privilege('anon', 'public.save_poll_options(text,jsonb)', 'EXECUTE')
+  AND has_function_privilege('authenticated', 'public.save_poll_options(text,jsonb)', 'EXECUTE'),
+  'answering and publishing weights are for signed-in sessions only');
+-- The trusted per-option weights: organizers read them; no one writes them directly.
+SELECT test_support.assert_true(
+  has_table_privilege('authenticated', 'public.pool_options', 'SELECT')
+  AND NOT has_table_privilege('authenticated', 'public.pool_options', 'INSERT,UPDATE,DELETE')
+  AND NOT has_table_privilege('anon', 'public.pool_options', 'SELECT'),
+  'organizers read the published weights; save_poll_options is the only writer');
 
--- An anonymous attendee cannot vote (accounts only): neither the RPC nor a direct insert.
+-- Only an organizer publishes option weights; a plain account cannot.
+SET ROLE authenticated;
+SELECT test_support.act('a0000000-0000-4000-8000-000000000004', false);
+DO $$
+BEGIN
+  PERFORM public.save_poll_options('name-the-mascot', '[{"option_id":"eledancers","points":3}]'::jsonb);
+  RAISE EXCEPTION 'a non-organizer published option weights';
+EXCEPTION WHEN insufficient_privilege THEN NULL;
+END;
+$$;
+SELECT test_support.assert_denied($q$INSERT INTO public.pool_options (poll_id, option_id, points) VALUES ('name-the-mascot', 'eledancers', 3)$q$);
+RESET ROLE;
+SET ROLE authenticated;
+SELECT test_support.act('a0000000-0000-4000-8000-000000000003', false);
+SELECT public.save_poll_options('name-the-mascot',
+  '[{"option_id":"eledancers","points":3,"label":"Eledancers"},{"option_id":"spinvokers","points":2},{"option_id":"piroufae","points":1}]'::jsonb);
+SELECT test_support.assert_true(
+  (SELECT points FROM public.pool_options WHERE poll_id = 'name-the-mascot' AND option_id = 'eledancers') = 3
+  AND (SELECT count(*) = 3 FROM public.pool_options WHERE poll_id = 'name-the-mascot'),
+  'the organizer publishes the trusted per-option weights');
+-- Re-publishing a smaller set drops the options no longer offered.
+SELECT public.save_poll_options('name-the-mascot',
+  '[{"option_id":"eledancers","points":3},{"option_id":"spinvokers","points":2}]'::jsonb);
+SELECT test_support.assert_true(
+  (SELECT count(*) = 2 FROM public.pool_options WHERE poll_id = 'name-the-mascot')
+  AND NOT EXISTS (SELECT 1 FROM public.pool_options WHERE poll_id = 'name-the-mascot' AND option_id = 'piroufae'),
+  're-publishing removes options that are gone');
+RESET ROLE;
+
+-- Answering is account-only AND pass-linked; neither an anonymous session, an unlinked
+-- account, nor a direct insert gets in. (The full award + lock flow is in points-pool.sql,
+-- which has a linked attendee.)
 SET ROLE authenticated;
 SELECT test_support.act('a0000000-0000-4000-8000-000000000001', true);
 DO $$
 BEGIN
-  PERFORM public.cast_poll_vote('name-the-wise-one', 'owly');
-  RAISE EXCEPTION 'an anonymous session was allowed to vote';
+  PERFORM public.answer_poll('name-the-mascot', 'eledancers');
+  RAISE EXCEPTION 'an anonymous session answered a pool';
 EXCEPTION WHEN insufficient_privilege THEN NULL;
 END;
 $$;
-SELECT test_support.assert_denied($q$INSERT INTO public.poll_votes (poll_id, option_id) VALUES ('name-the-wise-one', 'owly')$q$);
-RESET ROLE;
-
--- A signed-in account casts a vote, then changes it — one row per poll, in place.
-SET ROLE authenticated;
 SELECT test_support.act('a0000000-0000-4000-8000-000000000004', false);
-SELECT public.cast_poll_vote('name-the-wise-one', 'owly');
-SELECT public.cast_poll_vote('name-the-racoon', 'mambo');
-SELECT test_support.assert_true(
-  (SELECT count(*) = 2 FROM public.poll_votes)
-  AND (SELECT option_id = 'owly' FROM public.poll_votes WHERE poll_id = 'name-the-wise-one'),
-  'the account has exactly one vote per poll');
-SELECT public.cast_poll_vote('name-the-wise-one', 'yuki');
-SELECT test_support.assert_true(
-  (SELECT count(*) = 2 FROM public.poll_votes)
-  AND (SELECT option_id = 'yuki' AND updated_at >= created_at FROM public.poll_votes WHERE poll_id = 'name-the-wise-one'),
-  're-voting overwrites the choice in place and keeps one row');
+DO $$
+BEGIN
+  PERFORM public.answer_poll('name-the-mascot', 'eledancers');
+  RAISE EXCEPTION 'an account with no linked pass earned points';
+EXCEPTION WHEN SQLSTATE '22023' THEN NULL;  -- no_pass
+END;
+$$;
+SELECT test_support.assert_denied($q$INSERT INTO public.poll_votes (poll_id, option_id) VALUES ('name-the-mascot', 'eledancers')$q$);
 RESET ROLE;
 
--- A second account casts its own vote and, under RLS, sees only that one (not account A's two).
-SET ROLE authenticated;
-SELECT test_support.act('a0000000-0000-4000-8000-000000000003', false);
-SELECT public.cast_poll_vote('name-the-wise-one', 'rise');
-SELECT test_support.assert_true(
-  (SELECT count(*) = 1 FROM public.poll_votes)
-  AND (SELECT option_id = 'rise' FROM public.poll_votes WHERE poll_id = 'name-the-wise-one'),
-  'an account reads only its own vote, never another attendee''s');
-RESET ROLE;
-
--- Aggregated tallies are organizer-only; a plain account is refused.
+-- Aggregated answer counts stay organizer-only; a plain account is refused.
 SET ROLE authenticated;
 SELECT test_support.act('a0000000-0000-4000-8000-000000000004', false);
 DO $$
 BEGIN
   PERFORM public.poll_vote_counts();
-  RAISE EXCEPTION 'a non-organizer read the poll tallies';
+  RAISE EXCEPTION 'a non-organizer read the answer counts';
 EXCEPTION WHEN insufficient_privilege THEN NULL;
 END;
 $$;
@@ -975,10 +1007,8 @@ RESET ROLE;
 SET ROLE authenticated;
 SELECT test_support.act('a0000000-0000-4000-8000-000000000003', false);
 SELECT test_support.assert_true(
-  (SELECT jsonb_agg(e ->> 'option_id' ORDER BY e ->> 'option_id')
-     FROM jsonb_array_elements(public.poll_vote_counts()) e
-     WHERE e ->> 'poll_id' = 'name-the-wise-one') = '["rise", "yuki"]'::jsonb,
-  'organizers read per-option tallies aggregated across every account');
+  jsonb_typeof(public.poll_vote_counts()) = 'array',
+  'organizers read the per-option answer counts');
 RESET ROLE;
 
 -- Re-running the setup is safe (idempotent) — exercised by the runner applying it twice.

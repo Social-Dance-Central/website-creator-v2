@@ -1,21 +1,32 @@
 /**
  * @file PollEditor.tsx
- * @description Editor for the app-only "poll" section. Sets the question and the named
- * options attendees vote on. Each poll and option carries a STABLE slug id
- * (`poll_id` / option `id`) — the key stored in the festival backend (poll_votes) — so
- * renaming a label never moves votes already cast. Ids are derived from the text the
- * first time it is entered and then frozen; a fallback random id is assigned on blur so
- * every option is vote-able. Voting itself needs the Accounts plugin (see PollSection).
+ * @description Editor for the app-only "points pool" quiz section (formerly the poll). Sets
+ * the question and the named options. Each option carries the POINTS a correct answer earns
+ * (0 for a wrong option) and optional per-team bonuses (e.g. Eledancers earn 2). A single
+ * correct answer is just the right option worth points and the rest 0. Each pool and option
+ * carries a STABLE slug id (`poll_id` / option `id`) — the key stored in the festival backend
+ * (poll_votes / pool_options) — so renaming a label never moves answers already given. Ids
+ * are derived from the text the first time it is entered and then frozen; a fallback random
+ * id is assigned on blur so every option is answerable. The weights are published to the
+ * festival backend on Publish, where the server enforces them (and keeps them off the app, so
+ * the quiz never reveals its answer). Answering needs the Accounts plugin and a linked pass.
  */
 import { useEffect } from "react";
-import { Vote } from "lucide-react";
+import { Vote, X } from "lucide-react";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { ChromeItemList } from "@/components/editor/shared/ChromeItemList";
 import { Input } from "@/components/ui/input";
 
+interface TeamBonus {
+  team: string;
+  points: number;
+}
+
 interface PollOption {
   id: string;
   label: string;
+  points: number;
+  team_bonuses: TeamBonus[];
 }
 
 interface PollEditorProps {
@@ -24,7 +35,7 @@ interface PollEditorProps {
   onContentChange: (updates: Record<string, unknown>) => void;
 }
 
-/** A URL/vote-key-safe slug: lowercase, accents stripped, non-alphanumerics to "-". */
+/** A URL/answer-key-safe slug: lowercase, accents stripped, non-alphanumerics to "-". */
 function slugify(text: string): string {
   return text
     .normalize("NFKD")
@@ -51,6 +62,19 @@ function uniqueId(text: string, taken: readonly string[], prefix: string): strin
   return randomId(prefix);
 }
 
+function clampPoints(raw: unknown): number {
+  const n = typeof raw === "number" ? raw : Number(raw);
+  return Number.isFinite(n) ? Math.min(1000, Math.max(0, Math.round(n))) : 0;
+}
+
+function readTeamBonuses(raw: unknown): TeamBonus[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.flatMap((b) => {
+    const r = (typeof b === "object" && b !== null ? b : {}) as Record<string, unknown>;
+    return [{ team: typeof r.team === "string" ? r.team : "", points: clampPoints(r.points) }];
+  });
+}
+
 export default function PollEditor({ content, onContentChange }: PollEditorProps) {
   const question = typeof content.question === "string" ? content.question : "";
   const title = typeof content.title === "string" ? content.title : "";
@@ -58,28 +82,33 @@ export default function PollEditor({ content, onContentChange }: PollEditorProps
   const options: PollOption[] = Array.isArray(content.options)
     ? (content.options as unknown[]).map((o) => {
         const r = (typeof o === "object" && o !== null ? o : {}) as Record<string, unknown>;
-        return { id: typeof r.id === "string" ? r.id : "", label: typeof r.label === "string" ? r.label : "" };
+        return {
+          id: typeof r.id === "string" ? r.id : "",
+          label: typeof r.label === "string" ? r.label : "",
+          points: clampPoints(r.points),
+          team_bonuses: readTeamBonuses(r.team_bonuses),
+        };
       })
     : [];
 
-  // Every poll needs a stable id so votes can be stored against it.
+  // Every pool needs a stable id so answers can be stored against it.
   useEffect(() => {
     if (!pollId) onContentChange({ poll_id: question ? uniqueId(question, [], "poll") : randomId("poll") });
   }, [pollId, question, onContentChange]);
 
   const saveOptions = (updated: PollOption[]) => { onContentChange({ options: updated }); };
 
-  const addOption = () => { saveOptions([...options, { id: "", label: "" }]); };
+  const addOption = () => { saveOptions([...options, { id: "", label: "", points: 0, team_bonuses: [] }]); };
   const removeOption = (index: number) => { saveOptions(options.filter((_, i) => i !== index)); };
-  const setLabel = (index: number, label: string) => {
-    saveOptions(options.map((o, i) => (i === index ? { ...o, label } : o)));
+  const patchOption = (index: number, patch: Partial<PollOption>) => {
+    saveOptions(options.map((o, i) => (i === index ? { ...o, ...patch } : o)));
   };
   // On blur, freeze a stable id derived from the label (or a random fallback).
   const ensureId = (index: number) => {
     const option = options[index];
     if (!option || option.id) return;
     const taken = options.map((o) => o.id).filter(Boolean);
-    saveOptions(options.map((o, i) => (i === index ? { ...o, id: uniqueId(o.label, taken, "opt") } : o)));
+    patchOption(index, { id: uniqueId(option.label, taken, "opt") });
   };
   const reorder = (from: number, to: number) => {
     const next = options.slice();
@@ -88,20 +117,22 @@ export default function PollEditor({ content, onContentChange }: PollEditorProps
     saveOptions(next);
   };
 
+  const setBonuses = (index: number, bonuses: TeamBonus[]) => { patchOption(index, { team_bonuses: bonuses }); };
+
   return (
     <div className="space-y-3">
       <FieldRow label="Heading (optional)">
         <Input
           value={title}
           onChange={(e) => { onContentChange({ title: e.target.value }); }}
-          placeholder="Name the mascot"
+          placeholder="Mascot quiz"
         />
       </FieldRow>
       <FieldRow label="Question" help="Shown above the options.">
         <Input
           value={question}
           onChange={(e) => { onContentChange({ question: e.target.value }); }}
-          placeholder="Name the Wise One"
+          placeholder="When did Annika and Lisa meet?"
         />
       </FieldRow>
       <ChromeItemList
@@ -113,7 +144,7 @@ export default function PollEditor({ content, onContentChange }: PollEditorProps
         emptyLabel="No options yet."
         renderItem={(option, index) => ({
           icon: <Vote />,
-          label: option.label || `Option ${String(index + 1)}`,
+          label: `${option.label || `Option ${String(index + 1)}`} · ${String(option.points)} pts`,
           onDelete: () => { removeOption(index); },
           name: (
             <span className="text-[13px] font-semibold text-chrome-ink">
@@ -121,15 +152,75 @@ export default function PollEditor({ content, onContentChange }: PollEditorProps
             </span>
           ),
           control: (
-            <Input
-              value={option.label}
-              onChange={(e) => { setLabel(index, e.target.value); }}
-              onBlur={() => { ensureId(index); }}
-              placeholder="Owly"
-            />
+            <div className="flex flex-col gap-2">
+              <div className="flex items-center gap-2">
+                <Input
+                  className="flex-1"
+                  value={option.label}
+                  onChange={(e) => { patchOption(index, { label: e.target.value }); }}
+                  onBlur={() => { ensureId(index); }}
+                  placeholder="2020"
+                />
+                <Input
+                  type="number"
+                  min={0}
+                  max={1000}
+                  className="w-20"
+                  value={String(option.points)}
+                  onChange={(e) => { patchOption(index, { points: clampPoints(e.target.value) }); }}
+                  aria-label={`Points for option ${String(index + 1)}`}
+                  title="Points a correct answer earns (0 = wrong option)"
+                />
+              </div>
+              {option.team_bonuses.map((bonus, bi) => (
+                <div key={bi} className="flex items-center gap-2 pl-3">
+                  <Input
+                    className="flex-1"
+                    value={bonus.team}
+                    onChange={(e) => {
+                      setBonuses(index, option.team_bonuses.map((b, i) => (i === bi ? { ...b, team: e.target.value } : b)));
+                    }}
+                    placeholder="Team (e.g. Eledancers)"
+                  />
+                  <Input
+                    type="number"
+                    min={0}
+                    max={1000}
+                    className="w-20"
+                    value={String(bonus.points)}
+                    onChange={(e) => {
+                      setBonuses(index, option.team_bonuses.map((b, i) => (i === bi ? { ...b, points: clampPoints(e.target.value) } : b)));
+                    }}
+                    aria-label={`Bonus points for team ${String(bi + 1)}`}
+                    title="Points members of this team earn for a correct answer"
+                  />
+                  <button
+                    type="button"
+                    className="text-chrome-ink/60 hover:text-chrome-ink"
+                    aria-label="Remove team bonus"
+                    onClick={() => { setBonuses(index, option.team_bonuses.filter((_, i) => i !== bi)); }}
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+              ))}
+              <button
+                type="button"
+                className="self-start pl-3 text-[12px] font-semibold text-chrome-ink/70 hover:text-chrome-ink"
+                onClick={() => { setBonuses(index, [...option.team_bonuses, { team: "", points: 0 }]); }}
+              >
+                + Team bonus
+              </button>
+            </div>
           ),
         })}
       />
+      <p className="text-[12px] text-chrome-ink/70">
+        A correct answer adds its points to the attendee&apos;s profile, once — like scanning a
+        workshop. Give the right option its points and leave the wrong ones at 0. Use a team bonus
+        to pay one team more (e.g. Eledancers 2). The app never shows the points, so the answer
+        stays hidden. Points go live on Publish (sign in to the festival under Notifications first).
+      </p>
     </div>
   );
 }

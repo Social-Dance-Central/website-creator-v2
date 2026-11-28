@@ -196,15 +196,18 @@ export function toSpamProtection(input: unknown): SpamProtection {
   return isRecord(input) ? (input as SpamProtection) : DEFAULT_SPAM_PROTECTION;
 }
 
-/** One poll option handed to PollSection: a stable vote-key id and a non-empty label. */
+/** One pool option handed to PollSection: a stable answer-key id and a non-empty label.
+ *  Deliberately NO points — the quiz must not reveal which option is correct, so the point
+ *  weights live only in the festival backend (see answer_poll). */
 export interface PollOptionItem {
   id: string;
   label: string;
 }
 
 /**
- * Poll options: kept only when the entry carries a non-empty string `id` (the stored
- * vote key). The label falls back to the id so a half-filled option still renders.
+ * Pool options: kept only when the entry carries a non-empty string `id` (the stored
+ * answer key). The label falls back to the id so a half-filled option still renders. Point
+ * weights are intentionally dropped here — they are server-side only.
  */
 export function toPollOptions(input: unknown[] | undefined): PollOptionItem[] {
   return (input ?? []).flatMap((item) => {

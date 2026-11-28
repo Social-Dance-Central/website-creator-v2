@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/hooks/editor/use-editor-publish.ts",
-  "purpose": "Coordinate safe publish (collab sync barrier + server flush), export only a current projection, and surface the worker's sanitized actionable outcome to the editor.",
+  "purpose": "Coordinate safe publish (collab sync barrier + server flush), export only a current projection, surface the worker's sanitized actionable outcome, and after a successful publish push each points-pool section's trusted option weights to the festival backend through the organizer API (skipped with a note when no organizer is signed in).",
   "confidence": "verified",
-  "reviewed_hash": "42be07b1fb06",
+  "reviewed_hash": "ddbccc88b8c6",
   "symbols": {
     "useEditorPublish": {
-      "purpose": "Coordinate the sync barrier and server flush before export, the publishing busy state, and sanitized actionable outcome notifications.",
+      "purpose": "Coordinate the sync barrier and server flush before export, the publishing busy state, sanitized outcome notifications, and the post-publish points-pool weight sync (collectPollOptionSyncs -> OrganizerApi.savePollOptions).",
       "confidence": "verified"
     }
   },
@@ -26,7 +26,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-editor-publish.ts" language="ts" blast_radius="medium" current_hash="42be07b1fb06" review_status="verified">
+<file_context path="src/hooks/editor/use-editor-publish.ts" language="ts" blast_radius="medium" current_hash="ddbccc88b8c6" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -38,22 +38,29 @@
 <!-- AUTO:BEGIN owns -->
 - [fn] flushCollabProjection — C4b publish barrier: force the collab SERVER to flush the live authoritative Y.Doc and project it → normalized rows BEFORE export reads them. [docstring]
 - [fn] describeFlushFailure — Human-readable toast description for a failed publish flush. [docstring]
-- [fn] useEditorPublish (exported) — Coordinate the sync barrier and server flush before export, the publishing busy state, and sanitized actionable outcome notifications. [verified]
+- [fn] useEditorPublish (exported) — Coordinate the sync barrier and server flush before export, the publishing busy state, sanitized outcome notifications, and the post-publish points-pool weight sync (collectPollOptionSyncs -> OrganizerApi.savePollOptions). [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/hooks/editor/use-export.ts::useExport (calls, medium)
+- -> src/hooks/editor/use-festival-organizer.ts::useFestivalOrganizer (calls, medium)
+- -> src/lib/editor/organizer-errors.ts::organizerErrorMessage (calls, medium)
+- -> src/lib/editor/poll-options-sync.ts::collectPollOptionSyncs (calls, medium)
 - -> src/lib/editor/yjs/collab-url.ts::resolveCollabHttpUrl (calls, medium)
 - -> src/lib/operation-timeout.ts::awaitWithSignal (calls, medium)
+- -> src/lib/public/organizer-api.ts (calls, medium)
 - -> src/lib/supabase/client.ts::getSupabaseClient (calls, medium)
 - -> src/lib/supabase/queries.ts::flushPageGithubRepository (calls, medium)
 - -> src/lib/supabase/queries.ts::getPageGithubRepository (calls, medium)
 - -> src/store/editor-store.shared.ts::isCollabPublishReady (calls, medium)
 - -> src/store/ui-store.ts (calls, medium)
 - -> src/hooks/editor/use-export.ts (imports, medium)
+- -> src/hooks/editor/use-festival-organizer.ts (imports, medium)
 - -> src/i18n/i18n.ts (imports, medium)
+- -> src/lib/editor/organizer-errors.ts (imports, medium)
+- -> src/lib/editor/poll-options-sync.ts (imports, medium)
 - -> src/lib/editor/yjs/collab-url.ts (imports, medium)
 - -> src/lib/operation-timeout.ts (imports, medium)
 - -> src/lib/supabase/client.ts (imports, medium)

@@ -79,6 +79,18 @@ export interface PushSubscriptionInput {
   pushPublicKey?: string;
 }
 
+/** The server's answer to a points-pool answer (`answer_poll`):
+ *  - `correct` — the pick earned points (now locked); `points` is what was awarded.
+ *  - `wrong`   — the pick earned nothing; the attendee may try again (not locked).
+ *  - `already` — the attendee already answered this pool correctly; `optionId` is that choice.
+ *  `total` is the attendee's new points total. */
+export interface PollAnswerResult {
+  status: "correct" | "wrong" | "already";
+  optionId: string;
+  points: number;
+  total: number;
+}
+
 /** A VAPID public key as push_subscriptions.push_public_key stores it: 65 bytes, base64url without padding. */
 const PUSH_PUBLIC_KEY_RE = /^[A-Za-z0-9_-]{87}$/;
 
@@ -697,22 +709,33 @@ export function createAttendeeApi(backend: AppBackendPublic, deps: Deps = {}) {
     },
 
     /**
-     * Cast or change the signed-in attendee's vote on one poll (schema 31). Account-only
-     * server-side (`cast_poll_vote` refuses anonymous sessions); upserts on (attendee, poll)
-     * so re-voting replaces the earlier choice.
+     * Answer a points-pool quiz (schema 35). Account-only AND pass-linked server-side
+     * (`answer_poll`); a CORRECT pick awards its TRUSTED, team-weighted points (read from the
+     * backend, never sent by the client) and LOCKS; a WRONG pick earns nothing and is not
+     * recorded, so the attendee may try again. Returns the server's answer
+     * `{ status: "correct" | "wrong" | "already", optionId, points, total }`. A missing pass
+     * raises `no_pass`; an option the pool doesn't offer raises `invalid_option`.
      */
-    async castPollVote(pollId: string, optionId: string): Promise<void> {
-      const { status, body } = await authed("/rest/v1/rpc/cast_poll_vote", {
+    async answerPoll(pollId: string, optionId: string): Promise<PollAnswerResult> {
+      const { status, body } = await authed("/rest/v1/rpc/answer_poll", {
         method: "POST",
         body: JSON.stringify({ p_poll_id: pollId, p_option_id: optionId }),
       });
+      const b = (typeof body === "object" && body !== null ? body : {}) as Record<string, unknown>;
       if (status < 200 || status >= 300) {
-        const b = (typeof body === "object" && body !== null ? body : {}) as Record<string, unknown>;
-        throw new AttendeeApiError(status, typeof b.message === "string" ? b.message : "Could not save your vote.");
+        const code = typeof b.message === "string" ? b.message : "";
+        throw new AttendeeApiError(status, code || "Could not save your answer.");
       }
+      const s = b.status === "correct" || b.status === "already" ? b.status : "wrong";
+      return {
+        status: s,
+        optionId: typeof b.option_id === "string" ? b.option_id : optionId,
+        points: typeof b.points === "number" ? b.points : Number(b.points) || 0,
+        total: typeof b.total === "number" ? b.total : Number(b.total) || 0,
+      };
     },
 
-    /** The signed-in attendee's own votes, poll_id → option_id (row-level security: their own only). */
+    /** The signed-in attendee's own answers, poll_id → option_id (row-level security: their own only). */
     async listPollVotes(): Promise<Record<string, string>> {
       const { status, body } = await authed("/rest/v1/poll_votes?select=poll_id,option_id");
       if (status !== 200 || !Array.isArray(body)) throw new AttendeeApiError(status, "Could not load your votes.");
