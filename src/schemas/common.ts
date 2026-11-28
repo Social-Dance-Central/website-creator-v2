@@ -233,6 +233,10 @@ export const scheduleSessionSchema = z.object({
    *  min) and a closing scan (scheduled end → +2 h) — so a person scores `points`
    *  on arriving and again at the end. Needs a start and an end time. */
   party: z.boolean().optional(),
+  /** A party's closing scan points, when they differ from the arrival `points`
+   *  (e.g. 2 when arriving is worth 1). Unset = the closing scan gives the same
+   *  as `points`. Only read when `party` is set. */
+  closePoints: z.number().optional(),
 }).loose();
 
 export const pricingTierSchema = z.object({

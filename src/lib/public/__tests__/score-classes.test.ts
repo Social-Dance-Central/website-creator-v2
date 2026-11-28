@@ -105,6 +105,46 @@ describe("score-classes", () => {
     expect(openClass(classes, at("2026-11-28T03:30:00Z"))?.sessionRef).toBe("sched/pty:close");
   });
 
+  it("gives the party's closing scan its own points when closePoints is set", () => {
+    const withParty = [
+      {
+        id: "sched", type: "schedule", show: true, sort_order: 1,
+        content: {
+          days: [{ id: "fri", label: "Friday", date: "2026-11-27" }],
+          rooms: [{ id: "a", name: "Hall" }],
+          sessions: [
+            { id: "pty", dayId: "fri", roomId: "a", title: "Night Party", start: "23:00", end: "03:00", points: 1, party: true, closePoints: 2 },
+          ],
+        },
+      },
+    ];
+    const [room] = scoreRooms(withParty, { timeZone: "Europe/Amsterdam", language: "en", partyLabels: { arrive: "Arrival", close: "Closing" } });
+    const [arrival, closing] = room?.classes ?? [];
+    // Arrival keeps the session's points; the closing scan uses closePoints.
+    expect(arrival).toMatchObject({ sessionRef: "sched/pty", points: 1 });
+    expect(closing).toMatchObject({ sessionRef: "sched/pty:close", points: 2 });
+  });
+
+  it("falls back to the arrival points for the closing scan when closePoints is unset or below 1", () => {
+    const make = (closePoints: unknown) => [
+      {
+        id: "sched", type: "schedule", show: true, sort_order: 1,
+        content: {
+          days: [{ id: "fri", label: "Friday", date: "2026-11-27" }],
+          rooms: [{ id: "a", name: "Hall" }],
+          sessions: [
+            { id: "pty", dayId: "fri", roomId: "a", title: "Night Party", start: "23:00", end: "03:00", points: 3, party: true, closePoints },
+          ],
+        },
+      },
+    ];
+    for (const closePoints of [undefined, 0]) {
+      const [room] = scoreRooms(make(closePoints), { timeZone: "Europe/Amsterdam", language: "en", partyLabels: { arrive: "Arrival", close: "Closing" } });
+      const closing = room?.classes.find((c) => c.sessionRef === "sched/pty:close");
+      expect(closing).toMatchObject({ points: 3 });
+    }
+  });
+
   it("has no rooms without a schedule section", () => {
     expect(scoreRooms(undefined, { timeZone: "UTC" })).toEqual([]);
     expect(scoreRooms([{ id: "x", type: "hero" }], { timeZone: "UTC" })).toEqual([]);

@@ -108,12 +108,16 @@ export function scoreRooms(
         start, end: start + PARTY_ARRIVE_MINUTES * 60_000, before: 0, after: PARTY_ARRIVE_MINUTES,
       });
       // Closing: the scheduled end to +2 h — only when the party has a real end time
-      // (no end, or an end at/before the start, leaves `length` at 0).
+      // (no end, or an end at/before the start, leaves `length` at 0). The closing scan can
+      // give a different amount from the arrival (`closePoints`, e.g. 2 when arriving is 1);
+      // unset keeps the arrival `points`.
       if (length > 0) {
         const close = start + lengthMs;
+        const closePoints = typeof session.closePoints === "number" && session.closePoints >= 1 ? session.closePoints : base.points;
         room.classes.push({
           ...base, sessionRef: `${sessionRef}:close`, title: `${title} · ${labels.close}`,
           start: close, end: close + PARTY_CLOSE_MINUTES * 60_000, before: 0, after: PARTY_CLOSE_MINUTES,
+          points: closePoints,
         });
       }
     } else {
