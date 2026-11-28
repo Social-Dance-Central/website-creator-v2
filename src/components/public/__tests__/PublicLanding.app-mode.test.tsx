@@ -288,6 +288,23 @@ describe("PublicLanding — app mode look options", () => {
         expect(link.closest("[data-app-highlight]")).toHaveAttribute("data-app-highlight", "button");
       });
 
+      it("stacks two switched-on buttons one above the other, before the menu", () => {
+        const poll = { id: "b2", name: "Poll", label: "Vote now", link_type: "url", link: "https://vote.example.com" };
+        wrap(
+          <PublicLanding
+            page={makePage({ sections: [...SECTIONS, withTeamsLogo, highlight({ active: ["b2", "b1"], buttons: [tickets, poll] })], app_teams: true } as Partial<Page>)}
+          />,
+        );
+        const first = screen.getByRole("link", { name: "Get your 2027 pass" });
+        const second = screen.getByRole("link", { name: "Vote now" });
+        // One column (list order), in the page flow: the menu comes after both.
+        expect(first.parentElement).toBe(second.parentElement);
+        expect(first.parentElement).toHaveClass("grid");
+        expect(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        const menu = document.querySelector("[data-app-menu]")!;
+        expect(second.compareDocumentPosition(menu) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      });
+
       it("shows without Teams & scores, under the hero", () => {
         wrap(
           <PublicLanding
