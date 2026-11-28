@@ -182,3 +182,10 @@ Raised on 2026-11-27 for the podium reveal's physics bubbles: the big-screen `/p
 | --- | --- | --- |
 | plain (blog) | 255 | 405 |
 | app-mode | 263 | 509 -> 536 |
+
+Raised on 2026-11-28 for moving the jsQR decode into a Web Worker (off the main thread, so a slow phone's long decode no longer freezes the camera preview): the worker chunk inlines jsQR, and the synchronous same-thread decoder is kept as a fallback for browsers that cannot create the worker — so jsQR now exists in two lazy `/manage` chunks (~18 KB gzipped duplicated). Both ride only in the scanner's lazy chunk, so app-mode startup is unchanged (252.88 KB) and plain is untouched. Clean local build of this PR: app-mode total 554.13 KB against the 536 KB cap. Re-set to measured + ~6 KB:
+
+| Site | Startup cap | Total cap |
+| --- | --- | --- |
+| plain (blog) | 255 | 405 |
+| app-mode | 263 | 536 -> 560 |

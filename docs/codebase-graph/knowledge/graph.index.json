@@ -43,7 +43,7 @@
       "scopes": [
         "src/"
       ],
-      "node_count": 1131,
+      "node_count": 1134,
       "edge_count": 1107
     },
     {
@@ -64,12 +64,12 @@
     }
   ],
   "stats": {
-    "files": 1318,
+    "files": 1319,
     "nodes_by_type": {
       "api_endpoint": 21,
       "class": 18,
-      "file": 1318,
-      "function": 2269
+      "file": 1319,
+      "function": 2271
     },
     "edges_by_relationship": {
       "calls": 3789,
@@ -79,7 +79,7 @@
     },
     "review_status": {
       "untracked": 582,
-      "verified": 736
+      "verified": 737
     },
     "semantic_debt": {
       "empty_purposes": 0,

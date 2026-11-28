@@ -76,6 +76,33 @@ afterEach(() => {
   handle = null;
 });
 
+/**
+ * A fake Web Worker driven by `reply`: whatever it returns for a posted message is
+ * delivered back via `onmessage` on a microtask; `{ __error: true }` fires `onerror`
+ * instead; `undefined` stays silent (the warmup ping then times out).
+ */
+function installFakeWorker(reply: (msg: { ping?: true; buffer?: ArrayBuffer; width?: number; height?: number }) => unknown) {
+  const original = Object.getOwnPropertyDescriptor(globalThis, "Worker");
+  class FakeWorker {
+    onmessage: ((event: MessageEvent) => void) | null = null;
+    onerror: ((event: unknown) => void) | null = null;
+    postMessage(msg: { ping?: true; buffer?: ArrayBuffer; width?: number; height?: number }) {
+      const out = reply(msg);
+      if (out === undefined) return;
+      queueMicrotask(() => {
+        if (out && (out as { __error?: boolean }).__error) this.onerror?.(new Event("error"));
+        else this.onmessage?.({ data: out } as MessageEvent);
+      });
+    }
+    terminate() {}
+  }
+  (globalThis as { Worker?: unknown }).Worker = FakeWorker;
+  return () => {
+    if (original) Object.defineProperty(globalThis, "Worker", original);
+    else delete (globalThis as { Worker?: unknown }).Worker;
+  };
+}
+
 function installNativeDetector(detect: (video: HTMLVideoElement) => Promise<Array<{ rawValue: string }>>, formats = ["qr_code"]) {
   class FakeDetector {
     static getSupportedFormats = vi.fn(async () => formats);
@@ -264,6 +291,40 @@ describe("startQrScanner", () => {
     Object.defineProperty(video, "readyState", { value: 4, configurable: true });
     await video.frame();
     expect(onResult).toHaveBeenCalledTimes(1);
+  });
+
+  it("decodes jsQR in a worker (off the main thread) when one is available", async () => {
+    const restore = installFakeWorker((msg) => (msg.ping ? { pong: true } : { text: "WORKER-CODE" }));
+    try {
+      const video = makeVideo();
+      const onResult = vi.fn();
+      // No native detector installed in this test, so the jsQR path is chosen.
+      handle = await startQrScanner({ video, onResult, feedback: false, decodeIntervalMs: 0 });
+      expect(handle.engine).toBe("jsqr");
+      await video.frame();
+      expect(onResult).toHaveBeenCalledWith(expect.objectContaining({ text: "WORKER-CODE", engine: "jsqr" }));
+      // The synchronous jsQR never ran: the worker handled it.
+      expect(jsQR).not.toHaveBeenCalled();
+    } finally {
+      restore();
+    }
+  });
+
+  it("falls back to the synchronous decoder when the worker cannot start", async () => {
+    const restore = installFakeWorker((msg) => (msg.ping ? { __error: true } : undefined));
+    try {
+      jsQR.mockReturnValue({ data: "SYNC-CODE" });
+      const video = makeVideo();
+      const onResult = vi.fn();
+      handle = await startQrScanner({ video, onResult, feedback: false, decodeIntervalMs: 0 });
+      expect(handle.engine).toBe("jsqr");
+      await video.frame();
+      // The worker never answered its ping, so the main-thread jsQR took over.
+      expect(jsQR).toHaveBeenCalled();
+      expect(onResult).toHaveBeenCalledWith(expect.objectContaining({ text: "SYNC-CODE", engine: "jsqr" }));
+    } finally {
+      restore();
+    }
   });
 
   it("caps the decode cadence: a frame too soon after a decode is skipped", async () => {

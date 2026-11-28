@@ -5,12 +5,15 @@
  * `requestVideoFrameCallback`, falling back to rAF) at a capped cadence
  * (`decodeIntervalMs`) with the browser's native `BarcodeDetector` when it
  * exists — hardware-accelerated and the fastest path on Android — and otherwise
- * with jsQR on a downscaled luma frame, loaded lazily as its own chunk and
- * cached by the app's service worker so nothing is fetched at the door. The cap
- * matters most for jsQR (iOS): it runs on the main thread, so decoding every
- * single frame pegs the CPU, heats the phone and — after a few minutes, or
- * sooner in Low Power Mode — throttles the whole UI, including the live preview.
- * A read at ~12 fps is plenty at the door and keeps the camera fluid. Rear
+ * with jsQR. jsQR (iOS, which has no native detector) is synchronous, so a slow
+ * phone's decode can block for hundreds of ms; it runs in a Web Worker
+ * (`qr-worker.ts`) off the main thread so it never freezes the preview, with a
+ * synchronous same-thread decode as the fallback when workers are unavailable or
+ * the worker chunk has not been cached yet. The cadence cap (`decodeIntervalMs`)
+ * bounds how often either jsQR path runs so sustained scanning does not peg the
+ * CPU, heat the phone and — after a few minutes, or sooner in Low Power Mode —
+ * throttle the whole device. A read at ~12 fps is plenty at the door. The worker
+ * and jsQR load lazily as their own chunk, cached by the service worker. Rear
  * camera, continuous autofocus, torch when the device has one, and a short
  * vibration + beep on a read so staff need not look at the screen. Repeats of
  * the same code are swallowed for a moment.
@@ -97,6 +100,8 @@ type JsQr = (data: Uint8ClampedArray, width: number, height: number, options?: {
 interface Decoder {
   engine: QrScannerEngine;
   decode(video: HTMLVideoElement): Promise<string | null>;
+  /** Release anything the decoder holds (e.g. terminate its worker). */
+  dispose?(): void;
 }
 
 /** The native detector when the browser has one that handles QR codes. */
@@ -145,6 +150,105 @@ async function jsqrDecoder(maxSide: number): Promise<Decoder> {
       return Promise.resolve(code && code.data ? code.data : null);
     },
   };
+}
+
+/**
+ * jsQR in a Web Worker: the main thread grabs the frame's pixels and transfers
+ * them in; the decode runs off-thread, so a slow phone's long decode never
+ * freezes the preview. Returns null — so the caller falls back to the
+ * synchronous decoder — when workers are unavailable or the worker never answers
+ * its ping (its chunk is not cached yet at the door, or the browser choked on it).
+ */
+async function jsqrWorkerDecoder(maxSide: number): Promise<Decoder | null> {
+  if (typeof Worker === "undefined") return null;
+  let worker: Worker;
+  try {
+    worker = new Worker(new URL("./qr-worker.ts", import.meta.url));
+  } catch {
+    return null;
+  }
+  const canvas = document.createElement("canvas");
+  const context = canvas.getContext("2d", { willReadFrequently: true });
+  if (!context) {
+    worker.terminate();
+    return null;
+  }
+  // Only rely on the worker once it has answered: confirms the chunk loaded and runs.
+  const ready = await new Promise<boolean>((resolve) => {
+    const timer = setTimeout(() => {
+      resolve(false);
+    }, 3000);
+    worker.onmessage = (event: MessageEvent) => {
+      if ((event.data as { pong?: boolean } | null)?.pong) {
+        clearTimeout(timer);
+        resolve(true);
+      }
+    };
+    worker.onerror = () => {
+      clearTimeout(timer);
+      resolve(false);
+    };
+    worker.postMessage({ ping: true });
+  });
+  if (!ready) {
+    worker.terminate();
+    return null;
+  }
+
+  // One decode in flight at a time (the scan loop awaits each before the next),
+  // tracked by a single pending resolver that clears itself when it settles — so a
+  // worker that dies mid-shift (its reply never comes) cannot wedge the loop with a
+  // `pending` that never clears; a watchdog settles the decode and frees the next.
+  let pending: ((text: string | null) => void) | null = null;
+  worker.onmessage = (event: MessageEvent) => {
+    pending?.((event.data as { text?: string | null } | null)?.text ?? null);
+  };
+  worker.onerror = () => {
+    pending?.(null);
+  };
+  return {
+    engine: "jsqr",
+    decode(video) {
+      const sourceWidth = video.videoWidth;
+      const sourceHeight = video.videoHeight;
+      if (!sourceWidth || !sourceHeight || pending) return Promise.resolve(null);
+      const scale = Math.min(1, maxSide / Math.max(sourceWidth, sourceHeight));
+      const width = Math.max(1, Math.round(sourceWidth * scale));
+      const height = Math.max(1, Math.round(sourceHeight * scale));
+      if (canvas.width !== width || canvas.height !== height) {
+        canvas.width = width;
+        canvas.height = height;
+      }
+      context.drawImage(video, 0, 0, width, height);
+      const image = context.getImageData(0, 0, width, height);
+      return new Promise<string | null>((resolve) => {
+        let done = false;
+        const finish = (text: string | null) => {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          if (pending === finish) pending = null;
+          resolve(text);
+        };
+        // Comfortably longer than any real decode (hundreds of ms on a slow phone),
+        // so it only fires when the worker has gone silent.
+        const timer = setTimeout(() => {
+          finish(null);
+        }, 1500);
+        pending = finish;
+        worker.postMessage({ buffer: image.data.buffer, width, height }, [image.data.buffer]);
+      });
+    },
+    dispose() {
+      pending?.(null);
+      worker.terminate();
+    },
+  };
+}
+
+/** The off-thread jsQR decoder when the platform allows it, else the synchronous one. */
+async function makeJsqrDecoder(maxSide: number): Promise<Decoder> {
+  return (await jsqrWorkerDecoder(maxSide)) ?? (await jsqrDecoder(maxSide));
 }
 
 function cameraError(error: unknown): QrCameraError {
@@ -237,10 +341,13 @@ export async function startQrScanner(options: QrScannerOptions): Promise<QrScann
   // Read through a function: TypeScript would otherwise narrow the flag to `false`
   // across the awaits below, although stop() may flip it meanwhile.
   let stopped = false;
+  // Set once the decoder exists; stop() releases it (terminating a worker).
+  let disposeDecoder: (() => void) | null = null;
   const isStopped = () => stopped;
   const stop = () => {
     if (stopped) return;
     stopped = true;
+    disposeDecoder?.();
     signal?.removeEventListener("abort", stop);
     track?.removeEventListener?.("unmute", resume);
     for (const t of stream.getTracks()) t.stop();
@@ -283,12 +390,18 @@ export async function startQrScanner(options: QrScannerOptions): Promise<QrScann
 
   let decoder: Decoder;
   try {
-    decoder = (await nativeDecoder()) ?? (await jsqrDecoder(maxSide));
+    decoder = (await nativeDecoder()) ?? (await makeJsqrDecoder(maxSide));
   } catch (error) {
     stop();
     throw error instanceof QrCameraError ? error : new QrCameraError("unsupported", "This browser cannot decode QR codes.");
   }
-  if (isStopped()) throw aborted();
+  disposeDecoder = () => {
+    decoder.dispose?.();
+  };
+  if (isStopped()) {
+    disposeDecoder();
+    throw aborted();
+  }
 
   let lastText = "";
   let lastAt = -Infinity;
@@ -339,7 +452,7 @@ export async function startQrScanner(options: QrScannerOptions): Promise<QrScann
         // for the rest of the shift.
         if (decoder.engine === "native" && ++nativeFailures >= 3) {
           try {
-            decoder = await jsqrDecoder(maxSide);
+            decoder = await makeJsqrDecoder(maxSide);
           } catch (fallbackError) {
             onError?.(fallbackError instanceof Error ? fallbackError : new Error(String(fallbackError)));
           }
