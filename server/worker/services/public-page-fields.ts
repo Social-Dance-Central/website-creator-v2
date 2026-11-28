@@ -18,7 +18,8 @@
  *
  * The allowlist is TOP-LEVEL only: `translations[locale]` carries every key of
  * `page_translations.hero_content` (filtered only by `translationSchema` on write) and
- * `sections` ship whole (forms stripped by `stripFormSubmitOnlyFields`). Both hold only
+ * `sections` ship whole (forms stripped by `stripFormSubmitOnlyFields`, points-pool answer
+ * keys by `stripPollAnswerKeys`). Both hold only
  * rendered content today; if a private value ever lands in either, extend this allowlist
  * into them (e.g. `translations[locale]` by `TRANSLATABLE_PAGE_FIELD_KEYS`).
  */

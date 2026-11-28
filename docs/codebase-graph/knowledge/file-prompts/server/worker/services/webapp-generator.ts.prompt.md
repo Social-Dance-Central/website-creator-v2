@@ -6,7 +6,7 @@
   "path": "server/worker/services/webapp-generator.ts",
   "purpose": "Assemble complete exported sites with saved form configurations and reproducible package/build artifacts.",
   "confidence": "verified",
-  "reviewed_hash": "7a38dc510d72",
+  "reviewed_hash": "a2655c9bb72f",
   "symbols": {
     "collectIndexCss": {
       "purpose": "Read src/index.css from project root into an InMemoryFile, or return null if absent",
@@ -67,7 +67,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/webapp-generator.ts" language="ts" blast_radius="medium" current_hash="7a38dc510d72" review_status="verified">
+<file_context path="server/worker/services/webapp-generator.ts" language="ts" blast_radius="medium" current_hash="a2655c9bb72f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -84,6 +84,8 @@
 - [fn] deepClone — Recursively rebuilds arrays/objects so the result shares no references with `value`. [docstring]
 - [fn] stripSubmitOnlyFields — Returns `content` with the submit-only fields (recipient email, email subject) omitted — resolved server-side instead, from server.js's own ALLOWED_RECIPIENTS/FORM_CONFIGS (see extractFormRecipients above). [docstring]
 - [fn] stripFormSubmitOnlyFields (exported) — Deep-clone `pageData` and strip submit-only form config (recipient email, email subject) from every form section's `content` — including per-language translation overrides and the raw section copies carried on `child_… [docstring]
+- [fn] stripPollOptionWeights — A poll section's content with every option's answer-key fields removed (labels and ids stay). [docstring]
+- [fn] stripPollAnswerKeys (exported) — Deep-clone `pageData` and strip the points-pool answer key (each option's `points` and `team_bonuses`) from every poll section's `content` — including per-language translation overrides and the raw section copies carr… [docstring]
 - [fn] withPublicAppBackendFields (exported) — The app-backend fields ship in the client bundle only as the validated public config (resolveAppBackendConfig): a raw value that is not a Supabase URL / publishable key / VAPID public key — e.g. [docstring]
 - [fn] withPublicPageFields (exported) — The page data as the PUBLIC bundle (src/data/pageData.ts) may carry it: only the fields in the explicit allowlist (PUBLIC_PAGE_FIELDS, public-page-fields.ts) ship, so a new private page or settings field stays out of … [docstring]
 - [fn] generatePageDataFile — Emit src/data/pageData.ts with sanitized page data typed as Page [verified]
@@ -171,6 +173,7 @@ Ship the committed export manifest and lockfile, Node 24 Dockerfile, Railway Doc
 - Live scores source (live-scores PR): `liveScoresFromBackend` = teams.ready && a valid app backend → APP_BACKEND.liveScores = true and no LIVE_SCORES_URL (server.js reads the festival project with the anon key); otherwise the R2 media URL as before. index.html `__SDC_APP__.liveScores` is true for either source.
 - server.js gets the festival app backend's PUBLIC config only for app-mode pages and only via resolveAppBackendConfig (https://<ref>.supabase.co + publishable key; local CLI gateway only outside production); otherwise `{}`. Never pass a secret into generateServerJs.
 - Client pageData.ts carries the app-backend fields only through withPublicAppBackendFields (validated public config or nothing), so a secret smuggled into app_backend_anon_key is never published.
+- Client pageData.ts never carries a points-pool quiz's answer key: stripPollAnswerKeys drops each poll option's `points`/`team_bonuses` (sections, translation overrides and child_pages copies) because the option worth points IS the correct answer. answer_poll reads the trusted weights from the festival backend's pool_options (published by the editor on Publish), so the app needs only ids + labels.
 - server.js also gets the bookmark-reminder plan (buildReminderPlan with the same plugin context: Notifications + My schedule ready, i.e. valid backend AND push key, plus a time zone); `{}` when reminders are off or no session qualifies.
 - generateWebapp runs withoutHiddenPages on input.pageData FIRST (before media embedding), so a hidden page (show false, server/shared/page-visibility.ts) and everything on it never reach pageData.ts, routes, sitemap, server.js configs or downloaded media. The GitHub recovery JSON is built from the un-pruned page in generate-export.ts and keeps them.
 - Step 2a splits blog rows at builtAt: live rows feed the bundled blog data, sitemap and llms; scheduled rows feed the prerender-only scheduled data module and server.js SCHEDULED_BLOG. Keep scheduled content out of anything under dist/.
