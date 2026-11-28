@@ -158,8 +158,29 @@ export function SessionDetail({ session, content, allRoomsLabel, pageId, onBack,
           label={t("Party (two scan points)")}
           help={t("Scored twice per person: on arriving (from the start, for 30 min) and again at the end (from the end time, for 2 hours as the night may run long). Each gives the points above. Needs a start and an end time.")}
           checked={session.party === true}
-          onChange={(party) => { onChange({ party: party ? true : undefined }); }}
+          onChange={(party) => { onChange(party ? { party: true } : { party: undefined, closePoints: undefined }); }}
         />
+        {session.party === true && (
+          <FieldRow
+            label={t("Closing scan points (optional)")}
+            help={t("Blank = the same as the points above. Set a different amount for the closing scan, e.g. 2 when arriving is worth 1.")}
+          >
+            <Input
+              type="number"
+              min={1}
+              max={1000}
+              inputMode="numeric"
+              value={session.closePoints === undefined ? "" : String(session.closePoints)}
+              onChange={(e) => {
+                const raw = e.target.value.trim();
+                if (raw === "") { onChange({ closePoints: undefined }); return; }
+                const n = Math.trunc(Number(raw));
+                if (Number.isFinite(n)) onChange({ closePoints: Math.max(1, Math.min(1000, n)) });
+              }}
+              placeholder={t("Same as above")}
+            />
+          </FieldRow>
+        )}
         <FieldRow label={t("Category")}>
           <Select
             value={categoryValue}

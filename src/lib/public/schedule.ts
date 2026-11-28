@@ -117,6 +117,9 @@ export interface PublicScheduleSession {
   points?: number;
   /** A party: the scanner offers an arrival scan and a closing scan (schema 31). */
   party?: boolean;
+  /** A party's closing scan points, when they differ from the arrival `points` (schema 31).
+   *  Unset = the closing scan gives the same as `points`. Only read when `party` is set. */
+  closePoints?: number;
 }
 
 export interface PublicSchedule {
@@ -280,6 +283,7 @@ export function toSchedule(content: ScheduleContentInput, language?: string): Pu
       background: nonEmpty(item.background),
       points: typeof item.points === "number" ? item.points : undefined,
       party: item.party === true ? true : undefined,
+      closePoints: typeof item.closePoints === "number" ? item.closePoints : undefined,
     };
   });
   return {
