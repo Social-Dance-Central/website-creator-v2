@@ -4,8 +4,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import PollSection from "../PollSection";
 
 const answerPoll = vi.fn();
+const answerPollText = vi.fn();
 vi.mock("@/lib/public/attendee-api", () => ({
-  sharedAttendeeApi: () => ({ answerPoll, listPollAnswers: () => Promise.resolve({}) }),
+  sharedAttendeeApi: () => ({ answerPoll, answerPollText, listPollAnswers: () => Promise.resolve({}) }),
 }));
 vi.mock("@/lib/public/attendee-account", () => ({ sharedAccountApi: () => ({}) }));
 // A stable account object (the real hook returns the same one between renders).
@@ -21,7 +22,7 @@ const OPTIONS = [
 ];
 
 describe("PollSection", () => {
-  beforeEach(() => { answerPoll.mockReset(); });
+  beforeEach(() => { answerPoll.mockReset(); answerPollText.mockReset(); });
 
   it("renders the question and its options", () => {
     render(
@@ -84,5 +85,34 @@ describe("PollSection", () => {
     expect(picked).toHaveStyle({ backgroundColor: "#dc2626" });
     expect(screen.getByRole("button", { name: "2020" })).toBeDisabled();
     expect(answerPoll).toHaveBeenCalledTimes(1);
+  });
+
+  it("reveals the explanation only after answering", async () => {
+    answerPoll.mockResolvedValueOnce({ status: "wrong", optionId: "y2019", correct: false, points: 0, total: 7, explanation: "They met in 2020." });
+    render(<PollSection pollId="quiz" question="Q" options={OPTIONS} backend={BACKEND} accountsEnabled />);
+    expect(screen.queryByTestId("poll-explanation")).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "2019" }));
+    await waitFor(() => { expect(screen.getByTestId("poll-explanation")).toHaveTextContent("They met in 2020."); });
+  });
+
+  it("sends a free-text answer once, anonymously, without stating points", async () => {
+    answerPollText.mockResolvedValueOnce({ status: "answered", points: 1, total: 8, explanation: "Thanks for sharing!" });
+    const { container } = render(
+      <PollSection pollId="feedback" question="What should we add next year?" options={[]} backend={BACKEND} accountsEnabled answerType="text" />,
+    );
+    const send = screen.getByRole("button", { name: "Send answer" });
+    expect(send).toBeDisabled();
+    await userEvent.type(screen.getByRole("textbox"), "  More zouk  ");
+    await userEvent.click(send);
+    await waitFor(() => { expect(screen.getByText("Thanks! Your answer was sent anonymously.")).toBeInTheDocument(); });
+    expect(answerPollText).toHaveBeenCalledWith("feedback", "More zouk");
+    expect(screen.queryByRole("textbox")).toBeNull();
+    expect(screen.getByTestId("poll-explanation")).toHaveTextContent("Thanks for sharing!");
+    expect(container.textContent).not.toMatch(/\d+\s*points|\+\d/i);
+  });
+
+  it("previews a free-text question as a disabled box", () => {
+    render(<PollSection pollId="feedback" question="Q" options={[]} backend={null} accountsEnabled isPreview answerType="text" placeholder="Tell us" />);
+    expect(screen.getByPlaceholderText("Tell us")).toBeDisabled();
   });
 });

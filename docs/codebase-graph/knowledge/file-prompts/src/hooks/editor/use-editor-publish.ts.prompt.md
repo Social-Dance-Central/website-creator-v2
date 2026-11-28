@@ -6,10 +6,10 @@
   "path": "src/hooks/editor/use-editor-publish.ts",
   "purpose": "Coordinate safe publish (collab sync barrier + server flush), export only a current projection, surface the worker's sanitized actionable outcome, and after a successful publish push each points-pool section's trusted option weights to the festival backend through the organizer API (skipped with a note when no organizer is signed in).",
   "confidence": "verified",
-  "reviewed_hash": "ddbccc88b8c6",
+  "reviewed_hash": "f70f19228cd9",
   "symbols": {
     "useEditorPublish": {
-      "purpose": "Coordinate the sync barrier and server flush before export, the publishing busy state, sanitized outcome notifications, and the post-publish points-pool weight sync (collectPollOptionSyncs -> OrganizerApi.savePollOptions).",
+      "purpose": "Coordinate the sync barrier and server flush before export, the publishing busy state, sanitized outcome notifications, and the post-publish points-pool sync (savePollOptions + savePollQuestion per pool).",
       "confidence": "verified"
     }
   },
@@ -26,7 +26,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-editor-publish.ts" language="ts" blast_radius="medium" current_hash="ddbccc88b8c6" review_status="verified">
+<file_context path="src/hooks/editor/use-editor-publish.ts" language="ts" blast_radius="medium" current_hash="f70f19228cd9" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -38,7 +38,7 @@
 <!-- AUTO:BEGIN owns -->
 - [fn] flushCollabProjection — C4b publish barrier: force the collab SERVER to flush the live authoritative Y.Doc and project it → normalized rows BEFORE export reads them. [docstring]
 - [fn] describeFlushFailure — Human-readable toast description for a failed publish flush. [docstring]
-- [fn] useEditorPublish (exported) — Coordinate the sync barrier and server flush before export, the publishing busy state, sanitized outcome notifications, and the post-publish points-pool weight sync (collectPollOptionSyncs -> OrganizerApi.savePollOptions). [verified]
+- [fn] useEditorPublish (exported) — Coordinate the sync barrier and server flush before export, the publishing busy state, sanitized outcome notifications, and the post-publish points-pool sync (savePollOptions + savePollQuestion per pool). [verified]
 <!-- AUTO:END owns -->
 </owns>
 

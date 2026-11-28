@@ -141,7 +141,7 @@ INSERT INTO public.announcements (id, title, publish_at) VALUES
 INSERT INTO public.announcement_deliveries (announcement_id, sent, failed)
   VALUES ('b0000000-0000-4000-8000-000000000001', 10, 1);
 SELECT test_support.assert_true(
-  (SELECT count(*) = 27 AND bool_and(rls_enabled) FROM public.app_rls_status()), 'app_rls_status reports every table with RLS on');
+  (SELECT count(*) = 29 AND bool_and(rls_enabled) FROM public.app_rls_status()), 'app_rls_status reports every table with RLS on');
 RESET ROLE;
 
 -- Visitors without a session: published announcements only, nothing else.
@@ -991,6 +991,42 @@ EXCEPTION WHEN SQLSTATE '22023' THEN NULL;  -- no_pass
 END;
 $$;
 SELECT test_support.assert_denied($q$INSERT INTO public.poll_votes (poll_id, option_id) VALUES ('name-the-mascot', 'eledancers')$q$);
+RESET ROLE;
+
+-- Schema 37: question settings (explanations, free-text kind) and anonymous text answers.
+SELECT test_support.assert_true(
+  NOT has_function_privilege('anon', 'public.save_poll_question(text,text,int,text)', 'EXECUTE')
+  AND has_function_privilege('authenticated', 'public.save_poll_question(text,text,int,text)', 'EXECUTE')
+  AND NOT has_function_privilege('anon', 'public.answer_poll_text(text,text)', 'EXECUTE')
+  AND has_function_privilege('authenticated', 'public.answer_poll_text(text,text)', 'EXECUTE')
+  AND NOT has_function_privilege('anon', 'public.my_pool_answers()', 'EXECUTE')
+  AND has_function_privilege('authenticated', 'public.my_pool_answers()', 'EXECUTE')
+  AND NOT has_function_privilege('anon', 'public.pool_text_answer_list()', 'EXECUTE')
+  AND has_function_privilege('authenticated', 'public.pool_text_answer_list()', 'EXECUTE'),
+  'the schema-37 pool functions are for signed-in sessions only');
+SELECT test_support.assert_true(
+  NOT has_table_privilege('authenticated', 'public.pool_text_answers', 'SELECT,INSERT,UPDATE,DELETE')
+  AND NOT has_table_privilege('anon', 'public.pool_text_answers', 'SELECT,INSERT,UPDATE,DELETE')
+  AND has_table_privilege('authenticated', 'public.pool_questions', 'SELECT')
+  AND NOT has_table_privilege('authenticated', 'public.pool_questions', 'INSERT,UPDATE,DELETE')
+  AND NOT has_table_privilege('anon', 'public.pool_questions', 'SELECT'),
+  'free-text answers are read only through the organizer RPC; question settings are organizer-read, RPC-written');
+SET ROLE authenticated;
+SELECT test_support.act('a0000000-0000-4000-8000-000000000004', false);
+DO $$
+BEGIN
+  PERFORM public.save_poll_question('feedback', 'text', 1, 'Thanks!');
+  RAISE EXCEPTION 'a non-organizer saved a question';
+EXCEPTION WHEN insufficient_privilege THEN NULL;
+END;
+$$;
+DO $$
+BEGIN
+  PERFORM public.pool_text_answer_list();
+  RAISE EXCEPTION 'a non-organizer read the free-text answers';
+EXCEPTION WHEN insufficient_privilege THEN NULL;
+END;
+$$;
 RESET ROLE;
 
 -- Aggregated answer counts stay organizer-only; a plain account is refused.

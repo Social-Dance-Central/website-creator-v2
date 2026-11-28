@@ -15,7 +15,9 @@ import { useEffect } from "react";
 import { Vote, X } from "lucide-react";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { ChromeItemList } from "@/components/editor/shared/ChromeItemList";
+import { ChromeSegmented } from "@/components/editor/shared/ChromeSegmented";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 
 interface TeamBonus {
   team: string;
@@ -79,6 +81,10 @@ export default function PollEditor({ content, onContentChange }: PollEditorProps
   const question = typeof content.question === "string" ? content.question : "";
   const title = typeof content.title === "string" ? content.title : "";
   const pollId = typeof content.poll_id === "string" ? content.poll_id : "";
+  const answerType: "choice" | "text" = content.answer_type === "text" ? "text" : "choice";
+  const textPoints = content.text_points === undefined ? 1 : clampPoints(content.text_points);
+  const placeholder = typeof content.placeholder === "string" ? content.placeholder : "";
+  const explanation = typeof content.explanation === "string" ? content.explanation : "";
   const options: PollOption[] = Array.isArray(content.options)
     ? (content.options as unknown[]).map((o) => {
         const r = (typeof o === "object" && o !== null ? o : {}) as Record<string, unknown>;
@@ -135,6 +141,41 @@ export default function PollEditor({ content, onContentChange }: PollEditorProps
           placeholder="When did Annika and Lisa meet?"
         />
       </FieldRow>
+      <FieldRow label="Answer type">
+        <ChromeSegmented
+          ariaLabel="Answer type"
+          value={answerType}
+          onChange={(v) => { onContentChange({ answer_type: v }); }}
+          options={[
+            { value: "choice", label: "Multiple choice" },
+            { value: "text", label: "Free text" },
+          ]}
+        />
+      </FieldRow>
+      {answerType === "text" ? (
+        <>
+          <FieldRow
+            label="Points for answering"
+            help="Every attendee who sends an answer earns these points, once. Answers reach /manage → Stats anonymously."
+          >
+            <Input
+              type="number"
+              min={0}
+              max={1000}
+              className="w-24"
+              value={String(textPoints)}
+              onChange={(e) => { onContentChange({ text_points: clampPoints(e.target.value) }); }}
+            />
+          </FieldRow>
+          <FieldRow label="Placeholder (optional)">
+            <Input
+              value={placeholder}
+              onChange={(e) => { onContentChange({ placeholder: e.target.value }); }}
+              placeholder="Your answer"
+            />
+          </FieldRow>
+        </>
+      ) : (
       <ChromeItemList
         items={options}
         getKey={(o, i) => (o.id || `new-${String(i)}`)}
@@ -215,11 +256,25 @@ export default function PollEditor({ content, onContentChange }: PollEditorProps
           ),
         })}
       />
+      )}
+      <FieldRow
+        label="Explanation (optional)"
+        help="Shown to the attendee once they have answered, right or wrong. Never shown before."
+      >
+        <Textarea
+          value={explanation}
+          rows={2}
+          maxLength={1000}
+          onChange={(e) => { onContentChange({ explanation: e.target.value }); }}
+          placeholder="Boundaries can also be communicated nonverbally."
+        />
+      </FieldRow>
       <p className="text-[12px] text-chrome-ink/70">
-        A correct answer adds its points to the attendee&apos;s profile, once — like scanning a
-        workshop. Give the right option its points and leave the wrong ones at 0. Use a team bonus
-        to pay one team more (e.g. Eledancers 2). The app never shows the points, so the answer
-        stays hidden. Points go live on Publish (sign in to the festival under Notifications first).
+        One try per question. A correct answer (or any free-text answer) adds its points to the
+        attendee&apos;s profile — like scanning a workshop. Give the right option its points and leave
+        the wrong ones at 0; use a team bonus to pay one team more (e.g. Eledancers 2). The app never
+        shows the points or the explanation before answering. Points go live on Publish (sign in to
+        the festival under Notifications first).
       </p>
     </div>
   );

@@ -275,6 +275,27 @@ describe("attendees", () => {
     expect(await missing.pollResults()).toEqual([]);
   });
 
+  it("publishes a pool question's kind, free-text points and explanation", async () => {
+    signedIn();
+    const { fn, calls } = fetchMock(() => new Response(null, { status: 204 }));
+    const api = createOrganizerApi(backend, { fetch: fn });
+    await api.savePollQuestion("feedback", { kind: "text", points: 1.4, explanation: "  Thanks!  " });
+    await api.savePollQuestion("anita-1", { kind: "choice", points: 1, explanation: "   " });
+    expect(calls[0]?.url).toContain("/rest/v1/rpc/save_poll_question");
+    expect(JSON.parse(calls[0]?.init.body ?? "{}")).toEqual({ p_poll_id: "feedback", p_kind: "text", p_points: 1, p_explanation: "Thanks!" });
+    expect(JSON.parse(calls[1]?.init.body ?? "{}")).toEqual({ p_poll_id: "anita-1", p_kind: "choice", p_points: 1, p_explanation: null });
+  });
+
+  it("reads the anonymous free-text answers, and tolerates a project without the function", async () => {
+    signedIn();
+    const { fn, calls } = fetchMock(() => json([{ poll_id: "feedback", answers: ["More zouk", "Great DJ", 7] }, { bad: 1 }]));
+    const api = createOrganizerApi(backend, { fetch: fn });
+    expect(await api.pollTextAnswers()).toEqual([{ pollId: "feedback", answers: ["More zouk", "Great DJ"] }]);
+    expect(calls[0]?.url).toContain("/rest/v1/rpc/pool_text_answer_list");
+    const missing = createOrganizerApi(backend, { fetch: fetchMock(() => json({ code: "PGRST202", message: "Could not find the function" }, 404)).fn });
+    expect(await missing.pollTextAnswers()).toEqual([]);
+  });
+
   it("publishes a pool's trusted option weights and team bonuses, clamping and dropping empties", async () => {
     signedIn();
     const { fn, calls } = fetchMock(() => new Response(null, { status: 204 }));

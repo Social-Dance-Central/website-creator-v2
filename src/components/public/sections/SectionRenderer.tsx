@@ -557,6 +557,8 @@ export function SectionRenderer({
             title={readStr(c, "title")}
             alignment={readStr(c, "alignment")}
             options={toPollOptions(readArr(c, "options"))}
+            answerType={readStr(c, "answer_type") === "text" ? "text" : "choice"}
+            placeholder={readStr(c, "placeholder")}
             backend={app.backend}
             accountsEnabled={app.accounts}
             isPreview={isPreview}

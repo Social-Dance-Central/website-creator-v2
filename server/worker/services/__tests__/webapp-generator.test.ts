@@ -100,6 +100,8 @@ describe("stripPollAnswerKeys", () => {
   const quiz = {
     poll_id: "quiz",
     question: "When did they meet?",
+    explanation: "They met in 2020.",
+    text_points: 1,
     options: [
       { id: "y2019", label: "2019", points: 0, team_bonuses: [] },
       { id: "y2020", label: "2020", points: 1, team_bonuses: [{ team: "Eledancers", points: 2 }] },

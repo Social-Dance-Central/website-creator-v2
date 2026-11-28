@@ -433,6 +433,17 @@ export const pollContentSchema = z.object({
   question: z.string().optional(),
   title: z.string().optional(),
   options: z.array(pollOptionSchema).optional(),
+  /** "choice" (default): pick one of `options`. "text": a free-text answer, sent
+   *  anonymously to the organizer (/manage Stats), earning `text_points`. */
+  answer_type: z.enum(["choice", "text"]).optional(),
+  /** Points a free-text answer earns (0–1000, default 1). */
+  text_points: z.number().int().min(0).max(1000).optional(),
+  /** Placeholder of the free-text box. */
+  placeholder: z.string().optional(),
+  /** Shown to the attendee once they have answered (right or wrong). Kept server-side
+   *  (festival backend pool_questions) and stripped from the published bundle, since it
+   *  often gives the answer away. */
+  explanation: z.string().optional(),
   alignment: alignmentSchema,
 }).loose();
 

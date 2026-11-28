@@ -56,6 +56,7 @@
 - <- src/components/editor/section-editors/EnhancedGalleryEditor.tsx::EnhancedGalleryEditor (calls, medium)
 - <- src/components/editor/section-editors/FormEditor.tsx::FormEditor (calls, medium)
 - <- src/components/editor/section-editors/HtmlBlockEditor.tsx::HtmlBlockEditor (calls, medium)
+- <- src/components/editor/section-editors/PollEditor.tsx::PollEditor (calls, medium)
 - <- src/components/editor/section-editors/ScriptEditor.tsx::ScriptEditor (calls, medium)
 - <- src/components/editor/section-editors/ShortcodeEditor.tsx::ShortcodeEditor (calls, medium)
 - <- src/components/editor/section-editors/StoreEditor.tsx::StoreEditor (calls, medium)
@@ -77,12 +78,11 @@
 - <- src/components/editor/section-editors/EnhancedGalleryEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/FormEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/HtmlBlockEditor.tsx (imports, medium)
+- <- src/components/editor/section-editors/PollEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/ScriptEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/ShortcodeEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/StoreEditor.tsx (imports, medium)
-- <- src/components/editor/section-editors/TicketTailorEditor.tsx (imports, medium)
-- <- src/components/editor/section-editors/VideoEditor.tsx (imports, medium)
-- …and 2 more — query the graph parts for the full list
+- …and 4 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

@@ -57,6 +57,7 @@
 - <- src/components/editor/section-editors/HighlightsEditor.tsx::HighlightsEditor (calls, medium)
 - <- src/components/editor/section-editors/HtmlBlockEditor.tsx::HtmlBlockEditor (calls, medium)
 - <- src/components/editor/section-editors/PageMenuEditor.tsx::PageMenuEditor (calls, medium)
+- <- src/components/editor/section-editors/PollEditor.tsx::PollEditor (calls, medium)
 - <- src/components/editor/section-editors/ScriptEditor.tsx::ScriptEditor (calls, medium)
 - <- src/components/editor/section-editors/SessionListEditor.tsx::SessionListEditor (calls, medium)
 - <- src/components/editor/section-editors/ShortcodeEditor.tsx::ShortcodeEditor (calls, medium)
@@ -80,9 +81,8 @@
 - <- src/components/editor/section-editors/HighlightsEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/HtmlBlockEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/PageMenuEditor.tsx (imports, medium)
-- <- src/components/editor/section-editors/ScriptEditor.tsx (imports, medium)
-- <- src/components/editor/section-editors/SessionListEditor.tsx (imports, medium)
-- …and 6 more — query the graph parts for the full list
+- <- src/components/editor/section-editors/PollEditor.tsx (imports, medium)
+- …and 8 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

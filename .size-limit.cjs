@@ -40,7 +40,9 @@ module.exports = [
     gzip: true,
     // 2026-11-28: 1065 → 1067 KB. The points-pool quiz (team-bonus editor rows, publish-time
     // weight sync) added ~0.75 KB gzipped on a clean dist build.
-    limit: "1067 KB",
+    // 2026-11-28: 1067 → 1071 KB. Quiz explanations + free-text questions (editor fields,
+    // Stats list, answer API) added ~2.6 KB gzipped on a clean dist build.
+    limit: "1071 KB",
   },
   {
     name: "Total CSS",

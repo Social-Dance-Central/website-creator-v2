@@ -45,6 +45,7 @@
 - <- src/components/public/account/AppAccount.tsx::AppAccount (calls, medium)
 - <- src/components/public/notifications/AppNotifications.tsx::AppNotifications (calls, medium)
 - <- src/components/public/sections/PollSection.tsx::PollLive (calls, medium)
+- <- src/components/public/sections/PollSection.tsx::PollTextLive (calls, medium)
 - <- src/components/public/account/AppAccount.tsx (imports, medium)
 - <- src/components/public/notifications/AppNotifications.tsx (imports, medium)
 - <- src/components/public/sections/PollSection.tsx (imports, medium)

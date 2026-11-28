@@ -4,12 +4,16 @@
 ```json
 {
   "path": "src/components/public/sections/PollSection.tsx",
-  "purpose": "Public renderer for the app-only points-pool quiz section (type 'poll'): shows a question and named options a signed-in attendee with a linked pass answers via answer_poll, ONCE — the first answer locks the question. A correct answer awards team-weighted points to their profile (the points_awards ledger a workshop scan writes to) and shows the pick with a tick; a wrong answer earns nothing and shows the pick in red. It never says how many points were earned, and the options carry no points, so the quiz never reveals its answer. A signed-out tap opens the account sign-in sheet and submits the intended answer once signed in; the editor preview, a plain site, or Accounts-off renders a non-interactive preview.",
+  "purpose": "Public renderer for the app-only points-pool section (type 'poll'). Multiple choice: one try via answer_poll; a correct pick gets a tick, a wrong one turns red. Free text (answerType 'text'): the attendee sends one answer via answer_poll_text, stored anonymously for the organizer's Stats tab. Either way the earned points are never stated, and the question's explanation (kept server-side) appears only after answering. A signed-out tap opens the account sheet; previews are non-interactive.",
   "confidence": "verified",
-  "reviewed_hash": "53bf27e6a6d6",
+  "reviewed_hash": "c0861105a944",
   "symbols": {
     "alignClass": {
       "purpose": "Maps the section alignment to the frame's flex/text alignment classes.",
+      "confidence": "verified"
+    },
+    "answerErrorText": {
+      "purpose": "Maps an answer_poll / answer_poll_text error code (no_pass, invalid_option, not_text_question, bad_answer) to friendly text.",
       "confidence": "verified"
     },
     "OptionButton": {
@@ -17,7 +21,7 @@
       "confidence": "verified"
     },
     "PollFrame": {
-      "purpose": "Shared layout frame: optional heading, the question, the options and a hint line.",
+      "purpose": "Shared frame: title, question, the options/box, a hint line and the explanation box revealed after answering.",
       "confidence": "verified"
     },
     "PollLive": {
@@ -31,6 +35,10 @@
     "PollStatic": {
       "purpose": "Non-interactive preview of the question and options (editor preview, plain site, or Accounts off).",
       "confidence": "verified"
+    },
+    "PollTextLive": {
+      "purpose": "The live free-text question: textarea + Send, signed-out → account sheet then auto-send; locks after one answer (listPollAnswers / answer_poll_text) and shows the unlocked explanation; never states points.",
+      "confidence": "verified"
     }
   },
   "edges_extra": [],
@@ -39,7 +47,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/PollSection.tsx" language="tsx" blast_radius="medium" current_hash="53bf27e6a6d6" review_status="verified">
+<file_context path="src/components/public/sections/PollSection.tsx" language="tsx" blast_radius="medium" current_hash="c0861105a944" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -50,9 +58,11 @@
 <!-- AUTO:BEGIN owns -->
 - [fn] alignClass — Maps the section alignment to the frame's flex/text alignment classes. [verified]
 - [fn] OptionButton — One option button; `result` paints it as the attendee's locked answer — 'correct' in the accent colour with a tick, 'wrong' in red with a cross (data-result attribute). Never shows points. [verified]
-- [fn] PollFrame — Shared layout frame: optional heading, the question, the options and a hint line. [verified]
+- [fn] PollFrame — Shared frame: title, question, the options/box, a hint line and the explanation box revealed after answering. [verified]
 - [fn] PollStatic — Non-interactive preview of the question and options (editor preview, plain site, or Accounts off). [verified]
+- [fn] answerErrorText — Maps an answer_poll / answer_poll_text error code (no_pass, invalid_option, not_text_question, bad_answer) to friendly text. [verified]
 - [fn] PollLive — The live quiz for a signed-in (or about-to-sign-in) attendee: loads their locked answer + result (listPollAnswers), submits one pick via sharedAttendeeApi.answerPoll and locks on the returned answer (correct or wrong), without stating points; opens the account sign-in sheet for a signed-out tap. [verified]
+- [fn] PollTextLive — The live free-text question: textarea + Send, signed-out → account sheet then auto-send; locks after one answer (listPollAnswers / answer_poll_text) and shows the unlocked explanation; never states points. [verified]
 - [fn] PollSection (exported) — Default export. Hook-free switch: renders the answerable PollLive when interactive (app mode + Accounts on + a backend + a poll id), else the non-interactive PollStatic preview. [verified]
 <!-- AUTO:END owns -->
 </owns>

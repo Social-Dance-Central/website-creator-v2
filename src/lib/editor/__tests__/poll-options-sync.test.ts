@@ -19,6 +19,9 @@ describe("collectPollOptionSyncs", () => {
     expect(collectPollOptionSyncs(sections)).toEqual([
       {
         pollId: "name-the-mascot",
+        kind: "choice",
+        textPoints: 1,
+        explanation: undefined,
         options: [
           { optionId: "y2020", points: 1, teamPoints: { Eledancers: 2 }, label: "2020" },
           { optionId: "y2019", points: 1000, teamPoints: {}, label: "2019" },
@@ -41,7 +44,17 @@ describe("collectPollOptionSyncs", () => {
       },
     ];
     expect(collectPollOptionSyncs(sections)).toEqual([
-      { pollId: "trivia", options: [{ optionId: "y2020", points: 0, teamPoints: {}, label: "2020" }] },
+      { pollId: "trivia", kind: "choice", textPoints: 1, explanation: undefined, options: [{ optionId: "y2020", points: 0, teamPoints: {}, label: "2020" }] },
+    ]);
+  });
+
+  it("carries a free-text question's points and explanation, with no options", () => {
+    const sections = [{
+      type: "poll",
+      content: { poll_id: "feedback", answer_type: "text", text_points: 2, explanation: "  Thanks for sharing!  ", options: [{ id: "x", points: 5 }] },
+    }];
+    expect(collectPollOptionSyncs(sections)).toEqual([
+      { pollId: "feedback", kind: "text", textPoints: 2, explanation: "Thanks for sharing!", options: [] },
     ]);
   });
 

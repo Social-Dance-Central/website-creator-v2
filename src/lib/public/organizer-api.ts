@@ -420,6 +420,12 @@ export interface PushStats {
 }
 
 /** One option's live vote count for the Stats tab (schema 31). */
+/** One free-text question's anonymous answers (newest first), for the Stats tab. */
+export interface PollTextAnswers {
+  pollId: string;
+  answers: string[];
+}
+
 export interface PollTally {
   pollId: string;
   optionId: string;
@@ -1283,6 +1289,46 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
             ),
             label: o.label ?? null,
           })),
+      });
+    },
+
+    /**
+     * Publish a points-pool question's server-side settings (admins, schema 37): its kind
+     * ("choice" = pick an option, "text" = free-text answer), the points a free-text answer
+     * earns, and the explanation shown to the attendee after answering. Kept out of the
+     * published bundle (it often gives the answer away); the editor pushes it on publish.
+     */
+    async savePollQuestion(
+      pollId: string,
+      question: { kind: "choice" | "text"; points: number; explanation?: string },
+    ): Promise<void> {
+      await scoreRpc("save_poll_question", {
+        p_poll_id: pollId,
+        p_kind: question.kind,
+        p_points: Math.min(1000, Math.max(0, Math.round(question.points))),
+        p_explanation: question.explanation?.trim() ? question.explanation.trim() : null,
+      });
+    },
+
+    /**
+     * The free-text answers per question for the Stats tab (admins, schema 37), newest
+     * first. Anonymous by design: the backend stores no author with them. A project not yet
+     * on schema 37 (no function) yields an empty list.
+     */
+    async pollTextAnswers(): Promise<PollTextAnswers[]> {
+      let data: unknown;
+      try {
+        data = (await rest("/rpc/pool_text_answer_list", { method: "POST", body: "{}" })).data;
+      } catch (err) {
+        if (isMissingFunction(err)) return [];
+        throw err;
+      }
+      if (!Array.isArray(data)) return [];
+      return data.flatMap((row) => {
+        if (typeof row !== "object" || row === null) return [];
+        const r = row as Record<string, unknown>;
+        if (typeof r.poll_id !== "string" || !Array.isArray(r.answers)) return [];
+        return [{ pollId: r.poll_id, answers: r.answers.filter((a): a is string => typeof a === "string") }];
       });
     },
 

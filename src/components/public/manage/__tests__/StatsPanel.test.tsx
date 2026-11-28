@@ -35,4 +35,22 @@ describe("StatsPanel poll results", () => {
     expect(screen.getByTestId("stats-panel")).toBeInTheDocument();
     expect(screen.queryByTestId("poll-results")).not.toBeInTheDocument();
   });
+
+  it("lists free-text answers per question, anonymously, and leaves them out of the tallies", async () => {
+    const api = {
+      pollResults: vi.fn().mockResolvedValue([
+        { pollId: "feedback", optionId: "text", votes: 2 },
+        { pollId: "quiz", optionId: "y2020", votes: 4 },
+      ]),
+      pollTextAnswers: vi.fn().mockResolvedValue([{ pollId: "feedback", answers: ["More zouk", "Great DJ"] }]),
+    } as unknown as OrganizerApi;
+    render(<StatsPanel attendees={[]} tickets={new Map()} api={api} />);
+    expect(await screen.findByText("Free-text answers")).toBeInTheDocument();
+    expect(screen.getByText("Feedback · 2")).toBeInTheDocument();
+    expect(screen.getByText("More zouk")).toBeInTheDocument();
+    expect(screen.getByText("Great DJ")).toBeInTheDocument();
+    // The free-text question's single "text" bucket is not repeated as a tally.
+    expect(screen.queryByText("Text")).not.toBeInTheDocument();
+    expect(screen.getByText("Y2020")).toBeInTheDocument();
+  });
 });

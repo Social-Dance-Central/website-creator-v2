@@ -367,19 +367,41 @@ describe("points pool calls (schema 35)", () => {
     });
   });
 
-  it("reads the attendee's own answers with their result, dropping malformed rows", async () => {
+  it("reads the attendee's own answers with their result and explanation, dropping malformed rows", async () => {
     const { api, calls } = signedIn(() => json([
-      { poll_id: "quiz-a", option_id: "y2020", correct: true },
-      { poll_id: "quiz-b", option_id: "rot-8", correct: false },
+      { poll_id: "quiz-a", option_id: "y2020", correct: true, explanation: "They met in 2020." },
+      { poll_id: "quiz-b", option_id: "rot-8", correct: false, explanation: null },
       { poll_id: "quiz-c", option_id: "old", correct: null }, // before schema 36: only correct answers were stored
       { nope: 1 },
     ]));
     await expect(api.listPollAnswers()).resolves.toEqual({
-      "quiz-a": { optionId: "y2020", correct: true },
-      "quiz-b": { optionId: "rot-8", correct: false },
-      "quiz-c": { optionId: "old", correct: true },
+      "quiz-a": { optionId: "y2020", correct: true, explanation: "They met in 2020." },
+      "quiz-b": { optionId: "rot-8", correct: false, explanation: undefined },
+      "quiz-c": { optionId: "old", correct: true, explanation: undefined },
     });
-    expect(calls[0]).toMatchObject({ method: "GET", url: "/rest/v1/poll_votes?select=poll_id,option_id,correct" });
+    expect(calls[0]).toMatchObject({ method: "POST", url: "/rest/v1/rpc/my_pool_answers" });
+  });
+
+  it("falls back to the poll_votes table on a project before schema 37", async () => {
+    const { api, calls } = signedIn((url) => (url.includes("/rpc/my_pool_answers")
+      ? json({ code: "PGRST202", message: "Could not find the function" }, 404)
+      : json([{ poll_id: "quiz-a", option_id: "y2020", correct: true }])));
+    await expect(api.listPollAnswers()).resolves.toEqual({ "quiz-a": { optionId: "y2020", correct: true, explanation: undefined } });
+    expect(calls[1]).toMatchObject({ method: "GET", url: "/rest/v1/poll_votes?select=poll_id,option_id,correct" });
+  });
+
+  it("returns the explanation an answer unlocks", async () => {
+    const { api } = signedIn(() => json({ status: "wrong", option_id: "a", correct: false, points: 0, total: 3, explanation: "Respect the distance." }));
+    await expect(api.answerPoll("anita-1", "a")).resolves.toMatchObject({ status: "wrong", explanation: "Respect the distance." });
+  });
+
+  it("sends a free-text answer and reports its result", async () => {
+    const { api, calls } = signedIn(() => json({ status: "answered", points: 1, total: 4, explanation: "Thanks!" }));
+    await expect(api.answerPollText("feedback", "More bachata sensual!")).resolves.toEqual({
+      status: "answered", points: 1, total: 4, explanation: "Thanks!",
+    });
+    expect(calls[0]).toMatchObject({ method: "POST", url: "/rest/v1/rpc/answer_poll_text" });
+    expect(JSON.parse(calls[0]?.body ?? "{}")).toEqual({ p_poll_id: "feedback", p_answer: "More bachata sensual!" });
   });
 
   it("surfaces the server error code when an answer is refused (e.g. no_pass)", async () => {
