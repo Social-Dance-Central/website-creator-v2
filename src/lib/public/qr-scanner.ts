@@ -1,14 +1,19 @@
 /**
  * @file qr-scanner.ts
  * @description Camera QR scanner built for a festival entrance: dim light,
- * weak wifi, hundreds of wristbands an hour. Decodes every frame the camera
- * delivers (`requestVideoFrameCallback`, falling back to rAF) with the
- * browser's native `BarcodeDetector` when it exists — hardware-accelerated and
- * the fastest path on Android — and otherwise with jsQR on a downscaled luma
- * frame, loaded lazily as its own chunk and cached by the app's service worker
- * so nothing is fetched at the door. Rear camera, continuous autofocus, torch
- * when the device has one, and a short vibration + beep on a read so staff need
- * not look at the screen. Repeats of the same code are swallowed for a moment.
+ * weak wifi, hundreds of wristbands an hour. Samples the camera (through
+ * `requestVideoFrameCallback`, falling back to rAF) at a capped cadence
+ * (`decodeIntervalMs`) with the browser's native `BarcodeDetector` when it
+ * exists — hardware-accelerated and the fastest path on Android — and otherwise
+ * with jsQR on a downscaled luma frame, loaded lazily as its own chunk and
+ * cached by the app's service worker so nothing is fetched at the door. The cap
+ * matters most for jsQR (iOS): it runs on the main thread, so decoding every
+ * single frame pegs the CPU, heats the phone and — after a few minutes, or
+ * sooner in Low Power Mode — throttles the whole UI, including the live preview.
+ * A read at ~12 fps is plenty at the door and keeps the camera fluid. Rear
+ * camera, continuous autofocus, torch when the device has one, and a short
+ * vibration + beep on a read so staff need not look at the screen. Repeats of
+ * the same code are swallowed for a moment.
  *
  * It only reads text; interpreting it (the wristband id in a profile link) is
  * `parseWristbandScan` in ./wristband-id.ts. Export-safe: no editor imports.
@@ -38,6 +43,18 @@ export interface QrScannerOptions {
   feedback?: boolean;
   /** Longest side of the frame handed to the JS decoder. Default 640. */
   maxSide?: number;
+  /**
+   * Shortest gap between decode attempts, in ms. Caps how hard the decoder works
+   * on a sustained scan so the phone stays cool and the preview fluid; the camera
+   * still shows every frame. Default 80 (~12 fps). Pass 0 to decode every frame.
+   */
+  decodeIntervalMs?: number;
+  /**
+   * Decode only while this returns true (default: always). Lets the view stop
+   * the decode work while a result sheet is up — the camera keeps running, so it
+   * resumes instantly — instead of decoding frames whose reads are thrown away.
+   */
+  active?: () => boolean;
   /**
    * Cancels a start that is still opening the camera (the app went to the background
    * meanwhile): the stream is released before it ever reaches `video`, so a late start
@@ -205,6 +222,8 @@ export async function startQrScanner(options: QrScannerOptions): Promise<QrScann
   const repeatDelayMs = options.repeatDelayMs ?? 2000;
   const feedback = options.feedback ?? true;
   const maxSide = options.maxSide ?? 640;
+  const decodeIntervalMs = options.decodeIntervalMs ?? 80;
+  const active = options.active;
 
   const aborted = () => new QrCameraError("failed", "The scanner was stopped while starting.");
   if (signal?.aborted) throw aborted();
@@ -297,9 +316,18 @@ export async function startQrScanner(options: QrScannerOptions): Promise<QrScann
       ? (cb) => (video as HTMLVideoElement & { requestVideoFrameCallback: (cb: FrameCallback) => number }).requestVideoFrameCallback(cb)
       : (cb) => requestAnimationFrame(cb);
   let nativeFailures = 0;
+  // Sample at the capped cadence (from the decode's start, so a slow decode never
+  // overlaps the next) and only when the caller wants reads: the live preview keeps
+  // every frame, but the CPU-bound decoder does not run flat out.
+  let lastDecodeAt = -Infinity;
   const tick = async () => {
     if (isStopped()) return;
-    if (video.readyState >= 2 && video.videoWidth > 0 && track?.muted !== true) {
+    const now = performance.now();
+    const ready = video.readyState >= 2 && video.videoWidth > 0 && track?.muted !== true;
+    const due = now - lastDecodeAt >= decodeIntervalMs;
+    const wanted = active ? active() : true;
+    if (ready && due && wanted) {
+      lastDecodeAt = now;
       try {
         const text = await decoder.decode(video);
         nativeFailures = 0;

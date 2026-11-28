@@ -137,7 +137,7 @@ describe("startQrScanner", () => {
     jsQR.mockReturnValueOnce(null).mockReturnValueOnce({ data: "7K3M9QX2" });
     const video = makeVideo();
     const onResult = vi.fn();
-    handle = await startQrScanner({ video, onResult, maxSide: 640, feedback: false });
+    handle = await startQrScanner({ video, onResult, maxSide: 640, feedback: false, decodeIntervalMs: 0 });
     expect(handle.engine).toBe("jsqr");
     await video.frame();
     expect(onResult).not.toHaveBeenCalled();
@@ -161,7 +161,7 @@ describe("startQrScanner", () => {
     const video = makeVideo();
     const onResult = vi.fn();
     const onError = vi.fn();
-    handle = await startQrScanner({ video, onResult, onError, feedback: false });
+    handle = await startQrScanner({ video, onResult, onError, feedback: false, decodeIntervalMs: 0 });
     expect(handle.engine).toBe("native");
     await video.frame();
     await video.frame();
@@ -179,7 +179,7 @@ describe("startQrScanner", () => {
       return [];
     });
     const video = makeVideo();
-    handle = await startQrScanner({ video, onResult: vi.fn(), feedback: false });
+    handle = await startQrScanner({ video, onResult: vi.fn(), feedback: false, decodeIntervalMs: 0 });
     await video.frame();
     await video.frame();
     fail = false;
@@ -264,6 +264,46 @@ describe("startQrScanner", () => {
     Object.defineProperty(video, "readyState", { value: 4, configurable: true });
     await video.frame();
     expect(onResult).toHaveBeenCalledTimes(1);
+  });
+
+  it("caps the decode cadence: a frame too soon after a decode is skipped", async () => {
+    let detects = 0;
+    installNativeDetector(async () => {
+      detects += 1;
+      return [];
+    });
+    const video = makeVideo();
+    const now = vi.spyOn(performance, "now");
+    now.mockReturnValue(1000);
+    // Default cadence is 80 ms (~12 fps).
+    handle = await startQrScanner({ video, onResult: vi.fn(), feedback: false });
+    now.mockReturnValue(1000);
+    await video.frame();
+    expect(detects).toBe(1); // first frame always decodes
+    now.mockReturnValue(1040);
+    await video.frame();
+    expect(detects).toBe(1); // 40 ms < 80 ms: skipped
+    now.mockReturnValue(1100);
+    await video.frame();
+    expect(detects).toBe(2); // 100 ms since the last decode: runs again
+    now.mockRestore();
+  });
+
+  it("does not decode while inactive, and resumes when active again", async () => {
+    let detects = 0;
+    installNativeDetector(async () => {
+      detects += 1;
+      return [];
+    });
+    const video = makeVideo();
+    let on = false;
+    handle = await startQrScanner({ video, onResult: vi.fn(), feedback: false, decodeIntervalMs: 0, active: () => on });
+    await video.frame();
+    await video.frame();
+    expect(detects).toBe(0); // inactive (e.g. a result sheet is up): no decode work
+    on = true;
+    await video.frame();
+    expect(detects).toBe(1); // camera never stopped, so reads resume at once
   });
 
   it("exposes the torch when the camera has one and applies it through track constraints", async () => {

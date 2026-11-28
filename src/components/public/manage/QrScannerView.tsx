@@ -68,6 +68,9 @@ export function QrScannerView({ onScan, paused = false, className = "" }: QrScan
     startQrScanner({
       video,
       signal: abort.signal,
+      // Don't even decode while paused (a result sheet is up): the camera keeps
+      // running and reads resume the instant it closes.
+      active: () => !pausedRef.current,
       onResult: (result) => {
         if (!pausedRef.current) onScanRef.current(result.text);
       },
