@@ -6,7 +6,7 @@
   "path": "src/components/public/manage/ScanPanel.tsx",
   "purpose": "Scan tab: camera from a tap plus a manual code box; a pass QR (or typed desk code) or a ticket code (Ticket Tailor QR) opens the person, else a band resolves to attached/blocked/new/unknown.",
   "confidence": "verified",
-  "reviewed_hash": "9ffe51a85a12",
+  "reviewed_hash": "a36694f714d0",
   "symbols": {
     "ScanPanel": {
       "purpose": "Holds the scan state; a known pass renders AttendeeDetail (Back closes), anything else the result sheet; pauses the camera while it is open.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/ScanPanel.tsx" language="tsx" blast_radius="medium" current_hash="9ffe51a85a12" review_status="verified">
+<file_context path="src/components/public/manage/ScanPanel.tsx" language="tsx" blast_radius="medium" current_hash="a36694f714d0" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

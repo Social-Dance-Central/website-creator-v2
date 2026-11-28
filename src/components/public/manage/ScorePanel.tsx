@@ -228,6 +228,16 @@ export function ScorePanel({ api, page, device, admin }: { api: OrganizerApi; pa
     const perScan = place.kind === "room" ? (option?.points ?? setup?.classPoints) : place.event.points;
     const canScan = place.kind === "event" || option !== undefined;
     const roomName = place.kind === "room" ? place.room.name : "";
+    // The big answer of the last scan (green when it scored). Shown over the bottom of the camera
+    // while it is on — so the scanner stays on top for scanning a row of people yet the result
+    // is always on screen — and in flow otherwise.
+    const bigResult = notCode ? (
+      <p className="rounded-2xl border-2 border-red-500 bg-red-50 p-4 text-lg font-bold text-red-900" role="status" data-testid="score-result">
+        {text("scoreNotACode")}
+      </p>
+    ) : first ? (
+      <ScanLine entry={first} big />
+    ) : null;
     return (
       <div className="flex flex-col gap-4" data-testid="score-scanner">
         <div className="rounded-2xl border border-border bg-card p-4 text-card-foreground">
@@ -282,12 +292,15 @@ export function ScorePanel({ api, page, device, admin }: { api: OrganizerApi; pa
         {canScan && (
           <>
             {camera ? (
-              <QrScannerView
-                onScan={(raw) => {
-                  submit(raw, false);
-                }}
-                className="aspect-square w-full"
-              />
+              <div className="relative">
+                <QrScannerView
+                  onScan={(raw) => {
+                    submit(raw, false);
+                  }}
+                  className="aspect-square w-full"
+                />
+                {bigResult && <div className="absolute inset-x-2 bottom-2 rounded-2xl shadow-lg">{bigResult}</div>}
+              </div>
             ) : (
               <button
                 type="button"
@@ -319,13 +332,7 @@ export function ScorePanel({ api, page, device, admin }: { api: OrganizerApi; pa
             </form>
           </>
         )}
-        {notCode ? (
-          <p className="rounded-2xl border-2 border-red-500 bg-red-50 p-4 text-lg font-bold text-red-900" role="status" data-testid="score-result">
-            {text("scoreNotACode")}
-          </p>
-        ) : (
-          first && <ScanLine entry={first} big />
-        )}
+        {!(canScan && camera) && bigResult}
         {rest.length > 0 && (
           <section aria-label={text("scoreRecent")} className="flex flex-col gap-2">
             <h2 className="text-sm font-semibold text-muted-foreground">{text("scoreRecent")}</h2>
