@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findHighlightSection, initialHighlightContent, readHighlight, readHighlightButtons } from "../app-highlight";
+import { findHighlightSection, initialHighlightContent, readActiveIds, readHighlight, readHighlightButtons } from "../app-highlight";
 import type { Section } from "@/types";
 
 const section = (type: string, content: Record<string, unknown> = {}) =>
@@ -14,12 +14,21 @@ describe("app-highlight", () => {
     expect(readHighlightButtons(undefined)).toEqual([]);
   });
 
-  it("shows the active button, else only the logo", () => {
+  it("shows the active button (an older page's single id), else only the logo", () => {
     const content = { logo: "https://cdn.test/l.png", logo_alt: "L", active: "b", buttons: [{ id: "a" }, { id: "b", label: "Vote" }] };
-    expect(readHighlight(content).button?.id).toBe("b");
-    expect(readHighlight({ ...content, active: "" }).button).toBeUndefined();
+    expect(readHighlight(content).buttons.map((x) => x.id)).toEqual(["b"]);
+    expect(readHighlight({ ...content, active: "" }).buttons).toEqual([]);
+    expect(readHighlight({ ...content, active: [] }).buttons).toEqual([]);
     // An active id pointing at a deleted button falls back to the logo.
-    expect(readHighlight({ ...content, active: "gone" })).toEqual({ logo: "https://cdn.test/l.png", logoAlt: "L", button: undefined });
+    expect(readHighlight({ ...content, active: "gone" })).toEqual({ logo: "https://cdn.test/l.png", logoAlt: "L", buttons: [] });
+  });
+
+  it("shows up to two active buttons in list order", () => {
+    const buttons = [{ id: "a" }, { id: "b" }, { id: "c" }];
+    expect(readHighlight({ active: ["b", "a"], buttons }).buttons.map((x) => x.id)).toEqual(["a", "b"]);
+    // More than two (hand-edited data): the two switched on last win.
+    expect(readHighlight({ active: ["a", "b", "c"], buttons }).buttons.map((x) => x.id)).toEqual(["b", "c"]);
+    expect(readActiveIds({ active: ["a", "a", 3, "b"] })).toEqual(["a", "b"]);
   });
 
   it("finds the first Highlight section", () => {

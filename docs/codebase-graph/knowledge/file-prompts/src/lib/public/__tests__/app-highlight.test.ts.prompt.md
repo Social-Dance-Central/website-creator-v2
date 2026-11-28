@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/lib/public/__tests__/app-highlight.test.ts",
-  "purpose": "Highlight reader: buttons parsing, active button vs logo fallback, home section lookup, and the Teams logo as starting content.",
+  "purpose": "Highlight reader: buttons parsing, active buttons (single legacy id, up to two in list order) vs logo fallback, home section lookup, and the Teams logo as starting content.",
   "confidence": "heuristic",
   "symbols": {},
   "edges_extra": [],

@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/components/editor/section-editors/AppHighlightEditor.tsx",
-  "purpose": "Sections-tab body for a Highlight section: logo + alt text, and a list of buttons (name, text, link, custom HTML, custom CSS) where one switch shows exactly one.",
+  "purpose": "Sections-tab body for a Highlight section: logo + alt text, and a list of buttons (name, text, link, custom HTML, custom CSS) where up to two can be switched on.",
   "confidence": "heuristic",
-  "reviewed_hash": "4cbf61eca1a6",
+  "reviewed_hash": "cac041828acc",
   "symbols": {
     "AppHighlightEditor": {
-      "purpose": "Editor: every write sends the whole buttons array plus `active` (cleared when its button is gone).",
+      "purpose": "Editor: every write sends the whole buttons array plus `active` (ids list; deleted buttons dropped, unset when empty).",
       "confidence": "verified"
     },
     "toStored": {
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/AppHighlightEditor.tsx" language="tsx" blast_radius="medium" current_hash="4cbf61eca1a6" review_status="verified">
+<file_context path="src/components/editor/section-editors/AppHighlightEditor.tsx" language="tsx" blast_radius="medium" current_hash="cac041828acc" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -34,7 +34,7 @@ Uses the shared chrome kit (ChromeItemList, ChromeSwitchRow, LinkTargetField, Im
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] toStored — HighlightButton back to the stored snake_case shape, dropping empty strings. [verified]
-- [fn] AppHighlightEditor (exported) — Editor: every write sends the whole buttons array plus `active` (cleared when its button is gone). [verified]
+- [fn] AppHighlightEditor (exported) — Editor: every write sends the whole buttons array plus `active` (ids list; deleted buttons dropped, unset when empty). [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -49,6 +49,7 @@ Uses the shared chrome kit (ChromeItemList, ChromeSwitchRow, LinkTargetField, Im
 - -> src/components/editor/shared/PanelNote.tsx::PanelNote (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
 - -> src/components/ui/textarea.tsx::Textarea (calls, medium)
+- -> src/lib/public/app-highlight.ts::readActiveIds (calls, medium)
 - -> src/lib/public/app-highlight.ts::readHighlightButtons (calls, medium)
 - -> src/components/editor/section-editors/section-editor-props.ts (imports, medium)
 - -> src/components/editor/shared/ChromeItemList.tsx (imports, medium)
@@ -79,7 +80,7 @@ Uses the shared chrome kit (ChromeItemList, ChromeSwitchRow, LinkTargetField, Im
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Switching a button on sets `active` to its id (the others go off); switching it off or deleting it clears `active`, which brings the logo back.
+- Switching a button on appends its id to `active`; a third drops the one switched on longest (MAX_ACTIVE_HIGHLIGHT_BUTTONS). Switching off or deleting removes the id; with none left `active` is unset and the logo comes back.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

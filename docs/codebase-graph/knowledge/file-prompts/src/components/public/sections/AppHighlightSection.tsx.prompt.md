@@ -9,7 +9,7 @@
   "reviewed_hash": "6249f186be99",
   "symbols": {
     "AppHighlightSection": {
-      "purpose": "Render the section's logo or switched-on button with the page's sections for link resolution.",
+      "purpose": "Render the section's logo or switched-on buttons with the page's sections for link resolution.",
       "confidence": "verified"
     }
   },
@@ -29,7 +29,7 @@ App mode only (appModeOnly). Lazy section chunk. Export-safe.
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] AppHighlightSection (exported) — Render the section's logo or switched-on button with the page's sections for link resolution. [verified]
+- [fn] AppHighlightSection (exported) — Render the section's logo or switched-on buttons with the page's sections for link resolution. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

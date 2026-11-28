@@ -18,6 +18,13 @@ describe("AppHighlightSection", () => {
     expect(screen.queryByRole("img")).toBeNull();
   });
 
+  it("shows two switched-on buttons in list order", () => {
+    const tickets = { id: "t", label: "Get your 2027 pass", link_type: "url", link: "https://t.example.com" };
+    render(<AppHighlightSection content={{ logo: "https://cdn.test/logo.png", active: ["v", "t"], buttons: [tickets, vote] }} />);
+    expect(screen.getAllByRole("link").map((l) => l.textContent)).toEqual(["Get your 2027 pass", "Vote for the best team"]);
+    expect(screen.queryByRole("img")).toBeNull();
+  });
+
   it("draws the organizer's HTML in a shadow root with its CSS, named by the label", () => {
     const { container } = render(
       <AppHighlightSection

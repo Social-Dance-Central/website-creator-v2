@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/components/editor/section-editors/__tests__/AppHighlightEditor.test.tsx",
-  "purpose": "Highlight editor: one switch shows exactly one button, add/edit code, deleting the shown button brings the logo back.",
+  "purpose": "Highlight editor: up to two buttons on and a third drops the oldest, add/edit code, deleting the shown button brings the logo back.",
   "confidence": "heuristic",
   "symbols": {},
   "edges_extra": [],

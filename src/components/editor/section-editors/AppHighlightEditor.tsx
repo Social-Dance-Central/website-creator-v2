@@ -3,8 +3,8 @@
  * @description Sections-tab body for a Highlight section (festival app): the spot
  * under the points on the app's home. A logo (shown while no button is on) and a
  * list of buttons — each with its text, link (a page or a URL) and optional custom
- * HTML + CSS — of which one switch shows exactly one. Switching a button on turns
- * the others off; switching it off brings the logo back.
+ * HTML + CSS — of which up to two can be switched on. Switching on a third turns
+ * off the one on longest; with none on, the logo comes back.
  */
 import { Sparkle } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -17,7 +17,12 @@ import { ImageUpload } from "@/components/editor/shared/ImageUpload";
 import { InlineTitleInput } from "@/components/editor/shared/InlineTitleInput";
 import { LinkTargetField } from "@/components/editor/shared/LinkTargetField";
 import { PanelNote } from "@/components/editor/shared/PanelNote";
-import { readHighlightButtons, type HighlightButton } from "@/lib/public/app-highlight";
+import {
+  MAX_ACTIVE_HIGHLIGHT_BUTTONS,
+  readActiveIds,
+  readHighlightButtons,
+  type HighlightButton,
+} from "@/lib/public/app-highlight";
 import type { EditorProps } from "./section-editor-props";
 
 type StoredButton = Record<string, unknown> & { id: string };
@@ -39,17 +44,16 @@ const CODE_CLASS = "min-h-[120px] font-mono text-xs";
 export default function AppHighlightEditor({ content, onContentChange, pageId, sections = [] }: EditorProps<"app_highlight">) {
   const { t } = useTranslation("editor");
   const buttons = readHighlightButtons(content);
-  const active = typeof content.active === "string" ? content.active : "";
+  // Oldest first, so switching on one more drops the one on longest.
+  const active = readActiveIds(content);
   const logo = typeof content.logo === "string" ? content.logo : "";
-  const shownIndex = buttons.findIndex((b) => b.id === active);
-  const shown = buttons[shownIndex];
+  const shownNames = buttons.flatMap((b, i) =>
+    active.includes(b.id) ? [b.name || b.label || t("Button {{n}}", { n: i + 1 })] : []);
 
   const save = (next: HighlightButton[], nextActive = active) => {
-    onContentChange({
-      buttons: next.map(toStored),
-      // A deleted button can't stay switched on.
-      active: next.some((b) => b.id === nextActive) ? nextActive : undefined,
-    });
+    // A deleted button can't stay switched on.
+    const kept = nextActive.filter((id) => next.some((b) => b.id === id)).slice(-MAX_ACTIVE_HIGHLIGHT_BUTTONS);
+    onContentChange({ buttons: next.map(toStored), active: kept.length ? kept : undefined });
   };
   const patchAt = (index: number, patch: Partial<HighlightButton>) => {
     save(buttons.map((b, i) => (i === index ? { ...b, ...patch } : b)));
@@ -58,8 +62,8 @@ export default function AppHighlightEditor({ content, onContentChange, pageId, s
   return (
     <div className="space-y-4">
       <PanelNote>
-        {shown
-          ? t("Under the points now: {{name}}.", { name: shown.name || shown.label || t("Button {{n}}", { n: shownIndex + 1 }) })
+        {shownNames.length
+          ? t("Under the points now: {{name}}.", { name: shownNames.join(" + ") })
           : t("Under the points now: the logo. Switch a button on to show it instead.")}
       </PanelNote>
 
@@ -109,9 +113,12 @@ export default function AppHighlightEditor({ content, onContentChange, pageId, s
             <div className="space-y-2">
               <ChromeSwitchRow
                 label={t("Show under the points")}
-                help={t("Only one at a time: switching this on switches the others off.")}
-                checked={b.id === active}
-                onChange={(on) => { save(buttons, on ? b.id : ""); }}
+                help={t("Up to two at a time: switching on a third switches off the one on longest.")}
+                checked={active.includes(b.id)}
+                onChange={(on) => {
+                  const others = active.filter((id) => id !== b.id);
+                  save(buttons, on ? [...others, b.id] : others);
+                }}
               />
               <FieldRow label={t("Text")} help={t("The button's text. With custom code it is what screen readers say.")}>
                 <Input

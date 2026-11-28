@@ -377,12 +377,13 @@ export const appHighlightButtonSchema = z.object({
   css: z.string().optional(),
 }).loose();
 
-/** Festival app: the spot under the points on the app's home. Shows the button
- *  whose id is `active`, or the logo when none is. */
+/** Festival app: the spot under the points on the app's home. Shows the buttons
+ *  whose ids are in `active` (up to two; older pages hold one id as a string),
+ *  or the logo when none is. */
 export const appHighlightContentSchema = z.object({
   logo: z.string().optional(),
   logo_alt: z.string().optional(),
-  active: z.string().optional(),
+  active: z.union([z.string(), z.array(z.string())]).optional(),
   buttons: z.array(appHighlightButtonSchema).optional(),
 }).loose();
 
