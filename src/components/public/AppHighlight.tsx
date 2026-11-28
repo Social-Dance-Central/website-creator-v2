@@ -1,8 +1,8 @@
 /**
  * @file AppHighlight.tsx
  * @description The spot under the points on the festival app's home (a Highlight
- * section, see src/lib/public/app-highlight.ts): the button switched on in the
- * editor, or the logo when none is. A button is one link (a page or a URL, via
+ * section, see src/lib/public/app-highlight.ts): the buttons switched on in the
+ * editor (up to two, stacked in list order), or the logo when none is. A button is one link (a page or a URL, via
  * the CTA link resolver, so the editor preview navigates in place); its look is
  * either the default gradient pill with the label or the organizer's own HTML +
  * CSS, sanitized like an HTML Block (no scripts) and kept in a shadow root when it
@@ -61,12 +61,15 @@ function HighlightLink({ button, sections }: { button: HighlightButton; sections
 }
 
 export function AppHighlight({ highlight, sections, logoFallbackAlt, className }: AppHighlightProps) {
-  const { button, logo } = highlight;
-  if (!button && !logo) return null;
+  const { buttons, logo } = highlight;
+  if (!buttons.length && !logo) return null;
   return (
-    <div data-app-highlight={button ? "button" : "logo"} className={cn("mx-auto w-full max-w-md px-6", className)}>
-      {button ? (
-        <HighlightLink button={button} sections={sections} />
+    <div data-app-highlight={buttons.length ? "button" : "logo"} className={cn("mx-auto w-full max-w-md px-6", className)}>
+      {buttons.length ? (
+        // Each stays as wide as the spot (like a single one); a second sits below.
+        <div className="grid gap-3">
+          {buttons.map((b) => <HighlightLink key={b.id} button={b} sections={sections} />)}
+        </div>
       ) : logo && (
         <img
           {...scheduleImage(logo, "competitionLogo")}

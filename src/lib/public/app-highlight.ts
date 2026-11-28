@@ -1,8 +1,8 @@
 /**
  * @file app-highlight.ts
  * @description Reads a Highlight section (festival app) into what the app shows in
- * the spot under the points: the one button switched on (`active`), or the logo
- * when none is. Also finds the home page's Highlight section, and the editor's
+ * the spot under the points: the buttons switched on (`active`, up to
+ * MAX_ACTIVE_HIGHLIGHT_BUTTONS, in list order), or the logo when none is. Also finds the home page's Highlight section, and the editor's
  * starting content for a new one (it takes over the logo that Schedule → Teams
  * used to set). Dependency-free (no zod): it runs on the exported app's home.
  */
@@ -25,9 +25,12 @@ export interface HighlightButton {
 export interface PublicHighlight {
   logo?: string;
   logoAlt?: string;
-  /** The button switched on, if any (it replaces the logo). */
-  button?: HighlightButton;
+  /** The buttons switched on, in list order (they replace the logo). */
+  buttons: HighlightButton[];
 }
+
+/** How many buttons can be switched on at once. */
+export const MAX_ACTIVE_HIGHLIGHT_BUTTONS = 2;
 
 const text = (value: unknown): string => (typeof value === "string" ? value : "");
 
@@ -52,12 +55,23 @@ export function readHighlightButtons(content: Record<string, unknown> | undefine
   });
 }
 
+/**
+ * The switched-on button ids, oldest first. `active` is a list; a page saved
+ * before two were allowed holds a single id. Capped at the newest
+ * MAX_ACTIVE_HIGHLIGHT_BUTTONS.
+ */
+export function readActiveIds(content: Record<string, unknown> | undefined): string[] {
+  const raw = content?.active;
+  const ids = (Array.isArray(raw) ? raw : [raw]).map(text).filter(Boolean);
+  return [...new Set(ids)].slice(-MAX_ACTIVE_HIGHLIGHT_BUTTONS);
+}
+
 export function readHighlight(content: Record<string, unknown> | undefined): PublicHighlight {
-  const active = text(content?.active);
+  const active = new Set(readActiveIds(content));
   return {
     logo: text(content?.logo) || undefined,
     logoAlt: text(content?.logo_alt) || undefined,
-    button: active ? readHighlightButtons(content).find((b) => b.id === active) : undefined,
+    buttons: active.size ? readHighlightButtons(content).filter((b) => active.has(b.id)) : [],
   };
 }
 

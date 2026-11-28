@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/components/public/AppHighlight.tsx",
-  "purpose": "The spot under the points on the festival app's home: the switched-on Highlight button (default gradient look or the organizer's sanitized HTML + CSS) or the logo.",
+  "purpose": "The spot under the points on the festival app's home: the switched-on Highlight buttons, up to two stacked (default gradient look or the organizer's sanitized HTML + CSS) or the logo.",
   "confidence": "heuristic",
-  "reviewed_hash": "d573fc591247",
+  "reviewed_hash": "ddcf184b8dec",
   "symbols": {
     "AppHighlight": {
-      "purpose": "Wrapper that renders the button, else the logo as a near-lossless competitionLogo variant, else nothing.",
+      "purpose": "Wrapper that renders the buttons (a grid, one per row), else the logo as a near-lossless competitionLogo variant, else nothing.",
       "confidence": "verified"
     },
     "HighlightLink": {
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/AppHighlight.tsx" language="tsx" blast_radius="medium" current_hash="d573fc591247" review_status="verified">
+<file_context path="src/components/public/AppHighlight.tsx" language="tsx" blast_radius="medium" current_hash="ddcf184b8dec" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -34,7 +34,7 @@ Placed by PublicLanding after the scoreboard (or under the hero without one) and
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] HighlightLink — One button as a single link via useCtaAnchorProps; custom code through SafeHtml embed (shadow root when it has CSS), else the default pill with the label; a div when there is no usable link yet. [verified]
-- [fn] AppHighlight (exported) — Wrapper that renders the button, else the logo as a near-lossless competitionLogo variant, else nothing. [verified]
+- [fn] AppHighlight (exported) — Wrapper that renders the buttons (a grid, one per row), else the logo as a near-lossless competitionLogo variant, else nothing. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

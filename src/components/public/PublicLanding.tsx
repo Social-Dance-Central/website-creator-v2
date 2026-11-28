@@ -289,16 +289,16 @@ export function PublicLanding({
       />
     )
     : null;
-  // Under the points: the home page's Highlight section (its switched-on button,
+  // Under the points: the home page's Highlight section (its switched-on buttons,
   // else its logo). Without one, the logo an older page set in Schedule → Teams,
   // which only ever showed with the scoreboard.
   const highlightSection = findHighlightSection(sortedSections);
   const highlight = highlightSection
     ? readHighlight(highlightSection.content)
     : showScoreboard && scoreSchedule.competitionLogo
-      ? { logo: scoreSchedule.competitionLogo, logoAlt: scoreSchedule.competitionLogoAlt }
+      ? { logo: scoreSchedule.competitionLogo, logoAlt: scoreSchedule.competitionLogoAlt, buttons: [] }
       : null;
-  const appHighlight = highlight && (highlight.button || highlight.logo)
+  const appHighlight = highlight && (highlight.buttons.length || highlight.logo)
     ? (
       <AppHighlight
         highlight={highlight}

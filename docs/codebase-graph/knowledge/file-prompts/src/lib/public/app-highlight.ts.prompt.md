@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/public/app-highlight.ts",
-  "purpose": "Reads a Highlight section (festival app) into the logo or the one switched-on button shown under the points; finds the home's Highlight section; starting content for a new one (the Schedule → Teams logo).",
+  "purpose": "Reads a Highlight section (festival app) into the logo or the switched-on buttons (up to two) shown under the points; finds the home's Highlight section; starting content for a new one (the Schedule → Teams logo).",
   "confidence": "heuristic",
-  "reviewed_hash": "fd2062e8df9a",
+  "reviewed_hash": "c548c294d07c",
   "symbols": {
     "findHighlightSection": {
       "purpose": "First app_highlight section among already-filtered home sections.",
@@ -16,8 +16,16 @@
       "purpose": "{logo, logo_alt} copied from the page's schedule competition_logo, else {}.",
       "confidence": "verified"
     },
+    "MAX_ACTIVE_HIGHLIGHT_BUTTONS": {
+      "purpose": "How many buttons can be switched on at once (2).",
+      "confidence": "verified"
+    },
+    "readActiveIds": {
+      "purpose": "Switched-on ids, oldest first: `active` as a list or an older single-id string; deduped, keeps the newest MAX_ACTIVE_HIGHLIGHT_BUTTONS.",
+      "confidence": "verified"
+    },
     "readHighlight": {
-      "purpose": "Logo, alt text and the button whose id is `active` (undefined when none or deleted).",
+      "purpose": "Logo, alt text and the buttons whose ids are active, in list order ([] when none or deleted).",
       "confidence": "verified"
     },
     "readHighlightButtons": {
@@ -35,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/app-highlight.ts" language="ts" blast_radius="high" current_hash="fd2062e8df9a" review_status="verified">
+<file_context path="src/lib/public/app-highlight.ts" language="ts" blast_radius="high" current_hash="c548c294d07c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -47,7 +55,8 @@ Dependency-free (no zod): runs on the exported app's home inside the startup chu
 <!-- AUTO:BEGIN owns -->
 - [fn] text — String or empty string. [verified]
 - [fn] readHighlightButtons (exported) — Stored buttons as HighlightButton (camelCase), skipping rows without an id; link type defaults to url. [verified]
-- [fn] readHighlight (exported) — Logo, alt text and the button whose id is `active` (undefined when none or deleted). [verified]
+- [fn] readActiveIds (exported) — Switched-on ids, oldest first: `active` as a list or an older single-id string; deduped, keeps the newest MAX_ACTIVE_HIGHLIGHT_BUTTONS. [verified]
+- [fn] readHighlight (exported) — Logo, alt text and the buttons whose ids are active, in list order ([] when none or deleted). [verified]
 - [fn] findHighlightSection (exported) — First app_highlight section among already-filtered home sections. [verified]
 - [fn] initialHighlightContent (exported) — {logo, logo_alt} copied from the page's schedule competition_logo, else {}. [verified]
 <!-- AUTO:END owns -->
@@ -83,7 +92,7 @@ Dependency-free (no zod): runs on the exported app's home inside the startup chu
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Exactly one button is shown: `content.active` holds its id; no id, or an id of a deleted button, means the logo.
+- Up to two buttons are shown, in list order: `content.active` holds their ids (oldest switched on first; older pages hold one id as a string). No ids, or only ids of deleted buttons, means the logo.
 - Stored keys are snake_case (`link_type`, `logo_alt`); readers expose camelCase.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
