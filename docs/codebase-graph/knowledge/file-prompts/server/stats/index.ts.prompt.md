@@ -6,7 +6,7 @@
   "path": "server/stats/index.ts",
   "purpose": "Run the separate visitor statistics service: collector + HTTP app, flush to record_page_visit_stats every STATS_FLUSH_MS and on SIGTERM.",
   "confidence": "heuristic",
-  "reviewed_hash": "46f3636b3167",
+  "reviewed_hash": "bf776cce3e66",
   "symbols": {
     "recordRows": {
       "purpose": "Writes one flush of counters through the service-role record_page_visit_stats RPC (10 s timeout); throws so the collector keeps the batch.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/stats/index.ts" language="ts" blast_radius="low" current_hash="46f3636b3167" review_status="verified">
+<file_context path="server/stats/index.ts" language="ts" blast_radius="low" current_hash="bf776cce3e66" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

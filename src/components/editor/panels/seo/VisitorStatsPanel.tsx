@@ -85,9 +85,11 @@ function StatsBody({ stats, locale }: { stats: VisitStats; locale: string }) {
 
   const country = (value: string) =>
     value ? `${countryFlag(value)} ${displayName("region", value, locale)}`.trim() : t("Unknown");
-  const lists: Array<{ dimension: VisitStatsDimension; title: string; label: (value: string) => string }> = [
+  const lists: Array<{ dimension: VisitStatsDimension; title: string; label: (value: string) => string; clicks?: boolean }> = [
     { dimension: "country", title: t("Countries"), label: country },
     { dimension: "path", title: t("Pages"), label: (v) => v },
+    // Taps on links that leave the site (e.g. an Instagram button): the count is taps.
+    { dimension: "click", title: t("Link clicks"), label: (v) => v, clicks: true },
     { dimension: "referrer", title: t("Sources"), label: (v) => v || t("Direct or unknown") },
     { dimension: "source", title: t("Campaigns (utm_source)"), label: (v) => v },
     { dimension: "device", title: t("Devices"), label: (v) => ({ mobile: t("Mobile"), tablet: t("Tablet"), desktop: t("Desktop") })[v] ?? v },
@@ -108,10 +110,10 @@ function StatsBody({ stats, locale }: { stats: VisitStats; locale: string }) {
 
       <DailyChart days={stats.days} locale={locale} />
 
-      {lists.map(({ dimension, title, label }) => {
+      {lists.map(({ dimension, title, label, clicks }) => {
         const items = stats.top[dimension];
         if (!items || items.length === 0) return null;
-        return <TopList key={dimension} title={title} items={items} label={label} />;
+        return <TopList key={dimension} title={title} items={items} label={label} clicks={clicks} />;
       })}
     </>
   );
@@ -190,33 +192,42 @@ function DailyChart({ days, locale }: { days: VisitStatsDay[]; locale: string })
   );
 }
 
-/** One dimension's top values: name, a bar relative to the first row, and the visitors. */
-function TopList({ title, items, label }: {
+/**
+ * One dimension's top values: name, a bar relative to the first row, and the visitors —
+ * or, for `clicks`, the number of taps (the visitors who tapped show on hover).
+ */
+function TopList({ title, items, label, clicks = false }: {
   title: string;
   items: VisitStatsCount[];
   label: (value: string) => string;
+  clicks?: boolean;
 }) {
   const { t } = useTranslation("editor");
-  const max = Math.max(1, ...items.map((i) => i.visitors));
+  const count = (i: VisitStatsCount) => (clicks ? i.views : i.visitors);
+  const max = Math.max(1, ...items.map(count));
   return (
     <section className="space-y-1.5">
       <div className="flex items-baseline justify-between">
         <h4 className="text-[12.5px] font-semibold text-chrome-ink">{title}</h4>
-        <span className="text-[length:var(--chrome-help-size)] text-chrome-ink-3">{t("Visitors")}</span>
+        <span className="text-[length:var(--chrome-help-size)] text-chrome-ink-3">{clicks ? t("Clicks") : t("Visitors")}</span>
       </div>
       <ul className="space-y-1">
         {items.map((item) => {
           const name = item.value === "(other)" ? t("Other") : label(item.value);
           return (
-            <li key={item.value} className="relative overflow-hidden rounded-[4px]" title={name}>
+            <li
+              key={item.value}
+              className="relative overflow-hidden rounded-[4px]"
+              title={clicks ? t("{{name}} · {{people}} people", { name, people: item.visitors }) : name}
+            >
               <span
                 aria-hidden="true"
                 className="absolute inset-y-0 left-0 bg-chrome-accent-bg"
-                style={{ width: `${String((item.visitors / max) * 100)}%` }}
+                style={{ width: `${String((count(item) / max) * 100)}%` }}
               />
               <span className="relative flex items-center justify-between gap-2 px-2 py-1 text-[12px]">
                 <span className="min-w-0 truncate text-chrome-ink">{name}</span>
-                <span className="shrink-0 tabular-nums text-chrome-ink-2">{NUMBER.format(item.visitors)}</span>
+                <span className="shrink-0 tabular-nums text-chrome-ink-2">{NUMBER.format(count(item))}</span>
               </span>
             </li>
           );

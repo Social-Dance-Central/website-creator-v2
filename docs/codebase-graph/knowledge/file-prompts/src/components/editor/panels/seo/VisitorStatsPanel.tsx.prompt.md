@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/panels/seo/VisitorStatsPanel.tsx",
-  "purpose": "Render Analytics → Visitors: range picker, headline numbers, daily views bar chart and top countries/pages/sources/devices for the page.",
+  "purpose": "Render Analytics → Visitors: range picker, headline numbers, daily views bar chart and top countries/pages/link clicks/sources/devices for the page (Link clicks count taps, with the people on hover).",
   "confidence": "heuristic",
-  "reviewed_hash": "3bcc7ade3b7d",
+  "reviewed_hash": "b627bf852e53",
   "symbols": {
     "formatDay": {
       "purpose": "Formats a UTC YYYY-MM-DD day as a short weekday/day/month in the editor locale.",
@@ -20,6 +20,10 @@
       "purpose": "One headline number tile (dt/dd) in chrome tokens.",
       "confidence": "verified"
     },
+    "TopList": {
+      "purpose": "One dimension's top values: name, a bar relative to the first row, and the visitors — or, with `clicks`, the number of taps (people on hover).",
+      "confidence": "verified"
+    },
     "VisitorStatsPanel": {
       "purpose": "Fetches get_page_visit_stats for the chosen 7/30/90-day range via react-query; shows off/loading/error/empty notes or the stats body.",
       "confidence": "verified"
@@ -31,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/seo/VisitorStatsPanel.tsx" language="tsx" blast_radius="medium" current_hash="3bcc7ade3b7d" review_status="verified">
+<file_context path="src/components/editor/panels/seo/VisitorStatsPanel.tsx" language="tsx" blast_radius="medium" current_hash="b627bf852e53" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -45,7 +49,7 @@
 - [fn] StatTile — One headline number tile (dt/dd) in chrome tokens. [verified]
 - [fn] formatDay — Formats a UTC YYYY-MM-DD day as a short weekday/day/month in the editor locale. [verified]
 - [fn] DailyChart — Page views per day, one single-hue bar each; the readout above names the hovered day. [docstring]
-- [fn] TopList — One dimension's top values: name, a bar relative to the first row, and the visitors. [docstring]
+- [fn] TopList — One dimension's top values: name, a bar relative to the first row, and the visitors — or, with `clicks`, the number of taps (people on hover). [verified]
 <!-- AUTO:END owns -->
 </owns>
 

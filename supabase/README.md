@@ -15,7 +15,7 @@ migration runs against the environment automatically. A handful of older migrati
 "APPLY MANUALLY"; that wording is stale — ignore it. See [`AGENTS.md`](../AGENTS.md#change-the-database)
 for the full mechanics, including the silent-skip hazard on duplicate version prefixes.
 
-Current as of migration `20261127120000_add_poll_section_type.sql` (70 migrations).
+Current as of migration `20261128180000_page_visit_stats_link_clicks.sql` (71 migrations).
 `scripts/__tests__/supabase-readme-current.test.ts` fails when this line does not name the newest file in
 `supabase/migrations/`, so extend this index in the same PR that adds a migration.
 
@@ -79,6 +79,7 @@ precedence over its function and RLS rows:
 | `20261118120000_page_visit_stats.sql` | Creates `page_visit_stats` (daily visitor counters per page, dimension and value from the published sites' cookieless beacon), `record_page_visit_stats` (service role only: adds one flush of counters, dropping rows for pages that do not exist) and `get_page_visit_stats` (SECURITY INVOKER: the editor's Visitors panel totals and top values, under RLS). |
 | `20261119120000_add_spotify_section_type.sql` | Adds `spotify` to `section_type_v2` (the Spotify section: Spotify's prehosted embed player for a pasted playlist/album/track/artist/show/episode link). |
 | `20261127120000_add_poll_section_type.sql` | Adds `poll` to `section_type_v2` (the app-only Poll section: a question with named options a signed-in attendee votes on; votes live in the festival backend's `poll_votes`, see `supabase-app/`). |
+| `20261128180000_page_visit_stats_link_clicks.sql` | Adds `click` to `page_visit_stats.dimension` (`page_visit_stats_dimension_check`): taps on links that leave a published site (value = destination host + path, views = taps, visitors = distinct people). `get_page_visit_stats` already returns every non-total dimension, so the Visitors panel lists them as "Link clicks". |
 
 See [Recovery and release operations](../docs/recovery-and-release.md) for migration ordering,
 local history reconciliation and compatibility requirements.

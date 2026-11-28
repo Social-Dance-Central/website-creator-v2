@@ -4,17 +4,22 @@
 ```json
 {
   "path": "server/stats/visit-stats.ts",
-  "purpose": "Aggregate published-site page views in memory into daily per-dimension counters (daily-salted visitor hash) for the stats service to flush.",
+  "purpose": "Aggregate published-site page views — and taps on links that leave the site (dimension 'click': views = taps, visitors = distinct people) — in memory into daily per-dimension counters (daily-salted visitor hash) for the stats service to flush.",
   "confidence": "heuristic",
-  "reviewed_hash": "39d907ac8f52",
-  "symbols": {},
+  "reviewed_hash": "241f58048c40",
+  "symbols": {
+    "clickTarget": {
+      "purpose": "An outbound link as a row value: host without www. + path, no query/hash/trailing slash; '' for non-http(s).",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="server/stats/visit-stats.ts" language="ts" blast_radius="medium" current_hash="39d907ac8f52" review_status="verified">
+<file_context path="server/stats/visit-stats.ts" language="ts" blast_radius="medium" current_hash="241f58048c40" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -23,6 +28,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
+- [fn] clickTarget (exported) — An outbound link as a row value: host without www. + path, no query/hash/trailing slash; '' for non-http(s). [verified]
 - [fn] isBotUserAgent (exported) — Crawlers, link previews, monitors and scripts: not visitors. [docstring]
 - [fn] deviceOf (exported) — "mobile" | "tablet" | "desktop" from the user agent (and touch, for iPads). [docstring]
 - [fn] browserOf (exported) — The browser family. [docstring]

@@ -1443,6 +1443,24 @@ const VISIT_STATS_JS = `(function () {
         });
         window.addEventListener("popstate", function () { setTimeout(send, 0); });
         send();
+        // A tap on a link that leaves the site (e.g. an Instagram button) is counted as a
+        // "click" to its destination — origin + path, never the query. Capture phase and
+        // composedPath(), so links inside shadow-DOM buttons count too.
+        document.addEventListener("click", function (event) {
+          if (/^[/]manage([/]|$)/i.test(location.pathname)) return;
+          var path = event.composedPath ? event.composedPath() : [event.target];
+          for (var i = 0; i < path.length; i++) {
+            var el = path[i];
+            if (!el || el.tagName !== "A" || !el.href) continue;
+            try {
+              var to = new URL(el.href, location.href);
+              if ((to.protocol === "http:" || to.protocol === "https:") && to.host !== location.host) {
+                nav.sendBeacon(c.url, JSON.stringify({ p: c.page, k: (to.origin + to.pathname).slice(0, 500) }));
+              }
+            } catch (e) {}
+            return;
+          }
+        }, true);
       })();`;
 
 /**

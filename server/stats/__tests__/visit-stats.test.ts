@@ -3,6 +3,7 @@ import { describe, it, expect, vi } from "vitest";
 import {
   VisitStatsCollector,
   browserOf,
+  clickTarget,
   countryOf,
   deviceOf,
   isBotUserAgent,
@@ -79,6 +80,30 @@ describe("value normalisation", () => {
     expect(countryOf("XX")).toBe("");
     expect(countryOf("T1")).toBe("");
     expect(countryOf(undefined)).toBe("");
+  });
+});
+
+describe("link clicks", () => {
+  it("keeps an outbound link's host and path only", () => {
+    expect(clickTarget("https://www.instagram.com/bachatabeyond/?igsh=abc#x")).toBe("instagram.com/bachatabeyond");
+    expect(clickTarget("http://bachatabeyond.com")).toBe("bachatabeyond.com");
+    expect(clickTarget("mailto:hi@fest.test")).toBe("");
+    expect(clickTarget("not a url")).toBe("");
+  });
+
+  it("counts taps and tappers as a click row, without moving page views", async () => {
+    const record = vi.fn().mockResolvedValue(undefined);
+    const stats = new VisitStatsCollector(record, () => Date.UTC(2026, 10, 28, 18));
+    const tap = { pageId: PAGE, target: "https://www.instagram.com/bachatabeyond/", userAgent: IPHONE, ip: "203.0.113.5" };
+    expect(stats.addClick(tap)).toBe(true);
+    expect(stats.addClick(tap)).toBe(true);
+    expect(stats.addClick({ ...tap, ip: "198.51.100.7", userAgent: ANDROID })).toBe(true);
+    expect(stats.addClick({ ...tap, userAgent: "Googlebot/2.1" })).toBe(false);
+    expect(stats.addClick({ ...tap, target: "javascript:alert(1)" })).toBe(false);
+    await stats.flush();
+    const rows = rowsOf(record);
+    expect(row(rows, "click", "instagram.com/bachatabeyond")).toMatchObject({ day: "2026-11-28", views: 3, visitors: 2 });
+    expect(rows.filter((r) => r.dimension !== "click")).toEqual([]);
   });
 });
 

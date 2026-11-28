@@ -10,7 +10,7 @@
 import { getSupabaseClient } from "@/lib/supabase/client";
 
 export type VisitStatsDimension =
-  "path" | "country" | "referrer" | "source" | "device" | "browser" | "os" | "language";
+  "path" | "country" | "referrer" | "source" | "device" | "browser" | "os" | "language" | "click";
 
 export interface VisitStatsCount {
   value: string;
