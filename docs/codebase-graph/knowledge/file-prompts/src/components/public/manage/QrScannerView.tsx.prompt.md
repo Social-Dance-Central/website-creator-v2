@@ -6,7 +6,7 @@
   "path": "src/components/public/manage/QrScannerView.tsx",
   "purpose": "Render the live camera view for the scanner: starts/stops startQrScanner with the element lifecycle and tab visibility, shows viewfinder, torch toggle, engine badge and camera errors with retry.",
   "confidence": "verified",
-  "reviewed_hash": "e27786057517",
+  "reviewed_hash": "4105789887ae",
   "symbols": {
     "QrScannerView": {
       "purpose": "Camera view component; reports every decoded text through onScan unless paused.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/QrScannerView.tsx" language="tsx" blast_radius="medium" current_hash="e27786057517" review_status="verified">
+<file_context path="src/components/public/manage/QrScannerView.tsx" language="tsx" blast_radius="medium" current_hash="4105789887ae" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

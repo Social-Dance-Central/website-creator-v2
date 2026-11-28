@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/public/qr-scanner.ts",
-  "purpose": "Run a fast camera QR scanner for the management screen: rear camera + autofocus + torch, native BarcodeDetector first, lazy jsQR fallback, per-frame decode loop, repeat suppression, read feedback.",
+  "purpose": "Run a fast camera QR scanner for the management screen: rear camera + autofocus + torch, native BarcodeDetector first, lazy jsQR fallback, cadence-capped decode loop (skippable while inactive), repeat suppression, read feedback.",
   "confidence": "verified",
-  "reviewed_hash": "6645f4a9bba2",
+  "reviewed_hash": "6cd3adc08601",
   "symbols": {
     "cameraError": {
       "purpose": "Map a getUserMedia/play DOMException name to a QrCameraError reason.",
@@ -23,11 +23,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/qr-scanner.ts" language="ts" blast_radius="medium" current_hash="6645f4a9bba2" review_status="verified">
+<file_context path="src/lib/public/qr-scanner.ts" language="ts" blast_radius="medium" current_hash="6cd3adc08601" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Only decodes text; meaning (wristband id) is parseWristbandScan's job. Must be started from a user gesture (camera + AudioContext). One decode in flight at a time; a native detector that throws 3× in a row is swapped for jsQR at runtime (a success resets the count). Frames are skipped while the system holds the camera (track muted); `unmute` plays a paused element again. `signal` aborts a start still opening the camera: the stream is released before it touches `video`; aborting later stops the scanner. jsQR is a lazy chunk cached by the app service worker.
+Only decodes text; meaning (wristband id) is parseWristbandScan's job. Must be started from a user gesture (camera + AudioContext). One decode in flight at a time, and no more than one per `decodeIntervalMs` (default 80ms, ~12fps): the camera still shows every frame, but the CPU-bound decoder is capped so sustained scanning on iOS (jsQR runs on the main thread) does not heat the phone into thermal/Low-Power throttling — pass 0 to decode every frame. `active()` (optional) gates decoding: when it returns false (e.g. a result sheet is up) the loop keeps running but skips the decode, so reads resume instantly without burning CPU on discarded frames. A native detector that throws 3× in a row is swapped for jsQR at runtime (a success resets the count). Frames are skipped while the system holds the camera (track muted); `unmute` plays a paused element again. `signal` aborts a start still opening the camera: the stream is released before it touches `video`; aborting later stops the scanner. jsQR is a lazy chunk cached by the app service worker.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
