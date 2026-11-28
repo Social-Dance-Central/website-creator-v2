@@ -2,11 +2,11 @@
  * @file PollSection.tsx
  * @description The app-only "points pool" quiz section (formerly the "Name the mascot" poll).
  * It shows a question and named options; a SIGNED-IN attendee account that has linked a pass
- * taps one to answer. A CORRECT answer awards team-weighted points to the attendee's profile
- * — the same points_awards ledger a workshop scan writes to — and LOCKS. A WRONG answer earns
- * nothing and does not lock, so they can try again (the quiz points them to hints). The point
- * weights live only in the festival backend (answer_poll), so the app is never told which
- * option is correct and cannot reveal it.
+ * taps one to answer — ONE chance: the first answer locks the question. A CORRECT answer
+ * awards team-weighted points to the attendee's profile (the same points_awards ledger a
+ * workshop scan writes to) and shows the pick with a tick; a WRONG answer earns nothing and
+ * shows the pick in red. The app never says how many points an answer earned, and the point
+ * weights live only in the festival backend (answer_poll), so it cannot reveal the answer.
  *
  * Answering needs the Accounts plugin (an emailed-code sign-in) and a linked pass. When a
  * signed-out attendee taps an option, the account sign-in sheet opens; once they are in,
@@ -19,6 +19,7 @@ import type { CSSProperties, ReactNode } from "react";
 import type { AppBackendPublic } from "@/lib/public/app-backend-public";
 import type { PollOptionItem } from "@/lib/public/section-items";
 import { sharedAttendeeApi } from "@/lib/public/attendee-api";
+import type { PollOwnAnswer } from "@/lib/public/attendee-api";
 import { sharedAccountApi } from "@/lib/public/attendee-account";
 import { useAttendeeAccount } from "@/hooks/public/use-attendee-account";
 import { APP_ITEM_TITLE_CLASS, APP_ITEM_TITLE_STYLE } from "@/lib/public/festival-style";
@@ -44,26 +45,43 @@ function alignClass(alignment?: string): string {
   return "items-start text-left";
 }
 
-/** A single option button; `selected` paints it as the attendee's locked correct answer. */
+/** Red for the attendee's locked WRONG answer. */
+const WRONG_RED = "#dc2626";
+
+/**
+ * A single option button. `result` paints it as the attendee's locked answer: "correct" in the
+ * accent colour with a tick, "wrong" in red with a cross.
+ */
 function OptionButton({
   label,
-  selected,
+  result,
   disabled,
   onClick,
 }: {
   label: string;
-  selected: boolean;
+  result?: "correct" | "wrong";
   disabled?: boolean;
   onClick?: () => void;
 }) {
-  const style: CSSProperties = selected
+  const style: CSSProperties = result === "correct"
     ? { backgroundColor: "var(--accent)", color: "var(--accent-foreground, #fff)", borderColor: "var(--accent)" }
-    : { borderColor: "color-mix(in srgb, var(--heading-color) 35%, transparent)" };
+    : result === "wrong"
+      ? { backgroundColor: WRONG_RED, color: "#fff", borderColor: WRONG_RED }
+      : { borderColor: "color-mix(in srgb, var(--heading-color) 35%, transparent)" };
   return (
-    <button type="button" className={OPTION_BASE} style={style} aria-pressed={selected} disabled={disabled} onClick={onClick}>
+    <button
+      type="button"
+      className={OPTION_BASE}
+      style={style}
+      aria-pressed={result !== undefined}
+      data-result={result}
+      disabled={disabled}
+      onClick={onClick}
+    >
       <span className="inline-flex w-full items-center justify-between gap-3">
         <span>{label}</span>
-        {selected && <span aria-hidden>✓</span>}
+        {result === "correct" && <span aria-hidden>✓</span>}
+        {result === "wrong" && <span aria-hidden>✕</span>}
       </span>
     </button>
   );
@@ -108,7 +126,7 @@ function PollStatic({ title, question, alignment, options, hint }: {
   return (
     <PollFrame title={title} question={question} alignment={alignment} hint={hint}>
       {options.map((o) => (
-        <OptionButton key={o.id} label={o.label} selected={false} disabled />
+        <OptionButton key={o.id} label={o.label} disabled />
       ))}
     </PollFrame>
   );
@@ -133,25 +151,28 @@ function PollLive({
   const attendee = useMemo(() => sharedAttendeeApi(backend), [backend]);
   const accountApi = useMemo(() => sharedAccountApi(backend), [backend]);
   const account = useAttendeeAccount(accountApi);
-  // The attendee's locked-in CORRECT answer for this pool (option id), or null if not solved.
-  const [answer, setAnswer] = useState<string | null>(null);
+  // The attendee's locked answer for this pool (right or wrong), or null if not answered.
+  const [answer, setAnswer] = useState<PollOwnAnswer | null>(null);
   const [busy, setBusy] = useState(false);
-  // Feedback after an attempt: "correct" (with points) or "wrong"/"error" message.
-  const [feedback, setFeedback] = useState<{ kind: "correct" | "wrong" | "error"; points?: number; text?: string } | null>(null);
+  // An error from the last attempt (the answer itself is shown through `answer`). The app
+  // never says how many points an answer earned (owner decision 2026-11-28).
+  const [error, setError] = useState<string | null>(null);
+  // True once THIS session locked the answer (vs. loading one from before), for the wording.
+  const [justAnswered, setJustAnswered] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
   // The option tapped while signed out, submitted automatically once they sign in.
   const pendingRef = useRef<string | null>(null);
 
-  // Load (or clear) the attendee's existing SOLVED answer whenever the account changes.
+  // Load (or clear) the attendee's existing answer whenever the account changes.
   useEffect(() => {
     if (!account) {
       setAnswer(null);
       return;
     }
     let live = true;
-    attendee.listPollVotes().then(
+    attendee.listPollAnswers().then(
       (answers) => { if (live) setAnswer(answers[pollId] ?? null); },
-      () => { /* a failed read just leaves it unsolved */ },
+      () => { /* a failed read just leaves it unanswered; the server still locks */ },
     );
     return () => { live = false; };
   }, [account, attendee, pollId]);
@@ -159,26 +180,21 @@ function PollLive({
   const submit = useMemo(
     () => async (optionId: string) => {
       setBusy(true);
-      setFeedback(null);
+      setError(null);
       try {
         const result = await attendee.answerPoll(pollId, optionId);
-        if (result.status === "wrong") {
-          setFeedback({ kind: "wrong" });
-        } else {
-          // "correct" or "already": lock on the standing choice.
-          setAnswer(result.optionId);
-          if (result.status === "correct") setFeedback({ kind: "correct", points: result.points });
-        }
+        // correct, wrong or already: the question is locked on the standing answer.
+        setAnswer({ optionId: result.optionId, correct: result.correct });
+        setJustAnswered(result.status !== "already");
       } catch (err) {
         const code = err instanceof Error ? err.message : "";
-        setFeedback({
-          kind: "error",
-          text: code.includes("no_pass")
+        setError(
+          code.includes("no_pass")
             ? "Link your festival pass to earn points — open your profile to connect it."
             : code.includes("invalid_option")
               ? "That option is no longer available."
               : "Your answer could not be saved. Please try again.",
-        });
+        );
       } finally {
         setBusy(false);
       }
@@ -196,7 +212,7 @@ function PollLive({
   }, [account, submit]);
 
   const onPick = (optionId: string) => {
-    if (busy || answer) return; // locked once solved
+    if (busy || answer) return; // one chance: locked once answered
     if (!account) {
       pendingRef.current = optionId;
       setSheetOpen(true);
@@ -207,15 +223,13 @@ function PollLive({
 
   let hint: string;
   if (answer) {
-    hint = feedback?.kind === "correct" && feedback.points
-      ? `Correct! You earned +${String(feedback.points)} points. Locked in.`
-      : "Solved — your answer is locked.";
-  } else if (feedback?.kind === "wrong") {
-    hint = "Not quite — check the hints and try again.";
-  } else if (feedback?.kind === "error") {
-    hint = feedback.text ?? "Please try again.";
+    hint = answer.correct
+      ? justAnswered ? "Correct! Your answer is locked in." : "Correct — your answer is locked in."
+      : justAnswered ? "Wrong answer — this question is now closed." : "Wrong answer — this question is closed.";
+  } else if (error) {
+    hint = error;
   } else {
-    hint = account ? "Tap your answer." : "Sign in with your email to answer and earn points.";
+    hint = account ? "Tap your answer. You only get one try." : "Sign in with your email to answer and earn points.";
   }
 
   return (
@@ -224,8 +238,8 @@ function PollLive({
         <OptionButton
           key={o.id}
           label={o.label}
-          selected={o.id === answer}
-          disabled={busy || (answer !== null && o.id !== answer)}
+          result={answer?.optionId === o.id ? (answer.correct ? "correct" : "wrong") : undefined}
+          disabled={busy || (answer !== null && o.id !== answer.optionId)}
           onClick={() => { onPick(o.id); }}
         />
       ))}

@@ -1,18 +1,19 @@
--- The points-pool quiz (schema 35): a signed-in attendee with a LINKED PASS answers a quiz;
--- a CORRECT answer awards TRUSTED points (team-weighted) to their profile — the same
--- points_awards ledger a workshop scan writes to — and locks. A WRONG answer earns nothing
--- and does NOT lock (they can try again). Runs after profile.sql in the same database and
--- reuses Pat Buyer (account b…02, team Piroufae) and the organizer org@fest.test (a…03); it
--- adds its own Eledancer account to exercise the per-team bonus.
+-- The points-pool quiz (schemas 35–36): a signed-in attendee with a LINKED PASS answers a
+-- quiz ONCE. A CORRECT answer awards TRUSTED, team-weighted points to their profile — the
+-- same points_awards ledger a workshop scan writes to. A WRONG answer earns nothing. Either
+-- way the first answer locks the question (schema 36). Runs last in the app suite and reuses
+-- Pat Buyer (account b…02, team Piroufae, linked to a pass) and the organizer org@fest.test
+-- (a…03); it adds its own Eledancer and no-team accounts.
 
--- A linked Eledancer account for the team-bonus case.
 INSERT INTO auth.users (id, email, email_confirmed_at, is_anonymous) VALUES
-  ('b0000000-0000-4000-8000-0000000000e1', 'ele@fest.test', now(), false);
+  ('b0000000-0000-4000-8000-0000000000e1', 'ele@fest.test', now(), false),
+  ('b0000000-0000-4000-8000-0000000000e2', 'solo@fest.test', now(), false);
 INSERT INTO public.attendees (name, team, user_id) VALUES
-  ('Ellie Eledancer', 'Eledancers', 'b0000000-0000-4000-8000-0000000000e1');
+  ('Ellie Eledancer', 'Eledancers', 'b0000000-0000-4000-8000-0000000000e1'),
+  ('Sol Solo', NULL, 'b0000000-0000-4000-8000-0000000000e2');
 
 -- The organizer publishes a quiz: the correct option is worth 1 to everyone but 2 to
--- Eledancers; the wrong option is worth 0 (so answering it is "wrong").
+-- Eledancers; the wrong option is worth 0.
 SET ROLE authenticated;
 SELECT test_support.act('a0000000-0000-4000-8000-000000000003', false);
 SELECT public.save_poll_options('quiz1', jsonb_build_array(
@@ -20,12 +21,11 @@ SELECT public.save_poll_options('quiz1', jsonb_build_array(
   jsonb_build_object('option_id', 'wrong', 'points', 0, 'label', 'Nope')
 ));
 RESET ROLE;
--- The team-bonus key is stored lower-cased.
 SELECT test_support.assert_true(
   (SELECT team_points = '{"eledancers": 2}'::jsonb FROM public.pool_options WHERE poll_id = 'quiz1' AND option_id = 'right'),
   'the per-team bonus is stored lower-cased');
 
--- Pat (Piroufae) answers wrong first: earns nothing and is NOT locked.
+-- Pat (Piroufae) answers wrong: nothing earned, and the question is now LOCKED.
 SET ROLE authenticated;
 SELECT test_support.act('b0000000-0000-4000-8000-000000000002', false);
 SELECT test_support.assert_error($q$SELECT public.answer_poll('quiz1', 'owls')$q$, '22023', 'invalid_option');
@@ -33,30 +33,42 @@ DO $$
 DECLARE r jsonb := public.answer_poll('quiz1', 'wrong');
 BEGIN
   PERFORM test_support.assert_true(
-    r ->> 'status' = 'wrong' AND (r ->> 'points')::int = 0,
+    r ->> 'status' = 'wrong' AND (r ->> 'points')::int = 0 AND (r ->> 'correct')::boolean = false,
     'a wrong answer earns nothing: ' || r::text);
 END;
 $$;
-SELECT test_support.assert_true(
-  (SELECT count(*) = 0 FROM public.poll_votes WHERE poll_id = 'quiz1'),
-  'a wrong answer is not recorded — the attendee can try again');
-
--- Pat then answers correctly: earns the base 1 (no Eledancer bonus) and locks.
+-- No second chance: picking the right option now returns the locked wrong answer.
 DO $$
 DECLARE r jsonb := public.answer_poll('quiz1', 'right');
 BEGIN
   PERFORM test_support.assert_true(
-    r ->> 'status' = 'correct' AND (r ->> 'points')::int = 1 AND r ->> 'option_id' = 'right' AND (r ->> 'total')::int >= 1,
-    'a correct answer awards the base points and reports the new total: ' || r::text);
+    r ->> 'status' = 'already' AND r ->> 'option_id' = 'wrong' AND (r ->> 'correct')::boolean = false AND (r ->> 'points')::int = 0,
+    'a wrong answer locks the question: ' || r::text);
 END;
 $$;
--- Answering again is locked: no change, no second award.
+-- The attendee reads their own locked answer and whether it was right.
+SELECT test_support.assert_true(
+  (SELECT option_id = 'wrong' AND correct = false FROM public.poll_votes WHERE poll_id = 'quiz1'),
+  'the account reads its locked wrong answer');
+RESET ROLE;
+
+-- A no-team attendee answers correctly: the base 1 point, then locked.
+SET ROLE authenticated;
+SELECT test_support.act('b0000000-0000-4000-8000-0000000000e2', false);
 DO $$
 DECLARE r jsonb := public.answer_poll('quiz1', 'right');
 BEGIN
   PERFORM test_support.assert_true(
-    r ->> 'status' = 'already' AND r ->> 'option_id' = 'right',
-    'a correct answer locks: a second answer changes nothing: ' || r::text);
+    r ->> 'status' = 'correct' AND (r ->> 'points')::int = 1 AND (r ->> 'correct')::boolean AND (r ->> 'total')::int >= 1,
+    'a correct answer awards the base points: ' || r::text);
+END;
+$$;
+DO $$
+DECLARE r jsonb := public.answer_poll('quiz1', 'wrong');
+BEGIN
+  PERFORM test_support.assert_true(
+    r ->> 'status' = 'already' AND r ->> 'option_id' = 'right' AND (r ->> 'correct')::boolean,
+    'a correct answer locks too: ' || r::text);
 END;
 $$;
 RESET ROLE;
@@ -74,12 +86,14 @@ END;
 $$;
 RESET ROLE;
 
--- Each correct answer is one poll_ref-tagged award of the earned weight — once per attendee.
+-- Awards: none for the wrong answer, one of the earned weight for each correct answer.
 SELECT test_support.assert_true(
-  (SELECT count(*) = 1 FROM public.points_awards w JOIN public.attendees a ON a.id = w.attendee_id
-     WHERE a.name = 'Pat Buyer' AND w.poll_ref = 'quiz1' AND w.points = 1)
+  NOT EXISTS (SELECT 1 FROM public.points_awards w JOIN public.attendees a ON a.id = w.attendee_id
+     WHERE a.name = 'Pat Buyer' AND w.poll_ref = 'quiz1')
+  AND (SELECT count(*) = 1 FROM public.points_awards w JOIN public.attendees a ON a.id = w.attendee_id
+     WHERE a.name = 'Sol Solo' AND w.poll_ref = 'quiz1' AND w.points = 1)
   AND (SELECT count(*) = 1 FROM public.points_awards w JOIN public.attendees a ON a.id = w.attendee_id
      WHERE a.name = 'Ellie Eledancer' AND w.poll_ref = 'quiz1' AND w.points = 2),
-  'each attendee has exactly one pool award of their earned weight');
+  'only correct answers are awarded, once each, at the earned weight');
 
 SELECT 'points pool tests passed';
