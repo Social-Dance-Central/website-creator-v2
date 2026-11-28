@@ -122,7 +122,9 @@ export function ScanPanel({
   return (
     <div className="flex flex-col gap-4">
       {camera ? (
-        <QrScannerView onScan={resolve} paused={sheetOpen} className="aspect-[4/5] w-full" />
+        // While a result sheet is open the camera is paused, so shrink its frozen frame to a strip
+        // — the sheet then stays on screen instead of being pushed below the camera and the fold.
+        <QrScannerView onScan={resolve} paused={sheetOpen} className={sheetOpen ? "h-40 w-full" : "aspect-[4/5] w-full"} />
       ) : (
         <button
           type="button"
