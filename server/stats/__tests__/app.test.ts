@@ -9,12 +9,14 @@ const SECRET = "s".repeat(32);
 
 function makeApp(opts: { secret?: string; rateLimitMax?: number } = {}) {
   const count = vi.fn();
+  const countClick = vi.fn();
   const app = createStatsApp({
     count,
+    countClick,
     ipPolicy: { cloudflareOriginSecret: opts.secret, onRailway: false },
     rateLimitMax: opts.rateLimitMax ?? 100,
   });
-  return { app, count };
+  return { app, count, countClick };
 }
 
 const hit = (body: object) => JSON.stringify({ p: PAGE, u: "/", n: 1, ...body });
@@ -23,6 +25,22 @@ describe("stats service", () => {
   it("answers the health check", async () => {
     const res = await request(makeApp({ secret: SECRET }).app).get("/health");
     expect(res.status).toBe(200);
+  });
+
+  it("counts a tap on an outbound link as a click, not a page view", async () => {
+    const { app, count, countClick } = makeApp({ secret: SECRET });
+    const res = await request(app)
+      .post("/hit")
+      .set("Content-Type", "text/plain;charset=UTF-8")
+      .set("X-SDC-Origin-Verify", SECRET)
+      .set("CF-Connecting-IP", "203.0.113.5")
+      .set("User-Agent", "Mozilla/5.0 (iPhone)")
+      .send(JSON.stringify({ p: PAGE, k: "https://www.instagram.com/bachatabeyond/" }));
+    expect(res.status).toBe(204);
+    expect(countClick).toHaveBeenCalledWith({
+      pageId: PAGE, target: "https://www.instagram.com/bachatabeyond/", userAgent: "Mozilla/5.0 (iPhone)", ip: "203.0.113.5",
+    });
+    expect(count).not.toHaveBeenCalled();
   });
 
   it("counts a sendBeacon text/plain hit with the Cloudflare visitor and country", async () => {

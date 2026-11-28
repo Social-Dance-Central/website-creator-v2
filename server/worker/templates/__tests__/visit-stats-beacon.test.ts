@@ -26,6 +26,7 @@ function run(html: string, { url = "https://site.example/", referrer = "", webdr
   const sent: Array<Record<string, unknown>> = [];
   const timers: Array<() => void> = [];
   const listeners: Record<string, () => void> = {};
+  let onClick: ((event: unknown) => void) | undefined;
   const location = new URL(url);
   const history = {
     pushState(_s: unknown, _t: string, next: string) { const u = new URL(next, location); location.pathname = u.pathname; location.search = u.search; },
@@ -38,7 +39,10 @@ function run(html: string, { url = "https://site.example/", referrer = "", webdr
     window,
     location,
     history,
-    document: { referrer },
+    document: {
+      referrer,
+      addEventListener: (name: string, fn: (event: unknown) => void) => { if (name === "click") onClick = fn; },
+    },
     navigator: {
       language: "es-ES",
       maxTouchPoints: 5,
@@ -56,6 +60,11 @@ function run(html: string, { url = "https://site.example/", referrer = "", webdr
     sent,
     navigate(path: string) { history.pushState(null, "", path); flush(); },
     back(path: string) { location.pathname = path; listeners.popstate?.(); flush(); },
+    /** A tap on an <a href> (resolved like a browser does), possibly inside other elements. */
+    tap(href: string) {
+      const link = { tagName: "A", href: new URL(href, location).href };
+      onClick?.({ composedPath: () => [{ tagName: "SPAN" }, link, { tagName: "DIV" }] });
+    },
   };
 }
 
@@ -85,6 +94,21 @@ describe("visit stats beacon", () => {
     // The first counted view starts the visit; a same-site referrer is no source.
     page.navigate("/");
     expect(page.sent).toEqual([{ endpoint: ENDPOINT, p: PAGE, u: "/", n: 1, l: "es-ES", t: 1 }]);
+  });
+
+  it("counts a tap on a link that leaves the site as a click to its origin and path", () => {
+    const page = run(html());
+    page.sent.length = 0;
+    page.tap("https://www.instagram.com/bachatabeyond/?igsh=secret");
+    page.tap("/workshops"); // same site: not a click
+    page.tap("mailto:team@fest.test"); // not http(s)
+    expect(page.sent).toEqual([{ endpoint: ENDPOINT, p: PAGE, k: "https://www.instagram.com/bachatabeyond/" }]);
+  });
+
+  it("does not count link taps on the staff screen", () => {
+    const page = run(html(), { url: "https://site.example/manage" });
+    page.tap("https://www.instagram.com/bachatabeyond/");
+    expect(page.sent).toEqual([]);
   });
 
   it("stays silent in automated browsers", () => {

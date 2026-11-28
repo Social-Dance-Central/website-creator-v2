@@ -33,6 +33,7 @@ async function recordRows(rows: VisitStatRow[]): Promise<void> {
 const collector = new VisitStatsCollector(recordRows);
 const app = createStatsApp({
   count: (hit) => { collector.add(hit); },
+  countClick: (hit) => { collector.addClick(hit); },
   ipPolicy: { cloudflareOriginSecret: env.CLOUDFLARE_ORIGIN_SECRET, onRailway: Boolean(env.RAILWAY_ENVIRONMENT_ID) },
   rateLimitMax: env.STATS_RATE_LIMIT_MAX,
 });

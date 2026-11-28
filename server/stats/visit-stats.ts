@@ -18,7 +18,7 @@ import { getLogger } from "../shared/logger.js";
 
 /** The stored dimensions; the CHECK in the migration lists the same values. */
 export const VISIT_DIMENSIONS = [
-  "total", "path", "country", "referrer", "source", "device", "browser", "os", "language",
+  "total", "path", "country", "referrer", "source", "device", "browser", "os", "language", "click",
 ] as const;
 export type VisitDimension = (typeof VISIT_DIMENSIONS)[number];
 
@@ -41,6 +41,31 @@ export interface VisitHit {
   ip: string;
   /** ISO 3166 code from Cloudflare's CF-IPCountry header. */
   country?: string | undefined;
+}
+
+/** A tap on a link that leaves the site, as the route hands it over (already validated). */
+export interface ClickHit {
+  pageId: string;
+  /** Where the link goes, e.g. "https://www.instagram.com/bachatabeyond/". */
+  target: string;
+  userAgent: string;
+  ip: string;
+}
+
+/**
+ * An outbound link as a stable row value: host without "www." plus path, no query, hash or
+ * trailing slash ("instagram.com/bachatabeyond"); "" for anything that is not http(s).
+ */
+export function clickTarget(target: string): string {
+  try {
+    const url = new URL(target);
+    if (url.protocol !== "http:" && url.protocol !== "https:") return "";
+    const host = url.hostname.toLowerCase().replace(/^www\./, "");
+    const path = url.pathname.replace(/\/{2,}/g, "/").replace(/\/+$/, "");
+    return (host + path).slice(0, MAX_VALUE_LENGTH);
+  } catch {
+    return "";
+  }
 }
 
 /** A counter row as record_page_visit_stats takes it. */
@@ -169,15 +194,7 @@ export class VisitStatsCollector {
   add(hit: VisitHit): boolean {
     if (isBotUserAgent(hit.userAgent)) return false;
     const day = this.rollDay();
-    const visitor = createHash("sha256")
-      .update(this.salt)
-      .update(hit.pageId)
-      .update("\0")
-      .update(hit.ip)
-      .update("\0")
-      .update(hit.userAgent)
-      .digest("base64url")
-      .slice(0, 22);
+    const visitor = this.visitorOf(hit.pageId, hit.ip, hit.userAgent);
 
     const dims: Array<[VisitDimension, string]> = [
       ["total", ""],
@@ -194,23 +211,53 @@ export class VisitStatsCollector {
       if (hit.source) dims.push(["source", hit.source.trim().toLowerCase().slice(0, MAX_VALUE_LENGTH)]);
     }
 
-    for (const [dimension, raw] of dims) {
-      const value = this.capValue(hit.pageId, day, dimension, raw);
-      const key = `${hit.pageId}|${day}|${dimension}|${value}`;
-      let row = this.pending.get(key);
-      if (!row) {
-        if (this.pending.size >= MAX_PENDING_ROWS) continue;
-        row = { page_id: hit.pageId, day, dimension, value, views: 0, visitors: 0 };
-        this.pending.set(key, row);
-      }
-      row.views += 1;
-      const seenKey = `${visitor}|${dimension}|${value}`;
-      if (!this.seen.has(seenKey) && this.seen.size < MAX_SEEN_VISITORS) {
-        this.seen.add(seenKey);
-        row.visitors += 1;
-      }
-    }
+    for (const [dimension, raw] of dims) this.count(hit.pageId, day, visitor, dimension, raw);
     return true;
+  }
+
+  /**
+   * Counts one tap on a link that leaves the site (dimension "click": `views` = taps,
+   * `visitors` = distinct people that day). It is not a page view, so nothing else moves.
+   * Returns false when it was dropped (a bot or a target that is not an http(s) link).
+   */
+  addClick(hit: ClickHit): boolean {
+    if (isBotUserAgent(hit.userAgent)) return false;
+    const target = clickTarget(hit.target);
+    if (!target) return false;
+    const day = this.rollDay();
+    this.count(hit.pageId, day, this.visitorOf(hit.pageId, hit.ip, hit.userAgent), "click", target);
+    return true;
+  }
+
+  /** The day's anonymous visitor id: a salted hash of page, IP and user agent. */
+  private visitorOf(pageId: string, ip: string, userAgent: string): string {
+    return createHash("sha256")
+      .update(this.salt)
+      .update(pageId)
+      .update("\0")
+      .update(ip)
+      .update("\0")
+      .update(userAgent)
+      .digest("base64url")
+      .slice(0, 22);
+  }
+
+  /** Adds one view (and, once per visitor, one visitor) to a page/day/dimension/value row. */
+  private count(pageId: string, day: string, visitor: string, dimension: VisitDimension, raw: string): void {
+    const value = this.capValue(pageId, day, dimension, raw);
+    const key = `${pageId}|${day}|${dimension}|${value}`;
+    let row = this.pending.get(key);
+    if (!row) {
+      if (this.pending.size >= MAX_PENDING_ROWS) return;
+      row = { page_id: pageId, day, dimension, value, views: 0, visitors: 0 };
+      this.pending.set(key, row);
+    }
+    row.views += 1;
+    const seenKey = `${visitor}|${dimension}|${value}`;
+    if (!this.seen.has(seenKey) && this.seen.size < MAX_SEEN_VISITORS) {
+      this.seen.add(seenKey);
+      row.visitors += 1;
+    }
   }
 
   /** Writes what has been counted so far. Rows that fail to write are kept for the next flush. */

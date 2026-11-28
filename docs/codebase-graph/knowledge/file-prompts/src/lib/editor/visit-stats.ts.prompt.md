@@ -6,7 +6,7 @@
   "path": "src/lib/editor/visit-stats.ts",
   "purpose": "Fetch and shape a page's visitor statistics (get_page_visit_stats RPC under RLS) for the editor's Visitors panel.",
   "confidence": "heuristic",
-  "reviewed_hash": "5992ef2a9f52",
+  "reviewed_hash": "d3d81786e580",
   "symbols": {
     "toCount": {
       "purpose": "Coerces a JSON number or Postgres numeric string to a non-negative finite number (else 0).",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/visit-stats.ts" language="ts" blast_radius="medium" current_hash="5992ef2a9f52" review_status="verified">
+<file_context path="src/lib/editor/visit-stats.ts" language="ts" blast_radius="medium" current_hash="d3d81786e580" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

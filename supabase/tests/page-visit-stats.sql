@@ -22,6 +22,7 @@ SELECT public.record_page_visit_stats('[
   {"page_id":"61000000-0000-4000-8000-000000000001","day":"2026-11-18","dimension":"total","value":"","views":3,"visitors":2},
   {"page_id":"61000000-0000-4000-8000-000000000001","day":"2026-11-18","dimension":"country","value":"ES","views":3,"visitors":2},
   {"page_id":"61000000-0000-4000-8000-000000000001","day":"2026-11-18","dimension":"referrer","value":"instagram.com","views":1,"visitors":1},
+  {"page_id":"61000000-0000-4000-8000-000000000001","day":"2026-11-18","dimension":"click","value":"instagram.com/bachatabeyond","views":4,"visitors":3},
   {"page_id":"61000000-0000-4000-8000-0000000000ff","day":"2026-11-18","dimension":"total","value":"","views":9,"visitors":9}
 ]'::jsonb);
 SELECT public.record_page_visit_stats('[
@@ -35,6 +36,12 @@ BEGIN
   IF v IS DISTINCT FROM 5 OR u IS DISTINCT FROM 3 THEN
     RAISE EXCEPTION 'record_page_visit_stats should add up flushes: got views=% visitors=%', v, u;
   END IF;
+  -- Outbound link taps (20261128180000) are stored as their own dimension.
+  IF NOT EXISTS (SELECT 1 FROM public.page_visit_stats
+                 WHERE page_id = '61000000-0000-4000-8000-000000000001' AND dimension = 'click'
+                   AND value = 'instagram.com/bachatabeyond' AND views = 4 AND visitors = 3) THEN
+    RAISE EXCEPTION 'record_page_visit_stats should store link clicks';
+  END IF;
   IF EXISTS (SELECT 1 FROM public.page_visit_stats WHERE page_id = '61000000-0000-4000-8000-0000000000ff') THEN
     RAISE EXCEPTION 'record_page_visit_stats stored a row for a page that does not exist';
   END IF;
@@ -47,12 +54,14 @@ SET LOCAL request.jwt.claim.sub = '51000000-0000-4000-8000-000000000001';
 DO $$
 DECLARE stats jsonb;
 BEGIN
-  IF (SELECT count(*) FROM public.page_visit_stats) <> 3 THEN
-    RAISE EXCEPTION 'owner should read the page''s 3 counter rows';
+  IF (SELECT count(*) FROM public.page_visit_stats) <> 4 THEN
+    RAISE EXCEPTION 'owner should read the page''s 4 counter rows';
   END IF;
   stats := public.get_page_visit_stats('61000000-0000-4000-8000-000000000001', '2026-11-01');
   IF (stats->'days'->0->>'views')::int <> 5 OR (stats->>'visits')::int <> 1
-     OR stats->'top'->'country'->0->>'value' <> 'ES' THEN
+     OR stats->'top'->'country'->0->>'value' <> 'ES'
+     OR stats->'top'->'click'->0->>'value' <> 'instagram.com/bachatabeyond'
+     OR (stats->'top'->'click'->0->>'views')::int <> 4 THEN
     RAISE EXCEPTION 'get_page_visit_stats returned an unexpected shape: %', stats;
   END IF;
 END $$;

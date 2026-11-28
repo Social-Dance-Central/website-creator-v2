@@ -6,7 +6,8 @@
  *    like any analytics endpoint: it only ever adds to counters, a page that does not
  *    exist is dropped when the batch is written, and it is rate limited per IP. The body
  *    comes from `navigator.sendBeacon` as text/plain (a "simple" request: no CORS
- *    preflight, and the answer is never read).
+ *    preflight, and the answer is never read). The same script also reports a tap on a
+ *    link that leaves the site (`{ p, k }`, counted as a "click", not a page view).
  *  - `GET /health`: the platform health check.
  * Counting and privacy rules live in visit-stats.ts; the editor reads the counters
  * straight from `page_visit_stats` under row-level security.
@@ -16,7 +17,7 @@ import rateLimit from "express-rate-limit";
 import { z } from "zod";
 import { CLOUDFLARE_ORIGIN_HEADER, originSecretMatches, resolveClientIp, type ClientIpPolicy } from "../shared/client-ip.js";
 import { limiterKey } from "../shared/limiter-key.js";
-import type { VisitHit } from "./visit-stats.js";
+import type { ClickHit, VisitHit } from "./visit-stats.js";
 
 /** A beacon is a few hundred bytes. */
 const HIT_BODY_LIMIT = "2kb";
@@ -38,15 +39,25 @@ const hitSchema = z.object({
   t: z.union([z.literal(0), z.literal(1)]).optional(),
 });
 
+/** A tap on a link that leaves the site. */
+const clickSchema = z.object({
+  /** Page id baked into the site at export. */
+  p: z.guid(),
+  /** The link's destination (absolute URL). */
+  k: z.string().min(1).max(500),
+}).strict();
+
 export interface StatsAppOptions {
   /** Where a valid hit goes (the collector's `add`). */
   count: (hit: VisitHit) => void;
+  /** Where a valid outbound-link tap goes (the collector's `addClick`). */
+  countClick?: (hit: ClickHit) => void;
   /** Cloudflare origin secret + Railway marker, as for the editor (server/shared/client-ip.ts). */
   ipPolicy: ClientIpPolicy;
   rateLimitMax: number;
 }
 
-export function createStatsApp({ count, ipPolicy, rateLimitMax }: StatsAppOptions): express.Express {
+export function createStatsApp({ count, countClick, ipPolicy, rateLimitMax }: StatsAppOptions): express.Express {
   const app = express();
   app.disable("x-powered-by");
   app.set("trust proxy", false);
@@ -81,6 +92,12 @@ export function createStatsApp({ count, ipPolicy, rateLimitMax }: StatsAppOption
         raw = JSON.parse(typeof req.body === "string" ? req.body : "");
       } catch {
         res.status(400).end();
+        return;
+      }
+      const click = clickSchema.safeParse(raw);
+      if (click.success) {
+        countClick?.({ pageId: click.data.p, target: click.data.k, userAgent: req.get("user-agent") ?? "", ip: clientIp(req) });
+        res.status(204).end();
         return;
       }
       const parsed = hitSchema.safeParse(raw);

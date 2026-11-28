@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/stats/app.ts",
-  "purpose": "Build the stats service Express app: GET /health and the public POST /hit page-view beacon (origin secret, per-IP limit, 2 kB text body).",
+  "purpose": "Build the stats service Express app: GET /health and the public POST /hit beacon (origin secret, per-IP limit, 2 kB text body) — a page view `{p,u,n,…}` or an outbound-link tap `{p,k}` counted as a click.",
   "confidence": "heuristic",
-  "reviewed_hash": "d1b8f75ad861",
+  "reviewed_hash": "13fde256db1b",
   "symbols": {
     "createStatsApp": {
       "purpose": "Express app: origin-secret gate (health exempt), per-IP rate limit, zod-validated text/plain hit → count() with UA, client IP and CF-IPCountry; 204.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/stats/app.ts" language="ts" blast_radius="medium" current_hash="d1b8f75ad861" review_status="verified">
+<file_context path="server/stats/app.ts" language="ts" blast_radius="medium" current_hash="13fde256db1b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
