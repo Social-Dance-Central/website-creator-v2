@@ -339,6 +339,21 @@ describe("PublicLanding — app mode look options", () => {
       expect(board.closest(".mt-auto")).toBeNull();
     });
 
+    it("keeps the menu under the highlight in a web browser (no empty band), pinned only in the installed app", () => {
+      wrap(
+        <PublicLanding
+          page={withSchedule({ app_teams: true, app_home_layout: "overlay", hero_image: "https://cdn.example/bg.jpg" } as Partial<Page>)}
+        />,
+      );
+      const pinned = document.querySelector("[data-app-menu]")!.closest(".mt-auto")!;
+      // The bottom push is undone in a browser tab…
+      expect(pinned.className).toContain("[@media(display-mode:browser)]:mt-2");
+      // …and a browser-only spacer below the menu takes the leftover height instead.
+      const spacer = document.querySelector("[data-app-web-spacer]")!;
+      expect(spacer.previousElementSibling).toBe(pinned);
+      expect(spacer.className).toMatch(/^hidden .*\[@media\(display-mode:browser\)\]:flex-1/);
+    });
+
     it("is hidden while Teams & scores is off", () => {
       wrap(<PublicLanding page={withSchedule({})} />);
       expect(document.querySelector("[data-app-scoreboard]")).toBeNull();
