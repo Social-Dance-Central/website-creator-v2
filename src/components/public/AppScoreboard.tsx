@@ -155,9 +155,12 @@ function TeamCard({
       {/* Hidden points: the image shown whole over the card, a bit wider than it and
           sitting on its bottom edge, so a tall image overflows upwards (capped);
           click-through. */}
+      {/* The resized CDN copy (~35 KB WebP, transparency kept), not the multi-MB
+          original upload: on festival networks the original could take long enough
+          that the cards showed without it. A missing variant falls back to the original. */}
       {coverImage && (
         <img
-          src={coverImage}
+          {...scheduleImage(coverImage, "teamBackgroundSmall")}
           alt=""
           aria-hidden
           decoding="async"

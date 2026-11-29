@@ -103,6 +103,13 @@ describe("AppScoreboard hidden points", () => {
     expect(domOrder()).toEqual(["b", "a"]);
   });
 
+  it("loads the hidden-points image as the small resized CDN copy, not the original upload", () => {
+    const original = "https://media.socialdancecentral.com/pages/p1/media/abc-cover.png";
+    render(<AppScoreboard scoresHidden hiddenImage={original} schedule={schedule([team("a", "Alpha", 10), team("b", "Beta", 30)])} />);
+    const src = document.querySelector("[data-hidden-points-image]")?.getAttribute("src") ?? "";
+    expect(src).toBe(`${original}__w400.v2.webp`);
+  });
+
   it("shows no hidden-points image while the points show", () => {
     render(<AppScoreboard hiddenImage="/cover.png" schedule={schedule([team("a", "Alpha", 10), team("b", "Beta", 30)])} />);
     expect(document.querySelector("[data-hidden-points-image]")).toBeNull();
