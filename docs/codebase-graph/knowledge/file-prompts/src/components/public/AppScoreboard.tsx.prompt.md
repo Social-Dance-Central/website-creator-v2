@@ -6,7 +6,7 @@
   "path": "src/components/public/AppScoreboard.tsx",
   "purpose": "Render the app-mode home scoreboard: top three teams as equal cards (artwork, rank, emblem, name, points), 1st centre.",
   "confidence": "verified",
-  "reviewed_hash": "0f3fb6afadef",
+  "reviewed_hash": "9698d28d899b",
   "symbols": {
     "AppScoreboard": {
       "purpose": "Equal team cards from a PublicSchedule (CSS order puts 1st in the centre; DOM stays in rank order); extra teams below; null without teams. Optional `livePreview` backend lets the editor preview overlay live points via useLiveTeams.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/AppScoreboard.tsx" language="tsx" blast_radius="medium" current_hash="0f3fb6afadef" review_status="verified">
+<file_context path="src/components/public/AppScoreboard.tsx" language="tsx" blast_radius="medium" current_hash="9698d28d899b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -31,7 +31,7 @@ Rendered by PublicLanding only when resolveAppConfig(page).teams (Admin → App 
 In an installed app the points come through useLiveTeams (src/hooks/public/use-live-scores.ts), updated live by Publish scores. The optional `livePreview` prop carries the festival backend so the editor preview reads the same live points (PublicLanding passes it only under isPreview); without it the baked points show.
 When `scoresHidden` (resolveAppConfig → Settings → App layout → Scoreboard points), every number renders as `??` and `useFrozenRanking` pins the order to the ranking at the first hidden render, so the board stops reshuffling as live points come in (ready for the /manage big-screen reveal). The rank badges (the 1/2/3 circles) are hidden too — the numbers would give the standings away; only the frozen card order remains.
 
-Hidden points show "-" (`HIDDEN_POINTS`). While hidden the order is the saved `hiddenOrder` (editor-captured live ranking, `app_scores_hidden_order`) when present, else the first hidden render. An optional `hiddenImage` (`app_scores_hidden_image`) is drawn whole (object-contain) over the middle (1st) card, wider than it and allowed to overflow its top; that card gets z-10 so the overflow covers the side cards, and the "-" is z-20 above the image.
+Hidden points show "-" (`HIDDEN_POINTS`). While hidden the order is the saved `hiddenOrder` (editor-captured live ranking, `app_scores_hidden_order`) when present, else the first hidden render. An optional `hiddenImage` (`app_scores_hidden_image`) is drawn whole (object-contain) over the middle (1st) card, wider than it and allowed to overflow its top; that card gets z-10 so the overflow covers the side cards, and the "-" is z-20 above the image. The image loads as the resized CDN variant (`scheduleImage(..., "teamBackgroundSmall")`, ~400px WebP with alpha), not the multi-MB original; a missing variant falls back to the original.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
