@@ -58,6 +58,20 @@ describe("collectPollOptionSyncs", () => {
     ]);
   });
 
+  it("carries a vote's per-option team, with no points by default", () => {
+    const sections = [{
+      type: "poll",
+      content: { poll_id: "choreo", answer_type: "vote", options: [{ id: "mischief", label: "Mischief", team: " Spinvokers " }, { id: "any", label: "Any" }] },
+    }];
+    expect(collectPollOptionSyncs(sections)).toEqual([{
+      pollId: "choreo", kind: "vote", textPoints: 0, explanation: undefined,
+      options: [
+        { optionId: "mischief", points: 0, teamPoints: {}, label: "Mischief", team: "Spinvokers" },
+        { optionId: "any", points: 0, teamPoints: {}, label: "Any" },
+      ],
+    }]);
+  });
+
   it("skips poll sections without a stable poll_id (nothing to key weights on)", () => {
     expect(collectPollOptionSyncs([{ type: "poll", content: { options: [{ id: "a", points: 1 }] } }])).toEqual([]);
   });

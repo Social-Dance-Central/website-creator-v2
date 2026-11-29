@@ -395,6 +395,11 @@ describe("points pool calls (schema 35)", () => {
     await expect(api.answerPoll("anita-1", "a")).resolves.toMatchObject({ status: "wrong", explanation: "Respect the distance." });
   });
 
+  it("reports a cast or changed vote", async () => {
+    const { api } = signedIn(() => json({ status: "voted", option_id: "balance", correct: true, points: 0, total: 3 }));
+    await expect(api.answerPoll("choreo", "balance")).resolves.toMatchObject({ status: "voted", optionId: "balance", correct: true });
+  });
+
   it("sends a free-text answer and reports its result", async () => {
     const { api, calls } = signedIn(() => json({ status: "answered", points: 1, total: 4, explanation: "Thanks!" }));
     await expect(api.answerPollText("feedback", "More bachata sensual!")).resolves.toEqual({

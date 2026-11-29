@@ -1273,7 +1273,7 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
      */
     async savePollOptions(
       pollId: string,
-      options: { optionId: string; points: number; teamPoints?: Record<string, number>; label?: string }[],
+      options: { optionId: string; points: number; teamPoints?: Record<string, number>; label?: string; team?: string }[],
     ): Promise<void> {
       await scoreRpc("save_poll_options", {
         p_poll_id: pollId,
@@ -1288,6 +1288,7 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
                 .map(([team, pts]) => [team, Math.min(1000, Math.max(0, Math.round(pts)))]),
             ),
             label: o.label ?? null,
+            team: o.team?.trim() ? o.team.trim() : null,
           })),
       });
     },
@@ -1300,7 +1301,7 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
      */
     async savePollQuestion(
       pollId: string,
-      question: { kind: "choice" | "text"; points: number; explanation?: string },
+      question: { kind: "choice" | "text" | "vote"; points: number; explanation?: string },
     ): Promise<void> {
       await scoreRpc("save_poll_question", {
         p_poll_id: pollId,

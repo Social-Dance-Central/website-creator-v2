@@ -35,7 +35,7 @@ interface PollSectionProps {
   accountsEnabled: boolean;
   isPreview?: boolean;
   /** "choice" (pick an option, default) or "text" (free-text answer, sent anonymously). */
-  answerType?: "choice" | "text";
+  answerType?: "choice" | "text" | "vote";
   /** Placeholder of the free-text box. */
   placeholder?: string;
 }
@@ -164,6 +164,7 @@ function answerErrorText(err: unknown): string {
   if (code.includes("no_pass")) return "Link your festival pass to earn points — open your profile to connect it.";
   if (code.includes("invalid_option") || code.includes("not_text_question")) return "This question is not open right now.";
   if (code.includes("bad_answer")) return "Write an answer first (up to 1,000 characters).";
+  if (code.includes("own_team")) return "You can't vote for your own team — pick another option.";
   return "Your answer could not be saved. Please try again.";
 }
 
@@ -175,6 +176,7 @@ function PollLive({
   alignment,
   options,
   backend,
+  vote = false,
 }: {
   pollId: string;
   title?: string;
@@ -182,11 +184,14 @@ function PollLive({
   alignment?: string;
   options: PollOptionItem[];
   backend: AppBackendPublic;
+  /** A vote (favourite pick) instead of a quiz: changeable, never the voter's own team. */
+  vote?: boolean;
 }) {
   const attendee = useMemo(() => sharedAttendeeApi(backend), [backend]);
   const accountApi = useMemo(() => sharedAccountApi(backend), [backend]);
   const account = useAttendeeAccount(accountApi);
-  // The attendee's locked answer for this pool (right or wrong), or null if not answered.
+  // The attendee's standing answer for this pool (a locked quiz answer, or their current
+  // vote), or null if not answered.
   const [answer, setAnswer] = useState<PollOwnAnswer | null>(null);
   const [busy, setBusy] = useState(false);
   // An error from the last attempt (the answer itself is shown through `answer`). The app
@@ -218,7 +223,8 @@ function PollLive({
       setError(null);
       try {
         const result = await attendee.answerPoll(pollId, optionId);
-        // correct, wrong or already: the question is locked on the standing answer.
+        // correct, wrong or already: a quiz locks on the standing answer; voted: the vote
+        // (new or changed) stands until the attendee picks another option.
         setAnswer({ optionId: result.optionId, correct: result.correct, explanation: result.explanation });
         setJustAnswered(result.status !== "already");
       } catch (err) {
@@ -240,7 +246,8 @@ function PollLive({
   }, [account, submit]);
 
   const onPick = (optionId: string) => {
-    if (busy || answer) return; // one chance: locked once answered
+    if (busy) return;
+    if (vote ? answer?.optionId === optionId : answer) return; // a quiz locks once answered; a vote can change
     if (!account) {
       pendingRef.current = optionId;
       setSheetOpen(true);
@@ -250,7 +257,12 @@ function PollLive({
   };
 
   let hint: string;
-  if (answer) {
+  if (vote) {
+    hint = error
+      ?? (answer
+        ? justAnswered ? "Thanks for voting! You can change your vote." : "Your vote is in — tap another option to change it."
+        : account ? "Tap your favourite. You can't vote for your own team." : "Sign in with your email to vote.");
+  } else if (answer) {
     hint = answer.correct
       ? justAnswered ? "Correct! Your answer is locked in." : "Correct — your answer is locked in."
       : justAnswered ? "Wrong answer — this question is now closed." : "Wrong answer — this question is closed.";
@@ -267,7 +279,7 @@ function PollLive({
           key={o.id}
           label={o.label}
           result={answer?.optionId === o.id ? (answer.correct ? "correct" : "wrong") : undefined}
-          disabled={busy || (answer !== null && o.id !== answer.optionId)}
+          disabled={busy || (!vote && answer !== null && o.id !== answer.optionId)}
           onClick={() => { onPick(o.id); }}
         />
       ))}
@@ -438,7 +450,7 @@ export default function PollSection({
   if (!isPreview && accountsEnabled && backend !== null && pollId) {
     return isText
       ? <PollTextLive pollId={pollId} title={title} question={question} alignment={alignment} placeholder={placeholder} backend={backend} />
-      : <PollLive pollId={pollId} title={title} question={question} alignment={alignment} options={options} backend={backend} />;
+      : <PollLive pollId={pollId} title={title} question={question} alignment={alignment} options={options} backend={backend} vote={answerType === "vote"} />;
   }
   const hint = accountsEnabled ? undefined : "Answering opens when the Accounts feature is on.";
   return (

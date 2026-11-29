@@ -190,4 +190,91 @@ SELECT test_support.assert_true(
      WHERE a.name = 'Pat Buyer' AND w.poll_ref = 'quiz2'),
   'a free-text answer earns one point once; the wrong quiz answer earns nothing');
 
+-- ── Schema 38: VOTE questions, never for your own team, changeable ──────────
+SET ROLE authenticated;
+SELECT test_support.act('a0000000-0000-4000-8000-000000000003', false);
+SELECT public.save_poll_question('choreo', 'vote', 0, NULL);
+SELECT public.save_poll_options('choreo', jsonb_build_array(
+  jsonb_build_object('option_id', 'mischief', 'label', 'Mischief', 'team', 'Spinvokers'),
+  jsonb_build_object('option_id', 'balance', 'label', 'Balance', 'team', ' Piroufae '),
+  jsonb_build_object('option_id', 'connection', 'label', 'Connection', 'team', 'Eledancers')
+));
+SELECT public.save_poll_question('choreo-pts', 'vote', 1, NULL);
+SELECT public.save_poll_options('choreo-pts', jsonb_build_array(
+  jsonb_build_object('option_id', 'mischief', 'team', 'Spinvokers'),
+  jsonb_build_object('option_id', 'connection', 'team', 'Eledancers')
+));
+RESET ROLE;
+SELECT test_support.assert_true(
+  (SELECT array_agg(option_id || ':' || coalesce(team, '-') ORDER BY option_id) FROM public.pool_options WHERE poll_id = 'choreo')
+    = ARRAY['balance:piroufae', 'connection:eledancers', 'mischief:spinvokers'],
+  'each vote option stores its team lower-cased');
+
+-- Pat (on Piroufae here; scoring.sql moved Pat to another house, and the stray spaces and case
+-- check the team match is trimmed and case-blind) cannot vote for the Piroufae choreo:
+-- refused, nothing stored.
+UPDATE public.attendees SET team = ' PIROUFAE ' WHERE name = 'Pat Buyer';
+SET ROLE authenticated;
+SELECT test_support.act('b0000000-0000-4000-8000-000000000002', false);
+SELECT test_support.assert_error($q$SELECT public.answer_poll('choreo', 'balance')$q$, '22023', 'own_team');
+SELECT test_support.assert_true(
+  NOT EXISTS (SELECT 1 FROM public.poll_votes WHERE poll_id = 'choreo'),
+  'an own-team vote stores nothing');
+DO $$
+DECLARE r jsonb := public.answer_poll('choreo', 'mischief');
+BEGIN
+  PERFORM test_support.assert_true(
+    r ->> 'status' = 'voted' AND r ->> 'option_id' = 'mischief' AND (r ->> 'points')::int = 0 AND (r ->> 'correct')::boolean,
+    'a vote for another team is accepted: ' || r::text);
+END;
+$$;
+-- A vote can be changed: it moves, still one row.
+DO $$
+DECLARE r jsonb := public.answer_poll('choreo', 'connection');
+BEGIN
+  PERFORM test_support.assert_true(
+    r ->> 'status' = 'voted' AND r ->> 'option_id' = 'connection' AND (r ->> 'points')::int = 0,
+    'voting again moves the vote: ' || r::text);
+END;
+$$;
+-- Switching to the own team is refused and the earlier vote stays.
+SELECT test_support.assert_error($q$SELECT public.answer_poll('choreo', 'balance')$q$, '22023', 'own_team');
+SELECT test_support.assert_true(
+  (SELECT count(*) = 1 AND bool_and(option_id = 'connection' AND correct) FROM public.poll_votes WHERE poll_id = 'choreo'),
+  'one vote per attendee, on the latest allowed pick');
+-- A points-1 vote awards its point once, even after a change.
+DO $$
+DECLARE
+  a jsonb := public.answer_poll('choreo-pts', 'mischief');
+  b jsonb := public.answer_poll('choreo-pts', 'connection');
+BEGIN
+  PERFORM test_support.assert_true(
+    a ->> 'status' = 'voted' AND (a ->> 'points')::int = 1 AND b ->> 'status' = 'voted' AND (b ->> 'points')::int = 0,
+    'the first vote earns the point, a change earns nothing: ' || a::text || ' / ' || b::text);
+END;
+$$;
+RESET ROLE;
+SELECT test_support.assert_true(
+  NOT EXISTS (SELECT 1 FROM public.points_awards WHERE poll_ref = 'choreo')
+  AND (SELECT count(*) = 1 AND sum(w.points) = 1 FROM public.points_awards w JOIN public.attendees a ON a.id = w.attendee_id
+       WHERE a.name = 'Pat Buyer' AND w.poll_ref = 'choreo-pts'),
+  'a 0-point vote awards nothing; a 1-point vote awards 1 once');
+
+-- The Eledancer cannot vote for the Eledancers choreo; votes Mischief.
+SET ROLE authenticated;
+SELECT test_support.act('b0000000-0000-4000-8000-0000000000e1', false);
+SELECT test_support.assert_error($q$SELECT public.answer_poll('choreo', 'connection')$q$, '22023', 'own_team');
+SELECT (public.answer_poll('choreo', 'mischief')) ->> 'status';
+RESET ROLE;
+
+-- Organizers see the moved tally: Pat's vote left Mischief for Connection.
+SET ROLE authenticated;
+SELECT test_support.act('a0000000-0000-4000-8000-000000000003', false);
+SELECT test_support.assert_true(
+  (SELECT jsonb_object_agg(e ->> 'option_id', (e ->> 'votes')::int)
+     FROM jsonb_array_elements(public.poll_vote_counts()) e WHERE e ->> 'poll_id' = 'choreo')
+    = '{"mischief": 1, "connection": 1}'::jsonb,
+  'poll_vote_counts follows a changed vote: ' || public.poll_vote_counts()::text);
+RESET ROLE;
+
 SELECT 'points pool tests passed';

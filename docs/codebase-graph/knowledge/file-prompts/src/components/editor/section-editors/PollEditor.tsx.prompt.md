@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/section-editors/PollEditor.tsx",
-  "purpose": "Editor for the app-only points-pool section (type 'poll'): question, answer type (Multiple choice with per-option points + team bonuses, or Free text with points for answering and a placeholder), and an optional explanation shown after answering. Stable slug ids (poll_id / option id) frozen once set. Weights, free-text points and explanation are pushed to the festival backend on Publish.",
+  "purpose": "Editor for the app-only points-pool section (type 'poll'): question and answer type — Quiz (per-option points + team bonuses), Vote (per-option team that can't vote for it, points for voting, default 0) or Free text (points for answering, placeholder) — plus an optional explanation shown after answering. Stable slug ids frozen once set; all weights/teams are pushed to the festival backend on Publish.",
   "confidence": "verified",
-  "reviewed_hash": "187b50cfbf11",
+  "reviewed_hash": "07806ab08a1d",
   "symbols": {
     "clampPoints": {
       "purpose": "Coerces a points value to an integer in 0-1000 (non-numbers become 0).",
@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/PollEditor.tsx" language="tsx" blast_radius="medium" current_hash="187b50cfbf11" review_status="verified">
+<file_context path="src/components/editor/section-editors/PollEditor.tsx" language="tsx" blast_radius="medium" current_hash="07806ab08a1d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
