@@ -42,6 +42,13 @@ import { mainPageSections, publishedSections } from "@/lib/public/section-naviga
 import type { Page, Section } from "@/types";
 
 
+// Overlay home: in the installed app (standalone) the menu is pinned to the bottom
+// of the screen; in a web browser it follows the highlight and the spacer takes the
+// leftover height instead, so no empty band opens above the menu.
+// Literal class strings: Tailwind only generates classes it can read in the source.
+const OVERLAY_MENU_PUSH = "mt-auto [@media(display-mode:browser)]:mt-2";
+const OVERLAY_WEB_SPACER = "hidden [@media(display-mode:browser)]:block [@media(display-mode:browser)]:flex-1";
+
 interface PublicLandingProps {
   page: Page | null;
   isPreview?: boolean;
@@ -311,10 +318,13 @@ export function PublicLanding({
     )
     : null;
   // Overlay: the scoreboard and highlight stay right under the hero (logo ·
-  // points · highlight) and only the menu is pushed to the bottom; otherwise
-  // they sit directly above the menu.
+  // points · highlight) and, in the installed app, the menu is pushed to the
+  // bottom of the screen; otherwise they sit directly above the menu. In a web
+  // browser (a tall window) that push opened a big empty band between the
+  // highlight buttons and the menu, so there the menu follows the highlight and
+  // the leftover space goes below it, above the footer (OVERLAY_WEB_SPACER).
   const appMenu = (
-    <div className={appOverlay ? "mt-auto" : undefined}>
+    <div className={appOverlay ? OVERLAY_MENU_PUSH : undefined}>
       {!appOverlay && appScoreboard}
       {!appOverlay && appHighlight}
       <AppMenu
@@ -352,6 +362,7 @@ export function PublicLanding({
         {appScoreboard}
         {appHighlight}
         {appMenu}
+        <div aria-hidden="true" data-app-web-spacer className={OVERLAY_WEB_SPACER} />
         {compactFooterInOverlay && <AppFooter page={page} />}
       </div>
     </div>
