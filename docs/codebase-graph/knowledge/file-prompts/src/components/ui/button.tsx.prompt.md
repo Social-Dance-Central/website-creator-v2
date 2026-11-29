@@ -83,10 +83,10 @@
 - <- src/components/editor/panels/sections/SectionGroupList.tsx::SectionGroupList (calls, medium)
 - <- src/components/editor/panels/sections/SectionsListHeader.tsx::SectionsListHeader (calls, medium)
 - <- src/components/editor/panels/sections/title-subtitle-group.tsx::buildTitleSubtitleGroup (calls, medium)
+- <- src/components/editor/panels/settings/ScoreboardHideField.tsx::ScoreboardHideField (calls, medium)
 - <- src/components/editor/SaveRecovery.tsx::SaveRecovery (calls, medium)
 - <- src/components/editor/section-editors/AttributesEditor.tsx::AttributesEditor (calls, medium)
-- <- src/components/editor/section-editors/DownloadsEditor.tsx::DownloadsEditor (calls, medium)
-- …and 108 more — query the graph parts for the full list
+- …and 110 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

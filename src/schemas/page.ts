@@ -381,9 +381,22 @@ export const pageSchema = z.object({
   // screen" banner, never on desktop. On by default (unset = on).
   app_install_banner: z.boolean().optional(),
   // Teams & scores (Settings → App layout): hide the scoreboard point numbers —
-  // every team shows "??" and the order freezes at the real ranking it had when
+  // every team shows "-" and the order freezes at the real ranking it had when
   // hiding took effect, so it stops reshuffling before the big reveal. Unset = show.
   app_scores_hidden: z.boolean().optional(),
+  // Teams & scores (Settings → App layout): while the points are hidden, this image
+  // is shown whole over the middle team card (its "-" stays on top). Unset = no
+  // image, just the "-". An over-long URL is dropped, never fatal.
+  app_scores_hidden_image: degradingString(2048, "drop"),
+  // The team order kept while the points are hidden (team ids, 1st first): the LIVE
+  // ranking read from the festival backend when "Hide" was chosen in the editor, so
+  // every phone shows the same order on every load. Bad entries are dropped and a
+  // malformed value is ignored, never fatal. Unset = freeze at the first render.
+  app_scores_hidden_order: z
+    .array(z.unknown())
+    .transform((ids) => ids.filter((id): id is string => typeof id === "string" && id.length > 0 && id.length <= 128).slice(0, 100))
+    .optional()
+    .catch(undefined),
   /** The https address printed in wristband QR codes (Notifications tab). */
   app_wristband_url: degradingString(APP_ADDRESS_MAX, "drop"),
   // App backend (Admin → App backend, admin-only): the PUBLIC half of the festival's

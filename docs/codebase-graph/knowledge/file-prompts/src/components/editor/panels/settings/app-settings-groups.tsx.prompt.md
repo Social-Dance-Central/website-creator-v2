@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/settings/app-settings-groups.tsx",
   "purpose": "Build the Settings tab's app-mode PanelGroups: App layout (home layout, menu style, header, footer, title glow) and App install (name, short name, the staff app name with the wristbands plugin on, icon, theme colour).",
   "confidence": "verified",
-  "reviewed_hash": "a46fbdcfed23",
+  "reviewed_hash": "9c0585f80b19",
   "symbols": {
     "buildAppSettingsGroups": {
       "purpose": "Return the two app-mode PanelGroups; values shown via resolveAppConfig defaults.",
@@ -19,11 +19,13 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/settings/app-settings-groups.tsx" language="tsx" blast_radius="medium" current_hash="a46fbdcfed23" review_status="verified">
+<file_context path="src/components/editor/panels/settings/app-settings-groups.tsx" language="tsx" blast_radius="medium" current_hash="9c0585f80b19" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Only mounted by SettingsPanel when page.app_mode === true. The app_mode switch itself is admin-only (Advanced tab, app-mode-group.tsx). The App layout group also carries two Teams & scores controls, shown only when `app.teams`: the "Scoreboard points" Show / Hide (??) toggle (`app_scores_hidden`) and a "Podium background" ImageUpload (`app_podium_background`, the /podium reveal's full-stage image).
+
+With Teams & scores on, App layout also carries `ScoreboardHideField` (Show / Hide (-), saving the live order) and an "Image over hidden points" ImageUpload (`app_scores_hidden_image`).
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -37,6 +39,7 @@ Only mounted by SettingsPanel when page.app_mode === true. The app_mode switch i
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/app-identity.ts::resolveAppIdentity (calls, medium)
 - -> server/shared/app-plugins.ts::pluginSwitch (calls, medium)
+- -> src/components/editor/panels/settings/ScoreboardHideField.tsx::ScoreboardHideField (calls, medium)
 - -> src/components/editor/panels/settings/TimeZoneField.tsx::TimeZoneField (calls, medium)
 - -> src/components/editor/shared/ChromeSegmented.tsx::ChromeSegmented (calls, medium)
 - -> src/components/editor/shared/ColorField.tsx::ColorField (calls, medium)
@@ -48,6 +51,7 @@ Only mounted by SettingsPanel when page.app_mode === true. The app_mode switch i
 - -> src/lib/public/app-config.ts::resolveAppConfig (calls, medium)
 - -> server/shared/app-identity.ts (imports, medium)
 - -> server/shared/app-plugins.ts (imports, medium)
+- -> src/components/editor/panels/settings/ScoreboardHideField.tsx (imports, medium)
 - -> src/components/editor/panels/settings/TimeZoneField.tsx (imports, medium)
 - -> src/components/editor/shared/ChromeSegmented.tsx (imports, medium)
 - -> src/components/editor/shared/ColorField.tsx (imports, medium)

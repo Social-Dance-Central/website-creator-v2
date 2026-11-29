@@ -26,6 +26,14 @@ describe("pageSchema", () => {
     expect(result.sections?.[0]?.type).toBe("about");
   });
 
+  it("keeps a saved hidden-scoreboard order, dropping bad ids, and never fails on a malformed one", () => {
+    expect(pageSchema.parse(minimalPage({ app_scores_hidden_order: ["b", 3, "", "a"] })).app_scores_hidden_order).toEqual(["b", "a"]);
+    expect(pageSchema.parse(minimalPage({ app_scores_hidden_order: "b,a" })).app_scores_hidden_order).toBeUndefined();
+    expect(pageSchema.parse(minimalPage({ app_scores_hidden_image: "https://cdn.example/a.png" })).app_scores_hidden_image).toBe(
+      "https://cdn.example/a.png",
+    );
+  });
+
   it("accepts local-SEO fields (business_type, structured address)", () => {
     const result = pageSchema.parse(
       minimalPage({

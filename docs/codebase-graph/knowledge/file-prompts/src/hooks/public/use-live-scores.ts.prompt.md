@@ -75,9 +75,11 @@ Producers: (installed app) festival project live_scores / live_scores_meta / tea
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/editor/panels/settings/ScoreboardHideField.tsx::captureTeamOrder (calls, medium)
 - <- src/components/public/AppScoreboard.tsx::AppScoreboard (calls, medium)
 - <- src/components/public/manage/TeamPointsPanel.tsx::TeamPointsPanel (calls, medium)
 - <- src/components/public/PublicPodium.tsx::PublicPodium (calls, medium)
+- <- src/components/editor/panels/settings/ScoreboardHideField.tsx (imports, medium)
 - <- src/components/public/AppScoreboard.tsx (imports, medium)
 - <- src/components/public/manage/TeamPointsPanel.tsx (imports, medium)
 - <- src/components/public/PublicPodium.tsx (imports, medium)
@@ -108,6 +110,7 @@ Producers: (installed app) festival project live_scores / live_scores_meta / tea
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/editor/panels/settings/__tests__/ScoreboardHideField.test.tsx
 - src/hooks/public/__tests__/use-live-scores.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

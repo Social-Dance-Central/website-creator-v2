@@ -6,7 +6,7 @@
   "path": "src/components/public/AppScoreboard.tsx",
   "purpose": "Render the app-mode home scoreboard: top three teams as equal cards (artwork, rank, emblem, name, points), 1st centre.",
   "confidence": "verified",
-  "reviewed_hash": "5c4acb2a9a31",
+  "reviewed_hash": "0f3fb6afadef",
   "symbols": {
     "AppScoreboard": {
       "purpose": "Equal team cards from a PublicSchedule (CSS order puts 1st in the centre; DOM stays in rank order); extra teams below; null without teams. Optional `livePreview` backend lets the editor preview overlay live points via useLiveTeams.",
@@ -23,19 +23,21 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/AppScoreboard.tsx" language="tsx" blast_radius="medium" current_hash="5c4acb2a9a31" review_status="verified">
+<file_context path="src/components/public/AppScoreboard.tsx" language="tsx" blast_radius="medium" current_hash="0f3fb6afadef" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Rendered by PublicLanding only when resolveAppConfig(page).teams (Admin → App mode → Teams & scores) and the page's schedule has teams. Points are edited in the Schedule tab → Teams. The logo or button under the cards is `AppHighlight`, placed by PublicLanding after this section (a Highlight section, or the older Schedule → Teams competition logo).
 In an installed app the points come through useLiveTeams (src/hooks/public/use-live-scores.ts), updated live by Publish scores. The optional `livePreview` prop carries the festival backend so the editor preview reads the same live points (PublicLanding passes it only under isPreview); without it the baked points show.
 When `scoresHidden` (resolveAppConfig → Settings → App layout → Scoreboard points), every number renders as `??` and `useFrozenRanking` pins the order to the ranking at the first hidden render, so the board stops reshuffling as live points come in (ready for the /manage big-screen reveal). The rank badges (the 1/2/3 circles) are hidden too — the numbers would give the standings away; only the frozen card order remains.
+
+Hidden points show "-" (`HIDDEN_POINTS`). While hidden the order is the saved `hiddenOrder` (editor-captured live ranking, `app_scores_hidden_order`) when present, else the first hidden render. An optional `hiddenImage` (`app_scores_hidden_image`) is drawn whole (object-contain) over the middle (1st) card, wider than it and allowed to overflow its top; that card gets z-10 so the overflow covers the side cards, and the "-" is z-20 above the image.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] useFrozenRanking — While `hidden`, pins the ranking to the order the teams had the first time it was rendered hidden, so later live-score updates stop reshuffling the cards before the reveal. [docstring]
+- [fn] useFrozenRanking — While `hidden`, pins the ranking so live-score updates stop reshuffling the cards before the reveal: to `savedOrder` (the live order saved when "Hide" was chosen — the same on every phone and every load) when there is… [docstring]
 - [fn] TeamCard — One equal-size team card: darkened team background artwork, rank badge, emblem, name, points. [verified]
 - [fn] AppScoreboard (exported) — Equal team cards from a PublicSchedule (CSS order puts 1st in the centre; DOM stays in rank order); extra teams below; null without teams. Optional `livePreview` backend lets the editor preview overlay live points via useLiveTeams. [verified]
 <!-- AUTO:END owns -->

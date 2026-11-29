@@ -25,11 +25,24 @@ import { usePublicLanguageCode } from "./PublicLanguageContext";
 interface AppScoreboardProps {
   schedule: PublicSchedule;
   /**
-   * Hide the point numbers (Settings → App layout): every team shows "??" and the
+   * Hide the point numbers (Settings → App layout): every team shows "-" and the
    * order is frozen to the ranking at the moment hiding took effect — see
    * `useFrozenRanking`.
    */
   scoresHidden?: boolean;
+  /**
+   * While `scoresHidden`: an image shown whole over the middle card (the leader's,
+   * Settings → App layout → "Image over hidden points"). That card's "-" stays on
+   * top of it. Ignored while the points show.
+   */
+  hiddenImage?: string;
+  /**
+   * While `scoresHidden`: the order to keep (team ids, 1st first), saved when "Hide"
+   * was chosen in the editor from the live points. Without it the order freezes at the
+   * first hidden render (which, in the app, is the published points: the live ones
+   * arrive after mount).
+   */
+  hiddenOrder?: readonly string[];
   className?: string;
   /**
    * Editor preview only: the festival app backend to read live points from, so the
@@ -39,19 +52,30 @@ interface AppScoreboardProps {
   livePreview?: LiveScoresPreview | null;
 }
 
+/**
+ * The hidden-points image on the middle card: centred, 4rem wider than the card (over the side cards' edges),
+ * bottom-anchored with its natural height so it may overflow the top by up to ~2.75rem
+ * (taller images shrink to fit that, object-contain + object-bottom).
+ */
+const HIDDEN_IMAGE_CLASS =
+  "pointer-events-none absolute -bottom-1 left-1/2 z-10 h-auto max-h-[calc(100%+3rem)] w-[calc(100%+4rem)] max-w-none -translate-x-1/2 object-contain object-bottom";
+
 /** What replaces a team's points while the scoreboard is hidden. */
-const HIDDEN_POINTS = "??";
+const HIDDEN_POINTS = "-";
 
 /**
- * While `hidden`, pins the ranking to the order the teams had the first time it was
- * rendered hidden, so later live-score updates stop reshuffling the cards before the
- * reveal. New teams (none when hidden in practice) fall in after the frozen ones in
- * their current rank order. Returns `ranked` unchanged while not hidden, and clears
- * the freeze so turning hiding back off ranks live again.
+ * While `hidden`, pins the ranking so live-score updates stop reshuffling the cards
+ * before the reveal: to `savedOrder` (the live order saved when "Hide" was chosen —
+ * the same on every phone and every load) when there is one, else to the order the
+ * teams had the first time this rendered hidden. Teams the order doesn't name fall in
+ * after it in their current rank order; unknown ids are skipped. Returns `ranked`
+ * unchanged while not hidden, and clears the freeze so turning hiding back off ranks
+ * live again.
  */
 function useFrozenRanking(
   ranked: readonly PublicScheduleTeam[],
   hidden: boolean,
+  savedOrder?: readonly string[],
 ): readonly PublicScheduleTeam[] {
   const frozenIds = useRef<readonly string[] | null>(null);
   if (!hidden) {
@@ -59,10 +83,11 @@ function useFrozenRanking(
     return ranked;
   }
   if (!frozenIds.current) frozenIds.current = ranked.map((team) => team.id);
+  const order = savedOrder && savedOrder.length > 0 ? savedOrder : frozenIds.current;
   const byId = new Map(ranked.map((team) => [team.id, team]));
-  const head = frozenIds.current.map((id) => byId.get(id)).filter((team): team is PublicScheduleTeam => team !== undefined);
-  const frozen = new Set(frozenIds.current);
-  const tail = ranked.filter((team) => !frozen.has(team.id));
+  const head = order.map((id) => byId.get(id)).filter((team): team is PublicScheduleTeam => team !== undefined);
+  const placed = new Set(head.map((team) => team.id));
+  const tail = ranked.filter((team) => !placed.has(team.id));
   return [...head, ...tail];
 }
 
@@ -79,11 +104,14 @@ function TeamCard({
   team,
   rank,
   hidden = false,
+  coverImage,
   style,
 }: {
   team: PublicScheduleTeam;
   rank: number;
   hidden?: boolean;
+  /** Hidden points: an image shown whole over this card, under the "-". */
+  coverImage?: string | null;
   style?: React.CSSProperties;
 }) {
   const lang = usePublicLanguageCode();
@@ -92,7 +120,8 @@ function TeamCard({
     <li
       data-team={team.id}
       data-rank={rank}
-      className="@container relative flex min-h-[8.5rem] min-w-0 flex-col items-center rounded-2xl border-2 px-1.5 pb-2.5 pt-3 text-center"
+      // z-10 when it carries the image: its overflow must paint over the side cards.
+      className={cn("@container relative flex min-h-[8.5rem] min-w-0 flex-col items-center rounded-2xl border-2 px-1.5 pb-2.5 pt-3 text-center", coverImage && "z-10")}
       style={{
         borderColor: color,
         backgroundColor: "var(--background)",
@@ -123,6 +152,19 @@ function TeamCard({
           {rank}
         </span>
       )}
+      {/* Hidden points: the image shown whole over the card, a bit wider than it and
+          sitting on its bottom edge, so a tall image overflows upwards (capped);
+          click-through. */}
+      {coverImage && (
+        <img
+          src={coverImage}
+          alt=""
+          aria-hidden
+          decoding="async"
+          data-hidden-points-image
+          className={HIDDEN_IMAGE_CLASS}
+        />
+      )}
       {team.emblem && <img {...scheduleImage(team.emblem, "emblem")} alt="" className="relative mt-1 h-10 w-auto" />}
       {/* Shrinks with the card (container units) so long names in wide display
           fonts ("SPINVOKERS" in Orbitron) fit on one line instead of truncating. */}
@@ -132,7 +174,8 @@ function TeamCard({
       >
         {team.name || team.fullName}
       </span>
-      <span className="relative mt-auto text-2xl font-black leading-tight text-white" style={{ textShadow: READABLE_SHADOW }}>
+      {/* z-20: stays above the hidden-points image (z-10). */}
+      <span className="relative z-20 mt-auto text-2xl font-black leading-tight text-white" style={{ textShadow: READABLE_SHADOW }}>
         {hidden ? HIDDEN_POINTS : team.points}
       </span>
       <span className="relative text-[10px] font-semibold uppercase text-white/80">{t("scorePoints", lang)}</span>
@@ -140,9 +183,9 @@ function TeamCard({
   );
 }
 
-export function AppScoreboard({ schedule, scoresHidden = false, className, livePreview }: AppScoreboardProps) {
+export function AppScoreboard({ schedule, scoresHidden = false, hiddenImage, hiddenOrder, className, livePreview }: AppScoreboardProps) {
   const lang = usePublicLanguageCode();
-  const teams = useFrozenRanking(rankTeams(useLiveTeams(schedule.teams, livePreview)), scoresHidden);
+  const teams = useFrozenRanking(rankTeams(useLiveTeams(schedule.teams, livePreview)), scoresHidden, hiddenOrder);
   if (teams.length === 0) return null;
   const podium = teams.slice(0, 3);
   const rest = teams.slice(3);
@@ -161,6 +204,8 @@ export function AppScoreboard({ schedule, scoresHidden = false, className, liveP
             team={team}
             rank={index + 1}
             hidden={scoresHidden}
+            // The middle card (1st, centred) carries the hidden-points image.
+            coverImage={scoresHidden && index === 0 ? hiddenImage : null}
             style={{ order: PODIUM_ORDER[index] }}
           />
         ))}

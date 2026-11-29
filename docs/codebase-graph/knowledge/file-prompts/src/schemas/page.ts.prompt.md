@@ -6,7 +6,7 @@
   "path": "src/schemas/page.ts",
   "purpose": "Validate editor pages including persisted revision, plus a lenient load-time variant that tolerates degraded sections and translations without blocking the page.",
   "confidence": "verified",
-  "reviewed_hash": "30785bac7aae",
+  "reviewed_hash": "d668085f69c8",
   "symbols": {
     "APP_IDENTITY_MAX": {
       "purpose": "Length bounds of the app identity fields (name, short name, icon URL, colours), shared with the editor inputs.",
@@ -27,10 +27,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/page.ts" language="ts" blast_radius="high" current_hash="30785bac7aae" review_status="verified">
+<file_context path="src/schemas/page.ts" language="ts" blast_radius="high" current_hash="d668085f69c8" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Hidden-scoreboard fields: `app_scores_hidden_image` (degradingString 2048 drop) and `app_scores_hidden_order` (array of team ids; non-strings/empty/over-128 dropped, capped at 100, malformed value → undefined via `.catch`, never fatal). Both are in the page-adapter and public-page-fields allowlists.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 

@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/timeout-signal.ts" language="ts" blast_radius="medium" current_hash="759fe75e3ec0" review_status="verified">
+<file_context path="src/lib/public/timeout-signal.ts" language="ts" blast_radius="high" current_hash="759fe75e3ec0" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -41,10 +41,12 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/editor/panels/settings/ScoreboardHideField.tsx::captureTeamOrder (calls, medium)
 - <- src/components/public/sections/FormSection.tsx::FormSection (calls, medium)
 - <- src/hooks/public/use-live-scores.ts::useLiveTeams (calls, medium)
 - <- src/lib/public/app-backend-client.ts::createBackendCall (calls, medium)
 - <- src/lib/public/attendee-api.ts::createAttendeeApi (calls, medium)
+- <- src/components/editor/panels/settings/ScoreboardHideField.tsx (imports, medium)
 - <- src/components/public/sections/FormSection.tsx (imports, medium)
 - <- src/hooks/public/use-live-scores.ts (imports, medium)
 - <- src/lib/public/app-backend-client.ts (imports, medium)
