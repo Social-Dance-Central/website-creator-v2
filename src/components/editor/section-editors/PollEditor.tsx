@@ -29,6 +29,8 @@ interface PollOption {
   label: string;
   points: number;
   team_bonuses: TeamBonus[];
+  /** Vote questions: the team that can't vote for this option ("" = anyone can). */
+  team: string;
 }
 
 interface PollEditorProps {
@@ -81,8 +83,9 @@ export default function PollEditor({ content, onContentChange }: PollEditorProps
   const question = typeof content.question === "string" ? content.question : "";
   const title = typeof content.title === "string" ? content.title : "";
   const pollId = typeof content.poll_id === "string" ? content.poll_id : "";
-  const answerType: "choice" | "text" = content.answer_type === "text" ? "text" : "choice";
-  const textPoints = content.text_points === undefined ? 1 : clampPoints(content.text_points);
+  const answerType: "choice" | "text" | "vote" =
+    content.answer_type === "text" || content.answer_type === "vote" ? content.answer_type : "choice";
+  const textPoints = content.text_points === undefined ? (answerType === "vote" ? 0 : 1) : clampPoints(content.text_points);
   const placeholder = typeof content.placeholder === "string" ? content.placeholder : "";
   const explanation = typeof content.explanation === "string" ? content.explanation : "";
   const options: PollOption[] = Array.isArray(content.options)
@@ -93,6 +96,7 @@ export default function PollEditor({ content, onContentChange }: PollEditorProps
           label: typeof r.label === "string" ? r.label : "",
           points: clampPoints(r.points),
           team_bonuses: readTeamBonuses(r.team_bonuses),
+          team: typeof r.team === "string" ? r.team : "",
         };
       })
     : [];
@@ -104,7 +108,7 @@ export default function PollEditor({ content, onContentChange }: PollEditorProps
 
   const saveOptions = (updated: PollOption[]) => { onContentChange({ options: updated }); };
 
-  const addOption = () => { saveOptions([...options, { id: "", label: "", points: 0, team_bonuses: [] }]); };
+  const addOption = () => { saveOptions([...options, { id: "", label: "", points: 0, team_bonuses: [], team: "" }]); };
   const removeOption = (index: number) => { saveOptions(options.filter((_, i) => i !== index)); };
   const patchOption = (index: number, patch: Partial<PollOption>) => {
     saveOptions(options.map((o, i) => (i === index ? { ...o, ...patch } : o)));
@@ -147,26 +151,31 @@ export default function PollEditor({ content, onContentChange }: PollEditorProps
           value={answerType}
           onChange={(v) => { onContentChange({ answer_type: v }); }}
           options={[
-            { value: "choice", label: "Multiple choice" },
+            { value: "choice", label: "Quiz" },
+            { value: "vote", label: "Vote" },
             { value: "text", label: "Free text" },
           ]}
         />
       </FieldRow>
+      {answerType !== "choice" && (
+        <FieldRow
+          label={answerType === "vote" ? "Points for voting" : "Points for answering"}
+          help={answerType === "vote"
+            ? "Earned once per attendee, even if they change their vote (0 = no points). Vote counts show in /manage → Stats."
+            : "Every attendee who sends an answer earns these points, once. Answers reach /manage → Stats anonymously."}
+        >
+          <Input
+            type="number"
+            min={0}
+            max={1000}
+            className="w-24"
+            value={String(textPoints)}
+            onChange={(e) => { onContentChange({ text_points: clampPoints(e.target.value) }); }}
+          />
+        </FieldRow>
+      )}
       {answerType === "text" ? (
         <>
-          <FieldRow
-            label="Points for answering"
-            help="Every attendee who sends an answer earns these points, once. Answers reach /manage → Stats anonymously."
-          >
-            <Input
-              type="number"
-              min={0}
-              max={1000}
-              className="w-24"
-              value={String(textPoints)}
-              onChange={(e) => { onContentChange({ text_points: clampPoints(e.target.value) }); }}
-            />
-          </FieldRow>
           <FieldRow label="Placeholder (optional)">
             <Input
               value={placeholder}
@@ -185,14 +194,34 @@ export default function PollEditor({ content, onContentChange }: PollEditorProps
         emptyLabel="No options yet."
         renderItem={(option, index) => ({
           icon: <Vote />,
-          label: `${option.label || `Option ${String(index + 1)}`} · ${String(option.points)} pts`,
+          label: answerType === "vote"
+            ? `${option.label || `Option ${String(index + 1)}`}${option.team ? ` · not ${option.team}` : ""}`
+            : `${option.label || `Option ${String(index + 1)}`} · ${String(option.points)} pts`,
           onDelete: () => { removeOption(index); },
           name: (
             <span className="text-[13px] font-semibold text-chrome-ink">
               {`Option ${String(index + 1)}`}
             </span>
           ),
-          control: (
+          control: answerType === "vote" ? (
+            <div className="flex items-center gap-2">
+              <Input
+                className="flex-1"
+                value={option.label}
+                onChange={(e) => { patchOption(index, { label: e.target.value }); }}
+                onBlur={() => { ensureId(index); }}
+                placeholder="Mischief"
+              />
+              <Input
+                className="w-36"
+                value={option.team}
+                onChange={(e) => { patchOption(index, { team: e.target.value }); }}
+                placeholder="Team (can't vote)"
+                aria-label={`Team that can't vote for option ${String(index + 1)}`}
+                title="Members of this team can't vote for this option (their own team's entry)"
+              />
+            </div>
+          ) : (
             <div className="flex flex-col gap-2">
               <div className="flex items-center gap-2">
                 <Input

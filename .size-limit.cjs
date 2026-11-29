@@ -42,7 +42,9 @@ module.exports = [
     // weight sync) added ~0.75 KB gzipped on a clean dist build.
     // 2026-11-28: 1067 → 1071 KB. Quiz explanations + free-text questions (editor fields,
     // Stats list, answer API) added ~2.6 KB gzipped on a clean dist build.
-    limit: "1071 KB",
+    // 2026-11-29: 1071 → 1073 KB. Vote questions (editor team field, vote mode in the app)
+    // on top of main's scoreboard changes: ~1.2 KB gzipped on a clean dist build.
+    limit: "1073 KB",
   },
   {
     name: "Total CSS",

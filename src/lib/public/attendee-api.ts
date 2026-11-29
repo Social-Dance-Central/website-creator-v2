@@ -84,9 +84,11 @@ export interface PushSubscriptionInput {
  *  - `correct` — the pick earned points (now locked); `points` is what was awarded.
  *  - `wrong`   — the pick earned nothing (now locked, no second chance).
  *  - `already` — the attendee answered before; `optionId` / `correct` are that answer.
+ *  - `voted`   — a vote question: the vote was cast or changed (schema 38); votes can be
+ *    changed, but never to the attendee's own team's option (`own_team` error).
  *  `total` is the attendee's new points total. */
 export interface PollAnswerResult {
-  status: "correct" | "wrong" | "already";
+  status: "correct" | "wrong" | "already" | "voted";
   optionId: string;
   /** Whether the (standing) answer earned points. */
   correct: boolean;
@@ -752,7 +754,7 @@ export function createAttendeeApi(backend: AppBackendPublic, deps: Deps = {}) {
         const code = typeof b.message === "string" ? b.message : "";
         throw new AttendeeApiError(status, code || "Could not save your answer.");
       }
-      const s = b.status === "correct" || b.status === "already" ? b.status : "wrong";
+      const s = b.status === "correct" || b.status === "already" || b.status === "voted" ? b.status : "wrong";
       return {
         status: s,
         optionId: typeof b.option_id === "string" ? b.option_id : optionId,

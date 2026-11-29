@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/editor/poll-options-sync.ts",
-  "purpose": "Collects a page's points-pool (poll) sections into the payloads the editor publishes to the festival backend: per pool its kind (choice/text), free-text points, explanation, and each option's base points + per-team bonus map, so answer_poll / answer_poll_text enforce them server-side.",
+  "purpose": "Collects a page's points-pool (poll) sections into the payloads the editor publishes to the festival backend: per pool its kind (choice/vote/text), points for a vote or free-text answer, explanation, and each option's base points, per-team bonus map and (votes) the team that can't pick it, so answer_poll / answer_poll_text enforce them server-side.",
   "confidence": "verified",
-  "reviewed_hash": "a7f3b9c6fc4b",
+  "reviewed_hash": "ab589cfa68f8",
   "symbols": {
     "clampPoints": {
       "purpose": "Coerces a points value to an integer in 0-1000 (non-numbers become 0).",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/poll-options-sync.ts" language="ts" blast_radius="medium" current_hash="a7f3b9c6fc4b" review_status="verified">
+<file_context path="src/lib/editor/poll-options-sync.ts" language="ts" blast_radius="medium" current_hash="ab589cfa68f8" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

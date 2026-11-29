@@ -11,13 +11,14 @@
  *  free-text points, explanation) and its option weights (`savePollOptions`). */
 export interface PollOptionSync {
   pollId: string;
-  /** "choice" (pick an option) or "text" (free-text answer, sent anonymously). */
-  kind: "choice" | "text";
-  /** Points a free-text answer earns (default 1); unused for "choice". */
+  /** "choice" (quiz), "text" (free-text answer, sent anonymously) or "vote" (favourite,
+   *  changeable, never your own team's option). */
+  kind: "choice" | "text" | "vote";
+  /** Points a free-text answer (default 1) or a vote (default 0) earns; unused for "choice". */
   textPoints: number;
   /** Shown to the attendee after answering; undefined when empty. */
   explanation?: string;
-  options: { optionId: string; points: number; teamPoints: Record<string, number>; label?: string }[];
+  options: { optionId: string; points: number; teamPoints: Record<string, number>; label?: string; team?: string }[];
 }
 
 interface SectionLike {
@@ -61,16 +62,17 @@ export function collectPollOptionSyncs(sections: readonly SectionLike[] | undefi
           teamPoints[team] = clampPoints(bonus.points);
         }
       }
-      return [{ optionId, points: clampPoints(option.points), teamPoints, label }];
+      const team = typeof option.team === "string" && option.team.trim().length > 0 ? option.team.trim() : undefined;
+      return [{ optionId, points: clampPoints(option.points), teamPoints, label, ...(team ? { team } : {}) }];
     });
-    const kind = content.answer_type === "text" ? "text" : "choice";
+    const kind = content.answer_type === "text" || content.answer_type === "vote" ? content.answer_type : "choice";
     const explanation = typeof content.explanation === "string" && content.explanation.trim().length > 0
       ? content.explanation.trim()
       : undefined;
     return [{
       pollId,
       kind,
-      textPoints: content.text_points === undefined ? 1 : clampPoints(content.text_points),
+      textPoints: content.text_points === undefined ? (kind === "vote" ? 0 : 1) : clampPoints(content.text_points),
       explanation,
       // A free-text question has no options; an empty set clears any stale weights.
       options: kind === "text" ? [] : options,

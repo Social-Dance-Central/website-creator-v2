@@ -420,6 +420,9 @@ export const pollOptionSchema = z.object({
   points: z.number().int().min(0).max(1000).optional(),
   /** Per-team overrides of the base points (e.g. Eledancers earn 2). */
   team_bonuses: z.array(pollTeamBonusSchema).optional(),
+  /** Vote questions: the team whose members may NOT pick this option (their own team's
+   *  entry), e.g. "Spinvokers". Enforced by the festival backend. */
+  team: z.string().optional(),
 }).loose();
 
 /** Festival app: a points-pool quiz section (formerly the "Name the mascot" poll). A
@@ -434,10 +437,12 @@ export const pollContentSchema = z.object({
   question: z.string().optional(),
   title: z.string().optional(),
   options: z.array(pollOptionSchema).optional(),
-  /** "choice" (default): pick one of `options`. "text": a free-text answer, sent
-   *  anonymously to the organizer (/manage Stats), earning `text_points`. */
-  answer_type: z.enum(["choice", "text"]).optional(),
-  /** Points a free-text answer earns (0–1000, default 1). */
+  /** "choice" (default): a quiz — pick one of `options`, points for the right one.
+   *  "text": a free-text answer, sent anonymously to the organizer (/manage Stats).
+   *  "vote": pick a favourite (changeable; never your own team's option, see `team`);
+   *  counts show in /manage Stats. Free text and votes earn `text_points`. */
+  answer_type: z.enum(["choice", "text", "vote"]).optional(),
+  /** Points a free-text answer or a vote earns (0–1000; default 1 for free text, 0 for a vote). */
   text_points: z.number().int().min(0).max(1000).optional(),
   /** Placeholder of the free-text box. */
   placeholder: z.string().optional(),

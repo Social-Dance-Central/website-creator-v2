@@ -115,4 +115,26 @@ describe("PollSection", () => {
     render(<PollSection pollId="feedback" question="Q" options={[]} backend={null} accountsEnabled isPreview answerType="text" placeholder="Tell us" />);
     expect(screen.getByPlaceholderText("Tell us")).toBeDisabled();
   });
+
+  it("lets a vote change, and explains when the pick is the voter's own team", async () => {
+    const CHOREOS = [{ id: "mischief", label: "Mischief" }, { id: "balance", label: "Balance" }, { id: "connection", label: "Connection" }];
+    answerPoll
+      .mockResolvedValueOnce({ status: "voted", optionId: "mischief", correct: true, points: 0, total: 0 })
+      .mockRejectedValueOnce(new Error("own_team"))
+      .mockResolvedValueOnce({ status: "voted", optionId: "connection", correct: true, points: 0, total: 0 });
+    render(<PollSection pollId="choreo" question="Favourite choreo?" options={CHOREOS} backend={BACKEND} accountsEnabled answerType="vote" />);
+    await userEvent.click(screen.getByRole("button", { name: "Mischief" }));
+    await waitFor(() => { expect(screen.getByText("Thanks for voting! You can change your vote.")).toBeInTheDocument(); });
+    expect(screen.getByRole("button", { name: /Mischief/ })).toHaveAttribute("data-result", "correct");
+    // Other options stay open: the vote can change.
+    expect(screen.getByRole("button", { name: "Balance" })).toBeEnabled();
+    await userEvent.click(screen.getByRole("button", { name: "Balance" }));
+    await waitFor(() => { expect(screen.getByText("You can't vote for your own team — pick another option.")).toBeInTheDocument(); });
+    // The earlier vote still stands.
+    expect(screen.getByRole("button", { name: /Mischief/ })).toHaveAttribute("data-result", "correct");
+    await userEvent.click(screen.getByRole("button", { name: "Connection" }));
+    await waitFor(() => { expect(screen.getByRole("button", { name: /Connection/ })).toHaveAttribute("data-result", "correct"); });
+    expect(screen.getByRole("button", { name: "Mischief" })).not.toHaveAttribute("data-result");
+    expect(answerPoll).toHaveBeenCalledTimes(3);
+  });
 });

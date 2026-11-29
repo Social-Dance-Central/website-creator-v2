@@ -275,6 +275,22 @@ describe("attendees", () => {
     expect(await missing.pollResults()).toEqual([]);
   });
 
+  it("publishes a vote's options with the team that can't pick each one", async () => {
+    signedIn();
+    const { fn, calls } = fetchMock(() => new Response(null, { status: 204 }));
+    const api = createOrganizerApi(backend, { fetch: fn });
+    await api.savePollOptions("choreo", [
+      { optionId: "mischief", points: 0, label: "Mischief", team: " Spinvokers " },
+      { optionId: "open", points: 0, label: "Anyone", team: "  " },
+    ]);
+    await api.savePollQuestion("choreo", { kind: "vote", points: 0 });
+    expect(JSON.parse(calls[0]?.init.body ?? "{}").p_options).toEqual([
+      { option_id: "mischief", points: 0, team_points: {}, label: "Mischief", team: "Spinvokers" },
+      { option_id: "open", points: 0, team_points: {}, label: "Anyone", team: null },
+    ]);
+    expect(JSON.parse(calls[1]?.init.body ?? "{}")).toEqual({ p_poll_id: "choreo", p_kind: "vote", p_points: 0, p_explanation: null });
+  });
+
   it("publishes a pool question's kind, free-text points and explanation", async () => {
     signedIn();
     const { fn, calls } = fetchMock(() => new Response(null, { status: 204 }));
@@ -309,8 +325,8 @@ describe("attendees", () => {
     expect(JSON.parse(calls[0]?.init.body ?? "{}")).toEqual({
       p_poll_id: "name-the-mascot",
       p_options: [
-        { option_id: "y2020", points: 1, team_points: { Eledancers: 1000 }, label: "2020" },
-        { option_id: "y2019", points: 0, team_points: {}, label: "2019" },
+        { option_id: "y2020", points: 1, team_points: { Eledancers: 1000 }, label: "2020", team: null },
+        { option_id: "y2019", points: 0, team_points: {}, label: "2019", team: null },
       ],
     });
   });

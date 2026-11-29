@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/sections/PollSection.tsx",
-  "purpose": "Public renderer for the app-only points-pool section (type 'poll'). Multiple choice: one try via answer_poll; a correct pick gets a tick, a wrong one turns red. Free text (answerType 'text'): the attendee sends one answer via answer_poll_text, stored anonymously for the organizer's Stats tab. Either way the earned points are never stated, and the question's explanation (kept server-side) appears only after answering. A signed-out tap opens the account sheet; previews are non-interactive.",
+  "purpose": "Public renderer for the app-only points-pool section (type 'poll'). Quiz: one try via answer_poll, a correct pick gets a tick, a wrong one turns red. Vote (answerType 'vote'): pick a favourite via answer_poll, changeable any time, never the voter's own team's option (server 'own_team' error → friendly message). Free text: one anonymous answer via answer_poll_text. Earned points are never stated; the explanation (server-side) appears only after answering. A signed-out tap opens the account sheet; previews are non-interactive.",
   "confidence": "verified",
-  "reviewed_hash": "c0861105a944",
+  "reviewed_hash": "2cc7cd157c34",
   "symbols": {
     "alignClass": {
       "purpose": "Maps the section alignment to the frame's flex/text alignment classes.",
@@ -25,7 +25,7 @@
       "confidence": "verified"
     },
     "PollLive": {
-      "purpose": "The live quiz for a signed-in (or about-to-sign-in) attendee: loads their locked answer + result (listPollAnswers), submits one pick via sharedAttendeeApi.answerPoll and locks on the returned answer (correct or wrong), without stating points; opens the account sign-in sheet for a signed-out tap.",
+      "purpose": "The live quiz or vote: loads the attendee's standing answer (listPollAnswers), submits via answerPoll; a quiz locks on the first answer, a vote (vote=true) stays changeable and keeps the earlier vote when a pick is refused (own_team).",
       "confidence": "verified"
     },
     "PollSection": {
@@ -47,7 +47,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/PollSection.tsx" language="tsx" blast_radius="medium" current_hash="c0861105a944" review_status="verified">
+<file_context path="src/components/public/sections/PollSection.tsx" language="tsx" blast_radius="medium" current_hash="2cc7cd157c34" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -61,7 +61,7 @@
 - [fn] PollFrame — Shared frame: title, question, the options/box, a hint line and the explanation box revealed after answering. [verified]
 - [fn] PollStatic — Non-interactive preview of the question and options (editor preview, plain site, or Accounts off). [verified]
 - [fn] answerErrorText — Maps an answer_poll / answer_poll_text error code (no_pass, invalid_option, not_text_question, bad_answer) to friendly text. [verified]
-- [fn] PollLive — The live quiz for a signed-in (or about-to-sign-in) attendee: loads their locked answer + result (listPollAnswers), submits one pick via sharedAttendeeApi.answerPoll and locks on the returned answer (correct or wrong), without stating points; opens the account sign-in sheet for a signed-out tap. [verified]
+- [fn] PollLive — The live quiz or vote: loads the attendee's standing answer (listPollAnswers), submits via answerPoll; a quiz locks on the first answer, a vote (vote=true) stays changeable and keeps the earlier vote when a pick is refused (own_team). [verified]
 - [fn] PollTextLive — The live free-text question: textarea + Send, signed-out → account sheet then auto-send; locks after one answer (listPollAnswers / answer_poll_text) and shows the unlocked explanation; never states points. [verified]
 - [fn] PollSection (exported) — Default export. Hook-free switch: renders the answerable PollLive when interactive (app mode + Accounts on + a backend + a poll id), else the non-interactive PollStatic preview. [verified]
 <!-- AUTO:END owns -->
