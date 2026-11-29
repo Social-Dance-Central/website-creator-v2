@@ -48,11 +48,13 @@ Small on purpose: only @shared/app-backend is imported. organizer-api.ts and app
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/advanced/app-backend-group.tsx::AppBackendSettings (calls, medium)
+- <- src/components/editor/panels/settings/ScoreboardHideField.tsx::captureTeamOrder (calls, medium)
 - <- src/components/public/manage/ManageApp.tsx::ManageScreen (calls, medium)
 - <- src/components/public/PublicLanding.tsx::PublicLanding (calls, medium)
 - <- src/hooks/public/use-organizer-session.ts::useOrganizerSession (calls, medium)
 - <- src/lib/public/app-config.ts::resolveAppConfig (calls, medium)
 - <- src/components/editor/panels/advanced/app-backend-group.tsx (imports, medium)
+- <- src/components/editor/panels/settings/ScoreboardHideField.tsx (imports, medium)
 - <- src/components/public/account/AppAccount.tsx (imports, medium)
 - <- src/components/public/notifications/AppNotifications.tsx (imports, medium)
 - <- src/components/public/notifications/NotificationPopup.tsx (imports, medium)

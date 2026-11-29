@@ -106,6 +106,22 @@ describe("resolveAppConfig", () => {
     expect(resolveAppConfig(page({ app_mode: false, app_teams: true, app_scores_hidden: true })).scoresHidden).toBe(false);
   });
 
+  it("passes the saved hidden order only while the points are hidden", () => {
+    const on = { app_mode: true, app_teams: true, app_scores_hidden_order: ["b", "a"] };
+    expect(resolveAppConfig(page({ ...on, app_scores_hidden: true })).scoresHiddenOrder).toEqual(["b", "a"]);
+    expect(resolveAppConfig(page(on)).scoresHiddenOrder).toEqual([]);
+    expect(resolveAppConfig(page({ ...on, app_teams: false, app_scores_hidden: true })).scoresHiddenOrder).toEqual([]);
+  });
+
+  it("passes the image over hidden points only while the points are hidden", () => {
+    const image = "https://cdn.example.com/cover.png";
+    const on = { app_mode: true, app_teams: true, app_scores_hidden_image: ` ${image} ` };
+    expect(resolveAppConfig(page({ ...on, app_scores_hidden: true })).scoresHiddenImage).toBe(image);
+    // Points showing, or the plugin off: no image.
+    expect(resolveAppConfig(page(on)).scoresHiddenImage).toBe("");
+    expect(resolveAppConfig(page({ ...on, app_teams: false, app_scores_hidden: true })).scoresHiddenImage).toBe("");
+  });
+
   it("strips markup from the title for the app name", () => {
     expect(resolveAppConfig(page({ title: "<strong>Neon</strong> Fest" })).name).toBe("Neon Fest");
   });

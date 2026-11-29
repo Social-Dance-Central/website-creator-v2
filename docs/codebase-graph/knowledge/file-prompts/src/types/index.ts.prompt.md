@@ -79,7 +79,7 @@
 - <- src/components/editor/panels/pages/use-page-actions.ts (imports, medium)
 - <- src/components/editor/panels/pages/use-page-tree.ts (imports, medium)
 - <- src/components/editor/panels/schedule/SchedulePanel.tsx (imports, medium)
-- …and 155 more — query the graph parts for the full list
+- …and 156 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -160,6 +160,7 @@
 - src/components/editor/panels/sections/__tests__/use-section-list-actions.test.tsx
 - src/components/editor/panels/seo/__tests__/SEOScorePanel.test.tsx
 - src/components/editor/panels/seo/__tests__/VisitorStatsPanel.test.tsx
+- src/components/editor/panels/settings/__tests__/ScoreboardHideField.test.tsx
 - src/components/editor/panels/settings/__tests__/app-settings-groups.test.tsx
 - src/components/editor/section-editors/__tests__/GalleryUploadTile.test.tsx
 - src/components/public/__tests__/AppConfigContext.test.tsx

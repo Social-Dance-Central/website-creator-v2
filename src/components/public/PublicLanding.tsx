@@ -282,6 +282,8 @@ export function PublicLanding({
       <AppScoreboard
         schedule={scoreSchedule}
         scoresHidden={app.scoresHidden}
+        hiddenImage={app.scoresHiddenImage}
+        hiddenOrder={app.scoresHiddenOrder}
         livePreview={scorePreview ? { backend: scorePreview } : null}
         // Overlay: tuck the cards up into the hero's bottom padding so they sit
         // just under the logo / caption instead of a band below it.

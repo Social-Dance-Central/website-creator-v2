@@ -134,6 +134,8 @@ The schedule model carries no logo override (the admin Instagram export's `expor
 - <- src/components/editor/panels/schedule/ScheduleSessionsGroup.tsx::SessionsGroupBody (calls, medium)
 - <- src/components/editor/panels/schedule/ScheduleTeamsGroup.tsx::TeamsGroupBody (calls, medium)
 - <- src/components/editor/panels/sections/content-group.tsx::buildContentGroup (calls, medium)
+- <- src/components/editor/panels/settings/ScoreboardHideField.tsx::captureTeamOrder (calls, medium)
+- <- src/components/editor/panels/settings/ScoreboardHideField.tsx::ScoreboardHideField (calls, medium)
 - <- src/components/editor/section-editors/SessionListEditor.tsx::SessionListEditor (calls, medium)
 - <- src/components/editor/section-editors/SessionListEditor.tsx::sessionOptionLabel (calls, medium)
 - <- src/components/public/account/AppAccount.tsx::AppAccount (calls, medium)
@@ -167,9 +169,7 @@ The schedule model carries no logo override (the admin Instagram export's `expor
 - <- src/components/editor/panels/schedule/ScheduleTeamsGroup.tsx (imports, medium)
 - <- src/components/editor/panels/schedule/SessionDetail.tsx (imports, medium)
 - <- src/components/editor/panels/sections/content-group.tsx (imports, medium)
-- <- src/components/editor/section-editors/section-editor-props.ts (imports, medium)
-- <- src/components/editor/section-editors/SessionListEditor.tsx (imports, medium)
-- …and 35 more — query the graph parts for the full list
+- …and 38 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

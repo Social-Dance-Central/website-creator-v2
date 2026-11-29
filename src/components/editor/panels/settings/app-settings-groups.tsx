@@ -22,6 +22,7 @@ import { ColorField } from "@/components/editor/shared/ColorField";
 import { ImageUpload } from "@/components/editor/shared/ImageUpload";
 import { i18nextEditor } from "@/i18n/i18n";
 import { TimeZoneField } from "./TimeZoneField";
+import { ScoreboardHideField } from "./ScoreboardHideField";
 import {
   resolveAppConfig,
   type AppFooterLinks,
@@ -127,21 +128,19 @@ export function buildAppSettingsGroups(page: Page, updatePage: (updates: Partial
           />
         </FieldRow>
       )}
+      {app.teams && <ScoreboardHideField page={page} hidden={app.scoresHidden} updatePage={updatePage} />}
       {app.teams && (
-        <FieldRow
-          label={t("Scoreboard points")}
-          help={t("Hide shows “??” on every team and freezes the order where it is — ready for the big-screen reveal in /manage → Points.")}
-        >
-          <ChromeSegmented<"show" | "hidden">
-            ariaLabel={t("Scoreboard points")}
-            value={app.scoresHidden ? "hidden" : "show"}
-            onChange={(v) => { updatePage({ app_scores_hidden: v === "hidden" }); }}
-            options={[
-              { value: "show", label: t("Show") },
-              { value: "hidden", label: t("Hide (??)") },
-            ]}
+        <>
+          <ImageUpload
+            label={t("Image over hidden points")}
+            value={page.app_scores_hidden_image ?? ""}
+            onChange={(url) => { updatePage({ app_scores_hidden_image: url }); }}
+            pageId={page.id}
           />
-        </FieldRow>
+          <PanelNote>
+            {t("Shown only while points are hidden: over the middle team card, shown whole, with the “-” on top.")}
+          </PanelNote>
+        </>
       )}
       {app.teams && (
         <>
