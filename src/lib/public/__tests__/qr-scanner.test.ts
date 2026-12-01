@@ -103,7 +103,7 @@ function installFakeWorker(reply: (msg: { ping?: true; buffer?: ArrayBuffer; wid
   };
 }
 
-function installNativeDetector(detect: (video: HTMLVideoElement) => Promise<Array<{ rawValue: string }>>, formats = ["qr_code"]) {
+function installNativeDetector(detect: (source: unknown) => Promise<Array<{ rawValue: string }>>, formats = ["qr_code"]) {
   class FakeDetector {
     static getSupportedFormats = vi.fn(async () => formats);
     detect = vi.fn(detect);
@@ -134,6 +134,33 @@ describe("startQrScanner", () => {
     expect(onResult).toHaveBeenCalledTimes(1);
     expect(onResult.mock.calls[0]?.[0]).toMatchObject({ text: "HTTPS://SOCIAL.EXAMPLE.COM/7K3M9QX2", engine: "native" });
     expect(vibrate).toHaveBeenCalledWith(80);
+  });
+
+  it("hands the native detector one reused small canvas of the visible frame, never the video itself", async () => {
+    const sources: unknown[] = [];
+    installNativeDetector(async (source) => {
+      sources.push(source);
+      return [];
+    });
+    const drawImage = vi.fn();
+    HTMLCanvasElement.prototype.getContext = vi.fn(() => ({ drawImage })) as unknown as typeof HTMLCanvasElement.prototype.getContext;
+    // A portrait stream shown `object-cover` in a square box: its top and bottom are off screen.
+    const video = makeVideo();
+    Object.defineProperty(video, "videoWidth", { value: 720, configurable: true });
+    Object.defineProperty(video, "videoHeight", { value: 1280, configurable: true });
+    Object.defineProperty(video, "clientWidth", { value: 360, configurable: true });
+    Object.defineProperty(video, "clientHeight", { value: 360, configurable: true });
+    handle = await startQrScanner({ video, onResult: vi.fn(), feedback: false, decodeIntervalMs: 0, maxSide: 480 });
+
+    await video.frame();
+    await video.frame();
+    expect(sources).toHaveLength(2);
+    expect(sources[0]).toBeInstanceOf(HTMLCanvasElement);
+    expect(sources[1]).toBe(sources[0]);
+    const canvas = sources[0] as HTMLCanvasElement;
+    expect([canvas.width, canvas.height]).toEqual([480, 480]);
+    // The centre 720x720 square of the 720x1280 frame, scaled to 480.
+    expect(drawImage).toHaveBeenLastCalledWith(video, 0, 280, 720, 720, 0, 0, 480, 480);
   });
 
   it("swallows repeats of the same code inside the repeat window, but not a different code", async () => {

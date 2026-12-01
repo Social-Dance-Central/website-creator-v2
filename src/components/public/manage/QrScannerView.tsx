@@ -8,8 +8,9 @@
  * when it is shown again — one start per visible spell, an unfinished one
  * aborted) and the torch. Every decoded text goes to `onScan` —
  * what it means is the caller's business. Mount it from a tap: browsers allow
- * the camera and the read-confirmation beep only after a user gesture.
- * Export-safe.
+ * the camera and the read-confirmation beep only after a user gesture. Nothing
+ * over the live video uses a backdrop blur: the browser would re-blur it on every
+ * camera frame. Export-safe.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Flashlight, FlashlightOff, RefreshCw } from "lucide-react";
@@ -158,7 +159,7 @@ export function QrScannerView({ onScan, paused = false, className = "" }: QrScan
           }}
           aria-pressed={torch.on}
           aria-label={torch.on ? text("torchOff") : text("torchOn")}
-          className="absolute bottom-3 right-3 rounded-full bg-black/60 p-3 backdrop-blur"
+          className="absolute bottom-3 right-3 rounded-full bg-black/70 p-3"
         >
           {torch.on ? <FlashlightOff className="h-5 w-5" aria-hidden="true" /> : <Flashlight className="h-5 w-5" aria-hidden="true" />}
         </button>
