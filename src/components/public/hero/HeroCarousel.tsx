@@ -3,9 +3,11 @@
  * @description The page hero's poster carousel (`hero_background_type: "carousel"`).
  *
  * Each slide is a poster that already carries its own title/dates/venue, so it is
- * shown WHOLE (never cropped): the slides are stacked in one CSS grid cell, so the
- * block takes the height of the tallest poster with no JS measuring (prerender-safe),
- * and only the opacity of the active slide changes (a crossfade).
+ * shown WHOLE (never cropped) and always edge to edge: full width, natural height,
+ * with no height cap (a cap letterboxed wide screens with empty side bands). The
+ * slides are stacked in one CSS grid cell, so the block takes the height of the
+ * tallest poster with no JS measuring (prerender-safe), and only the opacity of the
+ * active slide changes (a crossfade).
  *
  * Moves on its own every {@link HERO_CAROUSEL_INTERVAL_MS}, and pauses while the
  * pointer is over it, while a control inside it has focus, and while the tab is
@@ -137,7 +139,7 @@ export function HeroCarousel({ slides, fallbackAlt }: HeroCarouselProps) {
                 fetchPriority={i === 0 ? "high" : undefined}
                 decoding="async"
                 draggable={false}
-                className="block h-auto max-h-[85vh] w-full object-contain"
+                className="block h-auto w-full"
               />
             </div>
           );

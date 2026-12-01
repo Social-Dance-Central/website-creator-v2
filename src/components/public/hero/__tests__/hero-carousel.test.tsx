@@ -85,8 +85,11 @@ describe("HeroCarousel", () => {
   it("shows the first poster whole and moves on by itself", () => {
     const { container } = render(<HeroCarousel slides={SLIDES} fallbackAlt="Fest" />);
     expect(activeIds(container)).toEqual(["Festival A poster"]);
-    // Shown whole, never cropped.
-    expect(container.querySelector("img")?.className).toContain("object-contain");
+    // Shown whole and edge to edge: full width, natural height, no height cap.
+    const imgClass = container.querySelector("img")?.className ?? "";
+    expect(imgClass).toContain("w-full");
+    expect(imgClass).toContain("h-auto");
+    expect(imgClass).not.toMatch(/max-h-|object-cover/);
 
     act(() => { vi.advanceTimersByTime(HERO_CAROUSEL_INTERVAL_MS); });
     expect(activeIds(container)).toEqual(["Festival B poster"]);

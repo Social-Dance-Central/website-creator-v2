@@ -6,10 +6,10 @@
   "path": "src/components/public/hero/HeroCarousel.tsx",
   "purpose": "The page hero's poster carousel (hero_background_type \"carousel\"): stacks every poster in one CSS grid cell so the block takes the tallest poster's height with no JS measuring (prerender-safe), crossfades the active one, auto-advances every 6 s (paused on hover, focus inside, hidden tab; never with prefers-reduced-motion), and offers arrows, dots and horizontal swipe. One poster renders as a plain image without controls.",
   "confidence": "verified",
-  "reviewed_hash": "9386e0b8fc71",
+  "reviewed_hash": "2ce38f7cd2ff",
   "symbols": {
     "HeroCarousel": {
-      "purpose": "Render the poster carousel with crossfade, auto-advance, arrows, dots and swipe; posters are object-contain (never cropped) capped at 85vh.",
+      "purpose": "Render the poster carousel with crossfade, auto-advance, arrows, dots and swipe; posters are full width at their natural height (never cropped, no height cap).",
       "confidence": "verified"
     },
     "prefersReducedMotion": {
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/HeroCarousel.tsx" language="tsx" blast_radius="medium" current_hash="9386e0b8fc71" review_status="verified">
+<file_context path="src/components/public/hero/HeroCarousel.tsx" language="tsx" blast_radius="medium" current_hash="2ce38f7cd2ff" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -38,7 +38,7 @@
 <!-- AUTO:BEGIN owns -->
 - [fn] usableHeroSlides (exported) — Filter hero_slides to the entries with a non-blank image URL (the ones that can render). [verified]
 - [fn] prefersReducedMotion — SSR-safe read of (prefers-reduced-motion: reduce); true disables the auto-advance timer. [verified]
-- [fn] HeroCarousel (exported) — Render the poster carousel with crossfade, auto-advance, arrows, dots and swipe; posters are object-contain (never cropped) capped at 85vh. [verified]
+- [fn] HeroCarousel (exported) — Render the poster carousel with crossfade, auto-advance, arrows, dots and swipe; posters are full width at their natural height (never cropped, no height cap). [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -76,7 +76,7 @@
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Posters carry the event's own text, so they must stay `object-contain` (never cover-cropped).
+- Posters carry the event's own text, so they must never be cover-cropped; they render full width at natural height with no height cap (an 85vh cap letterboxed wide screens).
 - The timer is a setTimeout re-armed on every slide change, so a manual change gives the new slide its full interval; do not swap it for a free-running setInterval.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
