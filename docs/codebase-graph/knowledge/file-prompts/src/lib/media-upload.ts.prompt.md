@@ -80,11 +80,13 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/ContentPanel.tsx::HeroMediaFields (calls, medium)
+- <- src/components/editor/panels/HeroSlidesEditor.tsx::HeroSlidesEditor (calls, medium)
 - <- src/components/editor/section-editors/DownloadsEditor.tsx::DownloadsEditor (calls, medium)
 - <- src/components/editor/section-editors/GalleryUploadTile.tsx::GalleryUploadTile (calls, medium)
 - <- src/components/editor/shared/MediaUpload.tsx::MediaUpload (calls, medium)
 - <- src/components/editor/shared/RichTextEditor.tsx::RichTextEditor (calls, medium)
 - <- src/components/editor/panels/ContentPanel.tsx (imports, medium)
+- <- src/components/editor/panels/HeroSlidesEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/DownloadsEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/GalleryUploadTile.tsx (imports, medium)
 - <- src/components/editor/shared/MediaUpload.tsx (imports, medium)

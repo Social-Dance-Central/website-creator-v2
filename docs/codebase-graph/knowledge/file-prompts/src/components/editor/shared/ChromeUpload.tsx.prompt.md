@@ -54,7 +54,9 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/ContentPanel.tsx::HeroMediaFields (calls, medium)
+- <- src/components/editor/panels/HeroSlidesEditor.tsx::HeroSlidesEditor (calls, medium)
 - <- src/components/editor/panels/ContentPanel.tsx (imports, medium)
+- <- src/components/editor/panels/HeroSlidesEditor.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

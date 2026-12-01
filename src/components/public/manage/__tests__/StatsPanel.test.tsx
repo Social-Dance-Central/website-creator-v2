@@ -70,7 +70,7 @@ describe("StatsPanel poll results", () => {
       pollResults: vi.fn().mockResolvedValue([]),
       pollTextAnswers: vi.fn().mockResolvedValue([]),
       surveyReport: vi.fn().mockResolvedValue([{
-        surveyId: "bb26", title: "Bachata Beyond 2026 feedback", points: 1, open: true, definition, submissions: 3,
+        surveyId: "bb26", title: "Bachata Beyond 2026 feedback", points: 1, open: true, definition, submissions: 3, counted: 3,
         teams: [{ team: "Eledancers", submissions: 2, points: 2 }, { team: null, submissions: 1, points: 1 }],
         responses: [
           { overall: 5, nps: 10, aspects: { music: 4 } },

@@ -142,6 +142,17 @@ function extractFieldUrls(
       if (isHttpsUrl(val)) addUrlToMap(val, urls);
     }
 
+    // Hero carousel posters (hero_background_type "carousel").
+    const heroSlides = pageData.hero_slides;
+    if (Array.isArray(heroSlides)) {
+      for (const slide of heroSlides) {
+        if (slide && typeof slide === "object") {
+          const image = (slide as Record<string, unknown>).image;
+          if (isHttpsUrl(image)) addUrlToMap(image, urls);
+        }
+      }
+    }
+
     const sections = pageData.sections as Array<Record<string, unknown>> | undefined;
     if (Array.isArray(sections)) {
       for (const section of sections) {

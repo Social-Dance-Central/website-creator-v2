@@ -36,6 +36,7 @@ import { FocalPointPicker } from "@/components/editor/shared/FocalPointPicker";
 import { ColorPickerPopover } from "@/components/editor/shared/ColorPickerPopover";
 import { VideoUpload } from "@/components/editor/shared/VideoUpload";
 import { RichTextEditor } from "@/components/editor/shared/RichTextEditor";
+import { HeroSlidesEditor } from "@/components/editor/panels/HeroSlidesEditor";
 import { HERO_SCROLL_ICONS } from "@/components/public/hero/hero-scroll-icons";
 import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
 import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
@@ -71,6 +72,7 @@ const HERO_HEIGHT_OPTIONS = [
 const HERO_BG_TYPE_OPTIONS = [
   { value: "image", label: "Image" },
   { value: "video", label: "Video" },
+  { value: "carousel", label: "Image carousel" },
 ] as const;
 const HERO_SHADOW_OPTIONS = [
   { value: "subtle", label: "Subtle" },
@@ -375,7 +377,9 @@ export function HeroMediaFields({ page, storeApi }: HeroFieldsProps) {
         </Select>
       </FieldRow>
 
-      {bgType === "video" ? (
+      {bgType === "carousel" ? (
+        <HeroSlidesEditor page={page} storeApi={storeApi} />
+      ) : bgType === "video" ? (
         <>
           <VideoUpload
             label={t("Hero video")}
@@ -441,6 +445,7 @@ export function HeroMediaFields({ page, storeApi }: HeroFieldsProps) {
         </>
       )}
 
+      {bgType !== "carousel" && (<>
       <ChromeSlider
         label={t("Background blur")}
         value={page.hero_blur ?? 0}
@@ -494,6 +499,7 @@ export function HeroMediaFields({ page, storeApi }: HeroFieldsProps) {
           </Select>
         </FieldRow>
       )}
+      </>)}
     </>
   );
 }

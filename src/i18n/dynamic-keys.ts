@@ -119,6 +119,7 @@ export const DYNAMIC_I18N_KEYS: string[] = [
   t("Highly Readable"),
   t("HTML Block"),
   t("Image"),
+  t("Image carousel"),
   t("Impact"),
   t("In the footer section"),
   t("In the navigation bar"),
