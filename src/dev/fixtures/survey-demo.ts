@@ -5,7 +5,8 @@
  * maximum), a 1–5 rating, a rating matrix with N/A, a 0–10 NPS score, free text — and a
  * conditional question. `/dev/editor?app=1&survey=1&slug=feedback` previews it;
  * `/dev/app?survey=live` shows it alone (the app harness has no sub-page routes) and answers it
- * against the fake festival backend (survey_status / submit_survey, the real sign-in sheet);
+ * without signing in against the fake festival backend (anonymous session, survey_status /
+ * submit_survey);
  * `/dev/manage` shows a made-up report.
  * Dev-only fixture; never imported by product code. All content is fictional.
  */
@@ -88,6 +89,7 @@ export function demoSurveyReport(): unknown[] {
     open: true,
     definition: { steps: DEMO_SURVEY_CONTENT.steps },
     submissions: responses.length,
+    counted: 22,
     teams: [{ team: "Piroufae", submissions: 9, points: 9 }, { team: "Eledancers", submissions: 8, points: 8 }, { team: "Spinvokers", submissions: 5, points: 5 }, { team: null, submissions: 1, points: 1 }],
     responses,
   }];

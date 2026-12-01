@@ -142,8 +142,8 @@ data. This is the one place the harness parameters are listed. They are parsed i
   stable fake user). `&reminder_in=N` (also on `/dev/editor?app=1&notifications=1`) makes Friday
   today in the browser's time zone with a session starting in N minutes; `/dev/app` bookmarks it, so
   the in-app reminder shows. `&fresh=1` forgets this browser's inbox markers, shown reminders and
-  attendee sign-in first. `?survey=live` shows only the demo Survey section, answerable against the
-  fake backend (sign-in sheet, `survey_status`, `submit_survey`): this harness has no sub-page routes.
+  attendee sign-in first. `?survey=live` shows only the demo Survey section, answerable without signing in
+  against the fake backend (anonymous session, `survey_status`, `submit_survey`): this harness has no sub-page routes.
 - `/dev/manage` (`DevManagePreview.tsx`) mounts the published app's management screen (`ManageApp`)
   against a fake festival project. Any emailed code signs in, and you type the wristband code in the
   "Or type the wristband code" box instead of using a camera. You sign in as an admin by default;

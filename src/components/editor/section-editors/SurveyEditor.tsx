@@ -326,7 +326,7 @@ export default function SurveyEditor({ content, onContentChange }: SurveyEditorP
       <FieldRow label="Introduction" help="A blank line starts a new paragraph.">
         <Textarea value={str(content.intro)} rows={4} onChange={(e) => { onContentChange({ intro: e.target.value }); }} />
       </FieldRow>
-      <FieldRow label="Team points per submission" help="Each attendee who submits earns their team these points once, on the survey's own tally (not the live scoreboard). Totals in /manage → Stats.">
+      <FieldRow label="Team points per submission" help="Shown to everyone after submitting. Counted once for each signed-in attendee with a linked pass, on the survey's own team tally (not the live scoreboard). Totals in /manage → Stats.">
         <Input
           type="number"
           min={0}
@@ -428,7 +428,9 @@ export default function SurveyEditor({ content, onContentChange }: SurveyEditorP
 
       <PanelNote>
         Answers are stored without names: /manage → Stats shows the team totals, averages (N/A
-        left out), NPS and a CSV download. Submitting needs the Accounts plugin and a linked pass.
+        left out), NPS and a CSV download. Anyone can answer without signing in; the closing
+        message always shows the house point, but it is only counted for a signed-in attendee
+        with a linked pass, the first time.
         Changes go live on Publish (sign in to the festival under Notifications first). Once
         answers come in, add new options and rows at the end so earlier answers keep their place.
       </PanelNote>

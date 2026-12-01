@@ -435,6 +435,8 @@ export interface SurveyReport {
   open: boolean;
   definition: unknown;
   submissions: number;
+  /** Submissions that earned points (signed-in account with a pass, first time; schema 40). */
+  counted: number;
   teams: { team: string | null; submissions: number; points: number }[];
   responses: Record<string, unknown>[];
 }
@@ -1368,6 +1370,8 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
           open: r.open !== false,
           definition: r.definition ?? {},
           submissions: Number(r.submissions) || 0,
+          // Before schema 40 every submission earned its points.
+          counted: r.counted === undefined ? Number(r.submissions) || 0 : Number(r.counted) || 0,
           teams: teams.flatMap((t) => {
             if (typeof t !== "object" || t === null) return [];
             const x = t as Record<string, unknown>;

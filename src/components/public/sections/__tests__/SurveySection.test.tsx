@@ -1,6 +1,6 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import SurveySection from "../SurveySection";
 
 const submitSurvey = vi.fn();
@@ -9,9 +9,9 @@ vi.mock("@/lib/public/attendee-api", () => ({
   sharedAttendeeApi: () => ({ submitSurvey, surveyStatus }),
 }));
 vi.mock("@/lib/public/attendee-account", () => ({ sharedAccountApi: () => ({}) }));
-const ACCOUNT = { userId: "u1" };
-vi.mock("@/hooks/public/use-attendee-account", () => ({ useAttendeeAccount: () => ACCOUNT }));
-vi.mock("@/components/public/account/AccountSheet", () => ({ AccountSheet: () => null }));
+// A signed-in account by default; `account.current = null` for an anonymous visitor.
+const account: { current: { userId: string } | null } = { current: { userId: "u1" } };
+vi.mock("@/hooks/public/use-attendee-account", () => ({ useAttendeeAccount: () => account.current }));
 
 const BACKEND = { url: "https://abcdefghijklmnopqrst.supabase.co", anonKey: "sb_publishable_x" };
 
@@ -55,17 +55,22 @@ describe("SurveySection", () => {
   beforeEach(() => {
     submitSurvey.mockReset();
     surveyStatus.mockReset();
-    surveyStatus.mockResolvedValue({ status: "open", team: "Eledancers", points: 1 });
+    surveyStatus.mockResolvedValue({ status: "open", team: null, points: 1 });
+    account.current = { userId: "u1" };
     window.localStorage.clear();
+    window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
   });
+  afterEach(() => { vi.restoreAllMocks(); });
 
   it("walks through the steps with validation and conditional questions, then submits", async () => {
-    submitSurvey.mockResolvedValueOnce({ status: "submitted", team: "Eledancers", points: 1 });
+    submitSurvey.mockResolvedValueOnce({ status: "submitted", team: "Eledancers", points: 1, counted: true });
     renderSurvey();
     expect(screen.getByText("Help us shape the next chapter!")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Start the survey" }));
 
     expect(await screen.findByText("Section 1 of 2")).toBeInTheDocument();
+    // Moving to a new screen scrolls back up to the survey.
+    expect(window.scrollTo).toHaveBeenCalled();
     // Next is refused until the required question is answered.
     await userEvent.click(screen.getByRole("button", { name: "Next" }));
     expect(screen.getByText("Please answer this question.")).toBeInTheDocument();
@@ -112,11 +117,28 @@ describe("SurveySection", () => {
     expect(screen.queryByText(/Section 1/)).not.toBeInTheDocument();
   });
 
-  it("asks an attendee without a pass to link one before starting", async () => {
-    surveyStatus.mockResolvedValue({ status: "no_pass", team: null, points: 1 });
+  it("never asks an anonymous visitor to sign in and always shows the house point", async () => {
+    account.current = null;
+    submitSurvey.mockResolvedValueOnce({ status: "submitted", team: null, points: 0, counted: false });
+    window.localStorage.setItem("sdc-survey-draft:bb26", JSON.stringify({ step: 1, answers: { first: "no", used: "no" } }));
+    renderSurvey({ rewardNote: "You won +{points} point for {team}!" });
+    expect(screen.queryByText(/Sign in/i)).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Continue" }));
+    // No standing check for an anonymous visitor (it would only open a session early).
+    expect(surveyStatus).not.toHaveBeenCalled();
+    await userEvent.click(await screen.findByRole("button", { name: "Submit" }));
+    expect(await screen.findByTestId("survey-reward")).toHaveTextContent("You won +1 point for your house!");
+    expect(submitSurvey).toHaveBeenCalledWith("bb26", { first: "no", used: "no" });
+  });
+
+  it("scrolls back up when moving to the next section", async () => {
+    window.localStorage.setItem("sdc-survey-draft:bb26", JSON.stringify({ step: 0, answers: { first: "yes" } }));
     renderSurvey();
-    expect(await screen.findByText(/Link your festival pass to take part/)).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Start the survey" })).not.toBeInTheDocument();
+    await userEvent.click(await screen.findByRole("button", { name: /Start the survey|Continue/ }));
+    vi.mocked(window.scrollTo).mockClear();
+    await userEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(await screen.findByText("Section 2 of 2")).toBeInTheDocument();
+    expect(window.scrollTo).toHaveBeenCalledTimes(1);
   });
 
   it("keeps the answers and explains when sending fails", async () => {
@@ -141,9 +163,14 @@ describe("SurveySection", () => {
     expect(surveyStatus).not.toHaveBeenCalled();
   });
 
-  it("shows only the introduction when the Accounts feature is off", () => {
+  it("works without the Accounts feature (anonymous answers)", () => {
     renderSurvey({ accountsEnabled: false });
-    expect(screen.getByText("The survey opens when the Accounts feature is on.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Start the survey" })).toBeInTheDocument();
+  });
+
+  it("shows only the introduction when the app has no backend", () => {
+    renderSurvey({ backend: null });
+    expect(screen.getByText("The survey opens once the festival app is connected.")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Start the survey" })).not.toBeInTheDocument();
   });
 });

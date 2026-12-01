@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/sections/SurveySection.tsx",
-  "purpose": "App-only survey section: introduction, one step of questions at a time with progress, Previous/Next/Submit and validation (visible required questions, every matrix row, N/A counts), a closing message with the team reward. Keeps the draft on the device, checks survey_status before starting, opens the account sheet when signed out and submits anonymously via submit_survey; the editor preview walks through without sending.",
+  "purpose": "App-only survey section: introduction, one step of questions at a time with progress, Previous/Next/Submit and validation (visible required questions, every matrix row, N/A counts), a closing message that always shows the house point. No sign-in: answers go through the attendee's session (anonymous or account) via submit_survey; the backend counts the point only for a signed-in account with a pass, first time. Keeps the draft on the device, scrolls back to the top after each move, and the editor preview walks through without sending.",
   "confidence": "heuristic",
-  "reviewed_hash": "9c2466ac56fb",
+  "reviewed_hash": "e11cea7ca3ba",
   "symbols": {
     "ChoiceRow": {
       "purpose": "One single/multiple-choice option as a full-width radio or checkbox button.",
@@ -48,12 +48,16 @@
       "purpose": "Smooth-scrolls an element into view when the browser supports scrollIntoView.",
       "confidence": "verified"
     },
+    "scrollToTopOf": {
+      "purpose": "After a move between screens, scrolls the box that actually scrolls (window or app panel) back to the survey's top, leaving room for the sticky header.",
+      "confidence": "verified"
+    },
     "submitErrorText": {
-      "purpose": "Maps a submit_survey error code (no_pass, survey_closed, bad_answers) to friendly text.",
+      "purpose": "Maps a submit_survey error code (survey_closed, bad_answers) to friendly text.",
       "confidence": "verified"
     },
     "SurveySection": {
-      "purpose": "The survey section component: phases intro -> steps -> done, live (account + backend) or preview.",
+      "purpose": "The survey section component: phases intro -> steps -> done, live (any session + backend) or preview.",
       "confidence": "verified"
     }
   },
@@ -63,7 +67,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/SurveySection.tsx" language="tsx" blast_radius="medium" current_hash="9c2466ac56fb" review_status="verified">
+<file_context path="src/components/public/sections/SurveySection.tsx" language="tsx" blast_radius="medium" current_hash="e11cea7ca3ba" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -75,6 +79,7 @@
 - [fn] fillReward — Fills {points} and {team} in the reward message ("your team" when unknown). [verified]
 - [fn] Paragraphs — Renders multi-line plain text as paragraphs split on blank lines. [verified]
 - [fn] scrollToElement — Smooth-scrolls an element into view when the browser supports scrollIntoView. [verified]
+- [fn] scrollToTopOf — After a move between screens, scrolls the box that actually scrolls (window or app panel) back to the survey's top, leaving room for the sticky header. [verified]
 - [fn] draftKey — Device storage key of a survey's unfinished draft. [verified]
 - [fn] loadDraft — Reads the saved {step, answers} draft for a survey, or null. [verified]
 - [fn] saveDraft — Saves (or with null, forgets) the draft through the guarded storage helpers. [verified]
@@ -82,14 +87,13 @@
 - [fn] ScaleButtons — Row of score buttons (1-5 or 0-10, which wraps into two rows of six) with an optional inline N/A cell. [verified]
 - [fn] ScaleLegend — Shows what the lowest and highest score mean for a question's scale. [verified]
 - [fn] QuestionField — Renders one question (choice, rating, matrix, NPS or text) with its required marker, Other text field and error. [verified]
-- [fn] submitErrorText — Maps a submit_survey error code (no_pass, survey_closed, bad_answers) to friendly text. [verified]
-- [fn] SurveySection (exported) — The survey section component: phases intro -> steps -> done, live (account + backend) or preview. [verified]
+- [fn] submitErrorText — Maps a submit_survey error code (survey_closed, bad_answers) to friendly text. [verified]
+- [fn] SurveySection (exported) — The survey section component: phases intro -> steps -> done, live (any session + backend) or preview. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/components/public/account/AccountSheet.tsx::AccountSheet (calls, medium)
 - -> src/hooks/public/use-attendee-account.ts::useAttendeeAccount (calls, medium)
 - -> src/lib/public/attendee-account.ts::sharedAccountApi (calls, medium)
 - -> src/lib/public/attendee-api.ts (calls, medium)
@@ -102,7 +106,6 @@
 - -> src/lib/storage.ts::readStorageString (calls, medium)
 - -> src/lib/storage.ts::removeStorageItem (calls, medium)
 - -> src/lib/storage.ts::writeStorageString (calls, medium)
-- -> src/components/public/account/AccountSheet.tsx (imports, medium)
 - -> src/hooks/public/use-attendee-account.ts (imports, medium)
 - -> src/lib/public/app-backend-public.ts (imports, medium)
 - -> src/lib/public/attendee-account.ts (imports, medium)

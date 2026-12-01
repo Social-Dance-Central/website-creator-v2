@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/SurveyEditor.tsx",
   "purpose": "Editor for the survey section: intro/closing texts, team points per submission, accepting answers, reward message, steps (reorderable) and the selected step's questions (type, required, options/rows one per line with ids kept by position, Other, max, scale, N/A, show-only-if condition). Ids are stable slugs.",
   "confidence": "heuristic",
-  "reviewed_hash": "3c66fdced63f",
+  "reviewed_hash": "8a47fd159b8c",
   "symbols": {
     "asRecords": {
       "purpose": "Keeps only plain-object entries of an unknown array.",
@@ -59,7 +59,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/SurveyEditor.tsx" language="tsx" blast_radius="medium" current_hash="3c66fdced63f" review_status="verified">
+<file_context path="src/components/editor/section-editors/SurveyEditor.tsx" language="tsx" blast_radius="medium" current_hash="8a47fd159b8c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
