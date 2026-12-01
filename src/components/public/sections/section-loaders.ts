@@ -43,6 +43,7 @@ export const SECTION_LOADERS = {
   [SECTION_TYPE.APP_HIGHLIGHT]: () => import("./AppHighlightSection"),
   [SECTION_TYPE.SPOTIFY]: () => import("./SpotifySection"),
   [SECTION_TYPE.POLL]: () => import("./PollSection"),
+  [SECTION_TYPE.SURVEY]: () => import("./SurveySection"),
   // section-scaffold:public-loader
 } satisfies Record<RenderedSectionType, () => Promise<unknown>>;
 
@@ -76,6 +77,7 @@ export const StoreSection = lazyWithReload(SECTION_LOADERS[SECTION_TYPE.STORE]);
 export const AppHighlightSection = lazyWithReload(SECTION_LOADERS[SECTION_TYPE.APP_HIGHLIGHT]);
 export const SpotifySection = lazyWithReload(SECTION_LOADERS[SECTION_TYPE.SPOTIFY]);
 export const PollSection = lazyWithReload(SECTION_LOADERS[SECTION_TYPE.POLL]);
+export const SurveySection = lazyWithReload(SECTION_LOADERS[SECTION_TYPE.SURVEY]);
 // section-scaffold:public-component
 
 let sectionChunksWarmed = false;

@@ -46,9 +46,11 @@
 - <- src/components/public/notifications/AppNotifications.tsx::AppNotifications (calls, medium)
 - <- src/components/public/sections/PollSection.tsx::PollLive (calls, medium)
 - <- src/components/public/sections/PollSection.tsx::PollTextLive (calls, medium)
+- <- src/components/public/sections/SurveySection.tsx::SurveySection (calls, medium)
 - <- src/components/public/account/AppAccount.tsx (imports, medium)
 - <- src/components/public/notifications/AppNotifications.tsx (imports, medium)
 - <- src/components/public/sections/PollSection.tsx (imports, medium)
+- <- src/components/public/sections/SurveySection.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

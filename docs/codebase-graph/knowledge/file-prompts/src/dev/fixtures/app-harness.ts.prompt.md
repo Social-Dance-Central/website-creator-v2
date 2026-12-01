@@ -6,7 +6,7 @@
   "path": "src/dev/fixtures/app-harness.ts",
   "purpose": "`?app=1` fixture for the dev harnesses: turns the sample page into a festival app and applies the lang/dark/friday/notifications/reminder_in knobs.",
   "confidence": "verified",
-  "reviewed_hash": "dbbe8e91e9ae",
+  "reviewed_hash": "0182f7c15d7c",
   "symbols": {
     "applyAppHarness": {
       "purpose": "Returns the sample page turned into a festival app per the URL params.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/dev/fixtures/app-harness.ts" language="ts" blast_radius="medium" current_hash="dbbe8e91e9ae" review_status="verified">
+<file_context path="src/dev/fixtures/app-harness.ts" language="ts" blast_radius="medium" current_hash="0182f7c15d7c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -34,7 +34,9 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/dev/fixtures/survey-demo.ts::buildSurveyDemo (calls, medium)
 - -> src/dev/fake-festival-backend.ts (imports, medium)
+- -> src/dev/fixtures/survey-demo.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

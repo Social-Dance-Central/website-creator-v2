@@ -40,6 +40,7 @@ import {
   Sparkle,
   Music,
   Vote,
+  ClipboardList,
   // section-scaffold:icon-import
   Files,
   type LucideIcon,
@@ -81,6 +82,7 @@ const ICON_MAP = {
   Sparkle,
   Music,
   Vote,
+  ClipboardList,
   // section-scaffold:icon-entry
 } satisfies Record<SectionIconName, LucideIcon>;
 

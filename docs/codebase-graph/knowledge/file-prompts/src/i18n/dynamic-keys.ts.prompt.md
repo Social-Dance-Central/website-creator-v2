@@ -6,7 +6,7 @@
   "path": "src/i18n/dynamic-keys.ts",
   "purpose": "Auto-generated registry of i18n keys referenced only via dynamic t(variable) calls, so the parser extracts and never prunes them.",
   "confidence": "verified",
-  "reviewed_hash": "18315bcd9ca1",
+  "reviewed_hash": "eb8b2add8647",
   "symbols": {
     "t": {
       "purpose": "Identity marker recognised by i18next-parser as a translation call.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/i18n/dynamic-keys.ts" language="ts" blast_radius="low" current_hash="18315bcd9ca1" review_status="verified">
+<file_context path="src/i18n/dynamic-keys.ts" language="ts" blast_radius="low" current_hash="eb8b2add8647" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

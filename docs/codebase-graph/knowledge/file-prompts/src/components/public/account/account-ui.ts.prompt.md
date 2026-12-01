@@ -52,6 +52,7 @@
 - <- src/components/public/manage/AttendeesPanel.tsx::AttendeesPanel (calls, medium)
 - <- src/components/public/manage/PersonPass.tsx::PersonPass (calls, medium)
 - <- src/components/public/manage/StatsPanel.tsx::StatsPanel (calls, medium)
+- <- src/components/public/manage/SurveyResults.tsx::SurveyCard (calls, medium)
 - <- src/hooks/public/use-live-scores.ts::teamMemberPoints (calls, medium)
 - <- src/components/public/account/AccountHome.tsx (imports, medium)
 - <- src/components/public/account/AccountSheet.tsx (imports, medium)
@@ -62,6 +63,7 @@
 - <- src/components/public/manage/AttendeesPanel.tsx (imports, medium)
 - <- src/components/public/manage/PersonPass.tsx (imports, medium)
 - <- src/components/public/manage/StatsPanel.tsx (imports, medium)
+- <- src/components/public/manage/SurveyResults.tsx (imports, medium)
 - <- src/hooks/public/use-live-scores.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

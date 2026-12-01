@@ -15,6 +15,7 @@
 
 import type { Attendee, OrganizerRole, PointsAward, PointsEvent, TeamPreset, Ticket, WristbandBlock } from "@/lib/public/organizer-api";
 import { generateWristbandId } from "@/lib/public/wristband-id";
+import { demoSurveyReport } from "@/dev/fixtures/survey-demo";
 
 export const FAKE_MANAGE_URL = "https://abcdefghijklmnopqrst.supabase.co";
 
@@ -125,6 +126,7 @@ export function fakeManageBackend(options: { role?: OrganizerRole } = {}): typeo
     if (url.includes("/rest/v1/rpc/team_points_setup")) {
       return json({ presets, teams: [...teamScores].map(([team_id, points]) => ({ team_id, points })) });
     }
+    if (url.includes("/rest/v1/rpc/survey_report")) return json(demoSurveyReport());
     if (url.includes("/rest/v1/rpc/poll_vote_counts")) {
       return json([
         { poll_id: "name-the-wise-one", option_id: "owly", votes: 12 },

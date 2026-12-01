@@ -136,6 +136,7 @@ db_test_with_version "$db_test_repo/supabase-app/tests/rls.sql" | "${db_test_app
 "${db_test_app_psql[@]}" -f - < "$db_test_repo/supabase-app/tests/scoring.sql"
 "${db_test_app_psql[@]}" -f - < "$db_test_repo/supabase-app/tests/house-announcements.sql"
 "${db_test_app_psql[@]}" -f - < "$db_test_repo/supabase-app/tests/points-pool.sql"
+"${db_test_app_psql[@]}" -f - < "$db_test_repo/supabase-app/tests/surveys.sql"
 # Once more after real data exists: one-time steps (schema 6's profile backfill) must not repeat.
 "${db_test_app_psql[@]}" -f - < "$db_test_repo/supabase-app/setup.sql"
 "${db_test_app_psql[@]}" -f - < "$db_test_repo/supabase-app/tests/rerun.sql"
@@ -529,4 +530,16 @@ done
 "${db_test_upgrade37_psql[@]}" -f - < "$db_test_repo/supabase-app/setup.sql"
 "${db_test_upgrade37_psql[@]}" -f - < "$db_test_repo/supabase-app/setup.sql"
 "${db_test_upgrade37_psql[@]}" -f - < "$db_test_repo/supabase-app/tests/upgrade-from-37.sql"
+
+# Upgrading a live schema-38 project: migrations 0001–0038, then today's setup.sql twice.
+"${db_test_psql[@]}" -c "CREATE DATABASE app_upgrade38_test"
+db_test_upgrade38_psql=("${db_test_psql[@]:0:${#db_test_psql[@]}-1}" app_upgrade38_test)
+"${db_test_upgrade38_psql[@]}" -f - < "$db_test_repo/supabase-app/tests/bootstrap.sql"
+for db_test_app_migration in "$db_test_repo"/supabase-app/migrations/000[1-9]_*.sql "$db_test_repo"/supabase-app/migrations/001[0-9]_*.sql "$db_test_repo"/supabase-app/migrations/002[0-9]_*.sql "$db_test_repo"/supabase-app/migrations/003[0-8]_*.sql; do
+  "${db_test_upgrade38_psql[@]}" -f - < "$db_test_app_migration"
+done
+"${db_test_upgrade38_psql[@]}" -f - < "$db_test_repo/supabase-app/tests/upgrade-from-38-fixture.sql"
+"${db_test_upgrade38_psql[@]}" -f - < "$db_test_repo/supabase-app/setup.sql"
+"${db_test_upgrade38_psql[@]}" -f - < "$db_test_repo/supabase-app/setup.sql"
+"${db_test_upgrade38_psql[@]}" -f - < "$db_test_repo/supabase-app/tests/upgrade-from-38.sql"
 echo "Database security tests passed (disposable PostgreSQL cluster)."

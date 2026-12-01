@@ -199,6 +199,8 @@
 - <- src/components/public/manage/ScoreSettings.tsx::ScoreSettings (calls, medium)
 - <- src/components/public/manage/SignIn.tsx::SignIn (calls, medium)
 - <- src/components/public/manage/StatsPanel.tsx::StatsPanel (calls, medium)
+- <- src/components/public/manage/SurveyResults.tsx::SurveyCard (calls, medium)
+- <- src/components/public/manage/SurveyResults.tsx::SurveyResults (calls, medium)
 - <- src/components/public/manage/SyncStatus.tsx::SyncStatus (calls, medium)
 - <- src/components/public/manage/TeamPanel.tsx::TeamPanel (calls, medium)
 - <- src/components/public/manage/TeamPointsPanel.tsx::AddToTeam (calls, medium)
@@ -216,9 +218,7 @@
 - <- src/components/public/manage/PersonPass.tsx (imports, medium)
 - <- src/components/public/manage/PodiumReveal.tsx (imports, medium)
 - <- src/components/public/manage/PointsControl.tsx (imports, medium)
-- <- src/components/public/manage/QrScannerView.tsx (imports, medium)
-- <- src/components/public/manage/ScanAttach.tsx (imports, medium)
-- …and 10 more — query the graph parts for the full list
+- …and 13 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

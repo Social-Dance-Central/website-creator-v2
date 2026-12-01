@@ -426,6 +426,19 @@ export interface PollTextAnswers {
   answers: string[];
 }
 
+/** One survey in the admin report (schema 39): its settings, the definition it was
+ *  published with, the per-team tally and the anonymous answers (random order). */
+export interface SurveyReport {
+  surveyId: string;
+  title?: string;
+  points: number;
+  open: boolean;
+  definition: unknown;
+  submissions: number;
+  teams: { team: string | null; submissions: number; points: number }[];
+  responses: Record<string, unknown>[];
+}
+
 export interface PollTally {
   pollId: string;
   optionId: string;
@@ -1308,6 +1321,64 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
         p_kind: question.kind,
         p_points: Math.min(1000, Math.max(0, Math.round(question.points))),
         p_explanation: question.explanation?.trim() ? question.explanation.trim() : null,
+      });
+    },
+
+    /**
+     * Publish one survey (admins, schema 39): its title, the team points one submission
+     * earns, whether it accepts answers, and its question definition (the admin report
+     * labels its columns with it). The editor pushes every survey section on publish.
+     */
+    async saveSurvey(
+      surveyId: string,
+      survey: { title?: string; points: number; open: boolean; definition: Record<string, unknown> },
+    ): Promise<void> {
+      await scoreRpc("save_survey", {
+        p_survey_id: surveyId,
+        p_title: survey.title?.trim() ? survey.title.trim() : null,
+        p_points: Math.min(1000, Math.max(0, Math.round(survey.points))),
+        p_open: survey.open,
+        p_definition: survey.definition,
+      });
+    },
+
+    /**
+     * Every published survey with its per-team tally and anonymous answers, for the Stats
+     * tab (admins, schema 39). A project not yet on schema 39 (no function) yields [].
+     */
+    async surveyReport(): Promise<SurveyReport[]> {
+      let data: unknown;
+      try {
+        data = (await rest("/rpc/survey_report", { method: "POST", body: "{}" })).data;
+      } catch (err) {
+        if (isMissingFunction(err)) return [];
+        throw err;
+      }
+      if (!Array.isArray(data)) return [];
+      return data.flatMap((row): SurveyReport[] => {
+        if (typeof row !== "object" || row === null) return [];
+        const r = row as Record<string, unknown>;
+        if (typeof r.survey_id !== "string") return [];
+        const teams = Array.isArray(r.teams) ? r.teams : [];
+        const responses = Array.isArray(r.responses) ? r.responses : [];
+        return [{
+          surveyId: r.survey_id,
+          title: typeof r.title === "string" && r.title ? r.title : undefined,
+          points: Number(r.points) || 0,
+          open: r.open !== false,
+          definition: r.definition ?? {},
+          submissions: Number(r.submissions) || 0,
+          teams: teams.flatMap((t) => {
+            if (typeof t !== "object" || t === null) return [];
+            const x = t as Record<string, unknown>;
+            return [{
+              team: typeof x.team === "string" && x.team ? x.team : null,
+              submissions: Number(x.submissions) || 0,
+              points: Number(x.points) || 0,
+            }];
+          }),
+          responses: responses.filter((a): a is Record<string, unknown> => typeof a === "object" && a !== null && !Array.isArray(a)),
+        }];
       });
     },
 

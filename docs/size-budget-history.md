@@ -189,3 +189,11 @@ Raised on 2026-11-28 for moving the jsQR decode into a Web Worker (off the main 
 | --- | --- | --- |
 | plain (blog) | 255 | 405 |
 | app-mode | 263 | 536 -> 560 |
+
+Raised on 2026-12-01 for the app-only Survey section (festival schema 39): every export ships every section's lazy chunk, so the SurveySection chunk (step-by-step questions, the device draft, the reused account sign-in sheet) and the /manage Surveys report add ~5 KB gzipped to both totals, while startup is unchanged (plain 253.23, app-mode 253.53 KB). Clean local export builds, main 23f4144d -> this PR: plain total 405.64 -> 411.54 KB, app-mode total 556.57 -> 565.00 KB. Re-set to measured + ~5 KB:
+
+| Site | Startup cap | Total cap |
+| --- | --- | --- |
+| plain (blog) | 255 | 406 -> 416 |
+| app-mode | 263 | 560 -> 571 |
+- Total +19 KB, startup +2 KB (2026-12-01, festival schema 39: surveys): the app-only `survey` section (SurveySection renderer with the step-by-step questions, draft-on-device and the reused account sign-in sheet; the editor preview renders it too, so it lands in the editor's chunk graph, ~5.6 KB), its SurveyEditor (~3.8 KB), the setup.sql chunk carrying migration 0039 (~2.5 KB), the /manage Surveys report and the publish sync; startup +1.3 KB for the section schema, organizer/attendee client methods and es/en editor strings. Clean local builds: main 23f4144d 783.53 / 1072.32 KB -> this PR 784.86 / 1085.30 KB against the 784 / 1073 caps. Re-set to total 1092 KB (measured + ~6 KB for CI's larger measurement) and startup 788 KB (CI measured 786.02 KB against a first 786 KB cap).

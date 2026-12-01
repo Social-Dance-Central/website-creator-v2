@@ -312,6 +312,38 @@ describe("attendees", () => {
     expect(await missing.pollTextAnswers()).toEqual([]);
   });
 
+  it("publishes a survey's settings and definition", async () => {
+    signedIn();
+    const { fn, calls } = fetchMock(() => new Response(null, { status: 204 }));
+    const api = createOrganizerApi(backend, { fetch: fn });
+    await api.saveSurvey("bb26", { title: "  Feedback ", points: 1.6, open: true, definition: { steps: [] } });
+    await api.saveSurvey("old", { points: -3, open: false, definition: {} });
+    expect(calls[0]?.url).toContain("/rest/v1/rpc/save_survey");
+    expect(JSON.parse(calls[0]?.init.body ?? "{}")).toEqual({ p_survey_id: "bb26", p_title: "Feedback", p_points: 2, p_open: true, p_definition: { steps: [] } });
+    expect(JSON.parse(calls[1]?.init.body ?? "{}")).toEqual({ p_survey_id: "old", p_title: null, p_points: 0, p_open: false, p_definition: {} });
+  });
+
+  it("reads the survey report, and tolerates a project without the function", async () => {
+    signedIn();
+    const { fn, calls } = fetchMock(() => json([
+      {
+        survey_id: "bb26", title: "Feedback", points: 1, open: true, definition: { steps: [] }, submissions: 2,
+        teams: [{ team: "Eledancers", submissions: 1, points: 1 }, { team: null, submissions: 1, points: 1 }],
+        responses: [{ overall: 5 }, [1], { overall: 3 }],
+      },
+      { bad: 1 },
+    ]));
+    const api = createOrganizerApi(backend, { fetch: fn });
+    expect(await api.surveyReport()).toEqual([{
+      surveyId: "bb26", title: "Feedback", points: 1, open: true, definition: { steps: [] }, submissions: 2,
+      teams: [{ team: "Eledancers", submissions: 1, points: 1 }, { team: null, submissions: 1, points: 1 }],
+      responses: [{ overall: 5 }, { overall: 3 }],
+    }]);
+    expect(calls[0]?.url).toContain("/rest/v1/rpc/survey_report");
+    const missing = createOrganizerApi(backend, { fetch: fetchMock(() => json({ code: "PGRST202", message: "Could not find the function" }, 404)).fn });
+    expect(await missing.surveyReport()).toEqual([]);
+  });
+
   it("publishes a pool's trusted option weights and team bonuses, clamping and dropping empties", async () => {
     signedIn();
     const { fn, calls } = fetchMock(() => new Response(null, { status: 204 }));

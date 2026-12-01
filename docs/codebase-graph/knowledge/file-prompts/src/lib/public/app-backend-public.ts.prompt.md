@@ -62,6 +62,7 @@ Small on purpose: only @shared/app-backend is imported. organizer-api.ts and app
 - <- src/components/public/sections/PollSection.tsx (imports, medium)
 - <- src/components/public/sections/schedule/ScheduleSection.tsx (imports, medium)
 - <- src/components/public/sections/schedule/ShareScheduleDialog.tsx (imports, medium)
+- <- src/components/public/sections/SurveySection.tsx (imports, medium)
 - <- src/hooks/editor/use-festival-organizer.ts (imports, medium)
 - <- src/hooks/public/use-announcement-inbox.ts (imports, medium)
 - <- src/hooks/public/use-in-app-reminders.ts (imports, medium)

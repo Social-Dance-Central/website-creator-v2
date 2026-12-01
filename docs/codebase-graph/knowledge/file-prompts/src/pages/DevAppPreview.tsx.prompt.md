@@ -6,7 +6,7 @@
   "path": "src/pages/DevAppPreview.tsx",
   "purpose": "Dev-only /dev/app harness: mounts the published app home (PublicLanding) on the app sample against the fake festival backend so the inbox, banners and reminders run.",
   "confidence": "verified",
-  "reviewed_hash": "b4f0e7f47a5d",
+  "reviewed_hash": "ab7577096807",
   "symbols": {
     "DevAppPreview": {
       "purpose": "Builds the ?app=1 harness page once (implies app=1, &fresh=1 clears markers, &reminder_in bookmarks the Soon session), installs the fake backend in a layout effect before rendering.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/DevAppPreview.tsx" language="tsx" blast_radius="low" current_hash="b4f0e7f47a5d" review_status="verified">
+<file_context path="src/pages/DevAppPreview.tsx" language="tsx" blast_radius="low" current_hash="ab7577096807" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -36,14 +36,17 @@ Route registered in src/App.tsx behind import.meta.env.DEV; listed in EDITOR_ONL
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/public/PublicLanding.tsx::PublicLanding (calls, medium)
+- -> src/components/public/sections/SurveySection.tsx::SurveySection (calls, medium)
 - -> src/dev/fake-festival-backend.ts::installFakeFestivalBackend (calls, medium)
 - -> src/dev/fixtures/app-harness.ts::applyAppHarness (calls, medium)
 - -> src/lib/storage.ts::removeStorageItemsWithPrefix (calls, medium)
 - -> src/lib/storage.ts::writeStorageString (calls, medium)
 - -> src/components/public/PublicLanding.tsx (imports, medium)
+- -> src/components/public/sections/SurveySection.tsx (imports, medium)
 - -> src/dev/fake-festival-backend.ts (imports, medium)
 - -> src/dev/fixtures/app-harness.ts (imports, medium)
 - -> src/dev/fixtures/sample-page.ts (imports, medium)
+- -> src/dev/fixtures/survey-demo.ts (imports, medium)
 - -> src/lib/storage.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
