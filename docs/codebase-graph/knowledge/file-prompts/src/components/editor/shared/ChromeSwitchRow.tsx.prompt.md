@@ -74,6 +74,7 @@
 - <- src/components/editor/section-editors/HeroSectionEditor.tsx::HeroSectionEditor (calls, medium)
 - <- src/components/editor/section-editors/InfoEditor.tsx::InfoEditor (calls, medium)
 - <- src/components/editor/section-editors/PricingEditor.tsx::PricingEditor (calls, medium)
+- <- src/components/editor/section-editors/SurveyEditor.tsx::SurveyEditor (calls, medium)
 - <- src/components/editor/section-editors/TeamsEditor.tsx::TeamsEditor (calls, medium)
 - <- src/components/editor/shared/CardBackgroundEditor.tsx::CardBackgroundEditor (calls, medium)
 - <- src/components/editor/panels/advanced/app-mode-group.tsx (imports, medium)
@@ -83,8 +84,7 @@
 - <- src/components/editor/panels/ContentPanel.tsx (imports, medium)
 - <- src/components/editor/panels/CTAPanel.tsx (imports, medium)
 - <- src/components/editor/panels/FootbarEditor.tsx (imports, medium)
-- <- src/components/editor/panels/NavbarEditor.tsx (imports, medium)
-- …and 22 more — query the graph parts for the full list
+- …and 24 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

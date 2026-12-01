@@ -6,7 +6,7 @@
   "path": "src/constants/defaults.ts",
   "purpose": "Declare the default section layout and the section-type to display-label map; every export must have a consumer.",
   "confidence": "verified",
-  "reviewed_hash": "cfadbad9f4eb",
+  "reviewed_hash": "9a9c25726080",
   "symbols": {
     "DEFAULT_SECTION_LABELS": {
       "purpose": "Record<SectionTypeValue, string> mapping every section type enum value to a human-readable label.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/constants/defaults.ts" language="ts" blast_radius="medium" current_hash="cfadbad9f4eb" review_status="verified">
+<file_context path="src/constants/defaults.ts" language="ts" blast_radius="medium" current_hash="9a9c25726080" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

@@ -82,6 +82,7 @@ import {
   AppHighlightSection,
   SpotifySection,
   PollSection,
+  SurveySection,
   // section-scaffold:public-import
 } from "./section-loaders";
 
@@ -559,6 +560,27 @@ export function SectionRenderer({
             options={toPollOptions(readArr(c, "options"))}
             answerType={readStr(c, "answer_type") === "text" ? "text" : readStr(c, "answer_type") === "vote" ? "vote" : "choice"}
             placeholder={readStr(c, "placeholder")}
+            backend={app.backend}
+            accountsEnabled={app.accounts}
+            isPreview={isPreview}
+          />
+        );
+      }
+
+      case SECTION_TYPE.SURVEY: {
+        const c = sectionFields(section, type);
+        return (
+          <SurveySection
+            surveyId={readStr(c, "survey_id")}
+            steps={readArr(c, "steps")}
+            title={readStr(c, "title")}
+            intro={readStr(c, "intro")}
+            closingTitle={readStr(c, "closing_title")}
+            closing={readStr(c, "closing")}
+            rewardNote={readStr(c, "reward_note")}
+            startLabel={readStr(c, "start_label")}
+            submitLabel={readStr(c, "submit_label")}
+            points={readNum(c, "points")}
             backend={app.backend}
             accountsEnabled={app.accounts}
             isPreview={isPreview}

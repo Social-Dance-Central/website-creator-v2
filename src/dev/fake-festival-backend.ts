@@ -67,6 +67,7 @@ export function installFakeFestivalBackend(): () => void {
       new_link: newLink,
     };
   };
+  let surveySubmitted = false;
   const previousFetch = window.fetch;
   const realFetch = previousFetch.bind(window);
   const json = (body: unknown, status = 200, headers: Record<string, string> = {}) =>
@@ -96,6 +97,15 @@ export function installFakeFestivalBackend(): () => void {
         tickets_voided: rows.filter((r) => r.status === "void").length, tickets_revived: 0, tickets_missing_now: 0, tickets_missing_total: 0,
         emails_changed: 0, bad_emails: 0, accounts_linked: rows.some((r) => r.holder_email) ? 1 : 0, accounts_ambiguous: 0, skipped: 0, skipped_rows: [],
       });
+    }
+    // Surveys (schema 39): the attendee is on the Piroufae with a pass; one submission each.
+    if (url.includes("/rest/v1/rpc/survey_status")) {
+      return json(surveySubmitted ? { status: "submitted", team: "Piroufae", points: 1 } : { status: "open", team: "Piroufae", points: 1 });
+    }
+    if (url.includes("/rest/v1/rpc/submit_survey")) {
+      const already = surveySubmitted;
+      surveySubmitted = true;
+      return json({ status: already ? "already" : "submitted", team: "Piroufae", points: 1 });
     }
     if (url.includes("/rest/v1/rpc/my_festival_pass")) return json(passState(false));
     if (url.includes("/rest/v1/rpc/choose_my_ticket")) {

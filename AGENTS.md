@@ -114,7 +114,8 @@ data. This is the one place the harness parameters are listed. They are parsed i
   - `?app=1` turns the sample into a festival app (menu pages, a Workshops page with a Schedule,
     teams, an email footer), e.g. `?app=1&tab=schedule&slug=workshops`. With it: `&friday=N` adds N
     extra Friday sessions (stress test), `&lang=es` sets the site language (the built-in app chrome
-    is translated), `&dark=1` applies a dark festival theme, and any `&app_<field>=<value>` sets an
+    is translated), `&dark=1` applies a dark festival theme, `&survey=1` adds a Feedback page with a
+    demo Survey section (`&slug=feedback` opens it; the preview walks through it without sending), and any `&app_<field>=<value>` sets an
     `app_*` page field (`true`/`false` become booleans, e.g. `&app_menu_depth=top`).
   - `?notifications=1` (with `?app=1`) switches the Notifications plugin on against a fake festival
     backend, so the Notifications tab and the wristband code lists work end to end. `?accounts=1`
@@ -141,7 +142,8 @@ data. This is the one place the harness parameters are listed. They are parsed i
   stable fake user). `&reminder_in=N` (also on `/dev/editor?app=1&notifications=1`) makes Friday
   today in the browser's time zone with a session starting in N minutes; `/dev/app` bookmarks it, so
   the in-app reminder shows. `&fresh=1` forgets this browser's inbox markers, shown reminders and
-  attendee sign-in first.
+  attendee sign-in first. `?survey=live` shows only the demo Survey section, answerable against the
+  fake backend (sign-in sheet, `survey_status`, `submit_survey`): this harness has no sub-page routes.
 - `/dev/manage` (`DevManagePreview.tsx`) mounts the published app's management screen (`ManageApp`)
   against a fake festival project. Any emailed code signs in, and you type the wristband code in the
   "Or type the wristband code" box instead of using a camera. You sign in as an admin by default;

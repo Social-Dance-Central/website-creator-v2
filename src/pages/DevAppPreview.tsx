@@ -9,11 +9,15 @@
  * sign-in sheet; any emailed code signs in) and
  * `&reminder_in=N` to bookmark a session starting in N minutes. `&fresh=1` forgets this
  * browser's inbox markers, shown reminders and attendee sign-in first, so the badge and banner show again.
+ * `&survey=live` shows only the demo Survey section, answerable (sign-in sheet, survey_status,
+ * submit_survey) against the fake backend, since this harness has no sub-page routes.
  * Gated behind `import.meta.env.DEV` in App.tsx; never reachable in production.
  */
 import { useLayoutEffect, useState } from "react";
 import { PublicLanding } from "@/components/public/PublicLanding";
-import { installFakeFestivalBackend } from "@/dev/fake-festival-backend";
+import { FAKE_BACKEND_URL, installFakeFestivalBackend } from "@/dev/fake-festival-backend";
+import { DEMO_SURVEY_CONTENT } from "@/dev/fixtures/survey-demo";
+import SurveySection from "@/components/public/sections/SurveySection";
 import { SAMPLE_PAGE } from "@/dev/fixtures/sample-page";
 import { applyAppHarness } from "@/dev/fixtures/app-harness";
 import { removeStorageItemsWithPrefix, writeStorageString } from "@/lib/storage";
@@ -33,7 +37,8 @@ export default function DevAppPreview() {
     return applyAppHarness(SAMPLE_PAGE);
   });
   const query = new URLSearchParams(window.location.search);
-  const fake = query.has("notifications") || query.has("accounts");
+  const surveyLive = query.get("survey") === "live";
+  const fake = query.has("notifications") || query.has("accounts") || surveyLive;
   const [ready, setReady] = useState(!fake);
   useLayoutEffect(() => {
     if (!fake) return;
@@ -41,5 +46,25 @@ export default function DevAppPreview() {
     setReady(true);
     return restore;
   }, [fake]);
+  if (ready && surveyLive) {
+    return (
+      <div
+        className="min-h-screen px-4 py-10"
+        style={{ background: "#0B1020", color: "#F1F5F9", ["--accent" as string]: "#F472B6", ["--heading-color" as string]: "#F1F5F9" }}
+      >
+        <SurveySection
+          surveyId={DEMO_SURVEY_CONTENT.survey_id}
+          steps={DEMO_SURVEY_CONTENT.steps}
+          title={DEMO_SURVEY_CONTENT.title}
+          intro={DEMO_SURVEY_CONTENT.intro}
+          closingTitle={DEMO_SURVEY_CONTENT.closing_title}
+          closing={DEMO_SURVEY_CONTENT.closing}
+          rewardNote={DEMO_SURVEY_CONTENT.reward_note}
+          backend={{ url: FAKE_BACKEND_URL, anonKey: "sb_publishable_dev-harness" }}
+          accountsEnabled
+        />
+      </div>
+    );
+  }
   return ready ? <PublicLanding page={page} /> : null;
 }

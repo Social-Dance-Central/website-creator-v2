@@ -115,6 +115,32 @@ export interface PollOwnAnswer {
   explanation?: string;
 }
 
+/** The server's answer to a survey submission (`submit_survey`, schema 39): the team that
+ *  earned the points (null = no team) and how many. `already` = submitted before. */
+export interface SurveySubmitResult {
+  status: "submitted" | "already";
+  team: string | null;
+  points: number;
+}
+
+/** The team and points of a survey submission (never the answers). */
+interface SurveyTeamPoints {
+  team: string | null;
+  points: number;
+}
+
+/** Where the attendee stands with one survey (`survey_status`, schema 39). */
+export interface SurveyStatus extends SurveyTeamPoints {
+  status: "open" | "submitted" | "closed" | "no_pass";
+}
+
+function surveySubmissionOf(b: Record<string, unknown>): SurveyTeamPoints {
+  return {
+    team: typeof b.team === "string" && b.team.trim() ? b.team : null,
+    points: typeof b.points === "number" ? b.points : Number(b.points) || 0,
+  };
+}
+
 function explanationOf(value: unknown): string | undefined {
   return typeof value === "string" && value.trim().length > 0 ? value : undefined;
 }
@@ -812,6 +838,40 @@ export function createAttendeeApi(backend: AppBackendPublic, deps: Deps = {}) {
         }
       }
       return out;
+    },
+
+    /**
+     * Submit a survey (schema 39). Account-only AND pass-linked server-side
+     * (`submit_survey`); once per account. The answers are stored WITHOUT the author and the
+     * submission earns the attendee's team the survey's points on the survey's own tally.
+     */
+    async submitSurvey(surveyId: string, answers: Record<string, unknown>): Promise<SurveySubmitResult> {
+      const { status, body } = await authed("/rest/v1/rpc/submit_survey", {
+        method: "POST",
+        body: JSON.stringify({ p_survey_id: surveyId, p_answers: answers }),
+      });
+      const b = (typeof body === "object" && body !== null ? body : {}) as Record<string, unknown>;
+      if (status < 200 || status >= 300) {
+        const code = typeof b.message === "string" ? b.message : "";
+        throw new AttendeeApiError(status, code || "Could not send the survey.");
+      }
+      return { status: b.status === "already" ? "already" : "submitted", ...surveySubmissionOf(b) };
+    },
+
+    /**
+     * Where the signed-in attendee stands with one survey (schema 39), checked before they
+     * start: `open` (with the team that would earn the points), `submitted` (with what it
+     * earned), `closed`, or `no_pass` (link a pass first).
+     */
+    async surveyStatus(surveyId: string): Promise<SurveyStatus> {
+      const { status, body } = await authed("/rest/v1/rpc/survey_status", {
+        method: "POST",
+        body: JSON.stringify({ p_survey_id: surveyId }),
+      });
+      const b = (typeof body === "object" && body !== null ? body : {}) as Record<string, unknown>;
+      if (status !== 200) throw new AttendeeApiError(status, "Could not load the survey.");
+      const s = b.status === "submitted" || b.status === "closed" || b.status === "no_pass" ? b.status : "open";
+      return { status: s, ...surveySubmissionOf(b) };
     },
 
     ...bookmarkCalls(authed),

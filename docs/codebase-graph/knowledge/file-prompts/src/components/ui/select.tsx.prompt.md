@@ -119,6 +119,7 @@
 - <- src/components/editor/section-editors/PageMenuEditor.tsx::PageMenuEditor (calls, medium)
 - <- src/components/editor/section-editors/PricingEditor.tsx::PricingEditor (calls, medium)
 - <- src/components/editor/section-editors/SessionListEditor.tsx::SessionListEditor (calls, medium)
+- <- src/components/editor/section-editors/SurveyEditor.tsx::QuestionFields (calls, medium)
 - <- src/components/editor/section-editors/VideoEditor.tsx::VideoEditor (calls, medium)
 - <- src/components/editor/shared/CardBackgroundEditor.tsx::CardBackgroundEditor (calls, medium)
 - <- src/components/editor/shared/DividerSelector.tsx::DividerSelector (calls, medium)
@@ -128,8 +129,7 @@
 - <- src/components/public/sections/schedule/ScheduleFilterBar.tsx::FilterSelect (calls, medium)
 - <- src/components/editor/LivePreview.tsx (imports, medium)
 - <- src/components/editor/panels/AnimationEditor.tsx (imports, medium)
-- <- src/components/editor/panels/ButtonEffectsEditor.tsx (imports, medium)
-- …and 31 more — query the graph parts for the full list
+- …and 33 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

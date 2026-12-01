@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/hooks/editor/use-editor-publish.ts",
-  "purpose": "Coordinate safe publish (collab sync barrier + server flush), export only a current projection, surface the worker's sanitized actionable outcome, and after a successful publish push each points-pool section's trusted option weights to the festival backend through the organizer API (skipped with a note when no organizer is signed in).",
+  "purpose": "Coordinate safe publish (collab sync barrier + server flush), export only a current projection, surface the worker's sanitized actionable outcome, and after a successful publish push each points-pool section's trusted option weights to the festival backend through the organizer API (skipped with a note when no organizer is signed in); after publish it also pushes each survey section (points, open, definition) to the festival backend via saveSurvey.",
   "confidence": "verified",
-  "reviewed_hash": "f70f19228cd9",
+  "reviewed_hash": "d38748793cb7",
   "symbols": {
     "useEditorPublish": {
       "purpose": "Coordinate the sync barrier and server flush before export, the publishing busy state, sanitized outcome notifications, and the post-publish points-pool sync (savePollOptions + savePollQuestion per pool).",
@@ -26,7 +26,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-editor-publish.ts" language="ts" blast_radius="medium" current_hash="f70f19228cd9" review_status="verified">
+<file_context path="src/hooks/editor/use-editor-publish.ts" language="ts" blast_radius="medium" current_hash="d38748793cb7" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -48,6 +48,7 @@
 - -> src/hooks/editor/use-festival-organizer.ts::useFestivalOrganizer (calls, medium)
 - -> src/lib/editor/organizer-errors.ts::organizerErrorMessage (calls, medium)
 - -> src/lib/editor/poll-options-sync.ts::collectPollOptionSyncs (calls, medium)
+- -> src/lib/editor/survey-sync.ts::collectSurveySyncs (calls, medium)
 - -> src/lib/editor/yjs/collab-url.ts::resolveCollabHttpUrl (calls, medium)
 - -> src/lib/operation-timeout.ts::awaitWithSignal (calls, medium)
 - -> src/lib/public/organizer-api.ts (calls, medium)
@@ -61,6 +62,7 @@
 - -> src/i18n/i18n.ts (imports, medium)
 - -> src/lib/editor/organizer-errors.ts (imports, medium)
 - -> src/lib/editor/poll-options-sync.ts (imports, medium)
+- -> src/lib/editor/survey-sync.ts (imports, medium)
 - -> src/lib/editor/yjs/collab-url.ts (imports, medium)
 - -> src/lib/operation-timeout.ts (imports, medium)
 - -> src/lib/supabase/client.ts (imports, medium)

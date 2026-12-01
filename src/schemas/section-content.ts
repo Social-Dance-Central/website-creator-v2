@@ -453,6 +453,56 @@ export const pollContentSchema = z.object({
   alignment: alignmentSchema,
 }).loose();
 
+/** One survey choice / matrix row: a stable id (the stored answer key) and its label. */
+const surveyChoiceSchema = z.object({
+  id: z.string(),
+  label: z.string().optional(),
+  other: z.boolean().optional(),
+}).loose();
+
+const surveyQuestionSchema = z.object({
+  id: z.string(),
+  type: z.enum(["single", "multiple", "rating", "matrix", "nps", "text"]).optional(),
+  label: z.string().optional(),
+  help: z.string().optional(),
+  required: z.boolean().optional(),
+  options: z.array(surveyChoiceSchema).optional(),
+  max: z.number().optional(),
+  items: z.array(surveyChoiceSchema).optional(),
+  scale: z.string().optional(),
+  low_label: z.string().optional(),
+  high_label: z.string().optional(),
+  allow_na: z.boolean().optional(),
+  show_if: z.object({ question: z.string(), any_of: z.array(z.string()) }).loose().optional(),
+  placeholder: z.string().optional(),
+}).loose();
+
+/**
+ * App-only survey (festival schema 39): an introduction, steps of questions shown one at a
+ * time, a closing message. `survey_id` is the stable key the backend stores submissions
+ * under; `points` is what one submission earns the attendee's team (default 1) and `open`
+ * whether it accepts answers — both published to the backend on Publish (src/lib/public/survey.ts).
+ */
+export const surveyContentSchema = z.object({
+  survey_id: z.string().optional(),
+  title: z.string().optional(),
+  intro: z.string().optional(),
+  closing_title: z.string().optional(),
+  closing: z.string().optional(),
+  reward_note: z.string().optional(),
+  start_label: z.string().optional(),
+  submit_label: z.string().optional(),
+  points: z.number().optional(),
+  open: z.boolean().optional(),
+  steps: z.array(z.object({
+    id: z.string(),
+    title: z.string().optional(),
+    intro: z.string().optional(),
+    questions: z.array(surveyQuestionSchema).optional(),
+  }).loose()).optional(),
+  alignment: alignmentSchema,
+}).loose();
+
 // section-scaffold:content-schema
 /**
  * "empty" = the deliberate blank/spacer section type (see EMPTY in
@@ -564,6 +614,7 @@ export const sectionContentSchemaMap: Record<SectionTypeValue, z.ZodType> = {
   app_highlight: appHighlightContentSchema,
   spotify: spotifyContentSchema,
   poll: pollContentSchema,
+  survey: surveyContentSchema,
   // section-scaffold:content-map
   empty: emptyContentSchema,
   metadata: metadataContentSchema,

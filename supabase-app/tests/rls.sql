@@ -141,7 +141,7 @@ INSERT INTO public.announcements (id, title, publish_at) VALUES
 INSERT INTO public.announcement_deliveries (announcement_id, sent, failed)
   VALUES ('b0000000-0000-4000-8000-000000000001', 10, 1);
 SELECT test_support.assert_true(
-  (SELECT count(*) = 29 AND bool_and(rls_enabled) FROM public.app_rls_status()), 'app_rls_status reports every table with RLS on');
+  (SELECT count(*) = 32 AND bool_and(rls_enabled) FROM public.app_rls_status()), 'app_rls_status reports every table with RLS on');
 RESET ROLE;
 
 -- Visitors without a session: published announcements only, nothing else.
@@ -1027,6 +1027,45 @@ BEGIN
 EXCEPTION WHEN insufficient_privilege THEN NULL;
 END;
 $$;
+RESET ROLE;
+
+-- Schema 39: surveys. Answers and submissions are reached only through the RPCs.
+SELECT test_support.assert_true(
+  NOT has_function_privilege('anon', 'public.save_survey(text,text,int,boolean,jsonb)', 'EXECUTE')
+  AND has_function_privilege('authenticated', 'public.save_survey(text,text,int,boolean,jsonb)', 'EXECUTE')
+  AND NOT has_function_privilege('anon', 'public.submit_survey(text,jsonb)', 'EXECUTE')
+  AND has_function_privilege('authenticated', 'public.submit_survey(text,jsonb)', 'EXECUTE')
+  AND NOT has_function_privilege('anon', 'public.survey_status(text)', 'EXECUTE')
+  AND has_function_privilege('authenticated', 'public.survey_status(text)', 'EXECUTE')
+  AND NOT has_function_privilege('anon', 'public.survey_report()', 'EXECUTE')
+  AND has_function_privilege('authenticated', 'public.survey_report()', 'EXECUTE'),
+  'the schema-39 survey functions are for signed-in sessions only');
+SELECT test_support.assert_true(
+  NOT has_table_privilege('authenticated', 'public.survey_responses', 'SELECT,INSERT,UPDATE,DELETE')
+  AND NOT has_table_privilege('anon', 'public.survey_responses', 'SELECT,INSERT,UPDATE,DELETE')
+  AND NOT has_table_privilege('authenticated', 'public.survey_submissions', 'SELECT,INSERT,UPDATE,DELETE')
+  AND NOT has_table_privilege('anon', 'public.survey_submissions', 'SELECT,INSERT,UPDATE,DELETE')
+  AND has_table_privilege('authenticated', 'public.surveys', 'SELECT')
+  AND NOT has_table_privilege('authenticated', 'public.surveys', 'INSERT,UPDATE,DELETE')
+  AND NOT has_table_privilege('anon', 'public.surveys', 'SELECT'),
+  'survey answers and submissions are RPC-only; survey settings are organizer-read, RPC-written');
+SET ROLE authenticated;
+SELECT test_support.act('a0000000-0000-4000-8000-000000000004', false);
+DO $$
+BEGIN
+  PERFORM public.save_survey('feedback', 'Feedback', 1, true, '{}'::jsonb);
+  RAISE EXCEPTION 'a non-organizer saved a survey';
+EXCEPTION WHEN insufficient_privilege THEN NULL;
+END;
+$$;
+DO $$
+BEGIN
+  PERFORM public.survey_report();
+  RAISE EXCEPTION 'a non-organizer read the survey report';
+EXCEPTION WHEN insufficient_privilege THEN NULL;
+END;
+$$;
+SELECT test_support.assert_true((SELECT count(*) = 0 FROM public.surveys), 'a non-organizer reads no survey settings');
 RESET ROLE;
 
 -- Aggregated answer counts stay organizer-only; a plain account is refused.

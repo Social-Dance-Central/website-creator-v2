@@ -6,7 +6,7 @@
   "path": "src/dev/fake-manage-backend.ts",
   "purpose": "In-memory fake of the festival Auth + REST endpoints for the /dev/manage harness (team roles, points scanner included), returned as a standalone fetch (no global patch).",
   "confidence": "verified",
-  "reviewed_hash": "ca591114518f",
+  "reviewed_hash": "084457d09689",
   "symbols": {
     "fakeManageBackend": {
       "purpose": "Returns a fake fetch handed to createOrganizerApi({ fetch }); any emailed code is accepted; role option admin/door/score/door_score; score_class/score_event follow schemas 21-22 (once, one room at a time, ±20 min of the start).",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/dev/fake-manage-backend.ts" language="ts" blast_radius="medium" current_hash="ca591114518f" review_status="verified">
+<file_context path="src/dev/fake-manage-backend.ts" language="ts" blast_radius="medium" current_hash="084457d09689" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -34,7 +34,9 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/dev/fixtures/survey-demo.ts::demoSurveyReport (calls, medium)
 - -> src/lib/public/wristband-id.ts::generateWristbandId (calls, medium)
+- -> src/dev/fixtures/survey-demo.ts (imports, medium)
 - -> src/lib/public/organizer-api.ts (imports, medium)
 - -> src/lib/public/wristband-id.ts (imports, medium)
 <!-- AUTO:END depends_on -->

@@ -26,10 +26,9 @@ function startupChunks(site) {
 }
 
 const LIMITS = {
-  // 2026-11-28: plain total 405 → 406 KB — the poll section's free-text box (+0.12 KB gzipped,
-  // shared PollSection chunk) on a clean export build.
-  plain: { startup: "255 KB", total: "406 KB" },
-  app: { startup: "263 KB", total: "560 KB" },
+  // History and reasons: docs/size-budget-history.md ("Exported site budget").
+  plain: { startup: "255 KB", total: "416 KB" },
+  app: { startup: "263 KB", total: "571 KB" },
 };
 
 module.exports = Object.entries(LIMITS).flatMap(([site, limit]) => [

@@ -4,13 +4,15 @@
  * passes by category (participants, artists, quest dancers), the dance-role split, and how
  * many people linked the app, checked in or made their profile public. Everything is counted
  * on the phone from the attendees and tickets already loaded (see computeManageStats), so it
- * needs no extra request. Export-safe.
+ * needs no extra request. Below them: live poll tallies, survey reports (SurveyResults) and the
+ * anonymous free-text answers, each fetched from the festival backend. Export-safe.
  */
 import { useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import type { Attendee, OrganizerApi, PollTally, PollTextAnswers } from "@/lib/public/organizer-api";
+import type { Attendee, OrganizerApi, PollTally, PollTextAnswers, SurveyReport } from "@/lib/public/organizer-api";
 import { findTeam } from "@/components/public/account/account-ui";
 import { computeManageStats, selectChevron, useManageText, type HouseFilter, type ManageText, type TicketsByAttendee } from "./manage-ui";
 import { ManageTeamsContext } from "./PersonPass";
+import { SurveyResults } from "./SurveyResults";
 
 function StatRow({ label, value, of, color }: { label: string; value: number; of?: string; color?: string }) {
   return (
@@ -95,6 +97,19 @@ export function StatsPanel({
     document.addEventListener("visibilitychange", onVisible);
     return () => { live = false; clearInterval(timer); document.removeEventListener("visibilitychange", onVisible); };
   }, [api]);
+  // Survey reports (schema 39): every answer is downloaded, so refresh less often (30s).
+  const [surveys, setSurveys] = useState<SurveyReport[]>([]);
+  useEffect(() => {
+    if (!api || typeof api.surveyReport !== "function") return;
+    let live = true;
+    const load = () => { api.surveyReport().then((r) => { if (live) setSurveys(r); }, () => { /* ignore a transient read */ }); };
+    load();
+    const timer = setInterval(load, 30_000);
+    const onVisible = () => { if (document.visibilityState === "visible") load(); };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => { live = false; clearInterval(timer); document.removeEventListener("visibilitychange", onVisible); };
+  }, [api]);
+
   // A free-text question's single "text" bucket in the tallies would just repeat the count.
   const textPollIds = useMemo(() => new Set(textAnswers.map((t) => t.pollId)), [textAnswers]);
 
@@ -187,6 +202,8 @@ export function StatsPanel({
           ))}
         </div>
       )}
+
+      <SurveyResults reports={surveys} />
 
       {textAnswers.length > 0 && (
         <div className="flex flex-col gap-4" data-testid="poll-text-answers">

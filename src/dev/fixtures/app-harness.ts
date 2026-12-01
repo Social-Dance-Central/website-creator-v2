@@ -10,6 +10,7 @@
 
 import type { Page, Section } from "@/types";
 import { FAKE_APP_ORIGIN, FAKE_BACKEND_URL, FAKE_PUSH_PUBLIC_KEY } from "@/dev/fake-festival-backend";
+import { buildSurveyDemo } from "@/dev/fixtures/survey-demo";
 
 /**
  * App-mode harness: append `?app=1` to turn the sample into a festival app with
@@ -106,6 +107,8 @@ export function applyAppHarness(page: Page): Page {
     node("health", "Physio, Health & Safety", 3),
     node("merch", "Buy Merch", 4, { navigation_mode: "external", content: { external_url: "https://example.com/merch" } }),
     node("venue", "Venue", 5),
+    // `&survey=1`: a Feedback page with a Survey section (survey-demo.ts).
+    ...(search.get("survey") != null ? buildSurveyDemo() : []),
   ];
   // `?notifications=1`: the Notifications plugin pointed at the fake festival backend
   // (installed by the harness, see fake-festival-backend.ts) so the Notifications

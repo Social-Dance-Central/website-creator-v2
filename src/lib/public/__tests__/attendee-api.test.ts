@@ -409,6 +409,24 @@ describe("points pool calls (schema 35)", () => {
     expect(JSON.parse(calls[0]?.body ?? "{}")).toEqual({ p_poll_id: "feedback", p_answer: "More bachata sensual!" });
   });
 
+  it("submits a survey and reports the team that earned the points", async () => {
+    const { api, calls } = signedIn(() => json({ status: "submitted", team: "Eledancers", points: 1 }));
+    await expect(api.submitSurvey("bb26", { overall: 5 })).resolves.toEqual({ status: "submitted", team: "Eledancers", points: 1 });
+    expect(calls[0]).toMatchObject({ method: "POST", url: "/rest/v1/rpc/submit_survey" });
+    expect(JSON.parse(calls[0]?.body ?? "{}")).toEqual({ p_survey_id: "bb26", p_answers: { overall: 5 } });
+  });
+
+  it("reads where the attendee stands with a survey", async () => {
+    const { api, calls } = signedIn(() => json({ status: "no_pass", team: null, points: 1 }));
+    await expect(api.surveyStatus("bb26")).resolves.toEqual({ status: "no_pass", team: null, points: 1 });
+    expect(calls[0]).toMatchObject({ method: "POST", url: "/rest/v1/rpc/survey_status" });
+  });
+
+  it("surfaces a refused survey submission", async () => {
+    const { api } = signedIn(() => json({ message: "survey_closed" }, 400));
+    await expect(api.submitSurvey("bb26", { a: 1 })).rejects.toThrow("survey_closed");
+  });
+
   it("surfaces the server error code when an answer is refused (e.g. no_pass)", async () => {
     const { api } = signedIn(() => json({ message: "no_pass" }, 400));
     await expect(api.answerPoll("p", "o")).rejects.toThrow("no_pass");

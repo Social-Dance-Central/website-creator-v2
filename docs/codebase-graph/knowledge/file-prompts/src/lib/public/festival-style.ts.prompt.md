@@ -89,6 +89,7 @@
 - <- src/components/public/sections/schedule/ScheduleSessionDialog.tsx (imports, medium)
 - <- src/components/public/sections/schedule/ShareScheduleDialog.tsx (imports, medium)
 - <- src/components/public/sections/SessionListSection.tsx (imports, medium)
+- <- src/components/public/sections/SurveySection.tsx (imports, medium)
 - <- src/components/public/sections/TeamsSection.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

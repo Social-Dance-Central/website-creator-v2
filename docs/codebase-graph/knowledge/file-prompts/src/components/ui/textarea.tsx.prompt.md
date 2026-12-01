@@ -60,6 +60,8 @@
 - <- src/components/editor/section-editors/ScriptEditor.tsx::ScriptEditor (calls, medium)
 - <- src/components/editor/section-editors/ShortcodeEditor.tsx::ShortcodeEditor (calls, medium)
 - <- src/components/editor/section-editors/StoreEditor.tsx::StoreEditor (calls, medium)
+- <- src/components/editor/section-editors/SurveyEditor.tsx::LinesField (calls, medium)
+- <- src/components/editor/section-editors/SurveyEditor.tsx::SurveyEditor (calls, medium)
 - <- src/components/editor/section-editors/TicketTailorEditor.tsx::TicketTailorEditor (calls, medium)
 - <- src/components/editor/section-editors/VideoEditor.tsx::VideoEditor (calls, medium)
 - <- src/components/editor/shared/ButtonConfigEditor.tsx::ButtonConfigEditor (calls, medium)
@@ -80,9 +82,7 @@
 - <- src/components/editor/section-editors/HtmlBlockEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/PollEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/ScriptEditor.tsx (imports, medium)
-- <- src/components/editor/section-editors/ShortcodeEditor.tsx (imports, medium)
-- <- src/components/editor/section-editors/StoreEditor.tsx (imports, medium)
-- …and 4 more — query the graph parts for the full list
+- …and 7 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

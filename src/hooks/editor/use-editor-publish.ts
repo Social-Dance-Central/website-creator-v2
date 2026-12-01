@@ -6,6 +6,7 @@ import { useExport } from "@/hooks/editor/use-export";
 import { useFestivalOrganizer } from "@/hooks/editor/use-festival-organizer";
 import { organizerErrorMessage } from "@/lib/editor/organizer-errors";
 import { collectPollOptionSyncs } from "@/lib/editor/poll-options-sync";
+import { collectSurveySyncs } from "@/lib/editor/survey-sync";
 import { getSupabaseClient } from "@/lib/supabase/client";
 import { awaitWithSignal } from "@/lib/operation-timeout";
 import {
@@ -236,6 +237,34 @@ export function useEditorPublish(store: EditorStoreApi) {
     }
   }, [store, organizerApi, organizerSession]);
 
+  // After a successful publish, push each survey's settings (points, open) and definition to
+  // the festival backend: submit_survey enforces them and the admin report reads the
+  // definition. Same organizer-session gate as the points pool.
+  const syncSurveys = useCallback(async () => {
+    const surveys = collectSurveySyncs(store.getState().page?.sections);
+    if (surveys.length === 0) return;
+    if (!organizerApi || !organizerSession) {
+      toast.message(i18nextEditor.t("Survey not activated"), {
+        description: i18nextEditor.t(
+          "Sign in to the festival under Notifications, then publish again, so the survey accepts answers.",
+        ),
+      });
+      return;
+    }
+    try {
+      for (const survey of surveys) {
+        await organizerApi.saveSurvey(survey.surveyId, survey);
+      }
+      toast.success(i18nextEditor.t("Survey activated"), {
+        description: i18nextEditor.t("The survey is live in the app."),
+      });
+    } catch (err) {
+      toast.error(i18nextEditor.t("Couldn't activate the survey"), {
+        description: organizerErrorMessage(err, i18nextEditor.t("Please try publishing again.")),
+      });
+    }
+  }, [store, organizerApi, organizerSession]);
+
   useEffect(() => {
     if (status === "done") {
       // The site now carries every blog change (BlogPanel's "publish to update" note).
@@ -245,13 +274,14 @@ export function useEditorPublish(store: EditorStoreApi) {
         description: i18nextEditor.t("May take up to 2 min to go live."),
       });
       void syncPollPoints();
+      void syncSurveys();
     } else if (status === "failed") {
       toast.error(i18nextEditor.t("Publish failed"), {
         description: exportError?.trim()
           || i18nextEditor.t("Something went wrong while publishing. Please try again."),
       });
     }
-  }, [status, result, exportError, syncPollPoints]);
+  }, [status, result, exportError, syncPollPoints, syncSurveys]);
 
   return { handlePublish, isPublishing: isSavingForPublish || isExporting, isMonitoringPaused, exportError, checkAgain };
 }

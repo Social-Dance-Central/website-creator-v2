@@ -45,6 +45,7 @@ const SECTION_EDITORS = {
   [SECTION_TYPE.APP_HIGHLIGHT]: lazyWithReload(() => import("./AppHighlightEditor")),
   [SECTION_TYPE.SPOTIFY]: lazyWithReload(() => import("./SpotifyEditor")),
   [SECTION_TYPE.POLL]: lazyWithReload(() => import("./PollEditor")),
+  [SECTION_TYPE.SURVEY]: lazyWithReload(() => import("./SurveyEditor")),
   // section-scaffold:editor-registry
 } satisfies Record<EditableSectionType, RegisteredEditor>;
 
