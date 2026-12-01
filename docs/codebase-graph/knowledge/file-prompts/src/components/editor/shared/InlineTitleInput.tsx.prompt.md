@@ -45,6 +45,7 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/FooterLinksEditor.tsx::FooterLinksEditor (calls, medium)
+- <- src/components/editor/panels/HeroSlidesEditor.tsx::HeroSlidesEditor (calls, medium)
 - <- src/components/editor/panels/schedule/ScheduleArtistsGroup.tsx::ArtistsGroupBody (calls, medium)
 - <- src/components/editor/panels/schedule/ScheduleStructureGroups.tsx::CategoriesGroupBody (calls, medium)
 - <- src/components/editor/panels/schedule/ScheduleStructureGroups.tsx::DaysGroupBody (calls, medium)
@@ -59,6 +60,7 @@
 - <- src/components/editor/section-editors/SessionListEditor.tsx::SessionListEditor (calls, medium)
 - <- src/components/editor/section-editors/TestimonialsEditor.tsx::TestimonialsEditor (calls, medium)
 - <- src/components/editor/panels/FooterLinksEditor.tsx (imports, medium)
+- <- src/components/editor/panels/HeroSlidesEditor.tsx (imports, medium)
 - <- src/components/editor/panels/schedule/ScheduleArtistsGroup.tsx (imports, medium)
 - <- src/components/editor/panels/schedule/ScheduleStructureGroups.tsx (imports, medium)
 - <- src/components/editor/panels/schedule/ScheduleTeamsGroup.tsx (imports, medium)

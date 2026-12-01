@@ -6,7 +6,7 @@
   "path": "src/lib/public/hero-visibility.ts",
   "purpose": "Single source of truth for whether the built-in page hero renders any VISIBLE content, so callers can treat an effectively-empty hero (e.g. show_hero_section undefined but every display flag off) the same as a hidden one — skip the hero and flush the first section under the navbar instead of leaving an empty band. Sub-flag defaults mirror HeroSection.tsx exactly.",
   "confidence": "verified",
-  "reviewed_hash": "153d214037b0",
+  "reviewed_hash": "1dfc33492f52",
   "symbols": {
     "heroHasMedia": {
       "purpose": "True when a hero background image/video is configured on the RAW page.hero_* fields (not effectiveColors, which has a banner fallback). Only feeds the media-card path, which D1 excludes from visibility.",
@@ -31,10 +31,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/hero-visibility.ts" language="ts" blast_radius="medium" current_hash="153d214037b0" review_status="verified">
+<file_context path="src/lib/public/hero-visibility.ts" language="ts" blast_radius="medium" current_hash="1dfc33492f52" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Carousel posters (hero_background_type "carousel" with a non-blank slide image) count as visible hero content: unlike a decorative background (D1), the posters carry the event's title and dates.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -43,6 +44,7 @@
 - [fn] nonEmpty — Guard: true only when a value is a string with non-whitespace content (rejects empty/whitespace text/media fields). [verified]
 - [fn] heroLogoOf (exported) — The logo the page hero shows: the home-page-only `hero_logo` when set, else the main `logo` (shown everywhere else). [docstring]
 - [fn] heroHasMedia — True when a hero background image/video is configured on the RAW page.hero_* fields (not effectiveColors, which has a banner fallback). Only feeds the media-card path, which D1 excludes from visibility. [verified]
+- [fn] heroShowsCarousel — Whether the hero shows its poster carousel: the posters carry the event's own title/dates (they are content, not decoration), so they always count as visible. [docstring]
 - [fn] heroHasVisibleButtons — True when at least one hero CTA button would render (show_hero_buttons !== false AND a non-empty main/secondary/cta3/cta4 label). Mirrors HeroSection's button build. [verified]
 - [fn] heroHasContentBelowLogo (exported) — True when the hero renders text or buttons below its logo (title, tagline, location, dates or a CTA). [docstring]
 - [fn] isHeroEffectivelyVisible (exported) — False when show_hero_section === false OR every content sub-flag is off/empty (the hero would be a full-height empty band); true otherwise. D1: a decorative image/video with no text does NOT count as visible — the single tuning point is the commented clause. [verified]
@@ -87,6 +89,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/public/hero/__tests__/hero-carousel.test.tsx
 - src/lib/public/__tests__/hero-visibility.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

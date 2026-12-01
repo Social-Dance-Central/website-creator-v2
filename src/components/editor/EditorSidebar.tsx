@@ -92,6 +92,10 @@ function heroMediaSummary(page: Page): string {
   // Hero effects merged into Hero media — the summary carries both (e.g.
   // "Image · 0px blur"), per the control-set decision.
   const type = page.hero_background_type ?? "image";
+  if (type === "carousel") {
+    const images = (page.hero_slides ?? []).filter((slide) => slide.image.trim() !== "").length;
+    return i18nextEditor.t("Carousel · {{n}} images", { n: images });
+  }
   const base = type === "video"
     ? (page.hero_video ? i18nextEditor.t("Video") : i18nextEditor.t("None"))
     : (page.hero_image ? i18nextEditor.t("Image") : i18nextEditor.t("None"));

@@ -60,6 +60,7 @@
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/AppPageTitle.tsx::AppPageTitle (calls, medium)
 - <- src/components/public/CardGridRow.tsx::CardGridRow (calls, medium)
+- <- src/components/public/hero/HeroSection.tsx::HeroSection (calls, medium)
 - <- src/components/public/hero/HeroTextContent.tsx::HeroTextContent (calls, medium)
 - <- src/components/public/hero/layouts/CenteredLayout.tsx::CenteredLayout (calls, medium)
 - <- src/components/public/hero/layouts/LeftLayout.tsx::LeftLayout (calls, medium)
@@ -73,6 +74,7 @@
 - <- src/lib/public/rich-text.ts::richTextHtml (calls, medium)
 - <- src/components/public/AppPageTitle.tsx (imports, medium)
 - <- src/components/public/CardGridRow.tsx (imports, medium)
+- <- src/components/public/hero/HeroSection.tsx (imports, medium)
 - <- src/components/public/hero/HeroTextContent.tsx (imports, medium)
 - <- src/components/public/hero/layouts/CenteredLayout.tsx (imports, medium)
 - <- src/components/public/hero/layouts/LeftLayout.tsx (imports, medium)

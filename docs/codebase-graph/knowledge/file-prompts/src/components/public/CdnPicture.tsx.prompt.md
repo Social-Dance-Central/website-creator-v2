@@ -46,8 +46,10 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/public/hero/HeroCarousel.tsx::HeroCarousel (calls, medium)
 - <- src/components/public/sections/EnhancedGallerySection.tsx::EnhancedGallerySection (calls, medium)
 - <- src/components/public/sections/ImageSection.tsx::ImageSection (calls, medium)
+- <- src/components/public/hero/HeroCarousel.tsx (imports, medium)
 - <- src/components/public/sections/EnhancedGallerySection.tsx (imports, medium)
 - <- src/components/public/sections/ImageSection.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->

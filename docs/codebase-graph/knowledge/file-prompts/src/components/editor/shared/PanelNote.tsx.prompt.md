@@ -59,6 +59,7 @@
 - <- src/components/editor/panels/ContentPanel.tsx::HeroMainFields (calls, medium)
 - <- src/components/editor/panels/FooterInfoEditor.tsx::FooterInfoEditor (calls, medium)
 - <- src/components/editor/panels/FooterInfoEditor.tsx::OpeningHoursField (calls, medium)
+- <- src/components/editor/panels/HeroSlidesEditor.tsx::HeroSlidesEditor (calls, medium)
 - <- src/components/editor/panels/LanguageEditor.tsx::LanguageEditor (calls, medium)
 - <- src/components/editor/panels/LanguageSwitcherAppearance.tsx::LanguageSwitcherAppearance (calls, medium)
 - <- src/components/editor/panels/notifications/Announcements.tsx::Compose (calls, medium)
@@ -86,8 +87,7 @@
 - <- src/components/editor/panels/schedule/SessionDetail.tsx::SessionDetail (calls, medium)
 - <- src/components/editor/panels/sections/background-group.tsx::buildBackgroundGroup (calls, medium)
 - <- src/components/editor/panels/sections/SectionGroupList.tsx::SectionGroupList (calls, medium)
-- <- src/components/editor/panels/SectionsPanel.tsx::SectionsPanel (calls, medium)
-- …and 61 more — query the graph parts for the full list
+- …and 63 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

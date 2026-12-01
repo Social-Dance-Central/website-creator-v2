@@ -31,7 +31,7 @@ const READ_BY_EXPORTED_SITE = [
   "id", "slug", "title", "tagline", "location_text", "start_date", "end_date", "attributes", "logo",
   "hero_logo", "favicon", "banner", "hero_image", "hero_image_focal", "hero_image_mobile",
   "hero_image_mobile_focal", "hero_video", "hero_video_poster", "hero_video_poster_focal",
-  "hero_image_alt", "hero_background_type", "hero_background_fixed", "hero_layout",
+  "hero_image_alt", "hero_background_type", "hero_background_fixed", "hero_slides", "hero_layout",
   "hero_height", "show_hero_section", "show_hero_scroll_indicator", "hero_scroll_icon", "show_media_card",
   "show_hero_logo", "show_hero_title", "show_hero_tagline", "show_hero_location", "show_hero_dates",
   "hero_blur", "hero_overlay_opacity", "hero_shadow_enabled", "hero_shadow_intensity", "hero_title_color",

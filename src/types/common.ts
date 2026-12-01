@@ -2,6 +2,7 @@ import type { z } from "zod";
 import type {
   socialLinkSchema,
   footerLinkSchema,
+  heroSlideSchema,
   galleryImageSchema,
   downloadFileSchema,
   formFieldSchema,
@@ -26,6 +27,7 @@ import type {
 
 export type SocialLink = z.infer<typeof socialLinkSchema>;
 export type FooterLink = z.infer<typeof footerLinkSchema>;
+export type HeroSlide = z.infer<typeof heroSlideSchema>;
 export type GalleryImage = z.infer<typeof galleryImageSchema>;
 export type DownloadFile = z.infer<typeof downloadFileSchema>;
 export type FormField = z.infer<typeof formFieldSchema>;

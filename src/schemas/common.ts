@@ -26,6 +26,13 @@ export const footerLinkSchema = z.object({
   target: z.string(),
 }).loose();
 
+/** One poster in the page hero's carousel (`hero_background_type: "carousel"`). */
+export const heroSlideSchema = z.object({
+  id: z.string(),
+  image: z.string(),
+  alt: z.string().optional(),
+}).loose();
+
 export const galleryImageSchema = z.object({
   id: z.string().optional(),
   url: z.string(),
