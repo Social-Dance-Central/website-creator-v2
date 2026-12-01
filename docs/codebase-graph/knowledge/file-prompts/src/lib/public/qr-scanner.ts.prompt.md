@@ -6,7 +6,7 @@
   "path": "src/lib/public/qr-scanner.ts",
   "purpose": "Run a fast camera QR scanner for the management screen: rear camera + autofocus + torch, native BarcodeDetector first then jsQR in a Web Worker (synchronous same-thread decode as fallback), cadence-capped decode loop (skippable while inactive), repeat suppression, read feedback.",
   "confidence": "verified",
-  "reviewed_hash": "3e52af5a1a68",
+  "reviewed_hash": "f2a30bc08a3d",
   "symbols": {
     "cameraError": {
       "purpose": "Map a getUserMedia/play DOMException name to a QrCameraError reason.",
@@ -23,19 +23,20 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/qr-scanner.ts" language="ts" blast_radius="medium" current_hash="3e52af5a1a68" review_status="verified">
+<file_context path="src/lib/public/qr-scanner.ts" language="ts" blast_radius="medium" current_hash="f2a30bc08a3d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Only decodes text; meaning (wristband id) is parseWristbandScan's job. Must be started from a user gesture (camera + AudioContext). One decode in flight at a time, and no more than one per `decodeIntervalMs` (default 80ms, ~12fps): the camera still shows every frame, but the CPU-bound decoder is capped so sustained scanning does not heat the phone into thermal/Low-Power throttling — pass 0 to decode every frame. On iOS (no native detector) jsQR runs in a Web Worker (`qr-worker.ts`): `jsqrWorkerDecoder` grabs each frame's pixels on the main thread and transfers the buffer to the worker, so the decode (hundreds of ms on a slow phone) never freezes the preview; `makeJsqrDecoder` picks the worker, or the synchronous `jsqrDecoder` when `Worker` is missing OR the worker fails its startup ping (chunk not cached at the door / browser choked). `stop()` disposes the decoder (terminating the worker). `active()` (optional) gates decoding: when it returns false (e.g. a result sheet is up) the loop keeps running but skips the decode, so reads resume instantly without burning CPU on discarded frames. A native detector that throws 3× in a row is swapped for jsQR at runtime (a success resets the count). Frames are skipped while the system holds the camera (track muted); `unmute` plays a paused element again. `signal` aborts a start still opening the camera: the stream is released before it touches `video`; aborting later stops the scanner. The worker (jsQR bundled in) and the fallback jsQR chunk load lazily, runtime-cached by the app service worker.
+Only decodes text; meaning (wristband id) is parseWristbandScan's job. Must be started from a user gesture (camera + AudioContext). One decode in flight at a time, and no more than one per `decodeIntervalMs` (default 80ms, ~12fps): the camera still shows every frame, but the CPU-bound decoder is capped so sustained scanning does not heat the phone into thermal/Low-Power throttling — pass 0 to decode every frame. On iOS (no native detector) jsQR runs in a Web Worker (`qr-worker.ts`): `jsqrWorkerDecoder` grabs each frame's pixels on the main thread and transfers the buffer to the worker, so the decode (hundreds of ms on a slow phone) never freezes the preview; `makeJsqrDecoder` picks the worker, or the synchronous `jsqrDecoder` when `Worker` is missing OR the worker fails its startup ping (chunk not cached at the door / browser choked). `stop()` disposes the decoder (terminating the worker). `active()` (optional) gates decoding: when it returns false (e.g. a result sheet is up) the loop keeps running but skips the decode, so reads resume instantly without burning CPU on discarded frames. Every decoder (native included) gets only the part of the frame the `object-cover` element shows, downscaled to `maxSide` into one reused canvas (`drawVisibleFrame`); an element with no layout size takes the whole frame. Never hand `BarcodeDetector.detect` the video: Chrome then copies the full camera frame per decode (~12/s), and that churn made the Android preview lag within a minute with no scan at all. A native detector that throws 3× in a row is swapped for jsQR at runtime (a success resets the count). Frames are skipped while the system holds the camera (track muted); `unmute` plays a paused element again. `signal` aborts a start still opening the camera: the stream is released before it touches `video`; aborting later stops the scanner. The worker (jsQR bundled in) and the fallback jsQR chunk load lazily, runtime-cached by the app service worker.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [class] QrCameraError (exported) — Camera failure typed by cause (unsupported/denied/not_found/in_use/failed) so the UI can phrase it. [verified]
+- [fn] drawVisibleFrame — Draw the part of the camera frame the viewer actually shows into `canvas`, its longest side at most `maxSide`. [docstring]
 - [fn] nativeDecoder — The native detector when the browser has one that handles QR codes. [docstring]
-- [fn] jsqrDecoder — jsQR over a downscaled frame; `maxSide` bounds the per-frame cost on slow phones. [docstring]
+- [fn] jsqrDecoder — jsQR over the downscaled visible frame; `maxSide` bounds the per-frame cost on slow phones. [docstring]
 - [fn] jsqrWorkerDecoder — jsQR in a Web Worker: the main thread grabs the frame's pixels and transfers them in; the decode runs off-thread, so a slow phone's long decode never freezes the preview. [docstring]
 - [fn] makeJsqrDecoder — The off-thread jsQR decoder when the platform allows it, else the synchronous one. [docstring]
 - [fn] cameraError — Map a getUserMedia/play DOMException name to a QrCameraError reason. [verified]

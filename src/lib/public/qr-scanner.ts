@@ -12,7 +12,11 @@
  * the worker chunk has not been cached yet. The cadence cap (`decodeIntervalMs`)
  * bounds how often either jsQR path runs so sustained scanning does not peg the
  * CPU, heat the phone and — after a few minutes, or sooner in Low Power Mode —
- * throttle the whole device. A read at ~12 fps is plenty at the door. The worker
+ * throttle the whole device. A read at ~12 fps is plenty at the door. Every
+ * decoder, the native one included, gets only the part of the frame the viewer
+ * shows, downscaled into one reused canvas (`drawVisibleFrame`): handing the
+ * native detector the video itself copies the whole camera frame on every decode,
+ * and that churn made the preview lag within a minute on Android. The worker
  * and jsQR load lazily as their own chunk, cached by the service worker. Rear
  * camera, continuous autofocus, torch when the device has one, and a short
  * vibration + beep on a read so staff need not look at the screen. Repeats of
@@ -44,7 +48,7 @@ export interface QrScannerOptions {
   repeatDelayMs?: number;
   /** Vibrate + beep on each accepted read. Default true. */
   feedback?: boolean;
-  /** Longest side of the frame handed to the JS decoder. Default 640. */
+  /** Longest side of the (visible part of the) frame handed to a decoder, native or JS. Default 640. */
   maxSide?: number;
   /**
    * Shortest gap between decode attempts, in ms. Caps how hard the decoder works
@@ -104,18 +108,58 @@ interface Decoder {
   dispose?(): void;
 }
 
-/** The native detector when the browser has one that handles QR codes. */
-async function nativeDecoder(): Promise<Decoder | null> {
+/**
+ * Draw the part of the camera frame the viewer actually shows into `canvas`, its
+ * longest side at most `maxSide`. The element shows the video `object-cover`, so a
+ * portrait stream in a square box loses its top and bottom: only what staff aim at is
+ * decoded, and every frame handed to a decoder stays small. An element not laid out
+ * (no size) takes the whole frame. Null while the video has no frame yet.
+ */
+function drawVisibleFrame(video: HTMLVideoElement, canvas: HTMLCanvasElement, context: CanvasRenderingContext2D, maxSide: number): { width: number; height: number } | null {
+  const sourceWidth = video.videoWidth;
+  const sourceHeight = video.videoHeight;
+  if (!sourceWidth || !sourceHeight) return null;
+  let cropWidth = sourceWidth;
+  let cropHeight = sourceHeight;
+  const boxWidth = video.clientWidth;
+  const boxHeight = video.clientHeight;
+  if (boxWidth > 0 && boxHeight > 0) {
+    const box = boxWidth / boxHeight;
+    if (sourceWidth / sourceHeight > box) cropWidth = sourceHeight * box;
+    else cropHeight = sourceWidth / box;
+  }
+  const scale = Math.min(1, maxSide / Math.max(cropWidth, cropHeight));
+  const width = Math.max(1, Math.round(cropWidth * scale));
+  const height = Math.max(1, Math.round(cropHeight * scale));
+  if (canvas.width !== width || canvas.height !== height) {
+    canvas.width = width;
+    canvas.height = height;
+  }
+  context.drawImage(video, (sourceWidth - cropWidth) / 2, (sourceHeight - cropHeight) / 2, cropWidth, cropHeight, 0, 0, width, height);
+  return { width, height };
+}
+
+/**
+ * The native detector when the browser has one that handles QR codes. It is handed a
+ * small canvas of the visible frame (drawVisibleFrame), reused every time, never the
+ * video itself: given the video, Chrome copies the whole camera frame (~3.7 MB at
+ * 720p) on every decode, ~12 times a second, and that churn made the preview lag
+ * within a minute on Android even with no scan at all.
+ */
+async function nativeDecoder(maxSide: number): Promise<Decoder | null> {
   const Ctor = (globalThis as { BarcodeDetector?: BarcodeDetectorCtor }).BarcodeDetector;
   if (!Ctor) return null;
   try {
     const formats = await Ctor.getSupportedFormats();
     if (!formats.includes("qr_code")) return null;
     const detector = new Ctor({ formats: ["qr_code"] });
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("2d", { alpha: false });
     return {
       engine: "native",
       async decode(video) {
-        const codes = await detector.detect(video);
+        if (context && !drawVisibleFrame(video, canvas, context, maxSide)) return null;
+        const codes = await detector.detect(context ? canvas : video);
         const hit = codes.find((c) => typeof c.rawValue === "string" && c.rawValue.length > 0);
         return hit ? hit.rawValue : null;
       },
@@ -125,7 +169,7 @@ async function nativeDecoder(): Promise<Decoder | null> {
   }
 }
 
-/** jsQR over a downscaled frame; `maxSide` bounds the per-frame cost on slow phones. */
+/** jsQR over the downscaled visible frame; `maxSide` bounds the per-frame cost on slow phones. */
 async function jsqrDecoder(maxSide: number): Promise<Decoder> {
   const jsQR = (await import("jsqr")).default as unknown as JsQr;
   const canvas = document.createElement("canvas");
@@ -134,17 +178,9 @@ async function jsqrDecoder(maxSide: number): Promise<Decoder> {
   return {
     engine: "jsqr",
     decode(video) {
-      const sourceWidth = video.videoWidth;
-      const sourceHeight = video.videoHeight;
-      if (!sourceWidth || !sourceHeight) return Promise.resolve(null);
-      const scale = Math.min(1, maxSide / Math.max(sourceWidth, sourceHeight));
-      const width = Math.max(1, Math.round(sourceWidth * scale));
-      const height = Math.max(1, Math.round(sourceHeight * scale));
-      if (canvas.width !== width || canvas.height !== height) {
-        canvas.width = width;
-        canvas.height = height;
-      }
-      context.drawImage(video, 0, 0, width, height);
+      const frame = drawVisibleFrame(video, canvas, context, maxSide);
+      if (!frame) return Promise.resolve(null);
+      const { width, height } = frame;
       const image = context.getImageData(0, 0, width, height);
       const code = jsQR(image.data, width, height, { inversionAttempts: "dontInvert" });
       return Promise.resolve(code && code.data ? code.data : null);
@@ -209,17 +245,10 @@ async function jsqrWorkerDecoder(maxSide: number): Promise<Decoder | null> {
   return {
     engine: "jsqr",
     decode(video) {
-      const sourceWidth = video.videoWidth;
-      const sourceHeight = video.videoHeight;
-      if (!sourceWidth || !sourceHeight || pending) return Promise.resolve(null);
-      const scale = Math.min(1, maxSide / Math.max(sourceWidth, sourceHeight));
-      const width = Math.max(1, Math.round(sourceWidth * scale));
-      const height = Math.max(1, Math.round(sourceHeight * scale));
-      if (canvas.width !== width || canvas.height !== height) {
-        canvas.width = width;
-        canvas.height = height;
-      }
-      context.drawImage(video, 0, 0, width, height);
+      if (pending) return Promise.resolve(null);
+      const frame = drawVisibleFrame(video, canvas, context, maxSide);
+      if (!frame) return Promise.resolve(null);
+      const { width, height } = frame;
       const image = context.getImageData(0, 0, width, height);
       return new Promise<string | null>((resolve) => {
         let done = false;
@@ -390,7 +419,7 @@ export async function startQrScanner(options: QrScannerOptions): Promise<QrScann
 
   let decoder: Decoder;
   try {
-    decoder = (await nativeDecoder()) ?? (await makeJsqrDecoder(maxSide));
+    decoder = (await nativeDecoder(maxSide)) ?? (await makeJsqrDecoder(maxSide));
   } catch (error) {
     stop();
     throw error instanceof QrCameraError ? error : new QrCameraError("unsupported", "This browser cannot decode QR codes.");
