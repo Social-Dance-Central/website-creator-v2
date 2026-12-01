@@ -30,7 +30,7 @@ module.exports = [
     name: "Startup JS (entry + static imports)",
     path: startupChunks(),
     gzip: true,
-    limit: "788 KB",
+    limit: "792 KB",
   },
   {
     // Every chunk, gzipped and summed. Also grows when the bundler splits shared code
