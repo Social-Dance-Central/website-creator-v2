@@ -68,7 +68,7 @@ export function HeroSlidesEditor({ page, storeApi }: HeroSlidesEditorProps) {
   return (
     <div className="space-y-2">
       <PanelNote>
-        {t("Each image is shown whole and they change every few seconds. The hero buttons show below the images; the title and dates are not shown on top, so put them in the image.")}
+        {t("The images change every few seconds behind the hero's logo, title and buttons. The hero spans the full width and takes the first image's height, so a poster shows whole; hide the title and tagline in Main hero section if the images already carry them.")}
       </PanelNote>
       <ChromeItemList
         items={slides}

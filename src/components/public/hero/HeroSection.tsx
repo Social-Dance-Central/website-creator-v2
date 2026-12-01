@@ -3,8 +3,6 @@ import { toCSS } from "@/lib/colors";
 import { toPlainText } from "@/lib/public/rich-text";
 import { heroHasContentBelowLogo, heroLogoOf } from "@/lib/public/hero-visibility";
 import { cdnImage, handleImgVariantError, imgVariantRecoveryRef } from "@/lib/public/image-cdn";
-import { SafeHtml } from "@/components/shared/SafeHtml";
-import { parseSimpleMarkdown } from "@/lib/public/simple-markdown";
 import { ctaResolutionSections, useCtaAnchorProps } from "@/lib/public/cta-link";
 import { usePublicStyles } from "@/hooks/public/use-public-styles";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
@@ -313,28 +311,7 @@ export function HeroSection({
     />
   ) : null;
 
-  // Poster carousel: the posters carry their own title/dates/venue, so they are shown
-  // whole and replace the layout. The title stays as screen-reader text (the page's
-  // canonical heading) and the hero buttons sit below the posters.
-  const carouselSlides = bgType === "carousel" ? usableHeroSlides(page.hero_slides) : [];
-  const carouselNode = carouselSlides.length > 0 ? (
-    // No top padding: the navbar is in the page flow (sticky), and the padding the other
-    // layouts keep is hidden behind their full-bleed background — here it would be a gap.
-    <section className="relative pb-10 overflow-hidden" data-testid="hero-carousel">
-      {page.title && (
-        <SafeHtml as={titleAs} html={parseSimpleMarkdown(page.title)} className="sr-only" />
-      )}
-      <HeroCarousel
-        slides={carouselSlides}
-        fallbackAlt={toPlainText(page.title) || t("chromeHeroImage", lang)}
-      />
-      {heroButtons.some((b) => b.label) && (
-        <div className="relative z-10 container mx-auto px-6 mt-6">{ctaNodeCentered}</div>
-      )}
-    </section>
-  ) : null;
-
-  const layoutNode = carouselNode ?? ((): React.ReactNode => {
+  const renderLayout = (backgroundNode: React.ReactNode, heightClass: string): React.ReactNode => {
   switch (heroLayout) {
     case "centered":
       return (
@@ -460,7 +437,27 @@ export function HeroSection({
     default:
       return null;
   }
-  })();
+  };
+
+  // Image carousel: the images rotate as the hero background and the chosen layout
+  // (logo, title, tagline, info, buttons — each behind its own toggle) sits on top.
+  // The hero takes the first image's height at full width (HeroCarousel's sizer), so
+  // the layout fills that box instead of the hero-height min-height. Not for the
+  // "minimal" layout (it has no media) or a hero without its own background.
+  const carouselSlides = bgType === "carousel" && showBackground && heroLayout !== "minimal"
+    ? usableHeroSlides(page.hero_slides)
+    : [];
+  const layoutNode = carouselSlides.length > 0 ? (
+    <HeroCarousel
+      slides={carouselSlides}
+      fallbackAlt={toPlainText(page.title) || t("chromeHeroImage", lang)}
+      overlayOpacity={page.hero_overlay_opacity ?? 50}
+      overlayColor={toCSS(effectiveColors.heroOverlay)}
+      blur={page.hero_blur ?? 0}
+    >
+      {(carouselBackground) => renderLayout(carouselBackground, "flex-1")}
+    </HeroCarousel>
+  ) : renderLayout(backgroundNode, heightClass);
 
   // Language picker in the "hero" position — rendered below the hero content, layout-agnostic
   // (previously only wired into the centered layout, so it silently vanished on other layouts).

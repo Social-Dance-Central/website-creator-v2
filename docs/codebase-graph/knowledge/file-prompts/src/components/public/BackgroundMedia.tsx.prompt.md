@@ -56,11 +56,13 @@ Replaces the two divergent mechanisms this repo used to carry an image backgroun
 - <- src/components/public/CardGridRow.tsx::CardGridRow (calls, medium)
 - <- src/components/public/FooterSection.tsx::FooterSection (calls, medium)
 - <- src/components/public/hero/HeroBackground.tsx::HeroBackground (calls, medium)
+- <- src/components/public/hero/HeroCarousel.tsx::HeroCarousel (calls, medium)
 - <- src/components/public/SectionWrapper.tsx::SectionWrapper (calls, medium)
 - <- src/components/public/BottomCTA.tsx (imports, medium)
 - <- src/components/public/CardGridRow.tsx (imports, medium)
 - <- src/components/public/FooterSection.tsx (imports, medium)
 - <- src/components/public/hero/HeroBackground.tsx (imports, medium)
+- <- src/components/public/hero/HeroCarousel.tsx (imports, medium)
 - <- src/components/public/SectionWrapper.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
