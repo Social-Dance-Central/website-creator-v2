@@ -54,6 +54,7 @@ The types and pure predicates every editor consumer imports: `editor-store.ts` r
 - <- src/components/editor/panels/EffectsEditor.tsx::EffectsEditor (calls, medium)
 - <- src/components/editor/panels/FootbarEditor.tsx::FootbarEditor (calls, medium)
 - <- src/components/editor/panels/FooterLinksEditor.tsx::FooterLinksEditor (calls, medium)
+- <- src/components/editor/panels/HeroSlidesEditor.tsx::HeroSlidesEditor (calls, medium)
 - <- src/components/editor/panels/MediaMigrationSection.tsx::MediaMigrationSection (calls, medium)
 - <- src/components/editor/panels/NavbarEditor.tsx::NavbarEditor (calls, medium)
 - <- src/components/editor/panels/pages/page-node-presentation.ts::moveTo (calls, medium)
@@ -79,8 +80,7 @@ The types and pure predicates every editor consumer imports: `editor-store.ts` r
 - <- src/components/editor/panels/TypographyEditor.tsx::TypographyEditor (calls, medium)
 - <- src/components/editor/SaveRecovery.tsx::NavigationGuard (calls, medium)
 - <- src/components/editor/shared/EditorLanguageChip.tsx::EditorLanguageChip (calls, medium)
-- <- src/hooks/editor/use-before-unload.ts::useBeforeUnload (calls, medium)
-- …and 16 more — query the graph parts for the full list
+- …and 17 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

@@ -94,6 +94,7 @@
 <!-- AUTO:BEGIN test-files -->
 - src/components/public/__tests__/cta-hero-parity.test.tsx
 - src/components/public/__tests__/site-chrome-i18n.test.tsx
+- src/components/public/hero/__tests__/hero-carousel.test.tsx
 - src/components/public/hero/__tests__/hero-cta-page-link.test.tsx
 - src/components/public/hero/__tests__/hero-logo.test.tsx
 - src/components/public/hero/__tests__/hero-text-colors.test.tsx

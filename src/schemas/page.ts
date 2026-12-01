@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { sectionSchema, unknownSectionSchema, quarantinedSectionSchema } from "./section";
-import { socialLinkSchema, footerLinkSchema, focalPointSchema, openingHoursRowSchema } from "./common";
+import { socialLinkSchema, footerLinkSchema, heroSlideSchema, focalPointSchema, openingHoursRowSchema } from "./common";
 import { translationSchema } from "./translation";
 import { COLOR_TOKENS } from "@shared/color-tokens";
 import { APP_PLUGIN_FIELDS, type AppPluginField } from "@shared/app-plugins";
@@ -91,6 +91,12 @@ export const pageSchema = z.object({
    * (not `background-attachment: fixed`, which iOS ignores), so it also works on iOS.
    */
   hero_background_fixed: z.boolean().optional(),
+  /**
+   * Posters for the hero carousel, shown in order when `hero_background_type` is
+   * "carousel". Each poster is shown whole (never cropped) and the slides rotate;
+   * the hero's buttons sit below them and its title stays as screen-reader text.
+   */
+  hero_slides: z.array(heroSlideSchema).optional(),
   hero_layout: z.enum(["centered", "split", "left", "right", "stacked", "minimal"]).optional(),
   hero_height: z.string().optional(),
   show_hero_section: z.boolean().optional(),

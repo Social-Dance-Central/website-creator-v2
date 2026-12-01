@@ -37,6 +37,13 @@ function heroHasMedia(page: Page): boolean {
   );
 }
 
+/** Whether the hero shows its poster carousel: the posters carry the event's own
+ *  title/dates (they are content, not decoration), so they always count as visible. */
+function heroShowsCarousel(page: Page): boolean {
+  return page.hero_background_type === "carousel"
+    && (page.hero_slides ?? []).some((slide) => nonEmpty(slide.image));
+}
+
 /** Whether at least one hero CTA button would render (mirrors HeroSection.tsx:88,100-107). */
 function heroHasVisibleButtons(page: Page): boolean {
   const showHeroButtons = page.show_hero_buttons ?? true;
@@ -91,6 +98,7 @@ export function isHeroEffectivelyVisible(page: Page): boolean {
     showLocation ||
     showDates ||
     showMediaCard ||
+    heroShowsCarousel(page) ||
     heroHasVisibleButtons(page)
     // Product decision (D1): a decorative full-bleed background image/video with NO
     // text/buttons does NOT count as visible — such a hero collapses so the first

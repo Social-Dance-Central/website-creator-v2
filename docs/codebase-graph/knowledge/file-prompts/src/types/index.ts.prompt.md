@@ -64,6 +64,7 @@
 - <- src/components/editor/panels/FootbarEditor.tsx (imports, medium)
 - <- src/components/editor/panels/FooterInfoEditor.tsx (imports, medium)
 - <- src/components/editor/panels/FooterLinksEditor.tsx (imports, medium)
+- <- src/components/editor/panels/HeroSlidesEditor.tsx (imports, medium)
 - <- src/components/editor/panels/LanguageEditor.tsx (imports, medium)
 - <- src/components/editor/panels/LanguageSwitcherAppearance.tsx (imports, medium)
 - <- src/components/editor/panels/MediaMigrationSection.tsx (imports, medium)
@@ -78,8 +79,7 @@
 - <- src/components/editor/panels/pages/SortablePageRow.tsx (imports, medium)
 - <- src/components/editor/panels/pages/use-page-actions.ts (imports, medium)
 - <- src/components/editor/panels/pages/use-page-tree.ts (imports, medium)
-- <- src/components/editor/panels/schedule/SchedulePanel.tsx (imports, medium)
-- …and 157 more — query the graph parts for the full list
+- …and 159 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -194,6 +194,7 @@
 - src/components/public/__tests__/ssg-hydration.test.tsx
 - src/components/public/blog/__tests__/BlogPostCard.test.tsx
 - src/components/public/blog/__tests__/BlogPostCta.test.tsx
+- src/components/public/hero/__tests__/hero-carousel.test.tsx
 - src/components/public/hero/__tests__/hero-cta-page-link.test.tsx
 - src/components/public/hero/__tests__/hero-logo.test.tsx
 - src/components/public/hero/__tests__/hero-mobile-image.test.tsx
