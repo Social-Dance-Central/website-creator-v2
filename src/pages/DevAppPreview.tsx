@@ -9,8 +9,9 @@
  * sign-in sheet; any emailed code signs in) and
  * `&reminder_in=N` to bookmark a session starting in N minutes. `&fresh=1` forgets this
  * browser's inbox markers, shown reminders and attendee sign-in first, so the badge and banner show again.
- * `&survey=live` shows only the demo Survey section, answerable (sign-in sheet, survey_status,
- * submit_survey) against the fake backend, since this harness has no sub-page routes.
+ * `&survey=live` shows only the demo Survey section, answerable without signing in (anonymous
+ * session; survey_status, submit_survey) against the fake backend, since this harness has
+ * no sub-page routes.
  * Gated behind `import.meta.env.DEV` in App.tsx; never reachable in production.
  */
 import { useLayoutEffect, useState } from "react";
@@ -60,6 +61,7 @@ export default function DevAppPreview() {
           closingTitle={DEMO_SURVEY_CONTENT.closing_title}
           closing={DEMO_SURVEY_CONTENT.closing}
           rewardNote={DEMO_SURVEY_CONTENT.reward_note}
+          points={DEMO_SURVEY_CONTENT.points}
           backend={{ url: FAKE_BACKEND_URL, anonKey: "sb_publishable_dev-harness" }}
           accountsEnabled
         />

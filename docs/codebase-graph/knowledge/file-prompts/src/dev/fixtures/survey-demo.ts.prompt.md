@@ -6,7 +6,7 @@
   "path": "src/dev/fixtures/survey-demo.ts",
   "purpose": "Dev-only survey fixture: a Feedback page with a demo survey covering every question kind (&survey=1), the content used by /dev/app?survey=live, and a made-up survey report for /dev/manage. Fictional content.",
   "confidence": "heuristic",
-  "reviewed_hash": "deeb2219333e",
+  "reviewed_hash": "6bb07753ed01",
   "symbols": {
     "buildSurveyDemo": {
       "purpose": "The Feedback page node and its survey section.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/dev/fixtures/survey-demo.ts" language="ts" blast_radius="medium" current_hash="deeb2219333e" review_status="verified">
+<file_context path="src/dev/fixtures/survey-demo.ts" language="ts" blast_radius="medium" current_hash="6bb07753ed01" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

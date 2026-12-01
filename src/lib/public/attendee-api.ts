@@ -115,12 +115,14 @@ export interface PollOwnAnswer {
   explanation?: string;
 }
 
-/** The server's answer to a survey submission (`submit_survey`, schema 39): the team that
- *  earned the points (null = no team) and how many. `already` = submitted before. */
+/** The server's answer to a survey submission (`submit_survey`, schema 40): the team that
+ *  earned the points (null = none) and how many — 0 unless a signed-in account with a pass
+ *  submitted for the first time (`counted`). `already` = this session submitted before. */
 export interface SurveySubmitResult {
   status: "submitted" | "already";
   team: string | null;
   points: number;
+  counted: boolean;
 }
 
 /** The team and points of a survey submission (never the answers). */
@@ -129,9 +131,9 @@ interface SurveyTeamPoints {
   points: number;
 }
 
-/** Where the attendee stands with one survey (`survey_status`, schema 39). */
+/** Where the attendee's session stands with one survey (`survey_status`, schema 40). */
 export interface SurveyStatus extends SurveyTeamPoints {
-  status: "open" | "submitted" | "closed" | "no_pass";
+  status: "open" | "submitted" | "closed";
 }
 
 function surveySubmissionOf(b: Record<string, unknown>): SurveyTeamPoints {
@@ -841,9 +843,9 @@ export function createAttendeeApi(backend: AppBackendPublic, deps: Deps = {}) {
     },
 
     /**
-     * Submit a survey (schema 39). Account-only AND pass-linked server-side
-     * (`submit_survey`); once per account. The answers are stored WITHOUT the author and the
-     * submission earns the attendee's team the survey's points on the survey's own tally.
+     * Submit a survey (schema 40). Any attendee session — anonymous or a signed-in account —
+     * once per session (`submit_survey`). The answers are stored WITHOUT the author; only a
+     * signed-in account with a linked pass earns its team the survey's points, the first time.
      */
     async submitSurvey(surveyId: string, answers: Record<string, unknown>): Promise<SurveySubmitResult> {
       const { status, body } = await authed("/rest/v1/rpc/submit_survey", {
@@ -855,13 +857,13 @@ export function createAttendeeApi(backend: AppBackendPublic, deps: Deps = {}) {
         const code = typeof b.message === "string" ? b.message : "";
         throw new AttendeeApiError(status, code || "Could not send the survey.");
       }
-      return { status: b.status === "already" ? "already" : "submitted", ...surveySubmissionOf(b) };
+      const tp = surveySubmissionOf(b);
+      return { status: b.status === "already" ? "already" : "submitted", ...tp, counted: typeof b.counted === "boolean" ? b.counted : tp.points > 0 };
     },
 
     /**
-     * Where the signed-in attendee stands with one survey (schema 39), checked before they
-     * start: `open` (with the team that would earn the points), `submitted` (with what it
-     * earned), `closed`, or `no_pass` (link a pass first).
+     * Where this session stands with one survey (schema 40), checked before a signed-in
+     * attendee starts: `open`, `submitted` (with what it earned) or `closed`.
      */
     async surveyStatus(surveyId: string): Promise<SurveyStatus> {
       const { status, body } = await authed("/rest/v1/rpc/survey_status", {
@@ -870,7 +872,7 @@ export function createAttendeeApi(backend: AppBackendPublic, deps: Deps = {}) {
       });
       const b = (typeof body === "object" && body !== null ? body : {}) as Record<string, unknown>;
       if (status !== 200) throw new AttendeeApiError(status, "Could not load the survey.");
-      const s = b.status === "submitted" || b.status === "closed" || b.status === "no_pass" ? b.status : "open";
+      const s = b.status === "submitted" || b.status === "closed" ? b.status : "open";
       return { status: s, ...surveySubmissionOf(b) };
     },
 

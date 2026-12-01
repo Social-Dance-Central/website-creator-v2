@@ -6,7 +6,7 @@
   "path": "src/components/public/manage/SurveyResults.tsx",
   "purpose": "Surveys block of the /manage Stats tab: per published survey the response count, team points from submissions, per-question summary (choice counts, N/A-free averages, NPS) and a CSV download, from the anonymous survey_report.",
   "confidence": "heuristic",
-  "reviewed_hash": "9bcda005c549",
+  "reviewed_hash": "9e9f1bcc616b",
   "symbols": {
     "average": {
       "purpose": "Formats an average to one decimal, or a dash when there is none.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/SurveyResults.tsx" language="tsx" blast_radius="medium" current_hash="9bcda005c549" review_status="verified">
+<file_context path="src/components/public/manage/SurveyResults.tsx" language="tsx" blast_radius="medium" current_hash="9e9f1bcc616b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

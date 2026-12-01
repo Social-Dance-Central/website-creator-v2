@@ -1,7 +1,7 @@
 /**
  * @file SurveyResults.tsx
  * @description The "Surveys" block of the admin Stats tab (/manage): for each published
- * survey (festival schema 39) the response count, the team points its submissions earned
+ * survey (festival schemas 39–40) the response count, the team points its counted submissions earned
  * (the survey's own tally, e.g. towards next year), a per-question summary — choice counts,
  * 1–5 averages with N/A left out, NPS (% promoters 9–10 minus % detractors 0–6) — and a CSV
  * download with one column per question and per matrix row. The answers are anonymous: the
@@ -98,6 +98,7 @@ function SurveyCard({ report }: { report: SurveyReport }) {
         </button>
       </div>
       <h4 className="mt-2 text-sm font-semibold uppercase tracking-wide text-muted-foreground">{text("statsSurveyTeamPoints")}</h4>
+      <p className="text-sm text-muted-foreground">{text("statsSurveyCounted", { count: report.counted })}</p>
       <ul className="divide-y divide-border">
         {report.teams.map((t) => (
           <li key={t.team ?? "-"} className="flex items-baseline justify-between gap-3 py-2">

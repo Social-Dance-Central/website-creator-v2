@@ -78,6 +78,8 @@ export function installFakeFestivalBackend(): () => void {
     await new Promise((r) => setTimeout(r, 300));
     const method = init?.method ?? "GET";
     const body = typeof init?.body === "string" ? (JSON.parse(init.body) as Record<string, unknown>) : {};
+    // The anonymous session the app opens for a visitor who never signed in.
+    if (url.includes("/auth/v1/signup")) return json({ access_token: "dev-anon", refresh_token: "dev-anon", expires_in: 3600, user: { id: "dev-anon-user" } });
     if (url.includes("/auth/v1/otp")) return json({});
     if (url.includes("/auth/v1/verify")) return json({ access_token: "dev", refresh_token: "dev", expires_in: 3600, user: { id: FAKE_USER_ID, email: body.email, user_metadata: {} } });
     if (url.includes("/auth/v1/logout")) return json({});
@@ -98,14 +100,17 @@ export function installFakeFestivalBackend(): () => void {
         emails_changed: 0, bad_emails: 0, accounts_linked: rows.some((r) => r.holder_email) ? 1 : 0, accounts_ambiguous: 0, skipped: 0, skipped_rows: [],
       });
     }
-    // Surveys (schema 39): the attendee is on the Piroufae with a pass; one submission each.
+    // Surveys (schema 40): the attendee is on the Piroufae with a pass; one submission per session.
+    // An anonymous visitor (token "dev-anon") answers without earning the point.
+    const anonymousCaller = new Headers(init?.headers).get("Authorization") === "Bearer dev-anon";
     if (url.includes("/rest/v1/rpc/survey_status")) {
-      return json(surveySubmitted ? { status: "submitted", team: "Piroufae", points: 1 } : { status: "open", team: "Piroufae", points: 1 });
+      return json(surveySubmitted ? { status: "submitted", team: "Piroufae", points: 1 } : { status: "open", team: null, points: 1 });
     }
     if (url.includes("/rest/v1/rpc/submit_survey")) {
       const already = surveySubmitted;
       surveySubmitted = true;
-      return json({ status: already ? "already" : "submitted", team: "Piroufae", points: 1 });
+      if (anonymousCaller) return json({ status: already ? "already" : "submitted", team: null, points: 0, counted: false });
+      return json({ status: already ? "already" : "submitted", team: "Piroufae", points: 1, counted: !already });
     }
     if (url.includes("/rest/v1/rpc/my_festival_pass")) return json(passState(false));
     if (url.includes("/rest/v1/rpc/choose_my_ticket")) {

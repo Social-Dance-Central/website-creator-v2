@@ -410,15 +410,15 @@ describe("points pool calls (schema 35)", () => {
   });
 
   it("submits a survey and reports the team that earned the points", async () => {
-    const { api, calls } = signedIn(() => json({ status: "submitted", team: "Eledancers", points: 1 }));
-    await expect(api.submitSurvey("bb26", { overall: 5 })).resolves.toEqual({ status: "submitted", team: "Eledancers", points: 1 });
+    const { api, calls } = signedIn(() => json({ status: "submitted", team: "Eledancers", points: 1, counted: true }));
+    await expect(api.submitSurvey("bb26", { overall: 5 })).resolves.toEqual({ status: "submitted", team: "Eledancers", points: 1, counted: true });
     expect(calls[0]).toMatchObject({ method: "POST", url: "/rest/v1/rpc/submit_survey" });
     expect(JSON.parse(calls[0]?.body ?? "{}")).toEqual({ p_survey_id: "bb26", p_answers: { overall: 5 } });
   });
 
   it("reads where the attendee stands with a survey", async () => {
-    const { api, calls } = signedIn(() => json({ status: "no_pass", team: null, points: 1 }));
-    await expect(api.surveyStatus("bb26")).resolves.toEqual({ status: "no_pass", team: null, points: 1 });
+    const { api, calls } = signedIn(() => json({ status: "closed", team: null, points: 0 }));
+    await expect(api.surveyStatus("bb26")).resolves.toEqual({ status: "closed", team: null, points: 0 });
     expect(calls[0]).toMatchObject({ method: "POST", url: "/rest/v1/rpc/survey_status" });
   });
 

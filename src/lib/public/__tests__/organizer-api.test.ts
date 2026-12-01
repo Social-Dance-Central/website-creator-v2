@@ -335,7 +335,7 @@ describe("attendees", () => {
     ]));
     const api = createOrganizerApi(backend, { fetch: fn });
     expect(await api.surveyReport()).toEqual([{
-      surveyId: "bb26", title: "Feedback", points: 1, open: true, definition: { steps: [] }, submissions: 2,
+      surveyId: "bb26", title: "Feedback", points: 1, open: true, definition: { steps: [] }, submissions: 2, counted: 2,
       teams: [{ team: "Eledancers", submissions: 1, points: 1 }, { team: null, submissions: 1, points: 1 }],
       responses: [{ overall: 5 }, { overall: 3 }],
     }]);

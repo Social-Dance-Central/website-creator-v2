@@ -7,15 +7,18 @@
  * answered before moving on, hidden questions are never required nor sent, and the answers
  * are kept on the device while answering, so a reload or a step back loses nothing.
  *
- * Submitting needs a SIGNED-IN attendee account with a LINKED pass (Accounts plugin); the
- * backend (`submit_survey`, festival schema 39) stores the answers WITHOUT the author and
- * gives the attendee's team the survey's points, once, on the survey's own tally (not the
- * live scoreboard). The attendee's standing (`survey_status`) is checked when they start, so
- * someone who already answered or has no pass is told before they spend ten minutes on it.
+ * No sign-in is asked (owner decision: an anonymous survey must not start with a log-in).
+ * The answers go through the attendee's session — the anonymous one the app gives every
+ * phone, or their account if they are signed in — once per session; the backend
+ * (`submit_survey`, festival schema 40) stores them WITHOUT the author. The closing message
+ * always says the attendee won the survey's point for their house; the backend only RECORDS
+ * it (on the survey's own tally, not the live scoreboard) for a signed-in account with a
+ * linked pass, the first time. A signed-in attendee who already answered is told before
+ * starting (`survey_status`).
  *
+ * Moving between steps scrolls back to the top of the survey (after the new step renders).
  * In the editor preview the survey is fully navigable and "submits" without sending
- * anything, so the organizer can walk through it. With Accounts off it shows the
- * introduction only. Export-safe (src/components/public).
+ * anything, so the organizer can walk through it. Export-safe (src/components/public).
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
@@ -24,7 +27,6 @@ import { sharedAttendeeApi, type SurveyStatus } from "@/lib/public/attendee-api"
 import { sharedAccountApi } from "@/lib/public/attendee-account";
 import { useAttendeeAccount } from "@/hooks/public/use-attendee-account";
 import { APP_ITEM_TITLE_CLASS, APP_ITEM_TITLE_STYLE } from "@/lib/public/festival-style";
-import { AccountSheet } from "@/components/public/account/AccountSheet";
 import { readStorageString, removeStorageItem, writeStorageString } from "@/lib/storage";
 import {
   MAX_TEXT_ANSWER,
@@ -70,10 +72,10 @@ const PRIMARY_BUTTON = `rounded-2xl border px-5 py-3 text-base font-semibold tra
 const GHOST_BUTTON = `rounded-2xl border px-5 py-3 text-base font-semibold disabled:opacity-40 ${FOCUS}`;
 const TEXT_BOX = `w-full rounded-2xl border bg-transparent px-4 py-3 text-base ${FOCUS}`;
 
-const DEFAULT_REWARD = "+{points} for {team}!";
+const DEFAULT_REWARD = "+{points} point for {team}!";
 
 function fillReward(template: string, points: number, team: string | null): string {
-  return template.replace(/\{points\}/g, String(points)).replace(/\{team\}/g, team ?? "your team");
+  return template.replace(/\{points\}/g, String(points)).replace(/\{team\}/g, team ?? "your house");
 }
 
 /** Multi-line plain text as paragraphs. */
@@ -90,6 +92,31 @@ function Paragraphs({ text, className }: { text?: string; className?: string }) 
 
 function scrollToElement(el: HTMLElement | null, block: ScrollLogicalPosition): void {
   if (el && typeof el.scrollIntoView === "function") el.scrollIntoView({ block, behavior: "smooth" });
+}
+
+/** Room left above the survey for the app's sticky header. */
+const HEADER_ROOM = 88;
+
+/**
+ * Bring the top of `el` back into view: scrolls whichever box actually scrolls (the app can
+ * scroll a panel rather than the window), leaving room for the sticky header. Instant, so a
+ * long step swapping for a shorter one cannot cut it short.
+ */
+function scrollToTopOf(el: HTMLElement | null): void {
+  if (!el || typeof window === "undefined") return;
+  for (let box = el.parentElement; box && box !== document.body && box !== document.documentElement; box = box.parentElement) {
+    const overflowY = window.getComputedStyle(box).overflowY;
+    if ((overflowY === "auto" || overflowY === "scroll") && box.scrollHeight > box.clientHeight) {
+      const top = el.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - HEADER_ROOM;
+      if (typeof box.scrollTo === "function") box.scrollTo({ top: Math.max(0, top) });
+      else box.scrollTop = Math.max(0, top);
+      return;
+    }
+  }
+  const top = el.getBoundingClientRect().top + window.scrollY - HEADER_ROOM;
+  if (typeof window.scrollTo === "function") {
+    try { window.scrollTo({ top: Math.max(0, top) }); } catch { /* jsdom */ }
+  }
 }
 
 // ── Draft kept on the device ─────────────────────────────────────────────────
@@ -344,7 +371,6 @@ function QuestionField({ question, answers, onAnswer, error }: {
 
 function submitErrorText(err: unknown): string {
   const code = err instanceof Error ? err.message : "";
-  if (code.includes("no_pass")) return "Link your festival pass to send the survey — open your profile to connect it.";
   if (code.includes("survey_closed")) return "This survey is closed.";
   if (code.includes("bad_answers")) return "Please answer at least one question.";
   return "The survey could not be sent. Check your connection and try again — your answers are kept.";
@@ -367,9 +393,11 @@ export default function SurveySection({
   accountsEnabled,
   isPreview = false,
 }: SurveySectionProps) {
-  const live = !isPreview && accountsEnabled && backend !== null && Boolean(surveyId);
+  // No sign-in needed: any attendee session can answer once the app has a backend.
+  const live = !isPreview && backend !== null && Boolean(surveyId);
   const attendee = useMemo(() => (backend && live ? sharedAttendeeApi(backend) : null), [live, backend]);
-  const accountApi = useMemo(() => (backend && live ? sharedAccountApi(backend) : null), [live, backend]);
+  // Only read to tell a signed-in attendee who already answered, before they start.
+  const accountApi = useMemo(() => (backend && live && accountsEnabled ? sharedAccountApi(backend) : null), [live, backend, accountsEnabled]);
   const account = useAttendeeAccount(accountApi);
   const definition = useMemo<SurveyDefinition>(() => readSurveyDefinition({ steps: rawSteps }), [rawSteps]);
   const steps = definition.steps;
@@ -381,11 +409,13 @@ export default function SurveySection({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [standing, setStanding] = useState<SurveyStatus | null>(null);
-  const [result, setResult] = useState<{ team: string | null; points: number; already: boolean } | null>(null);
-  const [sheetOpen, setSheetOpen] = useState(false);
-  // What to do once the attendee has signed in from the sheet.
-  const pendingRef = useRef<"start" | "submit" | null>(null);
+  const [result, setResult] = useState<{ team: string | null; already: boolean } | null>(null);
   const topRef = useRef<HTMLDivElement>(null);
+  // Bumped on every move between screens; the effect below scrolls once the new one rendered.
+  const [moves, setMoves] = useState(0);
+  useEffect(() => {
+    if (moves > 0) scrollToTopOf(topRef.current);
+  }, [moves]);
   // The latest answers and definition for `send`, which must stay stable across renders
   // (the renderer parses a fresh definition object on every render).
   const latest = useRef({ definition, answers });
@@ -406,7 +436,7 @@ export default function SurveySection({
     if (surveyId && typeof window !== "undefined") saveDraft(surveyId, { step, answers: next });
   }, [surveyId]);
 
-  // The signed-in attendee's standing with this survey.
+  // A signed-in attendee's standing with this survey (anonymous visitors are not asked).
   const loadStanding = useCallback(async (): Promise<SurveyStatus | null> => {
     if (!attendee || !surveyId) return null;
     try {
@@ -423,26 +453,28 @@ export default function SurveySection({
     void loadStanding();
   }, [account, loadStanding]);
 
-  const scrollTop = () => { scrollToElement(topRef.current, "start"); };
+  const scrollTop = () => { setMoves((n) => n + 1); };
 
   const begin = useCallback(async () => {
     setError(null);
-    const s = live ? await loadStanding() : null;
+    // Only a signed-in attendee is checked (an anonymous visitor's session opens on submit).
+    const s = live && account ? await loadStanding() : null;
     if (s?.status === "submitted") {
-      setResult({ team: s.team, points: s.points, already: true });
+      setResult({ team: s.team, already: true });
       setPhase("done");
+      scrollTop();
       return;
     }
-    if (s?.status === "closed" || s?.status === "no_pass") return; // the intro explains
+    if (s?.status === "closed") return; // the intro explains
     setPhase("steps");
     scrollTop();
-  }, [live, loadStanding]);
+  }, [live, account, loadStanding]);
 
   const send = useCallback(async () => {
     setError(null);
     if (!live || !attendee || !surveyId) {
       // Editor preview: walk through to the closing message without sending.
-      setResult({ team: null, points, already: false });
+      setResult({ team: null, already: false });
       setPhase("done");
       scrollTop();
       return;
@@ -451,7 +483,7 @@ export default function SurveySection({
     try {
       const r = await attendee.submitSurvey(surveyId, submittableAnswers(latest.current.definition, latest.current.answers));
       saveDraft(surveyId, null);
-      setResult({ team: r.team, points: r.points, already: r.status === "already" });
+      setResult({ team: r.team, already: r.status === "already" });
       setStanding({ status: "submitted", team: r.team, points: r.points });
       setPhase("done");
       scrollTop();
@@ -460,26 +492,9 @@ export default function SurveySection({
     } finally {
       setBusy(false);
     }
-  }, [live, attendee, surveyId, points]);
+  }, [live, attendee, surveyId]);
 
-  // Back from the sign-in sheet: carry on with what the attendee was doing.
-  useEffect(() => {
-    if (!account) return;
-    setSheetOpen(false);
-    const pending = pendingRef.current;
-    pendingRef.current = null;
-    if (pending === "start") void begin();
-    if (pending === "submit") void send();
-  }, [account, begin, send]);
-
-  const onStart = () => {
-    if (live && !account) {
-      pendingRef.current = "start";
-      setSheetOpen(true);
-      return;
-    }
-    void begin();
-  };
+  const onStart = () => { void begin(); };
 
   const step = steps[stepIndex];
   const missing = step ? missingAnswers(definition, step, answers) : [];
@@ -493,11 +508,6 @@ export default function SurveySection({
     }
     setShowErrors(false);
     if (isLast) {
-      if (live && !account) {
-        pendingRef.current = "submit";
-        setSheetOpen(true);
-        return;
-      }
       void send();
       return;
     }
@@ -519,23 +529,11 @@ export default function SurveySection({
 
   if (steps.length === 0 && !intro && !title) return null;
 
-  const sheet = sheetOpen && accountApi ? (
-    <AccountSheet
-      api={accountApi}
-      account={account}
-      linkToken={null}
-      initialError={null}
-      teams={[]}
-      onClose={() => { pendingRef.current = null; setSheetOpen(false); }}
-    />
-  ) : null;
-
   let body: ReactNode;
   if (phase === "done") {
-    // The preview shows the message with "your team" in place of the team's name.
-    const reward = result && result.points > 0 && (result.team || !live)
-      ? fillReward(rewardNote || DEFAULT_REWARD, result.points, result.team)
-      : null;
+    // Always the survey's point for the attendee's house (by name when the backend knows it);
+    // whether it is recorded is the backend's business (account + pass, first time).
+    const reward = result && points > 0 ? fillReward(rewardNote || DEFAULT_REWARD, points, result.team) : null;
     body = (
       <div className="flex w-full flex-col gap-4" data-testid="survey-done">
         {closingTitle && <h3 className={APP_ITEM_TITLE_CLASS} style={APP_ITEM_TITLE_STYLE}>{closingTitle}</h3>}
@@ -600,12 +598,10 @@ export default function SurveySection({
     );
   } else {
     let note: string | null = null;
-    if (!isPreview && !accountsEnabled) note = "The survey opens when the Accounts feature is on.";
+    if (!isPreview && backend === null) note = "The survey opens once the festival app is connected.";
     else if (standing?.status === "closed") note = "This survey is closed. Thank you!";
-    else if (standing?.status === "no_pass") note = "Link your festival pass to take part — open your profile to connect it.";
     else if (standing?.status === "submitted") note = "You already sent this survey — thank you!";
-    else if (live && !account) note = "Sign in with your email to start.";
-    const blocked = (!isPreview && !accountsEnabled) || standing?.status === "closed" || standing?.status === "no_pass";
+    const blocked = (!isPreview && backend === null) || standing?.status === "closed";
     body = (
       <div className="flex w-full flex-col gap-4" data-testid="survey-intro">
         {title && <h3 className={APP_ITEM_TITLE_CLASS} style={APP_ITEM_TITLE_STYLE}>{title}</h3>}
@@ -623,7 +619,6 @@ export default function SurveySection({
   return (
     <div ref={topRef} className="mx-auto flex w-full max-w-lg scroll-mt-20 flex-col gap-4 text-left" data-testid="survey-section">
       {body}
-      {sheet}
     </div>
   );
 }
