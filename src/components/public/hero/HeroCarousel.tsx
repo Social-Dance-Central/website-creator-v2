@@ -1,36 +1,41 @@
 /**
  * @file HeroCarousel.tsx
- * @description The page hero's poster carousel (`hero_background_type: "carousel"`).
+ * @description The page hero's image carousel (`hero_background_type: "carousel"`):
+ * the images rotate as the hero BACKGROUND, and the hero's normal layout (logo,
+ * title, tagline, info, buttons — each still behind its own show/hide toggle) sits
+ * on top of them, exactly as over a single background image.
  *
- * Each slide is a poster that already carries its own title/dates/venue, so it is
- * shown WHOLE (never cropped) and always edge to edge: full width, natural height,
- * with no height cap (a cap letterboxed wide screens with empty side bands). The
- * slides are stacked in one CSS grid cell, so the block takes the height of the
- * tallest poster with no JS measuring (prerender-safe), and only the opacity of the
- * active slide changes (a crossfade).
+ * Sizing: the hero spans the full width and is as tall as the FIRST image at that
+ * width, so a poster shows whole, edge to edge. An invisible in-flow copy of the
+ * first image (same srcset as the visible layer, so the browser fetches it once)
+ * sets that height inside a one-cell CSS grid; the layout shares the cell and can
+ * still grow it when its content is taller (e.g. a long title on a phone), in which
+ * case the images cover-crop like any hero background. No JS measuring, so the
+ * prerendered HTML already has the right height.
  *
- * Moves on its own every {@link HERO_CAROUSEL_INTERVAL_MS}, and pauses while the
- * pointer is over it, while a control inside it has focus, and while the tab is
- * hidden. It never moves on its own when the visitor asks for reduced motion.
- * Arrows, dots and a horizontal swipe change the slide by hand. A single poster
- * renders as a plain image with no controls.
+ * Motion: crossfades every {@link HERO_CAROUSEL_INTERVAL_MS}; pauses while the
+ * pointer is over the hero, while focus is inside it and while the tab is hidden;
+ * never moves on its own with prefers-reduced-motion. Arrows (from the md breakpoint;
+ * on phones they would sit on the hero's buttons), dots and a horizontal swipe change
+ * the image by hand. A single image renders with no controls.
  */
 
-import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { BackgroundMedia } from "@/components/public/BackgroundMedia";
 import { CdnPicture } from "@/components/public/CdnPicture";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
 import { t, tf } from "@/lib/public/ui-strings";
 import type { HeroSlide } from "@/types";
 
-/** Time each poster stays up before the carousel moves on. */
+/** Time each image stays up before the carousel moves on. */
 export const HERO_CAROUSEL_INTERVAL_MS = 6000;
 
 /** Horizontal travel (px) that counts as a swipe. */
 const SWIPE_PX = 40;
 
-/** Candidate widths for a full-width poster, snapped onto the variant ladder. */
-const SLIDE_WIDTHS = [800, 1200, 1600, 2048, 2560];
+/** Same candidate widths as the single-image hero background (HeroBackground). */
+const HERO_WIDTHS = [1200, 1600, 2048, 2560];
 
 /** The slides that can render (an image URL is set). */
 export function usableHeroSlides(slides: readonly HeroSlide[] | undefined): HeroSlide[] {
@@ -45,11 +50,25 @@ function prefersReducedMotion(): boolean {
 
 interface HeroCarouselProps {
   slides: HeroSlide[];
-  /** Alt text for a poster that has none (the page title). */
+  /** Accessible name for the carousel and for an image with no description. */
   fallbackAlt: string;
+  /** Hero overlay over the images (0–100), as for a single background image. */
+  overlayOpacity: number;
+  overlayColor: string;
+  /** Hero background blur in px. */
+  blur: number;
+  /** Renders the hero layout with the given background node (images + controls). */
+  children: (backgroundNode: ReactNode) => ReactNode;
 }
 
-export function HeroCarousel({ slides, fallbackAlt }: HeroCarouselProps) {
+export function HeroCarousel({
+  slides,
+  fallbackAlt,
+  overlayOpacity,
+  overlayColor,
+  blur,
+  children,
+}: HeroCarouselProps) {
   const lang = usePublicLanguageCode();
   const count = slides.length;
   const [index, setIndex] = useState(0);
@@ -58,7 +77,7 @@ export function HeroCarousel({ slides, fallbackAlt }: HeroCarouselProps) {
   const [hidden, setHidden] = useState(false);
   const swipeStartX = useRef<number | null>(null);
 
-  // Slides removed in the editor: keep the index in range.
+  // Images removed in the editor: keep the index in range.
   const active = count > 0 ? index % count : 0;
 
   const go = useCallback((next: number) => {
@@ -76,12 +95,15 @@ export function HeroCarousel({ slides, fallbackAlt }: HeroCarouselProps) {
   const paused = hovered || focused || hidden;
   useEffect(() => {
     if (count < 2 || paused || prefersReducedMotion()) return;
-    // Re-armed on every slide change, so a manual change gives the new slide its full time.
+    // Re-armed on every change, so a manual change gives the new image its full time.
     const timer = window.setTimeout(() => { go(active + 1); }, HERO_CAROUSEL_INTERVAL_MS);
     return () => { window.clearTimeout(timer); };
   }, [active, count, paused, go]);
 
-  if (count === 0) return null;
+  const first = slides[0];
+  if (!first) return null;
+
+  const multi = count > 1;
 
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
     swipeStartX.current = e.clientX;
@@ -95,11 +117,80 @@ export function HeroCarousel({ slides, fallbackAlt }: HeroCarouselProps) {
     go(dx < 0 ? active + 1 : active - 1);
   };
 
-  const multi = count > 1;
+  const backgroundNode = (
+    <>
+      {slides.map((slide, i) => {
+        const isActive = i === active;
+        return (
+          <div
+            key={slide.id}
+            data-testid="hero-carousel-slide"
+            data-active={isActive ? "true" : "false"}
+            role={isActive ? "img" : undefined}
+            aria-label={isActive ? (slide.alt?.trim() || fallbackAlt) : undefined}
+            aria-hidden={isActive ? undefined : true}
+            className={`absolute inset-0 transition-opacity duration-700 ease-in-out motion-reduce:transition-none ${isActive ? "opacity-100" : "opacity-0"}`}
+          >
+            <BackgroundMedia
+              image={slide.image}
+              overlayOpacity={overlayOpacity}
+              overlayColor={overlayColor}
+              blur={blur}
+              zoom={blur > 0}
+              widths={HERO_WIDTHS}
+              displayWidth={2560}
+              sizes="100vw"
+              eager={i === 0}
+              placeholderColor="#1a0a2e"
+            />
+          </div>
+        );
+      })}
+
+      {multi && (
+        <>
+          <button
+            type="button"
+            onClick={() => { go(active - 1); }}
+            aria-label={t("chromeGalleryPrevious", lang)}
+            className="absolute left-2 top-1/2 z-20 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-sm transition-colors hover:bg-black/65 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:left-4 md:flex"
+          >
+            <ChevronLeft className="h-6 w-6" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={() => { go(active + 1); }}
+            aria-label={t("chromeGalleryNext", lang)}
+            className="absolute right-2 top-1/2 z-20 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-sm transition-colors hover:bg-black/65 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:right-4 md:flex"
+          >
+            <ChevronRight className="h-6 w-6" aria-hidden="true" />
+          </button>
+          {/* Bottom-right, clear of the hero's centred scroll arrow. */}
+          <div className="absolute bottom-2 right-2 z-20 flex gap-1 md:right-4">
+            {slides.map((slide, i) => (
+              <button
+                key={slide.id}
+                type="button"
+                onClick={() => { go(i); }}
+                aria-label={tf("chromeGalleryCounter", lang, { current: i + 1, total: count })}
+                aria-current={i === active ? "true" : undefined}
+                className="group flex h-8 w-8 items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              >
+                <span
+                  className={`block h-2.5 rounded-full shadow-[0_0_0_1px_rgba(0,0,0,0.3)] transition-all duration-300 ${i === active ? "w-6 bg-white" : "w-2.5 bg-white/45 group-hover:bg-white/75"}`}
+                />
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+    </>
+  );
 
   return (
     <div
-      className="relative w-full"
+      className="relative grid w-full touch-pan-y"
+      data-testid="hero-carousel"
       role={multi ? "region" : undefined}
       aria-roledescription={multi ? "carousel" : undefined}
       aria-label={multi ? fallbackAlt : undefined}
@@ -109,82 +200,26 @@ export function HeroCarousel({ slides, fallbackAlt }: HeroCarouselProps) {
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false);
       }}
+      onPointerDown={multi ? onPointerDown : undefined}
+      onPointerUp={multi ? onPointerUp : undefined}
+      onPointerCancel={() => { swipeStartX.current = null; }}
     >
-      <div
-        className="relative grid w-full touch-pan-y select-none"
-        onPointerDown={multi ? onPointerDown : undefined}
-        onPointerUp={multi ? onPointerUp : undefined}
-        onPointerCancel={() => { swipeStartX.current = null; }}
-      >
-        {slides.map((slide, i) => {
-          const isActive = i === active;
-          return (
-            <div
-              key={slide.id}
-              data-testid="hero-carousel-slide"
-              data-active={isActive ? "true" : "false"}
-              role={multi ? "group" : undefined}
-              aria-roledescription={multi ? "slide" : undefined}
-              aria-label={multi ? tf("chromeGalleryCounter", lang, { current: i + 1, total: count }) : undefined}
-              aria-hidden={isActive ? undefined : true}
-              className={`[grid-area:1/1] flex items-center justify-center transition-opacity duration-700 ease-in-out motion-reduce:transition-none ${isActive ? "opacity-100" : "pointer-events-none opacity-0"}`}
-            >
-              <CdnPicture
-                url={slide.image}
-                widths={SLIDE_WIDTHS}
-                displayWidth={2048}
-                sizes="100vw"
-                alt={slide.alt?.trim() || fallbackAlt}
-                loading={i === 0 ? "eager" : "lazy"}
-                fetchPriority={i === 0 ? "high" : undefined}
-                decoding="async"
-                draggable={false}
-                className="block h-auto w-full"
-              />
-            </div>
-          );
-        })}
-
-        {multi && (
-          <>
-            <button
-              type="button"
-              onClick={() => { go(active - 1); }}
-              aria-label={t("chromeGalleryPrevious", lang)}
-              className="absolute left-2 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-sm transition-colors hover:bg-black/65 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:left-4"
-            >
-              <ChevronLeft className="h-6 w-6" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              onClick={() => { go(active + 1); }}
-              aria-label={t("chromeGalleryNext", lang)}
-              className="absolute right-2 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-sm transition-colors hover:bg-black/65 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:right-4"
-            >
-              <ChevronRight className="h-6 w-6" aria-hidden="true" />
-            </button>
-          </>
-        )}
+      {/* Height setter: the first image at full width, invisible. */}
+      <div className="invisible pointer-events-none [grid-area:1/1]" aria-hidden="true" data-testid="hero-carousel-sizer">
+        <CdnPicture
+          url={first.image}
+          widths={HERO_WIDTHS}
+          displayWidth={2560}
+          sizes="100vw"
+          alt=""
+          loading="eager"
+          decoding="async"
+          className="block h-auto w-full"
+        />
       </div>
-
-      {multi && (
-        <div className="mt-4 flex justify-center gap-1">
-          {slides.map((slide, i) => (
-            <button
-              key={slide.id}
-              type="button"
-              onClick={() => { go(i); }}
-              aria-label={tf("chromeGalleryCounter", lang, { current: i + 1, total: count })}
-              aria-current={i === active ? "true" : undefined}
-              className="group flex h-8 w-8 items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-            >
-              <span
-                className={`block h-2.5 rounded-full transition-all duration-300 ${i === active ? "w-6 bg-white" : "w-2.5 bg-white/45 group-hover:bg-white/75"} shadow-[0_0_0_1px_rgba(0,0,0,0.3)]`}
-              />
-            </button>
-          ))}
-        </div>
-      )}
+      <div className="relative flex min-w-0 flex-col [grid-area:1/1]">
+        {children(backgroundNode)}
+      </div>
     </div>
   );
 }

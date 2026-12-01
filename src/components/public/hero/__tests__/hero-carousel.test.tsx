@@ -45,10 +45,19 @@ function setReducedMotion(reduce: boolean) {
   });
 }
 
-function activeIds(container: HTMLElement): string[] {
+/** Index of the active slide(s). */
+function activeIds(container: HTMLElement): number[] {
   return [...container.querySelectorAll<HTMLElement>("[data-testid='hero-carousel-slide']")]
-    .filter((el) => el.dataset.active === "true")
-    .map((el) => el.querySelector("img")?.getAttribute("alt") ?? "");
+    .map((el, i) => (el.dataset.active === "true" ? i : -1))
+    .filter((i) => i >= 0);
+}
+
+function renderCarousel(slides: HeroSlide[]) {
+  return render(
+    <HeroCarousel slides={slides} fallbackAlt="Fest" overlayOpacity={0} overlayColor="#000" blur={0}>
+      {(bg) => <section>{bg}<a href="#t">Over the images</a></section>}
+    </HeroCarousel>,
+  );
 }
 
 function Harness({ page }: { page: Page }) {
@@ -82,89 +91,110 @@ afterEach(() => {
 });
 
 describe("HeroCarousel", () => {
-  it("shows the first poster whole and moves on by itself", () => {
-    const { container } = render(<HeroCarousel slides={SLIDES} fallbackAlt="Fest" />);
-    expect(activeIds(container)).toEqual(["Festival A poster"]);
-    // Shown whole and edge to edge: full width, natural height, no height cap.
-    const imgClass = container.querySelector("img")?.className ?? "";
-    expect(imgClass).toContain("w-full");
-    expect(imgClass).toContain("h-auto");
-    expect(imgClass).not.toMatch(/max-h-|object-cover/);
+  it("rotates the images as a background behind the hero content", () => {
+    const { container } = renderCarousel(SLIDES);
+    expect(activeIds(container)).toEqual([0]);
+    expect(screen.getByRole("img", { name: "Festival A poster" })).toBeTruthy();
+    // Content renders over the images.
+    expect(screen.getByText("Over the images")).toBeTruthy();
+    // Each image is a cover background layer.
+    expect(container.querySelector("[data-testid='hero-carousel-slide'] img")?.className).toContain("object-cover");
 
     act(() => { vi.advanceTimersByTime(HERO_CAROUSEL_INTERVAL_MS); });
-    expect(activeIds(container)).toEqual(["Festival B poster"]);
+    expect(activeIds(container)).toEqual([1]);
+    expect(screen.getByRole("img", { name: "Festival B poster" })).toBeTruthy();
 
     act(() => { vi.advanceTimersByTime(HERO_CAROUSEL_INTERVAL_MS); });
-    expect(activeIds(container)).toEqual(["Festival A poster"]);
+    expect(activeIds(container)).toEqual([0]);
   });
 
-  it("changes slide with the arrows and dots", () => {
-    const { container } = render(<HeroCarousel slides={SLIDES} fallbackAlt="Fest" />);
+  it("sizes the hero by the first image at full width, never capped", () => {
+    const { container } = renderCarousel(SLIDES);
+    const sizer = container.querySelector("[data-testid='hero-carousel-sizer']");
+    expect(sizer?.className).toContain("invisible");
+    const img = sizer?.querySelector("img");
+    expect(img?.getAttribute("src")).toContain("poster-a.jpg");
+    expect(img?.className).toContain("w-full");
+    expect(img?.className).toContain("h-auto");
+    expect(img?.className ?? "").not.toMatch(/max-h-/);
+  });
+
+  it("changes image with the arrows and dots", () => {
+    const { container } = renderCarousel(SLIDES);
     fireEvent.click(screen.getByRole("button", { name: "Next image" }));
-    expect(activeIds(container)).toEqual(["Festival B poster"]);
+    expect(activeIds(container)).toEqual([1]);
     fireEvent.click(screen.getByRole("button", { name: "Previous image" }));
-    expect(activeIds(container)).toEqual(["Festival A poster"]);
+    expect(activeIds(container)).toEqual([0]);
     fireEvent.click(screen.getByRole("button", { name: "2 of 2" }));
-    expect(activeIds(container)).toEqual(["Festival B poster"]);
+    expect(activeIds(container)).toEqual([1]);
     expect(screen.getByRole("button", { name: "2 of 2" }).getAttribute("aria-current")).toBe("true");
   });
 
-  it("pauses while the pointer is over it", () => {
-    const { container } = render(<HeroCarousel slides={SLIDES} fallbackAlt="Fest" />);
+  it("pauses while the pointer is over the hero", () => {
+    const { container } = renderCarousel(SLIDES);
     fireEvent.mouseEnter(screen.getByRole("region"));
     act(() => { vi.advanceTimersByTime(HERO_CAROUSEL_INTERVAL_MS * 3); });
-    expect(activeIds(container)).toEqual(["Festival A poster"]);
+    expect(activeIds(container)).toEqual([0]);
     fireEvent.mouseLeave(screen.getByRole("region"));
     act(() => { vi.advanceTimersByTime(HERO_CAROUSEL_INTERVAL_MS); });
-    expect(activeIds(container)).toEqual(["Festival B poster"]);
+    expect(activeIds(container)).toEqual([1]);
   });
 
   it("never moves by itself when the visitor asks for reduced motion", () => {
     setReducedMotion(true);
-    const { container } = render(<HeroCarousel slides={SLIDES} fallbackAlt="Fest" />);
+    const { container } = renderCarousel(SLIDES);
     act(() => { vi.advanceTimersByTime(HERO_CAROUSEL_INTERVAL_MS * 3); });
-    expect(activeIds(container)).toEqual(["Festival A poster"]);
+    expect(activeIds(container)).toEqual([0]);
   });
 
-  it("changes slide on a horizontal swipe", () => {
-    const { container } = render(<HeroCarousel slides={SLIDES} fallbackAlt="Fest" />);
-    const track = container.querySelector("[data-testid='hero-carousel-slide']")!.parentElement!;
-    fireEvent.pointerDown(track, { clientX: 300 });
-    fireEvent.pointerUp(track, { clientX: 200 });
-    expect(activeIds(container)).toEqual(["Festival B poster"]);
-    // A small movement is a tap, not a swipe.
-    fireEvent.pointerDown(track, { clientX: 300 });
-    fireEvent.pointerUp(track, { clientX: 290 });
-    expect(activeIds(container)).toEqual(["Festival B poster"]);
+  it("changes image on a horizontal swipe, not on a tap", () => {
+    const { container } = renderCarousel(SLIDES);
+    const region = screen.getByRole("region");
+    fireEvent.pointerDown(region, { clientX: 300 });
+    fireEvent.pointerUp(region, { clientX: 200 });
+    expect(activeIds(container)).toEqual([1]);
+    fireEvent.pointerDown(region, { clientX: 300 });
+    fireEvent.pointerUp(region, { clientX: 290 });
+    expect(activeIds(container)).toEqual([1]);
   });
 
-  it("renders one poster with no controls", () => {
-    render(<HeroCarousel slides={[SLIDES[0]!]} fallbackAlt="Fest" />);
+  it("renders one image with no controls", () => {
+    renderCarousel([SLIDES[0]!]);
     expect(screen.queryByRole("button")).toBeNull();
     expect(screen.queryByRole("region")).toBeNull();
-    expect(screen.getByAltText("Festival A poster")).toBeTruthy();
+    expect(screen.getByRole("img", { name: "Festival A poster" })).toBeTruthy();
   });
 
-  it("falls back to the page title as alt text", () => {
-    render(<HeroCarousel slides={[{ id: "x", image: SLIDES[0]!.image }]} fallbackAlt="Fest" />);
-    expect(screen.getByAltText("Fest")).toBeTruthy();
+  it("falls back to the page title as the image description", () => {
+    renderCarousel([{ id: "x", image: SLIDES[0]!.image }]);
+    expect(screen.getByRole("img", { name: "Fest" })).toBeTruthy();
   });
 });
 
-describe("HeroSection — poster carousel", () => {
-  it("replaces the layout: posters, the title as screen-reader h1, and the buttons below", () => {
+describe("HeroSection — image carousel", () => {
+  it("keeps the layout over the images: logo/title/tagline toggles and buttons", () => {
     const { container } = render(<Harness page={carouselPage()} />);
     expect(container.querySelector("[data-testid='hero-carousel']")).not.toBeNull();
+    expect(container.querySelectorAll("[data-testid='hero-carousel-slide']")).toHaveLength(2);
     const h1 = container.querySelector("h1");
     expect(h1?.textContent).toBe("Bachata Festival");
-    expect(h1?.className).toContain("sr-only");
-    // Tagline is in the poster, not over it.
-    expect(container.textContent).not.toContain("A tagline");
-    expect(screen.getByText("Buy Ticket")).toBeTruthy();
-    expect(container.querySelectorAll("[data-testid='hero-carousel-slide']")).toHaveLength(2);
+    expect(h1?.className).not.toContain("sr-only");
+    expect(container.textContent).toContain("A tagline");
+    // The button is inside the hero section, on top of the images.
+    const section = container.querySelector("[data-testid='hero-carousel'] section");
+    expect(section?.textContent).toContain("Buy Ticket");
+    // The layout fills the image-sized box instead of the hero-height min-height.
+    expect(section?.className).toContain("flex-1");
+    expect(section?.className).not.toContain("min-h-screen");
   });
 
-  it("skips posters with no image and falls back to the normal layout when none is left", () => {
+  it("hides the title visually (still a heading) when the title toggle is off", () => {
+    const { container } = render(<Harness page={carouselPage({ show_hero_title: false, show_hero_tagline: false })} />);
+    expect(container.querySelector("h1")?.className).toContain("sr-only");
+    expect(screen.getByText("Buy Ticket")).toBeTruthy();
+  });
+
+  it("falls back to the normal hero when no image is usable", () => {
     const { container } = render(
       <Harness page={carouselPage({ hero_slides: [{ id: "e", image: " " }] })} />,
     );
@@ -172,8 +202,13 @@ describe("HeroSection — poster carousel", () => {
     expect(container.textContent).toContain("A tagline");
   });
 
-  it("does not show a carousel for another background type even with slides saved", () => {
+  it("does not show a carousel for another background type even with images saved", () => {
     const { container } = render(<Harness page={carouselPage({ hero_background_type: "image" })} />);
+    expect(container.querySelector("[data-testid='hero-carousel']")).toBeNull();
+  });
+
+  it("is not used by the minimal layout (no media)", () => {
+    const { container } = render(<Harness page={carouselPage({ hero_layout: "minimal" })} />);
     expect(container.querySelector("[data-testid='hero-carousel']")).toBeNull();
   });
 });

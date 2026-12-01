@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/HeroSlidesEditor.tsx",
   "purpose": "Hero media → \"Image carousel\" editor: add / remove / reorder page.hero_slides through ChromeItemList, each row a poster description (alt text) plus its image upload. Async uploads patch the LIVE slide list by slide id so a concurrent edit or a removed slide is never overwritten or resurrected.",
   "confidence": "verified",
-  "reviewed_hash": "26414ac8833e",
+  "reviewed_hash": "4c96e025da89",
   "symbols": {
     "HeroSlidesEditor": {
       "purpose": "Edit page.hero_slides (description + image upload per poster, reorder, delete) via updatePage.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/HeroSlidesEditor.tsx" language="tsx" blast_radius="medium" current_hash="26414ac8833e" review_status="verified">
+<file_context path="src/components/editor/panels/HeroSlidesEditor.tsx" language="tsx" blast_radius="medium" current_hash="4c96e025da89" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

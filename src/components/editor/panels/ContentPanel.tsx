@@ -445,7 +445,6 @@ export function HeroMediaFields({ page, storeApi }: HeroFieldsProps) {
         </>
       )}
 
-      {bgType !== "carousel" && (<>
       <ChromeSlider
         label={t("Background blur")}
         value={page.hero_blur ?? 0}
@@ -467,12 +466,15 @@ export function HeroMediaFields({ page, storeApi }: HeroFieldsProps) {
         unit="%"
       />
 
-      <ChromeSwitchRow
-        label={t("Fixed background on scroll")}
-        checked={page.hero_background_fixed ?? false}
-        onChange={(v) => { up({ hero_background_fixed: v }); }}
-        help={t("Pin the hero background in place so the page scrolls over it")}
-      />
+      {/* The carousel's images are sized by the hero box, so they don't pin. */}
+      {bgType !== "carousel" && (
+        <ChromeSwitchRow
+          label={t("Fixed background on scroll")}
+          checked={page.hero_background_fixed ?? false}
+          onChange={(v) => { up({ hero_background_fixed: v }); }}
+          help={t("Pin the hero background in place so the page scrolls over it")}
+        />
+      )}
 
       <ChromeSwitchRow
         label={t("Bottom shadow")}
@@ -499,7 +501,6 @@ export function HeroMediaFields({ page, storeApi }: HeroFieldsProps) {
           </Select>
         </FieldRow>
       )}
-      </>)}
     </>
   );
 }

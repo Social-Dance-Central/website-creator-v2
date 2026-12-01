@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/components/public/hero/HeroCarousel.tsx",
-  "purpose": "The page hero's poster carousel (hero_background_type \"carousel\"): stacks every poster in one CSS grid cell so the block takes the tallest poster's height with no JS measuring (prerender-safe), crossfades the active one, auto-advances every 6 s (paused on hover, focus inside, hidden tab; never with prefers-reduced-motion), and offers arrows, dots and horizontal swipe. One poster renders as a plain image without controls.",
+  "purpose": "The page hero's image carousel (hero_background_type \"carousel\"): the images rotate as the hero BACKGROUND (BackgroundMedia cover layers with the hero overlay/blur, crossfaded) and the hero layout renders on top via a render-prop child. The hero spans the full width and takes the first image's height through an invisible in-flow sizer copy of that image in a one-cell grid (same srcset, fetched once); taller layout content grows the cell. Auto-advances every 6 s (paused on hover/focus/hidden tab; never with prefers-reduced-motion); arrows (md+), bottom-right dots and swipe change it by hand.",
   "confidence": "verified",
-  "reviewed_hash": "2ce38f7cd2ff",
+  "reviewed_hash": "47d5a9716c9c",
   "symbols": {
     "HeroCarousel": {
-      "purpose": "Render the poster carousel with crossfade, auto-advance, arrows, dots and swipe; posters are full width at their natural height (never cropped, no height cap).",
+      "purpose": "Wrap the hero layout: render the rotating background node (slides + controls) and the first-image sizer that sets the hero height at full width.",
       "confidence": "verified"
     },
     "prefersReducedMotion": {
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/HeroCarousel.tsx" language="tsx" blast_radius="medium" current_hash="2ce38f7cd2ff" review_status="verified">
+<file_context path="src/components/public/hero/HeroCarousel.tsx" language="tsx" blast_radius="medium" current_hash="47d5a9716c9c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -38,16 +38,18 @@
 <!-- AUTO:BEGIN owns -->
 - [fn] usableHeroSlides (exported) — Filter hero_slides to the entries with a non-blank image URL (the ones that can render). [verified]
 - [fn] prefersReducedMotion — SSR-safe read of (prefers-reduced-motion: reduce); true disables the auto-advance timer. [verified]
-- [fn] HeroCarousel (exported) — Render the poster carousel with crossfade, auto-advance, arrows, dots and swipe; posters are full width at their natural height (never cropped, no height cap). [verified]
+- [fn] HeroCarousel (exported) — Wrap the hero layout: render the rotating background node (slides + controls) and the first-image sizer that sets the hero height at full width. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/public/BackgroundMedia.tsx::BackgroundMedia (calls, medium)
 - -> src/components/public/CdnPicture.tsx::CdnPicture (calls, medium)
 - -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
 - -> src/lib/public/ui-strings.ts::t (calls, medium)
 - -> src/lib/public/ui-strings.ts::tf (calls, medium)
+- -> src/components/public/BackgroundMedia.tsx (imports, medium)
 - -> src/components/public/CdnPicture.tsx (imports, medium)
 - -> src/components/public/PublicLanguageContext.tsx (imports, medium)
 - -> src/lib/public/ui-strings.ts (imports, medium)
@@ -76,8 +78,10 @@
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Posters carry the event's own text, so they must never be cover-cropped; they render full width at natural height with no height cap (an 85vh cap letterboxed wide screens).
-- The timer is a setTimeout re-armed on every slide change, so a manual change gives the new slide its full interval; do not swap it for a free-running setInterval.
+- The sizer must keep the SAME widths/sizes as the visible BackgroundMedia layer (HERO_WIDTHS, 100vw) or the first image downloads twice.
+- No height cap on the sizer: a max-height letterboxed wide screens (fixed in the full-width follow-up).
+- The timer is a setTimeout re-armed on every slide change; do not swap it for a free-running setInterval.
+- Dots sit bottom-right to stay clear of HeroScrollIndicator (bottom-centre); arrows are hidden below md because they would cover the hero buttons on a short phone hero.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

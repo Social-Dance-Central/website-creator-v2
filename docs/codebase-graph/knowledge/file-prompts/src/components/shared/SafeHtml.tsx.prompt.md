@@ -67,7 +67,6 @@ EmbedShadow is intentionally internal (not exported). The shadow root is attache
 - <- src/components/public/AppPageTitle.tsx::AppPageTitle (calls, medium)
 - <- src/components/public/blog/BlogPostContent.tsx::BlogPostContent (calls, medium)
 - <- src/components/public/CardGridRow.tsx::CardGridRow (calls, medium)
-- <- src/components/public/hero/HeroSection.tsx::HeroSection (calls, medium)
 - <- src/components/public/hero/HeroTextContent.tsx::HeroTextContent (calls, medium)
 - <- src/components/public/hero/layouts/CenteredLayout.tsx::CenteredLayout (calls, medium)
 - <- src/components/public/hero/layouts/LeftLayout.tsx::LeftLayout (calls, medium)
@@ -90,7 +89,6 @@ EmbedShadow is intentionally internal (not exported). The shadow root is attache
 - <- src/components/public/AppPageTitle.tsx (imports, medium)
 - <- src/components/public/blog/BlogPostContent.tsx (imports, medium)
 - <- src/components/public/CardGridRow.tsx (imports, medium)
-- <- src/components/public/hero/HeroSection.tsx (imports, medium)
 - <- src/components/public/hero/HeroTextContent.tsx (imports, medium)
 - <- src/components/public/hero/layouts/CenteredLayout.tsx (imports, medium)
 - <- src/components/public/hero/layouts/LeftLayout.tsx (imports, medium)
@@ -103,7 +101,9 @@ EmbedShadow is intentionally internal (not exported). The shadow root is attache
 - <- src/components/public/sections/HtmlBlockSection.tsx (imports, medium)
 - <- src/components/public/sections/InfoSection.tsx (imports, medium)
 - <- src/components/public/sections/PricingSection.tsx (imports, medium)
-- …and 6 more — query the graph parts for the full list
+- <- src/components/public/sections/schedule/ScheduleSessionDialog.tsx (imports, medium)
+- <- src/components/public/sections/ScriptSection.tsx (imports, medium)
+- …and 4 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
