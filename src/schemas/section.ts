@@ -33,6 +33,7 @@ import {
   spotifyContentSchema,
   pollContentSchema,
   surveyContentSchema,
+  ticketStoreContentSchema,
   // section-scaffold:schema-import
 } from "./section-content";
 import { focalPointSchema } from "./common";
@@ -69,6 +70,7 @@ export const sectionTypeSchema = z.enum([
   "spotify",
   "poll",
   "survey",
+  "ticket_store",
   // section-scaffold:type-enum
   "empty",
   "metadata",
@@ -200,6 +202,7 @@ export const sectionSchema = z.discriminatedUnion("type", [
   z.object({ ...baseSectionFields, type: z.literal("spotify"), content: spotifyContentSchema }),
   z.object({ ...baseSectionFields, type: z.literal("poll"), content: pollContentSchema }),
   z.object({ ...baseSectionFields, type: z.literal("survey"), content: surveyContentSchema }),
+  z.object({ ...baseSectionFields, type: z.literal("ticket_store"), content: ticketStoreContentSchema }),
   // section-scaffold:section-union
   // Zod 4 infers `z.object({})` as Record<string, never>, which no other section's
   // content assigns to; widen the type only (runtime still strips stray keys) to

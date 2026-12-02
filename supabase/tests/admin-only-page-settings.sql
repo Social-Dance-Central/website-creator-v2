@@ -154,6 +154,15 @@ SELECT admin_fields_test.expect_trigger_denied($q$
   UPDATE public.page_settings SET settings = settings || '{"app_tickets":true}'
    WHERE page_id = 'a2000000-0000-4000-8000-000000000001'
 $q$, 'owner switches the Ticket store plugin on');
+-- Where buyers' ticket money goes (Stripe) is an admin decision too.
+SELECT admin_fields_test.expect_trigger_denied($q$
+  UPDATE public.page_settings SET settings = settings || '{"ticket_stripe_account":"acct_1Attacker"}'
+   WHERE page_id = 'a2000000-0000-4000-8000-000000000001'
+$q$, 'owner repoints ticket_stripe_account');
+SELECT admin_fields_test.expect_trigger_denied($q$
+  UPDATE public.page_settings SET settings = settings || '{"ticket_stripe_publishable_key":"pk_live_attacker"}'
+   WHERE page_id = 'a2000000-0000-4000-8000-000000000001'
+$q$, 'owner sets ticket_stripe_publishable_key');
 SELECT admin_fields_test.expect_trigger_denied($q$
   UPDATE public.page_settings SET settings = settings - 'app_mode'
    WHERE page_id = 'a2000000-0000-4000-8000-000000000001'
@@ -225,6 +234,10 @@ SELECT admin_fields_test.expect_trigger_denied($q$
   UPDATE public.page_settings SET settings = settings || '{"ticket_db_url":"libsql://attacker-org.turso.io"}'
    WHERE page_id = 'a2000000-0000-4000-8000-000000000001'
 $q$, 'editor sets ticket_db_url');
+SELECT admin_fields_test.expect_trigger_denied($q$
+  UPDATE public.page_settings SET settings = settings || '{"ticket_stripe_mode":"connect","ticket_fee_percent":90}'
+   WHERE page_id = 'a2000000-0000-4000-8000-000000000001'
+$q$, 'editor changes the ticket money model and fee');
 SELECT admin_fields_test.expect_updated($q$
   UPDATE public.page_settings SET settings = settings || '{"marker":"editor"}'
    WHERE page_id = 'a2000000-0000-4000-8000-000000000001'
@@ -254,6 +267,10 @@ SELECT admin_fields_test.expect_updated($q$
   UPDATE public.page_settings SET settings = settings || '{"app_tickets":true,"ticket_db_url":"libsql://sdc-tickets-a2-org.turso.io"}'
    WHERE page_id = 'a2000000-0000-4000-8000-000000000001'
 $q$, 'admin turns the Ticket store on with its database');
+SELECT admin_fields_test.expect_updated($q$
+  UPDATE public.page_settings SET settings = settings || '{"ticket_stripe_mode":"connect","ticket_stripe_account":"acct_1Fest","ticket_stripe_publishable_key":"pk_live_fest","ticket_fee_percent":2,"ticket_fee_fixed":30}'
+   WHERE page_id = 'a2000000-0000-4000-8000-000000000001'
+$q$, 'admin sets the Ticket store payments');
 -- Admins sign in as `authenticated` too, so a bare DELETE of the row is denied for
 -- them as well (nothing in the app needs it: deleting the page cascades, below).
 SELECT admin_fields_test.expect_privilege_denied($q$
@@ -326,6 +343,8 @@ BEGIN
      OR admin_fields_test.setting(p, 'app_manage_url') IS DISTINCT FROM '"https://staff.festival.example"'::jsonb
      OR admin_fields_test.setting(p, 'ticket_db_url') IS DISTINCT FROM '"libsql://sdc-tickets-a2-org.turso.io"'::jsonb
      OR admin_fields_test.setting(p, 'app_tickets') IS DISTINCT FROM 'true'::jsonb
+     OR admin_fields_test.setting(p, 'ticket_stripe_account') IS DISTINCT FROM '"acct_1Fest"'::jsonb
+     OR admin_fields_test.setting(p, 'ticket_fee_fixed') IS DISTINCT FROM '30'::jsonb
      OR admin_fields_test.setting(p, 'app_mode') IS DISTINCT FROM 'false'::jsonb
      OR admin_fields_test.setting(p, 'app_notifications') IS DISTINCT FROM 'true'::jsonb
      OR (SELECT meta_title FROM public.page_settings WHERE page_id = p) IS DISTINCT FROM 'Owner title' THEN

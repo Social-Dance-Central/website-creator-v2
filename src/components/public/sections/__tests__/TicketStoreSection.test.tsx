@@ -1,0 +1,186 @@
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import TicketStoreSection from "../TicketStoreSection";
+
+const PASSES = [
+  { id: "full", name: "Full pass", price: 15000, capacity: 100 },
+  { id: "party", name: "Party pass", price: 4000, description: "Saturday night" },
+  { id: "vip", name: "VIP", price: 30000, sold_out: true },
+];
+
+function json(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+}
+
+interface Calls { checkout: unknown[]; session: string[] }
+
+/** The site's server: availability, checkout and session answers. */
+function fakeServer(options: { checkout?: Response; left?: Record<string, number | null>; session?: unknown } = {}): Calls {
+  const calls: Calls = { checkout: [], session: [] };
+  vi.stubGlobal("fetch", vi.fn((url: string, init?: RequestInit) => {
+    if (url.endsWith("/availability")) return Promise.resolve(json({ ready: true, passes: options.left ?? { full: 2 } }));
+    if (url.endsWith("/checkout")) {
+      calls.checkout.push(JSON.parse(typeof init?.body === "string" ? init.body : "{}"));
+      return Promise.resolve(options.checkout ?? json({ clientSecret: "cs_test_abc_secret_xyz" }));
+    }
+    if (url.includes("/session?id=")) {
+      calls.session.push(url);
+      return Promise.resolve(json(options.session ?? {
+        status: "paid", emailSent: true,
+        tickets: [{ number: "K7QX3-M9AB2", name: "Bea Buyer", pass: "Full pass", role: "Follower", status: "valid" }],
+      }));
+    }
+    return Promise.resolve(json({}, 404));
+  }));
+  return calls;
+}
+
+/** Stripe.js on the page: records what the section asks of it. */
+function fakeStripe() {
+  const mount = vi.fn();
+  const destroy = vi.fn();
+  let onComplete: (() => void) | undefined;
+  let secret: Promise<string> | undefined;
+  const factory = vi.fn(() => ({
+    createEmbeddedCheckoutPage: vi.fn((opts: { fetchClientSecret: () => Promise<string>; onComplete?: () => void }) => {
+      onComplete = opts.onComplete;
+      secret = opts.fetchClientSecret();
+      return Promise.resolve({ mount, destroy });
+    }),
+  }));
+  (window as unknown as { Stripe?: unknown }).Stripe = factory;
+  return { factory, mount, destroy, complete: () => onComplete?.(), secret: () => secret };
+}
+
+function renderStore(props: Partial<Parameters<typeof TicketStoreSection>[0]> = {}) {
+  return render(
+    <TicketStoreSection
+      storeId="sec-1"
+      passes={PASSES}
+      roles={["Leader", "Follower"]}
+      currency="eur"
+      maxTickets={4}
+      askHolderEmail
+      publishableKey="pk_test_51Habc123XYZ"
+      account={undefined}
+      {...props}
+    />,
+  );
+}
+
+beforeEach(() => {
+  window.history.replaceState(null, "", "/tickets");
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+  delete (window as unknown as { Stripe?: unknown }).Stripe;
+});
+
+describe("TicketStoreSection", () => {
+  it("lists the passes with price, seats left and sold out", async () => {
+    fakeServer();
+    renderStore();
+    expect(screen.getByText("Full pass")).toBeInTheDocument();
+    expect(screen.getByText("€150.00")).toBeInTheDocument();
+    expect(screen.getByText("Saturday night")).toBeInTheDocument();
+    expect(screen.getByText("Sold out")).toBeInTheDocument();
+    expect(await screen.findByText("2 left")).toBeInTheDocument();
+    // Never more than the seats left.
+    await userEvent.click(screen.getByRole("button", { name: "Add one Full pass" }));
+    await userEvent.click(screen.getByRole("button", { name: "Add one Full pass" }));
+    expect(screen.getByRole("button", { name: "Add one Full pass" })).toBeDisabled();
+  });
+
+  it("asks a name and role per ticket, then pays in Stripe's embedded checkout and shows the tickets", async () => {
+    const calls = fakeServer();
+    const stripe = fakeStripe();
+    renderStore();
+    await userEvent.click(screen.getByRole("button", { name: "Add one Full pass" }));
+    await userEvent.click(screen.getByRole("button", { name: "Add one Party pass" }));
+    expect(screen.getByText("Ticket 1 · Full pass")).toBeInTheDocument();
+    expect(screen.getByText("Ticket 2 · Party pass")).toBeInTheDocument();
+
+    // Nothing goes out until every ticket has a name and a role.
+    await userEvent.click(screen.getByRole("button", { name: "Pay €190.00" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Enter a name for every ticket.");
+    expect(calls.checkout).toEqual([]);
+
+    const names = screen.getAllByLabelText("Full name");
+    await userEvent.type(names[0]!, "Bea Buyer");
+    await userEvent.type(names[1]!, "Fred Friend");
+    const roles = screen.getAllByLabelText("Dance role");
+    await userEvent.selectOptions(roles[0]!, "Follower");
+    await userEvent.selectOptions(roles[1]!, "Leader");
+    await userEvent.type(screen.getAllByLabelText("Their email (optional, they get this ticket too)")[1]!, "fred@fest.test");
+    await userEvent.type(screen.getByLabelText("Your name"), "Bea Buyer");
+    await userEvent.type(screen.getByLabelText("Email for your tickets"), "bea@fest.test");
+    await userEvent.click(screen.getByRole("button", { name: "Pay €190.00" }));
+
+    await waitFor(() => { expect(stripe.mount).toHaveBeenCalled(); });
+    expect(calls.checkout).toEqual([{
+      buyer: { name: "Bea Buyer", email: "bea@fest.test" },
+      tickets: [
+        { pass: "full", name: "Bea Buyer", role: "Follower", email: "" },
+        { pass: "party", name: "Fred Friend", role: "Leader", email: "fred@fest.test" },
+      ],
+      returnPath: "/tickets",
+    }]);
+    expect(stripe.factory).toHaveBeenCalledWith("pk_test_51Habc123XYZ", undefined);
+    await expect(stripe.secret()).resolves.toBe("cs_test_abc_secret_xyz");
+
+    stripe.complete();
+    expect(await screen.findByText("Thank you! Your payment is confirmed.")).toBeInTheDocument();
+    expect(screen.getByText("K7QX3-M9AB2")).toBeInTheDocument();
+    expect(calls.session[0]).toContain("/api/v1/tickets/sec-1/session?id=cs_test_abc");
+  });
+
+  it("opens Stripe on the connected account with Connect", async () => {
+    fakeServer();
+    const stripe = fakeStripe();
+    renderStore({ account: "acct_1Festival", roles: [] });
+    await userEvent.click(screen.getByRole("button", { name: "Add one Party pass" }));
+    await userEvent.type(screen.getByLabelText("Full name"), "Bea");
+    await userEvent.type(screen.getByLabelText("Your name"), "Bea");
+    await userEvent.type(screen.getByLabelText("Email for your tickets"), "bea@fest.test");
+    await userEvent.click(screen.getByRole("button", { name: "Pay €40.00" }));
+    await waitFor(() => { expect(stripe.factory).toHaveBeenCalledWith("pk_test_51Habc123XYZ", { stripeAccount: "acct_1Festival" }); });
+  });
+
+  it("says so and refreshes the seats when the order no longer fits", async () => {
+    fakeServer({ checkout: json({ error: "sold_out", remaining: { full: 0 } }, 409) });
+    fakeStripe();
+    renderStore({ roles: [] });
+    await userEvent.click(screen.getByRole("button", { name: "Add one Full pass" }));
+    await userEvent.type(screen.getByLabelText("Full name"), "Bea");
+    await userEvent.type(screen.getByLabelText("Your name"), "Bea");
+    await userEvent.type(screen.getByLabelText("Email for your tickets"), "bea@fest.test");
+    await userEvent.click(screen.getByRole("button", { name: "Pay €150.00" }));
+    expect(await screen.findByText("Not enough tickets left for this order. The numbers are updated.")).toBeInTheDocument();
+  });
+
+  it("shows the tickets when Stripe brings the buyer back from a bank redirect", async () => {
+    window.history.replaceState(null, "", "/tickets?ticket_session=cs_test_back");
+    const calls = fakeServer();
+    renderStore();
+    expect(await screen.findByText("K7QX3-M9AB2")).toBeInTheDocument();
+    expect(calls.session[0]).toContain("id=cs_test_back");
+  });
+
+  it("never opens a payment in the editor preview", async () => {
+    const calls = fakeServer();
+    renderStore({ isPreview: true, roles: [] });
+    await userEvent.click(screen.getByRole("button", { name: "Add one Party pass" }));
+    expect(screen.getByRole("button", { name: "Pay €40.00" })).toBeDisabled();
+    expect(screen.getByText("Payments open on the published site.")).toBeInTheDocument();
+    expect(calls.checkout).toEqual([]);
+  });
+
+  it("is not open without a publishable key", async () => {
+    fakeServer();
+    renderStore({ publishableKey: "sk_live_secret", roles: [] });
+    await userEvent.click(screen.getByRole("button", { name: "Add one Party pass" }));
+    expect(screen.getByRole("button", { name: "Pay €40.00" })).toBeDisabled();
+    expect(screen.getByText("Ticket sales are not open yet.")).toBeInTheDocument();
+  });
+});

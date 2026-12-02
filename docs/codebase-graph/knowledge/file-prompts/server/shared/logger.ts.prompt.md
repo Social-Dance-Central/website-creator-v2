@@ -84,7 +84,7 @@
 - <- server/web/routes/tickets.ts (calls, medium)
 - <- server/web/services/form-config.ts::loadPublishedFormConfig (calls, medium)
 - <- server/web/services/job-queue.ts::getBoss (calls, medium)
-- …and 55 more — query the graph parts for the full list
+- …and 57 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

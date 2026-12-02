@@ -52,6 +52,10 @@ export const ADMIN_ONLY_PAGE_FIELDS: ReadonlySet<string> = new Set([
   // The site's Ticket store database (Admin → Ticket store): server.js keeps orders and
   // tickets there, so a page editor changing it could send buyers' data elsewhere.
   "ticket_db_url",
+  // Who takes the Ticket store's money (Admin → Ticket store → Payments): the Stripe money
+  // model, publishable key, connected account and platform fee. A page editor changing them
+  // could send buyers' payments to another Stripe account.
+  "ticket_stripe_mode", "ticket_stripe_publishable_key", "ticket_stripe_account", "ticket_fee_percent", "ticket_fee_fixed",
 ]);
 
 /** Transaction origin of the server's own reverts (persisted like any other change). */

@@ -1,0 +1,388 @@
+/**
+ * @file TicketStoreSection.tsx
+ * @description The Ticket store section (Ticket store plugin, websites and apps; its heading
+ * and intro are the standard section title and subtitle): the passes
+ * with their price and seats left, a quantity per pass, one form per ticket (name, dance role,
+ * optional email) and the buyer's details; "Pay" asks the site's own server for a Stripe
+ * Checkout Session and mounts Stripe's EMBEDDED checkout right here (Stripe's iframe: card
+ * details never reach the page, its scripts or the site's server). When Stripe completes the
+ * payment in the page (or brings the buyer back with `?ticket_session=` after a bank
+ * redirect), the section asks the server for the session and shows the ticket numbers; the
+ * server sends them by email too. In the editor preview the form works but "Pay" is off.
+ * Logic lives in src/lib/public/ticket-store.ts; strings in ui-strings-tickets.ts. Export-safe.
+ */
+import { useCallback, useEffect, useMemo, useRef, useState, type SyntheticEvent } from "react";
+import { CheckCircle2, Lock, Minus, Plus, Ticket } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
+import { tt as t, ttf as tf, type TicketUiStringKey } from "@/lib/public/ui-strings-tickets";
+import { cn } from "@/lib/utils";
+import {
+  checkoutBody,
+  fetchTicketAvailability,
+  fetchTicketSession,
+  formatTicketNumber,
+  formatTicketPrice,
+  holdersFor,
+  isConnectedAccount,
+  isPublishableKey,
+  loadStripeJs,
+  orderProblem,
+  orderTotal,
+  returnedSessionId,
+  startTicketCheckout,
+  toTicketCurrency,
+  toTicketMax,
+  toTicketPasses,
+  toTicketRoles,
+  type EmbeddedCheckout,
+  type PaidTicket,
+  type TicketBuyerDraft,
+  type TicketHolderDraft,
+  type TicketOrderProblem,
+} from "@/lib/public/ticket-store";
+
+interface TicketStoreSectionProps {
+  /** The section id: the store id server.js knows. */
+  storeId: string;
+  /** The stored `ticket_passes`, `ticket_roles`, … read here so the parsing ships in this lazy chunk. */
+  passes: unknown;
+  roles: unknown;
+  currency: unknown;
+  maxTickets: unknown;
+  askHolderEmail: boolean;
+  /** The site's Stripe publishable key and, with Stripe Connect, the connected account. */
+  publishableKey: unknown;
+  account: unknown;
+  isPreview?: boolean;
+}
+
+type Stage =
+  | { kind: "order" }
+  | { kind: "paying" }
+  | { kind: "done"; tickets: PaidTicket[]; emailSent: boolean }
+  | { kind: "processing" };
+
+const PROBLEM_KEY: Record<TicketOrderProblem, TicketUiStringKey | null> = {
+  no_tickets: null,
+  too_many: null,
+  holder_name: "ticketsProblemHolderName",
+  role: "ticketsProblemRole",
+  holder_email: "ticketsProblemHolderEmail",
+  buyer_name: "ticketsProblemBuyerName",
+  buyer_email: "ticketsProblemBuyerEmail",
+};
+
+const field = "h-11 w-full rounded-md border border-border bg-background px-3 text-foreground";
+
+export default function TicketStoreSection(props: TicketStoreSectionProps) {
+  const { storeId, askHolderEmail, isPreview = false } = props;
+  const lang = usePublicLanguageCode();
+  const passes = useMemo(() => toTicketPasses(props.passes), [props.passes]);
+  const roles = useMemo(() => toTicketRoles(props.roles), [props.roles]);
+  const currency = toTicketCurrency(props.currency);
+  const max = toTicketMax(props.maxTickets);
+  const publishableKey = isPublishableKey(props.publishableKey) ? props.publishableKey : null;
+  const account = isConnectedAccount(props.account) ? props.account : undefined;
+
+  const [left, setLeft] = useState<Record<string, number | null>>({});
+  const [ready, setReady] = useState<boolean | null>(null);
+  const [quantities, setQuantities] = useState<Record<string, number>>({});
+  const [holders, setHolders] = useState<TicketHolderDraft[]>([]);
+  const [buyer, setBuyer] = useState<TicketBuyerDraft>({ name: "", email: "" });
+  const [showProblems, setShowProblems] = useState(false);
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [stage, setStage] = useState<Stage>({ kind: "order" });
+  const checkoutRef = useRef<EmbeddedCheckout | null>(null);
+  const mountRef = useRef<HTMLDivElement | null>(null);
+  const [checkoutTick, setCheckoutTick] = useState(0);
+  const price = useCallback((cents: number) => formatTicketPrice(cents, currency, lang), [currency, lang]);
+
+  const refreshAvailability = useCallback(async () => {
+    if (isPreview) return;
+    const a = await fetchTicketAvailability(storeId);
+    if (!a) return;
+    setReady(a.ready);
+    setLeft(a.passes);
+  }, [isPreview, storeId]);
+
+  useEffect(() => { void refreshAvailability(); }, [refreshAvailability]);
+
+  const showSession = useCallback(async (sessionId: string) => {
+    // The server fulfils the paid session on this call; a webhook may still be on its way.
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const s = await fetchTicketSession(storeId, sessionId);
+      if (s.status === "paid" || s.status === "refunded") {
+        setStage({ kind: "done", tickets: s.tickets, emailSent: s.emailSent });
+        return;
+      }
+      if (s.status === "not_found") return;
+      if (s.status === "expired") { setMessage(t("ticketsExpired", lang)); return; }
+      if (s.status !== "processing" && s.status !== "error") break;
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+    }
+    setStage({ kind: "processing" });
+  }, [lang, storeId]);
+
+  // Back from an off-page payment method (a bank redirect): the session id is in the URL.
+  useEffect(() => {
+    if (isPreview || typeof window === "undefined") return;
+    const sessionId = returnedSessionId(window.location.search);
+    if (sessionId) void showSession(sessionId);
+  }, [isPreview, showSession]);
+
+  useEffect(() => () => { checkoutRef.current?.destroy?.(); }, []);
+
+  // Mount Stripe's checkout once its box is on screen (after the "paying" render).
+  useEffect(() => {
+    if (stage.kind === "paying" && checkoutTick > 0 && checkoutRef.current && mountRef.current) {
+      checkoutRef.current.mount(mountRef.current);
+    }
+  }, [stage.kind, checkoutTick]);
+
+  const setQuantity = (passId: string, next: number) => {
+    const others = Object.entries(quantities).reduce((sum, [id, n]) => (id === passId ? sum : sum + n), 0);
+    const seats = left[passId];
+    const capped = Math.max(0, Math.min(next, max - others, typeof seats === "number" ? seats : Infinity));
+    const q = { ...quantities, [passId]: capped };
+    setQuantities(q);
+    setHolders((prev) => holdersFor(q, passes, prev));
+    setMessage("");
+  };
+
+  const updateHolder = (index: number, patch: Partial<TicketHolderDraft>) => {
+    setHolders((prev) => prev.map((h, i) => (i === index ? { ...h, ...patch } : h)));
+  };
+
+  const problem = orderProblem(buyer, holders, { roles, askHolderEmail, max });
+  const problemKey = problem ? PROBLEM_KEY[problem] : null;
+  const total = orderTotal(holders, passes);
+  const count = holders.length;
+
+  const pay = async (event: SyntheticEvent) => {
+    event.preventDefault();
+    setShowProblems(true);
+    if (problem || isPreview || !publishableKey) return;
+    setBusy(true);
+    setMessage("");
+    const result = await startTicketCheckout(storeId, checkoutBody(buyer, holders, window.location.pathname));
+    if (!result.ok) {
+      setBusy(false);
+      if (result.error === "sold_out") {
+        setMessage(t("ticketsSoldOutNow", lang));
+        await refreshAvailability();
+      } else {
+        setMessage(t(result.error === "rate_limited" ? "ticketsTooMany" : result.error === "not_configured" ? "ticketsNotOpen" : "ticketsError", lang));
+      }
+      return;
+    }
+    try {
+      const Stripe = await loadStripeJs();
+      const stripe = Stripe(publishableKey, account ? { stripeAccount: account } : undefined);
+      setStage({ kind: "paying" });
+      const checkout = await stripe.createEmbeddedCheckoutPage({
+        fetchClientSecret: () => Promise.resolve(result.clientSecret),
+        onComplete: () => {
+          const secret = result.clientSecret;
+          const sessionId = secret.slice(0, secret.indexOf("_secret_"));
+          checkoutRef.current?.destroy?.();
+          checkoutRef.current = null;
+          void showSession(sessionId);
+        },
+      });
+      checkoutRef.current = checkout;
+      setCheckoutTick((n) => n + 1);
+    } catch {
+      setStage({ kind: "order" });
+      setMessage(t("ticketsError", lang));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const backToOrder = () => {
+    checkoutRef.current?.destroy?.();
+    checkoutRef.current = null;
+    setStage({ kind: "order" });
+  };
+
+  if (stage.kind === "done" || stage.kind === "processing") {
+    return (
+      <div className="mx-auto w-full max-w-2xl text-left">
+        <div className="rounded-2xl border border-border/60 bg-card p-5 text-card-foreground" role="status">
+          <p className="flex items-center gap-2 text-lg font-bold">
+            <CheckCircle2 className="h-6 w-6 shrink-0 text-primary" aria-hidden />
+            {stage.kind === "done" ? t("ticketsThanks", lang) : t("ticketsProcessing", lang)}
+          </p>
+          {stage.kind === "done" && (
+            <>
+              <p className="mt-1 text-muted-foreground">{t(stage.emailSent ? "ticketsEmailSent" : "ticketsEmailLater", lang)}</p>
+              <h3 className="mt-5 text-sm font-semibold uppercase tracking-widest text-muted-foreground">{t("ticketsYourTickets", lang)}</h3>
+              <ul className="mt-2 space-y-2">
+                {stage.tickets.map((ticket) => (
+                  <li key={ticket.number} className="flex flex-wrap items-baseline justify-between gap-2 rounded-xl border border-border/60 px-4 py-3">
+                    <span>
+                      <span className="block font-semibold">{ticket.name}</span>
+                      <span className="text-sm text-muted-foreground">{[ticket.pass, ticket.role].filter(Boolean).join(" · ")}</span>
+                    </span>
+                    <span className="font-mono text-lg tracking-widest">{formatTicketNumber(ticket.number)}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          <Button type="button" variant="outline" className="mt-5 min-h-11" onClick={() => {
+            setStage({ kind: "order" });
+            setQuantities({});
+            setHolders([]);
+            setShowProblems(false);
+            if (typeof window !== "undefined" && returnedSessionId(window.location.search)) {
+              window.history.replaceState(null, "", window.location.pathname + window.location.hash);
+            }
+            void refreshAvailability();
+          }}>
+            {t("ticketsBuyMore", lang)}
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mx-auto w-full max-w-2xl text-left">
+      {stage.kind === "paying" ? (
+        <div>
+          <button type="button" onClick={backToOrder} className="mb-3 py-1 text-sm text-primary underline underline-offset-2">← {t("ticketsBack", lang)}</button>
+          <div ref={mountRef} className="min-h-[420px] overflow-hidden rounded-2xl bg-white" aria-label={t("ticketsLoadingPayment", lang)} />
+        </div>
+      ) : passes.length === 0 ? (
+        <p className="text-muted-foreground">{t("ticketsNoPasses", lang)}</p>
+      ) : (
+        <form className="space-y-6" onSubmit={(e) => { void pay(e); }} noValidate>
+          <ul className="space-y-3">
+            {passes.map((pass) => {
+              const seats = left[pass.id];
+              const soldOut = pass.soldOut || seats === 0;
+              const q = quantities[pass.id] ?? 0;
+              return (
+                <li key={pass.id} className={cn("flex items-center gap-4 rounded-2xl border border-border/60 bg-card p-4 text-card-foreground", soldOut && "opacity-60")}>
+                  <Ticket className="h-6 w-6 shrink-0 text-primary" aria-hidden />
+                  <div className="min-w-0 flex-1">
+                    <p className="font-semibold">{pass.name}</p>
+                    {pass.description && <p className="text-sm text-muted-foreground">{pass.description}</p>}
+                    <p className="mt-1 font-bold">
+                      {price(pass.price)}
+                      {soldOut
+                        ? <span className="ml-2 text-sm font-semibold text-destructive">{t("ticketsSoldOut", lang)}</span>
+                        : typeof seats === "number" && seats <= 20
+                          ? <span className="ml-2 text-sm font-medium text-muted-foreground">{tf("ticketsLeft", lang, { count: seats })}</span>
+                          : null}
+                    </p>
+                  </div>
+                  {!soldOut && (
+                    <div className="flex items-center gap-2" role="group" aria-label={tf("ticketsQuantity", lang, { pass: pass.name })}>
+                      <button type="button" disabled={q === 0} onClick={() => { setQuantity(pass.id, q - 1); }}
+                        aria-label={tf("ticketsRemoveOne", lang, { pass: pass.name })}
+                        className="flex h-10 w-10 items-center justify-center rounded-full border border-border disabled:opacity-40">
+                        <Minus className="h-4 w-4" aria-hidden />
+                      </button>
+                      <span className="w-6 text-center text-lg font-bold tabular-nums" aria-live="polite">{q}</span>
+                      <button type="button" disabled={count >= max || (typeof seats === "number" && q >= seats)} onClick={() => { setQuantity(pass.id, q + 1); }}
+                        aria-label={tf("ticketsAddOne", lang, { pass: pass.name })}
+                        className="flex h-10 w-10 items-center justify-center rounded-full border border-border disabled:opacity-40">
+                        <Plus className="h-4 w-4" aria-hidden />
+                      </button>
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+          <p className="text-sm text-muted-foreground">{tf("ticketsMax", lang, { max })}</p>
+
+          {count > 0 && (
+            <>
+              <fieldset className="space-y-4">
+                <legend className="text-lg font-bold">{t("ticketsWho", lang)}</legend>
+                {holders.map((holder, index) => {
+                  const pass = passes.find((p) => p.id === holder.pass);
+                  const id = `ticket-${storeId}-${String(index)}`;
+                  return (
+                    <div key={id} className="rounded-2xl border border-border/60 p-4">
+                      <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-muted-foreground">
+                        {tf("ticketsTicketN", lang, { n: index + 1, pass: pass?.name ?? "" })}
+                      </p>
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        <div>
+                          <label htmlFor={`${id}-name`} className="mb-1.5 block text-sm font-semibold">{t("ticketsName", lang)}</label>
+                          <input id={`${id}-name`} className={field} autoComplete={index === 0 ? "name" : "off"} value={holder.name}
+                            aria-invalid={showProblems && !holder.name.trim()}
+                            onChange={(e) => { updateHolder(index, { name: e.target.value }); }} />
+                        </div>
+                        {roles.length > 0 && (
+                          <div>
+                            <label htmlFor={`${id}-role`} className="mb-1.5 block text-sm font-semibold">{t("ticketsRole", lang)}</label>
+                            <select id={`${id}-role`} className={field} value={holder.role}
+                              aria-invalid={showProblems && !roles.includes(holder.role)}
+                              onChange={(e) => { updateHolder(index, { role: e.target.value }); }}>
+                              <option value="">{t("ticketsChooseRole", lang)}</option>
+                              {roles.map((role) => <option key={role} value={role}>{role}</option>)}
+                            </select>
+                          </div>
+                        )}
+                        {askHolderEmail && (
+                          <div className="sm:col-span-2">
+                            <label htmlFor={`${id}-email`} className="mb-1.5 block text-sm font-semibold">{t("ticketsHolderEmail", lang)}</label>
+                            <input id={`${id}-email`} type="email" className={field} autoComplete="off" value={holder.email}
+                              onChange={(e) => { updateHolder(index, { email: e.target.value }); }} />
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </fieldset>
+
+              <fieldset className="space-y-3">
+                <legend className="text-lg font-bold">{t("ticketsBuyer", lang)}</legend>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor={`ticket-${storeId}-buyer-name`} className="mb-1.5 block text-sm font-semibold">{t("ticketsBuyerName", lang)}</label>
+                    <input id={`ticket-${storeId}-buyer-name`} className={field} autoComplete="name" value={buyer.name}
+                      aria-invalid={showProblems && !buyer.name.trim()}
+                      onChange={(e) => { setBuyer({ ...buyer, name: e.target.value }); }} />
+                  </div>
+                  <div>
+                    <label htmlFor={`ticket-${storeId}-buyer-email`} className="mb-1.5 block text-sm font-semibold">{t("ticketsBuyerEmail", lang)}</label>
+                    <input id={`ticket-${storeId}-buyer-email`} type="email" className={field} autoComplete="email" value={buyer.email}
+                      aria-invalid={showProblems && problem === "buyer_email"}
+                      onChange={(e) => { setBuyer({ ...buyer, email: e.target.value }); }} />
+                  </div>
+                </div>
+              </fieldset>
+
+              <div className="rounded-2xl border border-border/60 bg-card p-4 text-card-foreground">
+                <p className="flex items-baseline justify-between text-lg">
+                  <span className="font-semibold">{t("ticketsTotal", lang)}</span>
+                  <span className="font-bold">{price(total)}</span>
+                </p>
+                {showProblems && problemKey && (
+                  <p className="mt-2 text-sm font-medium text-destructive" role="alert">{t(problemKey, lang)}</p>
+                )}
+                <Button type="submit" disabled={busy || isPreview || ready === false || !publishableKey} className="mt-3 min-h-12 w-full text-base font-bold">
+                  {busy ? t("ticketsLoadingPayment", lang) : tf("ticketsPay", lang, { total: price(total) })}
+                </Button>
+                <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                  {isPreview ? t("ticketsPreview", lang) : ready === false || !publishableKey ? t("ticketsNotOpen", lang) : t("ticketsSecure", lang)}
+                </p>
+              </div>
+            </>
+          )}
+        </form>
+      )}
+      {message && <p className="mt-4 text-sm font-medium text-destructive" role="alert">{message}</p>}
+    </div>
+  );
+}

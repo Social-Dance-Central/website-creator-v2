@@ -67,6 +67,7 @@
 - <- src/components/editor/section-editors/StoreEditor.tsx::StoreEditor (calls, medium)
 - <- src/components/editor/section-editors/SurveyEditor.tsx::SurveyEditor (calls, medium)
 - <- src/components/editor/section-editors/TestimonialsEditor.tsx::TestimonialsEditor (calls, medium)
+- <- src/components/editor/section-editors/TicketStoreEditor.tsx::TicketStoreEditor (calls, medium)
 - <- src/components/editor/panels/CTAPanel.tsx (imports, medium)
 - <- src/components/editor/panels/FooterInfoEditor.tsx (imports, medium)
 - <- src/components/editor/panels/FooterLinksEditor.tsx (imports, medium)
@@ -80,8 +81,7 @@
 - <- src/components/editor/section-editors/DetailsEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/DownloadsEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/FormEditor.tsx (imports, medium)
-- <- src/components/editor/section-editors/HighlightsEditor.tsx (imports, medium)
-- …and 8 more — query the graph parts for the full list
+- …and 10 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

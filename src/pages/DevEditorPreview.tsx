@@ -5,7 +5,7 @@
  * redesigned toolbar / sidebar / panels / preview / status bar can be inspected
  * locally. The route is gated behind `import.meta.env.DEV` in App.tsx and is
  * never reachable in production. Not part of the product. The fixtures (sample
- * page, `?app=1` / `?pagemenu=` / `?gallery=` / `?tickettailor=` / `?store=` builders, `?stats=1`
+ * page, `?app=1` / `?pagemenu=` / `?gallery=` / `?tickettailor=` / `?store=` / `?tickets=` builders, `?stats=1`
  * visitor numbers) and the
  * fake festival backend live in `src/dev/`; this file only wires the URL params to
  * the editor store. The fake backend patches window.fetch only while this page is
@@ -23,6 +23,7 @@ import { buildGallerySection, buildTicketTailorSection } from "@/dev/fixtures/pe
 import { buildPageMenuDemo } from "@/dev/fixtures/page-menu-demo";
 import { applyAppHarness } from "@/dev/fixtures/app-harness";
 import { buildStoreSection, installFakeStoreImport, storeDemoEnabled } from "@/dev/fixtures/store-demo";
+import { TICKET_STORE_DEMO_PAGE, buildTicketStoreSection, ticketStoreDemoEnabled } from "@/dev/fixtures/ticket-store-demo";
 import { seedVisitStatsDemo } from "@/dev/fixtures/visit-stats-demo";
 import { writeStorageString } from "@/lib/storage";
 
@@ -63,6 +64,7 @@ export default function DevEditorPreview() {
       buildGallerySection(),
       buildTicketTailorSection(),
       buildStoreSection(),
+      buildTicketStoreSection(),
       ...(pageMenuDemo?.sections ?? []),
     ].filter((s): s is Section => s !== null);
     // `&app_<field>=<value>` sets any app_* page field (e.g. app_menu_depth=top,
@@ -77,6 +79,7 @@ export default function DevEditorPreview() {
           ...SAMPLE_PAGE,
           ...(pageMenuDemo?.app ? { app_mode: true } : {}),
           ...(storeDemo ? { app_store: true } : {}),
+          ...(ticketStoreDemoEnabled() ? TICKET_STORE_DEMO_PAGE : {}),
           ...appFields,
           sections: [...(SAMPLE_PAGE.sections ?? []), ...extraSections],
         } as unknown as Page)

@@ -43,6 +43,7 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/advanced/collaborators-group.tsx::buildCollaboratorsGroup (calls, medium)
+- <- src/components/editor/panels/advanced/ticket-store-group.tsx::PaymentSettings (calls, medium)
 - <- src/components/editor/panels/FootbarEditor.tsx::FootbarEditor (calls, medium)
 - <- src/components/editor/panels/NavbarEditor.tsx::NavbarEditor (calls, medium)
 - <- src/components/editor/panels/notifications/Announcements.tsx::Compose (calls, medium)
@@ -68,6 +69,7 @@
 - <- src/components/editor/shared/ChromeUpload.tsx::ChromeUpload (calls, medium)
 - <- src/components/editor/shared/MediaUpload.tsx::MediaUpload (calls, medium)
 - <- src/components/editor/panels/advanced/collaborators-group.tsx (imports, medium)
+- <- src/components/editor/panels/advanced/ticket-store-group.tsx (imports, medium)
 - <- src/components/editor/panels/FootbarEditor.tsx (imports, medium)
 - <- src/components/editor/panels/NavbarEditor.tsx (imports, medium)
 - <- src/components/editor/panels/notifications/Announcements.tsx (imports, medium)
@@ -80,9 +82,7 @@
 - <- src/components/editor/section-editors/ButtonEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/CountdownEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/DownloadsEditor.tsx (imports, medium)
-- <- src/components/editor/section-editors/HighlightsEditor.tsx (imports, medium)
-- <- src/components/editor/section-editors/HtmlBlockEditor.tsx (imports, medium)
-- …and 10 more — query the graph parts for the full list
+- …and 12 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

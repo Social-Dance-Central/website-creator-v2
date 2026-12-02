@@ -126,6 +126,7 @@ export const ALLOWED_LAYOUTS: Record<SectionType, readonly SectionLayout[]> = {
   spotify: NARROW_OK,
   poll: NARROW_OK,
   survey: NARROW_OK,
+  ticket_store: NARROW_OK,
   // section-scaffold:allowed-layout
 };
 

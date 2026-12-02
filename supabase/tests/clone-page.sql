@@ -80,7 +80,8 @@ INSERT INTO public.page_settings(
   '{"marker":"src","app_mode":true,"app_teams":true,"app_wristband_url":"https://src.example.test/w",'
   '"app_backend_url":"https://src-festival.supabase.co","app_backend_anon_key":"src-anon-key",'
   '"app_push_public_key":"src-push-key","app_published_url":"https://src-app.example.test","app_manage_url":"https://src-staff.example.test",'
-  '"app_tickets":true,"ticket_db_url":"libsql://sdc-tickets-src-org.turso.io"}'
+  '"app_tickets":true,"ticket_db_url":"libsql://sdc-tickets-src-org.turso.io",'
+  '"ticket_stripe_mode":"connect","ticket_stripe_publishable_key":"pk_live_src","ticket_stripe_account":"acct_1Src","ticket_fee_percent":2,"ticket_fee_fixed":30}'
 );
 
 -- Two sections that cross-reference each other by section id:
@@ -270,11 +271,11 @@ BEGIN
   -- address are stripped (SEC-PUB-14, SEC-APP-2);
   -- every other setting (marker, app mode, plugin switch, wristband address) is
   -- copied verbatim, and the source row keeps its backend.
-  IF (j_clone->'settings') ?| ARRAY['app_backend_url','app_backend_anon_key','app_push_public_key','app_published_url','app_manage_url','ticket_db_url'] THEN
+  IF (j_clone->'settings') ?| ARRAY['app_backend_url','app_backend_anon_key','app_push_public_key','app_published_url','app_manage_url','ticket_db_url','ticket_stripe_mode','ticket_stripe_publishable_key','ticket_stripe_account','ticket_fee_percent','ticket_fee_fixed'] THEN
     RAISE EXCEPTION 'clone_page copied the source app backend: %', j_clone->'settings';
   END IF;
   IF (j_clone->'settings') IS DISTINCT FROM
-     (j_src->'settings') - ARRAY['app_backend_url','app_backend_anon_key','app_push_public_key','app_published_url','app_manage_url','ticket_db_url'] THEN
+     (j_src->'settings') - ARRAY['app_backend_url','app_backend_anon_key','app_push_public_key','app_published_url','app_manage_url','ticket_db_url','ticket_stripe_mode','ticket_stripe_publishable_key','ticket_stripe_account','ticket_fee_percent','ticket_fee_fixed'] THEN
     RAISE EXCEPTION 'clone_page changed a non-backend setting: src % clone %', j_src->'settings', j_clone->'settings';
   END IF;
   IF (j_clone->'settings'->>'marker') IS DISTINCT FROM 'src'
