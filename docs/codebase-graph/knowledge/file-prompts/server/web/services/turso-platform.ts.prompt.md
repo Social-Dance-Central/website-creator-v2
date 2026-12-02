@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/web/services/turso-platform.ts",
-  "purpose": "Turso Platform API client for Ticket store databases (one per site, named from the page id): get-or-create the database in TURSO_GROUP, optional token rotation, mint a never-expiring full-access token; only turso.io hostnames are accepted.",
+  "purpose": "Turso Platform API client for Ticket store databases (one per site, named from the page id): get-or-create the database in TURSO_GROUP, optional token rotation, mint a never-expiring full-access token; only turso.io hostnames are accepted. readTicketDoorList(pageId, storeId): looks the database up, mints a READ-ONLY token expiring in 5 minutes, runs one Hrana /v2/pipeline query (tickets ⟕ orders for the store) and maps rows; no tables yet = [].",
   "confidence": "heuristic",
-  "reviewed_hash": "4b614a7a5af5",
+  "reviewed_hash": "3b9fc1cdbe07",
   "symbols": {
     "apiError": {
       "purpose": "A TursoPlatformError naming the failed step, the status and Turso's error text (capped).",
@@ -20,6 +20,14 @@
       "purpose": "The libsql:// URL of a Platform API database answer, only for a *.turso.io hostname (else null).",
       "confidence": "verified"
     },
+    "hranaValue": {
+      "purpose": "A Hrana value ({type, value}) as a JS string/number/null.",
+      "confidence": "verified"
+    },
+    "readTicketDoorList": {
+      "purpose": "A Ticket store section's sold tickets via a 5-minute read-only token (never stored).",
+      "confidence": "verified"
+    },
     "TursoPlatformError": {
       "purpose": "Error carrying the Turso Platform API status.",
       "confidence": "verified"
@@ -31,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/services/turso-platform.ts" language="ts" blast_radius="medium" current_hash="4b614a7a5af5" review_status="verified">
+<file_context path="server/web/services/turso-platform.ts" language="ts" blast_radius="medium" current_hash="3b9fc1cdbe07" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -46,6 +54,8 @@
 - [fn] apiError — A TursoPlatformError naming the failed step, the status and Turso's error text (capped). [verified]
 - [fn] hostnameOf — The libsql:// URL of a Platform API database answer, only for a *.turso.io hostname (else null). [verified]
 - [fn] provisionTicketDatabase (exported) — The site's Ticket store database (created when missing) and a NEW full-access token for it. [docstring]
+- [fn] hranaValue — A Hrana value ({type, value}) as a JS string/number/null. [verified]
+- [fn] readTicketDoorList (exported) — A Ticket store section's sold tickets via a 5-minute read-only token (never stored). [verified]
 <!-- AUTO:END owns -->
 </owns>
 

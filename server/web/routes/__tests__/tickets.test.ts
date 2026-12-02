@@ -4,7 +4,8 @@ import type * as TursoPlatform from "../../services/turso-platform.js";
 
 type TursoPlatformModule = typeof TursoPlatform;
 
-const { envMock, provisionMock, adminMock } = vi.hoisted(() => ({
+const { envMock, provisionMock, adminMock, doorListMock } = vi.hoisted(() => ({
+  doorListMock: vi.fn(),
   envMock: { TURSO_PLATFORM_API_TOKEN: "platform-token", TURSO_ORG: "socialdance" } as Record<string, string | undefined>,
   provisionMock: vi.fn(),
   adminMock: { isAdmin: true },
@@ -25,10 +26,12 @@ vi.mock("../../middleware/authorize.js", () => ({ authorizeOwnership: (_req: any
 vi.mock("../../middleware/rate-limit.js", () => ({
   ticketDatabaseLimiter: (_req: any, _res: any, next: any) => next(),
   ticketEmailPreviewLimiter: (_req: any, _res: any, next: any) => next(),
+  ticketDoorListLimiter: (_req: any, _res: any, next: any) => next(),
 }));
 vi.mock("../../services/turso-platform.js", async (importOriginal) => ({
   ...(await importOriginal<TursoPlatformModule>()),
   provisionTicketDatabase: provisionMock,
+  readTicketDoorList: doorListMock,
 }));
 
 import express from "express";
@@ -112,5 +115,32 @@ describe("POST /api/v1/tickets/email-preview", () => {
     expect(empty.status).toBe(422);
     expect(empty.body.error).toMatch(/at least one pass/);
     expect((await request(makeApp()).post("/api/v1/tickets/email-preview").send({ pageId: "nope", page: {}, section })).status).toBe(400);
+  });
+});
+
+describe("POST /api/v1/tickets/door-list", () => {
+  beforeEach(() => {
+    doorListMock.mockReset();
+    envMock.TURSO_PLATFORM_API_TOKEN = "platform-token";
+  });
+
+  it("returns the section's tickets to anyone who can edit the page (not admin-only), no-store", async () => {
+    adminMock.isAdmin = false;
+    doorListMock.mockResolvedValue([{ number: "K7QX3M9AB2", holderName: "Bea" }]);
+    const res = await request(makeApp()).post("/api/v1/tickets/door-list").send({ pageId: PAGE, sectionId: "section-1" });
+    expect(res.status).toBe(200);
+    expect(res.headers["cache-control"]).toBe("no-store");
+    expect(res.body).toEqual({ tickets: [{ number: "K7QX3M9AB2", holderName: "Bea" }] });
+    expect(doorListMock).toHaveBeenCalledWith(PAGE, "section-1", { token: "platform-token", org: "socialdance", group: "default" });
+  });
+
+  it("refuses bad bodies, explains a missing database and an editor without Turso", async () => {
+    expect((await request(makeApp()).post("/api/v1/tickets/door-list").send({ pageId: PAGE, sectionId: "../x" })).status).toBe(400);
+    doorListMock.mockRejectedValue(new TursoPlatformError("This site has no ticket database yet", 404));
+    const missing = await request(makeApp()).post("/api/v1/tickets/door-list").send({ pageId: PAGE, sectionId: "s" });
+    expect(missing.status).toBe(404);
+    expect(missing.body.error).toMatch(/no ticket database yet/);
+    envMock.TURSO_PLATFORM_API_TOKEN = undefined;
+    expect((await request(makeApp()).post("/api/v1/tickets/door-list").send({ pageId: PAGE, sectionId: "s" })).status).toBe(503);
   });
 });

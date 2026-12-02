@@ -12,7 +12,7 @@
  * live only in the site's Railway service. A new section starts with one pass.
  */
 import { useEffect, useState } from "react";
-import { Mail, Ticket } from "lucide-react";
+import { FileSpreadsheet, FileText, Mail, Ticket } from "lucide-react";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { ChromeItemList } from "@/components/editor/shared/ChromeItemList";
 import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
@@ -23,6 +23,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { parsePriceToCents as parsePrice, recommendedBookingFee } from "@shared/ticket-store";
 import { previewTicketEmail } from "@/lib/editor/ticket-database";
+import { doorListCsv, doorListFileName, doorListPrintHtml, fetchDoorList } from "@/lib/editor/ticket-door-list";
 import type { TicketEmailPageFields } from "./section-editor-props";
 
 interface TicketStoreEditorProps {
@@ -105,6 +106,64 @@ function PriceInput({ cents, onChange, label }: { cents: number; onChange: (cent
       }}
       onBlur={() => { setDraft(showPrice(cents)); }}
     />
+  );
+}
+
+function saveFile(name: string, type: string, text: string): void {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => { URL.revokeObjectURL(url); }, 10_000);
+}
+
+/**
+ * "Door list": every ticket this section sold, from the site's own ticket database (read by the
+ * editor's server), as CSV (all tickets, refunded ones marked void) or as a printable A4 list
+ * (valid tickets by pass, "Save as PDF" in the print dialog). Nothing is kept by the editor.
+ */
+function DoorList({ pageId, sectionId, title }: { pageId?: string; sectionId: string; title: string }) {
+  const [busy, setBusy] = useState<"csv" | "pdf" | null>(null);
+  const [error, setError] = useState("");
+  const run = async (kind: "csv" | "pdf") => {
+    if (!pageId) return;
+    // Open the print tab inside the click (popup blockers), fill it once the list is read.
+    const tab = kind === "pdf" ? window.open("", "_blank") : null;
+    setBusy(kind);
+    setError("");
+    try {
+      const tickets = await fetchDoorList(pageId, sectionId);
+      if (kind === "csv") {
+        saveFile(doorListFileName(title, "csv"), "text/csv;charset=utf-8", doorListCsv(tickets));
+      } else {
+        const html = doorListPrintHtml(tickets, { title });
+        if (tab) tab.location.href = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
+        else saveFile(doorListFileName(title, "html"), "text/html;charset=utf-8", html);
+      }
+    } catch (e) {
+      tab?.close();
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(null);
+    }
+  };
+  return (
+    <FieldRow label="Door list" help="Everyone who bought a ticket in this section, read from the site's ticket database. CSV for spreadsheets (refunded tickets marked void); PDF opens a printable A4 list by pass with tick boxes: choose Save as PDF in the print dialog.">
+      <div className="flex flex-wrap gap-2">
+        <Button type="button" variant="secondary" size="sm" disabled={!pageId || busy !== null} onClick={() => { void run("csv"); }}>
+          <FileSpreadsheet aria-hidden />
+          {busy === "csv" ? "Reading…" : "Download CSV"}
+        </Button>
+        <Button type="button" variant="secondary" size="sm" disabled={!pageId || busy !== null} onClick={() => { void run("pdf"); }}>
+          <FileText aria-hidden />
+          {busy === "pdf" ? "Reading…" : "PDF (print)"}
+        </Button>
+      </div>
+      {error && <p className="mt-2 text-[12px] text-chrome-danger" role="alert">{error}</p>}
+    </FieldRow>
   );
 }
 
@@ -349,6 +408,8 @@ export default function TicketStoreEditor({ sectionId, content, onContentChange,
           </div>
         );
       })()}
+
+      <DoorList pageId={pageId} sectionId={sectionId} title={str(content.ticket_event_name) || emailPage?.title || "Tickets"} />
 
       <FieldRow label="Tickets per order" help="Most tickets one buyer can order at once (1–20).">
         <Input

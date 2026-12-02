@@ -1,9 +1,14 @@
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import TicketStoreEditor from "../TicketStoreEditor";
+import type * as DoorListModule from "@/lib/editor/ticket-door-list";
 
-const { previewMock } = vi.hoisted(() => ({ previewMock: vi.fn() }));
+const { previewMock, doorListMock } = vi.hoisted(() => ({ previewMock: vi.fn(), doorListMock: vi.fn() }));
 vi.mock("@/lib/editor/ticket-database", () => ({ previewTicketEmail: previewMock }));
+vi.mock("@/lib/editor/ticket-door-list", async (importOriginal) => ({
+  ...(await importOriginal<typeof DoorListModule>()),
+  fetchDoorList: doorListMock,
+}));
 
 describe("TicketStoreEditor", () => {
   it("starts a new section with one pass and euros", () => {
@@ -55,4 +60,34 @@ describe("TicketStoreEditor", () => {
     fireEvent.click(screen.getByRole("button", { name: "Preview email" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Add at least one pass");
   });
+
+  it("downloads the door list as CSV from the site's ticket database", async () => {
+    doorListMock.mockResolvedValue([{ number: "K7QX3M9AB2", holderName: "Bea Buyer", holderEmail: null, passName: "Full pass", passKind: "Full", role: "Leader", status: "valid", checkedInAt: null, buyerName: "Bea", buyerEmail: "bea@fest.test", boughtAt: 0 }]);
+    const createObjectURL = vi.fn(() => "blob:csv");
+    Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() });
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+    render(<TicketStoreEditor sectionId="s1" pageId="page-1" content={{ ticket_passes: [], ticket_event_name: "Bachata Fest" }} onContentChange={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Download CSV" }));
+    await waitFor(() => { expect(click).toHaveBeenCalled(); });
+    expect(doorListMock).toHaveBeenCalledWith("page-1", "s1");
+    const anchor = click.mock.contexts[0];
+    expect(anchor instanceof HTMLAnchorElement ? anchor.download : "").toMatch(/^door-list-bachata-fest-\d{4}-\d{2}-\d{2}\.csv$/);
+    click.mockRestore();
+  });
+
+  it("opens the printable door list (PDF) in a new tab, or says why it can't", async () => {
+    const tab = { location: { href: "" }, close: vi.fn() };
+    const open = vi.spyOn(window, "open").mockReturnValue(tab as unknown as Window);
+    Object.assign(URL, { createObjectURL: vi.fn(() => "blob:sheet"), revokeObjectURL: vi.fn() });
+    doorListMock.mockResolvedValue([]);
+    render(<TicketStoreEditor sectionId="s1" pageId="page-1" content={{ ticket_passes: [] }} onContentChange={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "PDF (print)" }));
+    await waitFor(() => { expect(tab.location.href).toBe("blob:sheet"); });
+    doorListMock.mockRejectedValue(new Error("This site has no ticket database yet"));
+    fireEvent.click(screen.getByRole("button", { name: "PDF (print)" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("no ticket database yet");
+    expect(tab.close).toHaveBeenCalled();
+    open.mockRestore();
+  });
 });
+

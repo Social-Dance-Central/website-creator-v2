@@ -12,6 +12,9 @@
  * the same database. The token is returned to the admin ONCE (to paste into the site's Railway
  * service as TURSO_AUTH_TOKEN) and never stored or logged by the editor; only the database URL
  * (not a secret) is stored on the page by the editor client.
+ * It also reads a section's door list for the editor (`readTicketDoorList`): a READ-ONLY token
+ * that expires after 5 minutes (`?expiration=5m&authorization=read-only`), minted per read and
+ * thrown away, then one Hrana `/v2/pipeline` query.
  */
 import { parseTicketDbUrl, ticketDatabaseName } from "../../shared/ticket-store.js";
 
@@ -114,4 +117,103 @@ export async function provisionTicketDatabase(
   const jwt = minted.json && typeof minted.json === "object" ? (minted.json as { jwt?: unknown }).jwt : undefined;
   if (minted.status !== 200 || typeof jwt !== "string" || !jwt) throw apiError("create a database token", minted.status, minted.json);
   return { name, url, token: jwt, created };
+}
+
+/** One sold ticket as the door list shows it. */
+export interface DoorListTicket {
+  number: string;
+  holderName: string;
+  holderEmail: string | null;
+  passName: string;
+  passKind: string | null;
+  role: string | null;
+  status: "valid" | "void";
+  /** ms since epoch, or null. */
+  checkedInAt: number | null;
+  buyerName: string | null;
+  buyerEmail: string;
+  /** ms since epoch. */
+  boughtAt: number;
+}
+
+type HranaValue = { type: string; value?: string | number | null };
+
+function hranaValue(v: HranaValue | undefined): string | number | null {
+  if (!v || v.type === "null" || v.value === undefined || v.value === null) return null;
+  if (v.type === "integer") return Number(v.value);
+  if (v.type === "float") return typeof v.value === "number" ? v.value : Number(v.value);
+  return typeof v.value === "string" ? v.value : String(v.value);
+}
+
+const DOOR_LIST_SQL =
+  "SELECT t.number, t.holder_name, t.holder_email, t.pass_name, t.pass_kind, t.dance_role, t.status,"
+  + " t.checked_in_at, o.buyer_name, t.buyer_email, t.created_at"
+  + " FROM tickets t LEFT JOIN ticket_orders o ON o.id = t.order_id"
+  + " WHERE t.store_id = ? ORDER BY t.pass_name, t.holder_name COLLATE NOCASE, t.number";
+
+/**
+ * The door list of one Ticket store section (`storeId` = the section id): every ticket sold,
+ * read from the site's own database with a READ-ONLY token that expires after 5 minutes,
+ * minted for this one read and never stored or logged. A database without sales yet (no
+ * tables) is an empty list.
+ */
+export async function readTicketDoorList(
+  pageId: string,
+  storeId: string,
+  config: TursoPlatformConfig,
+  options: { fetchFn?: FetchLike } = {},
+): Promise<DoorListTicket[]> {
+  const fetchFn: FetchLike = options.fetchFn ?? ((url, init) => fetch(url, init));
+  const name = ticketDatabaseName(pageId);
+  const base = `/organizations/${encodeURIComponent(config.org)}/databases`;
+  const found = await call(fetchFn, config, `${base}/${name}`);
+  if (found.status === 404) throw new TursoPlatformError("This site has no ticket database yet (Admin → Ticket store → Create database).", 404);
+  if (found.status !== 200) throw apiError("look up the database", found.status, found.json);
+  const url = hostnameOf(found.json);
+  if (!url) throw new TursoPlatformError("Turso answered without a database address", 502);
+  const minted = await call(fetchFn, config, `${base}/${name}/auth/tokens?expiration=5m&authorization=read-only`, {
+    method: "POST",
+    body: JSON.stringify({ permissions: { read_attach: { databases: [] } } }),
+  });
+  const jwt = minted.json && typeof minted.json === "object" ? (minted.json as { jwt?: unknown }).jwt : undefined;
+  if (minted.status !== 200 || typeof jwt !== "string" || !jwt) throw apiError("create a read token", minted.status, minted.json);
+
+  const res = await fetchFn(url.replace(/^libsql:\/\//, "https://") + "/v2/pipeline", {
+    method: "POST",
+    redirect: "error",
+    signal: AbortSignal.timeout(TURSO_TIMEOUT_MS),
+    headers: { Authorization: "Bearer " + jwt, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      requests: [
+        { type: "execute", stmt: { sql: DOOR_LIST_SQL, args: [{ type: "text", value: storeId }] } },
+        { type: "close" },
+      ],
+    }),
+  });
+  if (!res.ok) throw new TursoPlatformError(`The ticket database answered ${String(res.status)}`, 502);
+  const body = await res.json() as {
+    results?: { type: string; error?: { message?: string }; response?: { result?: { rows?: HranaValue[][] } } }[];
+  };
+  const first = body.results?.[0];
+  if (!first || first.type !== "ok") {
+    // No sale yet: server.js creates its tables on the first order.
+    if (/no such table/i.test(first?.error?.message ?? "")) return [];
+    throw new TursoPlatformError("The ticket database could not be read", 502);
+  }
+  return (first.response?.result?.rows ?? []).map((row) => {
+    const [number, holderName, holderEmail, passName, passKind, role, status, checkedInAt, buyerName, buyerEmail, createdAt] = row.map(hranaValue);
+    return {
+      number: String(number ?? ""),
+      holderName: String(holderName ?? ""),
+      holderEmail: typeof holderEmail === "string" ? holderEmail : null,
+      passName: String(passName ?? ""),
+      passKind: typeof passKind === "string" ? passKind : null,
+      role: typeof role === "string" ? role : null,
+      status: status === "void" ? "void" : "valid",
+      checkedInAt: typeof checkedInAt === "number" ? checkedInAt : null,
+      buyerName: typeof buyerName === "string" ? buyerName : null,
+      buyerEmail: String(buyerEmail ?? ""),
+      boughtAt: typeof createdAt === "number" ? createdAt : 0,
+    };
+  });
 }

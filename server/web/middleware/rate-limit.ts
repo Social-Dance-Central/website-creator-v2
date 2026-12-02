@@ -198,6 +198,17 @@ export const ticketDatabaseLimiter = rateLimit({
   message: { error: "Ticket database rate limit exceeded" },
 });
 
+/** Ticket store "Door list" export: reads the site's ticket database (a fresh read token each time). */
+export const ticketDoorListLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => req.user?.id ?? clientIpKey(req),
+  store: limiterStore(),
+  message: { error: "Door list rate limit exceeded" },
+});
+
 /** Ticket store "Preview email": renders on the server; generous per account (one render each). */
 export const ticketEmailPreviewLimiter = rateLimit({
   windowMs: 60 * 1000,

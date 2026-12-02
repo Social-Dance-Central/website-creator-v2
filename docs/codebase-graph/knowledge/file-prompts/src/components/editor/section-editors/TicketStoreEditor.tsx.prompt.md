@@ -4,12 +4,20 @@
 ```json
 {
   "path": "src/components/editor/section-editors/TicketStoreEditor.tsx",
-  "purpose": "Ticket store section editor: title/intro, passes (stable pass-xxxxxx ids, cents prices, seats, pass kind, description, sold out) in a ChromeItemList, currency, dance roles, ask each ticket's email, tickets per order, and the ticket email template (subject, body with {{placeholders}}, sender, reply-to). Seeds one pass + Leader/Follower on a new section. Includes \"Preview email\": a dialog with the ticket email exactly as the site sends it (server-rendered via previewTicketEmail), in a sandboxed srcdoc frame.",
+  "purpose": "Ticket store section editor: title/intro, passes (stable pass-xxxxxx ids, cents prices, seats, pass kind, description, sold out) in a ChromeItemList, currency, dance roles, ask each ticket's email, tickets per order, and the ticket email template (subject, body with {{placeholders}}, sender, reply-to). Seeds one pass + Leader/Follower on a new section. Includes \"Preview email\": a dialog with the ticket email exactly as the site sends it (server-rendered via previewTicketEmail), in a sandboxed srcdoc frame. A \"Door list\" row downloads the section's sold tickets as CSV or opens the printable A4 list (PDF via print) through ticket-door-list.ts.",
   "confidence": "heuristic",
-  "reviewed_hash": "188317379aee",
+  "reviewed_hash": "e73f53ee2a2b",
   "symbols": {
+    "DoorList": {
+      "purpose": "Door list buttons: CSV download or printable A4 sheet in a new tab (opened inside the click), error shown inline.",
+      "confidence": "verified"
+    },
     "newPassId": {
       "purpose": "A new stable pass id (pass-xxxxxx), frozen once the pass exists.",
+      "confidence": "verified"
+    },
+    "saveFile": {
+      "purpose": "Downloads text as a file through a temporary object URL.",
       "confidence": "verified"
     },
     "showPrice": {
@@ -35,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/TicketStoreEditor.tsx" language="tsx" blast_radius="medium" current_hash="188317379aee" review_status="verified">
+<file_context path="src/components/editor/section-editors/TicketStoreEditor.tsx" language="tsx" blast_radius="medium" current_hash="e73f53ee2a2b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -50,6 +58,8 @@
 - [fn] showPrice — Cents as an editable price (whole when round). [verified]
 - [fn] feeLabel — "1.5% + €0.75" in the section's currency. [docstring]
 - [fn] PriceInput — A price field that keeps what is being typed and stores cents once it reads as a price. [docstring]
+- [fn] saveFile — Downloads text as a file through a temporary object URL. [verified]
+- [fn] DoorList — Door list buttons: CSV download or printable A4 sheet in a new tab (opened inside the click), error shown inline. [verified]
 - [fn] EmailPreview — "Preview email": the ticket email exactly as the published site sends it (rendered by the editor's server with the site's own email code), for these settings and made-up tickets. [docstring]
 - [fn] TicketStoreEditor (exported) — The section editor (see file purpose). [verified]
 <!-- AUTO:END owns -->
@@ -72,6 +82,10 @@
 - -> src/components/ui/input.tsx::Input (calls, medium)
 - -> src/components/ui/textarea.tsx::Textarea (calls, medium)
 - -> src/lib/editor/ticket-database.ts::previewTicketEmail (calls, medium)
+- -> src/lib/editor/ticket-door-list.ts::doorListCsv (calls, medium)
+- -> src/lib/editor/ticket-door-list.ts::doorListFileName (calls, medium)
+- -> src/lib/editor/ticket-door-list.ts::doorListPrintHtml (calls, medium)
+- -> src/lib/editor/ticket-door-list.ts::fetchDoorList (calls, medium)
 - -> server/shared/ticket-store.ts (imports, medium)
 - -> src/components/editor/section-editors/section-editor-props.ts (imports, medium)
 - -> src/components/editor/shared/ChromeItemList.tsx (imports, medium)
@@ -83,6 +97,7 @@
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/textarea.tsx (imports, medium)
 - -> src/lib/editor/ticket-database.ts (imports, medium)
+- -> src/lib/editor/ticket-door-list.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

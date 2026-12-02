@@ -6,10 +6,14 @@
   "path": "server/web/routes/tickets.ts",
   "purpose": "Ticket store editor routes: POST /api/v1/tickets/database {pageId, rotate?} (admin-only + ownership + rate limit) creates the site's own Turso database and a full-access token via the Turso Platform API (returned once, no-store, never stored/logged); POST /api/v1/tickets/email-preview {pageId, page, section} (any page editor, rate limited) renders the ticket email exactly as the published site sends it for the section's current settings.",
   "confidence": "heuristic",
-  "reviewed_hash": "242b98d650a3",
+  "reviewed_hash": "18dc03379df7",
   "symbols": {
     "POST /api/v1/tickets/database": {
       "purpose": "Admin-only: get-or-create the page's Turso database and mint a token (rotate optional); 503 without Turso env, 502 on Turso errors.",
+      "confidence": "verified"
+    },
+    "POST /api/v1/tickets/door-list": {
+      "purpose": "Any editor of pageId: readTicketDoorList (5-minute read-only token) → { tickets }; 404 when the site has no ticket database, 503 without Turso env, 502 on Turso errors.",
       "confidence": "verified"
     },
     "POST /api/v1/tickets/email-preview": {
@@ -23,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/tickets.ts" language="ts" blast_radius="medium" current_hash="242b98d650a3" review_status="verified">
+<file_context path="server/web/routes/tickets.ts" language="ts" blast_radius="medium" current_hash="18dc03379df7" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -46,6 +50,7 @@
 - -> server/web/middleware/validate.ts::validated (calls, high)
 - -> server/shared/logger.ts::getLogger (calls, medium)
 - -> server/web/services/turso-platform.ts::provisionTicketDatabase (calls, medium)
+- -> server/web/services/turso-platform.ts::readTicketDoorList (calls, medium)
 - -> server/web/services/turso-platform.ts::tursoPlatformConfig (calls, medium)
 - -> server/worker/services/ticket-stores.ts::ticketStoreConfigOf (calls, medium)
 - -> server/worker/templates/ticket-email-preview.ts::renderTicketEmailPreview (calls, medium)
@@ -78,6 +83,7 @@
 <endpoints>
 <!-- AUTO:BEGIN endpoints -->
 - POST /api/v1/tickets/database — Admin-only: get-or-create the page's Turso database and mint a token (rotate optional); 503 without Turso env, 502 on Turso errors.
+- POST /api/v1/tickets/door-list — Any editor of pageId: readTicketDoorList (5-minute read-only token) → { tickets }; 404 when the site has no ticket database, 503 without Turso env, 502 on Turso errors.
 - POST /api/v1/tickets/email-preview — Any editor of pageId: builds the section's store config (ticketStoreConfigOf, direct mode) from the posted content + page branding and returns { subject, html } from renderTicketEmailPreview; 422 when the section can't sell (no valid pass).
 <!-- AUTO:END endpoints -->
 </endpoints>

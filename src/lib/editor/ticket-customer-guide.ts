@@ -102,6 +102,7 @@ function guideSections(o: CustomerGuideOptions): { title: string; intro: string;
             "<strong>Transferencias</strong>: Stripe envía el dinero a tu banco según tu calendario de pagos (normalmente cada pocos días).",
             "<strong>Reembolsos</strong>: abre el pago → Reembolsar. Un reembolso <strong>total</strong> anula automáticamente las entradas de ese pedido; uno parcial las deja válidas.",
             "<strong>Disputas</strong> (contracargos): las gestionas en Stripe; responde a tiempo con la prueba de la compra.",
+            "<strong>Lista de puerta</strong>: en la sección Ticket store → Contenido → <em>Door list</em>, descarga todas las entradas en CSV o imprime la lista por pase (guárdala como PDF).",
           ],
         },
         {
@@ -171,6 +172,7 @@ function guideSections(o: CustomerGuideOptions): { title: string; intro: string;
           "<strong>Payouts</strong>: Stripe sends the money to your bank on your payout schedule (usually every few days).",
           "<strong>Refunds</strong>: open the payment → Refund. A <strong>full</strong> refund voids that order's tickets automatically; a partial one keeps them valid.",
           "<strong>Disputes</strong> (chargebacks): handled in Stripe; answer in time with the proof of purchase.",
+          "<strong>Door list</strong>: in the Ticket store section → Content → <em>Door list</em>, download every ticket as CSV or print the list by pass (save it as PDF).",
         ],
       },
       {
