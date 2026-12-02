@@ -162,11 +162,6 @@ export function orderAmounts(holders: readonly TicketHolderDraft[], passes: read
   return { tickets, fees, total: tickets + fees };
 }
 
-/** The order total in cents (tickets only). */
-export function orderTotal(holders: readonly TicketHolderDraft[], passes: readonly TicketPass[]): number {
-  return orderAmounts(holders, passes, null).total;
-}
-
 /** The checkout request body server.js expects (names and roles only; prices come from the server). */
 export function checkoutBody(buyer: TicketBuyerDraft, holders: readonly TicketHolderDraft[], returnPath: string) {
   return {

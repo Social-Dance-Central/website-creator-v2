@@ -1,6 +1,6 @@
 import { render, screen, fireEvent } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import TicketStoreEditor, { parsePrice } from "../TicketStoreEditor";
+import TicketStoreEditor from "../TicketStoreEditor";
 
 describe("TicketStoreEditor", () => {
   it("starts a new section with one pass and euros", () => {
@@ -22,13 +22,6 @@ describe("TicketStoreEditor", () => {
     expect(onContentChange).toHaveBeenLastCalledWith({ ticket_passes: [{ id: "pass-abc123", name: "Full pass", price: 14990, capacity: null }] });
     fireEvent.change(screen.getByLabelText("Seats of pass 1"), { target: { value: "120" } });
     expect(onContentChange).toHaveBeenLastCalledWith({ ticket_passes: [{ id: "pass-abc123", name: "Full pass", price: 15000, capacity: 120 }] });
-  });
-
-  it("reads prices as authored", () => {
-    expect(parsePrice("150")).toBe(15000);
-    expect(parsePrice("0.5")).toBe(50);
-    expect(parsePrice("1.234")).toBeNull();
-    expect(parsePrice("abc")).toBeNull();
   });
 
   it("passes fees on with the recommended Stripe + €0.50 value, editable", () => {

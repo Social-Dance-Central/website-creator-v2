@@ -6,7 +6,7 @@
   "path": "src/lib/public/ticket-store.ts",
   "purpose": "Ticket store section client model (export-safe, no zod): stored passes/currency/max parsing, the fixed dance roles, the booking fee (toBookingFee, ticketBookingFee, orderAmounts mirror server.js), price + ticket number formatting, holder drafts, order checks (role always required), checkout body, calls to server.js (availability, checkout, session), the ?ticket_session= reader and the one-time Stripe.js loader from js.stripe.com (never bundled).",
   "confidence": "heuristic",
-  "reviewed_hash": "f9871ade1fa6",
+  "reviewed_hash": "7fc6cda28ef9",
   "symbols": {
     "fetchTicketAvailability": {
       "purpose": "GET /api/v1/tickets/:store/availability: ready + seats left per pass (null = unlimited), or null.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/ticket-store.ts" language="ts" blast_radius="medium" current_hash="f9871ade1fa6" review_status="verified">
+<file_context path="src/lib/public/ticket-store.ts" language="ts" blast_radius="medium" current_hash="7fc6cda28ef9" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -63,7 +63,6 @@
 - [fn] toBookingFee (exported) — Stored pass-fees switch + values to {percent, fixed}, or null. [verified]
 - [fn] ticketBookingFee (exported) — One paid ticket's booking fee (percent of price + fixed cents); 0 for free tickets or no fee. [verified]
 - [fn] orderAmounts (exported) — {tickets, fees, total} of the holders' passes with the booking fee. [verified]
-- [fn] orderTotal (exported) — The order total in cents (tickets only). [docstring]
 - [fn] checkoutBody (exported) — The checkout request body server.js expects (names and roles only; prices come from the server). [docstring]
 - [fn] fetchTicketAvailability (exported) — GET /api/v1/tickets/:store/availability: ready + seats left per pass (null = unlimited), or null. [verified]
 - [fn] startTicketCheckout (exported) — POST /api/v1/tickets/:store/checkout: the client secret, or an error (+ seats remaining when sold out). [verified]
