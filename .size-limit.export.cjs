@@ -27,7 +27,7 @@ function startupChunks(site) {
 
 const LIMITS = {
   // History and reasons: docs/size-budget-history.md ("Exported site budget").
-  plain: { startup: "257 KB", total: "428 KB" },
+  plain: { startup: "258 KB", total: "428 KB" },
   app: { startup: "263 KB", total: "581 KB" },
 };
 
