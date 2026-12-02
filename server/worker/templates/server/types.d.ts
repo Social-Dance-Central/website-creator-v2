@@ -285,3 +285,116 @@ export interface RateWindow {
   count: number;
   resetAt: number;
 }
+
+// ── Ticket store (TICKET_STORES) ───────────────────────────────────────────────
+
+/** One pass a store sells (price in the currency's smallest unit). */
+export interface TicketPass {
+  id: string;
+  name: string;
+  price: number;
+  /** The pass kind the door sees (tickets.pass_kind), e.g. "Full". */
+  passKind?: string;
+  /** Seats to sell; absent = unlimited. */
+  capacity?: number;
+  /** Closed by the organizer: refused even with seats left. */
+  soldOut?: boolean;
+}
+
+/** The ticket email of a store: a subject and a body with {{placeholders}}. */
+export interface TicketEmailTemplate {
+  subject?: string;
+  body?: string;
+  fromName?: string;
+  replyTo?: string;
+  /** #rrggbb of the ticket cards. */
+  accent?: string;
+  logoUrl?: string;
+}
+
+/** A Ticket store section as server.js holds it (scaffold.ts `TicketStoreServerConfig`). */
+export interface TicketStoreConfig {
+  storeId: string;
+  title?: string;
+  siteName?: string;
+  currency: string;
+  passes: TicketPass[];
+  /** The dance roles a holder picks from; empty = no role asked. */
+  roles?: string[];
+  askHolderEmail?: boolean;
+  maxTickets?: number;
+  /** direct = the festival's own Stripe keys; connect = the platform's, with `account`. */
+  mode: "direct" | "connect";
+  account?: string;
+  feePercent?: number;
+  feeFixed?: number;
+  /** The page the store is on, where an off-page payment method returns. */
+  returnPath?: string;
+  email?: TicketEmailTemplate;
+}
+
+/** What the ticket store functions get (tests pass their own). */
+export interface TicketDeps {
+  fetch: (url: string, init?: RequestInit) => Promise<globalThis.Response>;
+  env: Env;
+  now: () => number;
+  uuid: () => string;
+  random: (size: number) => Buffer;
+  log: (line: string) => void;
+  /** Loads the QR encoder: text → modules (true = dark). */
+  qr: () => Promise<(text: string) => boolean[][]>;
+}
+
+export interface TicketCallResult {
+  status: number;
+  json: unknown;
+  error?: "timeout" | "network";
+}
+
+/** One Hrana statement (Turso's HTTP API). */
+export interface TursoStmt {
+  sql: string;
+  args?: ({ type: "null" } | { type: "integer"; value: string } | { type: "float"; value: number } | { type: "text"; value: string })[];
+}
+
+/** tursoExecute(): one { rows, affected } per statement, or an error (nothing committed). */
+export interface TursoResult {
+  ok: boolean;
+  results: { rows: Record<string, unknown>[]; affected: number }[];
+  error?: string;
+}
+
+/** One ticket of an order (ticketOrderSummary). */
+export interface TicketSummaryTicket {
+  number: string;
+  holder_name: string | null;
+  holder_email: string | null;
+  pass_id: string | null;
+  pass_name: string | null;
+  pass_kind: string | null;
+  dance_role: string | null;
+  status: "valid" | "void";
+}
+
+/** An order with its tickets (ticketOrderSummary). */
+export interface TicketOrderSummary {
+  order_id: string;
+  store_id: string;
+  status: "pending" | "paid" | "expired" | "refunded";
+  buyer_name: string;
+  buyer_email: string;
+  amount_total: number;
+  amount_paid: number | null;
+  currency: string;
+  session_id: string | null;
+  email_sent: boolean;
+  tickets: TicketSummaryTicket[];
+}
+
+/** One rendered ticket email. */
+export interface TicketEmail {
+  subject: string;
+  html: string;
+  text: string;
+  attachments: { filename: string; content: string; content_type: string; content_id: string }[];
+}

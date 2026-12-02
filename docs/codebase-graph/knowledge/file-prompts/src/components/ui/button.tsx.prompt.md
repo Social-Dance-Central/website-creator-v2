@@ -64,6 +64,7 @@
 - <- src/components/editor/panels/advanced/github-group.tsx::buildGithubGroup (calls, medium)
 - <- src/components/editor/panels/advanced/import-group.tsx::buildImportGroup (calls, medium)
 - <- src/components/editor/panels/advanced/ownership-group.tsx::buildOwnershipGroup (calls, medium)
+- <- src/components/editor/panels/advanced/ticket-store-group.tsx::TicketStoreSettings (calls, medium)
 - <- src/components/editor/panels/BlogPanel.tsx::BlogPanel (calls, medium)
 - <- src/components/editor/panels/BlogPanel.tsx::BlogPostDetail (calls, medium)
 - <- src/components/editor/panels/LanguageEditor.tsx::LanguageEditor (calls, medium)
@@ -85,8 +86,7 @@
 - <- src/components/editor/panels/sections/title-subtitle-group.tsx::buildTitleSubtitleGroup (calls, medium)
 - <- src/components/editor/panels/settings/ScoreboardHideField.tsx::ScoreboardHideField (calls, medium)
 - <- src/components/editor/SaveRecovery.tsx::SaveRecovery (calls, medium)
-- <- src/components/editor/section-editors/AttributesEditor.tsx::AttributesEditor (calls, medium)
-- …and 110 more — query the graph parts for the full list
+- …and 112 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

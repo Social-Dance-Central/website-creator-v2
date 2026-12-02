@@ -15,7 +15,7 @@ migration runs against the environment automatically. A handful of older migrati
 "APPLY MANUALLY"; that wording is stale — ignore it. See [`AGENTS.md`](../AGENTS.md#change-the-database)
 for the full mechanics, including the silent-skip hazard on duplicate version prefixes.
 
-Current as of migration `20261201120000_add_survey_section_type.sql` (72 migrations).
+Current as of migration `20261202120000_app_tickets_admin_only.sql` (73 migrations).
 `scripts/__tests__/supabase-readme-current.test.ts` fails when this line does not name the newest file in
 `supabase/migrations/`, so extend this index in the same PR that adds a migration.
 
@@ -72,15 +72,16 @@ precedence over its function and RLS rows:
 | `20261101150500_page_settings_revoke_client_delete.sql` | `REVOKE DELETE, TRUNCATE ON page_settings FROM anon, authenticated`: the trigger above does not fire on DELETE, so DELETE-then-INSERT could wipe the admin-only keys. `service_role` keeps DELETE; deleting a page still cascades through the `pages_v2` FK. |
 | `20261102174200_reserve_manage_slug.sql` | **Owns `validate_page_navigation` at head.** Reserves `manage` (the wristband scanner route) for NEW claims only: a row-level check at the top of the function rejects a section that newly claims `/manage` (INSERT, or UPDATE where the old row did not already own that route). The whole-page loop and its reserved list are `20260911030000` unchanged, so a page that already uses `/manage` keeps saving. |
 | `20261105120000_app_accounts_admin_only.sql` | Owns `protect_page_settings_admin_fields` until `20261108090000`. It gains `app_accounts` (the Accounts plugin switch: optional attendee sign-in in the festival app), so only an SDC admin can switch it, like every app plugin. |
-| `20261108090000_app_manage_url_admin_only.sql` | **Owns `clone_page` at head** (and `protect_page_settings_admin_fields` until `20261108120500`). Adds `app_manage_url` (the staff app's own address: the exported server.js sends `/manage` there) to the admin-only keys and to the keys `clone_page` strips. |
+| `20261108090000_app_manage_url_admin_only.sql` | Owned `clone_page` until `20261202120000` (and `protect_page_settings_admin_fields` until `20261108120500`). Adds `app_manage_url` (the staff app's own address: the exported server.js sends `/manage` there) to the admin-only keys and to the keys `clone_page` strips. |
 | `20261108120000_add_store_section_type.sql` | Adds `store` to `section_type_v2` (the Store section: products imported from The Role Rotation Store, a basket and one checkout link). |
-| `20261108120500_app_store_admin_only.sql` | **Owns `protect_page_settings_admin_fields` at head.** Adds `app_store` (the Store plugin switch, which works on websites and apps) to the admin-only keys. `clone_page` is unchanged: a clone keeps its plugin switches. |
+| `20261108120500_app_store_admin_only.sql` | Owned `protect_page_settings_admin_fields` until `20261202120000`. Adds `app_store` (the Store plugin switch, which works on websites and apps) to the admin-only keys. `clone_page` is unchanged: a clone keeps its plugin switches. |
 | `20261109120000_add_app_highlight_section_type.sql` | Adds `app_highlight` to `section_type_v2` (the Highlight section: the festival app's spot under the points, a logo or one switched-on button with its own HTML and CSS). |
 | `20261118120000_page_visit_stats.sql` | Creates `page_visit_stats` (daily visitor counters per page, dimension and value from the published sites' cookieless beacon), `record_page_visit_stats` (service role only: adds one flush of counters, dropping rows for pages that do not exist) and `get_page_visit_stats` (SECURITY INVOKER: the editor's Visitors panel totals and top values, under RLS). |
 | `20261119120000_add_spotify_section_type.sql` | Adds `spotify` to `section_type_v2` (the Spotify section: Spotify's prehosted embed player for a pasted playlist/album/track/artist/show/episode link). |
 | `20261127120000_add_poll_section_type.sql` | Adds `poll` to `section_type_v2` (the app-only Poll section: a question with named options a signed-in attendee votes on; votes live in the festival backend's `poll_votes`, see `supabase-app/`). |
 | `20261128180000_page_visit_stats_link_clicks.sql` | Adds `click` to `page_visit_stats.dimension` (`page_visit_stats_dimension_check`): taps on links that leave a published site (value = destination host + path, views = taps, visitors = distinct people). `get_page_visit_stats` already returns every non-total dimension, so the Visitors panel lists them as "Link clicks". |
 | `20261201120000_add_survey_section_type.sql` | Adds `survey` to `section_type_v2` (the app-only Survey section: a step-by-step questionnaire whose submissions earn the attendee's team points; answers live anonymously in the festival backend's `survey_responses`, see `supabase-app/`). |
+| `20261202120000_app_tickets_admin_only.sql` | **Owns `protect_page_settings_admin_fields` and `clone_page` at head.** Adds `app_tickets` (the Ticket store plugin switch, websites and apps) and `ticket_db_url` (the site's own Turso database, created by the editor through Turso's Platform API) to the admin-only keys; `clone_page` also strips `ticket_db_url` (a clone never shares the source's orders and tickets) and keeps the plugin switch. |
 
 See [Recovery and release operations](../docs/recovery-and-release.md) for migration ordering,
 local history reconciliation and compatibility requirements.
@@ -108,7 +109,7 @@ is the last one in filename order; earlier ones are superseded. `save_full_page_
 | `activate_page_collaboration` | `20260917050000_collab_schema_write_fence.sql` | `20260917040000` |
 | `add_collaborator` | `20260917000000_pin_search_path_authz_predicates.sql` | `20260530000000`, `20260911040000` |
 | `bump_page_version` | `20260910010000_versioned_page_saves.sql` | — |
-| `clone_page` | `20261108090000_app_manage_url_admin_only.sql` | `20260918000000`, `20260921020000`, `20260922000000`, `20260923000000`, `20261013100000`, `20261031110000`, `20261101130000` |
+| `clone_page` | `20261202120000_app_tickets_admin_only.sql` | `20260918000000`, `20260921020000`, `20260922000000`, `20260923000000`, `20261013100000`, `20261031110000`, `20261101130000`, `20261108090000` |
 | `clone_page_remap_ids` | `20260923000000_clone_page_harden.sql` | `20260918000000` |
 | `current_user_can_access_page` | `20260915130000_authz_definer_execute_hardening.sql` | — |
 | `current_user_can_edit_page` | `20260915130000_authz_definer_execute_hardening.sql` | — |
@@ -124,7 +125,7 @@ is the last one in filename order; earlier ones are superseded. `save_full_page_
 | `maybe_assign_initial_admin` | `20260602000000_admin_role_layer.sql` | — |
 | `migrate_page_ydoc_schema` | `20260917050000_collab_schema_write_fence.sql` | — |
 | `protect_advanced_fields` | `20260602000000_admin_role_layer.sql` | — |
-| `protect_page_settings_admin_fields` | `20261108120500_app_store_admin_only.sql` | `20261031100000`, `20261101130000`, `20261105120000`, `20261108090000` |
+| `protect_page_settings_admin_fields` | `20261202120000_app_tickets_admin_only.sql` | `20261031100000`, `20261101130000`, `20261105120000`, `20261108090000`, `20261108120500` |
 | `protect_section_page_identity` | `20260910030000_section_page_identity.sql` | — |
 | `persist_page_ydoc` | `20260917050000_collab_schema_write_fence.sql` | — |
 | `record_page_visit_stats` | `20261118120000_page_visit_stats.sql` | — |

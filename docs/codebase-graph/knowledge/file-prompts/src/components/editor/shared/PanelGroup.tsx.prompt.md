@@ -62,6 +62,8 @@
 - <- src/components/editor/panels/advanced/import-group.tsx::buildImportGroup (calls, medium)
 - <- src/components/editor/panels/advanced/ownership-group.tsx::buildOwnershipGroup (calls, medium)
 - <- src/components/editor/panels/advanced/plugins-group.tsx::buildPluginsGroup (calls, medium)
+- <- src/components/editor/panels/advanced/ticket-store-group.tsx::buildTicketStoreGroup (calls, medium)
+- <- src/components/editor/panels/advanced/ticket-store-group.tsx::TicketStoreSettings (calls, medium)
 - <- src/components/editor/panels/advanced/tracking-settings-groups.tsx::buildTrackingSettingsGroups (calls, medium)
 - <- src/components/editor/panels/AdvancedPanel.tsx::AdvancedPanel (calls, medium)
 - <- src/components/editor/panels/AnimationEditor.tsx::AnimationEditor (calls, medium)
@@ -88,9 +90,7 @@
 - <- src/components/editor/panels/sections/content-group.tsx::buildContentGroup (calls, medium)
 - <- src/components/editor/panels/sections/layout-pickers.tsx::InsetPicker (calls, medium)
 - <- src/components/editor/panels/sections/layout-pickers.tsx::LayoutPicker (calls, medium)
-- <- src/components/editor/panels/sections/layout-pickers.tsx::SpacingPicker (calls, medium)
-- <- src/components/editor/panels/sections/navigation-group.tsx::buildNavigationGroup (calls, medium)
-- …and 70 more — query the graph parts for the full list
+- …and 73 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

@@ -45,7 +45,7 @@ const sharedImportPatterns = (modules, extra = "") => [
 const EDITOR_SHARED_MODULES = [
   "announcement-kinds", "app-backend", "app-identity", "app-plugins", "base64url", "color-tokens", "css-color",
   "html-escape", "image-variants", "localized", "page-adapter", "page-normalization", "page-visibility", "page-ydoc", "plain-text", "record", "reminder-plan",
-  "save-full-page-payload", "section-enums", "session-reminders", "store-catalog", "sw-messages", "uuid",
+  "save-full-page-payload", "section-enums", "session-reminders", "store-catalog", "sw-messages", "ticket-store", "uuid",
 ];
 // Public/exported zone: EXACTLY the shared modules the export ships
 // (EXPORT_MANIFEST.sharedRegistryFiles, server/worker/config/export-manifest.ts). A

@@ -39,6 +39,7 @@ const SERVER_TEMPLATE_EXEMPT: Record<string, string> = {
   "server/worker/templates/__tests__/scaffold.test.ts": "unit tests of the project generator",
   "server/worker/templates/__tests__/app-backend-health.test.ts": "behaviour of the health block",
   "server/worker/templates/__tests__/app-push.test.ts": "behaviour of the push block",
+  "server/worker/templates/__tests__/tickets.test.ts": "behaviour of the ticket store block",
   "server/worker/templates/__tests__/wristband-profile.test.ts": "behaviour of the profile route (its id-rule mirror is in wristband-id.sql-parity)",
   "server/worker/services/__tests__/app-plugins-export.characterization.test.ts": "characterization matrix of the generator",
 };

@@ -6,7 +6,7 @@
   "path": "server/worker/templates/scaffold.ts",
   "purpose": "Generate static-site files with editable blog landing precedence, shared article data and unique sitemap routes.",
   "confidence": "verified",
-  "reviewed_hash": "7e85ee8e8ff2",
+  "reviewed_hash": "440cfa618cac",
   "symbols": {
     "AppBackendServerConfig": {
       "purpose": "Public app-backend settings baked into server.js (URL, anon key, VAPID public key, notifications flag, expected schema version + tables).",
@@ -187,7 +187,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="7e85ee8e8ff2" review_status="verified">
+<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="440cfa618cac" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -259,6 +259,7 @@
 - -> server/shared/html-escape.ts (imports, medium)
 - -> server/shared/logger.ts (imports, medium)
 - -> server/shared/reminder-plan.ts (imports, medium)
+- -> server/shared/ticket-store.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -356,6 +357,7 @@ Static/public template changes require republishing existing customer sites. Kee
 - server/worker/templates/__tests__/scaffold.test.ts
 - server/worker/templates/__tests__/server-js-snapshot.test.ts
 - server/worker/templates/__tests__/server-template.test.ts
+- server/worker/templates/__tests__/tickets.test.ts
 - server/worker/templates/__tests__/visit-stats-beacon.test.ts
 - server/worker/templates/__tests__/wristband-profile.test.ts
 - src/lib/__tests__/exported-error-boundary.runtime.test.tsx

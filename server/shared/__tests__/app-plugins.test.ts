@@ -28,6 +28,7 @@ describe("resolveAppPlugins", () => {
       wristbands: { switch: true, enabled: true, ready: true },
       accounts: { switch: true, enabled: true, ready: true },
       store: { switch: false, enabled: false, ready: false },
+      tickets: { switch: false, enabled: false, ready: false },
     });
     // No push key: only Notifications needs one.
     const noPush = resolveAppPlugins(page, { backendOk: true, pushKeyOk: false });
@@ -57,9 +58,16 @@ describe("resolveAppPlugins", () => {
     expect(isPluginEnabled({}, "store")).toBe(false);
   });
 
+  it("enables the Ticket store on websites too, without the festival backend", () => {
+    const site = { app_mode: false, app_tickets: true };
+    expect(resolveAppPlugins(site, { backendOk: false, pushKeyOk: false }).tickets).toEqual({ switch: true, enabled: true, ready: true });
+    expect([...enabledPlugins(site)]).toEqual(["tickets"]);
+    expect(isPluginEnabled({}, "tickets")).toBe(false);
+  });
+
   it("offers every plugin in app mode and only the `everywhere` ones on a website", () => {
     expect(offeredPlugins(true).map((p) => p.id)).toEqual(APP_PLUGINS.map((p) => p.id));
-    expect(offeredPlugins(false).map((p) => p.id)).toEqual(["store"]);
+    expect(offeredPlugins(false).map((p) => p.id)).toEqual(["store", "tickets"]);
   });
 
   it("treats a non-boolean stored value as unset (the plugin's default)", () => {

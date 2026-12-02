@@ -6,7 +6,7 @@
   "path": "src/schemas/page.ts",
   "purpose": "Validate editor pages including persisted revision, plus a lenient load-time variant that tolerates degraded sections and translations without blocking the page.",
   "confidence": "verified",
-  "reviewed_hash": "8ddd1eed1b65",
+  "reviewed_hash": "edb35b151e5a",
   "symbols": {
     "APP_IDENTITY_MAX": {
       "purpose": "Length bounds of the app identity fields (name, short name, icon URL, colours), shared with the editor inputs.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/page.ts" language="ts" blast_radius="high" current_hash="8ddd1eed1b65" review_status="verified">
+<file_context path="src/schemas/page.ts" language="ts" blast_radius="high" current_hash="edb35b151e5a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

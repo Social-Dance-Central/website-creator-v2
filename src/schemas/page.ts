@@ -431,6 +431,12 @@ export const pageSchema = z.object({
   // /manage there. Unset = /manage stays on the site's address. Same bound and format
   // as app_published_url.
   app_manage_url: degradingString(APP_ADDRESS_MAX, "drop"),
+  // The Ticket store's own Turso database (Admin → Ticket store, admin-only), e.g.
+  // libsql://sdc-tickets-<page>-<org>.turso.io, created by the editor through Turso's
+  // Platform API. Not a secret (the token is, and lives only in Railway); baked into
+  // server.js, never shipped to the browser. parseTicketDbUrl (@shared/ticket-store)
+  // decides what is valid where it is used.
+  ticket_db_url: degradingString(APP_ADDRESS_MAX, "drop"),
   // Festival time zone (IANA, e.g. "Europe/Madrid") used to schedule bookmark
   // reminders (baked at export, server/shared/reminder-plan.ts) and to pick
   // the schedule's "today"; unset = reminders off, "today" = the visitor's date.

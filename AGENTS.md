@@ -539,7 +539,7 @@ published app reports `outdated`, or `setup.sql` silently differs from what the 
   browser-safe modules allow-listed in `eslint.config.js` (`EDITOR_SHARED_MODULES`: today
   `announcement-kinds`, `app-backend`, `app-identity`, `app-plugins`, `base64url`, `color-tokens`, `css-color`, `html-escape`,
   `image-variants`, `localized`, `page-adapter`, `page-normalization`, `page-visibility`, `page-ydoc`, `plain-text`, `record`,
-  `reminder-plan`, `save-full-page-payload`, `section-enums`, `session-reminders`, `store-catalog`, `sw-messages` and `uuid`); public/export-safe
+  `reminder-plan`, `save-full-page-payload`, `section-enums`, `session-reminders`, `store-catalog`, `sw-messages`, `ticket-store` and `uuid`); public/export-safe
   directories (`src/components/public`, `src/lib/public`, `src/hooks/public`,
   `src/components/shared`) may not import the store, editor code, Supabase, zustand, or tanstack
   (the full list is `PUBLIC_BOUNDARY_PATTERNS` in `eslint.config.js`).

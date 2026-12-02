@@ -45,6 +45,12 @@ const envSchema = z.object({
   GITHUB_APP_PRIVATE_KEY: z.string().optional(),
   GITHUB_APP_INSTALLATION_ID: z.string().optional(),
 
+  // Turso Platform API (Admin → Ticket store → Create database): the editor creates each
+  // site's own Turso database and a database token. Unset = the button explains it is off.
+  TURSO_PLATFORM_API_TOKEN: z.string().optional(),
+  TURSO_ORG: z.string().regex(/^[a-z0-9][a-z0-9-]{0,63}$/).optional(),
+  TURSO_GROUP: z.string().regex(/^[a-z0-9][a-z0-9-]{0,63}$/).optional(),
+
   RESEND_API_KEY: z.string().optional(),
   RESEND_FROM_EMAIL: z.preprocess(
     (v) => (v === "" ? undefined : v),

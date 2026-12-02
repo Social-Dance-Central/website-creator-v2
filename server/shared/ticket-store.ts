@@ -1,0 +1,236 @@
+/**
+ * @file ticket-store.ts
+ * @description The Ticket store's rules, shared by the editor (section settings, Admin money
+ * model), the export (what server.js gets baked: `TicketStoreServerConfig`) and the published
+ * section. Pure and browser-safe (no imports): on the eslint allow-list of `@shared/*` modules
+ * the client may import.
+ *
+ * Payments run in Stripe's EMBEDDED checkout (Stripe's iframe), so card data never touches the
+ * site; the published server (server/worker/templates/server/tickets.mjs) creates the session,
+ * fulfils paid orders into the SITE'S OWN Turso database (independent of the festival app
+ * backend and /manage) and sends the ticket email. Secrets never live here or on the page:
+ * STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, TURSO_DATABASE_URL, TURSO_AUTH_TOKEN and
+ * RESEND_API_KEY are env vars of the site's Railway service.
+ */
+
+/** The secrets a site's Railway service needs for its Ticket store (set by hand, never on the page). */
+export const TICKET_STORE_ENV = ["TURSO_AUTH_TOKEN", "STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET", "RESEND_API_KEY"] as const;
+
+/**
+ * The Turso database name of a site's Ticket store: one database per site, named after the
+ * page id so creating it twice finds the same one. Turso names: lower-case letters, digits
+ * and dashes.
+ */
+export function ticketDatabaseName(pageId: string): string {
+  const id = pageId.toLowerCase().replace(/[^0-9a-f]/g, "");
+  return "sdc-tickets-" + id.slice(0, 32);
+}
+
+/**
+ * A site's Ticket store database URL as stored on the page (`ticket_db_url`) and baked into
+ * server.js: `libsql://<host>.turso.io` (an https URL of the same host is accepted and
+ * normalised). Anything else is null, so a hand-edited value can never point server.js at an
+ * arbitrary host.
+ */
+export function parseTicketDbUrl(raw: unknown): string | null {
+  if (typeof raw !== "string") return null;
+  const text = raw.trim().toLowerCase();
+  if (!text.startsWith("libsql://") && !text.startsWith("https://")) return null;
+  let url: URL;
+  try {
+    url = new URL("https://" + text.slice(text.indexOf("://") + 3));
+  } catch {
+    return null;
+  }
+  const host = url.hostname;
+  const labels = host.split(".");
+  const tidy = labels.length >= 3 && host.endsWith(".turso.io") && labels.every((label) => /^[a-z0-9-]{1,99}$/.test(label));
+  if (!tidy || url.port || url.username || url.password || url.search || url.hash || (url.pathname !== "/" && url.pathname !== "")) return null;
+  if (text.slice(text.indexOf("://") + 3).replace(/\/$/, "") !== host) return null;
+  return "libsql://" + host;
+}
+
+/** Who takes the money (Admin → Ticket store, per site). */
+export type TicketMoneyModel = "direct" | "connect";
+
+/** The Stripe Checkout API version server.js pins (embedded checkout = `embedded_page`). */
+export const STRIPE_API_VERSION = "2026-11-18.endive";
+/** Stripe.js for that version: always loaded from js.stripe.com, never bundled (PCI). */
+export const STRIPE_JS_URL = "https://js.stripe.com/endive/stripe.js";
+
+/** The most tickets one order may carry (server.js refuses more). */
+export const TICKET_MAX_PER_ORDER = 20;
+
+export const TICKET_EMAIL_PLACEHOLDERS = ["name", "buyer_name", "event", "ticket_count", "order_total", "tickets"] as const;
+
+export const DEFAULT_TICKET_EMAIL_SUBJECT = "Your tickets for {{event}}";
+export const DEFAULT_TICKET_EMAIL_BODY =
+  "Hi {{name}},\n\nThank you for your order! Here are your tickets for {{event}}.\n\n{{tickets}}\n\nShow the QR code at the entrance. See you on the dance floor!";
+
+/** One pass as server.js gets it. */
+export interface TicketPassServerConfig {
+  id: string;
+  name: string;
+  /** In the currency's smallest unit (cents). */
+  price: number;
+  passKind?: string;
+  capacity?: number;
+  soldOut?: boolean;
+}
+
+export interface TicketEmailServerConfig {
+  subject?: string;
+  body?: string;
+  fromName?: string;
+  replyTo?: string;
+  accent?: string;
+  logoUrl?: string;
+}
+
+/** A Ticket store section as server.js holds it (types.d.ts `TicketStoreConfig`). */
+export interface TicketStoreServerConfig {
+  storeId: string;
+  title?: string;
+  siteName?: string;
+  currency: string;
+  passes: TicketPassServerConfig[];
+  roles?: string[];
+  askHolderEmail?: boolean;
+  maxTickets?: number;
+  mode: TicketMoneyModel;
+  account?: string;
+  feePercent?: number;
+  feeFixed?: number;
+  returnPath?: string;
+  email?: TicketEmailServerConfig;
+}
+
+const STORE_ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
+const PASS_ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
+
+/** A Stripe publishable key (`pk_live_…` / `pk_test_…`): the only Stripe key a page may carry. */
+export function isStripePublishableKey(value: unknown): value is string {
+  return typeof value === "string" && /^pk_(live|test)_[A-Za-z0-9]{10,250}$/.test(value);
+}
+
+/** A Stripe Connect account id (`acct_…`). */
+export function isStripeAccountId(value: unknown): value is string {
+  return typeof value === "string" && /^acct_[A-Za-z0-9]{1,64}$/.test(value);
+}
+
+/** Is a Stripe SECRET key (sk_/rk_) pasted where only public values belong? */
+export function looksLikeStripeSecret(value: unknown): boolean {
+  return typeof value === "string" && /(^|[^A-Za-z0-9])(sk|rk)_(live|test)_/.test(value);
+}
+
+/** Money as authored ("150", "149.90", "150,5") → cents, or null. */
+export function parsePriceToCents(input: string | number): number | null {
+  const [whole = "", cents = "", ...rest] = String(input).trim().replace(",", ".").split(".");
+  if (rest.length || !/^\d{1,7}$/.test(whole) || !/^\d{0,2}$/.test(cents)) return null;
+  return Number(whole) * 100 + Number(cents.padEnd(2, "0"));
+}
+
+/** One line of text, as the store keeps it. */
+function line(value: unknown, max: number): string {
+  return typeof value === "string" ? value.replace(/[\p{Cc}\s]+/gu, " ").trim().slice(0, max) : "";
+}
+
+export type TicketStoreProblem =
+  | "no_passes"
+  | "bad_currency"
+  | "bad_pass"
+  | "duplicate_pass"
+  | "bad_account"
+  | "bad_fee";
+
+/**
+ * The server config of one store, or the problems that keep it from selling. The export bakes
+ * only a config without problems (a broken store ships unsellable rather than half-right).
+ */
+export function buildTicketStoreServerConfig(input: {
+  storeId: string;
+  title?: unknown;
+  siteName?: unknown;
+  currency?: unknown;
+  passes?: unknown;
+  roles?: unknown;
+  askHolderEmail?: unknown;
+  maxTickets?: unknown;
+  mode?: unknown;
+  account?: unknown;
+  feePercent?: unknown;
+  feeFixed?: unknown;
+  returnPath?: unknown;
+  email?: unknown;
+}): { ok: true; config: TicketStoreServerConfig } | { ok: false; problems: TicketStoreProblem[] } {
+  const problems: TicketStoreProblem[] = [];
+  if (!STORE_ID_RE.test(input.storeId)) problems.push("bad_pass");
+  const currency = typeof input.currency === "string" ? input.currency.trim().toLowerCase() : "";
+  if (!/^[a-z]{3}$/.test(currency)) problems.push("bad_currency");
+
+  const passes: TicketPassServerConfig[] = [];
+  const seen = new Set<string>();
+  for (const raw of Array.isArray(input.passes) ? input.passes : []) {
+    const p = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
+    const id = typeof p.id === "string" ? p.id : "";
+    const name = line(p.name, 120);
+    const price = typeof p.price === "number" ? p.price : NaN;
+    if (!PASS_ID_RE.test(id) || !name || !Number.isInteger(price) || price < 0 || price > 100_000_000) {
+      problems.push("bad_pass");
+      continue;
+    }
+    if (seen.has(id)) {
+      problems.push("duplicate_pass");
+      continue;
+    }
+    seen.add(id);
+    const pass: TicketPassServerConfig = { id, name, price };
+    const kind = line(p.passKind, 40);
+    if (kind) pass.passKind = kind;
+    if (typeof p.capacity === "number" && Number.isInteger(p.capacity) && p.capacity >= 0) pass.capacity = p.capacity;
+    if (p.soldOut === true) pass.soldOut = true;
+    passes.push(pass);
+  }
+  if (!passes.length) problems.push("no_passes");
+
+  const mode: TicketMoneyModel = input.mode === "connect" ? "connect" : "direct";
+  const config: TicketStoreServerConfig = { storeId: input.storeId, currency, passes, mode };
+  if (mode === "connect") {
+    if (!isStripeAccountId(input.account)) problems.push("bad_account");
+    else config.account = input.account;
+    const percent = input.feePercent === undefined || input.feePercent === null ? 0 : input.feePercent;
+    const fixed = input.feeFixed === undefined || input.feeFixed === null ? 0 : input.feeFixed;
+    if (typeof percent !== "number" || !(percent >= 0 && percent <= 100) || typeof fixed !== "number" || !Number.isInteger(fixed) || fixed < 0) {
+      problems.push("bad_fee");
+    } else {
+      if (percent > 0) config.feePercent = percent;
+      if (fixed > 0) config.feeFixed = fixed;
+    }
+  }
+  const title = line(input.title, 120);
+  if (title) config.title = title;
+  const siteName = line(input.siteName, 120);
+  if (siteName) config.siteName = siteName;
+  const roles = (Array.isArray(input.roles) ? input.roles : []).map((r) => line(r, 40)).filter(Boolean);
+  if (roles.length) config.roles = [...new Set(roles)].slice(0, 10);
+  if (input.askHolderEmail === true) config.askHolderEmail = true;
+  if (typeof input.maxTickets === "number" && Number.isInteger(input.maxTickets)) {
+    config.maxTickets = Math.min(Math.max(input.maxTickets, 1), TICKET_MAX_PER_ORDER);
+  }
+  if (typeof input.returnPath === "string" && /^\/[A-Za-z0-9/_-]{0,200}$/.test(input.returnPath)) config.returnPath = input.returnPath;
+
+  const e = input.email && typeof input.email === "object" ? (input.email as Record<string, unknown>) : {};
+  const email: TicketEmailServerConfig = {};
+  const subject = line(e.subject, 200);
+  if (subject) email.subject = subject;
+  if (typeof e.body === "string" && e.body.trim()) email.body = e.body.slice(0, 10_000);
+  const fromName = line(e.fromName, 80);
+  if (fromName) email.fromName = fromName;
+  const replyTo = typeof e.replyTo === "string" ? e.replyTo.trim().toLowerCase() : "";
+  if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(replyTo) && replyTo.length <= 320) email.replyTo = replyTo;
+  if (typeof e.accent === "string" && /^#[0-9a-fA-F]{6}$/.test(e.accent)) email.accent = e.accent;
+  if (typeof e.logoUrl === "string" && /^https:\/\/\S{1,2000}$/.test(e.logoUrl)) email.logoUrl = e.logoUrl;
+  if (Object.keys(email).length) config.email = email;
+
+  return problems.length ? { ok: false, problems: [...new Set(problems)] } : { ok: true, config };
+}

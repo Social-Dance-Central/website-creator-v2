@@ -6,7 +6,7 @@
   "path": "server/worker/services/public-page-fields.ts",
   "purpose": "The ALLOWLIST of page fields the exported site's client bundle (src/data/pageData.ts) may carry, plus the explicit NON_PUBLIC list with reasons.",
   "confidence": "verified",
-  "reviewed_hash": "8b795951ee34",
+  "reviewed_hash": "1656d3992573",
   "symbols": {
     "NON_PUBLIC_PAGE_FIELDS": {
       "purpose": "Page fields decided private (owner_id, github_repo_name, version, status, page_views, card_glow_enabled, seo_keywords, focus_keyword, app_wristband_url, app_published_url), listed so the classification test can tell them from forgotten ones.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/public-page-fields.ts" language="ts" blast_radius="medium" current_hash="8b795951ee34" review_status="verified">
+<file_context path="server/worker/services/public-page-fields.ts" language="ts" blast_radius="medium" current_hash="1656d3992573" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

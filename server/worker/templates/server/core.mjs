@@ -10,7 +10,7 @@
 // the modules in this directory, one per subsystem, and assembled by
 // assembleServerTemplate() (server/worker/templates/scaffold.ts) in
 // SERVER_TEMPLATE_PARTS order:
-//   core#setup, forms, core#health, live-scores, app-backend-health, push#push-send,
+//   core#setup, forms, tickets, core#health, live-scores, app-backend-health, push#push-send,
 //   reminders, push#push-dispatch, wristband-profile, scheduled-blog, core#static
 // so all parts share ONE top-level scope at runtime. The modules are never run as
 // modules: their imports and exports exist so tsc (tsconfig.server-template.json, part
@@ -28,7 +28,7 @@
 //  - A new top-level name used by another module is `export`ed where it is declared and
 //    imported in that module's header. Imports of npm/node modules live ONCE, in the
 //    setup part below (re-exported from this header for the modules that use them).
-//  - generateServerJs() then fills in the ten `/*SCAFFOLD:<NAME>*/ <default>`
+//  - generateServerJs() then fills in the twelve `/*SCAFFOLD:<NAME>*/ <default>`
 //    markers with JSON.stringify()'d, site-specific values (the defaults "", [] and {}
 //    are what tsc sees; types.d.ts types the baked shapes as optional).
 //
@@ -43,15 +43,16 @@
 import { distPath } from "./wristband-profile.mjs";
 
 // Imported once in the setup part (one import block in server.js); used by other parts.
-export { createECDH, existsSync, express, isIP, path, readFileSync };
+export { crc32, createECDH, createHmac, deflateSync, existsSync, express, isIP, path, randomBytes, randomUUID, readFileSync, timingSafeEqual };
 
 // ---SERVER_PART:setup---
 import express from "express";
 import path from "path";
 import { fileURLToPath } from "url";
-import { createECDH } from "crypto";
+import { createECDH, createHmac, randomBytes, randomUUID, timingSafeEqual } from "crypto";
 import { existsSync, readFileSync } from "fs";
 import { isIP } from "net";
+import { crc32, deflateSync } from "zlib";
 
 export const __dirname = path.dirname(fileURLToPath(import.meta.url));
 

@@ -48,6 +48,7 @@
 - <- src/components/editor/panels/advanced/color-maintenance.ts (imports, medium)
 - <- src/components/editor/panels/advanced/github-group.tsx (imports, medium)
 - <- src/components/editor/panels/advanced/plugins-group.tsx (imports, medium)
+- <- src/components/editor/panels/advanced/ticket-store-group.tsx (imports, medium)
 - <- src/components/editor/panels/advanced/tracking-settings-groups.tsx (imports, medium)
 - <- src/components/editor/panels/advanced/use-full-page-transfer.ts (imports, medium)
 - <- src/components/editor/panels/advanced/use-ownership-transfer.ts (imports, medium)
@@ -78,8 +79,7 @@
 - <- src/components/editor/panels/pages/sections-on-page-group.tsx (imports, medium)
 - <- src/components/editor/panels/pages/SortablePageRow.tsx (imports, medium)
 - <- src/components/editor/panels/pages/use-page-actions.ts (imports, medium)
-- <- src/components/editor/panels/pages/use-page-tree.ts (imports, medium)
-- …and 159 more — query the graph parts for the full list
+- …and 160 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -144,6 +144,7 @@
 - src/components/editor/panels/advanced/__tests__/app-backend-auth-advisories.test.tsx
 - src/components/editor/panels/advanced/__tests__/app-backend-group.test.tsx
 - src/components/editor/panels/advanced/__tests__/app-backend-setup-check.test.tsx
+- src/components/editor/panels/advanced/__tests__/ticket-store-group.test.tsx
 - src/components/editor/panels/advanced/__tests__/use-full-page-transfer.test.tsx
 - src/components/editor/panels/notifications/__tests__/Announcements.test.tsx
 - src/components/editor/panels/notifications/__tests__/NotificationsPanel.refetch.test.tsx

@@ -2,7 +2,7 @@
  * @file app-plugins.ts
  * @description The app-plugin contract: the ONE registry of app-mode plugins
  * (optional features an SDC admin switches on per site in Admin → Plugins: Teams &
- * scores, My schedule, Notifications, QR code wristbands, Accounts, Store) and the
+ * scores, My schedule, Notifications, QR code wristbands, Accounts, Store, Ticket store) and the
  * ONE resolver every gate reads — the editor, the public renderers and the export.
  *
  * Each plugin is one optional boolean Page field (stored in `page_settings.settings`).
@@ -11,7 +11,7 @@
  *                toggle shows; survives app mode being off);
  *  - `enabled` — `switch` and `page.app_mode === true` (outside app mode every plugin
  *                is off, but its flag and data are kept) — except an `everywhere`
- *                plugin (Store), which works on websites too: `enabled` = `switch`;
+ *                plugin (Store, Ticket store), which works on websites too: `enabled` = `switch`;
  *  - `ready`   — `enabled` and the plugin's needs met: a valid festival app backend
  *                (`needsBackend`) and a valid push public key (`needsPushKey`).
  * `isPluginEnabled` / `enabledPlugins` are the `enabled` level for callers without a
@@ -41,6 +41,8 @@ const PLUGIN_DEFS = [
   { id: "accounts", field: "app_accounts", defaultOn: false, needsBackend: true },
   /** The Store section: products imported from The Role Rotation Store, a basket and one checkout link. Websites and apps alike. Off by default. */
   { id: "store", field: "app_store", defaultOn: false, everywhere: true },
+  /** The Ticket store section: our own ticketing, paid with Stripe's embedded checkout, orders and tickets in the site's own Turso database (Admin → Ticket store). Websites and apps alike. Off by default. */
+  { id: "tickets", field: "app_tickets", defaultOn: false, everywhere: true },
 ] as const satisfies readonly {
   id: string;
   field: `app_${string}`;

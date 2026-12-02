@@ -2,7 +2,7 @@
  * @file plugins-group.tsx
  * @description Builds AdvancedPanel's "Plugins" PanelGroup (admin-only): one
  * switch per plugin from the registry in `server/shared/app-plugins.ts` — every
- * plugin in app mode, only the ones that work `everywhere` (Store) on a website. Like app mode itself, which plugins a site
+ * plugin in app mode, only the ones that work `everywhere` (Store, Ticket store) on a website. Like app mode itself, which plugins a site
  * gets is decided per client by SDC, not by the site owner; owners then use
  * the plugin (e.g. Teams in the Schedule tab). Switching a plugin off hides it
  * everywhere but keeps its data. The editor copy for each plugin lives here so
@@ -60,6 +60,12 @@ const PLUGIN_COPY: Record<AppPluginId, () => { label: string; help: string }> = 
     label: i18nextEditor.t("Store"),
     help: i18nextEditor.t(
       "The Store section: products imported from The Role Rotation Store, a basket and one checkout link. Works on websites and apps.",
+    ),
+  }),
+  tickets: () => ({
+    label: i18nextEditor.t("Ticket store"),
+    help: i18nextEditor.t(
+      "Sell your own tickets with a Ticket store section: buyers pay with Stripe without leaving the page and get their tickets by email. Orders live in the site's own database (Ticket store group below). Works on websites and apps.",
     ),
   }),
 };
