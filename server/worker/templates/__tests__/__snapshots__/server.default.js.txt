@@ -565,6 +565,17 @@ function ensureTicketSchema(deps) {
 }
 
 /** Is the store configured to sell (baked config valid + every secret present)? */
+/**
+ * The Stripe publishable key from the site's Railway variables (STRIPE_PUBLISHABLE_KEY): the
+ * platform's own with Stripe Connect (one for every site, owner 2026-12-02), so a page only
+ * carries the connected account. Public by design (Stripe.js needs it in the browser); only a
+ * pk_live_/pk_test_ value is ever handed out, never anything else from the env.
+ */
+function ticketPublishableKey(env) {
+  const key = String(env["STRIPE_PUBLISHABLE_KEY"] || "").trim();
+  return /^pk_(live|test)_[A-Za-z0-9]{10,250}$/.test(key) ? key : "";
+}
+
 function ticketStoreReady(store, env) {
   return !!(store && Array.isArray(store.passes) && store.passes.length > 0
     && typeof store.currency === "string" && /^[a-z]{3}$/.test(store.currency)
@@ -1402,9 +1413,11 @@ app.get("/api/v1/tickets/:store/availability", async function (req, res) {
   if (ticketReadLimited(clientIp(req))) return res.status(429).json({ error: "rate_limited" });
   const store = requestedStore(req);
   if (!store) return res.status(404).json({ error: "not_found" });
-  if (!ticketStoreReady(store, process.env)) return res.json({ ready: false, passes: {} });
+  const key = ticketPublishableKey(process.env);
+  const publishable = key ? { publishableKey: key } : {};
+  if (!ticketStoreReady(store, process.env)) return res.json({ ready: false, passes: {}, ...publishable });
   const left = await ticketAvailability(store, ticketDeps);
-  res.json({ ready: !!left, passes: left || {} });
+  res.json({ ready: !!left, passes: left || {}, ...publishable });
 });
 
 app.post("/api/v1/tickets/:store/checkout", function (req, res, next) {

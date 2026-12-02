@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/public/ticket-store.ts",
-  "purpose": "Ticket store section client model (export-safe, no zod): stored passes/currency/max parsing, the fixed dance roles, the booking fee (toBookingFee, ticketBookingFee, orderAmounts mirror server.js), price + ticket number formatting, holder drafts, order checks (role always required), checkout body, calls to server.js (availability, checkout, session), the ?ticket_session= reader and the one-time Stripe.js loader from js.stripe.com (never bundled).",
+  "purpose": "Ticket store section client model (export-safe, no zod): stored passes/currency/max parsing, the fixed dance roles, the booking fee (toBookingFee, ticketBookingFee, orderAmounts mirror server.js), price + ticket number formatting, holder drafts, order checks (role always required), checkout body, calls to server.js (availability, checkout, session), the ?ticket_session= reader and the one-time Stripe.js loader from js.stripe.com (never bundled). fetchTicketAvailability also returns the server's publishableKey (Railway STRIPE_PUBLISHABLE_KEY) when set.",
   "confidence": "heuristic",
-  "reviewed_hash": "7fc6cda28ef9",
+  "reviewed_hash": "0e5bd5b499da",
   "symbols": {
     "fetchTicketAvailability": {
       "purpose": "GET /api/v1/tickets/:store/availability: ready + seats left per pass (null = unlimited), or null.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/ticket-store.ts" language="ts" blast_radius="medium" current_hash="7fc6cda28ef9" review_status="verified">
+<file_context path="src/lib/public/ticket-store.ts" language="ts" blast_radius="medium" current_hash="0e5bd5b499da" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

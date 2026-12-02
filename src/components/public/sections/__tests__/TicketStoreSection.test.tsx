@@ -16,10 +16,10 @@ function json(body: unknown, status = 200) {
 interface Calls { checkout: unknown[]; session: string[] }
 
 /** The site's server: availability, checkout and session answers. */
-function fakeServer(options: { checkout?: Response; left?: Record<string, number | null>; session?: unknown } = {}): Calls {
+function fakeServer(options: { checkout?: Response; left?: Record<string, number | null>; session?: unknown; publishableKey?: string } = {}): Calls {
   const calls: Calls = { checkout: [], session: [] };
   vi.stubGlobal("fetch", vi.fn((url: string, init?: RequestInit) => {
-    if (url.endsWith("/availability")) return Promise.resolve(json({ ready: true, passes: options.left ?? { full: 2 } }));
+    if (url.endsWith("/availability")) return Promise.resolve(json({ ready: true, passes: options.left ?? { full: 2 }, publishableKey: options.publishableKey }));
     if (url.endsWith("/checkout")) {
       calls.checkout.push(JSON.parse(typeof init?.body === "string" ? init.body : "{}"));
       return Promise.resolve(options.checkout ?? json({ clientSecret: "cs_test_abc_secret_xyz" }));
@@ -145,6 +145,19 @@ describe("TicketStoreSection", () => {
     await userEvent.type(screen.getByLabelText("Email for your tickets"), "bea@fest.test");
     await userEvent.click(screen.getByRole("button", { name: "Pay €40.00" }));
     await waitFor(() => { expect(stripe.factory).toHaveBeenCalledWith("pk_test_51Habc123XYZ", { stripeAccount: "acct_1Festival" }); });
+  });
+
+  it("with Connect, uses the platform key the site's server serves (Railway), not one on the page", async () => {
+    fakeServer({ publishableKey: "pk_test_51PlatformKey000" });
+    const stripe = fakeStripe();
+    renderStore({ account: "acct_1Festival", publishableKey: undefined });
+    await userEvent.click(screen.getByRole("button", { name: "Add one Party pass" }));
+    await userEvent.type(screen.getByLabelText("Full name"), "Bea");
+    await userEvent.selectOptions(screen.getByLabelText("Dance role"), "Leader");
+    await userEvent.type(screen.getByLabelText("Your name"), "Bea");
+    await userEvent.type(screen.getByLabelText("Email for your tickets"), "bea@fest.test");
+    await userEvent.click(screen.getByRole("button", { name: "Pay €40.00" }));
+    await waitFor(() => { expect(stripe.factory).toHaveBeenCalledWith("pk_test_51PlatformKey000", { stripeAccount: "acct_1Festival" }); });
   });
 
   it("says so and refreshes the seats when the order no longer fits", async () => {

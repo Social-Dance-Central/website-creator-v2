@@ -189,6 +189,8 @@ export default defineRailway(() => {
       // Connect), the webhook signing secret(s), an optional API version override, and the
       // Turso database URL + auth token.
       STRIPE_SECRET_KEY: preserve(),
+      // The matching publishable key (public; the platform's with Connect), served to the page.
+      STRIPE_PUBLISHABLE_KEY: preserve(),
       STRIPE_WEBHOOK_SECRET: preserve(),
       STRIPE_API_VERSION: preserve(),
       TURSO_DATABASE_URL: preserve(),

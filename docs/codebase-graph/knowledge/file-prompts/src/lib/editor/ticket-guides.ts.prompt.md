@@ -6,7 +6,7 @@
   "path": "src/lib/editor/ticket-guides.ts",
   "purpose": "Admin → Ticket store setup steps for us (Social Dance Central admins), per money model: Stripe Connect (connected account, onboarding link, webhook on Connected accounts, our keys + €0.50 fee, Railway variables, test) or the organizer's own Stripe (their keys via a secure channel, webhook in their account); translated via i18nextEditor. Also TICKET_WEBHOOK_EVENTS and ticketWebhookUrl.",
   "confidence": "heuristic",
-  "reviewed_hash": "e7c15bfcd376",
+  "reviewed_hash": "c5ab4a6fc527",
   "symbols": {
     "t": {
       "purpose": "i18nextEditor.t shorthand so the step strings are extracted and translated.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/ticket-guides.ts" language="ts" blast_radius="medium" current_hash="e7c15bfcd376" review_status="verified">
+<file_context path="src/lib/editor/ticket-guides.ts" language="ts" blast_radius="medium" current_hash="c5ab4a6fc527" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

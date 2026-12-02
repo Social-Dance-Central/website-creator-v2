@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/panels/advanced/ticket-store-group.tsx",
-  "purpose": "AdvancedPanel's admin-only Ticket store group (shown while the tickets plugin is on, websites and apps): Create database / New token / Replace every token via the editor route, saves ticket_db_url on the page, shows TURSO_AUTH_TOKEN once to copy into Railway, and lists the other Railway vars + the Stripe webhook URL. Also shows our step-by-step setup guide for the selected money model (with copyable webhook URL) and downloads the organizer's guide (English/Spanish HTML, lazy-loaded).",
+  "purpose": "AdvancedPanel's admin-only Ticket store group (shown while the tickets plugin is on, websites and apps): Create database / New token / Replace every token via the editor route, saves ticket_db_url on the page, shows TURSO_AUTH_TOKEN once to copy into Railway, and lists the other Railway vars + the Stripe webhook URL. Also shows our step-by-step setup guide for the selected money model (with copyable webhook URL) and downloads the organizer's guide (English/Spanish HTML, lazy-loaded). With Stripe Connect there is no publishable key field: the platform's key is the site's Railway variable STRIPE_PUBLISHABLE_KEY (same for every site); only the connected account and fee are page settings.",
   "confidence": "heuristic",
-  "reviewed_hash": "e8415f979b8c",
+  "reviewed_hash": "e699bd2e2574",
   "symbols": {
     "buildTicketStoreGroup": {
       "purpose": "The admin Ticket store PanelGroup, or null while the tickets plugin switch is off.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/advanced/ticket-store-group.tsx" language="tsx" blast_radius="medium" current_hash="e8415f979b8c" review_status="verified">
+<file_context path="src/components/editor/panels/advanced/ticket-store-group.tsx" language="tsx" blast_radius="medium" current_hash="e699bd2e2574" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

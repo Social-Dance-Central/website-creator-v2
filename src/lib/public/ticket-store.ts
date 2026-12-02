@@ -179,20 +179,22 @@ export interface TicketAvailability {
   ready: boolean;
   /** pass id → seats left (null = unlimited). */
   passes: Record<string, number | null>;
+  /** The site's Stripe publishable key from its server (Railway STRIPE_PUBLISHABLE_KEY), if set. */
+  publishableKey: string | null;
 }
 
 export async function fetchTicketAvailability(storeId: string, signal?: AbortSignal): Promise<TicketAvailability | null> {
   try {
     const res = await fetch(`${API}${encodeURIComponent(storeId)}/availability`, { signal, cache: "no-store" });
     if (!res.ok) return null;
-    const json = await res.json() as { ready?: unknown; passes?: unknown };
+    const json = await res.json() as { ready?: unknown; passes?: unknown; publishableKey?: unknown };
     const passes: Record<string, number | null> = {};
     if (json.passes && typeof json.passes === "object") {
       for (const [id, left] of Object.entries(json.passes as Record<string, unknown>)) {
         passes[id] = typeof left === "number" ? left : null;
       }
     }
-    return { ready: json.ready === true, passes };
+    return { ready: json.ready === true, passes, publishableKey: isPublishableKey(json.publishableKey) ? json.publishableKey : null };
   } catch {
     return null;
   }
