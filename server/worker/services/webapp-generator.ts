@@ -732,7 +732,7 @@ export async function generateWebapp(
         scheduledBlogServerEntries(pageDataWithChildren, scheduledBlogPosts, input.siteConfig ?? {}),
         // Every visible Ticket store section (Ticket store plugin on): passes, prices,
         // capacity, roles, the email template and the site's Stripe money model.
-        plugins.tickets.enabled ? collectTicketStores(pageRecord) : {},
+        plugins.tickets.enabled ? collectTicketStores(pageRecord, canonicalHost ? "https://" + canonicalHost : undefined) : {},
         // The site's own Ticket store database (Admin → Ticket store, created through
         // Turso's Platform API): only with the plugin on and a valid Turso URL. Not a
         // secret; the database token stays in the site's Railway env (TURSO_AUTH_TOKEN).

@@ -4,16 +4,24 @@
 ```json
 {
   "path": "server/worker/services/ticket-stores.ts",
-  "purpose": "Export: every visible ticket_store section becomes a server.js TICKET_STORES entry via buildTicketStoreServerConfig, with the site's Stripe money model / Connect account / fee and the site colour + logo for the email; unsellable stores are logged and left out. No secrets.",
+  "purpose": "Export: every visible ticket_store section becomes a server.js TICKET_STORES entry via buildTicketStoreServerConfig, with the site's Stripe money model / Connect account / fee and the ticket email's look (site colour as hex from hex or the HSL triplet, logo on the site background, share image, hero dates + place, canonical site URL, heading font); unsellable stores are logged and left out. No secrets.",
   "confidence": "heuristic",
-  "reviewed_hash": "ae3bc4f2028e",
+  "reviewed_hash": "ce4f439155b1",
   "symbols": {
     "collectTicketStores": {
-      "purpose": "pageData (sections + payment settings) to {sectionId: TicketStoreServerConfig}.",
+      "purpose": "pageData (sections + payment settings) and the site's address to {sectionId: TicketStoreServerConfig}.",
+      "confidence": "verified"
+    },
+    "eventDatesLine": {
+      "purpose": "Hero start/end dates (YYYY-MM-DD) as one printed line, e.g. \"27 – 29 Nov 2026\"; \"\" without a start.",
       "confidence": "verified"
     },
     "hexColor": {
-      "purpose": "A #rrggbb colour or undefined.",
+      "purpose": "A stored site colour (#rrggbb, #rgb or the editor's HSL triplet) as #rrggbb, or undefined.",
+      "confidence": "verified"
+    },
+    "parseDay": {
+      "purpose": "YYYY-MM-DD… to {year, month abbreviation, day} or null.",
       "confidence": "verified"
     }
   },
@@ -23,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/ticket-stores.ts" language="ts" blast_radius="medium" current_hash="ae3bc4f2028e" review_status="verified">
+<file_context path="server/worker/services/ticket-stores.ts" language="ts" blast_radius="medium" current_hash="ce4f439155b1" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -32,9 +40,11 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] hexColor — A #rrggbb colour or undefined. [verified]
+- [fn] hexColor (exported) — A stored site colour (#rrggbb, #rgb or the editor's HSL triplet) as #rrggbb, or undefined. [verified]
+- [fn] parseDay — YYYY-MM-DD… to {year, month abbreviation, day} or null. [verified]
+- [fn] eventDatesLine (exported) — Hero start/end dates (YYYY-MM-DD) as one printed line, e.g. "27 – 29 Nov 2026"; "" without a start. [verified]
 - [fn] passesOf — Section content passes (`pass_kind`, `sold_out`) → the shared builder's shape. [docstring]
-- [fn] collectTicketStores (exported) — pageData (sections + payment settings) to {sectionId: TicketStoreServerConfig}. [verified]
+- [fn] collectTicketStores (exported) — pageData (sections + payment settings) and the site's address to {sectionId: TicketStoreServerConfig}. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

@@ -315,7 +315,7 @@ export default function TicketStoreEditor({ content, onContentChange }: TicketSt
           onChange={(e) => { onContentChange({ ticket_email_subject: e.target.value }); }}
         />
       </FieldRow>
-      <FieldRow label="Ticket email" help={`Placeholders: ${PLACEHOLDERS}. {{tickets}} is where the tickets with their QR codes go (added at the end if missing).`}>
+      <FieldRow label="Ticket email" help={`Placeholders: ${PLACEHOLDERS}. {{tickets}} is where the tickets with their QR codes go (added at the end if missing). The email uses the site's look: logo, main colour, share image, and the hero dates and location.`}>
         <Textarea
           rows={7}
           value={str(content.ticket_email_body)}

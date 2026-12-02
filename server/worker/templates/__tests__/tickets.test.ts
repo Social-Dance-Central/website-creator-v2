@@ -60,7 +60,7 @@ interface Block {
   ticketOrderSummary: (orderId: string, deps: Deps) => Promise<Summary | null>;
   verifyStripeSignature: (raw: Buffer, header: unknown, secrets: string, now: number) => boolean;
   handleStripeEvent: (event: Json, stores: Record<string, Store>, deps: Deps) => Promise<number>;
-  renderTicketEmail: (store: Store, summary: Summary, name: string, tickets: Ticket[], qr: (text: string) => boolean[][]) => { subject: string; html: string; text: string; attachments: Json[] };
+  renderTicketEmail: (store: Store, summary: Summary, name: string, tickets: Ticket[], qr: (text: string) => boolean[][], forBuyer?: boolean) => { subject: string; html: string; text: string; attachments: Json[] };
   formatTicketAmount: (cents: number, currency: string) => string;
   qrPng: (modules: boolean[][], scale: number) => Buffer;
   ticketStoreReady: (store: Store | undefined, env: Json) => boolean;
@@ -431,7 +431,8 @@ describe("ticket store: Stripe webhook", () => {
       { status: "paid", amount_paid: 34000, stripe_payment_intent: "pi_cs_test_1", email_sent_at: NOW },
     ]);
     // The buyer gets all three; Fred (own email) gets his two.
-    expect(w.mails().map((m) => [m.to, (m.attachments as Json[]).length])).toEqual([["bea@fest.test", 3], ["fred@fest.test", 2]]);
+    // (one QR per ticket, plus the Social Dance Central logo)
+    expect(w.mails().map((m) => [m.to, (m.attachments as Json[]).filter((a) => String(a.content_id).startsWith("ticket-")).length])).toEqual([["bea@fest.test", 3], ["fred@fest.test", 2]]);
 
     // Stripe resends the event and the return page asks too: nothing new.
     expect(await block.handleStripeEvent(paidEvent("cs_test_1", ORDER_1), { "sec-tickets": store }, w.deps)).toBe(200);
@@ -525,7 +526,7 @@ describe("ticket store: the email", () => {
     expect(mail.html).not.toContain("<script>");
     expect(mail.html).toContain("&lt;script&gt;{{unknown}}&lt;/script&gt;");
     expect(mail.html).toContain("K7QX3-M9AB2");
-    expect(mail.html).toContain("border:2px solid #ff0066");
+    expect(mail.html).toContain("bgcolor=\"#ff0066\" style=\"background:#ff0066;border-radius:16px 16px 0 0");
     expect(mail.html).toContain("src=\"cid:ticket-K7QX3M9AB2\"");
     expect(mail.text).toContain("- Full pass: Bea Buyer (Follower) · K7QX3-M9AB2");
     expect(mail.attachments[0]).toMatchObject({ filename: "ticket-K7QX3M9AB2.png", content_type: "image/png", content_id: "ticket-K7QX3M9AB2" });
@@ -535,6 +536,39 @@ describe("ticket store: the email", () => {
     expect(block.renderTicketEmail(store, summary, "Bea", summary.tickets, qr).subject).toBe("Your tickets for Bachata Fest");
     const noBlock = { ...store, email: { body: "Thanks {{name}}" } };
     expect(block.renderTicketEmail(noBlock, summary, "Bea", summary.tickets, qr).html).toContain("K7QX3-M9AB2");
+  });
+
+  it("lays the tickets out in the site's look: logo on its background, banner, dates, place, footer", () => {
+    const branded = { ...store, email: {
+      accent: "#14532d", logoUrl: "https://media.example/logo.png", logoBackground: "#e8fff0", imageUrl: "https://media.example/share.jpg",
+      when: "27 – 29 Nov 2026", where: "CanDance, Amsterdam", siteUrl: "https://fest.test", font: "Outfit", replyTo: "info@fest.test",
+    } };
+    const mail = block.renderTicketEmail(branded, summary, "Bea", summary.tickets, qr);
+    expect(mail.html.startsWith("<!DOCTYPE html>")).toBe(true);
+    expect(mail.html).toContain("bgcolor=\"#e8fff0\"");
+    expect(mail.html).toContain("src=\"https://media.example/logo.png\"");
+    expect(mail.html).toContain("src=\"https://media.example/share.jpg\"");
+    expect(mail.html).toContain("27 – 29 Nov 2026");
+    expect(mail.html).toContain("https://maps.google.com/?q=CanDance%2C%20Amsterdam");
+    expect(mail.html).toContain("family=Outfit:wght@600;800");
+    expect(mail.html).toContain(">fest.test</a>");
+    expect(mail.html).toContain("Just reply to this email");
+    expect(mail.html).toContain("src=\"cid:sdc-logo\"");
+    expect(block.renderTicketEmail(store, summary, "Bea", summary.tickets, qr).html).toContain("alt=\"Social Dance Central\" style=\"display:block;margin:0 auto;max-width:200px");
+    expect(mail.attachments.map((a) => a.content_id)).toEqual(["ticket-K7QX3M9AB2", "ticket-Z9Y8X7W6V5", "sdc-logo"]);
+    expect(mail.html).toContain("340.00 EUR");
+    // A dark brand colour is lightened for the dark card's text, kept on the pass band.
+    expect(mail.html).toContain("background:#14532d;border-radius:16px 16px 0 0");
+    expect(mail.html).not.toMatch(/color:#14532d;">27/);
+    expect(mail.text).toContain("27 – 29 Nov 2026 · CanDance, Amsterdam");
+    expect(mail.text).toContain("Powered by Social Dance Central");
+  });
+
+  it("leaves the order total out of a holder's own email", () => {
+    const own = block.renderTicketEmail(store, summary, "Fred", [summary.tickets[1]], qr, false);
+    expect(own.html).not.toContain("340.00 EUR");
+    expect(own.html).toContain("Z9Y8X-7W6V5");
+    expect(own.attachments).toHaveLength(2);
   });
 
   it("formats amounts in the currency's main unit", () => {

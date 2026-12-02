@@ -307,9 +307,19 @@ export interface TicketEmailTemplate {
   body?: string;
   fromName?: string;
   replyTo?: string;
-  /** #rrggbb of the ticket cards. */
+  /** #rrggbb: the site's main colour (pass bands, headings). */
   accent?: string;
   logoUrl?: string;
+  /** #rrggbb behind the logo (the site's own background). */
+  logoBackground?: string;
+  /** The email's banner (the site's share image). */
+  imageUrl?: string;
+  /** The event's dates and place as printed. */
+  when?: string;
+  where?: string;
+  siteUrl?: string;
+  /** A Google Fonts family for the headings. */
+  font?: string;
 }
 
 /** A Ticket store section as server.js holds it (scaffold.ts `TicketStoreServerConfig`). */

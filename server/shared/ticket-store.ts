@@ -112,8 +112,20 @@ export interface TicketEmailServerConfig {
   body?: string;
   fromName?: string;
   replyTo?: string;
+  /** #rrggbb: the site's main colour (pass bands, headings). */
   accent?: string;
+  /** The site's logo (https), shown on `logoBackground`, the site's own background colour. */
   logoUrl?: string;
+  logoBackground?: string;
+  /** The site's share image (https): the email's banner. */
+  imageUrl?: string;
+  /** The event's dates and place as printed ("27 – 29 Nov 2026", "CanDance, Amsterdam"). */
+  when?: string;
+  where?: string;
+  /** The site's address (https), linked in the footer. */
+  siteUrl?: string;
+  /** The site's heading font (a Google Fonts family name). */
+  font?: string;
 }
 
 /** A Ticket store section as server.js holds it (types.d.ts `TicketStoreConfig`). */
@@ -275,6 +287,14 @@ export function buildTicketStoreServerConfig(input: {
   if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(replyTo) && replyTo.length <= 320) email.replyTo = replyTo;
   if (typeof e.accent === "string" && /^#[0-9a-fA-F]{6}$/.test(e.accent)) email.accent = e.accent;
   if (typeof e.logoUrl === "string" && /^https:\/\/\S{1,2000}$/.test(e.logoUrl)) email.logoUrl = e.logoUrl;
+  if (typeof e.logoBackground === "string" && /^#[0-9a-fA-F]{6}$/.test(e.logoBackground)) email.logoBackground = e.logoBackground;
+  if (typeof e.imageUrl === "string" && /^https:\/\/\S{1,2000}$/.test(e.imageUrl)) email.imageUrl = e.imageUrl;
+  if (typeof e.siteUrl === "string" && /^https:\/\/[^\s"'<>]{1,300}$/.test(e.siteUrl)) email.siteUrl = e.siteUrl;
+  const when = line(e.when, 80);
+  if (when) email.when = when;
+  const where = line(e.where, 160);
+  if (where) email.where = where;
+  if (typeof e.font === "string" && /^[A-Za-z0-9 ]{1,40}$/.test(e.font.trim())) email.font = e.font.trim();
   if (Object.keys(email).length) config.email = email;
 
   return problems.length ? { ok: false, problems: [...new Set(problems)] } : { ok: true, config };
