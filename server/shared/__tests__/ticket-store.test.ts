@@ -25,7 +25,7 @@ describe("ticket store config", () => {
     expect(out).toEqual({
       ok: true,
       config: {
-        storeId: "sec-1", currency: "eur", mode: "direct", title: "Fest", roles: ["Leader", "Follower", "Role rotation"], askHolderEmail: true, maxTickets: 20, returnPath: "/tickets",
+        storeId: "sec-1", currency: "eur", mode: "direct", title: "Fest", roles: ["Leader", "Follower", "RoleRotation"], askHolderEmail: true, maxTickets: 20, returnPath: "/tickets",
         passes: [
           { id: "full", name: "Full pass", price: 15000, passKind: "Full", capacity: 200 },
           { id: "party", name: "Party", price: 4000 },

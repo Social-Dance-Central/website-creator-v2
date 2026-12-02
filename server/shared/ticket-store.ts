@@ -62,7 +62,7 @@ export const STRIPE_JS_URL = "https://js.stripe.com/endive/stripe.js";
  * The dance roles a ticket holder picks from: ALWAYS asked, always these three (owner decision
  * 2026-12-02). Stored as these English values; the section shows them translated.
  */
-export const TICKET_DANCE_ROLES = ["Leader", "Follower", "Role rotation"] as const;
+export const TICKET_DANCE_ROLES = ["Leader", "Follower", "RoleRotation"] as const;
 
 /** What the platform (Social Dance Central) charges per ticket, in cents, on top of Stripe's fee. */
 export const TICKET_PLATFORM_FEE_CENTS = 50;

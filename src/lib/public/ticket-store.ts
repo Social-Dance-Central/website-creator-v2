@@ -69,7 +69,7 @@ export function toTicketPasses(raw: unknown): TicketPass[] {
  * server/shared/ticket-store.ts; a parity test keeps them equal). Stored in English; shown
  * translated (roleLabel in the section).
  */
-export const TICKET_DANCE_ROLES = ["Leader", "Follower", "Role rotation"] as const;
+export const TICKET_DANCE_ROLES = ["Leader", "Follower", "RoleRotation"] as const;
 export type TicketDanceRole = (typeof TICKET_DANCE_ROLES)[number];
 
 /** The order's ticket limit: the stored `ticket_max_tickets` within 1..20, default 10. */

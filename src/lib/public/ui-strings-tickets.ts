@@ -54,7 +54,8 @@ export const TICKET_UI_STRINGS = {
     en: "Follower", es: "Follower", ca: "Follower", fr: "Follower", de: "Follower", it: "Follower", pt: "Follower", nl: "Follower",
   },
   ticketsRoleRotation: {
-    en: "Role rotation", es: "Rotación de roles", ca: "Rotació de rols", fr: "Rotation des rôles", de: "Rollenwechsel", it: "Rotazione dei ruoli", pt: "Rotação de papéis", nl: "Rolwissel",
+    // A name, not translated (owner 2026-12-02).
+    en: "RoleRotation", es: "RoleRotation", ca: "RoleRotation", fr: "RoleRotation", de: "RoleRotation", it: "RoleRotation", pt: "RoleRotation", nl: "RoleRotation",
   },
   ticketsChooseRole: {
     en: "Choose…", es: "Elige…", ca: "Tria…", fr: "Choisir…", de: "Wählen…", it: "Scegli…", pt: "Escolher…", nl: "Kies…",

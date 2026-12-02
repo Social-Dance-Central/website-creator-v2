@@ -6,7 +6,7 @@
   "path": "src/lib/public/ticket-store.ts",
   "purpose": "Ticket store section client model (export-safe, no zod): stored passes/currency/max parsing, the fixed dance roles, the booking fee (toBookingFee, ticketBookingFee, orderAmounts mirror server.js), price + ticket number formatting, holder drafts, order checks (role always required), checkout body, calls to server.js (availability, checkout, session), the ?ticket_session= reader and the one-time Stripe.js loader from js.stripe.com (never bundled).",
   "confidence": "heuristic",
-  "reviewed_hash": "bfeb95e45108",
+  "reviewed_hash": "f9871ade1fa6",
   "symbols": {
     "fetchTicketAvailability": {
       "purpose": "GET /api/v1/tickets/:store/availability: ready + seats left per pass (null = unlimited), or null.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/ticket-store.ts" language="ts" blast_radius="medium" current_hash="bfeb95e45108" review_status="verified">
+<file_context path="src/lib/public/ticket-store.ts" language="ts" blast_radius="medium" current_hash="f9871ade1fa6" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

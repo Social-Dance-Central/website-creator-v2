@@ -4,17 +4,22 @@
 ```json
 {
   "path": "src/lib/public/color-contrast.ts",
-  "purpose": "Shared auto-contrast helpers for surfaces that sit on the footer background (the footer and the cookie consent banner): isDarkColor() judges a resolved CSS color's luminance, and resolveFooterTextColors() derives heading/body/link/icon colors from an explicit override, else auto-contrast vs the background, else theme tokens — one source of truth so footer and banner can't drift.",
+  "purpose": "Shared auto-contrast helpers: isDarkColor() and resolveFooterTextColors() keep the footer, cookie banner and preferences dialog on one text-colour precedence; parseRgb()/contrastRatio() give WCAG ratios and readableTextOn() picks a filled surface's text colour (the theme's while it reads ≥4.5:1, else the palette's colour that clearly reads better — e.g. the Ticket store's Pay button on Sunset/Bold).",
   "confidence": "verified",
-  "reviewed_hash": "2090476b88be",
-  "symbols": {},
+  "reviewed_hash": "9c14a0b95228",
+  "symbols": {
+    "luminance": {
+      "purpose": "WCAG relative luminance of an sRGB colour (0–1), used by contrastRatio().",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/color-contrast.ts" language="ts" blast_radius="medium" current_hash="2090476b88be" review_status="verified">
+<file_context path="src/lib/public/color-contrast.ts" language="ts" blast_radius="medium" current_hash="9c14a0b95228" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -25,6 +30,10 @@
 <!-- AUTO:BEGIN owns -->
 - [fn] isDarkColor (exported) — Whether a resolved CSS color (hex `#rgb`/`#rrggbb` or `hsl(h s% l%)`, as produced by `toCSS`) reads as dark, so text on top can auto-contrast. [docstring]
 - [fn] resolveFooterTextColors (exported) — Resolve the footer's (and cookie banner's) text/accent colors against the footer background. [docstring]
+- [fn] parseRgb (exported) — `#rgb`/`#rrggbb` or `rgb()/rgba()` (what getComputedStyle returns) as 0–255 RGB; null otherwise. [docstring]
+- [fn] luminance — WCAG relative luminance of an sRGB colour (0–1), used by contrastRatio(). [verified]
+- [fn] contrastRatio (exported) — WCAG contrast ratio of two colors (1–21); 0 when either can't be read. [docstring]
+- [fn] readableTextOn (exported) — Text color for a filled surface (e.g. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -41,9 +50,11 @@
 - <- src/components/public/CookieBanner.tsx::CookieBanner (calls, medium)
 - <- src/components/public/CookieConsent.tsx::CookieConsent (calls, medium)
 - <- src/components/public/FooterSection.tsx::FooterSection (calls, medium)
+- <- src/components/public/sections/TicketStoreSection.tsx::TicketStoreSection (calls, medium)
 - <- src/components/public/CookieBanner.tsx (imports, medium)
 - <- src/components/public/CookieConsent.tsx (imports, medium)
 - <- src/components/public/FooterSection.tsx (imports, medium)
+- <- src/components/public/sections/TicketStoreSection.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -71,6 +82,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/lib/public/__tests__/color-contrast-readable.test.ts
 - src/lib/public/__tests__/color-contrast.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

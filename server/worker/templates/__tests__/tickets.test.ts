@@ -251,14 +251,14 @@ describe("ticket store: order validation", () => {
     expect(block.parseTicketOrder(store, body)).toEqual({ ok: false, error });
   });
 
-  it("always requires a dance role from Leader, Follower or Role rotation, even for a store with no list", () => {
+  it("always requires a dance role from Leader, Follower or RoleRotation, even for a store with no list", () => {
     const plain = { ...store, roles: [], askHolderEmail: false };
     expect(block.parseTicketOrder(plain, { ...order, tickets: [{ pass: "party", name: "A", email: "x@y.co" }] })).toEqual({ ok: false, error: "role" });
     expect(block.parseTicketOrder(plain, { ...order, tickets: [{ pass: "party", name: "A", role: "Whatever" }] })).toEqual({ ok: false, error: "role" });
-    const parsed = block.parseTicketOrder(plain, { ...order, tickets: [{ pass: "party", name: "A", role: "Role rotation", email: "x@y.co" }] });
+    const parsed = block.parseTicketOrder(plain, { ...order, tickets: [{ pass: "party", name: "A", role: "RoleRotation", email: "x@y.co" }] });
     expect(parsed.ok).toBe(true);
     // A store that does not ask holder emails ignores one sent anyway.
-    expect((parsed.items as Json[])[0]).toMatchObject({ holder_email: null, dance_role: "Role rotation" });
+    expect((parsed.items as Json[])[0]).toMatchObject({ holder_email: null, dance_role: "RoleRotation" });
   });
 
   it("keeps the dance roles equal to the shared list", () => {

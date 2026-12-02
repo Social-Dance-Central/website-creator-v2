@@ -46,7 +46,7 @@ describe("collectTicketStores", () => {
       mode: "connect",
       account: "acct_1Fest",
       feePercent: 2,
-      roles: ["Leader", "Follower", "Role rotation"],
+      roles: ["Leader", "Follower", "RoleRotation"],
       askHolderEmail: true,
       maxTickets: 6,
       bookingFee: { percent: 1.5, fixed: 75 },

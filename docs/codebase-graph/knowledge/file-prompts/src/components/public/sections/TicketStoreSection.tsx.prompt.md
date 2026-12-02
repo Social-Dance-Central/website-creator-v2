@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/TicketStoreSection.tsx",
   "purpose": "Ticket store section (Ticket store plugin, websites + apps): pass cards with price and seats left, quantities, a name/role/optional email form per ticket and buyer details; Pay posts /api/v1/tickets/:id/checkout and mounts Stripe.js embedded checkout in the page (Connect account when set), then shows the session's ticket numbers; reads ?ticket_session= after a bank redirect; Pay is off in the editor preview and without a publishable key.",
   "confidence": "heuristic",
-  "reviewed_hash": "00f3ae97c007",
+  "reviewed_hash": "040436bff039",
   "symbols": {
     "TicketStoreSection": {
       "purpose": "The section (see file purpose).",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/TicketStoreSection.tsx" language="tsx" blast_radius="medium" current_hash="00f3ae97c007" review_status="verified">
+<file_context path="src/components/public/sections/TicketStoreSection.tsx" language="tsx" blast_radius="medium" current_hash="040436bff039" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -36,6 +36,7 @@
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
+- -> src/lib/public/color-contrast.ts::readableTextOn (calls, medium)
 - -> src/lib/public/ticket-store.ts (calls, medium)
 - -> src/lib/public/ticket-store.ts::checkoutBody (calls, medium)
 - -> src/lib/public/ticket-store.ts::fetchTicketAvailability (calls, medium)
@@ -60,6 +61,7 @@
 - -> src/lib/utils.ts::cn (calls, medium)
 - -> src/components/public/PublicLanguageContext.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
+- -> src/lib/public/color-contrast.ts (imports, medium)
 - -> src/lib/public/ticket-store.ts (imports, medium)
 - -> src/lib/public/ui-strings-tickets.ts (imports, medium)
 - -> src/lib/utils.ts (imports, medium)

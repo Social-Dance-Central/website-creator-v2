@@ -67,7 +67,7 @@ describe("ticket store model", () => {
     expect(orderProblem({ name: "Bea", email: "bea@fest.test" }, [], opts)).toBe("no_tickets");
     expect(orderProblem({ name: "Bea", email: "bea@fest.test" }, [{ ...holders[0]!, role: "" }], opts)).toBe("role");
     expect(orderProblem({ name: "Bea", email: "bea@fest.test" }, [{ ...holders[0]!, role: "Both" }], opts)).toBe("role");
-    expect(orderProblem({ name: "Bea", email: "bea@fest.test" }, [{ ...holders[0]!, role: "Role rotation" }], opts)).toBeNull();
+    expect(orderProblem({ name: "Bea", email: "bea@fest.test" }, [{ ...holders[0]!, role: "RoleRotation" }], opts)).toBeNull();
     expect(orderProblem({ name: "Bea", email: "bea@fest.test" }, [{ ...holders[0]!, email: "nope" }], opts)).toBe("holder_email");
     expect(orderProblem({ name: "", email: "bea@fest.test" }, holders, opts)).toBe("buyer_name");
     expect(orderProblem({ name: "Bea", email: "bea" }, holders, opts)).toBe("buyer_email");

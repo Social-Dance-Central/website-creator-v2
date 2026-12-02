@@ -80,3 +80,48 @@ export function resolveFooterTextColors({
     iconBg: explicit ? withAlpha(explicit, 15) : isDark ? "rgba(255,255,255,0.14)" : withAlpha(primary, 15),
   };
 }
+
+/** `#rgb`/`#rrggbb` or `rgb()/rgba()` (what getComputedStyle returns) as 0–255 RGB; null otherwise. */
+export function parseRgb(css: string): [number, number, number] | null {
+  const c = (css || "").trim();
+  if (c.startsWith("#")) {
+    let h = c.slice(1);
+    if (h.length === 3) h = h.split("").map((x) => x + x).join("");
+    if (!/^[0-9a-f]{6}$/i.test(h)) return null;
+    return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+  }
+  const m = /^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)/i.exec(c);
+  return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : null;
+}
+
+function luminance([r, g, b]: [number, number, number]): number {
+  const lin = (v: number) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; };
+  return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+}
+
+/** WCAG contrast ratio of two colors (1–21); 0 when either can't be read. */
+export function contrastRatio(a: string, b: string): number {
+  const x = parseRgb(a);
+  const y = parseRgb(b);
+  if (!x || !y) return 0;
+  const [hi, lo] = [luminance(x), luminance(y)].sort((m, n) => n - m) as [number, number];
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+/**
+ * Text color for a filled surface (e.g. a button): the `preferred` one while it reads (≥ 4.5:1),
+ * otherwise whichever of the page's own colors reads best on it (if that is clearly better) (so the palette stays the
+ * palette — e.g. Sunset's dark brown on its orange instead of white at 2.8:1). `null` when the
+ * colors can't be read (keep the theme's).
+ */
+export function readableTextOn(fill: string, preferred: string, candidates: readonly string[]): string | null {
+  if (!parseRgb(fill) || !parseRgb(preferred)) return null;
+  if (contrastRatio(fill, preferred) >= 4.5) return preferred;
+  const bestOf = (list: readonly string[]) =>
+    list.reduce((best, c) => (contrastRatio(fill, c) > contrastRatio(fill, best) ? c : best), preferred);
+  const fromPalette = bestOf(candidates);
+  const best = contrastRatio(fill, fromPalette) >= 4.5 ? fromPalette : bestOf([fromPalette, "#ffffff", "#111111"]);
+  // Only switch for a real gain: Dark Mode's white on violet (4.2:1) stays white rather than
+  // turning dark for 4.5:1 and no longer matching the site's other buttons.
+  return contrastRatio(fill, best) - contrastRatio(fill, preferred) >= 1 ? best : preferred;
+}
