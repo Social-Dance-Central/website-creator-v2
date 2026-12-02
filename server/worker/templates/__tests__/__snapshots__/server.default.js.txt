@@ -1015,37 +1015,132 @@ function qrPng(modules, scale) {
 const DEFAULT_TICKET_SUBJECT = "Your tickets for {{event}}";
 const DEFAULT_TICKET_BODY = "Hi {{name}},\n\nThank you for your order! Here are your tickets for {{event}}.\n\n{{tickets}}\n\nShow the QR code at the entrance. See you on the dance floor!";
 
+// The ticket email's look: a dark page and card (like the festival app's sign-in email), the
+// site's colours on top, and white ticket cards so every phone camera reads the QR code.
+const MAIL_BG = "#0B0F1E";
+const MAIL_CARD = "#121933";
+const MAIL_LINE = "#222C52";
+const MAIL_TEXT = "#AEB8D6";
+const MAIL_DIM = "#6B7699";
+const TICKET_INK = "#0B0F1E";
+// The Social Dance Central logo (public/branding/sdc-logo.png at 240 px, 64 colours), sent
+// inline like the QR codes: the editor host's images are same-origin only (CORP), and an
+// attachment shows even where remote images are blocked.
+const SDC_LOGO_PNG_BASE64 = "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";
+const SDC_SITE_URL = "https://socialdancecentral.com";
+const MAIL_BODY_FONT = "'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
+
+/** #rrggbb → [r, g, b] 0–255. */
+function hexRgb(hex) {
+  return [1, 3, 5].map(function (i) { return parseInt(hex.slice(i, i + 2), 16); });
+}
+
+/** WCAG relative luminance of a #rrggbb colour. */
+function luminance(hex) {
+  const c = hexRgb(hex).map(function (v) {
+    const s = v / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+}
+
+function contrast(a, b) {
+  const la = luminance(a);
+  const lb = luminance(b);
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
+
+/** `hex` mixed toward `toward` by `t` (0–1). */
+function mix(hex, toward, t) {
+  const a = hexRgb(hex);
+  const b = hexRgb(toward);
+  return "#" + a.map(function (v, i) { return Math.round(v + (b[i] - v) * t).toString(16).padStart(2, "0"); }).join("");
+}
+
 /**
- * One ticket email: the store's template (subject + body with {{placeholders}}), the
- * {{tickets}} block (one card per ticket with its QR code, sent as an inline attachment
- * `cid:` so mail apps that block data: images still show it). Every value is escaped.
+ * The site colour, nudged lighter (on a dark background) or darker (on a light one) until
+ * it reads on `bg` (contrast ≥ `min`): a dark green brand still shows on the dark card.
+ */
+function readableAccent(hex, bg, min) {
+  const toward = luminance(bg) < 0.5 ? "#ffffff" : "#000000";
+  for (let t = 0; t <= 1.0001; t += 0.05) {
+    const c = mix(hex, toward, t);
+    if (contrast(c, bg) >= min) return c;
+  }
+  return toward;
+}
+
+/** Black or white, whichever reads better on `bg`. */
+function inkOn(bg) {
+  return contrast("#ffffff", bg) >= contrast(TICKET_INK, bg) ? "#ffffff" : TICKET_INK;
+}
+
+/** A Google Maps search link for the event's place. */
+function mapsUrl(where) {
+  return "https://maps.google.com/?q=" + encodeURIComponent(where);
+}
+
+/** One white ticket card: pass band, holder, role, QR (inline `cid:` image), number. */
+function ticketCardHtml(t, index, count, look) {
+  const cid = "ticket-" + t.number;
+  const role = t.dance_role
+    ? "<tr><td align=\"center\" style=\"padding:12px 24px 0;\"><span style=\"display:inline-block;padding:5px 14px;border:1px solid " + look.accentOnWhite + ";border-radius:999px;font-family:" + MAIL_BODY_FONT + ";font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:" + look.accentOnWhite + ";\">" + escapeHtml(t.dance_role) + "</span></td></tr>"
+    : "";
+  const place = [look.when, look.where].filter(Boolean).map(escapeHtml).join(" &nbsp;&#9670;&nbsp; ");
+  return "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" bgcolor=\"#FFFFFF\" style=\"width:100%;background:#FFFFFF;border-radius:16px;margin:0 0 18px;border-collapse:separate;\">"
+    + "<tr><td bgcolor=\"" + look.accent + "\" style=\"background:" + look.accent + ";border-radius:16px 16px 0 0;padding:14px 22px;\">"
+    + "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"><tr>"
+    + "<td align=\"left\" style=\"font-family:" + look.heading + ";font-size:13px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:" + look.onAccent + ";\">" + escapeHtml(t.pass_name || "Ticket") + "</td>"
+    + (count > 1 ? "<td align=\"right\" style=\"font-family:" + MAIL_BODY_FONT + ";font-size:12px;font-weight:600;letter-spacing:1px;color:" + look.onAccent + ";white-space:nowrap;\">" + (index + 1) + " / " + count + "</td>" : "")
+    + "</tr></table></td></tr>"
+    + "<tr><td align=\"center\" style=\"padding:22px 24px 0;\">"
+    + "<p style=\"margin:0;font-family:" + MAIL_BODY_FONT + ";font-size:11px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#7A849E;\">Ticket holder</p>"
+    + "<p style=\"margin:6px 0 0;font-family:" + look.heading + ";font-size:24px;line-height:30px;font-weight:800;color:" + TICKET_INK + ";\">" + escapeHtml(t.holder_name || "") + "</p>"
+    + "</td></tr>"
+    + role
+    + "<tr><td align=\"center\" style=\"padding:18px 24px 0;\"><img src=\"cid:" + cid + "\" width=\"200\" height=\"200\" alt=\"QR code " + escapeHtml(formatTicketNumber(t.number)) + "\" style=\"display:block;width:200px;height:200px;border:0;\"></td></tr>"
+    + "<tr><td align=\"center\" style=\"padding:10px 24px 0;\"><p style=\"margin:0;font-family:'SFMono-Regular', Menlo, Consolas, 'Courier New', monospace;font-size:22px;line-height:28px;font-weight:700;letter-spacing:4px;color:" + TICKET_INK + ";white-space:nowrap;\">" + escapeHtml(formatTicketNumber(t.number)) + "</p></td></tr>"
+    + "<tr><td style=\"padding:18px 0 0;\"><div style=\"border-top:2px dashed #D5DAE8;font-size:0;line-height:0;\">&nbsp;</div></td></tr>"
+    + "<tr><td align=\"center\" style=\"padding:12px 24px 18px;\">"
+    + "<p style=\"margin:0;font-family:" + MAIL_BODY_FONT + ";font-size:13px;line-height:19px;color:#5A6480;\">Show this QR code at the entrance</p>"
+    + (place ? "<p style=\"margin:4px 0 0;font-family:" + MAIL_BODY_FONT + ";font-size:12px;line-height:18px;font-weight:600;letter-spacing:1px;color:" + TICKET_INK + ";\">" + place + "</p>" : "")
+    + "</td></tr>"
+    + "</table>";
+}
+
+/**
+ * One ticket email: the store's template (subject + body with {{placeholders}}) inside the
+ * site-branded layout (logo on the site's background, share image, site colour, dates and
+ * place), the {{tickets}} block (one white card per ticket with its QR code, sent as an
+ * inline attachment `cid:` so mail apps that block data: images still show it), the order
+ * total for the buyer, and a Social Dance Central footer. Every value is escaped.
  * Placeholders: name, buyer_name, event, ticket_count, order_total, tickets.
  */
-function renderTicketEmail(store, summary, recipientName, tickets, qr) {
+function renderTicketEmail(store, summary, recipientName, tickets, qr, forBuyer) {
   const email = store.email || {};
-  const accent = typeof email.accent === "string" && /^#[0-9a-fA-F]{6}$/.test(email.accent) ? email.accent : "#111111";
+  const brand = typeof email.accent === "string" && /^#[0-9a-fA-F]{6}$/.test(email.accent) ? email.accent.toLowerCase() : "#2f6bff";
+  const accent = readableAccent(brand, MAIL_CARD, 4.5);
+  const accentOnWhite = readableAccent(brand, "#ffffff", 4.5);
   const eventName = ticketText(store.title, 120) || ticketText(store.siteName, 120) || "the event";
+  const when = ticketText(email.when, 80);
+  const where = ticketText(email.where, 160);
+  const font = typeof email.font === "string" && /^[A-Za-z0-9 ]{1,40}$/.test(email.font) ? email.font : "";
+  const heading = (font ? "'" + font + "', " : "") + "'Arial Black', Arial, sans-serif";
+  const look = { accent: brand, onAccent: inkOn(brand), accentOnWhite: accentOnWhite, heading: heading, when: when, where: where };
+  const total = formatTicketAmount(summary.amount_paid == null ? summary.amount_total : summary.amount_paid, summary.currency);
   const plain = {
     name: recipientName,
     buyer_name: summary.buyer_name,
     event: eventName,
     ticket_count: String(tickets.length),
-    order_total: formatTicketAmount(summary.amount_paid == null ? summary.amount_total : summary.amount_paid, summary.currency),
+    order_total: total,
   };
   const attachments = [];
-  const cards = tickets.map(function (t) {
-    const cid = "ticket-" + t.number;
-    attachments.push({ filename: "ticket-" + t.number + ".png", content: qrPng(qr(ticketQrText(t.number)), 6).toString("base64"), content_type: "image/png", content_id: cid });
-    const role = t.dance_role ? "<div style=\"color:#555;font-size:15px\">" + escapeHtml(t.dance_role) + "</div>" : "";
-    const image = "<img src=\"cid:" + cid + "\" width=\"180\" height=\"180\" alt=\"QR code\" style=\"display:block;margin:12px auto 0\">";
-    return "<div style=\"border:2px solid " + accent + ";border-radius:12px;padding:16px;margin:16px 0;text-align:center\">"
-      + "<div style=\"font-size:13px;letter-spacing:1px;text-transform:uppercase;color:" + accent + "\">" + escapeHtml(t.pass_name || "") + "</div>"
-      + "<div style=\"font-size:20px;font-weight:bold;margin-top:4px\">" + escapeHtml(t.holder_name || "") + "</div>"
-      + role
-      + "<div style=\"font-family:monospace;font-size:22px;letter-spacing:2px;margin-top:8px\">" + escapeHtml(formatTicketNumber(t.number)) + "</div>"
-      + image
-      + "</div>";
+  const cards = tickets.map(function (t, i) {
+    attachments.push({ filename: "ticket-" + t.number + ".png", content: qrPng(qr(ticketQrText(t.number)), 6).toString("base64"), content_type: "image/png", content_id: "ticket-" + t.number });
+    return ticketCardHtml(t, i, tickets.length, look);
   }).join("");
+  attachments.push({ filename: "social-dance-central.png", content: SDC_LOGO_PNG_BASE64, content_type: "image/png", content_id: "sdc-logo" });
   const cardsText = tickets.map(function (t) {
     return "- " + (t.pass_name || "") + ": " + (t.holder_name || "") + (t.dance_role ? " (" + t.dance_role + ")" : "") + " · " + formatTicketNumber(t.number);
   }).join("\n");
@@ -1056,17 +1151,95 @@ function renderTicketEmail(store, summary, recipientName, tickets, qr) {
   const htmlValues = {};
   for (const [k, v] of Object.entries(plain)) htmlValues[k] = escapeHtml(v);
   htmlValues.tickets = "\u0000TICKETS\u0000";
+  const pStyle = "margin:0 0 16px;font-family:" + MAIL_BODY_FONT + ";font-size:16px;line-height:25px;color:" + MAIL_TEXT + ";";
   const htmlBody = withTickets.split(/\n{2,}/).map(function (para) {
-    const filled = fillTemplate(escapeHtml(para), htmlValues).replace(/\n/g, "<br>");
-    return filled.indexOf("\u0000TICKETS\u0000") !== -1 ? filled.replace("\u0000TICKETS\u0000", cards) : "<p style=\"margin:0 0 14px\">" + filled + "</p>";
+    const filled = fillTemplate(escapeHtml(para.trim()), htmlValues).replace(/\n/g, "<br>");
+    if (filled.indexOf("\u0000TICKETS\u0000") === -1) return filled ? "<p style=\"" + pStyle + "\">" + filled + "</p>" : "";
+    const [before, after] = filled.split("\u0000TICKETS\u0000");
+    return (before.trim() ? "<p style=\"" + pStyle + "\">" + before + "</p>" : "")
+      + "<div style=\"margin:8px 0 22px;\">" + cards + "</div>"
+      + (after.trim() ? "<p style=\"" + pStyle + "\">" + after + "</p>" : "");
   }).join("");
-  const logo = typeof email.logoUrl === "string" && /^https:\/\//.test(email.logoUrl)
-    ? "<img src=\"" + escapeHtml(email.logoUrl) + "\" alt=\"\" style=\"max-width:160px;max-height:80px;margin-bottom:16px\">" : "";
-  const html = "<div style=\"font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:0 auto;padding:24px;color:#111;font-size:16px;line-height:1.5\">"
-    + logo + htmlBody + "</div>";
+
+  const logoBg = typeof email.logoBackground === "string" && /^#[0-9a-fA-F]{6}$/.test(email.logoBackground) ? email.logoBackground : "#FFFFFF";
+  // No logo of its own (or the platform's) → the Social Dance Central logo, as the site shows.
+  const ownLogo = typeof email.logoUrl === "string" && /^https:\/\//.test(email.logoUrl)
+    && email.logoUrl.indexOf("https://websitecreator.socialdancecentral.com/branding/") !== 0 ? email.logoUrl : "";
+  const logoSrc = ownLogo || "cid:sdc-logo";
+  const imageUrl = typeof email.imageUrl === "string" && /^https:\/\//.test(email.imageUrl) ? email.imageUrl : "";
+  const siteUrl = typeof email.siteUrl === "string" && /^https:\/\/[^\s"'<>]+$/.test(email.siteUrl) ? email.siteUrl : "";
+  const siteLabel = siteUrl ? siteUrl.replace(/^https:\/\//, "").replace(/\/$/, "") : "";
+  const count = tickets.length;
+  const preheader = escapeHtml((count === 1 ? "Your ticket" : "Your " + count + " tickets") + " for " + eventName + (when ? " · " + when : "") + (where ? " · " + where : ""));
+
+  const rows = [];
+  // Header: the logo on the site's own background (a logo is drawn for it).
+  rows.push("<tr><td align=\"center\" bgcolor=\"" + logoBg + "\" style=\"background:" + logoBg + ";border-radius:19px 19px 0 0;padding:26px 24px;\">"
+      + (siteUrl ? "<a href=\"" + escapeHtml(siteUrl) + "\" target=\"_blank\" style=\"text-decoration:none;\">" : "")
+      + "<img src=\"" + escapeHtml(logoSrc) + "\"" + (ownLogo ? "" : " width=\"168\" height=\"79\"") + " alt=\"" + escapeHtml(ownLogo ? eventName : "Social Dance Central") + "\" style=\"display:block;margin:0 auto;max-width:200px;max-height:90px;" + (ownLogo ? "width:auto;" : "width:168px;") + "height:auto;border:0;font-family:" + heading + ";font-size:20px;color:" + inkOn(logoBg) + ";\">"
+      + (siteUrl ? "</a>" : "")
+      + "</td></tr>");
+  if (imageUrl) {
+    rows.push("<tr><td style=\"padding:0;line-height:0;font-size:0;\"><img src=\"" + escapeHtml(imageUrl) + "\" width=\"560\" alt=\"\" style=\"display:block;width:100%;max-width:560px;height:auto;border:0;\"></td></tr>");
+  }
+  rows.push("<tr><td height=\"4\" bgcolor=\"" + brand + "\" style=\"height:4px;background:" + brand + ";line-height:4px;font-size:0;\">&nbsp;</td></tr>");
+  // Title: the dates (or else the place) in the site colour, the event, the ticket count.
+  rows.push("<tr><td class=\"px\" align=\"center\" style=\"padding:34px 40px 6px;\">"
+    + ((when || where) ? "<p class=\"eyebrow\" style=\"margin:0 0 10px;font-family:" + heading + ";font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:" + accent + ";\">" + escapeHtml(when || where) + "</p>" : "")
+    + "<h1 class=\"h1\" style=\"margin:0;font-family:" + heading + ";font-size:26px;line-height:1.25;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#FFFFFF;\">" + escapeHtml(eventName) + "</h1>"
+    + "<p style=\"margin:12px 0 0;font-family:" + heading + ";font-size:13px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:" + accent + ";\">" + (count === 1 ? "Your ticket" : count + " tickets") + "</p>"
+    + "</td></tr>");
+  rows.push("<tr><td class=\"px\" align=\"left\" style=\"padding:24px 40px 4px;\">" + htmlBody + "</td></tr>");
+  // The buyer's receipt line.
+  if (forBuyer !== false) {
+    rows.push("<tr><td class=\"px\" style=\"padding:0 40px 30px;\">"
+      + "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border-top:1px solid " + MAIL_LINE + ";\"><tr>"
+      + "<td align=\"left\" style=\"padding:16px 0 0;font-family:" + MAIL_BODY_FONT + ";font-size:14px;color:" + MAIL_DIM + ";\">" + (count === 1 ? "1 ticket" : count + " tickets") + " &middot; paid</td>"
+      + "<td align=\"right\" style=\"padding:16px 0 0;font-family:" + heading + ";font-size:18px;font-weight:800;letter-spacing:1px;color:#FFFFFF;white-space:nowrap;\">" + escapeHtml(total) + "</td>"
+      + "</tr></table></td></tr>");
+  } else {
+    rows.push("<tr><td style=\"padding:0 0 26px;font-size:0;line-height:0;\">&nbsp;</td></tr>");
+  }
+  // The event strip: dates ◆ place (a map link).
+  if (when || where) {
+    rows.push("<tr><td align=\"center\" bgcolor=\"" + MAIL_BG + "\" style=\"background:" + MAIL_BG + ";border-top:1px solid " + MAIL_LINE + ";padding:20px 24px;border-radius:0 0 19px 19px;\">"
+      + (when ? "<p class=\"strip\" style=\"margin:0;font-family:" + heading + ";font-size:12px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#FFFFFF;\">" + escapeHtml(when) + "</p>" : "")
+      + (where ? "<p style=\"margin:" + (when ? "6px" : "0") + " 0 0;font-family:" + MAIL_BODY_FONT + ";font-size:13px;letter-spacing:0.5px;\"><a href=\"" + escapeHtml(mapsUrl(where)) + "\" target=\"_blank\" style=\"color:" + MAIL_TEXT + ";text-decoration:none;\">&#128205;&nbsp;" + escapeHtml(where) + "</a></p>" : "")
+      + "</td></tr>");
+  }
+
+  const fontLink = font
+    ? "<link href=\"https://fonts.googleapis.com/css2?family=" + encodeURIComponent(font).replace(/%20/g, "+") + ":wght@600;800&display=swap\" rel=\"stylesheet\">"
+    : "";
+  const html = "<!DOCTYPE html>"
+    + "<html lang=\"en\" xmlns=\"http://www.w3.org/1999/xhtml\"><head>"
+    + "<meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
+    + "<meta name=\"x-apple-disable-message-reformatting\"><meta name=\"color-scheme\" content=\"dark\"><meta name=\"supported-color-schemes\" content=\"dark\">"
+    + "<title>" + escapeHtml(eventName) + "</title>" + fontLink
+    + "<style>:root{color-scheme:dark;supported-color-schemes:dark;}body{margin:0;padding:0;background:" + MAIL_BG + ";}a{color:" + accent + ";}"
+    + "@media (max-width:600px){.px{padding-left:22px !important;padding-right:22px !important;}.h1{font-size:21px !important;}.eyebrow,.strip{letter-spacing:1.5px !important;font-size:10px !important;}}</style>"
+    + "</head><body style=\"margin:0;padding:0;background:" + MAIL_BG + ";\" bgcolor=\"" + MAIL_BG + "\">"
+    + "<div style=\"display:none;max-height:0;overflow:hidden;opacity:0;color:" + MAIL_BG + ";font-size:1px;line-height:1px;\">" + preheader + "&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;</div>"
+    + "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" bgcolor=\"" + MAIL_BG + "\" style=\"background:" + MAIL_BG + ";\"><tr><td align=\"center\" style=\"padding:32px 12px 40px;\">"
+    + "<table role=\"presentation\" width=\"560\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"width:100%;max-width:560px;\">"
+    + "<tr><td bgcolor=\"" + MAIL_CARD + "\" style=\"background:" + MAIL_CARD + ";border:1px solid " + MAIL_LINE + ";border-radius:20px;\">"
+    + "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\">" + rows.join("") + "</table>"
+    + "</td></tr>"
+    // Footer: the site, then "Powered by" Social Dance Central with its logo.
+    + "<tr><td class=\"px\" align=\"center\" style=\"padding:28px 40px 0;\">"
+    + (email.replyTo ? "<p style=\"margin:0 0 10px;font-family:" + MAIL_BODY_FONT + ";font-size:13px;line-height:20px;color:" + MAIL_DIM + ";\">Questions about your order? Just reply to this email.</p>" : "")
+    + (siteUrl ? "<p style=\"margin:0;font-family:" + MAIL_BODY_FONT + ";font-size:13px;line-height:20px;\"><a href=\"" + escapeHtml(siteUrl) + "\" target=\"_blank\" style=\"color:" + MAIL_TEXT + ";text-decoration:none;font-weight:600;\">" + escapeHtml(siteLabel) + "</a></p>" : "")
+    + "<p style=\"margin:26px 0 8px;font-family:" + MAIL_BODY_FONT + ";font-size:10px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:" + MAIL_DIM + ";\">Powered by</p>"
+    + "<a href=\"" + SDC_SITE_URL + "\" target=\"_blank\" style=\"text-decoration:none;\"><img src=\"cid:sdc-logo\" width=\"120\" height=\"57\" alt=\"Social Dance Central\" style=\"display:block;margin:0 auto;width:120px;height:auto;border:0;font-family:" + MAIL_BODY_FONT + ";font-size:13px;font-weight:700;color:#FFFFFF;\"></a>"
+    + "</td></tr>"
+    + "</table></td></tr></table></body></html>";
+
   const subjectTemplate = typeof email.subject === "string" && email.subject.trim() ? email.subject : DEFAULT_TICKET_SUBJECT;
   const subject = ticketText(fillTemplate(subjectTemplate, plain), 200);
-  const text = fillTemplate(withTickets, Object.assign({}, plain, { tickets: cardsText }));
+  const textHead = eventName + ([when, where].filter(Boolean).length ? "\n" + [when, where].filter(Boolean).join(" · ") : "") + "\n\n";
+  const textFoot = (forBuyer !== false ? "\n\n" + (count === 1 ? "1 ticket" : count + " tickets") + " · paid " + total : "")
+    + "\n\nShow the QR code at the entrance." + (siteUrl ? "\n" + siteUrl : "") + "\nPowered by Social Dance Central";
+  const text = textHead + fillTemplate(withTickets, Object.assign({}, plain, { tickets: cardsText })) + textFoot;
   return { subject: subject, html: html, text: text, attachments: attachments };
 }
 
@@ -1093,7 +1266,7 @@ async function sendTicketEmails(store, summary, deps) {
   let buyerError = "";
   for (let i = 0; i < mails.length; i++) {
     const mail = mails[i];
-    const rendered = renderTicketEmail(store, summary, mail.name, mail.tickets, qr);
+    const rendered = renderTicketEmail(store, summary, mail.name, mail.tickets, qr, i === 0);
     const payload = { from: sender, to: mail.to, subject: rendered.subject, html: rendered.html, text: rendered.text, attachments: rendered.attachments };
     if (replyTo) payload.reply_to = replyTo;
     const r = await ticketCall(deps, "https://api.resend.com/emails", {

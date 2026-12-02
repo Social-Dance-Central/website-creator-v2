@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/TicketStoreEditor.tsx",
   "purpose": "Ticket store section editor: title/intro, passes (stable pass-xxxxxx ids, cents prices, seats, pass kind, description, sold out) in a ChromeItemList, currency, dance roles, ask each ticket's email, tickets per order, and the ticket email template (subject, body with {{placeholders}}, sender, reply-to). Seeds one pass + Leader/Follower on a new section.",
   "confidence": "heuristic",
-  "reviewed_hash": "614bbe67b514",
+  "reviewed_hash": "32d8c98821bf",
   "symbols": {
     "newPassId": {
       "purpose": "A new stable pass id (pass-xxxxxx), frozen once the pass exists.",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/TicketStoreEditor.tsx" language="tsx" blast_radius="medium" current_hash="614bbe67b514" review_status="verified">
+<file_context path="src/components/editor/section-editors/TicketStoreEditor.tsx" language="tsx" blast_radius="medium" current_hash="32d8c98821bf" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

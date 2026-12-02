@@ -6,7 +6,7 @@
   "path": "server/shared/ticket-store.ts",
   "purpose": "Ticket store rules shared by editor, export and published section: Stripe key/account guards, price parsing, the pinned Stripe API version + Stripe.js URL, the fixed dance roles (Leader, Follower, Role rotation: always asked), the recommended booking fee (Stripe card fee + €0.50 per ticket), the Railway secrets list, the default email template, and buildTicketStoreServerConfig (the only path to a server.js TICKET_STORES entry; refuses unsellable stores). Independent of the festival app backend.",
   "confidence": "heuristic",
-  "reviewed_hash": "5ba31b0e74eb",
+  "reviewed_hash": "e765e8b5d51c",
   "symbols": {
     "buildTicketStoreServerConfig": {
       "purpose": "Section/plugin settings → the public config server.js bakes per store (passes in cents, capacity, roles, direct|connect money model + fee, email template), or the problems that keep it from selling. Never carries a secret.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/ticket-store.ts" language="ts" blast_radius="high" current_hash="5ba31b0e74eb" review_status="verified">
+<file_context path="server/shared/ticket-store.ts" language="ts" blast_radius="high" current_hash="e765e8b5d51c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

@@ -14,8 +14,51 @@ import { getLogger } from "../../shared/logger.js";
 
 type Rec = Record<string, unknown>;
 
-function hexColor(value: unknown): string | undefined {
-  return typeof value === "string" && /^#[0-9a-fA-F]{6}$/.test(value.trim()) ? value.trim() : undefined;
+/**
+ * A stored site colour as #rrggbb, or undefined: `#rrggbb`, `#rgb`, or the editor's bare HSL
+ * triplet ("222 90% 53%", optionally wrapped in hsl()). The email needs hex (mail apps).
+ */
+export function hexColor(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const v = value.trim().toLowerCase();
+  if (/^#[0-9a-f]{6}$/.test(v)) return v;
+  if (/^#[0-9a-f]{3}$/.test(v)) return "#" + v.slice(1, 2).repeat(2) + v.slice(2, 3).repeat(2) + v.slice(3, 4).repeat(2);
+  const inner = v.replace(/^hsla?\(/, "").replace(/\)$/, "");
+  const parts = inner.split(/[\s,/]+/).filter(Boolean);
+  if (parts.length < 3 || !/^-?[\d.]+(deg)?$/.test(parts[0] ?? "") || !/^[\d.]+%$/.test(parts[1] ?? "") || !/^[\d.]+%$/.test(parts[2] ?? "")) return undefined;
+  const h = ((parseFloat(parts[0] ?? "") % 360) + 360) % 360;
+  const sat = Math.min(parseFloat(parts[1] ?? ""), 100) / 100;
+  const lig = Math.min(parseFloat(parts[2] ?? ""), 100) / 100;
+  if (![h, sat, lig].every(Number.isFinite)) return undefined;
+  const a = sat * Math.min(lig, 1 - lig);
+  const channel = (n: number): string => {
+    const k = (n + h / 30) % 12;
+    return Math.round(255 * (lig - a * Math.max(Math.min(k - 3, 9 - k, 1), -1))).toString(16).padStart(2, "0");
+  };
+  return "#" + channel(0) + channel(8) + channel(4);
+}
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+interface Day { y: string; m: string; d: string }
+
+function parseDay(value: unknown): Day | null {
+  const match = typeof value === "string" ? /^(\d{4})-(\d{2})-(\d{2})/.exec(value.trim()) : null;
+  if (!match) return null;
+  const month = MONTHS[Number(match[2]) - 1];
+  return month ? { y: match[1] ?? "", m: month, d: String(Number(match[3])) } : null;
+}
+
+/** The site's event dates (hero Start/End date, YYYY-MM-DD…) as printed: "27 – 29 Nov 2026". */
+export function eventDatesLine(start: unknown, end: unknown): string {
+  const a = parseDay(start);
+  const b = parseDay(end);
+  if (!a) return "";
+  const full = (x: Day): string => [x.d, x.m, x.y].join(" ");
+  if (!b || (b.y === a.y && b.m === a.m && b.d === a.d)) return full(a);
+  if (a.y === b.y && a.m === b.m) return a.d + " – " + full(b);
+  if (a.y === b.y) return a.d + " " + a.m + " – " + full(b);
+  return full(a) + " – " + full(b);
 }
 
 /** Section content passes (`pass_kind`, `sold_out`) → the shared builder's shape. */
@@ -33,7 +76,8 @@ function passesOf(raw: unknown): unknown[] {
   });
 }
 
-export function collectTicketStores(pageData: Rec): Record<string, TicketStoreServerConfig> {
+/** `siteUrl`: the site's own address (canonical host), linked in the ticket email's footer. */
+export function collectTicketStores(pageData: Rec, siteUrl?: string): Record<string, TicketStoreServerConfig> {
   const sections = Array.isArray(pageData.sections) ? (pageData.sections as Rec[]) : [];
   const out: Record<string, TicketStoreServerConfig> = {};
   for (const section of sections) {
@@ -63,6 +107,12 @@ export function collectTicketStores(pageData: Rec): Record<string, TicketStoreSe
         replyTo: c.ticket_email_reply_to,
         accent: hexColor(pageData.color_primary),
         logoUrl: typeof pageData.logo === "string" ? pageData.logo : undefined,
+        logoBackground: hexColor(pageData.color_background),
+        imageUrl: typeof pageData.seo_image === "string" ? pageData.seo_image : undefined,
+        when: eventDatesLine(pageData.start_date, pageData.end_date),
+        where: pageData.location_text,
+        siteUrl,
+        font: pageData.font_heading,
       },
     });
     if (built.ok) out[section.id] = built.config;
