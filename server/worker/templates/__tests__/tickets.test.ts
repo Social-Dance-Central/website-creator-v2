@@ -565,7 +565,7 @@ describe("ticket store: the email", () => {
   });
 
   it("leaves the order total out of a holder's own email", () => {
-    const own = block.renderTicketEmail(store, summary, "Fred", [summary.tickets[1]], qr, false);
+    const own = block.renderTicketEmail(store, summary, "Fred", summary.tickets.slice(1, 2), qr, false);
     expect(own.html).not.toContain("340.00 EUR");
     expect(own.html).toContain("Z9Y8X-7W6V5");
     expect(own.attachments).toHaveLength(2);
