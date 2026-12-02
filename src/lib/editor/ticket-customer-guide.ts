@@ -38,7 +38,7 @@ interface Section {
 }
 
 /** The guide's sections, in the reader's language. Items are trusted text with `{{…}}` already filled and escaped. */
-function guideSections(o: CustomerGuideOptions): { title: string; intro: string; sections: Section[]; footer: string } {
+function guideSections(o: CustomerGuideOptions): { title: string; intro: string; money: string; sections: Section[]; footer: string } {
   const site = escapeHtml(o.siteName || (o.language === "es" ? "tu web" : "your site"));
   const webhook = `<code>${escapeHtml(ticketWebhookUrl(o.origin))}</code>`;
   const events = TICKET_WEBHOOK_EVENTS.map((e) => `<code>${e}</code>`).join(", ");
@@ -57,7 +57,7 @@ function guideSections(o: CustomerGuideOptions): { title: string; intro: string;
             "Acepta las condiciones y termina. Cuando Stripe muestre los pagos con tarjeta como <em>activos</em>, avísanos: nosotros conectamos la cuenta a la web.",
           ],
           note: feeParts
-            ? `En cada venta, Stripe descuenta su comisión y Social Dance Central cobra ${feeParts}. Puedes trasladar estos gastos al comprador con la opción <em>Pass fees on to buyers</em> (paso 2).`
+            ? `Cada venta se ingresa en tu cuenta de Stripe; Stripe descuenta su comisión y Social Dance Central cobra ${feeParts}. Puedes trasladar estos gastos al comprador con la opción <em>Pass fees on to buyers</em> (paso 2).`
             : "En cada venta, Stripe descuenta su comisión. Puedes trasladarla al comprador con la opción <em>Pass fees on to buyers</em> (paso 2).",
         }
       : {
@@ -73,6 +73,7 @@ function guideSections(o: CustomerGuideOptions): { title: string; intro: string;
     return {
       title: `Venta de entradas en ${site}: guía para la organización`,
       intro: `Esta guía explica lo que necesitas hacer tú para vender entradas en ${site} con Stripe, sin que el comprador salga de la web. Damos por hecho que ya tienes una cuenta de Stripe.`,
+      money: "<strong>El dinero de las entradas va directamente a tu cuenta de Stripe</strong> y de ahí a tu banco. Social Dance Central nunca retiene tu dinero.",
       sections: [
         link,
         {
@@ -125,7 +126,7 @@ function guideSections(o: CustomerGuideOptions): { title: string; intro: string;
           "Accept the terms and finish. When Stripe shows card payments as <em>active</em>, tell us: we connect the account to the site.",
         ],
         note: feeParts
-          ? `On every sale Stripe takes its fee and Social Dance Central charges ${feeParts}. You can pass these costs on to buyers with the “Pass fees on to buyers” option (step 2).`
+          ? `Every sale is paid into your Stripe account; Stripe takes its fee and Social Dance Central charges ${feeParts}. You can pass these costs on to buyers with the “Pass fees on to buyers” option (step 2).`
           : "On every sale Stripe takes its fee. You can pass it on to buyers with the “Pass fees on to buyers” option (step 2).",
       }
     : {
@@ -141,6 +142,7 @@ function guideSections(o: CustomerGuideOptions): { title: string; intro: string;
   return {
     title: `Selling tickets on ${site}: organizer guide`,
     intro: `This guide covers what you need to do to sell tickets on ${site} with Stripe, without buyers ever leaving the site. It assumes you already have a Stripe account.`,
+    money: "<strong>Ticket money goes directly to your Stripe account</strong> and from there to your bank. Social Dance Central never holds your money.",
     sections: [
       link,
       {
@@ -209,6 +211,7 @@ export function customerGuideHtml(o: CustomerGuideOptions): string {
   ol { padding-left: 22px; margin: 8px 0; }
   li { margin: 6px 0; }
   code { font: 13px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; background: #f3f4f6; padding: 1px 5px; border-radius: 4px; word-break: break-all; }
+  .money { background: #ecfdf5; border: 2px solid #059669; color: #064e3b; padding: 14px 16px; border-radius: 10px; font-size: 17px; margin: 16px 0 4px; }
   .note { background: #eff6ff; border-left: 4px solid #1d4ed8; padding: 10px 14px; border-radius: 6px; color: #1e3a8a; }
   footer { margin-top: 36px; padding-top: 16px; border-top: 1px solid #e5e7eb; color: #6b7280; font-size: 14px; }
   @media print { body { background: #fff; } main { box-shadow: none; margin: 0; padding: 0; max-width: none; } h2 { break-after: avoid; } section { break-inside: avoid; } }
@@ -218,6 +221,7 @@ export function customerGuideHtml(o: CustomerGuideOptions): string {
 <main>
 <h1>${g.title}</h1>
 <p class="intro">${g.intro}</p>
+<p class="money">${g.money}</p>
 ${body}
 <footer>${g.footer}</footer>
 </main>

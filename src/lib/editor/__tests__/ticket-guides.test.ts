@@ -29,6 +29,7 @@ describe("customerGuideHtml", () => {
     expect(html).toContain("Connect your Stripe account");
     expect(html).toContain("existing Stripe login");
     expect(html).toContain("€0.50 per ticket");
+    expect(html).toContain("Ticket money goes directly to your Stripe account");
     expect(html).toContain("Preview email");
     expect(html).not.toContain("sk_live_");
     expect(html).not.toMatch(/access to your Stripe/i);
@@ -38,6 +39,7 @@ describe("customerGuideHtml", () => {
     const html = customerGuideHtml({ siteName: "Fiesta", mode: "direct", origin: "https://fest.example", language: "es" });
     expect(html).toContain('<html lang="es">');
     expect(html).toContain("Conecta tu Stripe con la web");
+    expect(html).toContain("El dinero de las entradas va directamente a tu cuenta de Stripe");
     expect(html).not.toMatch(/acceso/i);
     expect(html).toContain("https://fest.example/api/v1/tickets/stripe-webhook");
     expect(html).toContain("canal seguro");
