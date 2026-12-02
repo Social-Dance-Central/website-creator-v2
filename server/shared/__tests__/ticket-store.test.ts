@@ -3,6 +3,7 @@ import {
   buildTicketStoreServerConfig,
   isStripeAccountId,
   parseTicketDbUrl,
+  recommendedBookingFee,
   ticketDatabaseName,
   isStripePublishableKey,
   looksLikeStripeSecret,
@@ -24,7 +25,7 @@ describe("ticket store config", () => {
     expect(out).toEqual({
       ok: true,
       config: {
-        storeId: "sec-1", currency: "eur", mode: "direct", title: "Fest", roles: ["Leader", "Follower"], askHolderEmail: true, maxTickets: 20, returnPath: "/tickets",
+        storeId: "sec-1", currency: "eur", mode: "direct", title: "Fest", roles: ["Leader", "Follower", "Role rotation"], askHolderEmail: true, maxTickets: 20, returnPath: "/tickets",
         passes: [
           { id: "full", name: "Full pass", price: 15000, passKind: "Full", capacity: 200 },
           { id: "party", name: "Party", price: 4000 },
@@ -44,6 +45,18 @@ describe("ticket store config", () => {
     expect(buildTicketStoreServerConfig({ storeId: "s", currency: "eu", passes: [] })).toEqual({ ok: false, problems: ["bad_currency", "no_passes"] });
     expect(buildTicketStoreServerConfig({ ...base, passes: [base.passes[0], base.passes[0]] })).toEqual({ ok: false, problems: ["duplicate_pass"] });
     expect(buildTicketStoreServerConfig({ ...base, passes: [{ id: "x", name: "X", price: 1.5 }] })).toEqual({ ok: false, problems: ["bad_pass", "no_passes"] });
+  });
+
+  it("recommends Stripe's card fee + €0.50 per ticket and bakes a sane booking fee", () => {
+    expect(recommendedBookingFee("eur")).toEqual({ percent: 1.5, fixed: 75 });
+    expect(recommendedBookingFee("GBP")).toEqual({ percent: 1.5, fixed: 70 });
+    expect(recommendedBookingFee("usd")).toEqual({ percent: 2.9, fixed: 80 });
+    expect(recommendedBookingFee("sek")).toEqual({ percent: 2.9, fixed: 80 });
+    const ok = buildTicketStoreServerConfig({ ...base, bookingFee: { percent: 1.5, fixed: 75 } });
+    expect(ok.ok && ok.config.bookingFee).toEqual({ percent: 1.5, fixed: 75 });
+    const none = buildTicketStoreServerConfig({ ...base, bookingFee: { percent: 0, fixed: 0 } });
+    expect(none.ok && none.config.bookingFee).toBeUndefined();
+    expect(buildTicketStoreServerConfig({ ...base, bookingFee: { percent: 80, fixed: 1.5 } })).toEqual({ ok: false, problems: ["bad_booking_fee"] });
   });
 
   it("keeps only safe email settings", () => {

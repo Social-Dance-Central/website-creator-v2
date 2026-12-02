@@ -58,7 +58,6 @@ function renderStore(props: Partial<Parameters<typeof TicketStoreSection>[0]> = 
     <TicketStoreSection
       storeId="sec-1"
       passes={PASSES}
-      roles={["Leader", "Follower"]}
       currency="eur"
       maxTickets={4}
       askHolderEmail
@@ -138,9 +137,10 @@ describe("TicketStoreSection", () => {
   it("opens Stripe on the connected account with Connect", async () => {
     fakeServer();
     const stripe = fakeStripe();
-    renderStore({ account: "acct_1Festival", roles: [] });
+    renderStore({ account: "acct_1Festival" });
     await userEvent.click(screen.getByRole("button", { name: "Add one Party pass" }));
     await userEvent.type(screen.getByLabelText("Full name"), "Bea");
+    await userEvent.selectOptions(screen.getByLabelText("Dance role"), "Role rotation");
     await userEvent.type(screen.getByLabelText("Your name"), "Bea");
     await userEvent.type(screen.getByLabelText("Email for your tickets"), "bea@fest.test");
     await userEvent.click(screen.getByRole("button", { name: "Pay €40.00" }));
@@ -150,9 +150,10 @@ describe("TicketStoreSection", () => {
   it("says so and refreshes the seats when the order no longer fits", async () => {
     fakeServer({ checkout: json({ error: "sold_out", remaining: { full: 0 } }, 409) });
     fakeStripe();
-    renderStore({ roles: [] });
+    renderStore();
     await userEvent.click(screen.getByRole("button", { name: "Add one Full pass" }));
     await userEvent.type(screen.getByLabelText("Full name"), "Bea");
+    await userEvent.selectOptions(screen.getByLabelText("Dance role"), "Leader");
     await userEvent.type(screen.getByLabelText("Your name"), "Bea");
     await userEvent.type(screen.getByLabelText("Email for your tickets"), "bea@fest.test");
     await userEvent.click(screen.getByRole("button", { name: "Pay €150.00" }));
@@ -169,7 +170,7 @@ describe("TicketStoreSection", () => {
 
   it("never opens a payment in the editor preview", async () => {
     const calls = fakeServer();
-    renderStore({ isPreview: true, roles: [] });
+    renderStore({ isPreview: true });
     await userEvent.click(screen.getByRole("button", { name: "Add one Party pass" }));
     expect(screen.getByRole("button", { name: "Pay €40.00" })).toBeDisabled();
     expect(screen.getByText("Payments open on the published site.")).toBeInTheDocument();
@@ -178,9 +179,35 @@ describe("TicketStoreSection", () => {
 
   it("is not open without a publishable key", async () => {
     fakeServer();
-    renderStore({ publishableKey: "sk_live_secret", roles: [] });
+    renderStore({ publishableKey: "sk_live_secret" });
     await userEvent.click(screen.getByRole("button", { name: "Add one Party pass" }));
     expect(screen.getByRole("button", { name: "Pay €40.00" })).toBeDisabled();
     expect(screen.getByText("Ticket sales are not open yet.")).toBeInTheDocument();
+  });
+
+  it("always asks the dance role: Leader, Follower or Role rotation, translated", async () => {
+    const calls = fakeServer();
+    fakeStripe();
+    renderStore();
+    await userEvent.click(screen.getByRole("button", { name: "Add one Party pass" }));
+    const role = screen.getByLabelText<HTMLSelectElement>("Dance role");
+    expect([...role.options].map((o) => [o.value, o.textContent])).toEqual([
+      ["", "Choose…"], ["Leader", "Leader"], ["Follower", "Follower"], ["Role rotation", "Role rotation"],
+    ]);
+    await userEvent.type(screen.getByLabelText("Full name"), "Bea");
+    await userEvent.type(screen.getByLabelText("Your name"), "Bea");
+    await userEvent.type(screen.getByLabelText("Email for your tickets"), "bea@fest.test");
+    await userEvent.click(screen.getByRole("button", { name: "Pay €40.00" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Choose a dance role for every ticket.");
+    expect(calls.checkout).toEqual([]);
+  });
+
+  it("shows the booking fee per pass and in the total when fees are passed on", async () => {
+    fakeServer();
+    renderStore({ passFees: true, feePercent: 1.5, feeFixed: 75 });
+    expect(screen.getByText("+ €3.00 booking fee")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Add one Full pass" }));
+    expect(screen.getByText("Booking fee")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Pay €153.00" })).toBeInTheDocument();
   });
 });

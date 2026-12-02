@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { STRIPE_JS_URL, TICKET_MAX_PER_ORDER } from "@shared/ticket-store";
+import { STRIPE_JS_URL, TICKET_DANCE_ROLES as SERVER_ROLES, TICKET_MAX_PER_ORDER } from "@shared/ticket-store";
 import {
+  TICKET_DANCE_ROLES,
   TICKET_ORDER_MAX,
   TICKET_STRIPE_JS_URL,
   checkoutBody,
@@ -8,12 +9,14 @@ import {
   formatTicketPrice,
   holdersFor,
   orderProblem,
+  orderAmounts,
   orderTotal,
+  ticketBookingFee,
+  toBookingFee,
   returnedSessionId,
   toTicketCurrency,
   toTicketMax,
   toTicketPasses,
-  toTicketRoles,
 } from "../ticket-store";
 
 const passes = toTicketPasses([
@@ -28,14 +31,14 @@ describe("ticket store model", () => {
   it("mirrors the server's Stripe.js and order limit", () => {
     expect(TICKET_STRIPE_JS_URL).toBe(STRIPE_JS_URL);
     expect(TICKET_ORDER_MAX).toBe(TICKET_MAX_PER_ORDER);
+    expect(TICKET_DANCE_ROLES).toEqual(SERVER_ROLES);
   });
 
-  it("keeps only well-formed passes, roles, limits and currencies", () => {
+  it("keeps only well-formed passes, limits and currencies", () => {
     expect(passes).toEqual([
       { id: "full", name: "Full pass", description: "", price: 15000, soldOut: false, capacity: 100 },
       { id: "party", name: "Party", description: "", price: 4000, soldOut: true, capacity: null },
     ]);
-    expect(toTicketRoles([" Leader ", "Follower", "Leader", 3, ""])).toEqual(["Leader", "Follower"]);
     expect(toTicketMax(50)).toBe(20);
     expect(toTicketMax(undefined)).toBe(10);
     expect(toTicketCurrency("GBP")).toBe("gbp");
@@ -59,10 +62,12 @@ describe("ticket store model", () => {
 
   it("checks the order like the server does", () => {
     const holders = [{ pass: "full", name: "Bea", role: "Follower", email: "" }];
-    const opts = { roles: ["Leader", "Follower"], askHolderEmail: true, max: 4 };
+    const opts = { askHolderEmail: true, max: 4 };
     expect(orderProblem({ name: "Bea", email: "bea@fest.test" }, holders, opts)).toBeNull();
     expect(orderProblem({ name: "Bea", email: "bea@fest.test" }, [], opts)).toBe("no_tickets");
     expect(orderProblem({ name: "Bea", email: "bea@fest.test" }, [{ ...holders[0]!, role: "" }], opts)).toBe("role");
+    expect(orderProblem({ name: "Bea", email: "bea@fest.test" }, [{ ...holders[0]!, role: "Both" }], opts)).toBe("role");
+    expect(orderProblem({ name: "Bea", email: "bea@fest.test" }, [{ ...holders[0]!, role: "Role rotation" }], opts)).toBeNull();
     expect(orderProblem({ name: "Bea", email: "bea@fest.test" }, [{ ...holders[0]!, email: "nope" }], opts)).toBe("holder_email");
     expect(orderProblem({ name: "", email: "bea@fest.test" }, holders, opts)).toBe("buyer_name");
     expect(orderProblem({ name: "Bea", email: "bea" }, holders, opts)).toBe("buyer_email");
@@ -78,5 +83,16 @@ describe("ticket store model", () => {
     expect(returnedSessionId("?ticket_session=cs_test_abc")).toBe("cs_test_abc");
     expect(returnedSessionId("?ticket_session=javascript:alert(1)")).toBeNull();
     expect(returnedSessionId("")).toBeNull();
+  });
+
+  it("computes the booking fee like server.js", () => {
+    expect(toBookingFee(false, 1.5, 75)).toBeNull();
+    expect(toBookingFee(true, 0, 0)).toBeNull();
+    const fee = toBookingFee(true, 1.5, 75);
+    expect(fee).toEqual({ percent: 1.5, fixed: 75 });
+    expect(ticketBookingFee(15000, fee)).toBe(300);
+    expect(ticketBookingFee(0, fee)).toBe(0);
+    const holders = [{ pass: "full", name: "A", role: "Leader", email: "" }, { pass: "party", name: "B", role: "Leader", email: "" }];
+    expect(orderAmounts(holders, passes, fee)).toEqual({ tickets: 19000, fees: 435, total: 19435 });
   });
 });

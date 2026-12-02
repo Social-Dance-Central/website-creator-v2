@@ -2,7 +2,8 @@
  * @file TicketStoreSection.tsx
  * @description The Ticket store section (Ticket store plugin, websites and apps; its heading
  * and intro are the standard section title and subtitle): the passes
- * with their price and seats left, a quantity per pass, one form per ticket (name, dance role,
+ * with their price and seats left, a quantity per pass, one form per ticket (name, the dance role
+ * — always asked: Leader, Follower or Role rotation —
  * optional email) and the buyer's details; "Pay" asks the site's own server for a Stripe
  * Checkout Session and mounts Stripe's EMBEDDED checkout right here (Stripe's iframe: card
  * details never reach the page, its scripts or the site's server). When Stripe completes the
@@ -28,16 +29,19 @@ import {
   isPublishableKey,
   loadStripeJs,
   orderProblem,
-  orderTotal,
+  orderAmounts,
+  ticketBookingFee,
+  toBookingFee,
   returnedSessionId,
   startTicketCheckout,
   toTicketCurrency,
   toTicketMax,
   toTicketPasses,
-  toTicketRoles,
+  TICKET_DANCE_ROLES,
   type EmbeddedCheckout,
   type PaidTicket,
   type TicketBuyerDraft,
+  type TicketDanceRole,
   type TicketHolderDraft,
   type TicketOrderProblem,
 } from "@/lib/public/ticket-store";
@@ -45,12 +49,15 @@ import {
 interface TicketStoreSectionProps {
   /** The section id: the store id server.js knows. */
   storeId: string;
-  /** The stored `ticket_passes`, `ticket_roles`, … read here so the parsing ships in this lazy chunk. */
+  /** The stored `ticket_passes`, … read here so the parsing ships in this lazy chunk. */
   passes: unknown;
-  roles: unknown;
   currency: unknown;
   maxTickets: unknown;
   askHolderEmail: boolean;
+  /** "Pass fees on to buyers" and its percent + fixed (cents) per paid ticket. */
+  passFees?: unknown;
+  feePercent?: unknown;
+  feeFixed?: unknown;
   /** The site's Stripe publishable key and, with Stripe Connect, the connected account. */
   publishableKey: unknown;
   account: unknown;
@@ -75,13 +82,20 @@ const PROBLEM_KEY: Record<TicketOrderProblem, TicketUiStringKey | null> = {
 
 const field = "h-11 w-full rounded-md border border-border bg-background px-3 text-foreground";
 
+/** The dance role as the visitor reads it (stored in English). */
+const ROLE_LABEL: Record<TicketDanceRole, TicketUiStringKey> = {
+  Leader: "ticketsRoleLeader",
+  Follower: "ticketsRoleFollower",
+  "Role rotation": "ticketsRoleRotation",
+};
+
 export default function TicketStoreSection(props: TicketStoreSectionProps) {
   const { storeId, askHolderEmail, isPreview = false } = props;
   const lang = usePublicLanguageCode();
   const passes = useMemo(() => toTicketPasses(props.passes), [props.passes]);
-  const roles = useMemo(() => toTicketRoles(props.roles), [props.roles]);
   const currency = toTicketCurrency(props.currency);
   const max = toTicketMax(props.maxTickets);
+  const bookingFee = toBookingFee(props.passFees, props.feePercent, props.feeFixed);
   const publishableKey = isPublishableKey(props.publishableKey) ? props.publishableKey : null;
   const account = isConnectedAccount(props.account) ? props.account : undefined;
 
@@ -155,9 +169,10 @@ export default function TicketStoreSection(props: TicketStoreSectionProps) {
     setHolders((prev) => prev.map((h, i) => (i === index ? { ...h, ...patch } : h)));
   };
 
-  const problem = orderProblem(buyer, holders, { roles, askHolderEmail, max });
+  const problem = orderProblem(buyer, holders, { askHolderEmail, max });
   const problemKey = problem ? PROBLEM_KEY[problem] : null;
-  const total = orderTotal(holders, passes);
+  const amounts = orderAmounts(holders, passes, bookingFee);
+  const total = amounts.total;
   const count = holders.length;
 
   const pay = async (event: SyntheticEvent) => {
@@ -273,6 +288,11 @@ export default function TicketStoreSection(props: TicketStoreSectionProps) {
                     {pass.description && <p className="text-sm text-muted-foreground">{pass.description}</p>}
                     <p className="mt-1 font-bold">
                       {price(pass.price)}
+                      {ticketBookingFee(pass.price, bookingFee) > 0 && (
+                        <span className="ml-2 text-sm font-medium text-muted-foreground">
+                          {tf("ticketsPlusFee", lang, { fee: price(ticketBookingFee(pass.price, bookingFee)) })}
+                        </span>
+                      )}
                       {soldOut
                         ? <span className="ml-2 text-sm font-semibold text-destructive">{t("ticketsSoldOut", lang)}</span>
                         : typeof seats === "number" && seats <= 20
@@ -320,17 +340,15 @@ export default function TicketStoreSection(props: TicketStoreSectionProps) {
                             aria-invalid={showProblems && !holder.name.trim()}
                             onChange={(e) => { updateHolder(index, { name: e.target.value }); }} />
                         </div>
-                        {roles.length > 0 && (
-                          <div>
-                            <label htmlFor={`${id}-role`} className="mb-1.5 block text-sm font-semibold">{t("ticketsRole", lang)}</label>
-                            <select id={`${id}-role`} className={field} value={holder.role}
-                              aria-invalid={showProblems && !roles.includes(holder.role)}
-                              onChange={(e) => { updateHolder(index, { role: e.target.value }); }}>
-                              <option value="">{t("ticketsChooseRole", lang)}</option>
-                              {roles.map((role) => <option key={role} value={role}>{role}</option>)}
-                            </select>
-                          </div>
-                        )}
+                        <div>
+                          <label htmlFor={`${id}-role`} className="mb-1.5 block text-sm font-semibold">{t("ticketsRole", lang)}</label>
+                          <select id={`${id}-role`} className={field} value={holder.role} required
+                            aria-invalid={showProblems && !(TICKET_DANCE_ROLES as readonly string[]).includes(holder.role)}
+                            onChange={(e) => { updateHolder(index, { role: e.target.value }); }}>
+                            <option value="" disabled>{t("ticketsChooseRole", lang)}</option>
+                            {TICKET_DANCE_ROLES.map((role) => <option key={role} value={role}>{t(ROLE_LABEL[role], lang)}</option>)}
+                          </select>
+                        </div>
                         {askHolderEmail && (
                           <div className="sm:col-span-2">
                             <label htmlFor={`${id}-email`} className="mb-1.5 block text-sm font-semibold">{t("ticketsHolderEmail", lang)}</label>
@@ -363,6 +381,18 @@ export default function TicketStoreSection(props: TicketStoreSectionProps) {
               </fieldset>
 
               <div className="rounded-2xl border border-border/60 bg-card p-4 text-card-foreground">
+                {amounts.fees > 0 && (
+                  <>
+                    <p className="flex items-baseline justify-between text-sm text-muted-foreground">
+                      <span>{t("ticketsSubtotal", lang)}</span>
+                      <span>{price(amounts.tickets)}</span>
+                    </p>
+                    <p className="mb-1 flex items-baseline justify-between text-sm text-muted-foreground">
+                      <span>{t("ticketsBookingFee", lang)}</span>
+                      <span>{price(amounts.fees)}</span>
+                    </p>
+                  </>
+                )}
                 <p className="flex items-baseline justify-between text-lg">
                   <span className="font-semibold">{t("ticketsTotal", lang)}</span>
                   <span className="font-bold">{price(total)}</span>

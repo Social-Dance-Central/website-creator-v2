@@ -595,10 +595,12 @@ export function SectionRenderer({
           <TicketStoreSection
             storeId={section.id}
             passes={readRaw(c, "ticket_passes")}
-            roles={readRaw(c, "ticket_roles")}
             currency={readRaw(c, "ticket_currency")}
             maxTickets={readRaw(c, "ticket_max_tickets")}
             askHolderEmail={readRaw(c, "ticket_ask_holder_email") === true}
+            passFees={readRaw(c, "ticket_pass_fees")}
+            feePercent={readRaw(c, "ticket_booking_fee_percent")}
+            feeFixed={readRaw(c, "ticket_booking_fee_fixed")}
             publishableKey={page?.ticket_stripe_publishable_key}
             account={page?.ticket_stripe_mode === "connect" ? page.ticket_stripe_account : undefined}
             isPreview={isPreview}

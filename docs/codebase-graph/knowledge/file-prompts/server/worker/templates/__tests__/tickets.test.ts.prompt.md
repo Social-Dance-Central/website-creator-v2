@@ -17,6 +17,7 @@
 
 <covers>
 <!-- AUTO:BEGIN covers -->
+- server/shared/ticket-store.ts
 - server/worker/templates/scaffold.ts
 <!-- AUTO:END covers -->
 </covers>

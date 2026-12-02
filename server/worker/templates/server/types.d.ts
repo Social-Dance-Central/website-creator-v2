@@ -327,7 +327,10 @@ export interface TicketStoreConfig {
   mode: "direct" | "connect";
   account?: string;
   feePercent?: number;
+  /** Platform fee per ticket, in cents (Connect). */
   feeFixed?: number;
+  /** "Pass fees on to buyers": per paid ticket, a percent of its price plus a fixed amount (cents). */
+  bookingFee?: { percent?: number; fixed?: number };
   /** The page the store is on, where an off-page payment method returns. */
   returnPath?: string;
   email?: TicketEmailTemplate;

@@ -2,14 +2,14 @@
  * @file TicketStoreEditor.tsx
  * @description Editor for the Ticket store section (Ticket store plugin): the event name,
  * the passes (name, price, seats, the pass kind the door sees, description, sold out), the
- * currency, the dance roles a holder picks from, whether each ticket asks for its own email,
+ * currency, whether each ticket asks for its own email (the dance role is always asked:
+ * Leader, Follower or Role rotation),
  * the tickets per order, and the ticket email template ({{placeholders}} filled by server.js).
  * Each pass keeps a STABLE id (`pass-xxxxxx`, frozen when the pass is added): sold tickets
  * keep it and capacity counts by it, so renaming a pass never resets its seats. Prices are
  * stored in cents. Everything here is public and published with the site; where the money
  * goes (Stripe) is an admin setting (Admin → Ticket store → Payments), and the secret keys
- * live only in the site's Railway service. A new section starts with one pass and the
- * Leader / Follower roles.
+ * live only in the site's Railway service. A new section starts with one pass.
  */
 import { useEffect, useState } from "react";
 import { Ticket } from "lucide-react";
@@ -19,6 +19,8 @@ import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
 import { PanelNote } from "@/components/editor/shared/PanelNote";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/components/ui/button";
+import { recommendedBookingFee } from "@shared/ticket-store";
 
 interface TicketStoreEditorProps {
   sectionId: string;
@@ -36,7 +38,6 @@ interface PassDraft {
   sold_out?: boolean;
 }
 
-const DEFAULT_ROLES = ["Leader", "Follower"];
 const PLACEHOLDERS = "{{name}}, {{buyer_name}}, {{event}}, {{ticket_count}}, {{order_total}}, {{tickets}}";
 
 function str(value: unknown): string {
@@ -74,6 +75,17 @@ function showPrice(cents: number): string {
   return cents % 100 === 0 ? String(cents / 100) : (cents / 100).toFixed(2);
 }
 
+/** "1.5% + €0.75" in the section's currency. */
+function feeLabel(percent: number, fixed: number, currency: string): string {
+  let money: string;
+  try {
+    money = new Intl.NumberFormat("en", { style: "currency", currency: currency.toUpperCase() }).format(fixed / 100);
+  } catch {
+    money = `${(fixed / 100).toFixed(2)} ${currency.toUpperCase()}`;
+  }
+  return percent > 0 && fixed > 0 ? `${String(percent)}% + ${money}` : percent > 0 ? `${String(percent)}%` : money;
+}
+
 /** A price field that keeps what is being typed and stores cents once it reads as a price. */
 function PriceInput({ cents, onChange, label }: { cents: number; onChange: (cents: number) => void; label: string }) {
   const [draft, setDraft] = useState(showPrice(cents));
@@ -99,21 +111,17 @@ function PriceInput({ cents, onChange, label }: { cents: number; onChange: (cent
 
 export default function TicketStoreEditor({ content, onContentChange }: TicketStoreEditorProps) {
   const passes = toPasses(content.ticket_passes);
-  const roles = Array.isArray(content.ticket_roles) ? content.ticket_roles.filter((r): r is string => typeof r === "string") : [];
   const currency = str(content.ticket_currency) || "eur";
   const max = typeof content.ticket_max_tickets === "number" ? content.ticket_max_tickets : 10;
-  const [rolesDraft, setRolesDraft] = useState(roles.join(", "));
 
-  // A new section: one pass, the usual roles, euros.
+  // A new section: one pass, euros.
   useEffect(() => {
-    if (content.ticket_passes === undefined && content.ticket_roles === undefined) {
+    if (content.ticket_passes === undefined) {
       onContentChange({
         ticket_passes: [{ id: newPassId(), name: "Full pass", price: 15000, pass_kind: "Full" }],
-        ticket_roles: DEFAULT_ROLES,
         ticket_currency: "eur",
         ticket_max_tickets: 10,
       });
-      setRolesDraft(DEFAULT_ROLES.join(", "));
     }
     // Only on first mount of an empty section.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -219,16 +227,7 @@ export default function TicketStoreEditor({ content, onContentChange }: TicketSt
         />
       </FieldRow>
 
-      <FieldRow label="Dance roles" help="Each ticket picks one, separated by commas. Leave empty not to ask.">
-        <Input
-          value={rolesDraft}
-          placeholder="Leader, Follower"
-          onChange={(e) => {
-            setRolesDraft(e.target.value);
-            onContentChange({ ticket_roles: e.target.value.split(",").map((r) => r.trim()).filter(Boolean) });
-          }}
-        />
-      </FieldRow>
+      <PanelNote>Every ticket asks its holder's dance role (required): Leader, Follower or Role rotation.</PanelNote>
 
       <ChromeSwitchRow
         label="Ask each ticket's email"
@@ -236,6 +235,64 @@ export default function TicketStoreEditor({ content, onContentChange }: TicketSt
         checked={content.ticket_ask_holder_email === true}
         onChange={(checked) => { onContentChange({ ticket_ask_holder_email: checked }); }}
       />
+
+      <ChromeSwitchRow
+        label="Pass fees on to buyers"
+        help="Buyers pay a booking fee on each paid ticket, so the organizer receives the full ticket price. Recommended: Stripe's card fee + €0.50 per ticket."
+        checked={content.ticket_pass_fees === true}
+        onChange={(checked) => {
+          const fee = recommendedBookingFee(currency);
+          onContentChange(checked && content.ticket_booking_fee_percent === undefined && content.ticket_booking_fee_fixed === undefined
+            ? { ticket_pass_fees: true, ticket_booking_fee_percent: fee.percent, ticket_booking_fee_fixed: fee.fixed }
+            : { ticket_pass_fees: checked });
+        }}
+      />
+      {content.ticket_pass_fees === true && (() => {
+        const percent = typeof content.ticket_booking_fee_percent === "number" ? content.ticket_booking_fee_percent : 0;
+        const fixed = typeof content.ticket_booking_fee_fixed === "number" ? content.ticket_booking_fee_fixed : 0;
+        const recommended = recommendedBookingFee(currency);
+        const example = passes.find((p) => p.price > 0)?.price ?? 0;
+        const exampleFee = example > 0 ? Math.round(example * percent / 100) + fixed : 0;
+        return (
+          <div className="space-y-2 rounded-lg border border-chrome-line p-3">
+            <div className="flex flex-wrap items-end gap-3">
+              <div className="flex flex-col gap-1">
+                <span className="text-[11px] font-semibold uppercase tracking-wide text-chrome-ink-3" aria-hidden>Percent</span>
+                <Input
+                  type="number"
+                  min={0}
+                  max={50}
+                  step={0.1}
+                  className="w-24"
+                  aria-label="Booking fee percent"
+                  value={String(percent)}
+                  onChange={(e) => {
+                    const n = Number(e.target.value);
+                    if (e.target.value !== "" && Number.isFinite(n) && n >= 0 && n <= 50) onContentChange({ ticket_booking_fee_percent: n });
+                  }}
+                />
+              </div>
+              <div className="flex flex-col gap-1">
+                <span className="text-[11px] font-semibold uppercase tracking-wide text-chrome-ink-3" aria-hidden>{`Per ticket (${currency.toUpperCase()})`}</span>
+                <PriceInput cents={fixed} onChange={(cents) => { onContentChange({ ticket_booking_fee_fixed: cents }); }} label="Booking fee per ticket" />
+              </div>
+              <Button
+                type="button"
+                size="sm"
+                variant="secondary"
+                onClick={() => { onContentChange({ ticket_booking_fee_percent: recommended.percent, ticket_booking_fee_fixed: recommended.fixed }); }}
+              >
+                {`Use recommended (${feeLabel(recommended.percent, recommended.fixed, currency)})`}
+              </Button>
+            </div>
+            <PanelNote>
+              {example > 0
+                ? `Booking fee ${feeLabel(percent, fixed, currency)} per paid ticket: on a ${showPrice(example)} ${currency.toUpperCase()} ticket the buyer pays ${showPrice(exampleFee)} more. Stripe's fee varies with the card (premium and non-European cards cost more), so you may set any value.`
+                : `Booking fee ${feeLabel(percent, fixed, currency)} per paid ticket. Stripe's fee varies with the card, so you may set any value.`}
+            </PanelNote>
+          </div>
+        );
+      })()}
 
       <FieldRow label="Tickets per order" help="Most tickets one buyer can order at once (1–20).">
         <Input
