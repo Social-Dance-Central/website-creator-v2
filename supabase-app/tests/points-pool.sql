@@ -1,4 +1,4 @@
--- The points-pool quiz (schemas 35–36): a signed-in attendee with a LINKED PASS answers a
+-- The points-pool quiz (schemas 35–38, parallel answers schema 41): a signed-in attendee with a LINKED PASS answers a
 -- quiz ONCE. A CORRECT answer awards TRUSTED, team-weighted points to their profile — the
 -- same points_awards ledger a workshop scan writes to. A WRONG answer earns nothing. Either
 -- way the first answer locks the question (schema 36). Runs last in the app suite and reuses
@@ -276,5 +276,64 @@ SELECT test_support.assert_true(
     = '{"mischief": 1, "connection": 1}'::jsonb,
   'poll_vote_counts follows a changed vote: ' || public.poll_vote_counts()::text);
 RESET ROLE;
+
+-- ── Schema 41: answers sent in parallel ─────────────────────────────────────
+-- A test trigger plays the parallel request that stores its lock row AFTER answer_poll read
+-- "no answer yet" and BEFORE its own insert (what two simultaneous taps do). The winner here
+-- locked the quiz on the WRONG option, the text question, and the vote on option b.
+CREATE FUNCTION test_support.parallel_lock_winner() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF pg_trigger_depth() = 1 AND NEW.poll_id IN ('race-quiz', 'race-text', 'race-vote') THEN
+    INSERT INTO public.poll_votes (user_id, poll_id, option_id, correct)
+    VALUES (NEW.user_id, NEW.poll_id,
+            CASE NEW.poll_id WHEN 'race-quiz' THEN 'wrong' WHEN 'race-text' THEN 'text' ELSE 'b' END,
+            NEW.poll_id <> 'race-quiz');
+  END IF;
+  RETURN NEW;
+END;
+$$;
+CREATE TRIGGER parallel_lock_winner BEFORE INSERT ON public.poll_votes
+  FOR EACH ROW EXECUTE FUNCTION test_support.parallel_lock_winner();
+
+SET ROLE authenticated;
+SELECT test_support.act('a0000000-0000-4000-8000-000000000003', false);
+SELECT public.save_poll_options('race-quiz', jsonb_build_array(
+  jsonb_build_object('option_id', 'right', 'points', 3, 'label', 'Right'),
+  jsonb_build_object('option_id', 'wrong', 'points', 0, 'label', 'Wrong')));
+SELECT public.save_poll_question('race-text', 'text', 1, NULL);
+SELECT public.save_poll_question('race-vote', 'vote', 1, NULL);
+SELECT public.save_poll_options('race-vote', jsonb_build_array(
+  jsonb_build_object('option_id', 'a', 'points', 0, 'label', 'A'),
+  jsonb_build_object('option_id', 'b', 'points', 0, 'label', 'B')));
+SELECT test_support.act('b0000000-0000-4000-8000-000000000002', false);
+DO $$
+DECLARE
+  r jsonb := public.answer_poll('race-quiz', 'right');
+BEGIN
+  -- The losing request must neither score nor reveal that its option was the right one.
+  PERFORM test_support.assert_true(
+    r ->> 'status' = 'already' AND r ->> 'option_id' = 'wrong' AND (r ->> 'correct')::boolean = false AND (r ->> 'points')::int = 0,
+    'a parallel quiz answer returns the stored answer and earns nothing: ' || r::text);
+  r := public.answer_poll_text('race-text', 'second copy');
+  PERFORM test_support.assert_true(r ->> 'status' = 'already' AND (r ->> 'points')::int = 0,
+    'a parallel text answer is not stored twice: ' || r::text);
+  r := public.answer_poll('race-vote', 'a');
+  PERFORM test_support.assert_true(r ->> 'status' = 'voted' AND (r ->> 'points')::int = 0,
+    'a parallel first vote earns nothing more: ' || r::text);
+END;
+$$;
+RESET ROLE;
+SELECT test_support.assert_true(
+  NOT EXISTS (SELECT 1 FROM public.points_awards WHERE poll_ref IN ('race-quiz', 'race-text', 'race-vote')),
+  'no award from the losing parallel requests');
+SELECT test_support.assert_true(
+  NOT EXISTS (SELECT 1 FROM public.pool_text_answers WHERE poll_id = 'race-text'),
+  'the losing text answer is not stored');
+SELECT test_support.assert_true(
+  (SELECT option_id FROM public.poll_votes v JOIN public.attendees a ON a.user_id = v.user_id
+    WHERE v.poll_id = 'race-vote' AND a.name = 'Pat Buyer') = 'a',
+  'the parallel vote moved to the later pick');
+DROP TRIGGER parallel_lock_winner ON public.poll_votes;
+DROP FUNCTION test_support.parallel_lock_winner();
 
 SELECT 'points pool tests passed';
