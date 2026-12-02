@@ -1,6 +1,16 @@
 -- Door and score team members, points scored by scanning in a class, and special events
 -- (schema 21; the class's scanning time since schema 22), against REAL PostgreSQL. Runs after friends.sql in the same database and
 -- reuses the test_support helpers of rls.sql and identity.sql, and the admin org@fest.test.
+-- The scan times below are the hours of one festival day (10:00–16:00) that ended a few hours
+-- ago: since schema 41 a scan dated more than 12 hours back counts as 12 hours ago, so a fixed
+-- calendar date would close every class. `test_support.at('HH:MM')` is that day's HH:MM, with
+-- 10:00 fixed once at 8 hours before this run (so 16:00 is 2 hours ago).
+SELECT set_config('test_support.anchor', (date_trunc('minute', now()) - interval '8 hours')::text, false);
+CREATE FUNCTION test_support.at(hhmm text) RETURNS timestamptz LANGUAGE sql STABLE AS $$
+  SELECT current_setting('test_support.anchor')::timestamptz + (hhmm::time - time '10:00');
+$$;
+GRANT EXECUTE ON FUNCTION test_support.at(text) TO anon, authenticated, service_role;
+
 INSERT INTO auth.users (id, email, email_confirmed_at, is_anonymous) VALUES
   ('b0000000-0000-4000-8000-000000000014', 'score@fest.test', now(), false),
   ('b0000000-0000-4000-8000-000000000015', 'gate@fest.test', now(), false),
@@ -62,7 +72,7 @@ SELECT test_support.act('b0000000-0000-4000-8000-000000000015', false);
 SELECT test_support.assert_true(public.is_app_staff() AND NOT public.is_app_scorer(), 'door is not score');
 SELECT test_support.assert_error($q$SELECT public.score_setup()$q$, '42501', 'scorers only');
 SELECT test_support.assert_error(
-  $q$SELECT public.score_class('SC0RE001', 'sched/s1', 'Room A', 'Bachata 1', '2026-01-10 10:00+01', '2026-01-10 11:00+01')$q$, '42501', 'scorers only');
+  $q$SELECT public.score_class('SC0RE001', 'sched/s1', 'Room A', 'Bachata 1', test_support.at('10:00'), test_support.at('11:00'))$q$, '42501', 'scorers only');
 
 -- Door + Score (schema 29): the entrance and the scanner, never an admin.
 SELECT test_support.act_org();
@@ -83,49 +93,95 @@ SELECT public.remove_organizer('both@fest.test');
 -- ── A class: once per person, one room at a time ────────────────────────────
 SELECT test_support.act('b0000000-0000-4000-8000-000000000014', false);
 SELECT test_support.assert_error(
-  $q$SELECT public.score_class('SC0RE001', 'sched/s1', 'Room A', 'Bachata 1', '2026-01-10 11:00+01', '2026-01-10 10:00+01')$q$, '22023', 'bad_class');
+  $q$SELECT public.score_class('SC0RE001', 'sched/s1', 'Room A', 'Bachata 1', test_support.at('11:00'), test_support.at('10:00'))$q$, '22023', 'bad_class');
 SELECT test_support.assert_error(
-  $q$SELECT public.score_class('SC0RE001', 'no slash', 'Room A', 'Bachata 1', '2026-01-10 10:00+01', '2026-01-10 11:00+01')$q$, '22023', 'bad_class');
+  $q$SELECT public.score_class('SC0RE001', 'no slash', 'Room A', 'Bachata 1', test_support.at('10:00'), test_support.at('11:00'))$q$, '22023', 'bad_class');
 SELECT test_support.assert_error(
-  $q$SELECT public.score_class('SC0RE001', 'sched/s1', '  ', 'Bachata 1', '2026-01-10 10:00+01', '2026-01-10 11:00+01')$q$, '22023', 'bad_class');
+  $q$SELECT public.score_class('SC0RE001', 'sched/s1', '  ', 'Bachata 1', test_support.at('10:00'), test_support.at('11:00'))$q$, '22023', 'bad_class');
 DO $$
 DECLARE
   r jsonb;
 BEGIN
-  r := public.score_class('sc0re001', 'sched/s1', 'Room A', 'Bachata 1', '2026-01-10 10:00+01', '2026-01-10 11:00+01', 'c0000000-0000-4000-8000-000000000001', '2026-01-10 10:05+01');
+  r := public.score_class('sc0re001', 'sched/s1', 'Room A', 'Bachata 1', test_support.at('10:00'), test_support.at('11:00'), 'c0000000-0000-4000-8000-000000000001', test_support.at('10:05'));
   PERFORM test_support.assert_true(r = '{"status": "scored", "name": "Sam Scored", "team": null, "points": 15, "total": 15}'::jsonb, 'a scan gives the class points: ' || r::text);
-  r := public.score_class('SC0RE001', 'sched/s1', 'Room A', 'Bachata 1', '2026-01-10 10:00+01', '2026-01-10 11:00+01', 'c0000000-0000-4000-8000-000000000001', '2026-01-10 10:05+01');
+  r := public.score_class('SC0RE001', 'sched/s1', 'Room A', 'Bachata 1', test_support.at('10:00'), test_support.at('11:00'), 'c0000000-0000-4000-8000-000000000001', test_support.at('10:05'));
   PERFORM test_support.assert_true(r ->> 'status' = 'scored' AND (r ->> 'total')::int = 15, 'the same scan sent again counts once: ' || r::text);
-  r := public.score_class('SC0RE001', 'sched/s1', 'Room A', 'Bachata 1', '2026-01-10 10:00+01', '2026-01-10 11:00+01', 'c0000000-0000-4000-8000-000000000002', '2026-01-10 10:05+01');
+  r := public.score_class('SC0RE001', 'sched/s1', 'Room A', 'Bachata 1', test_support.at('10:00'), test_support.at('11:00'), 'c0000000-0000-4000-8000-000000000002', test_support.at('10:05'));
   PERFORM test_support.assert_true(r ->> 'status' = 'already' AND (r ->> 'points')::int = 0 AND (r ->> 'total')::int = 15, 'a second scan in the class gives nothing: ' || r::text);
-  r := public.score_class('SC0RE001', 'sched/s2', 'Room B', 'Salsa 1', '2026-01-10 10:30+01', '2026-01-10 11:30+01', 'c0000000-0000-4000-8000-000000000003', '2026-01-10 10:35+01');
+  r := public.score_class('SC0RE001', 'sched/s2', 'Room B', 'Salsa 1', test_support.at('10:30'), test_support.at('11:30'), 'c0000000-0000-4000-8000-000000000003', test_support.at('10:35'));
   PERFORM test_support.assert_true(r ->> 'status' = 'busy' AND r ->> 'room' = 'Room A' AND r ->> 'reason' = 'Room A · Bachata 1' AND (r ->> 'total')::int = 15,
     'another room at the same time gives nothing and says where: ' || r::text);
-  r := public.score_class('SC0RE001', 'sched/s3', 'Room A', 'Bachata 2', '2026-01-10 11:00+01', '2026-01-10 12:00+01', 'c0000000-0000-4000-8000-000000000004', '2026-01-10 11:05+01');
+  r := public.score_class('SC0RE001', 'sched/s3', 'Room A', 'Bachata 2', test_support.at('11:00'), test_support.at('12:00'), 'c0000000-0000-4000-8000-000000000004', test_support.at('11:05'));
   PERFORM test_support.assert_true(r ->> 'status' = 'scored' AND (r ->> 'total')::int = 30, 'the next class scores again: ' || r::text);
-  r := public.score_class((SELECT ref FROM test_support.person_row('Sam Scored')), 'sched/s4', 'Room B', 'Salsa 2', '2026-01-10 13:00+01', '2026-01-10 14:00+01', 'c0000000-0000-4000-8000-000000000005', '2026-01-10 13:05+01');
+  r := public.score_class((SELECT ref FROM test_support.person_row('Sam Scored')), 'sched/s4', 'Room B', 'Salsa 2', test_support.at('13:00'), test_support.at('14:00'), 'c0000000-0000-4000-8000-000000000005', test_support.at('13:05'));
   PERFORM test_support.assert_true(r ->> 'status' = 'scored' AND (r ->> 'total')::int = 45, 'a desk code scores too: ' || r::text);
-  r := public.score_class('SC0RE002', 'sched/s2', 'Room B', 'Salsa 1', '2026-01-10 10:30+01', '2026-01-10 11:30+01', 'c0000000-0000-4000-8000-000000000006', '2026-01-10 10:35+01');
+  r := public.score_class('SC0RE002', 'sched/s2', 'Room B', 'Salsa 1', test_support.at('10:30'), test_support.at('11:30'), 'c0000000-0000-4000-8000-000000000006', test_support.at('10:35'));
   PERFORM test_support.assert_true(r ->> 'status' = 'scored' AND r ->> 'name' = 'Tia Twice', 'someone else scores in the other room: ' || r::text);
-  r := public.score_class('SC0RE00Z', 'sched/s1', 'Room A', 'Bachata 1', '2026-01-10 10:00+01', '2026-01-10 11:00+01', 'c0000000-0000-4000-8000-000000000007', '2026-01-10 10:05+01');
+  r := public.score_class('SC0RE00Z', 'sched/s1', 'Room A', 'Bachata 1', test_support.at('10:00'), test_support.at('11:00'), 'c0000000-0000-4000-8000-000000000007', test_support.at('10:05'));
   PERFORM test_support.assert_true(r = '{"status": "unknown"}'::jsonb, 'a band no one wears: ' || r::text);
-  r := public.score_class('not a code', 'sched/s1', 'Room A', 'Bachata 1', '2026-01-10 10:00+01', '2026-01-10 11:00+01', NULL, '2026-01-10 10:05+01');
+  r := public.score_class('not a code', 'sched/s1', 'Room A', 'Bachata 1', test_support.at('10:00'), test_support.at('11:00'), NULL, test_support.at('10:05'));
   PERFORM test_support.assert_true(r = '{"status": "unknown"}'::jsonb, 'anything else: ' || r::text);
-  r := public.score_class('SC0RE009', 'sched/s1', 'Room A', 'Bachata 1', '2026-01-10 10:00+01', '2026-01-10 11:00+01', NULL, '2026-01-10 10:05+01');
+  r := public.score_class('SC0RE009', 'sched/s1', 'Room A', 'Bachata 1', test_support.at('10:00'), test_support.at('11:00'), NULL, test_support.at('10:05'));
   PERFORM test_support.assert_true(r = '{"status": "blocked"}'::jsonb, 'a lost band: ' || r::text);
   -- Schema 22: only from 20 minutes before the class starts to 20 minutes after.
-  r := public.score_class('SC0RE002', 'sched/s5', 'Room A', 'Kizomba', '2026-01-10 15:00+01', '2026-01-10 16:00+01', 'c0000000-0000-4000-8000-000000000011', '2026-01-10 14:39+01');
+  r := public.score_class('SC0RE002', 'sched/s5', 'Room A', 'Kizomba', test_support.at('15:00'), test_support.at('16:00'), 'c0000000-0000-4000-8000-000000000011', test_support.at('14:39'));
   PERFORM test_support.assert_true(r ->> 'status' = 'closed' AND r ->> 'name' = 'Tia Twice' AND (r ->> 'points')::int = 0, 'too early: ' || r::text);
-  r := public.score_class('SC0RE002', 'sched/s5', 'Room A', 'Kizomba', '2026-01-10 15:00+01', '2026-01-10 16:00+01', 'c0000000-0000-4000-8000-000000000012', '2026-01-10 15:21+01');
+  r := public.score_class('SC0RE002', 'sched/s5', 'Room A', 'Kizomba', test_support.at('15:00'), test_support.at('16:00'), 'c0000000-0000-4000-8000-000000000012', test_support.at('15:21'));
   PERFORM test_support.assert_true(r ->> 'status' = 'closed', 'too late: ' || r::text);
-  r := public.score_class('SC0RE002', 'sched/s5', 'Room A', 'Kizomba', '2026-01-10 15:00+01', '2026-01-10 16:00+01', 'c0000000-0000-4000-8000-000000000013');
+  r := public.score_class('SC0RE002', 'sched/s5', 'Room A', 'Kizomba', test_support.at('15:00'), test_support.at('16:00'), 'c0000000-0000-4000-8000-000000000013');
   PERFORM test_support.assert_true(r ->> 'status' = 'closed', 'scanned now, long after the class: ' || r::text);
   r := public.score_class('SC0RE002', 'sched/s6', 'Room A', 'Future class', now() + interval '10 minutes', now() + interval '70 minutes', 'c0000000-0000-4000-8000-000000000014', now() + interval '1 day');
   PERFORM test_support.assert_true(r ->> 'status' = 'scored', 'a phone clock ahead reads as now, 10 minutes before the class: ' || r::text);
-  r := public.score_class('SC0RE002', 'sched/s5', 'Room A', 'Kizomba', '2026-01-10 15:00+01', '2026-01-10 16:00+01', 'c0000000-0000-4000-8000-000000000015', '2026-01-10 14:40+01');
+  r := public.score_class('SC0RE002', 'sched/s5', 'Room A', 'Kizomba', test_support.at('15:00'), test_support.at('16:00'), 'c0000000-0000-4000-8000-000000000015', test_support.at('14:40'));
   PERFORM test_support.assert_true(r ->> 'status' = 'scored', 'exactly 20 minutes before: ' || r::text);
 END;
 $$;
+-- Schema 41: the amount, window and time the scanner sends are bounded.
+DO $$
+DECLARE
+  r jsonb;
+BEGIN
+  -- A session's own amount is capped at the festival's maximum (default 50).
+  r := public.score_class('SC0RE002', 'sched/b1', 'Room C', 'Bounded', test_support.at('16:10'), test_support.at('16:40'),
+    'c0000000-0000-4000-8000-000000000041', test_support.at('16:12'), 1000);
+  PERFORM test_support.assert_true(r ->> 'status' = 'scored' AND (r ->> 'points')::int = 50, 'a session amount is capped at 50: ' || r::text);
+  -- A party's closing scan (window 0 before, 120 after) is inside the bounds.
+  r := public.score_class('SC0RE002', 'sched/b2:close', 'Room C', 'Party · closing', test_support.at('16:45'), test_support.at('16:55'),
+    'c0000000-0000-4000-8000-000000000042', test_support.at('17:30'), 2, 0, 120);
+  PERFORM test_support.assert_true(r ->> 'status' = 'scored' AND (r ->> 'points')::int = 2, 'a party closing scan still scores: ' || r::text);
+  -- A scan dated two days back counts as 12 hours ago: a made-up class back then is closed.
+  r := public.score_class('SC0RE002', 'sched/b3', 'Room C', 'Backdated', now() - interval '2 days', now() - interval '2 days' + interval '1 hour',
+    'c0000000-0000-4000-8000-000000000043', now() - interval '2 days' + interval '5 minutes', 10);
+  PERFORM test_support.assert_true(r ->> 'status' = 'closed' AND (r ->> 'points')::int = 0, 'a backdated scan is closed: ' || r::text);
+END;
+$$;
+SELECT test_support.assert_error(
+  $q$SELECT public.score_class('SC0RE002', 'sched/b4', 'Room C', 'Wide', test_support.at('16:10'), test_support.at('16:40'), NULL, test_support.at('16:12'), NULL, 181, 20)$q$,
+  '22023', 'bad_window');
+SELECT test_support.assert_error(
+  $q$SELECT public.score_class('SC0RE002', 'sched/b5', 'Room C', 'Blink', test_support.at('16:10'), test_support.at('16:14'), NULL, test_support.at('16:12'))$q$,
+  '22023', 'bad_class');
+RESET ROLE;
+-- The maximum is the festival's to raise (1..1000).
+UPDATE public.points_settings SET class_points_max = 200;
+SELECT test_support.assert_error($q$UPDATE public.points_settings SET class_points_max = 1001$q$, '23514', NULL);
+SET ROLE authenticated;
+SELECT test_support.act('b0000000-0000-4000-8000-000000000014', false);
+DO $$
+DECLARE
+  r jsonb := public.score_class('SC0RE002', 'sched/b6', 'Room C', 'Raised', test_support.at('17:00'), test_support.at('17:20'),
+    'c0000000-0000-4000-8000-000000000044', test_support.at('17:05'), 150);
+BEGIN
+  PERFORM test_support.assert_true(r ->> 'status' = 'scored' AND (r ->> 'points')::int = 150, 'a raised maximum allows more: ' || r::text);
+END;
+$$;
+RESET ROLE;
+UPDATE public.points_settings SET class_points_max = 50;
+-- Remove these awards so the totals below are unchanged.
+DELETE FROM public.points_awards WHERE client_ref IN
+  ('c0000000-0000-4000-8000-000000000041', 'c0000000-0000-4000-8000-000000000042', 'c0000000-0000-4000-8000-000000000044');
+SET ROLE authenticated;
+SELECT test_support.act('b0000000-0000-4000-8000-000000000014', false);
 SELECT test_support.assert_error($q$SELECT public.score_event('SC0RE001', gen_random_uuid())$q$, '42501', 'organizers only');
 RESET ROLE;
 SELECT test_support.assert_true(
@@ -162,7 +218,7 @@ BEGIN
   r := public.score_event('SC0RE001', battle, 'e0000000-0000-4000-8000-000000000003');
   PERFORM test_support.assert_true(r ->> 'status' = 'scored' AND (r ->> 'points')::int = 60 AND (r ->> 'total')::int = 105, 'after an undo it scores again: ' || r::text);
   DELETE FROM public.points_awards WHERE client_ref = 'c0000000-0000-4000-8000-000000000001';
-  r := public.score_class('SC0RE001', 'sched/s1', 'Room A', 'Bachata 1', '2026-01-10 10:00+01', '2026-01-10 11:00+01', 'c0000000-0000-4000-8000-000000000008', '2026-01-10 10:05+01');
+  r := public.score_class('SC0RE001', 'sched/s1', 'Room A', 'Bachata 1', test_support.at('10:00'), test_support.at('11:00'), 'c0000000-0000-4000-8000-000000000008', test_support.at('10:05'));
   PERFORM test_support.assert_true(r ->> 'status' = 'scored' AND (r ->> 'points')::int = 15, 'an undone class scores again (admins scan classes too): ' || r::text);
 END;
 $$;
