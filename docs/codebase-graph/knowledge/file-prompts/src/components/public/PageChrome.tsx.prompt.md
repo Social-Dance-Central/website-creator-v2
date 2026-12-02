@@ -6,7 +6,7 @@
   "path": "src/components/public/PageChrome.tsx",
   "purpose": "Compose public-page providers, theme variables, navigation, one main landmark, footer, language controls and tracker-gated consent UI.",
   "confidence": "verified",
-  "reviewed_hash": "6f6bb7fbc5bb",
+  "reviewed_hash": "83ffaec588a9",
   "symbols": {
     "PageChrome": {
       "purpose": "Render the shared public-page shell around host-owned content and CTA slots, preserving supplied navigation and language context.",
@@ -19,12 +19,13 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/PageChrome.tsx" language="tsx" blast_radius="medium" current_hash="6f6bb7fbc5bb" review_status="verified">
+<file_context path="src/components/public/PageChrome.tsx" language="tsx" blast_radius="medium" current_hash="83ffaec588a9" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
 - previewNavValue is used verbatim. The host controls preview navigation safety, CTA placement and hideNav/hideFooter; consent UI is excluded during preview.
 - Wraps the themed root in the generic HeaderActionsSlotProvider (`available` = app header is rendered); sections portal into it. Page chrome has no schedule-specific code.
+- The themed root is a min-h-screen flex column and `<main>` grows (`grow`), so a short page keeps the footer at the bottom of the screen; long pages lay out exactly as in block flow.
 - Mounts AppAccount (Accounts plugin) next to AppNotifications on app screens when resolveAppConfig().accounts; the preview draws a still AccountButton.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
