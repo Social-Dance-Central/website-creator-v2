@@ -142,7 +142,7 @@ function EmailPreview({ pageId, sectionId, content, page }: {
         <Mail aria-hidden />
         {busy ? "Making the preview…" : "Preview email"}
       </Button>
-      {error && <p className="text-[12px] text-chrome-danger" role="alert">{error}</p>}
+      {error && <PanelNote tone="danger" role="alert">{error}</PanelNote>}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-[720px]">
           <DialogHeader>
