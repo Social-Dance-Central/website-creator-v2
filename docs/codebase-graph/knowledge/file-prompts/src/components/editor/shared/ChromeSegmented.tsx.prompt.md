@@ -44,6 +44,7 @@
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/advanced/collaborators-group.tsx::buildCollaboratorsGroup (calls, medium)
 - <- src/components/editor/panels/advanced/ticket-store-group.tsx::PaymentSettings (calls, medium)
+- <- src/components/editor/panels/advanced/ticket-store-group.tsx::SetupGuides (calls, medium)
 - <- src/components/editor/panels/FootbarEditor.tsx::FootbarEditor (calls, medium)
 - <- src/components/editor/panels/NavbarEditor.tsx::NavbarEditor (calls, medium)
 - <- src/components/editor/panels/notifications/Announcements.tsx::Compose (calls, medium)
@@ -81,8 +82,7 @@
 - <- src/components/editor/section-editors/AttributesEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/ButtonEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/CountdownEditor.tsx (imports, medium)
-- <- src/components/editor/section-editors/DownloadsEditor.tsx (imports, medium)
-- …and 12 more — query the graph parts for the full list
+- …and 13 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

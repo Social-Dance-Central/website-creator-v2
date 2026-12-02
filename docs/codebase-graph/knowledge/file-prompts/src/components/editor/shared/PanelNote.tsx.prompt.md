@@ -54,6 +54,7 @@
 - <- src/components/editor/panels/advanced/color-maintenance-group.tsx::buildColorMaintenanceGroup (calls, medium)
 - <- src/components/editor/panels/advanced/plugins-group.tsx::buildPluginsGroup (calls, medium)
 - <- src/components/editor/panels/advanced/ticket-store-group.tsx::PaymentSettings (calls, medium)
+- <- src/components/editor/panels/advanced/ticket-store-group.tsx::SetupGuides (calls, medium)
 - <- src/components/editor/panels/advanced/ticket-store-group.tsx::TicketStoreSettings (calls, medium)
 - <- src/components/editor/panels/BlogPanel.tsx::BlogPanel (calls, medium)
 - <- src/components/editor/panels/BlogPanel.tsx::BlogPostDetail (calls, medium)
@@ -86,8 +87,7 @@
 - <- src/components/editor/panels/schedule/ScheduleStructureGroups.tsx::LevelsGroupBody (calls, medium)
 - <- src/components/editor/panels/schedule/ScheduleStructureGroups.tsx::RoomsGroupBody (calls, medium)
 - <- src/components/editor/panels/schedule/ScheduleTeamsGroup.tsx::TeamsGroupBody (calls, medium)
-- <- src/components/editor/panels/schedule/SessionDetail.tsx::SessionDetail (calls, medium)
-- …and 68 more — query the graph parts for the full list
+- …and 69 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

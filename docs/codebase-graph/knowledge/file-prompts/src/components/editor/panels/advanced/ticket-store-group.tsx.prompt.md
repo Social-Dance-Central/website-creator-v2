@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/panels/advanced/ticket-store-group.tsx",
-  "purpose": "AdvancedPanel's admin-only Ticket store group (shown while the tickets plugin is on, websites and apps): Create database / New token / Replace every token via the editor route, saves ticket_db_url on the page, shows TURSO_AUTH_TOKEN once to copy into Railway, and lists the other Railway vars + the Stripe webhook URL.",
+  "purpose": "AdvancedPanel's admin-only Ticket store group (shown while the tickets plugin is on, websites and apps): Create database / New token / Replace every token via the editor route, saves ticket_db_url on the page, shows TURSO_AUTH_TOKEN once to copy into Railway, and lists the other Railway vars + the Stripe webhook URL. Also shows our step-by-step setup guide for the selected money model (with copyable webhook URL) and downloads the organizer's guide (English/Spanish HTML, lazy-loaded).",
   "confidence": "heuristic",
-  "reviewed_hash": "0ade84a5f8f9",
+  "reviewed_hash": "e8415f979b8c",
   "symbols": {
     "buildTicketStoreGroup": {
       "purpose": "The admin Ticket store PanelGroup, or null while the tickets plugin switch is off.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/advanced/ticket-store-group.tsx" language="tsx" blast_radius="medium" current_hash="0ade84a5f8f9" review_status="verified">
+<file_context path="src/components/editor/panels/advanced/ticket-store-group.tsx" language="tsx" blast_radius="medium" current_hash="e8415f979b8c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -46,6 +46,7 @@
 - [fn] buildTicketStoreGroup (exported) — The admin Ticket store PanelGroup, or null while the tickets plugin switch is off. [verified]
 - [fn] TicketStoreSettings (exported) — Create database / New token / Replace every token; saves ticket_db_url at once and shows TURSO_AUTH_TOKEN once; Railway + Stripe webhook checklist. [verified]
 - [fn] PaymentSettings — Who takes the ticket money: the organizer's own Stripe account (their keys) or Stripe Connect (the platform's keys with the organizer's connected account and an optional fee). [docstring]
+- [fn] SetupGuides — Our setup steps for this site's money model (English, admin how-to) and the organizer's downloadable guide (their tasks only, assuming their Stripe already exists). [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -72,7 +73,10 @@
 - -> src/components/ui/alert-dialog.tsx::AlertDialogTitle (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
+- -> src/lib/editor/ticket-customer-guide.ts::customerGuideFileName (calls, medium)
+- -> src/lib/editor/ticket-customer-guide.ts::customerGuideHtml (calls, medium)
 - -> src/lib/editor/ticket-database.ts::provisionTicketDatabase (calls, medium)
+- -> src/lib/editor/ticket-guides.ts::platformSetupSteps (calls, medium)
 - -> server/shared/app-plugins.ts (imports, medium)
 - -> server/shared/ticket-store.ts (imports, medium)
 - -> src/components/editor/shared/ChromeSegmented.tsx (imports, medium)
@@ -84,7 +88,9 @@
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/i18n/i18n.ts (imports, medium)
+- -> src/lib/editor/ticket-customer-guide.ts (imports, medium)
 - -> src/lib/editor/ticket-database.ts (imports, medium)
+- -> src/lib/editor/ticket-guides.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
