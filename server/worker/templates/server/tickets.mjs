@@ -438,6 +438,11 @@ export function checkoutSessionParams(store, orderId, order, returnUrl, nowMs) {
     else lines.set(id, { name: String(item.pass_name), price: Number(item.unit_amount), quantity: 1 });
   }
   const title = ticketText(store.title, 120);
+  // What the organizer reads in Stripe's payments list: "Event - Full pass ×2, Party pass".
+  const passList = [...lines.values()].map(function (line) {
+    return line.quantity > 1 ? line.name + " ×" + line.quantity : line.name;
+  }).join(", ");
+  const description = [title || ticketText(store.siteName, 120), passList].filter(Boolean).join(" - ").slice(0, 500);
   /** @type {Record<string, unknown>} */
   const params = {
     ui_mode: "embedded_page",
@@ -456,7 +461,7 @@ export function checkoutSessionParams(store, orderId, order, returnUrl, nowMs) {
     }).concat(order.fees && order.fees > 0
       ? [{ quantity: 1, price_data: { currency: store.currency, unit_amount: order.fees, product_data: { name: "Booking fee" } } }]
       : []),
-    payment_intent_data: { metadata: { order_id: orderId, store_id: store.storeId } },
+    payment_intent_data: { description: description, metadata: { order_id: orderId, store_id: store.storeId } },
   };
   const fee = ticketApplicationFee(store, order.amount, order.items.length);
   if (fee > 0) /** @type {Record<string, unknown>} */ (params.payment_intent_data).application_fee_amount = fee;

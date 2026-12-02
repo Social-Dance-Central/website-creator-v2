@@ -29,10 +29,10 @@ describe("TicketStoreEditor", () => {
     const content = { ticket_passes: [{ id: "pass-abc123", name: "Full pass", price: 15000 }], ticket_currency: "eur" };
     const { rerender } = render(<TicketStoreEditor sectionId="s1" content={content} onContentChange={onContentChange} />);
     fireEvent.click(screen.getByRole("switch", { name: "Pass fees on to buyers" }));
-    expect(onContentChange).toHaveBeenLastCalledWith({ ticket_pass_fees: true, ticket_booking_fee_percent: 1.5, ticket_booking_fee_fixed: 75 });
+    expect(onContentChange).toHaveBeenLastCalledWith({ ticket_pass_fees: true, ticket_booking_fee_percent: 1.53, ticket_booking_fee_fixed: 77 });
     rerender(<TicketStoreEditor sectionId="s1" content={{ ...content, ticket_pass_fees: true, ticket_booking_fee_percent: 3, ticket_booking_fee_fixed: 100 }} onContentChange={onContentChange} />);
     expect(screen.getByText(/on a 150 EUR ticket the buyer pays 5.50 more/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Use recommended (1.5% + €0.75)" }));
-    expect(onContentChange).toHaveBeenLastCalledWith({ ticket_booking_fee_percent: 1.5, ticket_booking_fee_fixed: 75 });
+    fireEvent.click(screen.getByRole("button", { name: "Use recommended (1.53% + €0.77)" }));
+    expect(onContentChange).toHaveBeenLastCalledWith({ ticket_booking_fee_percent: 1.53, ticket_booking_fee_fixed: 77 });
   });
 });

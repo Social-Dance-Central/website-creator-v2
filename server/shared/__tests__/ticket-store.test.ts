@@ -48,10 +48,19 @@ describe("ticket store config", () => {
   });
 
   it("recommends Stripe's card fee + €0.50 per ticket and bakes a sane booking fee", () => {
-    expect(recommendedBookingFee("eur")).toEqual({ percent: 1.5, fixed: 75 });
-    expect(recommendedBookingFee("GBP")).toEqual({ percent: 1.5, fixed: 70 });
-    expect(recommendedBookingFee("usd")).toEqual({ percent: 2.9, fixed: 80 });
-    expect(recommendedBookingFee("sek")).toEqual({ percent: 2.9, fixed: 80 });
+    expect(recommendedBookingFee("eur")).toEqual({ percent: 1.53, fixed: 77 });
+    expect(recommendedBookingFee("GBP")).toEqual({ percent: 1.53, fixed: 72 });
+    expect(recommendedBookingFee("usd")).toEqual({ percent: 2.99, fixed: 83 });
+    expect(recommendedBookingFee("sek")).toEqual({ percent: 2.99, fixed: 83 });
+  });
+
+  it("grosses the recommendation up so the organizer nets the full price after Stripe and the platform", () => {
+    for (const price of [1000, 4500, 15000]) {
+      const fee = recommendedBookingFee("eur");
+      const buyerFee = Math.round(price * fee.percent / 100) + fee.fixed;
+      const stripe = (price + buyerFee) * 0.015 + 25;
+      expect(price + buyerFee - stripe - 50).toBeGreaterThanOrEqual(price);
+    }
     const ok = buildTicketStoreServerConfig({ ...base, bookingFee: { percent: 1.5, fixed: 75 } });
     expect(ok.ok && ok.config.bookingFee).toEqual({ percent: 1.5, fixed: 75 });
     const none = buildTicketStoreServerConfig({ ...base, bookingFee: { percent: 0, fixed: 0 } });
