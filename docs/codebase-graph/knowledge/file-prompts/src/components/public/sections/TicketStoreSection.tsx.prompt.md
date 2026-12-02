@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/TicketStoreSection.tsx",
   "purpose": "Ticket store section (Ticket store plugin, websites + apps): pass cards with price and seats left, quantities, a name/role/optional email form per ticket and buyer details; Pay posts /api/v1/tickets/:id/checkout and mounts Stripe.js embedded checkout in the page (Connect account when set), then shows the session's ticket numbers; reads ?ticket_session= after a bank redirect; Pay is off in the editor preview and without a publishable key.",
   "confidence": "heuristic",
-  "reviewed_hash": "57bd3b00af13",
+  "reviewed_hash": "00f3ae97c007",
   "symbols": {
     "TicketStoreSection": {
       "purpose": "The section (see file purpose).",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/TicketStoreSection.tsx" language="tsx" blast_radius="medium" current_hash="57bd3b00af13" review_status="verified">
+<file_context path="src/components/public/sections/TicketStoreSection.tsx" language="tsx" blast_radius="medium" current_hash="00f3ae97c007" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -46,14 +46,15 @@
 - -> src/lib/public/ticket-store.ts::isConnectedAccount (calls, medium)
 - -> src/lib/public/ticket-store.ts::isPublishableKey (calls, medium)
 - -> src/lib/public/ticket-store.ts::loadStripeJs (calls, medium)
+- -> src/lib/public/ticket-store.ts::orderAmounts (calls, medium)
 - -> src/lib/public/ticket-store.ts::orderProblem (calls, medium)
-- -> src/lib/public/ticket-store.ts::orderTotal (calls, medium)
 - -> src/lib/public/ticket-store.ts::returnedSessionId (calls, medium)
 - -> src/lib/public/ticket-store.ts::startTicketCheckout (calls, medium)
+- -> src/lib/public/ticket-store.ts::ticketBookingFee (calls, medium)
+- -> src/lib/public/ticket-store.ts::toBookingFee (calls, medium)
 - -> src/lib/public/ticket-store.ts::toTicketCurrency (calls, medium)
 - -> src/lib/public/ticket-store.ts::toTicketMax (calls, medium)
 - -> src/lib/public/ticket-store.ts::toTicketPasses (calls, medium)
-- -> src/lib/public/ticket-store.ts::toTicketRoles (calls, medium)
 - -> src/lib/public/ui-strings-tickets.ts::tt (calls, medium)
 - -> src/lib/public/ui-strings-tickets.ts::ttf (calls, medium)
 - -> src/lib/utils.ts::cn (calls, medium)

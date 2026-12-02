@@ -388,6 +388,9 @@ const SESSION_ID_RE = /^cs_[A-Za-z0-9_]{1,250}$/;
 const PAYMENT_INTENT_RE = /^pi_[A-Za-z0-9_]{1,250}$/;
 const ACCOUNT_RE = /^acct_[A-Za-z0-9]{1,64}$/;
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+// Every ticket names its holder's dance role, always one of these (owner decision 2026-12-02;
+// TICKET_DANCE_ROLES in server/shared/ticket-store.ts, a parity test keeps them equal).
+const TICKET_DANCE_ROLES = ["Leader", "Follower", "Role rotation"];
 // Ticket numbers: Crockford base32 (no I, L, O, U), 10 characters ≈ 50 random bits.
 const TICKET_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 
@@ -652,9 +655,22 @@ async function ticketAvailability(store, deps) {
 
 /**
  * The order a browser asks for, checked against the baked store: every ticket names a
- * known pass, a holder name, a role from the list (when the store asks for one) and an
+ * known pass, a holder name, a dance role (Leader, Follower or Role rotation: always asked) and an
  * optional email (when the store asks for one). Prices come from the store, never the body.
  */
+/**
+ * The booking fee of ONE ticket at `price` (the store's "pass fees on to buyers"): a percent of
+ * the price plus a fixed amount, on paid tickets only (a free ticket has none). Mirrors
+ * ticketBookingFee in src/lib/public/ticket-store.ts (the section shows the same numbers).
+ */
+function ticketBookingFee(store, price) {
+  const fee = store.bookingFee;
+  if (!fee || !(price > 0)) return 0;
+  const percent = typeof fee.percent === "number" && fee.percent > 0 ? Math.min(fee.percent, 50) : 0;
+  const fixed = typeof fee.fixed === "number" && fee.fixed > 0 ? Math.floor(fee.fixed) : 0;
+  return Math.round(price * percent / 100) + fixed;
+}
+
 function parseTicketOrder(store, body) {
   const input = body && typeof body === "object" ? /** @type {Record<string, unknown>} */ (body) : {};
   const buyer = input.buyer && typeof input.buyer === "object" ? /** @type {Record<string, unknown>} */ (input.buyer) : {};
@@ -666,9 +682,10 @@ function parseTicketOrder(store, body) {
   const max = Math.min(TICKET_MAX_PER_ORDER, typeof store.maxTickets === "number" && store.maxTickets >= 1 ? Math.floor(store.maxTickets) : 10);
   if (tickets.length < 1) return { ok: false, error: "no_tickets" };
   if (tickets.length > max) return { ok: false, error: "too_many_tickets" };
-  const roles = Array.isArray(store.roles) ? store.roles.filter(function (r) { return typeof r === "string" && r; }) : [];
+  const roles = TICKET_DANCE_ROLES;
   const items = [];
   let amount = 0;
+  let fees = 0;
   for (const raw of tickets) {
     const t = raw && typeof raw === "object" ? /** @type {Record<string, unknown>} */ (raw) : {};
     const pass = (store.passes || []).find(function (p) { return p.id === t.pass; });
@@ -680,28 +697,30 @@ function parseTicketOrder(store, body) {
       email = ticketEmail(t.email);
       if (!email) return { ok: false, error: "holder_email" };
     }
-    let role = "";
-    if (roles.length) {
-      role = typeof t.role === "string" ? t.role : "";
-      if (roles.indexOf(role) === -1) return { ok: false, error: "role" };
-    }
+    const role = typeof t.role === "string" ? t.role : "";
+    if (roles.indexOf(role) === -1) return { ok: false, error: "role" };
     if (!Number.isInteger(pass.price) || pass.price < 0) return { ok: false, error: "unknown_pass" };
     amount += pass.price;
+    fees += ticketBookingFee(store, pass.price);
     items.push({ pass_id: pass.id, pass_name: pass.name, pass_kind: pass.passKind || null, unit_amount: pass.price,
-      holder_name: name, holder_email: email || null, dance_role: role || null });
+      holder_name: name, holder_email: email || null, dance_role: role });
   }
-  return { ok: true, buyerName: buyerName, buyerEmail: buyerEmail, items: items, amount: amount };
+  // The amount charged: the tickets plus their booking fees.
+  return { ok: true, buyerName: buyerName, buyerEmail: buyerEmail, items: items, amount: amount + fees, fees: fees };
 }
 
-/** The Connect application fee of an order: percent of the amount plus a fixed part, never above it. */
-function ticketApplicationFee(store, amount) {
+/**
+ * The Connect application fee of an order (what the platform keeps): a percent of the amount
+ * plus a fixed part PER TICKET (e.g. €0.50 a ticket), never above the amount.
+ */
+function ticketApplicationFee(store, amount, tickets) {
   if (store.mode !== "connect") return 0;
   const percent = typeof store.feePercent === "number" && store.feePercent > 0 ? Math.min(store.feePercent, 100) : 0;
   const fixed = typeof store.feeFixed === "number" && store.feeFixed > 0 ? Math.floor(store.feeFixed) : 0;
-  return Math.min(amount, Math.round(amount * percent / 100) + fixed);
+  return Math.min(amount, Math.round(amount * percent / 100) + fixed * Math.max(0, tickets));
 }
 
-/** The Checkout Session parameters of an order (one line per pass). */
+/** The Checkout Session parameters of an order (one line per pass, then the booking fees). */
 function checkoutSessionParams(store, orderId, order, returnUrl, nowMs) {
   const lines = new Map();
   for (const item of order.items) {
@@ -725,10 +744,12 @@ function checkoutSessionParams(store, orderId, order, returnUrl, nowMs) {
         quantity: line.quantity,
         price_data: { currency: store.currency, unit_amount: line.price, product_data: { name: title ? title + " · " + line.name : line.name } },
       };
-    }),
+    }).concat(order.fees && order.fees > 0
+      ? [{ quantity: 1, price_data: { currency: store.currency, unit_amount: order.fees, product_data: { name: "Booking fee" } } }]
+      : []),
     payment_intent_data: { metadata: { order_id: orderId, store_id: store.storeId } },
   };
-  const fee = ticketApplicationFee(store, order.amount);
+  const fee = ticketApplicationFee(store, order.amount, order.items.length);
   if (fee > 0) /** @type {Record<string, unknown>} */ (params.payment_intent_data).application_fee_amount = fee;
   return params;
 }

@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/shared/ticket-store.ts",
-  "purpose": "Ticket store rules shared by editor, export and published section: Stripe key/account guards, price parsing, the pinned Stripe API version + Stripe.js URL, the Railway secrets list (Turso + Stripe + Resend), default email template, and buildTicketStoreServerConfig (the only path to a server.js TICKET_STORES entry; refuses unsellable stores). Independent of the festival app backend.",
+  "purpose": "Ticket store rules shared by editor, export and published section: Stripe key/account guards, price parsing, the pinned Stripe API version + Stripe.js URL, the fixed dance roles (Leader, Follower, Role rotation: always asked), the recommended booking fee (Stripe card fee + €0.50 per ticket), the Railway secrets list, the default email template, and buildTicketStoreServerConfig (the only path to a server.js TICKET_STORES entry; refuses unsellable stores). Independent of the festival app backend.",
   "confidence": "heuristic",
-  "reviewed_hash": "04b19236e23f",
+  "reviewed_hash": "5ba31b0e74eb",
   "symbols": {
     "buildTicketStoreServerConfig": {
       "purpose": "Section/plugin settings → the public config server.js bakes per store (passes in cents, capacity, roles, direct|connect money model + fee, email template), or the problems that keep it from selling. Never carries a secret.",
@@ -14,6 +14,10 @@
     },
     "looksLikeStripeSecret": {
       "purpose": "Guard for editor fields: true for sk_/rk_ keys pasted where only public values belong.",
+      "confidence": "verified"
+    },
+    "recommendedBookingFee": {
+      "purpose": "Recommended booking fee per ticket: Stripe's standard card fee for the currency (EUR/GBP 1.5% + 25/20c, else 2.9% + 30c) plus the platform's 50 cents.",
       "confidence": "verified"
     }
   },
@@ -23,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/ticket-store.ts" language="ts" blast_radius="high" current_hash="04b19236e23f" review_status="verified">
+<file_context path="server/shared/ticket-store.ts" language="ts" blast_radius="high" current_hash="5ba31b0e74eb" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -34,6 +38,7 @@
 <!-- AUTO:BEGIN owns -->
 - [fn] ticketDatabaseName (exported) — The Turso database name of a site's Ticket store: one database per site, named after the page id so creating it twice finds the same one. [docstring]
 - [fn] parseTicketDbUrl (exported) — A site's Ticket store database URL as stored on the page (`ticket_db_url`) and baked into server.js: `libsql://<host>.turso.io` (an https URL of the same host is accepted and normalised). [docstring]
+- [fn] recommendedBookingFee (exported) — Recommended booking fee per ticket: Stripe's standard card fee for the currency (EUR/GBP 1.5% + 25/20c, else 2.9% + 30c) plus the platform's 50 cents. [verified]
 - [fn] isStripePublishableKey (exported) — A Stripe publishable key (`pk_live_…` / `pk_test_…`): the only Stripe key a page may carry. [docstring]
 - [fn] isStripeAccountId (exported) — A Stripe Connect account id (`acct_…`). [docstring]
 - [fn] looksLikeStripeSecret (exported) — Guard for editor fields: true for sk_/rk_ keys pasted where only public values belong. [verified]
@@ -59,11 +64,13 @@
 - <- src/components/editor/panels/advanced/ticket-store-group.tsx::buildTicketStoreGroup (calls, medium)
 - <- src/components/editor/panels/advanced/ticket-store-group.tsx::PaymentSettings (calls, medium)
 - <- src/components/editor/panels/advanced/ticket-store-group.tsx::TicketStoreSettings (calls, medium)
+- <- src/components/editor/section-editors/TicketStoreEditor.tsx::TicketStoreEditor (calls, medium)
 - <- server/web/services/turso-platform.ts (imports, medium)
 - <- server/worker/services/ticket-stores.ts (imports, medium)
 - <- server/worker/services/webapp-generator.ts (imports, medium)
 - <- server/worker/templates/scaffold.ts (imports, medium)
 - <- src/components/editor/panels/advanced/ticket-store-group.tsx (imports, medium)
+- <- src/components/editor/section-editors/TicketStoreEditor.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -86,6 +93,7 @@
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - server/shared/__tests__/ticket-store.test.ts
+- server/worker/templates/__tests__/tickets.test.ts
 - src/lib/public/__tests__/ticket-store.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

@@ -531,6 +531,10 @@ export const ticketStoreContentSchema = z.object({
   ticket_roles: z.array(z.string()).optional(),
   ticket_ask_holder_email: z.boolean().optional(),
   ticket_max_tickets: z.number().optional(),
+  /** "Pass fees on to buyers": each paid ticket adds a booking fee of percent + fixed (cents). */
+  ticket_pass_fees: z.boolean().optional(),
+  ticket_booking_fee_percent: z.number().optional(),
+  ticket_booking_fee_fixed: z.number().optional(),
   ticket_email_subject: z.string().optional(),
   ticket_email_body: z.string().optional(),
   ticket_email_from_name: z.string().optional(),

@@ -64,11 +64,13 @@ export function toTicketPasses(raw: unknown): TicketPass[] {
   return out;
 }
 
-/** The stored `ticket_roles`: trimmed, unique, at most 10. */
-export function toTicketRoles(raw: unknown): string[] {
-  const roles = (Array.isArray(raw) ? raw : []).map((r) => text(r, 40)).filter(Boolean);
-  return [...new Set(roles)].slice(0, 10);
-}
+/**
+ * The dance roles a holder picks from: always asked, always these three (TICKET_DANCE_ROLES in
+ * server/shared/ticket-store.ts; a parity test keeps them equal). Stored in English; shown
+ * translated (roleLabel in the section).
+ */
+export const TICKET_DANCE_ROLES = ["Leader", "Follower", "Role rotation"] as const;
+export type TicketDanceRole = (typeof TICKET_DANCE_ROLES)[number];
 
 /** The order's ticket limit: the stored `ticket_max_tickets` within 1..20, default 10. */
 export function toTicketMax(raw: unknown): number {
@@ -114,13 +116,13 @@ export type TicketOrderProblem = "no_tickets" | "too_many" | "buyer_name" | "buy
 export function orderProblem(
   buyer: TicketBuyerDraft,
   holders: readonly TicketHolderDraft[],
-  options: { roles: readonly string[]; askHolderEmail: boolean; max: number },
+  options: { askHolderEmail: boolean; max: number },
 ): TicketOrderProblem | null {
   if (!holders.length) return "no_tickets";
   if (holders.length > options.max) return "too_many";
   for (const h of holders) {
     if (!h.name.trim()) return "holder_name";
-    if (options.roles.length && !options.roles.includes(h.role)) return "role";
+    if (!(TICKET_DANCE_ROLES as readonly string[]).includes(h.role)) return "role";
     if (options.askHolderEmail && h.email.trim() && !EMAIL_RE.test(h.email.trim())) return "holder_email";
   }
   if (!buyer.name.trim()) return "buyer_name";
@@ -128,9 +130,41 @@ export function orderProblem(
   return null;
 }
 
-/** The order total in cents. */
+/** "Pass fees on to buyers": per paid ticket, a percent of its price plus a fixed amount (cents). */
+export interface TicketBookingFee {
+  percent: number;
+  fixed: number;
+}
+
+/** The stored booking-fee settings, or null when the buyer pays no fee. */
+export function toBookingFee(on: unknown, percent: unknown, fixed: unknown): TicketBookingFee | null {
+  if (on !== true) return null;
+  const p = typeof percent === "number" && percent > 0 && percent <= 50 ? percent : 0;
+  const f = typeof fixed === "number" && Number.isInteger(fixed) && fixed > 0 && fixed <= 100_000 ? fixed : 0;
+  return p > 0 || f > 0 ? { percent: p, fixed: f } : null;
+}
+
+/** One ticket's booking fee (server.js `ticketBookingFee`: paid tickets only). */
+export function ticketBookingFee(price: number, fee: TicketBookingFee | null): number {
+  if (!fee || !(price > 0)) return 0;
+  return Math.round(price * Math.min(fee.percent, 50) / 100) + Math.floor(fee.fixed);
+}
+
+/** The order's tickets, booking fees and total in cents. */
+export function orderAmounts(holders: readonly TicketHolderDraft[], passes: readonly TicketPass[], fee: TicketBookingFee | null) {
+  let tickets = 0;
+  let fees = 0;
+  for (const h of holders) {
+    const price = passes.find((p) => p.id === h.pass)?.price ?? 0;
+    tickets += price;
+    fees += ticketBookingFee(price, fee);
+  }
+  return { tickets, fees, total: tickets + fees };
+}
+
+/** The order total in cents (tickets only). */
 export function orderTotal(holders: readonly TicketHolderDraft[], passes: readonly TicketPass[]): number {
-  return holders.reduce((sum, h) => sum + (passes.find((p) => p.id === h.pass)?.price ?? 0), 0);
+  return orderAmounts(holders, passes, null).total;
 }
 
 /** The checkout request body server.js expects (names and roles only; prices come from the server). */

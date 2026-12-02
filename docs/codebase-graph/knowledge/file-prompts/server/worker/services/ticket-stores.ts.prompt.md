@@ -6,7 +6,7 @@
   "path": "server/worker/services/ticket-stores.ts",
   "purpose": "Export: every visible ticket_store section becomes a server.js TICKET_STORES entry via buildTicketStoreServerConfig, with the site's Stripe money model / Connect account / fee and the site colour + logo for the email; unsellable stores are logged and left out. No secrets.",
   "confidence": "heuristic",
-  "reviewed_hash": "1b1fdbc672f5",
+  "reviewed_hash": "ae3bc4f2028e",
   "symbols": {
     "collectTicketStores": {
       "purpose": "pageData (sections + payment settings) to {sectionId: TicketStoreServerConfig}.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/ticket-stores.ts" language="ts" blast_radius="medium" current_hash="1b1fdbc672f5" review_status="verified">
+<file_context path="server/worker/services/ticket-stores.ts" language="ts" blast_radius="medium" current_hash="ae3bc4f2028e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

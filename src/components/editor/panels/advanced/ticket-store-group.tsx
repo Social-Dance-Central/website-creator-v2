@@ -207,7 +207,7 @@ function PaymentSettings({ page, updatePage }: { page: Page; updatePage: (update
       </FieldRow>
       <PanelNote>
         {mode === "connect"
-          ? t("Payments go to the organizer's connected Stripe account through the platform account; the platform fee below is kept by the platform.")
+          ? t("Payments go to the organizer's connected Stripe account through the platform account; the platform fee below (a percent of the order plus a fixed amount per ticket) is kept by the platform.")
           : t("Payments go straight to the organizer's own Stripe account, with their own keys.")}
       </PanelNote>
       <FieldRow
@@ -261,7 +261,7 @@ function PaymentSettings({ page, updatePage }: { page: Page; updatePage: (update
                 }}
               />
             </FieldRow>
-            <FieldRow label={t("Fixed fee (cents)")}>
+            <FieldRow label={t("Fixed fee per ticket (cents)")} help={t("€0.50 a ticket = 50.")}>
               <Input
                 type="number"
                 min={0}

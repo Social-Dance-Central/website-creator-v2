@@ -12,6 +12,7 @@ import { crc32, deflateSync, inflateSync } from "node:zlib";
 import { encode } from "uqr";
 import { describe, expect, it, vi } from "vitest";
 import { EXPRESS_SERVER_TEMPLATE } from "../scaffold.js";
+import { TICKET_DANCE_ROLES } from "../../../shared/ticket-store.js";
 
 type Json = Record<string, unknown>;
 interface Store {
@@ -26,6 +27,7 @@ interface Store {
   account?: string;
   feePercent?: number;
   feeFixed?: number;
+  bookingFee?: { percent?: number; fixed?: number };
   email?: Json;
 }
 interface Deps {
@@ -50,7 +52,8 @@ interface Block {
   tursoExecute: (deps: Deps, stmts: Stmt[], transaction?: boolean) => Promise<{ ok: boolean; results: { rows: Json[]; affected: number }[]; error?: string }>;
   newTicketNumber: (random: (size: number) => Buffer) => string;
   parseTicketOrder: (store: Store, body: unknown) => Json;
-  ticketApplicationFee: (store: Store, amount: number) => number;
+  ticketApplicationFee: (store: Store, amount: number, tickets: number) => number;
+  ticketBookingFee: (store: Store, price: number) => number;
   checkoutSessionParams: (store: Store, orderId: string, order: Json, returnUrl: string, now: number) => Json;
   startTicketCheckout: (store: Store, body: unknown, returnUrl: string, deps: Deps) => Promise<{ status: number; body: Json }>;
   ticketAvailability: (store: Store, deps: Deps) => Promise<Json | null>;
@@ -61,6 +64,7 @@ interface Block {
   formatTicketAmount: (cents: number, currency: string) => string;
   qrPng: (modules: boolean[][], scale: number) => Buffer;
   ticketStoreReady: (store: Store | undefined, env: Json) => boolean;
+  TICKET_DANCE_ROLES: string[];
 }
 
 // Cut from the assembled server.js (../server/tickets.mjs; escapeHtml: ../server/forms.mjs;
@@ -73,7 +77,7 @@ const escapeSource = template.slice(escapeStart, template.indexOf("\n}\n", escap
 const readCapped = template.slice(template.indexOf("// ---READ_CAPPED_START---"), template.indexOf("// ---READ_CAPPED_END---"));
 // eslint-disable-next-line @typescript-eslint/no-implied-eval -- evaluates our own template source, not input
 const block = new Function("createHmac", "timingSafeEqual", "deflateSync", "crc32",
-  `${escapeSource}\n${readCapped}\n${template.slice(start, end)}\nreturn { stripeForm, tursoBaseUrl, tursoStmt, tursoExecute, newTicketNumber, parseTicketOrder, ticketApplicationFee, checkoutSessionParams, startTicketCheckout, ticketAvailability, ticketOrderSummary, verifyStripeSignature, handleStripeEvent, renderTicketEmail, formatTicketAmount, qrPng, ticketStoreReady };`,
+  `${escapeSource}\n${readCapped}\n${template.slice(start, end)}\nreturn { ticketBookingFee, stripeForm, tursoBaseUrl, tursoStmt, tursoExecute, newTicketNumber, parseTicketOrder, ticketApplicationFee, checkoutSessionParams, startTicketCheckout, ticketAvailability, ticketOrderSummary, verifyStripeSignature, handleStripeEvent, renderTicketEmail, formatTicketAmount, qrPng, ticketStoreReady, TICKET_DANCE_ROLES };`,
 )(createHmac, timingSafeEqual, deflateSync, crc32) as Block;
 
 const TURSO = "https://tickets-fest.aws-eu-west-1.turso.io";
@@ -228,7 +232,7 @@ describe("ticket store: order validation", () => {
   it("builds the items from the baked passes, never the browser's prices", () => {
     const parsed = block.parseTicketOrder(store, { ...order, tickets: [{ ...order.tickets[0], price: 1 }] });
     expect(parsed).toEqual({
-      ok: true, buyerName: "Bea Buyer", buyerEmail: "bea@fest.test", amount: 15000,
+      ok: true, buyerName: "Bea Buyer", buyerEmail: "bea@fest.test", amount: 15000, fees: 0,
       items: [{ pass_id: "full", pass_name: "Full pass", pass_kind: "Full", unit_amount: 15000, holder_name: "Bea Buyer", holder_email: null, dance_role: "Follower" }],
     });
   });
@@ -247,11 +251,18 @@ describe("ticket store: order validation", () => {
     expect(block.parseTicketOrder(store, body)).toEqual({ ok: false, error });
   });
 
-  it("asks no role or holder email when the store does not", () => {
+  it("always requires a dance role from Leader, Follower or Role rotation, even for a store with no list", () => {
     const plain = { ...store, roles: [], askHolderEmail: false };
-    const parsed = block.parseTicketOrder(plain, { ...order, tickets: [{ pass: "party", name: "A", role: "Whatever", email: "x@y.co" }] });
+    expect(block.parseTicketOrder(plain, { ...order, tickets: [{ pass: "party", name: "A", email: "x@y.co" }] })).toEqual({ ok: false, error: "role" });
+    expect(block.parseTicketOrder(plain, { ...order, tickets: [{ pass: "party", name: "A", role: "Whatever" }] })).toEqual({ ok: false, error: "role" });
+    const parsed = block.parseTicketOrder(plain, { ...order, tickets: [{ pass: "party", name: "A", role: "Role rotation", email: "x@y.co" }] });
     expect(parsed.ok).toBe(true);
-    expect((parsed.items as Json[])[0]).toMatchObject({ holder_email: null, dance_role: null });
+    // A store that does not ask holder emails ignores one sent anyway.
+    expect((parsed.items as Json[])[0]).toMatchObject({ holder_email: null, dance_role: "Role rotation" });
+  });
+
+  it("keeps the dance roles equal to the shared list", () => {
+    expect(block.TICKET_DANCE_ROLES).toEqual([...TICKET_DANCE_ROLES]);
   });
 
   it("makes 10-character Crockford ticket numbers", () => {
@@ -317,10 +328,25 @@ describe("ticket store: checkout", () => {
     expect((params.payment_intent_data as Json).application_fee_amount).toBeUndefined();
   });
 
+  it("adds the booking fee per paid ticket to the amount and as its own checkout line", () => {
+    const withFees = { ...store, bookingFee: { percent: 1.5, fixed: 75 } };
+    expect(block.ticketBookingFee(withFees, 15000)).toBe(300);
+    expect(block.ticketBookingFee(withFees, 0)).toBe(0);
+    expect(block.ticketBookingFee(store, 15000)).toBe(0);
+    const parsed = block.parseTicketOrder(withFees, order);
+    // 300 + 300 + (60 + 75) = 735 on 34000 of tickets.
+    expect(parsed).toMatchObject({ ok: true, amount: 34735, fees: 735 });
+    const params = block.checkoutSessionParams(withFees, "ord-1", parsed, "https://fest.test/", NOW);
+    expect((params.line_items as Json[]).at(-1)).toEqual({ quantity: 1, price_data: { currency: "eur", unit_amount: 735, product_data: { name: "Booking fee" } } });
+    expect((params.line_items as Json[])).toHaveLength(3);
+  });
+
   it("takes the platform fee only with Connect, never above the amount", () => {
-    expect(block.ticketApplicationFee(store, 10000)).toBe(0);
-    expect(block.ticketApplicationFee(connectStore, 10000)).toBe(300);
-    expect(block.ticketApplicationFee(connectStore, 20)).toBe(20);
+    expect(block.ticketApplicationFee(store, 10000, 1)).toBe(0);
+    // 2.5% of the order + €0.50 per ticket.
+    expect(block.ticketApplicationFee(connectStore, 10000, 1)).toBe(300);
+    expect(block.ticketApplicationFee(connectStore, 10000, 3)).toBe(400);
+    expect(block.ticketApplicationFee(connectStore, 20, 1)).toBe(20);
   });
 
   it("stores the pending order in the site's database, then opens and attaches the session", async () => {
@@ -346,7 +372,7 @@ describe("ticket store: checkout", () => {
     await block.startTicketCheckout(connectStore, order, "https://fest.test/", w.deps);
     const stripe = w.calls.find((c) => c.url.startsWith("https://api.stripe.com"));
     expect(stripe?.headers["Stripe-Account"]).toBe("acct_1Festival");
-    expect(decodeURIComponent(stripe?.body ?? "")).toContain("payment_intent_data[application_fee_amount]=900");
+    expect(decodeURIComponent(stripe?.body ?? "")).toContain("payment_intent_data[application_fee_amount]=1000");
     expect(w.rows("SELECT stripe_account FROM ticket_orders")).toEqual([{ stripe_account: "acct_1Festival" }]);
   });
 

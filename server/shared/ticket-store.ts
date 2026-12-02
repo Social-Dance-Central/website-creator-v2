@@ -58,6 +58,35 @@ export const STRIPE_API_VERSION = "2026-11-18.endive";
 /** Stripe.js for that version: always loaded from js.stripe.com, never bundled (PCI). */
 export const STRIPE_JS_URL = "https://js.stripe.com/endive/stripe.js";
 
+/**
+ * The dance roles a ticket holder picks from: ALWAYS asked, always these three (owner decision
+ * 2026-12-02). Stored as these English values; the section shows them translated.
+ */
+export const TICKET_DANCE_ROLES = ["Leader", "Follower", "Role rotation"] as const;
+
+/** What the platform (Social Dance Central) charges per ticket, in cents, on top of Stripe's fee. */
+export const TICKET_PLATFORM_FEE_CENTS = 50;
+
+/**
+ * Stripe's standard card fee by currency (percent + fixed cents per payment), the base of the
+ * recommended booking fee. Standard domestic cards; premium or international cards cost Stripe
+ * more, which is why the organizer may set any value.
+ */
+const STRIPE_CARD_FEES: Record<string, { percent: number; fixed: number }> = {
+  eur: { percent: 1.5, fixed: 25 },
+  gbp: { percent: 1.5, fixed: 20 },
+  usd: { percent: 2.9, fixed: 30 },
+};
+
+/**
+ * The recommended "pass fees on to buyers" value per ticket: Stripe's card fee plus the
+ * platform's €0.50 (EUR: 1.5% + €0.75). Other currencies use Stripe's US rate as a safe guess.
+ */
+export function recommendedBookingFee(currency: string): { percent: number; fixed: number } {
+  const stripe = STRIPE_CARD_FEES[currency.toLowerCase()] ?? { percent: 2.9, fixed: 30 };
+  return { percent: stripe.percent, fixed: stripe.fixed + TICKET_PLATFORM_FEE_CENTS };
+}
+
 /** The most tickets one order may carry (server.js refuses more). */
 export const TICKET_MAX_PER_ORDER = 20;
 
@@ -100,7 +129,10 @@ export interface TicketStoreServerConfig {
   mode: TicketMoneyModel;
   account?: string;
   feePercent?: number;
+  /** Platform fee per ticket, in cents (Connect). */
   feeFixed?: number;
+  /** "Pass fees on to buyers": per paid ticket, a percent of its price plus a fixed amount (cents). */
+  bookingFee?: { percent: number; fixed: number };
   returnPath?: string;
   email?: TicketEmailServerConfig;
 }
@@ -141,7 +173,8 @@ export type TicketStoreProblem =
   | "bad_pass"
   | "duplicate_pass"
   | "bad_account"
-  | "bad_fee";
+  | "bad_fee"
+  | "bad_booking_fee";
 
 /**
  * The server config of one store, or the problems that keep it from selling. The export bakes
@@ -162,6 +195,7 @@ export function buildTicketStoreServerConfig(input: {
   feeFixed?: unknown;
   returnPath?: unknown;
   email?: unknown;
+  bookingFee?: unknown;
 }): { ok: true; config: TicketStoreServerConfig } | { ok: false; problems: TicketStoreProblem[] } {
   const problems: TicketStoreProblem[] = [];
   if (!STORE_ID_RE.test(input.storeId)) problems.push("bad_pass");
@@ -211,13 +245,24 @@ export function buildTicketStoreServerConfig(input: {
   if (title) config.title = title;
   const siteName = line(input.siteName, 120);
   if (siteName) config.siteName = siteName;
-  const roles = (Array.isArray(input.roles) ? input.roles : []).map((r) => line(r, 40)).filter(Boolean);
-  if (roles.length) config.roles = [...new Set(roles)].slice(0, 10);
+  // The dance role is always asked, from the fixed list (whatever older content stored).
+  config.roles = [...TICKET_DANCE_ROLES];
   if (input.askHolderEmail === true) config.askHolderEmail = true;
   if (typeof input.maxTickets === "number" && Number.isInteger(input.maxTickets)) {
     config.maxTickets = Math.min(Math.max(input.maxTickets, 1), TICKET_MAX_PER_ORDER);
   }
   if (typeof input.returnPath === "string" && /^\/[A-Za-z0-9/_-]{0,200}$/.test(input.returnPath)) config.returnPath = input.returnPath;
+
+  if (input.bookingFee && typeof input.bookingFee === "object") {
+    const fee = input.bookingFee as Record<string, unknown>;
+    const percent = fee.percent === undefined || fee.percent === null ? 0 : fee.percent;
+    const fixed = fee.fixed === undefined || fee.fixed === null ? 0 : fee.fixed;
+    if (typeof percent !== "number" || !(percent >= 0 && percent <= 50) || typeof fixed !== "number" || !Number.isInteger(fixed) || fixed < 0 || fixed > 100_000) {
+      problems.push("bad_booking_fee");
+    } else if (percent > 0 || fixed > 0) {
+      config.bookingFee = { percent, fixed };
+    }
+  }
 
   const e = input.email && typeof input.email === "object" ? (input.email as Record<string, unknown>) : {};
   const email: TicketEmailServerConfig = {};

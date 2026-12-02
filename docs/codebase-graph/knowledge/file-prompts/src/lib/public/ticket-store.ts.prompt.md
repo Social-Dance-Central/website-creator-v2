@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/public/ticket-store.ts",
-  "purpose": "Ticket store section client model (export-safe, no zod): stored passes/roles/currency/max parsing, price + ticket number formatting, holder drafts, order checks, checkout body, calls to server.js (availability, checkout, session), the ?ticket_session= reader and the one-time Stripe.js loader from js.stripe.com (never bundled).",
+  "purpose": "Ticket store section client model (export-safe, no zod): stored passes/currency/max parsing, the fixed dance roles, the booking fee (toBookingFee, ticketBookingFee, orderAmounts mirror server.js), price + ticket number formatting, holder drafts, order checks (role always required), checkout body, calls to server.js (availability, checkout, session), the ?ticket_session= reader and the one-time Stripe.js loader from js.stripe.com (never bundled).",
   "confidence": "heuristic",
-  "reviewed_hash": "fb9d52b021d3",
+  "reviewed_hash": "bfeb95e45108",
   "symbols": {
     "fetchTicketAvailability": {
       "purpose": "GET /api/v1/tickets/:store/availability: ready + seats left per pass (null = unlimited), or null.",
@@ -16,12 +16,24 @@
       "purpose": "GET /api/v1/tickets/:store/session?id=cs_…: paid/refunded with tickets, open/expired/processing, not_found or error.",
       "confidence": "verified"
     },
+    "orderAmounts": {
+      "purpose": "{tickets, fees, total} of the holders' passes with the booking fee.",
+      "confidence": "verified"
+    },
     "startTicketCheckout": {
       "purpose": "POST /api/v1/tickets/:store/checkout: the client secret, or an error (+ seats remaining when sold out).",
       "confidence": "verified"
     },
     "text": {
       "purpose": "A trimmed, capped string or an empty string.",
+      "confidence": "verified"
+    },
+    "ticketBookingFee": {
+      "purpose": "One paid ticket's booking fee (percent of price + fixed cents); 0 for free tickets or no fee.",
+      "confidence": "verified"
+    },
+    "toBookingFee": {
+      "purpose": "Stored pass-fees switch + values to {percent, fixed}, or null.",
       "confidence": "verified"
     }
   },
@@ -31,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/ticket-store.ts" language="ts" blast_radius="medium" current_hash="fb9d52b021d3" review_status="verified">
+<file_context path="src/lib/public/ticket-store.ts" language="ts" blast_radius="medium" current_hash="bfeb95e45108" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -42,14 +54,16 @@
 <!-- AUTO:BEGIN owns -->
 - [fn] text — A trimmed, capped string or an empty string. [verified]
 - [fn] toTicketPasses (exported) — The stored `ticket_passes`, keeping only well-formed passes (unique ids, whole non-negative prices). [docstring]
-- [fn] toTicketRoles (exported) — The stored `ticket_roles`: trimmed, unique, at most 10. [docstring]
 - [fn] toTicketMax (exported) — The order's ticket limit: the stored `ticket_max_tickets` within 1..20, default 10. [docstring]
 - [fn] toTicketCurrency (exported) — A 3-letter currency code (lower case), default "eur". [docstring]
 - [fn] formatTicketPrice (exported) — A price in the visitor's language: `€150.00`, `150,00 €`… (Intl; plain fallback). [docstring]
 - [fn] formatTicketNumber (exported) — A ticket number as printed: two groups of five. [docstring]
 - [fn] holdersFor (exported) — Holder drafts for the chosen quantities, keeping what was already typed per pass and position. [docstring]
 - [fn] orderProblem (exported) — What still keeps the order from going to payment (the server checks the same again). [docstring]
-- [fn] orderTotal (exported) — The order total in cents. [docstring]
+- [fn] toBookingFee (exported) — Stored pass-fees switch + values to {percent, fixed}, or null. [verified]
+- [fn] ticketBookingFee (exported) — One paid ticket's booking fee (percent of price + fixed cents); 0 for free tickets or no fee. [verified]
+- [fn] orderAmounts (exported) — {tickets, fees, total} of the holders' passes with the booking fee. [verified]
+- [fn] orderTotal (exported) — The order total in cents (tickets only). [docstring]
 - [fn] checkoutBody (exported) — The checkout request body server.js expects (names and roles only; prices come from the server). [docstring]
 - [fn] fetchTicketAvailability (exported) — GET /api/v1/tickets/:store/availability: ready + seats left per pass (null = unlimited), or null. [verified]
 - [fn] startTicketCheckout (exported) — POST /api/v1/tickets/:store/checkout: the client secret, or an error (+ seats remaining when sold out). [verified]

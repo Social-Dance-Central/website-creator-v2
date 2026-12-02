@@ -52,6 +52,10 @@ export function collectTicketStores(pageData: Rec): Record<string, TicketStoreSe
       account: pageData.ticket_stripe_account,
       feePercent: pageData.ticket_fee_percent,
       feeFixed: pageData.ticket_fee_fixed,
+      // "Pass fees on to buyers" (section setting): a booking fee per paid ticket.
+      bookingFee: c.ticket_pass_fees === true
+        ? { percent: c.ticket_booking_fee_percent ?? 0, fixed: c.ticket_booking_fee_fixed ?? 0 }
+        : undefined,
       email: {
         subject: c.ticket_email_subject,
         body: c.ticket_email_body,

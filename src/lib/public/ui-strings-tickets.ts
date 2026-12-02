@@ -47,6 +47,15 @@ export const TICKET_UI_STRINGS = {
   ticketsRole: {
     en: "Dance role", es: "Rol de baile", ca: "Rol de ball", fr: "Rôle de danse", de: "Tanzrolle", it: "Ruolo di ballo", pt: "Papel na dança", nl: "Dansrol",
   },
+  ticketsRoleLeader: {
+    en: "Leader", es: "Leader", ca: "Leader", fr: "Leader", de: "Leader", it: "Leader", pt: "Leader", nl: "Leader",
+  },
+  ticketsRoleFollower: {
+    en: "Follower", es: "Follower", ca: "Follower", fr: "Follower", de: "Follower", it: "Follower", pt: "Follower", nl: "Follower",
+  },
+  ticketsRoleRotation: {
+    en: "Role rotation", es: "Rotación de roles", ca: "Rotació de rols", fr: "Rotation des rôles", de: "Rollenwechsel", it: "Rotazione dei ruoli", pt: "Rotação de papéis", nl: "Rolwissel",
+  },
   ticketsChooseRole: {
     en: "Choose…", es: "Elige…", ca: "Tria…", fr: "Choisir…", de: "Wählen…", it: "Scegli…", pt: "Escolher…", nl: "Kies…",
   },
@@ -64,6 +73,16 @@ export const TICKET_UI_STRINGS = {
   ticketsBuyerEmail: {
     en: "Email for your tickets", es: "Email para tus entradas", ca: "Correu per a les entrades", fr: "E-mail pour vos billets",
     de: "E-Mail für deine Tickets", it: "Email per i tuoi biglietti", pt: "Email para os teus bilhetes", nl: "E-mail voor je tickets",
+  },
+  ticketsBookingFee: {
+    en: "Booking fee", es: "Gastos de gestión", ca: "Despeses de gestió", fr: "Frais de réservation", de: "Buchungsgebühr", it: "Commissione di prenotazione", pt: "Taxa de reserva", nl: "Boekingskosten",
+  },
+  ticketsPlusFee: {
+    en: "+ {fee} booking fee", es: "+ {fee} de gastos de gestión", ca: "+ {fee} de despeses de gestió", fr: "+ {fee} de frais de réservation",
+    de: "+ {fee} Buchungsgebühr", it: "+ {fee} di commissione", pt: "+ {fee} de taxa de reserva", nl: "+ {fee} boekingskosten",
+  },
+  ticketsSubtotal: {
+    en: "Tickets", es: "Entradas", ca: "Entrades", fr: "Billets", de: "Tickets", it: "Biglietti", pt: "Bilhetes", nl: "Tickets",
   },
   ticketsTotal: {
     en: "Total", es: "Total", ca: "Total", fr: "Total", de: "Gesamt", it: "Totale", pt: "Total", nl: "Totaal",

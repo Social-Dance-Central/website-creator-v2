@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/advanced/ticket-store-group.tsx",
   "purpose": "AdvancedPanel's admin-only Ticket store group (shown while the tickets plugin is on, websites and apps): Create database / New token / Replace every token via the editor route, saves ticket_db_url on the page, shows TURSO_AUTH_TOKEN once to copy into Railway, and lists the other Railway vars + the Stripe webhook URL.",
   "confidence": "heuristic",
-  "reviewed_hash": "d5b52e81c0f5",
+  "reviewed_hash": "0ade84a5f8f9",
   "symbols": {
     "buildTicketStoreGroup": {
       "purpose": "The admin Ticket store PanelGroup, or null while the tickets plugin switch is off.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/advanced/ticket-store-group.tsx" language="tsx" blast_radius="medium" current_hash="d5b52e81c0f5" review_status="verified">
+<file_context path="src/components/editor/panels/advanced/ticket-store-group.tsx" language="tsx" blast_radius="medium" current_hash="0ade84a5f8f9" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
