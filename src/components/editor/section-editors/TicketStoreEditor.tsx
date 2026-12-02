@@ -3,7 +3,7 @@
  * @description Editor for the Ticket store section (Ticket store plugin): the event name,
  * the passes (name, price, seats, the pass kind the door sees, description, sold out), the
  * currency, whether each ticket asks for its own email (the dance role is always asked:
- * Leader, Follower or Role rotation),
+ * Leader, Follower or RoleRotation),
  * the tickets per order, and the ticket email template ({{placeholders}} filled by server.js).
  * Each pass keeps a STABLE id (`pass-xxxxxx`, frozen when the pass is added): sold tickets
  * keep it and capacity counts by it, so renaming a pass never resets its seats. Prices are
@@ -227,7 +227,7 @@ export default function TicketStoreEditor({ content, onContentChange }: TicketSt
         />
       </FieldRow>
 
-      <PanelNote>Every ticket asks its holder's dance role (required): Leader, Follower or Role rotation.</PanelNote>
+      <PanelNote>Every ticket asks its holder's dance role (required): Leader, Follower or RoleRotation.</PanelNote>
 
       <ChromeSwitchRow
         label="Ask each ticket's email"

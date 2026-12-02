@@ -162,7 +162,8 @@ export const COLOR_PRESETS: ColorPreset[] = [
       color_text: "#134E4A",
       color_border: "#99F6E4",
       color_card: "#CCFBF1",
-      color_text_secondary: "#2DD4BF",
+      // Was #2DD4BF: light teal on the light teal card read at 1.7:1 (owner 2026-12-02). teal-700.
+      color_text_secondary: "#0F766E",
       color_footer: "#134E4A",
       color_surface: "#E0FBF4",
       color_heading: "#0F3D3A",

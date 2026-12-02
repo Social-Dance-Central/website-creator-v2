@@ -140,7 +140,7 @@ describe("TicketStoreSection", () => {
     renderStore({ account: "acct_1Festival" });
     await userEvent.click(screen.getByRole("button", { name: "Add one Party pass" }));
     await userEvent.type(screen.getByLabelText("Full name"), "Bea");
-    await userEvent.selectOptions(screen.getByLabelText("Dance role"), "Role rotation");
+    await userEvent.selectOptions(screen.getByLabelText("Dance role"), "RoleRotation");
     await userEvent.type(screen.getByLabelText("Your name"), "Bea");
     await userEvent.type(screen.getByLabelText("Email for your tickets"), "bea@fest.test");
     await userEvent.click(screen.getByRole("button", { name: "Pay €40.00" }));
@@ -185,14 +185,14 @@ describe("TicketStoreSection", () => {
     expect(screen.getByText("Ticket sales are not open yet.")).toBeInTheDocument();
   });
 
-  it("always asks the dance role: Leader, Follower or Role rotation, translated", async () => {
+  it("always asks the dance role: Leader, Follower or RoleRotation, translated", async () => {
     const calls = fakeServer();
     fakeStripe();
     renderStore();
     await userEvent.click(screen.getByRole("button", { name: "Add one Party pass" }));
     const role = screen.getByLabelText<HTMLSelectElement>("Dance role");
     expect([...role.options].map((o) => [o.value, o.textContent])).toEqual([
-      ["", "Choose…"], ["Leader", "Leader"], ["Follower", "Follower"], ["Role rotation", "Role rotation"],
+      ["", "Choose…"], ["Leader", "Leader"], ["Follower", "Follower"], ["RoleRotation", "RoleRotation"],
     ]);
     await userEvent.type(screen.getByLabelText("Full name"), "Bea");
     await userEvent.type(screen.getByLabelText("Your name"), "Bea");

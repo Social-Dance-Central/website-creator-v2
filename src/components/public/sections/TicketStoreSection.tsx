@@ -3,7 +3,7 @@
  * @description The Ticket store section (Ticket store plugin, websites and apps; its heading
  * and intro are the standard section title and subtitle): the passes
  * with their price and seats left, a quantity per pass, one form per ticket (name, the dance role
- * — always asked: Leader, Follower or Role rotation —
+ * — always asked: Leader, Follower or RoleRotation —
  * optional email) and the buyer's details; "Pay" asks the site's own server for a Stripe
  * Checkout Session and mounts Stripe's EMBEDDED checkout right here (Stripe's iframe: card
  * details never reach the page, its scripts or the site's server). When Stripe completes the
@@ -12,12 +12,13 @@
  * server sends them by email too. In the editor preview the form works but "Pay" is off.
  * Logic lives in src/lib/public/ticket-store.ts; strings in ui-strings-tickets.ts. Export-safe.
  */
-import { useCallback, useEffect, useMemo, useRef, useState, type SyntheticEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type SyntheticEvent } from "react";
 import { CheckCircle2, Lock, Minus, Plus, Ticket } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
 import { tt as t, ttf as tf, type TicketUiStringKey } from "@/lib/public/ui-strings-tickets";
 import { cn } from "@/lib/utils";
+import { readableTextOn } from "@/lib/public/color-contrast";
 import {
   checkoutBody,
   fetchTicketAvailability,
@@ -80,13 +81,26 @@ const PROBLEM_KEY: Record<TicketOrderProblem, TicketUiStringKey | null> = {
   buyer_email: "ticketsProblemBuyerEmail",
 };
 
-const field = "h-11 w-full rounded-md border border-border bg-background px-3 text-foreground";
+/**
+ * Tones that read on every colour preset (owner 2026-12-02: Sunset/Ocean looked off). Mixed from
+ * the page's own text colour, so they keep the palette's hue but never fade out: secondary text
+ * leans halfway to the text colour (Ocean's secondary teal on teal was 1.7:1), lines are the text
+ * colour at low strength (the border token is ~1.2:1 on its card), alerts lean on the text colour.
+ */
+const TONES = {
+  "--tk-muted": "color-mix(in oklab, var(--muted-foreground) 55%, var(--foreground))",
+  "--tk-line": "color-mix(in oklab, var(--foreground) 20%, transparent)",
+  "--tk-field-line": "color-mix(in oklab, var(--foreground) 58%, transparent)",
+  "--tk-alert": "color-mix(in oklab, var(--destructive) 70%, var(--foreground))",
+  "--tk-accent": "color-mix(in oklab, var(--primary) 70%, var(--foreground))",
+} as CSSProperties;
+const field = "h-11 w-full rounded-md border border-(--tk-field-line) bg-background px-3 text-foreground";
 
 /** The dance role as the visitor reads it (stored in English). */
 const ROLE_LABEL: Record<TicketDanceRole, TicketUiStringKey> = {
   Leader: "ticketsRoleLeader",
   Follower: "ticketsRoleFollower",
-  "Role rotation": "ticketsRoleRotation",
+  "RoleRotation": "ticketsRoleRotation",
 };
 
 export default function TicketStoreSection(props: TicketStoreSectionProps) {
@@ -174,6 +188,35 @@ export default function TicketStoreSection(props: TicketStoreSectionProps) {
   const amounts = orderAmounts(holders, passes, bookingFee);
   const total = amounts.total;
   const count = holders.length;
+  // The Pay button's text: the theme's button text while it reads on the button colour, else the
+  // palette's colour that does (Sunset/Bold: white on orange/red was 2.8:1).
+  const payRef = useRef<HTMLButtonElement | null>(null);
+  const [payText, setPayText] = useState<string | null>(null);
+  const hasPay = stage.kind === "order" && count > 0;
+  useLayoutEffect(() => {
+    const el = payRef.current;
+    if (!hasPay || !el || typeof getComputedStyle !== "function") return;
+    const check = () => {
+      // Read the colours on a plain probe, not the button: its `transition-all` makes the
+      // button report the old colour for a while after a change.
+      const probe = document.createElement("span");
+      probe.style.cssText = "position:absolute;visibility:hidden;pointer-events:none";
+      el.appendChild(probe);
+      const resolve = (value: string) => { probe.style.color = value; return getComputedStyle(probe).color; };
+      const fill = resolve("var(--primary)");
+      const preferred = resolve("var(--primary-foreground)");
+      const palette = [resolve("var(--foreground)"), resolve("var(--background)")];
+      probe.remove();
+      const next = readableTextOn(fill, preferred, palette);
+      setPayText(next && next !== preferred ? next : null);
+    };
+    check();
+    // Published sites keep their colours (one more look once styles settle); the editor preview
+    // swaps them live when a preset is applied, so keep looking there.
+    const frame = requestAnimationFrame(check);
+    const timer = isPreview ? setInterval(check, 1000) : undefined;
+    return () => { cancelAnimationFrame(frame); clearInterval(timer); };
+  }, [hasPay, isPreview]);
 
   const pay = async (event: SyntheticEvent) => {
     event.preventDefault();
@@ -224,22 +267,22 @@ export default function TicketStoreSection(props: TicketStoreSectionProps) {
 
   if (stage.kind === "done" || stage.kind === "processing") {
     return (
-      <div className="mx-auto w-full max-w-2xl text-left">
-        <div className="rounded-2xl border border-border/60 bg-card p-5 text-card-foreground" role="status">
+      <div className="mx-auto w-full max-w-2xl text-left" style={TONES}>
+        <div className="rounded-2xl border border-(--tk-line) bg-card p-5 text-card-foreground" role="status">
           <p className="flex items-center gap-2 text-lg font-bold">
-            <CheckCircle2 className="h-6 w-6 shrink-0 text-primary" aria-hidden />
+            <CheckCircle2 className="h-6 w-6 shrink-0 text-(--tk-accent)" aria-hidden />
             {stage.kind === "done" ? t("ticketsThanks", lang) : t("ticketsProcessing", lang)}
           </p>
           {stage.kind === "done" && (
             <>
-              <p className="mt-1 text-muted-foreground">{t(stage.emailSent ? "ticketsEmailSent" : "ticketsEmailLater", lang)}</p>
-              <h3 className="mt-5 text-sm font-semibold uppercase tracking-widest text-muted-foreground">{t("ticketsYourTickets", lang)}</h3>
+              <p className="mt-1 text-(--tk-muted)">{t(stage.emailSent ? "ticketsEmailSent" : "ticketsEmailLater", lang)}</p>
+              <h3 className="mt-5 text-sm font-semibold uppercase tracking-widest text-(--tk-muted)">{t("ticketsYourTickets", lang)}</h3>
               <ul className="mt-2 space-y-2">
                 {stage.tickets.map((ticket) => (
-                  <li key={ticket.number} className="flex flex-wrap items-baseline justify-between gap-2 rounded-xl border border-border/60 px-4 py-3">
+                  <li key={ticket.number} className="flex flex-wrap items-baseline justify-between gap-2 rounded-xl border border-(--tk-line) px-4 py-3">
                     <span>
                       <span className="block font-semibold">{ticket.name}</span>
-                      <span className="text-sm text-muted-foreground">{[ticket.pass, ticket.role].filter(Boolean).join(" · ")}</span>
+                      <span className="text-sm text-(--tk-muted)">{[ticket.pass, ticket.role].filter(Boolean).join(" · ")}</span>
                     </span>
                     <span className="font-mono text-lg tracking-widest">{formatTicketNumber(ticket.number)}</span>
                   </li>
@@ -265,14 +308,14 @@ export default function TicketStoreSection(props: TicketStoreSectionProps) {
   }
 
   return (
-    <div className="mx-auto w-full max-w-2xl text-left">
+    <div className="mx-auto w-full max-w-2xl text-left" style={TONES}>
       {stage.kind === "paying" ? (
         <div>
-          <button type="button" onClick={backToOrder} className="mb-3 py-1 text-sm text-primary underline underline-offset-2">← {t("ticketsBack", lang)}</button>
+          <button type="button" onClick={backToOrder} className="mb-3 py-1 text-sm font-medium text-(--tk-accent) underline underline-offset-2">← {t("ticketsBack", lang)}</button>
           <div ref={mountRef} className="min-h-[420px] overflow-hidden rounded-2xl bg-white" aria-label={t("ticketsLoadingPayment", lang)} />
         </div>
       ) : passes.length === 0 ? (
-        <p className="text-muted-foreground">{t("ticketsNoPasses", lang)}</p>
+        <p className="text-(--tk-muted)">{t("ticketsNoPasses", lang)}</p>
       ) : (
         <form className="space-y-6" onSubmit={(e) => { void pay(e); }} noValidate>
           <ul className="space-y-3">
@@ -281,22 +324,22 @@ export default function TicketStoreSection(props: TicketStoreSectionProps) {
               const soldOut = pass.soldOut || seats === 0;
               const q = quantities[pass.id] ?? 0;
               return (
-                <li key={pass.id} className={cn("flex items-center gap-4 rounded-2xl border border-border/60 bg-card p-4 text-card-foreground", soldOut && "opacity-60")}>
-                  <Ticket className="h-6 w-6 shrink-0 text-primary" aria-hidden />
+                <li key={pass.id} className={cn("flex items-center gap-4 rounded-2xl border border-(--tk-line) bg-card p-4 text-card-foreground", soldOut && "opacity-60")}>
+                  <Ticket className="h-6 w-6 shrink-0 text-(--tk-accent)" aria-hidden />
                   <div className="min-w-0 flex-1">
                     <p className="font-semibold">{pass.name}</p>
-                    {pass.description && <p className="text-sm text-muted-foreground">{pass.description}</p>}
+                    {pass.description && <p className="text-sm text-(--tk-muted)">{pass.description}</p>}
                     <p className="mt-1 font-bold">
                       {price(pass.price)}
                       {ticketBookingFee(pass.price, bookingFee) > 0 && (
-                        <span className="ml-2 text-sm font-medium text-muted-foreground">
+                        <span className="ml-2 text-sm font-medium text-(--tk-muted)">
                           {tf("ticketsPlusFee", lang, { fee: price(ticketBookingFee(pass.price, bookingFee)) })}
                         </span>
                       )}
                       {soldOut
-                        ? <span className="ml-2 text-sm font-semibold text-destructive">{t("ticketsSoldOut", lang)}</span>
+                        ? <span className="ml-2 text-sm font-semibold text-(--tk-alert)">{t("ticketsSoldOut", lang)}</span>
                         : typeof seats === "number" && seats <= 20
-                          ? <span className="ml-2 text-sm font-medium text-muted-foreground">{tf("ticketsLeft", lang, { count: seats })}</span>
+                          ? <span className="ml-2 text-sm font-medium text-(--tk-muted)">{tf("ticketsLeft", lang, { count: seats })}</span>
                           : null}
                     </p>
                   </div>
@@ -304,13 +347,13 @@ export default function TicketStoreSection(props: TicketStoreSectionProps) {
                     <div className="flex items-center gap-2" role="group" aria-label={tf("ticketsQuantity", lang, { pass: pass.name })}>
                       <button type="button" disabled={q === 0} onClick={() => { setQuantity(pass.id, q - 1); }}
                         aria-label={tf("ticketsRemoveOne", lang, { pass: pass.name })}
-                        className="flex h-10 w-10 items-center justify-center rounded-full border border-border disabled:opacity-40">
+                        className="flex h-10 w-10 items-center justify-center rounded-full border border-(--tk-field-line) disabled:opacity-40">
                         <Minus className="h-4 w-4" aria-hidden />
                       </button>
                       <span className="w-6 text-center text-lg font-bold tabular-nums" aria-live="polite">{q}</span>
                       <button type="button" disabled={count >= max || (typeof seats === "number" && q >= seats)} onClick={() => { setQuantity(pass.id, q + 1); }}
                         aria-label={tf("ticketsAddOne", lang, { pass: pass.name })}
-                        className="flex h-10 w-10 items-center justify-center rounded-full border border-border disabled:opacity-40">
+                        className="flex h-10 w-10 items-center justify-center rounded-full border border-(--tk-field-line) disabled:opacity-40">
                         <Plus className="h-4 w-4" aria-hidden />
                       </button>
                     </div>
@@ -319,7 +362,7 @@ export default function TicketStoreSection(props: TicketStoreSectionProps) {
               );
             })}
           </ul>
-          <p className="text-sm text-muted-foreground">{tf("ticketsMax", lang, { max })}</p>
+          <p className="text-sm text-(--tk-muted)">{tf("ticketsMax", lang, { max })}</p>
 
           {count > 0 && (
             <>
@@ -329,8 +372,8 @@ export default function TicketStoreSection(props: TicketStoreSectionProps) {
                   const pass = passes.find((p) => p.id === holder.pass);
                   const id = `ticket-${storeId}-${String(index)}`;
                   return (
-                    <div key={id} className="rounded-2xl border border-border/60 p-4">
-                      <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-muted-foreground">
+                    <div key={id} className="rounded-2xl border border-(--tk-line) p-4">
+                      <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-(--tk-muted)">
                         {tf("ticketsTicketN", lang, { n: index + 1, pass: pass?.name ?? "" })}
                       </p>
                       <div className="grid gap-3 sm:grid-cols-2">
@@ -380,14 +423,14 @@ export default function TicketStoreSection(props: TicketStoreSectionProps) {
                 </div>
               </fieldset>
 
-              <div className="rounded-2xl border border-border/60 bg-card p-4 text-card-foreground">
+              <div className="rounded-2xl border border-(--tk-line) bg-card p-4 text-card-foreground">
                 {amounts.fees > 0 && (
                   <>
-                    <p className="flex items-baseline justify-between text-sm text-muted-foreground">
+                    <p className="flex items-baseline justify-between text-sm text-(--tk-muted)">
                       <span>{t("ticketsSubtotal", lang)}</span>
                       <span>{price(amounts.tickets)}</span>
                     </p>
-                    <p className="mb-1 flex items-baseline justify-between text-sm text-muted-foreground">
+                    <p className="mb-1 flex items-baseline justify-between text-sm text-(--tk-muted)">
                       <span>{t("ticketsBookingFee", lang)}</span>
                       <span>{price(amounts.fees)}</span>
                     </p>
@@ -398,12 +441,12 @@ export default function TicketStoreSection(props: TicketStoreSectionProps) {
                   <span className="font-bold">{price(total)}</span>
                 </p>
                 {showProblems && problemKey && (
-                  <p className="mt-2 text-sm font-medium text-destructive" role="alert">{t(problemKey, lang)}</p>
+                  <p className="mt-2 text-sm font-medium text-(--tk-alert)" role="alert">{t(problemKey, lang)}</p>
                 )}
-                <Button type="submit" disabled={busy || isPreview || ready === false || !publishableKey} className="mt-3 min-h-12 w-full text-base font-bold">
+                <Button ref={payRef} type="submit" style={payText ? { color: payText } : undefined} disabled={busy || isPreview || ready === false || !publishableKey} className="mt-3 min-h-12 w-full text-base font-bold">
                   {busy ? t("ticketsLoadingPayment", lang) : tf("ticketsPay", lang, { total: price(total) })}
                 </Button>
-                <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
+                <p className="mt-2 flex items-center gap-1.5 text-sm text-(--tk-muted)">
                   <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden />
                   {isPreview ? t("ticketsPreview", lang) : ready === false || !publishableKey ? t("ticketsNotOpen", lang) : t("ticketsSecure", lang)}
                 </p>
@@ -412,7 +455,7 @@ export default function TicketStoreSection(props: TicketStoreSectionProps) {
           )}
         </form>
       )}
-      {message && <p className="mt-4 text-sm font-medium text-destructive" role="alert">{message}</p>}
+      {message && <p className="mt-4 text-sm font-medium text-(--tk-alert)" role="alert">{message}</p>}
     </div>
   );
 }

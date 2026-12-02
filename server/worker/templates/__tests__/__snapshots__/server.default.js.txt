@@ -390,7 +390,7 @@ const ACCOUNT_RE = /^acct_[A-Za-z0-9]{1,64}$/;
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 // Every ticket names its holder's dance role, always one of these (owner decision 2026-12-02;
 // TICKET_DANCE_ROLES in server/shared/ticket-store.ts, a parity test keeps them equal).
-const TICKET_DANCE_ROLES = ["Leader", "Follower", "Role rotation"];
+const TICKET_DANCE_ROLES = ["Leader", "Follower", "RoleRotation"];
 // Ticket numbers: Crockford base32 (no I, L, O, U), 10 characters ≈ 50 random bits.
 const TICKET_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 
@@ -655,7 +655,7 @@ async function ticketAvailability(store, deps) {
 
 /**
  * The order a browser asks for, checked against the baked store: every ticket names a
- * known pass, a holder name, a dance role (Leader, Follower or Role rotation: always asked) and an
+ * known pass, a holder name, a dance role (Leader, Follower or RoleRotation: always asked) and an
  * optional email (when the store asks for one). Prices come from the store, never the body.
  */
 /**
