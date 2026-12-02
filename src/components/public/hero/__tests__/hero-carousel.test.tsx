@@ -130,12 +130,34 @@ describe("HeroCarousel", () => {
     expect(screen.getByRole("button", { name: "2 of 2" }).getAttribute("aria-current")).toBe("true");
   });
 
-  it("pauses while the pointer is over the hero", () => {
+  it("keeps moving while the pointer is over the hero (it fills the screen)", () => {
     const { container } = renderCarousel(SLIDES);
     fireEvent.mouseEnter(screen.getByRole("region"));
+    fireEvent.mouseOver(screen.getByRole("region"));
+    act(() => { vi.advanceTimersByTime(HERO_CAROUSEL_INTERVAL_MS); });
+    expect(activeIds(container)).toEqual([1]);
+  });
+
+  it("keeps moving after a mouse click on an arrow, pauses for keyboard focus", () => {
+    const { container } = renderCarousel(SLIDES);
+    const next = screen.getByRole("button", { name: "Next image" });
+    const matches = vi.spyOn(Element.prototype, "matches");
+
+    // Mouse click: focus is not :focus-visible → no pause.
+    matches.mockImplementation(() => false);
+    fireEvent.focus(next);
+    fireEvent.click(next);
+    expect(activeIds(container)).toEqual([1]);
+    act(() => { vi.advanceTimersByTime(HERO_CAROUSEL_INTERVAL_MS); });
+    expect(activeIds(container)).toEqual([0]);
+
+    // Keyboard focus (:focus-visible) → paused until focus leaves.
+    fireEvent.blur(next);
+    matches.mockImplementation((sel: string) => sel === ":focus-visible");
+    fireEvent.focus(next);
     act(() => { vi.advanceTimersByTime(HERO_CAROUSEL_INTERVAL_MS * 3); });
     expect(activeIds(container)).toEqual([0]);
-    fireEvent.mouseLeave(screen.getByRole("region"));
+    fireEvent.blur(next, { relatedTarget: document.body });
     act(() => { vi.advanceTimersByTime(HERO_CAROUSEL_INTERVAL_MS); });
     expect(activeIds(container)).toEqual([1]);
   });
