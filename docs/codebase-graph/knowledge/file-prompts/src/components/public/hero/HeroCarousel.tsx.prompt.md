@@ -4,12 +4,16 @@
 ```json
 {
   "path": "src/components/public/hero/HeroCarousel.tsx",
-  "purpose": "The page hero's image carousel (hero_background_type \"carousel\"): the images rotate as the hero BACKGROUND (BackgroundMedia cover layers with the hero overlay/blur, crossfaded) and the hero layout renders on top via a render-prop child. The hero spans the full width and takes the first image's height through an invisible in-flow sizer copy of that image in a one-cell grid (same srcset, fetched once); taller layout content grows the cell. Auto-advances every 6 s (paused on hover/focus/hidden tab; never with prefers-reduced-motion); arrows (md+), bottom-right dots and swipe change it by hand.",
+  "purpose": "The page hero's image carousel (hero_background_type \"carousel\"): the images rotate as the hero BACKGROUND (BackgroundMedia cover layers with the hero overlay/blur, crossfaded) and the hero layout renders on top via a render-prop child. The hero spans the full width and takes the first image's height through an invisible in-flow sizer copy of that image in a one-cell grid (same srcset, fetched once); taller layout content grows the cell. Auto-advances every 6 s (paused only for keyboard focus inside and a hidden tab — no hover pause, the hero fills the screen; never with prefers-reduced-motion); arrows (md+), bottom-right dots and swipe change it by hand.",
   "confidence": "verified",
-  "reviewed_hash": "47d5a9716c9c",
+  "reviewed_hash": "5dec123f7b2a",
   "symbols": {
     "HeroCarousel": {
       "purpose": "Wrap the hero layout: render the rotating background node (slides + controls) and the first-image sizer that sets the hero height at full width.",
+      "confidence": "verified"
+    },
+    "isKeyboardFocus": {
+      "purpose": "True when focus came from the keyboard (:focus-visible), so a mouse-clicked arrow does not pause the carousel.",
       "confidence": "verified"
     },
     "prefersReducedMotion": {
@@ -27,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/HeroCarousel.tsx" language="tsx" blast_radius="medium" current_hash="47d5a9716c9c" review_status="verified">
+<file_context path="src/components/public/hero/HeroCarousel.tsx" language="tsx" blast_radius="medium" current_hash="5dec123f7b2a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -37,6 +41,7 @@
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] usableHeroSlides (exported) — Filter hero_slides to the entries with a non-blank image URL (the ones that can render). [verified]
+- [fn] isKeyboardFocus — True when focus came from the keyboard (:focus-visible), so a mouse-clicked arrow does not pause the carousel. [verified]
 - [fn] prefersReducedMotion — SSR-safe read of (prefers-reduced-motion: reduce); true disables the auto-advance timer. [verified]
 - [fn] HeroCarousel (exported) — Wrap the hero layout: render the rotating background node (slides + controls) and the first-image sizer that sets the hero height at full width. [verified]
 <!-- AUTO:END owns -->
@@ -81,6 +86,7 @@
 - The sizer must keep the SAME widths/sizes as the visible BackgroundMedia layer (HERO_WIDTHS, 100vw) or the first image downloads twice.
 - No height cap on the sizer: a max-height letterboxed wide screens (fixed in the full-width follow-up).
 - The timer is a setTimeout re-armed on every slide change; do not swap it for a free-running setInterval.
+- Do NOT add a hover pause back: the hero fills most of the viewport, so the pointer is nearly always over it and the carousel froze on desktop (live report 2026-12-02). Focus pauses only for keyboard focus (:focus-visible); a mouse-clicked arrow keeps focus and would otherwise stop it.
 - Dots sit bottom-right to stay clear of HeroScrollIndicator (bottom-centre); arrows are hidden below md because they would cover the hero buttons on a short phone hero.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>

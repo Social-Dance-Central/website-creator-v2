@@ -13,8 +13,11 @@
  * case the images cover-crop like any hero background. No JS measuring, so the
  * prerendered HTML already has the right height.
  *
- * Motion: crossfades every {@link HERO_CAROUSEL_INTERVAL_MS}; pauses while the
- * pointer is over the hero, while focus is inside it and while the tab is hidden;
+ * Motion: crossfades every {@link HERO_CAROUSEL_INTERVAL_MS}; pauses while KEYBOARD
+ * focus is inside the hero and while the tab is hidden. No hover pause: the hero
+ * fills most of the screen, so the pointer is nearly always over it and a hover pause
+ * froze the carousel for desktop visitors. Mouse clicks don't pause either (a clicked
+ * arrow keeps focus, which would otherwise stop it until the visitor clicked elsewhere);
  * never moves on its own with prefers-reduced-motion. Arrows (from the md breakpoint;
  * on phones they would sit on the hero's buttons), dots and a horizontal swipe change
  * the image by hand. A single image renders with no controls.
@@ -40,6 +43,16 @@ const HERO_WIDTHS = [1200, 1600, 2048, 2560];
 /** The slides that can render (an image URL is set). */
 export function usableHeroSlides(slides: readonly HeroSlide[] | undefined): HeroSlide[] {
   return (slides ?? []).filter((slide) => typeof slide.image === "string" && slide.image.trim() !== "");
+}
+
+/** Focus that came from the keyboard (`:focus-visible`), not from a mouse click/tap. */
+function isKeyboardFocus(el: EventTarget): boolean {
+  if (!(el instanceof Element)) return false;
+  try {
+    return el.matches(":focus-visible");
+  } catch {
+    return true; // No :focus-visible support: keep the conservative pause.
+  }
 }
 
 function prefersReducedMotion(): boolean {
@@ -72,7 +85,6 @@ export function HeroCarousel({
   const lang = usePublicLanguageCode();
   const count = slides.length;
   const [index, setIndex] = useState(0);
-  const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const [hidden, setHidden] = useState(false);
   const swipeStartX = useRef<number | null>(null);
@@ -92,7 +104,7 @@ export function HeroCarousel({
     return () => { document.removeEventListener("visibilitychange", update); };
   }, []);
 
-  const paused = hovered || focused || hidden;
+  const paused = focused || hidden;
   useEffect(() => {
     if (count < 2 || paused || prefersReducedMotion()) return;
     // Re-armed on every change, so a manual change gives the new image its full time.
@@ -194,9 +206,7 @@ export function HeroCarousel({
       role={multi ? "region" : undefined}
       aria-roledescription={multi ? "carousel" : undefined}
       aria-label={multi ? fallbackAlt : undefined}
-      onMouseEnter={() => { setHovered(true); }}
-      onMouseLeave={() => { setHovered(false); }}
-      onFocus={() => { setFocused(true); }}
+      onFocus={(e) => { if (isKeyboardFocus(e.target)) setFocused(true); }}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false);
       }}
