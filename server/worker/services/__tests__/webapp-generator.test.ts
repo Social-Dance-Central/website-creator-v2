@@ -452,6 +452,16 @@ describe("generateWebapp app backend (public settings only)", () => {
     expect(await serverJs({ ...wristbands, app_wristbands: false, app_manage_url: "https://staff.fest.example" })).toContain('process.env.STAFF_HOST || ""');
   });
 
+  it("bakes the site's own Ticket store database only with the plugin on (websites too)", async () => {
+    const DB = 'const TICKET_DB_URL = "libsql://sdc-tickets-abc-org.aws-eu-west-1.turso.io";';
+    const url = "libsql://sdc-tickets-abc-org.aws-eu-west-1.turso.io";
+    expect(await serverJs({ app_mode: false, app_tickets: true, ticket_db_url: url })).toContain(DB);
+    expect(await serverJs({ app_mode: true, app_tickets: true, ticket_db_url: url })).toContain(DB);
+    // Plugin off, or not a Turso database: nothing baked.
+    expect(await serverJs({ app_mode: false, ticket_db_url: url })).toContain('const TICKET_DB_URL = "";');
+    expect(await serverJs({ app_mode: false, app_tickets: true, ticket_db_url: "libsql://evil.example.com" })).toContain('const TICKET_DB_URL = "";');
+  });
+
   it("bakes the bookmark-reminder plan only with Notifications, a backend and a festival time zone", async () => {
     const scheduleSection = {
       id: "sched-1",

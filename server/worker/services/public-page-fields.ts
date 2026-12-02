@@ -108,6 +108,9 @@ export const NON_PUBLIC_PAGE_FIELDS = [
   // sheet) and the published app's origin the announcement composer sends to.
   "app_wristband_url",
   "app_published_url",
+  // The Ticket store's Turso database: the export bakes it into server.js (TICKET_DB_URL);
+  // the browser never talks to the database.
+  "ticket_db_url",
   // Visitor statistics switch: the export bakes the beacon into index.html (or leaves it
   // out); the site's bundle never reads it.
   "visit_stats_enabled",

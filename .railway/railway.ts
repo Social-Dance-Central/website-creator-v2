@@ -32,6 +32,10 @@ export default defineRailway(() => {
       R2_SECRET_KEY: preserve(),
       SENTRY_DSN: preserve(),
       SUPABASE_SERVICE_ROLE_KEY: preserve(),
+      // Ticket store databases (Admin → Ticket store): Turso Platform API.
+      TURSO_GROUP: preserve(),
+      TURSO_ORG: preserve(),
+      TURSO_PLATFORM_API_TOKEN: preserve(),
       VITE_EDITOR_CANONICAL_ORIGIN: preserve(),
       VITE_SENTRY_DSN: preserve(),
       VITE_SUPABASE_PUBLISHABLE_KEY: preserve(),

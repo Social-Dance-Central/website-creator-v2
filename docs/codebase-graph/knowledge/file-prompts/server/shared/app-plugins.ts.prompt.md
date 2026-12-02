@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/shared/app-plugins.ts",
-  "purpose": "The app-plugin contract: the one registry of app-mode plugins (id, Page switch field, defaultOn, needsBackend/needsPushKey) and resolveAppPlugins → switch / enabled / ready, read by the editor, public renderers and export.",
+  "purpose": "The app-plugin contract: the one registry of plugins (id, Page switch field, defaultOn, needsBackend/needsPushKey, everywhere = websites too: Store, Ticket store) and resolveAppPlugins → switch / enabled / ready, read by the editor, public renderers and export.",
   "confidence": "verified",
-  "reviewed_hash": "4091983fc031",
+  "reviewed_hash": "833f248d200d",
   "symbols": {
     "appPlugin": {
       "purpose": "Look up a plugin definition by id (throws on an unknown id).",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/app-plugins.ts" language="ts" blast_radius="high" current_hash="4091983fc031" review_status="verified">
+<file_context path="server/shared/app-plugins.ts" language="ts" blast_radius="high" current_hash="833f248d200d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -62,6 +62,7 @@ Plugins: teams, my_schedule, notifications (needsBackend+needsPushKey), wristban
 - <- src/components/editor/panels/advanced/app-backend-group.tsx::AppBackendSettings (calls, medium)
 - <- src/components/editor/panels/advanced/plugins-group.tsx::buildPluginsGroup (calls, medium)
 - <- src/components/editor/panels/advanced/plugins-group.tsx::pluginSwitchState (calls, medium)
+- <- src/components/editor/panels/advanced/ticket-store-group.tsx::buildTicketStoreGroup (calls, medium)
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx::NotificationsPanel (calls, medium)
 - <- src/components/editor/panels/sections/DetailView.tsx::DetailView (calls, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx::SectionsPanel (calls, medium)
@@ -79,6 +80,7 @@ Plugins: teams, my_schedule, notifications (needsBackend+needsPushKey), wristban
 - <- src/components/editor/EditorLayout.tsx (imports, medium)
 - <- src/components/editor/panels/advanced/app-backend-group.tsx (imports, medium)
 - <- src/components/editor/panels/advanced/plugins-group.tsx (imports, medium)
+- <- src/components/editor/panels/advanced/ticket-store-group.tsx (imports, medium)
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx (imports, medium)
 - <- src/components/editor/panels/sections/DetailView.tsx (imports, medium)
 - <- src/components/editor/panels/sections/type-layout-group.tsx (imports, medium)

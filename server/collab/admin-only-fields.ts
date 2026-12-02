@@ -49,6 +49,9 @@ export const ADMIN_ONLY_PAGE_FIELDS: ReadonlySet<string> = new Set([
   // The staff app's address (Admin → App backend): server.js sends /manage there, so a
   // page editor changing it could send organizers to sign in somewhere else.
   "app_manage_url",
+  // The site's Ticket store database (Admin → Ticket store): server.js keeps orders and
+  // tickets there, so a page editor changing it could send buyers' data elsewhere.
+  "ticket_db_url",
 ]);
 
 /** Transaction origin of the server's own reverts (persisted like any other change). */

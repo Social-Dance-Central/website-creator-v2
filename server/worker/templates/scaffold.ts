@@ -14,6 +14,7 @@ import { resolveAppIdentity } from "../../shared/app-identity.js";
 import { escapeHtml, serializeJsonLd } from "../../shared/html-escape.js";
 import type { ReminderPlan } from "../../shared/reminder-plan.js";
 import { parsePublishedAppUrl } from "../../shared/app-backend.js";
+import type { TicketStoreServerConfig } from "../../shared/ticket-store.js";
 
 // Moved to server/shared/css-color.ts (the app identity needs it in the browser too).
 export { toCssColor };
@@ -183,6 +184,15 @@ export default defineRailway(() => {
       APP_SUPABASE_SERVICE_KEY: preserve(),
       VAPID_PRIVATE_KEY: preserve(),
       VAPID_SUBJECT: preserve(),
+      // Ticket store (Stripe embedded checkout + the site's own Turso database). Secrets set
+      // by hand: the Stripe secret key (the organizer's own, or the platform's with Stripe
+      // Connect), the webhook signing secret(s), an optional API version override, and the
+      // Turso database URL + auth token.
+      STRIPE_SECRET_KEY: preserve(),
+      STRIPE_WEBHOOK_SECRET: preserve(),
+      STRIPE_API_VERSION: preserve(),
+      TURSO_DATABASE_URL: preserve(),
+      TURSO_AUTH_TOKEN: preserve(),
     },
   });
 
@@ -287,6 +297,7 @@ export function staffHostFromUrl(url: unknown): string {
 export const SERVER_TEMPLATE_PARTS: readonly (readonly [file: string, part: string])[] = [
   ["core.mjs", "setup"],
   ["forms.mjs", "forms"],
+  ["tickets.mjs", "tickets"],
   ["core.mjs", "health"],
   ["live-scores.mjs", "live-scores"],
   ["app-backend-health.mjs", "app-backend-health"],
@@ -363,6 +374,12 @@ export const EXPRESS_SERVER_TEMPLATE = assembleServerTemplate();
  * see `staffHostFromUrl`); "" keeps /manage on the site's own host.
  * `scheduledBlog` are the build's scheduled blog posts (`scheduledBlogServerEntries`), which
  * server.js releases at their time; `[]` for none.
+ * `ticketStores` are the site's Ticket store sections by section id (`TicketStoreServerConfig`:
+ * passes, prices, capacities, the Stripe money model and the ticket email template); `{}` for
+ * none. Only public values: the Stripe and Resend secrets stay in the service's env.
+ * `ticketDbUrl` is the site's own Turso database (`libsql://…turso.io`, Admin → Ticket store,
+ * `parseTicketDbUrl`); "" = none (TURSO_DATABASE_URL in the env still overrides). Its token
+ * is a secret and stays in the env (TURSO_AUTH_TOKEN).
  */
 export function generateServerJs(
   canonicalHost = "",
@@ -375,6 +392,8 @@ export function generateServerJs(
   reminders: ReminderPlan | Record<string, never> = {},
   staffHost = "",
   scheduledBlog: ScheduledBlogEntry[] = [],
+  ticketStores: Record<string, TicketStoreServerConfig> = {},
+  ticketDbUrl = "",
 ): string {
   const normalizedRecipients = Array.from(
     new Set(allowedRecipients.map((e) => e.trim().toLowerCase()).filter(Boolean)),
@@ -403,6 +422,8 @@ export function generateServerJs(
     APP_REMINDERS: JSON.stringify(reminders),
     STAFF_HOST: JSON.stringify(staffHost),
     SCHEDULED_BLOG: JSON.stringify(scheduledBlog),
+    TICKET_STORES: JSON.stringify(ticketStores),
+    TICKET_DB_URL: JSON.stringify(ticketDbUrl),
   };
   return EXPRESS_SERVER_TEMPLATE.replace(
     /\/\*SCAFFOLD:(\w+)\*\/ (?:""|\[\]|\{\})/g,

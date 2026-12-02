@@ -37,6 +37,7 @@ import { mediaPublicUrlForKey } from "../../shared/r2-media.js";
 import { liveScoresKeyForPage } from "../../shared/media-keys.js";
 import { APP_BACKEND_TABLES, EXPECTED_APP_SCHEMA_VERSION, resolveAppBackendConfig } from "../../shared/app-backend.js";
 import { resolveAppPlugins } from "../../shared/app-plugins.js";
+import { parseTicketDbUrl } from "../../shared/ticket-store.js";
 import {
   PACKAGE_JSON,
   PACKAGE_LOCK_JSON,
@@ -728,6 +729,12 @@ export async function generateWebapp(
         // The staff app's own host (Admin -> App backend): only with the organizer screen.
         wristbandsOn ? staffHostFromUrl(pageRecord.app_manage_url) : "",
         scheduledBlogServerEntries(pageDataWithChildren, scheduledBlogPosts, input.siteConfig ?? {}),
+        // Ticket store sections are baked by the Ticket store section (next step); none yet.
+        {},
+        // The site's own Ticket store database (Admin → Ticket store, created through
+        // Turso's Platform API): only with the plugin on and a valid Turso URL. Not a
+        // secret; the database token stays in the site's Railway env (TURSO_AUTH_TOKEN).
+        plugins.tickets.enabled ? (parseTicketDbUrl(pageRecord.ticket_db_url) ?? "") : "",
       ),
       encoding: "utf8",
     });

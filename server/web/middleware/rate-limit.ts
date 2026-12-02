@@ -185,6 +185,20 @@ export const storeImportLimiter = rateLimit({
 });
 
 /**
+ * Admin → Ticket store → Create database / New token: each call creates a Turso database
+ * or a database token through Turso's Platform API. Admins only; a handful an hour.
+ */
+export const ticketDatabaseLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => req.user?.id ?? clientIpKey(req),
+  store: limiterStore(),
+  message: { error: "Ticket database rate limit exceeded" },
+});
+
+/**
  * Teams & scores "Publish scores": staff push the scoreboard during a live event,
  * often after every round. Generous per account; each call is one small R2 PUT.
  */

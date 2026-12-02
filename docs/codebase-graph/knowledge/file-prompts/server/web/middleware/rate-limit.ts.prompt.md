@@ -6,7 +6,7 @@
   "path": "server/web/middleware/rate-limit.ts",
   "purpose": "Limit editor requests using authenticated identities and trusted proxy client IPs, with headroom for 1,000-image uploads and a resettable store per limiter.",
   "confidence": "verified",
-  "reviewed_hash": "eedd122ee9c4",
+  "reviewed_hash": "7d60591d5d46",
   "symbols": {
     "clientIpKey": {
       "purpose": "Derive a non-spoofable anonymous key from verified Cloudflare IP, Railway client IP, or the direct socket peer.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/rate-limit.ts" language="ts" blast_radius="high" current_hash="eedd122ee9c4" review_status="verified">
+<file_context path="server/web/middleware/rate-limit.ts" language="ts" blast_radius="high" current_hash="7d60591d5d46" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -79,6 +79,7 @@ The upload quota is 5,000 requests per account per hour, including presigns and 
 - <- server/web/routes/media.ts::POST /api/v1/upload-url (calls, high)
 - <- server/web/routes/store.ts::POST /api/v1/store/catalog (calls, high)
 - <- server/web/routes/store.ts::POST /api/v1/store/products (calls, high)
+- <- server/web/routes/tickets.ts::POST /api/v1/tickets/database (calls, high)
 - <- server/web/app.ts (imports, medium)
 - <- server/web/routes/diagnostics.ts (imports, medium)
 - <- server/web/routes/exports.ts (imports, medium)
@@ -87,6 +88,7 @@ The upload quota is 5,000 requests per account per hour, including presigns and 
 - <- server/web/routes/live-scores.ts (imports, medium)
 - <- server/web/routes/media.ts (imports, medium)
 - <- server/web/routes/store.ts (imports, medium)
+- <- server/web/routes/tickets.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

@@ -145,6 +145,15 @@ SELECT admin_fields_test.expect_trigger_denied($q$
   UPDATE public.page_settings SET settings = settings || '{"app_manage_url":"https://attacker.example"}'
    WHERE page_id = 'a2000000-0000-4000-8000-000000000001'
 $q$, 'owner sets app_manage_url');
+-- The Ticket store's database is where server.js keeps buyers' orders and tickets.
+SELECT admin_fields_test.expect_trigger_denied($q$
+  UPDATE public.page_settings SET settings = settings || '{"ticket_db_url":"libsql://attacker-org.turso.io"}'
+   WHERE page_id = 'a2000000-0000-4000-8000-000000000001'
+$q$, 'owner sets ticket_db_url');
+SELECT admin_fields_test.expect_trigger_denied($q$
+  UPDATE public.page_settings SET settings = settings || '{"app_tickets":true}'
+   WHERE page_id = 'a2000000-0000-4000-8000-000000000001'
+$q$, 'owner switches the Ticket store plugin on');
 SELECT admin_fields_test.expect_trigger_denied($q$
   UPDATE public.page_settings SET settings = settings - 'app_mode'
    WHERE page_id = 'a2000000-0000-4000-8000-000000000001'
@@ -212,6 +221,10 @@ SELECT admin_fields_test.expect_trigger_denied($q$
   UPDATE public.page_settings SET settings = settings || '{"app_manage_url":"https://attacker.example"}'
    WHERE page_id = 'a2000000-0000-4000-8000-000000000001'
 $q$, 'editor sets app_manage_url');
+SELECT admin_fields_test.expect_trigger_denied($q$
+  UPDATE public.page_settings SET settings = settings || '{"ticket_db_url":"libsql://attacker-org.turso.io"}'
+   WHERE page_id = 'a2000000-0000-4000-8000-000000000001'
+$q$, 'editor sets ticket_db_url');
 SELECT admin_fields_test.expect_updated($q$
   UPDATE public.page_settings SET settings = settings || '{"marker":"editor"}'
    WHERE page_id = 'a2000000-0000-4000-8000-000000000001'
@@ -237,6 +250,10 @@ SELECT admin_fields_test.expect_updated($q$
   UPDATE public.page_settings SET settings = settings || '{"app_manage_url":"https://staff.festival.example"}'
    WHERE page_id = 'a2000000-0000-4000-8000-000000000001'
 $q$, 'admin sets the staff app address');
+SELECT admin_fields_test.expect_updated($q$
+  UPDATE public.page_settings SET settings = settings || '{"app_tickets":true,"ticket_db_url":"libsql://sdc-tickets-a2-org.turso.io"}'
+   WHERE page_id = 'a2000000-0000-4000-8000-000000000001'
+$q$, 'admin turns the Ticket store on with its database');
 -- Admins sign in as `authenticated` too, so a bare DELETE of the row is denied for
 -- them as well (nothing in the app needs it: deleting the page cascades, below).
 SELECT admin_fields_test.expect_privilege_denied($q$
@@ -307,6 +324,8 @@ BEGIN
      OR admin_fields_test.setting(p, 'app_push_public_key') IS DISTINCT FROM '"festival-push"'::jsonb
      OR admin_fields_test.setting(p, 'app_published_url') IS DISTINCT FROM '"https://app.festival.example"'::jsonb
      OR admin_fields_test.setting(p, 'app_manage_url') IS DISTINCT FROM '"https://staff.festival.example"'::jsonb
+     OR admin_fields_test.setting(p, 'ticket_db_url') IS DISTINCT FROM '"libsql://sdc-tickets-a2-org.turso.io"'::jsonb
+     OR admin_fields_test.setting(p, 'app_tickets') IS DISTINCT FROM 'true'::jsonb
      OR admin_fields_test.setting(p, 'app_mode') IS DISTINCT FROM 'false'::jsonb
      OR admin_fields_test.setting(p, 'app_notifications') IS DISTINCT FROM 'true'::jsonb
      OR (SELECT meta_title FROM public.page_settings WHERE page_id = p) IS DISTINCT FROM 'Owner title' THEN

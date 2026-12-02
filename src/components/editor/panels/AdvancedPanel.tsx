@@ -34,6 +34,7 @@ import { buildImportGroup } from "./advanced/import-group";
 import { buildAppModeGroup } from "./advanced/app-mode-group";
 import { buildPluginsGroup } from "./advanced/plugins-group";
 import { buildAppBackendGroup } from "./advanced/app-backend-group";
+import { buildTicketStoreGroup } from "./advanced/ticket-store-group";
 import { ImportConfirmDialog } from "./advanced/ImportConfirmDialog";
 import { buildOwnershipGroup } from "./advanced/ownership-group";
 import { buildClonePageGroup } from "./advanced/clone-page-group";
@@ -158,6 +159,8 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
         {buildPluginsGroup(page, updatePage)}
 
         {page.app_mode === true && buildAppBackendGroup(page, updatePage)}
+
+        {buildTicketStoreGroup(page, updatePage)}
 
         {buildImportGroup(fullPageTransfer)}
 
