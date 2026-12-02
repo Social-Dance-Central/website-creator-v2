@@ -2,11 +2,11 @@
   {
     "advisory": "https://github.com/advisories/GHSA-3g3m-2fjr-6pw4",
     "package": "glob",
-    "range": ">=9.0.0 <=14.0.1",
+    "range": ">=9.0.0 <13.0.7",
     "directory": ".",
     "severity": "moderate",
     "expires": "2027-01-31T00:00:00Z",
-    "reason": "No patched glob release inside the dependents' ranges (fix is glob 14.0.2; i18next-parser's rimraf pins 7/10). The advisory is an AbortSignal-timeout bypass in glob's own traversal. Since @sentry/node, @sentry/react and @sentry/vite-plugin 11.11.0 (2026-11) the production dependency tree resolves glob 14.0.4 (patched; `npm audit --omit=dev` is clean for glob and minimatch); the vulnerable glob is reachable only through the i18next-parser devDependency, which maintainers run as i18n:extract on fixed patterns, never on request data. Re-check for a bumped i18next-parser before expiry.",
+    "reason": "No patched glob release inside the dependents' ranges (fix is glob 13.0.7+; quick-temp pins rimraf ^5, which pins glob ^10). The advisory is an AbortSignal-timeout bypass in glob's own traversal. The only remaining copy is glob 10.5.0 under i18next-parser -> broccoli-plugin -> quick-temp (devDependency, run as i18n:extract on fixed patterns, never on request data). The @sentry/bundler-plugins copy is overridden to the patched 14.0.7 and `npm audit --omit=dev` is clean. Re-check for a bumped i18next-parser before expiry.",
     "owner": "Repository maintainers"
   },
   {
@@ -20,13 +20,13 @@
     "owner": "Repository maintainers"
   },
   {
-    "advisory": "https://github.com/advisories/GHSA-g3hv-75wg-m249",
+    "advisory": "https://github.com/advisories/GHSA-c859-jr93-m5j4",
     "package": "minimatch",
-    "range": ">=7.0.0 <11.0.1",
-    "directory": "server/worker/export-package",
+    "range": ">=7.4.0 <=11.0.7",
+    "directory": ".",
     "severity": "moderate",
     "expires": "2027-01-31T00:00:00Z",
-    "reason": "No patched minimatch release inside the dependents' ranges (fix is minimatch 11.0.1; reached only through the shadcn devDependency → ts-morph, needed at build time for shadcn/tailwind.css). Patterns are fixed and evaluated during the export build; the deployed site server never loads it. Re-check for a bumped shadcn/ts-morph before expiry.",
+    "reason": "No patched minimatch release inside the dependents' ranges (the only remaining copy is minimatch 9.0.9 under glob 10.5.0 <- rimraf 5 <- quick-temp <- broccoli-plugin <- i18next-parser, a devDependency; the 9.x line has no fix). Patterns are authored in the repository and evaluated by i18next-parser at build time via `npm run i18n:extract`, never on user input. The @sentry/bundler-plugins, shadcn and typescript-eslint copies are patched (11.0.10) and `npm audit --omit=dev` is clean. Re-check for a bumped i18next-parser before expiry.",
     "owner": "Repository maintainers"
   },
   {
