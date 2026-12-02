@@ -422,6 +422,11 @@ describe("points pool calls (schema 35)", () => {
     expect(calls[0]).toMatchObject({ method: "POST", url: "/rest/v1/rpc/survey_status" });
   });
 
+  it("reads a full survey (5000 responses, schema 42) as full, not open", async () => {
+    const { api } = signedIn(() => json({ status: "full", team: null, points: 0 }));
+    await expect(api.surveyStatus("bb26")).resolves.toEqual({ status: "full", team: null, points: 0 });
+  });
+
   it("surfaces a refused survey submission", async () => {
     const { api } = signedIn(() => json({ message: "survey_closed" }, 400));
     await expect(api.submitSurvey("bb26", { a: 1 })).rejects.toThrow("survey_closed");

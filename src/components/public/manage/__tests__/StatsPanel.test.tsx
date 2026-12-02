@@ -1,5 +1,5 @@
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { act, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { OrganizerApi, PollTally } from "@/lib/public/organizer-api";
 import { StatsPanel } from "../StatsPanel";
 
@@ -77,6 +77,7 @@ describe("StatsPanel poll results", () => {
           { overall: 4, nps: 9, aspects: { music: "na" } },
           { overall: 3, nps: 3, aspects: { music: 2 } },
         ],
+        responsesTotal: 3, truncated: false,
       }]),
     } as unknown as OrganizerApi;
     render(<StatsPanel attendees={[]} tickets={new Map()} api={api} />);
@@ -89,5 +90,57 @@ describe("StatsPanel poll results", () => {
     // Music: (4 + 2) / 2 with the N/A left out.
     expect(screen.getByText("3.0")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Download CSV" })).toBeEnabled();
+  });
+
+  it("says the stats and CSV cover the latest answers when the report is truncated (schema 42)", async () => {
+    const api = {
+      surveyReport: vi.fn().mockResolvedValue([{
+        surveyId: "big", title: "Big survey", points: 1, open: true, definition: { steps: [] }, submissions: 4200, counted: 10,
+        teams: [], responses: Array.from({ length: 1000 }, () => ({ overall: 4 })), responsesTotal: 4200, truncated: true,
+      }]),
+    } as unknown as OrganizerApi;
+    render(<StatsPanel attendees={[]} tickets={new Map()} api={api} />);
+    expect(await screen.findByText("4200 responses")).toBeInTheDocument();
+    expect(screen.getByTestId("survey-truncated-big")).toHaveTextContent("Stats and CSV: latest 1000 of 4200");
+  });
+});
+
+describe("StatsPanel polling", () => {
+  let visibility: DocumentVisibilityState = "visible";
+  afterEach(() => {
+    vi.useRealTimers();
+    visibility = "visible";
+  });
+
+  it("skips the timed reloads while the tab is hidden and reloads when it is shown again", async () => {
+    vi.useFakeTimers();
+    Object.defineProperty(document, "visibilityState", { configurable: true, get: () => visibility });
+    const pollResults = vi.fn().mockResolvedValue([]);
+    const pollTextAnswers = vi.fn().mockResolvedValue([]);
+    const surveyReport = vi.fn().mockResolvedValue([]);
+    const api = { pollResults, pollTextAnswers, surveyReport } as unknown as OrganizerApi;
+    render(<StatsPanel attendees={[]} tickets={new Map()} api={api} />);
+    expect(pollResults).toHaveBeenCalledTimes(1);
+    expect(surveyReport).toHaveBeenCalledTimes(1);
+
+    // Visible: the timers reload (10 s for the tallies, 30 s for the surveys).
+    await act(async () => { await vi.advanceTimersByTimeAsync(30_000); });
+    expect(pollResults).toHaveBeenCalledTimes(4);
+    expect(surveyReport).toHaveBeenCalledTimes(2);
+
+    // Hidden: a minute passes without a single read.
+    visibility = "hidden";
+    document.dispatchEvent(new Event("visibilitychange"));
+    await act(async () => { await vi.advanceTimersByTimeAsync(60_000); });
+    expect(pollResults).toHaveBeenCalledTimes(4);
+    expect(pollTextAnswers).toHaveBeenCalledTimes(4);
+    expect(surveyReport).toHaveBeenCalledTimes(2);
+
+    // Shown again: everything reloads at once.
+    visibility = "visible";
+    await act(async () => { document.dispatchEvent(new Event("visibilitychange")); });
+    expect(pollResults).toHaveBeenCalledTimes(5);
+    expect(pollTextAnswers).toHaveBeenCalledTimes(5);
+    expect(surveyReport).toHaveBeenCalledTimes(3);
   });
 });

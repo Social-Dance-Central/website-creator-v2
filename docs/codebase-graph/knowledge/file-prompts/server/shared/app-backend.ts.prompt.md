@@ -6,14 +6,14 @@
   "path": "server/shared/app-backend.ts",
   "purpose": "Pure, browser-safe rules for a festival's app backend: Supabase URL guard, key classification, the one VAPID key check, the expected app-backend schema version + table list, bakeable public config.",
   "confidence": "verified",
-  "reviewed_hash": "330545c0059c",
+  "reviewed_hash": "1109ee404ea6",
   "symbols": {
     "APP_BACKEND_TABLES": {
       "purpose": "Every table supabase-app creates (points_settings and points_events since schema 21); the health check requires RLS on each.",
       "confidence": "verified"
     },
     "EXPECTED_APP_SCHEMA_VERSION": {
-      "purpose": "app_schema_version the editor/published app expects (41: parallel quiz answers stored once, bounded class scans).",
+      "purpose": "app_schema_version the editor/published app expects (42: quiz correctness from the option's own points, survey answer checks, a 5000-response ceiling and a bounded report).",
       "confidence": "verified"
     },
     "isVapidPublicKey": {
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/app-backend.ts" language="ts" blast_radius="high" current_hash="330545c0059c" review_status="verified">
+<file_context path="server/shared/app-backend.ts" language="ts" blast_radius="high" current_hash="1109ee404ea6" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

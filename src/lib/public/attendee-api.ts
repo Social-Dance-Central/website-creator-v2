@@ -131,9 +131,10 @@ interface SurveyTeamPoints {
   points: number;
 }
 
-/** Where the attendee's session stands with one survey (`survey_status`, schema 40). */
+/** Where the attendee's session stands with one survey (`survey_status`, schema 40; `full` =
+ *  5000 responses, schema 42). */
 export interface SurveyStatus extends SurveyTeamPoints {
-  status: "open" | "submitted" | "closed";
+  status: "open" | "submitted" | "closed" | "full";
 }
 
 function surveySubmissionOf(b: Record<string, unknown>): SurveyTeamPoints {
@@ -862,8 +863,8 @@ export function createAttendeeApi(backend: AppBackendPublic, deps: Deps = {}) {
     },
 
     /**
-     * Where this session stands with one survey (schema 40), checked before a signed-in
-     * attendee starts: `open`, `submitted` (with what it earned) or `closed`.
+     * Where this session stands with one survey (schema 40), checked before the attendee
+     * starts: `open`, `submitted` (with what it earned), `closed` or `full` (schema 42).
      */
     async surveyStatus(surveyId: string): Promise<SurveyStatus> {
       const { status, body } = await authed("/rest/v1/rpc/survey_status", {
@@ -872,7 +873,7 @@ export function createAttendeeApi(backend: AppBackendPublic, deps: Deps = {}) {
       });
       const b = (typeof body === "object" && body !== null ? body : {}) as Record<string, unknown>;
       if (status !== 200) throw new AttendeeApiError(status, "Could not load the survey.");
-      const s = b.status === "submitted" || b.status === "closed" ? b.status : "open";
+      const s = b.status === "submitted" || b.status === "closed" || b.status === "full" ? b.status : "open";
       return { status: s, ...surveySubmissionOf(b) };
     },
 

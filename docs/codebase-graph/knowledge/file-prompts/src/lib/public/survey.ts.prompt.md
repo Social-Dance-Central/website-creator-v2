@@ -6,7 +6,7 @@
   "path": "src/lib/public/survey.ts",
   "purpose": "Shared survey model: parses a survey definition (steps of single/multiple/rating/matrix/nps/text questions with N/A and show_if conditions), decides visibility and completeness and builds the submittable answers (only visible, valid answers; Other text only when picked). The admin report lives in survey-report.ts.",
   "confidence": "heuristic",
-  "reviewed_hash": "95176b58245d",
+  "reviewed_hash": "a2000680735b",
   "symbols": {
     "allQuestions": {
       "purpose": "Every question of the survey in order.",
@@ -71,7 +71,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/survey.ts" language="ts" blast_radius="medium" current_hash="95176b58245d" review_status="verified">
+<file_context path="src/lib/public/survey.ts" language="ts" blast_radius="medium" current_hash="a2000680735b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

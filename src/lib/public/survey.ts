@@ -83,7 +83,11 @@ export type SurveyAnswers = Record<string, SurveyAnswer>;
 export const SURVEY_NA = "na" as const;
 /** Suffix of the key holding an "Other" choice's text. */
 export const OTHER_SUFFIX = "__other";
-export const MAX_TEXT_ANSWER = 2000;
+/**
+ * The longest survey text answer (and "Other" text) the app sends; `submit_survey` (festival
+ * schema 42) cuts at the same length. Not the quiz's free-text limit (PollSection, 1000).
+ */
+export const SURVEY_TEXT_ANSWER_MAX = 2000;
 
 const QUESTION_TYPES: readonly SurveyQuestionType[] = ["single", "multiple", "rating", "matrix", "nps", "text"];
 const SCALES: readonly SurveyScale[] = ["satisfaction", "agreement", "quality", "ease", "extent", "likelihood"];
@@ -277,14 +281,14 @@ export function submittableAnswers(definition: SurveyDefinition, answers: Survey
         }
         break;
       case "text":
-        if (typeof value === "string" && value.trim()) out[q.id] = value.trim().slice(0, MAX_TEXT_ANSWER);
+        if (typeof value === "string" && value.trim()) out[q.id] = value.trim().slice(0, SURVEY_TEXT_ANSWER_MAX);
         break;
     }
     const otherIds = q.options.filter((o) => o.other).map((o) => o.id);
     const picked = choiceIdsOf(out[q.id]);
     const otherText = answers[q.id + OTHER_SUFFIX];
     if (otherIds.some((id) => picked.includes(id)) && typeof otherText === "string" && otherText.trim()) {
-      out[q.id + OTHER_SUFFIX] = otherText.trim().slice(0, MAX_TEXT_ANSWER);
+      out[q.id + OTHER_SUFFIX] = otherText.trim().slice(0, SURVEY_TEXT_ANSWER_MAX);
     }
   }
   return out;

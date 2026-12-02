@@ -50,6 +50,8 @@ data. The parameters are parsed in
   the in-app reminder shows. `&fresh=1` forgets this browser's inbox markers, shown reminders and
   attendee sign-in first. `?survey=live` shows only the demo Survey section, answerable without signing in
   against the fake backend (anonymous session, `survey_status`, `submit_survey`): this harness has no sub-page routes.
+  `&survey_state=closed` publishes that survey closed (the app says so before any question) and
+  `&survey_state=full` makes the backend report it full (5000 responses, schema 42).
 - `/dev/manage` (`DevManagePreview.tsx`) mounts the published app's management screen (`ManageApp`)
   against a fake festival project. Any emailed code signs in, and you type the wristband code in the
   "Or type the wristband code" box instead of using a camera. You sign in as an admin by default;

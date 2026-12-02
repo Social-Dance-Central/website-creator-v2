@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/manage/SurveyResults.tsx",
-  "purpose": "Surveys block of the /manage Stats tab: per published survey the response count, team points from submissions, per-question summary (choice counts, N/A-free averages, NPS) and a CSV download, from the anonymous survey_report.",
+  "purpose": "Surveys block of the /manage Stats tab: per published survey the total responses, team points, per-question summary (choice counts, N/A-free averages, NPS) and a CSV download; says 'latest 1000 of N' when truncated (schema 42).",
   "confidence": "heuristic",
-  "reviewed_hash": "9e9f1bcc616b",
+  "reviewed_hash": "d47f59fe83c4",
   "symbols": {
     "average": {
       "purpose": "Formats an average to one decimal, or a dash when there is none.",
@@ -17,7 +17,7 @@
       "confidence": "verified"
     },
     "SurveyCard": {
-      "purpose": "One survey's card: title, responses, team points, Download CSV and the question summaries.",
+      "purpose": "One survey's card: title, total responses (and the 'latest N of total' note when truncated), team points, Download CSV (named -latest-N- when truncated) and the question summaries.",
       "confidence": "verified"
     },
     "SurveyResults": {
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/SurveyResults.tsx" language="tsx" blast_radius="medium" current_hash="9e9f1bcc616b" review_status="verified">
+<file_context path="src/components/public/manage/SurveyResults.tsx" language="tsx" blast_radius="medium" current_hash="d47f59fe83c4" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -42,7 +42,7 @@
 <!-- AUTO:BEGIN owns -->
 - [fn] average — Formats an average to one decimal, or a dash when there is none. [verified]
 - [fn] SummaryRow — One question's summary line: headline (average, NPS or text count) plus choice counts or matrix rows. [verified]
-- [fn] SurveyCard — One survey's card: title, responses, team points, Download CSV and the question summaries. [verified]
+- [fn] SurveyCard — One survey's card: title, total responses (and the 'latest N of total' note when truncated), team points, Download CSV (named -latest-N- when truncated) and the question summaries. [verified]
 - [fn] SurveyResults (exported) — Lists every survey report under a Surveys heading (renders nothing without surveys). [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -79,6 +79,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- The summaries and the CSV only see `report.responses` (from schema 42 at most the latest 1000); the headline count is `responsesTotal`, so a truncated report must say so.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

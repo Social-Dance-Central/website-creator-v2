@@ -5,11 +5,13 @@
  * many people linked the app, checked in or made their profile public. Everything is counted
  * on the phone from the attendees and tickets already loaded (see computeManageStats), so it
  * needs no extra request. Below them: live poll tallies, survey reports (SurveyResults) and the
- * anonymous free-text answers, each fetched from the festival backend. Export-safe.
+ * anonymous free-text answers, each fetched from the festival backend and refreshed only while
+ * the tab is visible (useVisiblePoll). Export-safe.
  */
-import { useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useContext, useMemo, useState, type ReactNode } from "react";
 import type { Attendee, OrganizerApi, PollTally, PollTextAnswers, SurveyReport } from "@/lib/public/organizer-api";
 import { findTeam } from "@/components/public/account/account-ui";
+import { useVisiblePoll } from "@/hooks/public/use-visible-poll";
 import { compactSelectClass, computeManageStats, useManageText, type HouseFilter, type ManageText, type TicketsByAttendee } from "./manage-ui";
 import { ManageTeamsContext } from "./PersonPass";
 import { SurveyResults } from "./SurveyResults";
@@ -52,6 +54,9 @@ function prettifySlug(slug: string): string {
   return slug.replace(/[-_]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()).trim() || slug;
 }
 
+/** The empty start of every polled list (one shared array, so it never changes identity). */
+const NONE: never[] = [];
+
 interface PollGroup {
   pollId: string;
   options: PollTally[];
@@ -73,43 +78,15 @@ export function StatsPanel({
   const [houseFilter, setHouseFilter] = useState<HouseFilter>("all");
   const split = stats.housesByCategory[houseFilter];
 
-  // Live poll tallies, refreshed every 10s (like the rest of /manage) and on focus.
-  const [tallies, setTallies] = useState<PollTally[]>([]);
-  useEffect(() => {
-    if (!api || typeof api.pollResults !== "function") return;
-    let live = true;
-    const load = () => { api.pollResults().then((r) => { if (live) setTallies(r); }, () => { /* ignore a transient read */ }); };
-    load();
-    const timer = setInterval(load, 10_000);
-    const onVisible = () => { if (document.visibilityState === "visible") load(); };
-    document.addEventListener("visibilitychange", onVisible);
-    return () => { live = false; clearInterval(timer); document.removeEventListener("visibilitychange", onVisible); };
-  }, [api]);
-
-  // Anonymous free-text answers (schema 37), refreshed like the tallies.
-  const [textAnswers, setTextAnswers] = useState<PollTextAnswers[]>([]);
-  useEffect(() => {
-    if (!api || typeof api.pollTextAnswers !== "function") return;
-    let live = true;
-    const load = () => { api.pollTextAnswers().then((r) => { if (live) setTextAnswers(r); }, () => { /* ignore a transient read */ }); };
-    load();
-    const timer = setInterval(load, 10_000);
-    const onVisible = () => { if (document.visibilityState === "visible") load(); };
-    document.addEventListener("visibilitychange", onVisible);
-    return () => { live = false; clearInterval(timer); document.removeEventListener("visibilitychange", onVisible); };
-  }, [api]);
-  // Survey reports (schema 39): every answer is downloaded, so refresh less often (30s).
-  const [surveys, setSurveys] = useState<SurveyReport[]>([]);
-  useEffect(() => {
-    if (!api || typeof api.surveyReport !== "function") return;
-    let live = true;
-    const load = () => { api.surveyReport().then((r) => { if (live) setSurveys(r); }, () => { /* ignore a transient read */ }); };
-    load();
-    const timer = setInterval(load, 30_000);
-    const onVisible = () => { if (document.visibilityState === "visible") load(); };
-    document.addEventListener("visibilitychange", onVisible);
-    return () => { live = false; clearInterval(timer); document.removeEventListener("visibilitychange", onVisible); };
-  }, [api]);
+  // Live poll tallies and the anonymous free-text answers (schema 37) every 10s, like the rest
+  // of /manage; survey reports (schema 39, up to 1000 answers each) every 30s. All only while
+  // the tab is visible, and at once when it comes back (useVisiblePoll).
+  const readTallies = useMemo(() => (api && typeof api.pollResults === "function" ? () => api.pollResults() : null), [api]);
+  const readTextAnswers = useMemo(() => (api && typeof api.pollTextAnswers === "function" ? () => api.pollTextAnswers() : null), [api]);
+  const readSurveys = useMemo(() => (api && typeof api.surveyReport === "function" ? () => api.surveyReport() : null), [api]);
+  const tallies = useVisiblePoll<PollTally[]>(readTallies, 10_000, NONE);
+  const textAnswers = useVisiblePoll<PollTextAnswers[]>(readTextAnswers, 10_000, NONE);
+  const surveys = useVisiblePoll<SurveyReport[]>(readSurveys, 30_000, NONE);
 
   // A free-text question's single "text" bucket in the tallies would just repeat the count.
   const textPollIds = useMemo(() => new Set(textAnswers.map((t) => t.pollId)), [textAnswers]);

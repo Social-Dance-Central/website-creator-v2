@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/manage/StatsPanel.tsx",
-  "purpose": "The admin 'Stats' tab on /manage: roster overview computed on the phone, live per-option poll/quiz tallies (poll_vote_counts) and the anonymous free-text answers per question (pool_text_answer_list), both refreshed every 10 s; it also loads survey reports (30s) for the Surveys block (SurveyResults).",
+  "purpose": "The admin 'Stats' tab on /manage: roster overview computed on the phone, live poll/quiz tallies and anonymous free-text answers (every 10 s) and survey reports (every 30 s, SurveyResults), polled only while the tab is visible (useVisiblePoll).",
   "confidence": "heuristic",
-  "reviewed_hash": "b242351748d3",
+  "reviewed_hash": "5124b6c7149d",
   "symbols": {
     "StatCard": {
       "purpose": "A titled card wrapping a divided list of StatRow rows.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/StatsPanel.tsx" language="tsx" blast_radius="medium" current_hash="b242351748d3" review_status="verified">
+<file_context path="src/components/public/manage/StatsPanel.tsx" language="tsx" blast_radius="medium" current_hash="5124b6c7149d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -50,12 +50,14 @@
 - -> src/components/public/manage/manage-ui.ts::useManageText (calls, medium)
 - -> src/components/public/manage/SurveyResults.tsx::SurveyResults (calls, medium)
 - -> src/components/public/ThemedSelect.tsx::ThemedSelect (calls, medium)
+- -> src/hooks/public/use-visible-poll.ts::useVisiblePoll (calls, medium)
 - -> src/lib/public/organizer-api.ts (calls, medium)
 - -> src/components/public/account/account-ui.ts (imports, medium)
 - -> src/components/public/manage/manage-ui.ts (imports, medium)
 - -> src/components/public/manage/PersonPass.tsx (imports, medium)
 - -> src/components/public/manage/SurveyResults.tsx (imports, medium)
 - -> src/components/public/ThemedSelect.tsx (imports, medium)
+- -> src/hooks/public/use-visible-poll.ts (imports, medium)
 - -> src/lib/public/organizer-api.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -76,6 +78,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Every backend read goes through `useVisiblePoll` with a memoized reader per api: no timed reads while the tab is hidden, one read when it becomes visible again.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

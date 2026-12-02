@@ -5,7 +5,9 @@
  * (the survey's own tally, e.g. towards next year), a per-question summary — choice counts,
  * 1–5 averages with N/A left out, NPS (% promoters 9–10 minus % detractors 0–6) — and a CSV
  * download with one column per question and per matrix row. The answers are anonymous: the
- * backend stores no author with them and returns them in random order. Export-safe.
+ * backend stores no author with them and returns them in random order. From schema 42 the
+ * backend sends only the latest 1000 answers of a bigger survey: the count shows the total, and
+ * the stats and the CSV (named `…-latest-1000-…`) say they cover the latest 1000. Export-safe.
  */
 import { useContext, useMemo, type ReactNode } from "react";
 import type { SurveyReport } from "@/lib/public/organizer-api";
@@ -71,12 +73,14 @@ function SurveyCard({ report }: { report: SurveyReport }) {
   const responses = report.responses as SurveyAnswers[];
   const summaries = useMemo(() => summarizeSurvey(definition, responses), [definition, responses]);
   const title = report.title ?? report.surveyId;
+  const total = Math.max(report.responsesTotal, report.responses.length);
 
   const download = () => {
     const url = URL.createObjectURL(new Blob([surveyCsv(definition, responses)], { type: "text/csv;charset=utf-8" }));
     const link = document.createElement("a");
     link.href = url;
-    link.download = `survey-${report.surveyId}-${new Date().toISOString().slice(0, 10)}.csv`;
+    const latest = report.truncated ? `-latest-${String(report.responses.length)}` : "";
+    link.download = `survey-${report.surveyId}${latest}-${new Date().toISOString().slice(0, 10)}.csv`;
     document.body.appendChild(link);
     link.click();
     link.remove();
@@ -89,9 +93,14 @@ function SurveyCard({ report }: { report: SurveyReport }) {
         <div className="min-w-0">
           <h3 className="text-base font-semibold">{title}</h3>
           <p className="text-sm text-muted-foreground">
-            {text("statsSurveyResponses", { count: report.responses.length })}
+            {text("statsSurveyResponses", { count: total })}
             {!report.open && ` · ${text("statsSurveyClosed")}`}
           </p>
+          {report.truncated && (
+            <p className="text-sm text-muted-foreground" data-testid={`survey-truncated-${report.surveyId}`}>
+              {text("statsSurveyTruncated", { shown: report.responses.length, count: total })}
+            </p>
+          )}
         </div>
         <button type="button" className={`${ghostButton} shrink-0 whitespace-nowrap`} onClick={download} disabled={report.responses.length === 0}>
           {text("statsSurveyDownload")}

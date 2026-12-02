@@ -3,7 +3,9 @@
  * @description Editor for the app-only "points pool" quiz section (formerly the poll). Sets
  * the question and the named options. Each option carries the POINTS a correct answer earns
  * (0 for a wrong option) and optional per-team bonuses (e.g. Eledancers earn 2). A single
- * correct answer is just the right option worth points and the rest 0. Each pool and option
+ * correct answer is just the right option worth points and the rest 0. Only an option's own
+ * points make it correct (festival schema 42): a team's positive amount replaces the points
+ * for that team, and 0 or empty means the normal points. Each pool and option
  * carries a STABLE slug id (`poll_id` / option `id`) — the key stored in the festival backend
  * (poll_votes / pool_options) — so renaming a label never moves answers already given. Ids
  * are derived from the text the first time it is entered and then frozen; a fallback random
@@ -17,6 +19,7 @@ import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { ChromeItemList } from "@/components/editor/shared/ChromeItemList";
 import { ChromeSegmented } from "@/components/editor/shared/ChromeSegmented";
 import { PanelCallout } from "@/components/editor/shared/PanelCallout";
+import { PanelNote } from "@/components/editor/shared/PanelNote";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { freshBackendId, randomId, uniqueSlugId } from "@/lib/editor/section-backend-ids";
@@ -263,7 +266,7 @@ export default function PollEditor({ content, onContentChange, backendIdsInUse =
                       setBonuses(index, option.team_bonuses.map((b, i) => (i === bi ? { ...b, points: clampPoints(e.target.value) } : b)));
                     }}
                     aria-label={`Bonus points for team ${String(bi + 1)}`}
-                    title="Points members of this team earn for a correct answer"
+                    title="Points members of this team earn for a correct answer (0 = the normal points)"
                   />
                   <button
                     type="button"
@@ -275,6 +278,12 @@ export default function PollEditor({ content, onContentChange, backendIdsInUse =
                   </button>
                 </div>
               ))}
+              {option.team_bonuses.length > 0 && (
+                <PanelNote className="pl-3" data-testid={`poll-team-bonus-note-${String(index)}`}>
+                  A team&apos;s amount replaces the points for that team; 0 or empty = the normal points.
+                  Only options with points count as correct.
+                </PanelNote>
+              )}
               <button
                 type="button"
                 className="self-start pl-3 text-[12px] font-semibold text-chrome-ink/70 hover:text-chrome-ink"

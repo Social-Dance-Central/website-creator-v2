@@ -95,6 +95,11 @@ const MANAGE_STRINGS = {
   statsSurveys: { en: "Surveys", es: "Encuestas", ca: "Enquestes" },
   statsSurveyResponses: { en: "{count} responses", es: "{count} respuestas", ca: "{count} respostes" },
   statsSurveyClosed: { en: "Closed", es: "Cerrada", ca: "Tancada" },
+  statsSurveyTruncated: {
+    en: "Stats and CSV: latest {shown} of {count}",
+    es: "Estadísticas y CSV: las {shown} últimas de {count}",
+    ca: "Estadístiques i CSV: les {shown} últimes de {count}",
+  },
   statsSurveyTeamPoints: { en: "Team points from this survey", es: "Puntos de equipo de esta encuesta", ca: "Punts d'equip d'aquesta enquesta" },
   statsSurveyCounted: {
     en: "{count} counted (signed in with a pass, first time)",

@@ -134,8 +134,8 @@ function PollFrame({
 const TEXT_BOX =
   "w-full rounded-2xl border bg-transparent px-4 py-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] disabled:opacity-60";
 const TEXT_BOX_STYLE: CSSProperties = { borderColor: "color-mix(in srgb, var(--heading-color) 35%, transparent)" };
-/** The longest free-text answer the backend stores (pool_text_answers). */
-const MAX_TEXT_ANSWER = 1000;
+/** The longest free-text quiz answer `answer_poll_text` stores (pool_text_answers); not the survey's limit. */
+const POLL_TEXT_ANSWER_MAX = 1000;
 
 /** Non-interactive preview (editor, plain site, or Accounts off). */
 function PollStatic({ title, question, alignment, options, hint, answerType, placeholder }: {
@@ -398,7 +398,7 @@ function PollTextLive({
             className={TEXT_BOX}
             style={TEXT_BOX_STYLE}
             rows={3}
-            maxLength={MAX_TEXT_ANSWER}
+            maxLength={POLL_TEXT_ANSWER_MAX}
             placeholder={placeholder || "Your answer"}
             value={draft}
             disabled={busy}

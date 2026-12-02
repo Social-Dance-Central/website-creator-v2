@@ -1,4 +1,4 @@
--- Surveys (schemas 39–40): ANY attendee session — the app's anonymous session or a signed-in
+-- Surveys (schemas 39–42): ANY attendee session — the app's anonymous session or a signed-in
 -- account — submits a survey ONCE. The answers are stored with NO author. Only a signed-in
 -- account with a LINKED PASS earns its team the survey's points (on the survey's own tally,
 -- never points_awards); everyone else's answers count without a point. Runs after
@@ -9,7 +9,9 @@
 -- The organizer publishes the survey (1 point per submission) and a closed one.
 SET ROLE authenticated;
 SELECT test_support.act('a0000000-0000-4000-8000-000000000003', false);
-SELECT public.save_survey('bb26', 'Feedback', 1, true, '{"steps": []}'::jsonb);
+SELECT public.save_survey('bb26', 'Feedback', 1, true, '{"steps": [{"id": "s1", "questions": [
+  {"id": "overall", "type": "rating"},
+  {"id": "first", "type": "single", "options": [{"id": "yes"}, {"id": "no"}]}]}]}'::jsonb);
 SELECT public.save_survey('old', NULL, 5, false, NULL);
 SELECT test_support.assert_error($q$SELECT public.save_survey('x', NULL, 1, true, '[]'::jsonb)$q$, '22023', 'bad_definition');
 SELECT test_support.assert_error($q$SELECT public.save_survey('', NULL, 1, true, NULL)$q$, '22023', 'bad_survey');
@@ -110,8 +112,8 @@ SELECT test_support.assert_true(
 -- The answers table has no way back to a person or a time.
 SELECT test_support.assert_true(
   (SELECT array_agg(column_name::text ORDER BY column_name) FROM information_schema.columns
-    WHERE table_schema = 'public' AND table_name = 'survey_responses') = ARRAY['answers', 'id', 'survey_id'],
-  'survey_responses holds only an id, the survey and the answers');
+    WHERE table_schema = 'public' AND table_name = 'survey_responses') = ARRAY['answers', 'id', 'seq', 'survey_id'],
+  'survey_responses holds only an id, its insertion number (schema 42), the survey and the answers');
 
 -- The organizer's report: per-team tally and the anonymous answers.
 SET ROLE authenticated;
@@ -123,11 +125,136 @@ BEGIN
     (r ->> 'submissions')::int = 5
     AND (r ->> 'counted')::int = 3
     AND jsonb_array_length(r -> 'responses') = 5
-    AND r -> 'definition' = '{"steps": []}'::jsonb
+    AND r -> 'definition' -> 'steps' -> 0 ->> 'id' = 's1'
+    AND (r ->> 'responses_total')::int = 5 AND NOT (r ->> 'truncated')::boolean
     AND (SELECT jsonb_object_agg(lower(coalesce(t ->> 'team', '-')), (t ->> 'points')::int) FROM jsonb_array_elements(r -> 'teams') t)
       = '{"piroufae": 1, "eledancers": 1, "-": 1}'::jsonb
     AND (r -> 'responses') @> '[{"overall": 5, "first": "yes"}]'::jsonb,
     'survey_report tallies only the counted submissions and returns every answer: ' || r::text);
+END;
+$$;
+RESET ROLE;
+
+-- ── Schema 42: answers checked against the published survey, 5000 at most, bounded report ──
+INSERT INTO auth.users (id, email, email_confirmed_at, is_anonymous) VALUES
+  ('d0000000-0000-4000-8000-000000004201', NULL, NULL, true),
+  ('d0000000-0000-4000-8000-000000004202', NULL, NULL, true),
+  ('d0000000-0000-4000-8000-000000004203', NULL, NULL, true),
+  ('d0000000-0000-4000-8000-000000004204', NULL, NULL, true),
+  ('d0000000-0000-4000-8000-000000004205', NULL, NULL, true),
+  ('d0000000-0000-4000-8000-000000004206', NULL, NULL, true);
+SET ROLE authenticated;
+SELECT test_support.act('a0000000-0000-4000-8000-000000000003', false);
+SELECT public.save_survey('v42', 'Checked', 1, true, '{"steps": [
+  {"id": "a", "questions": [
+    {"id": "first", "type": "single", "options": [{"id": "yes"}, {"id": "no"}, {"id": "other", "other": true}]},
+    {"id": "heard", "type": "multiple", "max": 2, "options": [{"id": "ig"}, {"id": "friends"}, {"id": "poster"}]},
+    {"id": "overall", "type": "rating"},
+    {"id": "venue", "type": "rating", "allow_na": true},
+    {"id": "aspects", "type": "matrix", "allow_na": true, "items": [{"id": "music"}, {"id": "food"}]},
+    {"id": "recommend", "type": "nps"},
+    {"id": "ideas", "type": "text"}]},
+  {"questions": [{"id": "orphan", "type": "text"}]}]}'::jsonb);
+SELECT public.save_survey('race42', NULL, 1, true, '{"steps": [{"id": "a", "questions": [{"id": "overall", "type": "rating"}]}]}'::jsonb);
+SELECT public.save_survey('cap42', NULL, 1, true, '{"steps": [{"id": "a", "questions": [{"id": "overall", "type": "rating"}]}]}'::jsonb);
+RESET ROLE;
+
+-- Only what matches the survey is stored: unknown keys, unknown choices, out-of-scale or
+-- fractional scores, an N/A where none is offered and an Other text without Other are dropped;
+-- a multiple choice keeps distinct known ids up to its maximum; text is trimmed and cut at 2000.
+SET ROLE authenticated;
+SELECT test_support.act('d0000000-0000-4000-8000-000000004201', true);
+SELECT (public.submit_survey('v42', jsonb_build_object(
+  'first', 'maybe', 'first__other', 'sneaky',
+  'heard', jsonb_build_array('ig', 'ig', 'nope', 7, 'friends', 'poster'),
+  'overall', 7, 'venue', 'na',
+  'aspects', jsonb_build_object('music', 4, 'food', 'na', 'bogus', 3),
+  'recommend', 9.5,
+  'ideas', '  ' || repeat('x', 2500) || '  ',
+  'orphan', 'not in a published step', 'evil', jsonb_build_object('a', 1)))) ->> 'status';
+RESET ROLE;
+SET ROLE authenticated;
+SELECT test_support.act('d0000000-0000-4000-8000-000000004202', true);
+SELECT (public.submit_survey('v42', '{"first": "other", "first__other": "  A poster  ", "overall": "na",
+  "recommend": 0, "aspects": {"music": "na", "food": 6}}'::jsonb)) ->> 'status';
+RESET ROLE;
+-- Nothing valid left: refused, and nothing is recorded for the session.
+SET ROLE authenticated;
+SELECT test_support.act('d0000000-0000-4000-8000-000000004203', true);
+SELECT test_support.assert_error($q$SELECT public.submit_survey('v42', '{"evil": 1, "overall": "5", "recommend": 11}'::jsonb)$q$, '22023', 'bad_answers');
+SELECT test_support.assert_true(public.survey_status('v42') ->> 'status' = 'open', 'a refused submission leaves the survey open for that session');
+RESET ROLE;
+SELECT test_support.assert_true(
+  (SELECT array_agg(answers ORDER BY seq) FROM public.survey_responses WHERE survey_id = 'v42') = ARRAY[
+    jsonb_build_object('heard', jsonb_build_array('ig', 'friends'), 'venue', 'na',
+                       'aspects', jsonb_build_object('music', 4, 'food', 'na'), 'ideas', repeat('x', 2000)),
+    '{"first": "other", "first__other": "A poster", "recommend": 0, "aspects": {"music": "na"}}'::jsonb]
+  AND (SELECT count(*) = 2 FROM public.survey_submissions WHERE survey_id = 'v42'),
+  'submit_survey stores only answers that match the published survey: '
+    || (SELECT jsonb_agg(answers ORDER BY seq) FROM public.survey_responses WHERE survey_id = 'v42')::text);
+
+-- A parallel submission from the same session (its row stored first) stores no second answer.
+CREATE FUNCTION test_support.parallel_survey_winner() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF pg_trigger_depth() = 1 AND NEW.survey_id = 'race42' THEN
+    INSERT INTO public.survey_submissions (user_id, survey_id, team, points) VALUES (NEW.user_id, NEW.survey_id, NULL, 0);
+  END IF;
+  RETURN NEW;
+END;
+$$;
+CREATE TRIGGER parallel_survey_winner BEFORE INSERT ON public.survey_submissions
+  FOR EACH ROW EXECUTE FUNCTION test_support.parallel_survey_winner();
+SET ROLE authenticated;
+SELECT test_support.act('d0000000-0000-4000-8000-000000004204', true);
+SELECT test_support.assert_true(
+  (public.submit_survey('race42', '{"overall": 4}'::jsonb)) ->> 'status' = 'already',
+  'the losing parallel submission answers already');
+RESET ROLE;
+DROP TRIGGER parallel_survey_winner ON public.survey_submissions;
+DROP FUNCTION test_support.parallel_survey_winner();
+SELECT test_support.assert_true(
+  NOT EXISTS (SELECT 1 FROM public.survey_responses WHERE survey_id = 'race42'),
+  'the losing parallel submission stores no answers');
+
+-- The ceiling: one real response (the oldest), then 4999 more up to 5000.
+SET ROLE authenticated;
+SELECT test_support.act('d0000000-0000-4000-8000-000000004205', true);
+SELECT (public.submit_survey('cap42', '{"overall": 3}'::jsonb)) ->> 'status';
+RESET ROLE;
+INSERT INTO public.survey_responses (survey_id, answers)
+  SELECT 'cap42', CASE WHEN g = 4999 THEN '{"overall": 5}' ELSE '{"overall": 1}' END::jsonb FROM generate_series(1, 4999) g;
+SET ROLE authenticated;
+SELECT test_support.act('d0000000-0000-4000-8000-000000004206', true);
+SELECT test_support.assert_true(public.survey_status('cap42') ->> 'status' = 'full', 'a survey with 5000 responses reads as full');
+SELECT test_support.assert_error($q$SELECT public.submit_survey('cap42', '{"overall": 4}'::jsonb)$q$, '22023', 'survey_full');
+SELECT test_support.assert_true(public.survey_status('bb26') ->> 'status' = 'open', 'other surveys stay open');
+RESET ROLE;
+-- Whoever already answered still reads (and gets) their own submission.
+SET ROLE authenticated;
+SELECT test_support.act('d0000000-0000-4000-8000-000000004205', true);
+SELECT test_support.assert_true(
+  public.survey_status('cap42') ->> 'status' = 'submitted'
+  AND (public.submit_survey('cap42', '{"overall": 2}'::jsonb)) ->> 'status' = 'already',
+  'a full survey still tells an earlier submitter they answered');
+RESET ROLE;
+SELECT test_support.assert_true(
+  (SELECT count(*) = 5000 FROM public.survey_responses WHERE survey_id = 'cap42'),
+  'nothing past the ceiling is stored');
+
+-- The report carries the total and only the latest 1000 responses.
+SET ROLE authenticated;
+SELECT test_support.act('a0000000-0000-4000-8000-000000000003', false);
+DO $$
+DECLARE r jsonb := (SELECT e FROM jsonb_array_elements(public.survey_report()) e WHERE e ->> 'survey_id' = 'cap42');
+BEGIN
+  PERFORM test_support.assert_true(
+    jsonb_array_length(r -> 'responses') = 1000
+    AND (r ->> 'responses_total')::int = 5000
+    AND (r ->> 'truncated')::boolean
+    AND (r -> 'responses') @> '[{"overall": 5}]'::jsonb
+    AND NOT (r -> 'responses') @> '[{"overall": 3}]'::jsonb,
+    'survey_report returns the latest 1000 of 5000 responses, flagged truncated: '
+      || jsonb_build_object('total', r -> 'responses_total', 'truncated', r -> 'truncated', 'n', jsonb_array_length(r -> 'responses'))::text);
 END;
 $$;
 RESET ROLE;
