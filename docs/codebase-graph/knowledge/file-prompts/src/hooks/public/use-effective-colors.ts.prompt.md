@@ -98,6 +98,7 @@
 - src/components/public/hero/__tests__/hero-cta-page-link.test.tsx
 - src/components/public/hero/__tests__/hero-logo.test.tsx
 - src/components/public/hero/__tests__/hero-text-colors.test.tsx
+- src/components/public/hero/__tests__/hero-text-shadow.test.tsx
 - src/hooks/public/__tests__/use-effective-colors.test.ts
 - src/lib/public/__tests__/theme-vars.test.ts
 <!-- AUTO:END test-files -->

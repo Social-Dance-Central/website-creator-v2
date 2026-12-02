@@ -6,7 +6,7 @@
   "path": "src/components/public/hero/layouts/LeftLayout.tsx",
   "purpose": "Renders the left-aligned hero layout with title and tagline constrained to max-w-2xl on the left side of the viewport.",
   "confidence": "verified",
-  "reviewed_hash": "260a1dc9210d",
+  "reviewed_hash": "9edc1da3e75c",
   "symbols": {
     "LeftLayout": {
       "purpose": "Left-aligned hero layout: content constrained to max-w-2xl left column; accepts pre-built backgroundNode, infoNode, ctaNode, shadowNode, scrollNode.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/layouts/LeftLayout.tsx" language="tsx" blast_radius="medium" current_hash="260a1dc9210d" review_status="verified">
+<file_context path="src/components/public/hero/layouts/LeftLayout.tsx" language="tsx" blast_radius="medium" current_hash="9edc1da3e75c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
