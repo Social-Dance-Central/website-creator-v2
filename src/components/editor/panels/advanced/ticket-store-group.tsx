@@ -318,7 +318,7 @@ function SetupGuides({ page, origin }: { page: Page; origin: string }) {
         {steps.map((step, i) => (
           <li key={step.title} className="rounded-chrome-sm border border-chrome-line p-2.5">
             <p className="text-[12.5px] font-semibold text-chrome-ink">{`${String(i + 1)}. ${step.title}`}</p>
-            <p className="mt-1 text-[12px] leading-relaxed text-chrome-ink-2">{step.body}</p>
+            <PanelNote tone="strong" className="mt-1 leading-relaxed">{step.body}</PanelNote>
             {step.copy && (
               <div className="mt-2 flex items-center gap-2">
                 <code className="min-w-0 flex-1 break-all rounded bg-chrome-surface-3 px-1.5 py-1 font-mono text-[11px] text-chrome-ink">{step.copy}</code>
