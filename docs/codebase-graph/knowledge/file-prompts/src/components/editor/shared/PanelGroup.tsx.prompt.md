@@ -64,6 +64,7 @@
 - <- src/components/editor/panels/advanced/plugins-group.tsx::buildPluginsGroup (calls, medium)
 - <- src/components/editor/panels/advanced/ticket-store-group.tsx::buildTicketStoreGroup (calls, medium)
 - <- src/components/editor/panels/advanced/ticket-store-group.tsx::PaymentSettings (calls, medium)
+- <- src/components/editor/panels/advanced/ticket-store-group.tsx::SetupGuides (calls, medium)
 - <- src/components/editor/panels/advanced/ticket-store-group.tsx::TicketStoreSettings (calls, medium)
 - <- src/components/editor/panels/advanced/tracking-settings-groups.tsx::buildTrackingSettingsGroups (calls, medium)
 - <- src/components/editor/panels/AdvancedPanel.tsx::AdvancedPanel (calls, medium)
@@ -89,8 +90,7 @@
 - <- src/components/editor/panels/sections/background-group.tsx::buildBackgroundGroup (calls, medium)
 - <- src/components/editor/panels/sections/card-background-group.tsx::buildCardBackgroundGroup (calls, medium)
 - <- src/components/editor/panels/sections/content-group.tsx::buildContentGroup (calls, medium)
-- <- src/components/editor/panels/sections/layout-pickers.tsx::InsetPicker (calls, medium)
-- …and 74 more — query the graph parts for the full list
+- …and 75 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

@@ -10,11 +10,13 @@
  *    the editor never stores it;
  *  - "New token" mints another token; "Replace every token" first invalidates all earlier
  *    ones (a leaked token).
- * It also lists the other Railway variables the published site needs (Stripe, Resend) and the
- * Stripe webhook address. Returned as a plain `<PanelGroup>` element like the other groups.
+ * It also shows our step-by-step setup guide for the selected money model (Stripe Connect or the
+ * organizer's own Stripe: accounts, webhook, Railway variables, test) and downloads the
+ * organizer's own guide (English/Spanish HTML, printable to PDF) with only their tasks
+ * (src/lib/editor/ticket-guides.ts, ticket-customer-guide.ts loaded on download). Returned as a plain `<PanelGroup>` element like the other groups.
  */
 import { useState } from "react";
-import { Copy, Database, Loader2 } from "lucide-react";
+import { Copy, Database, Download, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -37,6 +39,8 @@ import { pluginSwitch } from "@shared/app-plugins";
 import { isStripeAccountId, isStripePublishableKey, looksLikeStripeSecret, parseTicketDbUrl } from "@shared/ticket-store";
 import { ChromeSegmented } from "@/components/editor/shared/ChromeSegmented";
 import { provisionTicketDatabase, type TicketDatabase } from "@/lib/editor/ticket-database";
+import { platformSetupSteps } from "@/lib/editor/ticket-guides";
+import type { GuideLanguage } from "@/lib/editor/ticket-customer-guide";
 import type { Page } from "@/types";
 
 const t = (key: string, options?: Record<string, unknown>) => i18nextEditor.t(key, options);
@@ -145,17 +149,7 @@ export function TicketStoreSettings({ page, updatePage }: { page: Page; updatePa
 
       <PaymentSettings page={page} updatePage={updatePage} />
 
-      <PanelEyebrow>{t("Railway variables")}</PanelEyebrow>
-      <PanelNote>
-        {page.ticket_stripe_mode === "connect"
-          ? t("Set these on the site's Railway service, then publish: TURSO_AUTH_TOKEN (above), STRIPE_SECRET_KEY (the platform's secret key), STRIPE_WEBHOOK_SECRET and RESEND_API_KEY (RESEND_FROM_EMAIL optional).")
-          : t("Set these on the site's Railway service, then publish: TURSO_AUTH_TOKEN (above), STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET and RESEND_API_KEY (RESEND_FROM_EMAIL optional).")}
-      </PanelNote>
-      <PanelNote>
-        {origin
-          ? t("In Stripe → Developers → Webhooks, add {{url}} with the events checkout.session.completed, checkout.session.async_payment_succeeded, checkout.session.expired and charge.refunded.", { url: `${origin}/api/v1/tickets/stripe-webhook` })
-          : t("In Stripe → Developers → Webhooks, add https://<your site>/api/v1/tickets/stripe-webhook with the events checkout.session.completed, checkout.session.async_payment_succeeded, checkout.session.expired and charge.refunded.")}
-      </PanelNote>
+      <SetupGuides page={page} origin={origin} />
 
       <AlertDialog open={confirmRotate} onOpenChange={setConfirmRotate}>
         <AlertDialogContent>
@@ -277,6 +271,78 @@ function PaymentSettings({ page, updatePage }: { page: Page; updatePage: (update
           </div>
         </>
       )}
+    </>
+  );
+}
+
+/**
+ * Our setup steps for this site's money model (English, admin how-to) and the organizer's
+ * downloadable guide (their tasks only, assuming their Stripe already exists).
+ */
+function SetupGuides({ page, origin }: { page: Page; origin: string }) {
+  const mode = page.ticket_stripe_mode === "connect" ? "connect" : "direct";
+  const [language, setLanguage] = useState<GuideLanguage>("en");
+  const steps = platformSetupSteps(mode, origin);
+  const download = async () => {
+    // The guide's text loads only when it is downloaded (keeps it out of the editor's startup).
+    const { customerGuideFileName, customerGuideHtml } = await import("@/lib/editor/ticket-customer-guide");
+    const siteName = page.title?.trim() || "";
+    const html = customerGuideHtml({
+      siteName,
+      mode,
+      origin,
+      feeFixed: page.ticket_fee_fixed ?? undefined,
+      feePercent: page.ticket_fee_percent ?? undefined,
+      language,
+    });
+    const url = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = customerGuideFileName(siteName, language);
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => { URL.revokeObjectURL(url); }, 1000);
+  };
+  return (
+    <>
+      <PanelEyebrow>{mode === "connect" ? t("Setup guide: Stripe Connect") : t("Setup guide: organizer's Stripe")}</PanelEyebrow>
+      <ol className="space-y-2.5" aria-label={t("Setup steps")}>
+        {steps.map((step, i) => (
+          <li key={step.title} className="rounded-chrome-sm border border-chrome-line p-2.5">
+            <p className="text-[12.5px] font-semibold text-chrome-ink">{`${String(i + 1)}. ${step.title}`}</p>
+            <p className="mt-1 text-[12px] leading-relaxed text-chrome-ink-2">{step.body}</p>
+            {step.copy && (
+              <div className="mt-2 flex items-center gap-2">
+                <code className="min-w-0 flex-1 break-all rounded bg-chrome-surface-3 px-1.5 py-1 font-mono text-[11px] text-chrome-ink">{step.copy}</code>
+                <Button type="button" size="sm" variant="secondary" aria-label={t("Copy")} onClick={() => { copy(step.copy ?? "", t("Copied")); }}>
+                  <Copy className="h-4 w-4" aria-hidden />
+                </Button>
+              </div>
+            )}
+          </li>
+        ))}
+      </ol>
+
+      <PanelEyebrow>{t("Guide for the organizer")}</PanelEyebrow>
+      <PanelNote>
+        {t("A guide to send the organizer with what they do themselves (their Stripe already exists): link their Stripe, set up passes and emails, and run sales day to day. Open the file in a browser and print it to PDF if you prefer.")}
+      </PanelNote>
+      <div className="flex flex-wrap items-center gap-2">
+        <ChromeSegmented
+          ariaLabel={t("Guide language")}
+          value={language}
+          onChange={(value) => { setLanguage(value); }}
+          options={[
+            { value: "en", label: "English" },
+            { value: "es", label: "Español" },
+          ]}
+        />
+        <Button type="button" size="sm" onClick={() => { void download(); }}>
+          <Download className="mr-2 h-4 w-4" aria-hidden />
+          {t("Download organizer guide")}
+        </Button>
+      </div>
     </>
   );
 }

@@ -85,6 +85,26 @@ describe("Ticket store group", () => {
     expect(updatePage).toHaveBeenLastCalledWith({ ticket_stripe_account: "acct_1Fest" });
     fireEvent.change(screen.getByLabelText("Fee %"), { target: { value: "2.5" } });
     expect(updatePage).toHaveBeenLastCalledWith({ ticket_fee_percent: 2.5 });
-    expect(screen.getByText(/STRIPE_SECRET_KEY \(the platform's secret key\)/)).toBeInTheDocument();
+    expect(screen.getByText(/STRIPE_SECRET_KEY = OUR platform secret key/)).toBeInTheDocument();
+  });
+
+  it("shows our Stripe Connect setup steps and downloads the organizer's guide", async () => {
+    const createObjectURL = vi.fn(() => "blob:guide");
+    const revokeObjectURL = vi.fn();
+    Object.assign(URL, { createObjectURL, revokeObjectURL });
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+    renderGroup({ title: "Bachata Fest", ticket_stripe_mode: "connect", ticket_fee_fixed: 50, canonical_url: "https://fest.example/" });
+    await userEvent.click(screen.getByText("Ticket store"));
+    expect(screen.getByText("Setup guide: Stripe Connect")).toBeInTheDocument();
+    expect(screen.getByText(/Send them the onboarding link/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Download organizer guide" }));
+    await waitFor(() => { expect(createObjectURL).toHaveBeenCalledTimes(1); });
+    const blob = (createObjectURL.mock.calls[0] as unknown as [Blob])[0];
+    const text = await new Promise<string>((resolve) => { const r = new FileReader(); r.onload = () => { resolve(typeof r.result === "string" ? r.result : ""); }; r.readAsText(blob); });
+    expect(text).toContain("Selling tickets on Bachata Fest");
+    const anchor = click.mock.contexts[0];
+    expect(anchor instanceof HTMLAnchorElement ? anchor.download : "").toBe("ticket-store-guide-bachata-fest-en.html");
+    click.mockRestore();
   });
 });
+
