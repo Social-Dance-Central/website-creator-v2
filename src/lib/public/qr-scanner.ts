@@ -18,7 +18,10 @@
  * native detector the video itself copies the whole camera frame on every decode,
  * and that churn made the preview lag within a minute on Android. The worker
  * and jsQR load lazily as their own chunk, cached by the service worker. Rear
- * camera, continuous autofocus, torch when the device has one, and a short
+ * camera, continuous autofocus (only asked for when the camera is not in it
+ * already), torch when the device has one (asked for when the camera opens, see
+ * `torch`: on Android any constraint change on a running camera cuts its frame
+ * rate for good), and a short
  * vibration + beep on a read so staff need not look at the screen. Repeats of
  * the same code are swallowed for a moment.
  *
@@ -68,14 +71,21 @@ export interface QrScannerOptions {
    * cannot take the element from the one that replaced it. Aborting later stops the scanner.
    */
   signal?: AbortSignal;
+  /**
+   * Open the camera with its torch lit. The torch is only ever asked for when the
+   * camera opens: switching it on a running camera (`applyConstraints`) drops an
+   * Android camera to a few frames a second for good (Xiaomi 14: ~25 → ~5, and ~3
+   * after switching it off again), so the view restarts the scanner to toggle it.
+   */
+  torch?: boolean;
 }
 
 export interface QrScannerHandle {
   readonly engine: QrScannerEngine;
   /** Whether the active camera can light its torch. */
   hasTorch(): boolean;
-  /** Resolves to the torch state actually applied. */
-  setTorch(on: boolean): Promise<boolean>;
+  /** Whether the torch is lit (it was asked for at start and the camera has one). */
+  torchOn(): boolean;
   stop(): void;
 }
 
@@ -289,12 +299,22 @@ function cameraError(error: unknown): QrCameraError {
 }
 
 /** Rear camera at a size that decodes well; relaxes to any camera when the device has no such thing. */
-async function openCamera(): Promise<MediaStream> {
+async function openCamera(torch: boolean): Promise<MediaStream> {
   // Old browsers and insecure origins have no mediaDevices at all.
   const media = (navigator as { mediaDevices?: MediaDevices }).mediaDevices;
   if (!media) throw new QrCameraError("unsupported", "This browser cannot use the camera. Open the app in Safari or Chrome.");
   const attempts: MediaStreamConstraints[] = [
-    { video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } }, audio: false },
+    {
+      video: {
+        facingMode: { ideal: "environment" },
+        width: { ideal: 1280 },
+        height: { ideal: 720 },
+        frameRate: { ideal: 30 },
+        // An advanced set is optional: a camera without a torch opens all the same.
+        ...(torch ? { advanced: [{ torch: true } as MediaTrackConstraintSet] } : {}),
+      },
+      audio: false,
+    },
     { video: { facingMode: "environment" }, audio: false },
     { video: true, audio: false },
   ];
@@ -322,6 +342,7 @@ interface CameraTrack {
   addEventListener?: (type: "unmute", listener: () => void) => void;
   removeEventListener?: (type: "unmute", listener: () => void) => void;
   getCapabilities?: () => CameraCapabilities;
+  getSettings?: () => { focusMode?: string; torch?: boolean };
   applyConstraints?: (constraints: MediaTrackConstraints) => Promise<void>;
 }
 
@@ -361,7 +382,7 @@ export async function startQrScanner(options: QrScannerOptions): Promise<QrScann
   const aborted = () => new QrCameraError("failed", "The scanner was stopped while starting.");
   if (signal?.aborted) throw aborted();
   onStatus?.("starting");
-  const stream = await openCamera();
+  const stream = await openCamera(options.torch === true);
   if (signal?.aborted) {
     for (const t of stream.getTracks()) t.stop();
     throw aborted();
@@ -407,9 +428,12 @@ export async function startQrScanner(options: QrScannerOptions): Promise<QrScann
     video.playsInline = true;
     video.setAttribute("playsinline", "");
     await video.play();
-    // Continuous autofocus where the camera supports it (ignored elsewhere).
+    // Continuous autofocus where the camera supports it but is not in it yet. Never
+    // re-apply it to a camera already there: on Android (Xiaomi 14, Chrome 158) any
+    // focus constraint sends the camera to another capture mode, from ~21 to ~2-4
+    // frames a second, and the preview lags for the whole shift.
     const capabilities = track?.getCapabilities?.() ?? {};
-    if (capabilities.focusMode?.includes("continuous")) {
+    if (capabilities.focusMode?.includes("continuous") && track?.getSettings?.().focusMode !== "continuous") {
       await track?.applyConstraints?.({ advanced: [{ focusMode: "continuous" } as MediaTrackConstraintSet] }).catch(() => undefined);
     }
   } catch (error) {
@@ -508,14 +532,8 @@ export async function startQrScanner(options: QrScannerOptions): Promise<QrScann
     hasTorch() {
       return track?.getCapabilities?.().torch === true;
     },
-    async setTorch(on) {
-      if (!track?.applyConstraints || track.getCapabilities?.().torch !== true) return false;
-      try {
-        await track.applyConstraints({ advanced: [{ torch: on } as MediaTrackConstraintSet] });
-        return on;
-      } catch {
-        return false;
-      }
+    torchOn() {
+      return track?.getSettings?.().torch === true;
     },
     stop,
   };

@@ -6,7 +6,7 @@
   "path": "src/components/public/manage/QrScannerView.tsx",
   "purpose": "Render the live camera view for the scanner: starts/stops startQrScanner with the element lifecycle and tab visibility, shows viewfinder, torch toggle, engine badge and camera errors with retry.",
   "confidence": "verified",
-  "reviewed_hash": "f7824d68ae11",
+  "reviewed_hash": "72febf1341a0",
   "symbols": {
     "QrScannerView": {
       "purpose": "Camera view component; reports every decoded text through onScan unless paused.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/QrScannerView.tsx" language="tsx" blast_radius="medium" current_hash="f7824d68ae11" review_status="verified">
+<file_context path="src/components/public/manage/QrScannerView.tsx" language="tsx" blast_radius="medium" current_hash="72febf1341a0" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -69,7 +69,7 @@ Mount from a tap (camera/audio need a gesture). Page visibility is state: the st
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-No `backdrop-blur` (or other backdrop filter) on anything over the live video: the browser re-blurs it on every camera frame, which costs the preview on phones.
+The torch button never switches the torch on the running camera: it flips `torchWanted`, which restarts the scanner with `torch` asked for at open (a live constraint change cuts an Android camera to a few fps for good). No `backdrop-blur` (or other backdrop filter) on anything over the live video: the browser re-blurs it on every camera frame, which costs the preview on phones.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

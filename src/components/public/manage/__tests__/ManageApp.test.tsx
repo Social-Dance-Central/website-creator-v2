@@ -29,7 +29,7 @@ vi.mock("@/lib/public/qr-scanner", async () => {
     startQrScanner: vi.fn((options: QrScannerOptions) => {
       scanners.push(options);
       options.onStatus?.("scanning");
-      return Promise.resolve({ engine: "native" as const, hasTorch: () => true, setTorch: () => Promise.resolve(true), stop: vi.fn() });
+      return Promise.resolve({ engine: "native" as const, hasTorch: () => true, torchOn: () => false, stop: vi.fn() });
     }),
   };
 });
