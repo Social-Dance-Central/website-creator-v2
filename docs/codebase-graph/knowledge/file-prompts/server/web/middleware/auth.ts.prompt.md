@@ -70,6 +70,7 @@ Two Supabase clients are created on every request (not cached): one anon-key cli
 - <- server/web/routes/store.ts::POST /api/v1/store/catalog (calls, high)
 - <- server/web/routes/store.ts::POST /api/v1/store/products (calls, high)
 - <- server/web/routes/tickets.ts::POST /api/v1/tickets/database (calls, high)
+- <- server/web/routes/tickets.ts::POST /api/v1/tickets/door-list (calls, high)
 - <- server/web/routes/tickets.ts::POST /api/v1/tickets/email-preview (calls, high)
 - <- server/web/routes/diagnostics.ts (imports, medium)
 - <- server/web/routes/exports.ts (imports, medium)

@@ -6,7 +6,7 @@
   "path": "src/lib/editor/ticket-customer-guide.ts",
   "purpose": "The organizer's downloadable Ticket store guide (English/Spanish, self-contained printable HTML): only their tasks assuming their Stripe exists — connect their Stripe (Connect onboarding or keys + webhook, worded as connecting, not giving access), set up the section, test, run payments/payouts/refunds/disputes, what buyers receive. Loaded on demand by the admin panel; inputs escaped. Opens with a highlighted box: ticket money goes directly to the organizer's Stripe account; Social Dance Central never holds it.",
   "confidence": "heuristic",
-  "reviewed_hash": "06d3b7a45fe9",
+  "reviewed_hash": "cc6759d32ece",
   "symbols": {
     "escapeHtml": {
       "purpose": "Escapes &, <, >, quotes for text put into the guide HTML.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/ticket-customer-guide.ts" language="ts" blast_radius="medium" current_hash="06d3b7a45fe9" review_status="verified">
+<file_context path="src/lib/editor/ticket-customer-guide.ts" language="ts" blast_radius="medium" current_hash="cc6759d32ece" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

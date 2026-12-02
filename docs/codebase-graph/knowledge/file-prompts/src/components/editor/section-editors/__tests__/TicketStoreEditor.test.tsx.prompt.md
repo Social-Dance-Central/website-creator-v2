@@ -18,6 +18,7 @@
 <covers>
 <!-- AUTO:BEGIN covers -->
 - src/components/editor/section-editors/TicketStoreEditor.tsx
+- src/lib/editor/ticket-door-list.ts
 <!-- AUTO:END covers -->
 </covers>
 

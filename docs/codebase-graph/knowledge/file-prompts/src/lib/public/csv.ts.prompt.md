@@ -43,6 +43,7 @@
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/lib/public/survey-report.ts::surveyCsv (calls, medium)
 - <- src/components/public/manage/manage-ui.ts (imports, medium)
+- <- src/lib/editor/ticket-door-list.ts (imports, medium)
 - <- src/lib/editor/wristband-print.ts (imports, medium)
 - <- src/lib/public/survey-report.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->

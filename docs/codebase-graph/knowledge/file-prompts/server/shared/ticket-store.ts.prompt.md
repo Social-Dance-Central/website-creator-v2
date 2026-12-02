@@ -59,6 +59,7 @@
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/web/services/turso-platform.ts::hostnameOf (calls, medium)
 - <- server/web/services/turso-platform.ts::provisionTicketDatabase (calls, medium)
+- <- server/web/services/turso-platform.ts::readTicketDoorList (calls, medium)
 - <- server/worker/services/ticket-stores.ts::ticketStoreConfigOf (calls, medium)
 - <- server/worker/services/webapp-generator.ts::generateWebapp (calls, medium)
 - <- src/components/editor/panels/advanced/ticket-store-group.tsx::buildTicketStoreGroup (calls, medium)

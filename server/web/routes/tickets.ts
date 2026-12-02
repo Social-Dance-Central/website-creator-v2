@@ -10,16 +10,21 @@
  * The ticket email exactly as the published site sends it, for the section's current (maybe
  * unsaved) settings and the page's branding, with made-up tickets. Anyone allowed to edit
  * `pageId`, rate limited; nothing is sent or stored.
+ *  - POST /api/v1/tickets/door-list {pageId, sectionId} → { tickets }
+ * Every ticket sold by that Ticket store section (holder, pass, role, emails, status, check-in),
+ * read from the site's own database with a read-only token that expires after 5 minutes. Anyone
+ * allowed to edit `pageId` (the organizers), rate limited, no-store; the editor turns it into
+ * the CSV / PDF door list. Logged without personal data.
  */
 import { Router } from "express";
 import { z } from "zod";
 import { requireAdmin, requireAuth } from "../middleware/auth.js";
 import { authorizeOwnership } from "../middleware/authorize.js";
 import { validated } from "../middleware/validate.js";
-import { ticketDatabaseLimiter, ticketEmailPreviewLimiter } from "../middleware/rate-limit.js";
+import { ticketDatabaseLimiter, ticketDoorListLimiter, ticketEmailPreviewLimiter } from "../middleware/rate-limit.js";
 import { jsonBody } from "../middleware/json-body.js";
 import { env } from "../config/env.js";
-import { provisionTicketDatabase, tursoPlatformConfig, TursoPlatformError } from "../services/turso-platform.js";
+import { provisionTicketDatabase, readTicketDoorList, tursoPlatformConfig, TursoPlatformError } from "../services/turso-platform.js";
 import { getLogger } from "../../shared/logger.js";
 import { ticketStoreConfigOf } from "../../worker/services/ticket-stores.js";
 import { renderTicketEmailPreview } from "../../worker/templates/ticket-email-preview.js";
@@ -49,6 +54,33 @@ router.post(
     } catch (error) {
       getLogger().warn({ err: error instanceof Error ? error.message : String(error), pageId: req.body.pageId }, "ticket database not provisioned");
       res.status(502).json({ error: error instanceof TursoPlatformError ? error.message : "Turso could not be reached. Try again in a minute." });
+    }
+  }),
+);
+
+const doorListSchema = z.object({ pageId: z.guid(), sectionId: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/) });
+
+router.post(
+  "/tickets/door-list",
+  requireAuth,
+  ticketDoorListLimiter,
+  jsonBody(),
+  authorizeOwnership,
+  validated(doorListSchema, async (req, res) => {
+    const config = tursoPlatformConfig(env);
+    res.setHeader("Cache-Control", "no-store");
+    if (!config) {
+      res.status(503).json({ error: "Ticket databases are not set up on this editor (TURSO_PLATFORM_API_TOKEN and TURSO_ORG)." });
+      return;
+    }
+    try {
+      const tickets = await readTicketDoorList(req.body.pageId, req.body.sectionId, config);
+      getLogger().info({ pageId: req.body.pageId, sectionId: req.body.sectionId, userId: req.user?.id, tickets: tickets.length }, "ticket door list exported");
+      res.json({ tickets });
+    } catch (error) {
+      const status = error instanceof TursoPlatformError && error.status === 404 ? 404 : 502;
+      getLogger().warn({ err: error instanceof Error ? error.message : String(error), pageId: req.body.pageId }, "ticket door list not read");
+      res.status(status).json({ error: error instanceof TursoPlatformError ? error.message : "The ticket database could not be reached. Try again in a minute." });
     }
   }),
 );
