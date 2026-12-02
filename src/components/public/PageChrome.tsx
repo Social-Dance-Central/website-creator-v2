@@ -137,7 +137,10 @@ export function PageChrome({
       // Portalled UI (e.g. the Schedule session popup) mounts inside this element
       // so it inherits the theme variables and fonts below.
       data-theme-root
-      className="min-h-screen"
+      // A full-height column whose <main> grows, so a short page (a lone form, an
+      // empty sub-page) keeps its footer at the bottom of the screen instead of
+      // leaving a band of bare page background under it.
+      className="min-h-screen flex flex-col"
       style={{
         overflowX: "clip",
         backgroundColor: toCSS(colors.background),
@@ -194,7 +197,7 @@ export function PageChrome({
         />
       )}
 
-      <main>{mainChildren}</main>
+      <main className="grow">{mainChildren}</main>
 
       {afterMain}
 
