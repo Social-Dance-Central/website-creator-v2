@@ -12,6 +12,7 @@ import {
   exportSectionsToJson,
   parseSectionsFromJson,
 } from "@/lib/section-transfer";
+import { withUniqueBackendIds } from "@/lib/editor/section-backend-ids";
 import { MAX_SECTIONS } from "@/constants/limits";
 import { assignToPageNodePatch } from "@/lib/page-nodes";
 import { useUIStore } from "@/store";
@@ -83,10 +84,12 @@ export function useSectionListActions(storeApi: EditorStoreApi, pageId: string) 
           );
           return;
         }
+        // An imported poll/survey whose backend id a section on the page already uses gets
+        // its own (after the de-dup above, which compares content including that id).
         storeApi.getState().updatePage({
           sections: [
             ...existing,
-            ...accepted.map((s, i) => ({ ...s, sort_order: existing.length + i })),
+            ...withUniqueBackendIds(accepted, existing).map((s, i) => ({ ...s, sort_order: existing.length + i })),
           ],
         });
         // TODO(i18n): plural — pluralize() nouns stay English (format.ts helper).

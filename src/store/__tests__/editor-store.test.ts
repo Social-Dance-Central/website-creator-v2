@@ -341,6 +341,33 @@ describe("editor-store", () => {
       store.getState().setPage(createTestPage(2));
       expect(store.getState().duplicateSection("missing")).toBeNull();
     });
+
+    it("gives a duplicated quiz question and survey their own festival-backend ids", () => {
+      const store = createEditorStore();
+      const base = { show: true, layout: "card" as const };
+      store.getState().setPage({
+        id: "p",
+        owner_id: "o",
+        title: "T",
+        sections: [
+          { ...base, id: "q1", type: "poll", label: "Question 1", sort_order: 0, content: { poll_id: "mascot", question: "Mascot?", options: [{ id: "owl", label: "Owl", points: 5 }] } },
+          { ...base, id: "s1", type: "survey", label: "Feedback", sort_order: 1, content: { survey_id: "feedback", steps: [] } },
+        ],
+      } as Page);
+
+      const pollCopyId = store.getState().duplicateSection("q1");
+      const surveyCopyId = store.getState().duplicateSection("s1");
+      const sections = store.getState().page!.sections!;
+      const pollCopy = sections.find((s) => s.id === pollCopyId)!.content as Record<string, unknown>;
+      const surveyCopy = sections.find((s) => s.id === surveyCopyId)!.content as Record<string, unknown>;
+
+      expect(pollCopy.poll_id).toMatch(/^mascot-[a-z0-9]{6}$/);
+      expect(surveyCopy.survey_id).toMatch(/^feedback-[a-z0-9]{6}$/);
+      // Everything else is copied, and the originals keep their ids (answers stay with them).
+      expect(pollCopy.options).toEqual([{ id: "owl", label: "Owl", points: 5 }]);
+      expect((sections.find((s) => s.id === "q1")!.content as Record<string, unknown>).poll_id).toBe("mascot");
+      expect((sections.find((s) => s.id === "s1")!.content as Record<string, unknown>).survey_id).toBe("feedback");
+    });
   });
 
   describe("duplicatePageNode", () => {
@@ -419,6 +446,20 @@ describe("editor-store", () => {
       const ids = sections.map((s) => s.id);
       expect(new Set(ids).size).toBe(ids.length); // all unique
       expect(newId).not.toBe("node-1");
+    });
+
+    it("gives a quiz question on the copied sub-page its own festival-backend id", () => {
+      const store = createEditorStore();
+      const page = createPageWithSubPage();
+      page.sections![1] = { ...page.sections![1]!, type: "poll", content: { poll_id: "quiz-1", options: [] } } as Section;
+      store.getState().setPage(page);
+      const newId = store.getState().duplicatePageNode("node-1");
+      const pollIds = store.getState().page!.sections!
+        .filter((s) => s.type === "poll")
+        .map((s) => ({ copy: s.hidden_parent_id === newId, pollId: (s.content as Record<string, unknown>).poll_id }));
+      expect(pollIds).toHaveLength(2);
+      expect(pollIds.find((p) => !p.copy)?.pollId).toBe("quiz-1");
+      expect(pollIds.find((p) => p.copy)?.pollId).toMatch(/^quiz-1-[a-z0-9]{6}$/);
     });
 
     it("inserts the copied block right after the original node and re-indexes sort_order", () => {

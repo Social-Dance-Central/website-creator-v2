@@ -52,6 +52,7 @@ import {
   yMapToSection,
 } from "@/lib/editor/yjs/page-ydoc";
 import { normalizePageForYDoc } from "@/lib/editor/yjs/page-normalization";
+import { withUniqueBackendIds } from "@/lib/editor/section-backend-ids";
 import { createMaterializer } from "@/lib/editor/yjs/materialize";
 import {
   createCollabProvider,
@@ -397,9 +398,15 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
         const idx = findIndex(sectionId);
         if (idx === -1) return null;
         let newId: string | null = null;
+        const pageSections = get().page?.sections;
         doc.transact(() => {
           const original = yMapToSection(ysections.get(idx));
-          const copy = JSON.parse(JSON.stringify(original)) as Section;
+          // A poll/survey copy gets its own backend id: sharing the original's would sync
+          // both sections to one festival-backend question on Publish.
+          const [copy = original] = withUniqueBackendIds(
+            [JSON.parse(JSON.stringify(original)) as Section],
+            pageSections,
+          );
           copy.id = crypto.randomUUID();
           copy.label = `${original.label} (copy)`;
           newId = copy.id;
@@ -548,7 +555,16 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
 
         let newNodeId: string | null = null;
         doc.transact(() => {
-          const nodeCopy = JSON.parse(JSON.stringify(original)) as Section;
+          const isAttachedChild = (s: Section) =>
+            s.navigation_mode === "hidden" &&
+            s.hidden_location === "parent" &&
+            s.hidden_parent_id === nodeId;
+          // Every poll/survey copy (the node or its attached sections) gets its own backend
+          // id: sharing the original's would sync both to one festival-backend question.
+          const [nodeCopy = original, ...childCopies] = withUniqueBackendIds(
+            [original, ...sections.filter(isAttachedChild)].map((s) => JSON.parse(JSON.stringify(s)) as Section),
+            sections,
+          );
           nodeCopy.id = crypto.randomUUID();
           nodeCopy.label = `${original.label} (copy)`;
           newNodeId = nodeCopy.id;
@@ -559,16 +575,10 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
             nodeCopy.page_slug = makeUniquePageSlug(original.page_slug, taken);
           }
 
-          const isAttachedChild = (s: Section) =>
-            s.navigation_mode === "hidden" &&
-            s.hidden_location === "parent" &&
-            s.hidden_parent_id === nodeId;
-          const childCopies = sections.filter(isAttachedChild).map((child) => {
-            const copy = JSON.parse(JSON.stringify(child)) as Section;
+          for (const copy of childCopies) {
             copy.id = crypto.randomUUID();
             copy.hidden_parent_id = nodeCopy.id;
-            return copy;
-          });
+          }
 
           // Slot the copies after the original node without renumbering any
           // existing map, which would race a concurrent reorder.

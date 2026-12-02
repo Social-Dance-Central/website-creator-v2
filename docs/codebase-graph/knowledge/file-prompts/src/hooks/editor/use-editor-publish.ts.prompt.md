@@ -4,12 +4,28 @@
 ```json
 {
   "path": "src/hooks/editor/use-editor-publish.ts",
-  "purpose": "Coordinate safe publish (collab sync barrier + server flush), export only a current projection, surface the worker's sanitized actionable outcome, and after a successful publish push each points-pool section's trusted option weights to the festival backend through the organizer API (skipped with a note when no organizer is signed in); after publish it also pushes each survey section (points, open, definition) to the festival backend via saveSurvey.",
+  "purpose": "Coordinate safe publish (collab sync barrier + server flush), export only a current projection, surface the worker's sanitized actionable outcome once per publish job, and after a successful publish push the published snapshot's points-pool weights/questions and surveys to the festival backend through the organizer API (refused with a toast naming the sections when two share a backend id; skipped with a note when no organizer is signed in).",
   "confidence": "verified",
-  "reviewed_hash": "d38748793cb7",
+  "reviewed_hash": "2ea7e32ff872",
   "symbols": {
+    "refuseSharedIds": {
+      "purpose": "Toasts an error naming the sections and returns true when two poll (or survey) sections share one backend id, so the sync for that type is skipped.",
+      "confidence": "verified"
+    },
+    "snapshotBackendSections": {
+      "purpose": "Deep copies of the page's poll and survey sections, taken just before startExport, that the post-publish syncs read.",
+      "confidence": "verified"
+    },
+    "syncPollPoints": {
+      "purpose": "Pushes each published pool's option weights (savePollOptions) and question settings (savePollQuestion) to the festival backend; refuses shared ids, skips with a note when signed out.",
+      "confidence": "verified"
+    },
+    "syncSurveys": {
+      "purpose": "Pushes each published survey (points, open, definition) via saveSurvey; same refusal and sign-in gate.",
+      "confidence": "verified"
+    },
     "useEditorPublish": {
-      "purpose": "Coordinate the sync barrier and server flush before export, the publishing busy state, sanitized outcome notifications, and the post-publish points-pool sync (savePollOptions + savePollQuestion per pool).",
+      "purpose": "Coordinate the sync barrier and server flush before export, the publishing busy state, and — once per publish job — the outcome toast and the post-publish poll/survey syncs from the published snapshot.",
       "confidence": "verified"
     }
   },
@@ -26,7 +42,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-editor-publish.ts" language="ts" blast_radius="medium" current_hash="d38748793cb7" review_status="verified">
+<file_context path="src/hooks/editor/use-editor-publish.ts" language="ts" blast_radius="medium" current_hash="2ea7e32ff872" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -38,7 +54,11 @@
 <!-- AUTO:BEGIN owns -->
 - [fn] flushCollabProjection — C4b publish barrier: force the collab SERVER to flush the live authoritative Y.Doc and project it → normalized rows BEFORE export reads them. [docstring]
 - [fn] describeFlushFailure — Human-readable toast description for a failed publish flush. [docstring]
-- [fn] useEditorPublish (exported) — Coordinate the sync barrier and server flush before export, the publishing busy state, sanitized outcome notifications, and the post-publish points-pool sync (savePollOptions + savePollQuestion per pool). [verified]
+- [fn] snapshotBackendSections — Deep copies of the page's poll and survey sections, taken just before startExport, that the post-publish syncs read. [verified]
+- [fn] refuseSharedIds — Toasts an error naming the sections and returns true when two poll (or survey) sections share one backend id, so the sync for that type is skipped. [verified]
+- [fn] syncPollPoints — Pushes each published pool's option weights (savePollOptions) and question settings (savePollQuestion) to the festival backend; refuses shared ids, skips with a note when signed out. [verified]
+- [fn] syncSurveys — Pushes each published survey (points, open, definition) via saveSurvey; same refusal and sign-in gate. [verified]
+- [fn] useEditorPublish (exported) — Coordinate the sync barrier and server flush before export, the publishing busy state, and — once per publish job — the outcome toast and the post-publish poll/survey syncs from the published snapshot. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -48,6 +68,7 @@
 - -> src/hooks/editor/use-festival-organizer.ts::useFestivalOrganizer (calls, medium)
 - -> src/lib/editor/organizer-errors.ts::organizerErrorMessage (calls, medium)
 - -> src/lib/editor/poll-options-sync.ts::collectPollOptionSyncs (calls, medium)
+- -> src/lib/editor/section-backend-ids.ts::duplicateBackendIds (calls, medium)
 - -> src/lib/editor/survey-sync.ts::collectSurveySyncs (calls, medium)
 - -> src/lib/editor/yjs/collab-url.ts::resolveCollabHttpUrl (calls, medium)
 - -> src/lib/operation-timeout.ts::awaitWithSignal (calls, medium)
@@ -62,6 +83,7 @@
 - -> src/i18n/i18n.ts (imports, medium)
 - -> src/lib/editor/organizer-errors.ts (imports, medium)
 - -> src/lib/editor/poll-options-sync.ts (imports, medium)
+- -> src/lib/editor/section-backend-ids.ts (imports, medium)
 - -> src/lib/editor/survey-sync.ts (imports, medium)
 - -> src/lib/editor/yjs/collab-url.ts (imports, medium)
 - -> src/lib/operation-timeout.ts (imports, medium)
@@ -71,6 +93,7 @@
 - -> src/store/editor-store.shared.ts (imports, medium)
 - -> src/store/editor-store.ts (imports, medium)
 - -> src/store/ui-store.ts (imports, medium)
+- -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -95,6 +118,9 @@
 There is no save step: publishing waits for the collab barrier, flushes the server projection and only then exports. Reuse one export hook for starting and monitoring; expose its pause/error/Check again state to the layout without starting a second job.
 - Require both the provider's live `synced` bit and connected/sticky status, zero pending changes, healthy durability, and a known authority epoch. Revalidate page id, authority epoch, and every sync predicate after protected-repository work and again after the server flush; do not require Page object identity because synchronized collaborator edits legitimately re-materialize it. Protected-repository queries share one 15-second signal; the server flush gets its OWN 60-second signal (`COLLAB_FLUSH_TIMEOUT_MS`) because the collab server reads + projects the whole page under 30-second operation deadlines and large gallery pages exceeded a shared 15-second budget, failing publish deterministically. The auth promise is bounded with `awaitWithSignal`. `flushCollabProjection` returns a typed outcome (no-token / timed-out / network / rejected with HTTP status + server `reason`) and the toast description names that cause via `describeFlushFailure`. Pass the server-read repository only as a rolling-deployment hint for the prior export server; current servers independently resolve and validate it.
 - On export status `done` it clears ui-store blogChangedSincePublish (the Blog tab's publish-needed callout).
+- The export outcome (success/failure toast, blog note reset, poll and survey syncs) runs ONCE per publish job: `handlePublish` stores the job's snapshot in `pendingPublishRef` just before `startExport`, and the outcome effect (deps: status, error, jobId) consumes it on `done`/`failed`. A later re-render with status still `done` (organizer sign-in, hourly token refresh) finds it empty. The organizer api/session are read from a ref at that moment, never effect dependencies.
+- The syncs read the snapshot copied right after the flush (this client was fully synced with no pending edits), not `store.getState()` when the job ends, so edits made during the export are not pushed before they are published.
+- Before syncing, two poll (or survey) sections sharing one backend id make that type's sync refuse with an error toast naming them (`duplicateBackendIds`).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

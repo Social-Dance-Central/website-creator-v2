@@ -7,6 +7,7 @@
 import { useCallback } from "react";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
 import { tm, type ManageStringKey } from "@/lib/public/manage-strings";
+import { csvCell } from "@/lib/public/csv";
 import type { Attendee, PointsAward, Ticket } from "@/lib/public/organizer-api";
 
 export { formatRef } from "@/lib/public/attendee-pass";
@@ -376,13 +377,6 @@ export function attendeeSubtitle(attendee: Attendee, tickets: readonly Ticket[],
     ? valid.map((t) => t.pass_kind ?? t.ticket_type ?? text("ticketNumber", { ticket: t.external_id })).join(", ")
     : attendee.ticket_id ? text("ticketNumber", { ticket: attendee.ticket_id }) : "";
   return [ticketText, attendee.email].filter(Boolean).join(" · ") || text("noTicket");
-}
-
-/** One spreadsheet cell: quoted when needed; a leading = + - @ is neutralised so Excel never runs it as a formula. */
-function csvCell(value: string | null | undefined): string {
-  let v = value ?? "";
-  if (/^[=+\-@\t\r]/.test(v)) v = `'${v}`;
-  return /[",\r\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
 }
 
 /** The attendance list as CSV (with a BOM so Excel reads accents): one row per person, in the given order. */

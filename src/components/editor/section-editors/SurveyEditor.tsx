@@ -19,8 +19,11 @@ import { ClipboardList, ListChecks } from "lucide-react";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { ChromeItemList } from "@/components/editor/shared/ChromeItemList";
 import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
+import { PanelCallout } from "@/components/editor/shared/PanelCallout";
 import { PanelNote } from "@/components/editor/shared/PanelNote";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { freshBackendId, randomId, uniqueSlugId } from "@/lib/editor/section-backend-ids";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
@@ -28,6 +31,8 @@ interface SurveyEditorProps {
   sectionId: string;
   content: Record<string, unknown>;
   onContentChange: (updates: Record<string, unknown>) => void;
+  /** `survey_id`s of the page's other survey sections. */
+  backendIdsInUse?: readonly string[];
 }
 
 type Raw = Record<string, unknown>;
@@ -52,30 +57,11 @@ const SCALE_OPTIONS: { value: string; label: string }[] = [
 
 const NO_CONDITION = "__always";
 
-function slugify(text: string): string {
-  return text
-    .normalize("NFKD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 48);
-}
+const NO_IDS: readonly string[] = [];
 
-function randomId(prefix: string): string {
-  return `${prefix}-${Math.random().toString(36).slice(2, 8)}`;
-}
-
-/** A slug unique among `taken`; a random id when the text has no slug. */
+/** A slug of at most 48 characters unique among `taken`; a random id when the text has no slug. */
 function uniqueId(text: string, taken: readonly string[], prefix: string): string {
-  const base = slugify(text);
-  if (!base) return randomId(prefix);
-  if (!taken.includes(base)) return base;
-  for (let n = 2; n < 1000; n += 1) {
-    const candidate = `${base}-${String(n)}`;
-    if (!taken.includes(candidate)) return candidate;
-  }
-  return randomId(prefix);
+  return uniqueSlugId(text, taken, prefix, 48);
 }
 
 function asRecords(value: unknown): Raw[] {
@@ -277,7 +263,7 @@ function QuestionFields({ question, earlier, allIds, onPatch }: {
   );
 }
 
-export default function SurveyEditor({ content, onContentChange }: SurveyEditorProps) {
+export default function SurveyEditor({ content, onContentChange, backendIdsInUse = NO_IDS }: SurveyEditorProps) {
   const surveyId = str(content.survey_id);
   const title = str(content.title);
   const steps = asRecords(content.steps);
@@ -287,10 +273,14 @@ export default function SurveyEditor({ content, onContentChange }: SurveyEditorP
   const questions = step ? asRecords(step.questions) : [];
   const allQuestionIds = steps.flatMap((s) => asRecords(s.questions).map((q) => str(q.id))).filter(Boolean);
 
-  // Every survey needs a stable id so submissions can be stored against it.
+  // Every survey needs a stable id so submissions can be stored against it — one no other
+  // survey on the page uses, or both would sync to the same backend survey on Publish.
   useEffect(() => {
-    if (!surveyId) onContentChange({ survey_id: title ? uniqueId(title, [], "survey") : randomId("survey") });
-  }, [surveyId, title, onContentChange]);
+    if (!surveyId) onContentChange({ survey_id: title ? uniqueId(title, backendIdsInUse, "survey") : randomId("survey") });
+  }, [surveyId, title, onContentChange, backendIdsInUse]);
+  // A page saved before copies got their own id can still hold two surveys with one id;
+  // Publish refuses to sync them until one of them gets a new id here.
+  const sharesId = surveyId.trim() !== "" && backendIdsInUse.includes(surveyId.trim());
 
   const saveSteps = (next: Raw[]) => { onContentChange({ steps: next }); };
   const patchStep = (index: number, patch: Raw) => { saveSteps(steps.map((s, i) => (i === index ? { ...s, ...patch } : s))); };
@@ -320,6 +310,23 @@ export default function SurveyEditor({ content, onContentChange }: SurveyEditorP
 
   return (
     <div className="space-y-3">
+      {sharesId && (
+        <PanelCallout tone="danger" lead="Another survey on this page uses the same id">
+          <p>
+            On Publish both would save to one survey in the festival app, so Publish skips the
+            surveys until each one has its own id. Answers already given stay with the other
+            survey.
+          </p>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => { onContentChange({ survey_id: freshBackendId(surveyId, backendIdsInUse, "survey") }); }}
+          >
+            Give this survey its own id
+          </Button>
+        </PanelCallout>
+      )}
       <FieldRow label="Introduction heading">
         <Input value={title} onChange={(e) => { onContentChange({ title: e.target.value }); }} placeholder="Help us shape the next chapter!" />
       </FieldRow>

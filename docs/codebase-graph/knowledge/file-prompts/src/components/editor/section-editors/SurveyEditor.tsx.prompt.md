@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/section-editors/SurveyEditor.tsx",
-  "purpose": "Editor for the survey section: intro/closing texts, team points per submission, accepting answers, reward message, steps (reorderable) and the selected step's questions (type, required, options/rows one per line with ids kept by position, Other, max, scale, N/A, show-only-if condition). Ids are stable slugs.",
+  "purpose": "Editor for the survey section: intro/closing texts, team points per submission, accepting answers, reward message, steps (reorderable) and the selected step's questions (type, required, options/rows one per line with ids kept by position, Other, max, scale, N/A, show-only-if condition). Ids are stable slugs; the survey_id is unique among the page's other surveys, with a warning and fresh-id button when one is shared.",
   "confidence": "heuristic",
-  "reviewed_hash": "8a47fd159b8c",
+  "reviewed_hash": "fb1ed5416da6",
   "symbols": {
     "asRecords": {
       "purpose": "Keeps only plain-object entries of an unknown array.",
@@ -32,24 +32,16 @@
       "purpose": "The per-question controls: label, type, required, options/rows, Other, max, scale, N/A and the show-only-if condition.",
       "confidence": "verified"
     },
-    "randomId": {
-      "purpose": "Random fallback id with a prefix.",
-      "confidence": "verified"
-    },
-    "slugify": {
-      "purpose": "Lowercase accent-free slug of a text, used for stable ids.",
-      "confidence": "verified"
-    },
     "str": {
       "purpose": "Reads a string or returns an empty string.",
       "confidence": "verified"
     },
     "SurveyEditor": {
-      "purpose": "The survey section editor panel (assigns the survey_id once).",
+      "purpose": "The survey section editor panel: assigns a survey_id not used by the page's other surveys (backendIdsInUse) once, and shows a danger callout with a fresh-id button when its survey_id is shared.",
       "confidence": "verified"
     },
     "uniqueId": {
-      "purpose": "Slug of the text unique among taken ids, else a random id.",
+      "purpose": "A 48-character-max slug of the text unique among taken ids, else a random id (uniqueSlugId from section-backend-ids).",
       "confidence": "verified"
     }
   },
@@ -59,7 +51,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/SurveyEditor.tsx" language="tsx" blast_radius="medium" current_hash="8a47fd159b8c" review_status="verified">
+<file_context path="src/components/editor/section-editors/SurveyEditor.tsx" language="tsx" blast_radius="medium" current_hash="fb1ed5416da6" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -68,9 +60,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] slugify — Lowercase accent-free slug of a text, used for stable ids. [verified]
-- [fn] randomId — Random fallback id with a prefix. [verified]
-- [fn] uniqueId — Slug of the text unique among taken ids, else a random id. [verified]
+- [fn] uniqueId — A 48-character-max slug of the text unique among taken ids, else a random id (uniqueSlugId from section-backend-ids). [verified]
 - [fn] asRecords — Keeps only plain-object entries of an unknown array. [verified]
 - [fn] str — Reads a string or returns an empty string. [verified]
 - [fn] clampPoints — Coerces points to an integer in 0-1000 (default 1). [verified]
@@ -78,7 +68,7 @@
 - [fn] choicesToLines — Joins option or row labels one per line for the textarea. [verified]
 - [fn] LinesField — A textarea edited as lines and committed on blur. [verified]
 - [fn] QuestionFields — The per-question controls: label, type, required, options/rows, Other, max, scale, N/A and the show-only-if condition. [verified]
-- [fn] SurveyEditor (exported) — The survey section editor panel (assigns the survey_id once). [verified]
+- [fn] SurveyEditor (exported) — The survey section editor panel: assigns a survey_id not used by the page's other surveys (backendIdsInUse) once, and shows a danger callout with a fresh-id button when its survey_id is shared. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -87,7 +77,9 @@
 - -> src/components/editor/shared/ChromeItemList.tsx::ChromeItemList (calls, medium)
 - -> src/components/editor/shared/ChromeSwitchRow.tsx::ChromeSwitchRow (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
+- -> src/components/editor/shared/PanelCallout.tsx::PanelCallout (calls, medium)
 - -> src/components/editor/shared/PanelNote.tsx::PanelNote (calls, medium)
+- -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
 - -> src/components/ui/select.tsx::Select (calls, medium)
 - -> src/components/ui/select.tsx::SelectContent (calls, medium)
@@ -95,13 +87,19 @@
 - -> src/components/ui/select.tsx::SelectTrigger (calls, medium)
 - -> src/components/ui/select.tsx::SelectValue (calls, medium)
 - -> src/components/ui/textarea.tsx::Textarea (calls, medium)
+- -> src/lib/editor/section-backend-ids.ts::freshBackendId (calls, medium)
+- -> src/lib/editor/section-backend-ids.ts::randomId (calls, medium)
+- -> src/lib/editor/section-backend-ids.ts::uniqueSlugId (calls, medium)
 - -> src/components/editor/shared/ChromeItemList.tsx (imports, medium)
 - -> src/components/editor/shared/ChromeSwitchRow.tsx (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
+- -> src/components/editor/shared/PanelCallout.tsx (imports, medium)
 - -> src/components/editor/shared/PanelNote.tsx (imports, medium)
+- -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/select.tsx (imports, medium)
 - -> src/components/ui/textarea.tsx (imports, medium)
+- -> src/lib/editor/section-backend-ids.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -120,6 +118,8 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Ids come from `src/lib/editor/section-backend-ids.ts` (`uniqueSlugId` capped at 48, `randomId`, `freshBackendId`); do not reintroduce a local slug helper.
+- The survey_id is assigned once (when empty); only the shared-id button reassigns it.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -130,7 +130,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-No direct test imports detected; transitive coverage is not measured here.
+- src/components/editor/section-editors/__tests__/PollSurveyEditorIds.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

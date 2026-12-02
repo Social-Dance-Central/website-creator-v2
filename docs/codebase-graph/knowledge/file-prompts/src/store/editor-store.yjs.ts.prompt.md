@@ -6,7 +6,7 @@
   "path": "src/store/editor-store.yjs.ts",
   "purpose": "Y.Doc-backed editor store with stable CRDT mutations, lifecycle-safe provider generations, durable offline recovery, undo, sync health, and presence.",
   "confidence": "verified",
-  "reviewed_hash": "65213acd7e4c",
+  "reviewed_hash": "e334f24b382a",
   "symbols": {
     "authorityEpoch": {
       "purpose": "Read and validate the current collaboration authority generation carried inside a Y.Doc.",
@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/editor-store.yjs.ts" language="ts" blast_radius="medium" current_hash="65213acd7e4c" review_status="verified">
+<file_context path="src/store/editor-store.yjs.ts" language="ts" blast_radius="medium" current_hash="e334f24b382a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -68,6 +68,7 @@ The editor's only store. A Y.Doc is authoritative for the edited page; a plain Z
 - -> server/shared/page-ydoc.ts::structuredRecordToYMap (calls, medium)
 - -> server/shared/page-ydoc.ts::syncStructuredMap (calls, medium)
 - -> server/shared/record.ts::isRecord (calls, medium)
+- -> src/lib/editor/section-backend-ids.ts::withUniqueBackendIds (calls, medium)
 - -> src/lib/editor/yjs/collab-provider.ts (calls, medium)
 - -> src/lib/editor/yjs/collab-provider.ts::createCollabProvider (calls, medium)
 - -> src/lib/editor/yjs/collab-provider.ts::fetchCollabSession (calls, medium)
@@ -98,13 +99,12 @@ The editor's only store. A Y.Doc is authoritative for the edited page; a plain Z
 - -> src/constants/defaults.ts (imports, medium)
 - -> src/constants/limits.ts (imports, medium)
 - -> src/constants/section-types.ts (imports, medium)
+- -> src/lib/editor/section-backend-ids.ts (imports, medium)
 - -> src/lib/editor/yjs/collab-provider.ts (imports, medium)
 - -> src/lib/editor/yjs/materialize.ts (imports, medium)
 - -> src/lib/editor/yjs/offline-update-store.ts (imports, medium)
 - -> src/lib/editor/yjs/page-normalization.ts (imports, medium)
-- -> src/lib/editor/yjs/page-ydoc.ts (imports, medium)
-- -> src/lib/page-nodes.ts (imports, medium)
-- …and 5 more — query the graph parts for the full list
+- …and 7 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -139,6 +139,7 @@ The editor's only store. A Y.Doc is authoritative for the edited page; a plain Z
 - Whole-section maintenance preserves survivor `sort_order` registers whenever their relative order is unchanged, allocating fractional ranks only to new maps. Only an explicit change in survivor order may rewrite those registers.
 - Nested array field updates preserve internal item-order registers; ordinary item edits must not emit competing reorder operations.
 - Presence (C4d) flows one-way: `createCollabProvider`'s `onPresenceChange` (derived from Yjs Awareness) writes straight into `collab.presence` via `setCollab` — this store never mutates Awareness state itself beyond the one-time identity write `createCollabProvider` makes from the `user` option.
+- `duplicateSection` and `duplicatePageNode` run their copies through `withUniqueBackendIds` (`src/lib/editor/section-backend-ids.ts`), so a copied poll/survey never shares the original's festival-backend id; the original keeps its id.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

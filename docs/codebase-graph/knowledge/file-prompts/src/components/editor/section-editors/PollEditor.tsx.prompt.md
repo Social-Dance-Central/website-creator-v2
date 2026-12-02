@@ -4,32 +4,20 @@
 ```json
 {
   "path": "src/components/editor/section-editors/PollEditor.tsx",
-  "purpose": "Editor for the app-only points-pool section (type 'poll'): question and answer type — Quiz (per-option points + team bonuses), Vote (per-option team that can't vote for it, points for voting, default 0) or Free text (points for answering, placeholder) — plus an optional explanation shown after answering. Stable slug ids frozen once set; all weights/teams are pushed to the festival backend on Publish.",
+  "purpose": "Editor for the app-only points-pool section (type 'poll'): question and answer type — Quiz (per-option points + team bonuses), Vote (per-option team that can't vote for it, points for voting, default 0) or Free text (points for answering, placeholder) — plus an optional explanation shown after answering. Stable slug ids frozen once set (the poll_id unique among the page's other pools); warns, with a button that assigns a fresh id, when another pool on the page shares its poll_id. All weights/teams are pushed to the festival backend on Publish.",
   "confidence": "verified",
-  "reviewed_hash": "07806ab08a1d",
+  "reviewed_hash": "f49bcada9bae",
   "symbols": {
     "clampPoints": {
       "purpose": "Coerces a points value to an integer in 0-1000 (non-numbers become 0).",
       "confidence": "verified"
     },
     "PollEditor": {
-      "purpose": "Default export. Edits the pool's heading, question and option list (add/remove/reorder via ChromeItemList): each option's label, base points and per-team bonus rows, auto-assigning a stable poll_id and per-option slug ids.",
-      "confidence": "verified"
-    },
-    "randomId": {
-      "purpose": "A short random id with the given prefix, used when a label yields no slug.",
+      "purpose": "Default export. Edits the pool's heading, question and option list (add/remove/reorder via ChromeItemList): each option's label, base points and per-team bonus rows, auto-assigning a poll_id not used by the page's other pools (backendIdsInUse) and per-option slug ids; shows a danger callout with a fresh-id button when its poll_id is shared.",
       "confidence": "verified"
     },
     "readTeamBonuses": {
       "purpose": "Reads an option's team_bonuses array into {team, points} rows, tolerating malformed entries.",
-      "confidence": "verified"
-    },
-    "slugify": {
-      "purpose": "A URL/answer-key-safe slug: lowercase, accents stripped, non-alphanumerics to '-', capped at 60 chars.",
-      "confidence": "verified"
-    },
-    "uniqueId": {
-      "purpose": "A slug unique among `taken`; falls back to a random id when the text has no slug.",
       "confidence": "verified"
     }
   },
@@ -39,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/PollEditor.tsx" language="tsx" blast_radius="medium" current_hash="07806ab08a1d" review_status="verified">
+<file_context path="src/components/editor/section-editors/PollEditor.tsx" language="tsx" blast_radius="medium" current_hash="f49bcada9bae" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -48,12 +36,9 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] slugify — A URL/answer-key-safe slug: lowercase, accents stripped, non-alphanumerics to '-', capped at 60 chars. [verified]
-- [fn] randomId — A short random id with the given prefix, used when a label yields no slug. [verified]
-- [fn] uniqueId — A slug unique among `taken`; falls back to a random id when the text has no slug. [verified]
 - [fn] clampPoints — Coerces a points value to an integer in 0-1000 (non-numbers become 0). [verified]
 - [fn] readTeamBonuses — Reads an option's team_bonuses array into {team, points} rows, tolerating malformed entries. [verified]
-- [fn] PollEditor (exported) — Default export. Edits the pool's heading, question and option list (add/remove/reorder via ChromeItemList): each option's label, base points and per-team bonus rows, auto-assigning a stable poll_id and per-option slug ids. [verified]
+- [fn] PollEditor (exported) — Default export. Edits the pool's heading, question and option list (add/remove/reorder via ChromeItemList): each option's label, base points and per-team bonus rows, auto-assigning a poll_id not used by the page's other pools (backendIdsInUse) and per-option slug ids; shows a danger callout with a fresh-id button when its poll_id is shared. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -62,13 +47,21 @@
 - -> src/components/editor/shared/ChromeItemList.tsx::ChromeItemList (calls, medium)
 - -> src/components/editor/shared/ChromeSegmented.tsx::ChromeSegmented (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
+- -> src/components/editor/shared/PanelCallout.tsx::PanelCallout (calls, medium)
+- -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
 - -> src/components/ui/textarea.tsx::Textarea (calls, medium)
+- -> src/lib/editor/section-backend-ids.ts::freshBackendId (calls, medium)
+- -> src/lib/editor/section-backend-ids.ts::randomId (calls, medium)
+- -> src/lib/editor/section-backend-ids.ts::uniqueSlugId (calls, medium)
 - -> src/components/editor/shared/ChromeItemList.tsx (imports, medium)
 - -> src/components/editor/shared/ChromeSegmented.tsx (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
+- -> src/components/editor/shared/PanelCallout.tsx (imports, medium)
+- -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/textarea.tsx (imports, medium)
+- -> src/lib/editor/section-backend-ids.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -87,6 +80,8 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Ids come from `src/lib/editor/section-backend-ids.ts` (`uniqueSlugId`, `randomId`, `freshBackendId`); do not reintroduce a local slug helper.
+- The poll_id is assigned once (when empty) and never changed by editing the question; only the shared-id button reassigns it, on the section the organizer opened.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -97,7 +92,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-No direct test imports detected; transitive coverage is not measured here.
+- src/components/editor/section-editors/__tests__/PollSurveyEditorIds.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

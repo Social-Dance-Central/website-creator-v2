@@ -14,6 +14,7 @@ import { LanguageFlag } from "@/lib/public/LanguageFlag";
 import { sectionContentSummary } from "@/lib/editor/panel-summaries";
 import { scheduleFromSections } from "@/lib/public/schedule";
 import { resolveAppConfig } from "@/lib/public/app-config";
+import { backendIdsInUse } from "@/lib/editor/section-backend-ids";
 import { i18nextEditor } from "@/i18n/i18n";
 import type { Language } from "@/lib/public/languages";
 import type { Page, Section } from "@/types";
@@ -76,6 +77,7 @@ export function buildContentGroup({
         }))}
         schedule={section.type === "session_list" ? scheduleFromSections(page.sections, { ...resolveAppConfig(page), language: page.default_language }) : undefined}
         emailPage={section.type === "ticket_store" ? ticketEmailPageFields(page) : undefined}
+        backendIdsInUse={section.type === "poll" || section.type === "survey" ? backendIdsInUse(page.sections, section.type, section.id) : undefined}
       />
     </PanelGroup>
   );

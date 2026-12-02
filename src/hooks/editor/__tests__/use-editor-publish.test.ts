@@ -32,7 +32,12 @@ vi.mock("@/lib/supabase/queries", () => ({
   getPageGithubRepository: mockGetRepository,
 }));
 vi.mock("@/lib/supabase/client", () => ({ getSupabaseClient: vi.fn() }));
-vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn(), message: vi.fn() } }));
+// The festival organizer the post-publish syncs push to (signed out unless a test signs in).
+const { organizer } = vi.hoisted(() => ({
+  organizer: { current: { backend: null, api: null, session: null } as Record<string, unknown> },
+}));
+vi.mock("../use-festival-organizer", () => ({ useFestivalOrganizer: () => organizer.current }));
 
 import { useEditorPublish } from "../use-editor-publish";
 import { createYjsEditorStore } from "@/store/editor-store.yjs";
@@ -41,7 +46,7 @@ import { useAuthStore } from "@/store/auth-store";
 import { useUIStore } from "@/store/ui-store";
 import type { UseExportResult } from "../use-export";
 import type { CollabStatus } from "@/store/editor-store.shared";
-import type { Page } from "@/types";
+import type { Page, Section } from "@/types";
 
 let exportState: UseExportResult;
 
@@ -70,9 +75,52 @@ function makeStore(status: CollabStatus) {
   return store;
 }
 
+/** A fully synced store whose page holds `sections`. */
+function makeStoreWith(sections: Section[]) {
+  const store = makeStore("synced");
+  store.getState().setPage({ id: "p", owner_id: "owner", title: "Page", sections, github_repo_name: "site" } satisfies Page);
+  return store;
+}
+
+const POLL: Section = {
+  id: "q1",
+  type: "poll",
+  label: "Question 1",
+  show: true,
+  sort_order: 0,
+  layout: "card",
+  content: { poll_id: "mascot", question: "Mascot?", options: [{ id: "owl", label: "Owl", points: 5 }] },
+} as Section;
+const SURVEY: Section = {
+  id: "s1",
+  type: "survey",
+  label: "Feedback",
+  show: true,
+  sort_order: 1,
+  layout: "card",
+  content: { survey_id: "feedback", points: 2, steps: [] },
+} as Section;
+
+function signIn() {
+  const api = {
+    savePollOptions: vi.fn().mockResolvedValue(undefined),
+    savePollQuestion: vi.fn().mockResolvedValue(undefined),
+    saveSurvey: vi.fn().mockResolvedValue(undefined),
+  };
+  organizer.current = { backend: null, api, session: { accessToken: "organizer-1" } };
+  return api;
+}
+
+/** The export reaching a terminal status, as useExport reports it. */
+function finishExport(status: "done" | "failed", jobId: string, rerender: () => void, error: string | null = null) {
+  exportState = { ...exportState, status, jobId, result: status === "done" ? {} : null, error };
+  rerender();
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
-  exportState = { startExport: vi.fn().mockResolvedValue(undefined), isExporting: false, status: "idle", result: null, error: null, jobId: null, isMonitoringPaused: false, checkAgain: vi.fn() };
+  organizer.current = { backend: null, api: null, session: null };
+  exportState ={ startExport: vi.fn().mockResolvedValue(undefined), isExporting: false, status: "idle", result: null, error: null, jobId: null, isMonitoringPaused: false, checkAgain: vi.fn() };
   mockExport.mockImplementation(() => exportState);
   mockFlushRepository.mockResolvedValue(undefined);
   mockGetRepository.mockResolvedValue("server-site");
@@ -376,11 +424,11 @@ describe("useEditorPublish — C4b barrier", () => {
     });
   });
 
-  it("shows the success toast with no download action", () => {
+  it("shows the success toast with no download action", async () => {
     const store = makeStore("synced");
-    const { rerender } = renderHook(() => useEditorPublish(store));
-    exportState = { ...exportState, status: "done", result: {} };
-    rerender();
+    const { result, rerender } = renderHook(() => useEditorPublish(store));
+    await act(async () => { await result.current.handlePublish(); });
+    finishExport("done", "job-1", rerender);
     expect(toast.success).toHaveBeenCalledWith("Published successfully", {
       className: "chrome-publish-toast",
       description: "May take up to 2 min to go live.",
@@ -389,35 +437,148 @@ describe("useEditorPublish — C4b barrier", () => {
     expect(options).not.toHaveProperty("action");
   });
 
-  it("clears the Blog tab's publish-needed note once the site is published", () => {
+  it("clears the Blog tab's publish-needed note once the site is published", async () => {
     useUIStore.setState({ blogChangedSincePublish: true });
     const store = makeStore("synced");
-    const { rerender } = renderHook(() => useEditorPublish(store));
+    const { result, rerender } = renderHook(() => useEditorPublish(store));
+    await act(async () => { await result.current.handlePublish(); });
     expect(useUIStore.getState().blogChangedSincePublish).toBe(true);
-    exportState = { ...exportState, status: "done", result: {} };
-    rerender();
+    finishExport("done", "job-1", rerender);
     expect(useUIStore.getState().blogChangedSincePublish).toBe(false);
   });
 
-  it("reports the worker's safe actionable error for a failed export", () => {
-    exportState = {
-      ...exportState,
-      status: "failed",
-      error: "Publishing is blocked because the configured GitHub repository is public. Make it private and try again.",
-    };
+  it("reports the worker's safe actionable error for a failed export", async () => {
     const store = makeStore("synced");
-    renderHook(() => useEditorPublish(store));
+    const { result, rerender } = renderHook(() => useEditorPublish(store));
+    await act(async () => { await result.current.handlePublish(); });
+    finishExport(
+      "failed",
+      "job-1",
+      rerender,
+      "Publishing is blocked because the configured GitHub repository is public. Make it private and try again.",
+    );
     expect(toast.error).toHaveBeenCalledWith("Publish failed", {
       description: "Publishing is blocked because the configured GitHub repository is public. Make it private and try again.",
     });
   });
 
-  it("keeps the generic failed-export message when the worker has no detail", () => {
-    exportState.status = "failed";
+  it("keeps the generic failed-export message when the worker has no detail", async () => {
     const store = makeStore("synced");
-    renderHook(() => useEditorPublish(store));
+    const { result, rerender } = renderHook(() => useEditorPublish(store));
+    await act(async () => { await result.current.handlePublish(); });
+    finishExport("failed", "job-1", rerender);
     expect(toast.error).toHaveBeenCalledWith("Publish failed", {
       description: "Something went wrong while publishing. Please try again.",
     });
+  });
+});
+
+describe("useEditorPublish — after the export (festival-backend syncs)", () => {
+  it("pushes the published quiz weights and survey once the export is done", async () => {
+    const api = signIn();
+    const store = makeStoreWith([POLL, SURVEY]);
+    const { result, rerender } = renderHook(() => useEditorPublish(store));
+    await act(async () => { await result.current.handlePublish(); });
+    expect(api.savePollOptions).not.toHaveBeenCalled();
+
+    finishExport("done", "job-1", rerender);
+
+    await vi.waitFor(() => { expect(api.saveSurvey).toHaveBeenCalledOnce(); });
+    await vi.waitFor(() => { expect(api.savePollQuestion).toHaveBeenCalledOnce(); });
+    expect(api.savePollOptions).toHaveBeenCalledWith("mascot", [{ optionId: "owl", points: 5, teamPoints: {}, label: "Owl" }]);
+    expect(api.saveSurvey).toHaveBeenCalledWith("feedback", expect.objectContaining({ surveyId: "feedback", points: 2 }));
+  });
+
+  it("does not run again (toast or syncs) when the organizer session changes after the publish", async () => {
+    const api = signIn();
+    const store = makeStoreWith([POLL, SURVEY]);
+    const { result, rerender } = renderHook(() => useEditorPublish(store));
+    await act(async () => { await result.current.handlePublish(); });
+    finishExport("done", "job-1", rerender);
+    await vi.waitFor(() => { expect(api.saveSurvey).toHaveBeenCalledOnce(); });
+    await vi.waitFor(() => { expect(api.savePollQuestion).toHaveBeenCalledOnce(); });
+
+    // Later: an edit that is NOT published, then the hourly token refresh / a new sign-in
+    // under Notifications gives the hook a new organizer session while status stays "done".
+    act(() => {
+      store.getState().updateSectionContent("q1", { options: [{ id: "owl", label: "Owl", points: 99 }] });
+    });
+    organizer.current = { ...organizer.current, session: { accessToken: "organizer-1-refreshed" } };
+    rerender();
+    organizer.current = { ...organizer.current, api: { ...api }, session: { accessToken: "organizer-2" } };
+    rerender();
+    await act(async () => { await Promise.resolve(); });
+
+    expect(api.savePollOptions).toHaveBeenCalledOnce();
+    expect(api.savePollQuestion).toHaveBeenCalledOnce();
+    expect(api.saveSurvey).toHaveBeenCalledOnce();
+    expect(vi.mocked(toast.success).mock.calls.filter(([title]) => title === "Published successfully")).toHaveLength(1);
+  });
+
+  it("syncs the snapshot that was published, not edits made while the export ran", async () => {
+    const api = signIn();
+    const store = makeStoreWith([POLL, SURVEY]);
+    const { result, rerender } = renderHook(() => useEditorPublish(store));
+    await act(async () => { await result.current.handlePublish(); });
+
+    // Edits during the ~2 minute export: not part of the published site.
+    act(() => {
+      store.getState().updateSectionContent("q1", { options: [{ id: "owl", label: "Owl", points: 99 }] });
+      store.getState().updateSectionContent("s1", { points: 50, open: false });
+    });
+    finishExport("done", "job-1", rerender);
+
+    await vi.waitFor(() => { expect(api.saveSurvey).toHaveBeenCalledOnce(); });
+    await vi.waitFor(() => { expect(api.savePollOptions).toHaveBeenCalledOnce(); });
+    expect(api.savePollOptions).toHaveBeenCalledWith("mascot", [{ optionId: "owl", points: 5, teamPoints: {}, label: "Owl" }]);
+    expect(api.saveSurvey).toHaveBeenCalledWith("feedback", expect.objectContaining({ points: 2, open: true }));
+  });
+
+  it("runs once per publish: a second publish syncs again", async () => {
+    const api = signIn();
+    const store = makeStoreWith([POLL]);
+    const { result, rerender } = renderHook(() => useEditorPublish(store));
+    await act(async () => { await result.current.handlePublish(); });
+    finishExport("done", "job-1", rerender);
+    await vi.waitFor(() => { expect(api.savePollQuestion).toHaveBeenCalledOnce(); });
+
+    act(() => { store.getState().updateSectionContent("q1", { options: [{ id: "owl", label: "Owl", points: 7 }] }); });
+    await act(async () => { await result.current.handlePublish(); });
+    finishExport("done", "job-2", rerender);
+
+    await vi.waitFor(() => { expect(api.savePollQuestion).toHaveBeenCalledTimes(2); });
+    expect(api.savePollOptions).toHaveBeenLastCalledWith("mascot", [{ optionId: "owl", points: 7, teamPoints: {}, label: "Owl" }]);
+  });
+
+  it("refuses to sync two quiz questions that share one backend id, naming them", async () => {
+    const api = signIn();
+    const copy = { ...POLL, id: "q2", label: "Question 1 (copy)", sort_order: 2 } as Section;
+    const store = makeStoreWith([POLL, SURVEY, copy]);
+    const { result, rerender } = renderHook(() => useEditorPublish(store));
+    await act(async () => { await result.current.handlePublish(); });
+    finishExport("done", "job-1", rerender);
+
+    await vi.waitFor(() => { expect(api.saveSurvey).toHaveBeenCalledOnce(); });
+    expect(api.savePollOptions).not.toHaveBeenCalled();
+    expect(api.savePollQuestion).not.toHaveBeenCalled();
+    expect(toast.error).toHaveBeenCalledWith("Points pool not activated: two questions share one id", {
+      description: "“Question 1” + “Question 1 (copy)”. Open one of them, choose “Give this question its own id”, then publish again.",
+    });
+  });
+
+  it("refuses to sync two surveys that share one backend id", async () => {
+    const api = signIn();
+    const copy = { ...SURVEY, id: "s2", label: "Feedback (copy)", sort_order: 2 } as Section;
+    const store = makeStoreWith([SURVEY, copy]);
+    const { result, rerender } = renderHook(() => useEditorPublish(store));
+    await act(async () => { await result.current.handlePublish(); });
+    finishExport("done", "job-1", rerender);
+
+    await vi.waitFor(() => {
+      expect(toast.error).toHaveBeenCalledWith("Survey not activated: two surveys share one id", {
+        description: "“Feedback” + “Feedback (copy)”. Open one of them, choose “Give this survey its own id”, then publish again.",
+      });
+    });
+    expect(api.saveSurvey).not.toHaveBeenCalled();
   });
 });

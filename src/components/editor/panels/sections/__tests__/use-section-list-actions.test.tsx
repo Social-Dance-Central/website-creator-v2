@@ -113,6 +113,21 @@ describe("handleImportFile", () => {
     expect(sectionsOf(store).map((s) => s.sort_order)).toEqual([0, 1]);
   });
 
+  it("gives an imported quiz question its own backend id when the page already uses it", async () => {
+    const poll = (label: string, question: string) =>
+      ({ id: label, show: true, type: "poll", label, layout: "card", content: { poll_id: "mascot", question, options: [] } });
+    const [existing] = parseSectionsFromJson(JSON.stringify([poll("Question 1", "Mascot?")]));
+    const store = newStore([existing!]);
+    // Same backend id, different content: not skipped by the de-dup, so it must not share the id.
+    const json = JSON.stringify([poll("Question 2", "Favourite house?")]);
+    const { result } = renderHook(() => useSectionListActions(store, "page-1"));
+    act(() => { result.current.handleImportFile(fileEvent(json)); });
+    await waitFor(() => { expect(toast.success).toHaveBeenCalled(); });
+    const pollIds = sectionsOf(store).map((s) => (s.content as Record<string, unknown>).poll_id);
+    expect(pollIds[0]).toBe("mascot");
+    expect(pollIds[1]).toMatch(/^mascot-[a-z0-9]{6}$/);
+  });
+
   it("skips content that already exists and reports the duplicates", async () => {
     const existing = valid("same");
     const store = newStore(existing);
