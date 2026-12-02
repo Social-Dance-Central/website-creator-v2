@@ -54,7 +54,7 @@ export function platformSetupSteps(mode: TicketMoneyMode, origin: string): Platf
       },
       {
         title: t("Fill in Payments above"),
-        body: t("Who takes the money: Stripe Connect. Platform publishable key: OUR pk_live_… (pk_test_… to test). Connected account: their acct_… id. Fee: 0% and 50 cents per ticket (our €0.50)."),
+        body: t("Who takes the money: Stripe Connect. Connected account: their acct_… id. Fee: 0% and 50 cents per ticket (our €0.50). Nothing else: our publishable key comes from Railway (next step)."),
       },
       {
         title: t("Webhook (once per site)"),
@@ -63,7 +63,7 @@ export function platformSetupSteps(mode: TicketMoneyMode, origin: string): Platf
       },
       {
         title: t("Railway variables on the site's service"),
-        body: t("STRIPE_SECRET_KEY = OUR platform secret key (sk_live_…). STRIPE_WEBHOOK_SECRET = the destination's signing secret (whsec_…, never an sk_ key). RESEND_API_KEY (RESEND_FROM_EMAIL optional). TURSO_AUTH_TOKEN from step 1."),
+        body: t("STRIPE_SECRET_KEY = OUR platform secret key (sk_live_…). STRIPE_PUBLISHABLE_KEY = OUR platform publishable key (pk_live_…; both pk_test_/sk_test_ to test). STRIPE_WEBHOOK_SECRET = the destination's signing secret (whsec_…, never an sk_ key). RESEND_API_KEY (RESEND_FROM_EMAIL optional). TURSO_AUTH_TOKEN from step 1."),
       },
       {
         title: t("Publish and test"),

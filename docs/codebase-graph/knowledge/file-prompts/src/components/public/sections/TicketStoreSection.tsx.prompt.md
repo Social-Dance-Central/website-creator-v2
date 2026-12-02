@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/sections/TicketStoreSection.tsx",
-  "purpose": "Ticket store section (Ticket store plugin, websites + apps): pass cards with price and seats left, quantities, a name/role/optional email form per ticket and buyer details; Pay posts /api/v1/tickets/:id/checkout and mounts Stripe.js embedded checkout in the page (Connect account when set), then shows the session's ticket numbers; reads ?ticket_session= after a bank redirect; Pay is off in the editor preview and without a publishable key.",
+  "purpose": "Ticket store section (Ticket store plugin, websites + apps): pass cards with price and seats left, quantities, a name/role/optional email form per ticket and buyer details; Pay posts /api/v1/tickets/:id/checkout and mounts Stripe.js embedded checkout in the page (Connect account when set), then shows the session's ticket numbers; reads ?ticket_session= after a bank redirect; Pay is off in the editor preview and without a publishable key. The Stripe publishable key: with Connect the one the site's server serves from Railway (STRIPE_PUBLISHABLE_KEY, via the availability call) wins over the page's; with the organizer's own Stripe the page's wins, the server's as fallback.",
   "confidence": "heuristic",
-  "reviewed_hash": "040436bff039",
+  "reviewed_hash": "c4a26bc78faa",
   "symbols": {
     "TicketStoreSection": {
       "purpose": "The section (see file purpose).",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/TicketStoreSection.tsx" language="tsx" blast_radius="medium" current_hash="040436bff039" review_status="verified">
+<file_context path="src/components/public/sections/TicketStoreSection.tsx" language="tsx" blast_radius="medium" current_hash="c4a26bc78faa" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

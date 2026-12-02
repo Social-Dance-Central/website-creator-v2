@@ -86,6 +86,9 @@ describe("Ticket store group", () => {
     fireEvent.change(screen.getByLabelText("Fee %"), { target: { value: "2.5" } });
     expect(updatePage).toHaveBeenLastCalledWith({ ticket_fee_percent: 2.5 });
     expect(screen.getByText(/STRIPE_SECRET_KEY = OUR platform secret key/)).toBeInTheDocument();
+    // The platform's publishable key is a Railway variable (same for every site), not a page field.
+    expect(screen.queryByLabelText(/publishable key/i)).not.toBeInTheDocument();
+    expect(screen.getByText(/goes in the site's Railway variables as STRIPE_PUBLISHABLE_KEY/)).toBeInTheDocument();
   });
 
   it("shows our Stripe Connect setup steps and downloads the organizer's guide", async () => {

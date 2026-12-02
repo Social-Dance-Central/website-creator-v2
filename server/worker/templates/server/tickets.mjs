@@ -5,7 +5,8 @@
 // (PCI DSS SAQ A). The orders and tickets live in the SITE'S OWN Turso database (libSQL),
 // reached over Turso's HTTP API (Hrana `/v2/pipeline`) with plain fetch; this server creates
 // its tables on first use. It is independent of the festival app backend and /manage.
-//  - GET  /api/v1/tickets/:store/availability  what is left of each pass with a capacity;
+//  - GET  /api/v1/tickets/:store/availability  what is left of each pass with a capacity (and the
+//    publishable key from STRIPE_PUBLISHABLE_KEY, when set);
 //  - POST /api/v1/tickets/:store/checkout      validates the order against the BAKED pass
 //    list (names, prices and capacities come from the export, never from the browser),
 //    stores it as pending (one write transaction: the capacity check and the insert are
@@ -255,6 +256,18 @@ export function ensureTicketSchema(deps) {
 }
 
 /** Is the store configured to sell (baked config valid + every secret present)? */
+/**
+ * The Stripe publishable key from the site's Railway variables (STRIPE_PUBLISHABLE_KEY): the
+ * platform's own with Stripe Connect (one for every site, owner 2026-12-02), so a page only
+ * carries the connected account. Public by design (Stripe.js needs it in the browser); only a
+ * pk_live_/pk_test_ value is ever handed out, never anything else from the env.
+ */
+/** @param {Record<string, string | undefined>} env @returns {string} */
+export function ticketPublishableKey(env) {
+  const key = String(env["STRIPE_PUBLISHABLE_KEY"] || "").trim();
+  return /^pk_(live|test)_[A-Za-z0-9]{10,250}$/.test(key) ? key : "";
+}
+
 /** @param {TicketStoreConfig | undefined} store @param {Env} env @returns {boolean} */
 export function ticketStoreReady(store, env) {
   return !!(store && Array.isArray(store.passes) && store.passes.length > 0
@@ -1152,9 +1165,11 @@ app.get("/api/v1/tickets/:store/availability", async function (req, res) {
   if (ticketReadLimited(clientIp(req))) return res.status(429).json({ error: "rate_limited" });
   const store = requestedStore(req);
   if (!store) return res.status(404).json({ error: "not_found" });
-  if (!ticketStoreReady(store, process.env)) return res.json({ ready: false, passes: {} });
+  const key = ticketPublishableKey(process.env);
+  const publishable = key ? { publishableKey: key } : {};
+  if (!ticketStoreReady(store, process.env)) return res.json({ ready: false, passes: {}, ...publishable });
   const left = await ticketAvailability(store, ticketDeps);
-  res.json({ ready: !!left, passes: left || {} });
+  res.json({ ready: !!left, passes: left || {}, ...publishable });
 });
 
 app.post("/api/v1/tickets/:store/checkout", function (req, res, next) {

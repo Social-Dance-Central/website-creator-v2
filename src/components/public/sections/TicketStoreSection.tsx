@@ -110,8 +110,13 @@ export default function TicketStoreSection(props: TicketStoreSectionProps) {
   const currency = toTicketCurrency(props.currency);
   const max = toTicketMax(props.maxTickets);
   const bookingFee = toBookingFee(props.passFees, props.feePercent, props.feeFixed);
-  const publishableKey = isPublishableKey(props.publishableKey) ? props.publishableKey : null;
+  const pageKey = isPublishableKey(props.publishableKey) ? props.publishableKey : null;
+  const [serverKey, setServerKey] = useState<string | null>(null);
   const account = isConnectedAccount(props.account) ? props.account : undefined;
+  // With Stripe Connect the key is the platform's, one for every site: the site's server serves
+  // it from Railway (STRIPE_PUBLISHABLE_KEY) and it wins over anything left on the page. With
+  // the organizer's own Stripe the page's key wins, the server's being the fallback.
+  const publishableKey = account ? serverKey ?? pageKey : pageKey ?? serverKey;
 
   const [left, setLeft] = useState<Record<string, number | null>>({});
   const [ready, setReady] = useState<boolean | null>(null);
@@ -132,6 +137,7 @@ export default function TicketStoreSection(props: TicketStoreSectionProps) {
     const a = await fetchTicketAvailability(storeId);
     if (!a) return;
     setReady(a.ready);
+    setServerKey(a.publishableKey);
     setLeft(a.passes);
   }, [isPreview, storeId]);
 

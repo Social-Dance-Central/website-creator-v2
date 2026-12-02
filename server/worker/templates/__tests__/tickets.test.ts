@@ -47,6 +47,7 @@ interface Summary {
 }
 interface Stmt { sql: string; args?: Json[] }
 interface Block {
+  ticketPublishableKey: (env: Json) => string;
   stripeForm: (params: Json) => string;
   tursoBaseUrl: (env: Json) => string;
   tursoStmt: (sql: string, args?: unknown[]) => Stmt;
@@ -78,7 +79,7 @@ const escapeSource = template.slice(escapeStart, template.indexOf("\n}\n", escap
 const readCapped = template.slice(template.indexOf("// ---READ_CAPPED_START---"), template.indexOf("// ---READ_CAPPED_END---"));
 // eslint-disable-next-line @typescript-eslint/no-implied-eval -- evaluates our own template source, not input
 const block = new Function("createHmac", "timingSafeEqual", "deflateSync", "crc32",
-  `${escapeSource}\n${readCapped}\n${template.slice(start, end)}\nreturn { ticketBookingFee, stripeForm, tursoBaseUrl, tursoStmt, tursoExecute, newTicketNumber, parseTicketOrder, ticketApplicationFee, checkoutSessionParams, startTicketCheckout, ticketAvailability, ticketOrderSummary, verifyStripeSignature, handleStripeEvent, renderTicketEmail, formatTicketAmount, qrPng, ticketStoreReady, TICKET_DANCE_ROLES };`,
+  `${escapeSource}\n${readCapped}\n${template.slice(start, end)}\nreturn { ticketPublishableKey, ticketBookingFee, stripeForm, tursoBaseUrl, tursoStmt, tursoExecute, newTicketNumber, parseTicketOrder, ticketApplicationFee, checkoutSessionParams, startTicketCheckout, ticketAvailability, ticketOrderSummary, verifyStripeSignature, handleStripeEvent, renderTicketEmail, formatTicketAmount, qrPng, ticketStoreReady, TICKET_DANCE_ROLES };`,
 )(createHmac, timingSafeEqual, deflateSync, crc32) as Block;
 
 const TURSO = "https://tickets-fest.aws-eu-west-1.turso.io";
@@ -306,6 +307,15 @@ describe("ticket store: Turso", () => {
     const w = fakeWorld();
     const r = await block.tursoExecute({ ...w.deps, env: { ...env, TURSO_AUTH_TOKEN: "wrong" } }, [block.tursoStmt("SELECT 1")]);
     expect(r).toEqual({ ok: false, results: [], error: "database answered 401" });
+  });
+});
+
+describe("ticket store: publishable key from Railway", () => {
+  it("hands out only a pk_live_/pk_test_ STRIPE_PUBLISHABLE_KEY, nothing else from the env", () => {
+    expect(block.ticketPublishableKey({ STRIPE_PUBLISHABLE_KEY: " pk_test_51Habc123XYZ " })).toBe("pk_test_51Habc123XYZ");
+    expect(block.ticketPublishableKey({ STRIPE_PUBLISHABLE_KEY: "sk_live_51Habc123XYZ" })).toBe("");
+    expect(block.ticketPublishableKey({ STRIPE_PUBLISHABLE_KEY: "pk_live_short" })).toBe("");
+    expect(block.ticketPublishableKey({ STRIPE_SECRET_KEY: "sk_test_x" })).toBe("");
   });
 });
 

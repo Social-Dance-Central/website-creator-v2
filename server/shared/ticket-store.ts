@@ -10,7 +10,9 @@
  * fulfils paid orders into the SITE'S OWN Turso database (independent of the festival app
  * backend and /manage) and sends the ticket email. Secrets never live here or on the page:
  * STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, TURSO_DATABASE_URL, TURSO_AUTH_TOKEN and
- * RESEND_API_KEY are env vars of the site's Railway service.
+ * RESEND_API_KEY are env vars of the site's Railway service, next to STRIPE_PUBLISHABLE_KEY
+ * (public: with Stripe Connect the platform's key, the same for every site, so a page only
+ * carries the connected account).
  */
 
 /**

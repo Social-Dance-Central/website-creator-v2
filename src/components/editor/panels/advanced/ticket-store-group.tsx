@@ -174,8 +174,9 @@ export function TicketStoreSettings({ page, updatePage }: { page: Page; updatePa
 /**
  * Who takes the ticket money: the organizer's own Stripe account (their keys) or Stripe
  * Connect (the platform's keys with the organizer's connected account and an optional fee).
- * Only PUBLIC values are saved here: the publishable key and the account id. A secret key
- * pasted by mistake is refused, never saved.
+ * Only PUBLIC values are saved here: the publishable key (organizer's own Stripe) and the
+ * account id (Connect; the platform's publishable key comes from the site's Railway variable
+ * STRIPE_PUBLISHABLE_KEY, the same for every site). A secret key pasted by mistake is refused.
  */
 function PaymentSettings({ page, updatePage }: { page: Page; updatePage: (updates: Partial<Page>) => void }) {
   const mode = page.ticket_stripe_mode === "connect" ? "connect" : "direct";
@@ -204,8 +205,13 @@ function PaymentSettings({ page, updatePage }: { page: Page; updatePage: (update
           ? t("Payments go to the organizer's connected Stripe account through the platform account; the platform fee below (a percent of the order plus a fixed amount per ticket) is kept by the platform.")
           : t("Payments go straight to the organizer's own Stripe account, with their own keys.")}
       </PanelNote>
+      {mode === "connect" ? (
+        <PanelNote>
+          {t("The platform's publishable key is the same for every site: it goes in the site's Railway variables as STRIPE_PUBLISHABLE_KEY (pk_live_… or pk_test_…, next to STRIPE_SECRET_KEY). Here you only need the organizer's connected account.")}
+        </PanelNote>
+      ) : (
       <FieldRow
-        label={mode === "connect" ? t("Platform publishable key") : t("Publishable key")}
+        label={t("Publishable key")}
         help={t("Public: Stripe's payment form needs it on the page.")}
         error={keyError}
       >
@@ -223,6 +229,7 @@ function PaymentSettings({ page, updatePage }: { page: Page; updatePage: (update
           }}
         />
       </FieldRow>
+      )}
       {mode === "connect" && (
         <>
           <FieldRow label={t("Connected account")} help={t("The organizer's account in your Stripe Connect dashboard.")} error={accountError}>
