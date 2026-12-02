@@ -8,7 +8,7 @@ file for the authoritative detail.
   or auth, for local UI inspection.
 - **`/dev/manage`** — dev-only route (`src/pages/DevManagePreview.tsx`) that mounts the published
   app's management screen (`ManageApp`) against an in-memory fake of a festival backend; any emailed
-  code is accepted and the wristband code can be typed instead of scanned. See AGENTS.md "Dev harness".
+  code is accepted and the wristband code can be typed instead of scanned. See `docs/dev-harness.md`.
 - **App mode** — a page setting (`app_mode`) that publishes the site as an installable festival app
   (home menu, schedule, optional plugins) instead of a regular website. App-only features are gated
   by app mode (`appModeOnly` section types, the `app_*` page fields) and stay out of regular sites.

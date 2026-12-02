@@ -10,7 +10,6 @@ import {
   holdersFor,
   orderProblem,
   orderAmounts,
-  orderTotal,
   ticketBookingFee,
   toBookingFee,
   returnedSessionId,
@@ -71,7 +70,7 @@ describe("ticket store model", () => {
     expect(orderProblem({ name: "Bea", email: "bea@fest.test" }, [{ ...holders[0]!, email: "nope" }], opts)).toBe("holder_email");
     expect(orderProblem({ name: "", email: "bea@fest.test" }, holders, opts)).toBe("buyer_name");
     expect(orderProblem({ name: "Bea", email: "bea" }, holders, opts)).toBe("buyer_email");
-    expect(orderTotal([...holders, { pass: "party", name: "F", role: "", email: "" }], passes)).toBe(19000);
+    expect(orderAmounts([...holders, { pass: "party", name: "F", role: "", email: "" }], passes, null).total).toBe(19000);
     expect(checkoutBody({ name: " Bea ", email: " bea@fest.test " }, holders, "/t")).toEqual({
       buyer: { name: "Bea", email: "bea@fest.test" },
       tickets: [{ pass: "full", name: "Bea", role: "Follower", email: "" }],

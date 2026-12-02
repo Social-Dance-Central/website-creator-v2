@@ -92,7 +92,7 @@ export default function DevEditorPreview() {
     useAuthStore.getState().setAdmin(true);
     // Optional `?tab=` deep-link so each sidebar tab can be opened directly
     // (used by the visual-review screenshot pass). Any sidebar tab key. Every harness URL
-    // parameter is listed in AGENTS.md ("Dev harness").
+    // parameter is listed in docs/dev-harness.md.
     const params = new URLSearchParams(window.location.search);
     const tab = params.get("tab");
     if (tab) useUIStore.getState().setActiveTab(tab);

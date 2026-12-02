@@ -13,9 +13,6 @@
  * RESEND_API_KEY are env vars of the site's Railway service.
  */
 
-/** The secrets a site's Railway service needs for its Ticket store (set by hand, never on the page). */
-export const TICKET_STORE_ENV = ["TURSO_AUTH_TOKEN", "STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET", "RESEND_API_KEY"] as const;
-
 /**
  * The Turso database name of a site's Ticket store: one database per site, named after the
  * page id so creating it twice finds the same one. Turso names: lower-case letters, digits
@@ -53,9 +50,12 @@ export function parseTicketDbUrl(raw: unknown): string | null {
 /** Who takes the money (Admin → Ticket store, per site). */
 export type TicketMoneyModel = "direct" | "connect";
 
-/** The Stripe Checkout API version server.js pins (embedded checkout = `embedded_page`). */
-export const STRIPE_API_VERSION = "2026-11-18.endive";
-/** Stripe.js for that version: always loaded from js.stripe.com, never bundled (PCI). */
+/**
+ * Stripe.js for the Checkout API version server.js pins (`STRIPE_API_VERSION` in
+ * server/worker/templates/server/tickets.mjs): always loaded from js.stripe.com, never bundled (PCI).
+ *
+ * @internal parity seam: the client keeps its own copy (`TICKET_STRIPE_JS_URL`) and a test keeps them equal.
+ */
 export const STRIPE_JS_URL = "https://js.stripe.com/endive/stripe.js";
 
 /**
@@ -89,12 +89,6 @@ export function recommendedBookingFee(currency: string): { percent: number; fixe
 
 /** The most tickets one order may carry (server.js refuses more). */
 export const TICKET_MAX_PER_ORDER = 20;
-
-export const TICKET_EMAIL_PLACEHOLDERS = ["name", "buyer_name", "event", "ticket_count", "order_total", "tickets"] as const;
-
-export const DEFAULT_TICKET_EMAIL_SUBJECT = "Your tickets for {{event}}";
-export const DEFAULT_TICKET_EMAIL_BODY =
-  "Hi {{name}},\n\nThank you for your order! Here are your tickets for {{event}}.\n\n{{tickets}}\n\nShow the QR code at the entrance. See you on the dance floor!";
 
 /** One pass as server.js gets it. */
 export interface TicketPassServerConfig {

@@ -20,7 +20,7 @@ import { PanelNote } from "@/components/editor/shared/PanelNote";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { recommendedBookingFee } from "@shared/ticket-store";
+import { parsePriceToCents as parsePrice, recommendedBookingFee } from "@shared/ticket-store";
 
 interface TicketStoreEditorProps {
   sectionId: string;
@@ -62,13 +62,6 @@ function toPasses(raw: unknown): PassDraft[] {
       sold_out: r.sold_out === true ? true : undefined,
     }];
   });
-}
-
-/** "150", "149.9", "149,90" → cents; null when not a price. */
-export function parsePrice(text: string): number | null {
-  const [whole = "", cents = "", ...rest] = text.trim().replace(",", ".").split(".");
-  if (rest.length || !/^\d{1,7}$/.test(whole) || !/^\d{0,2}$/.test(cents)) return null;
-  return Number(whole) * 100 + Number(cents.padEnd(2, "0"));
 }
 
 function showPrice(cents: number): string {

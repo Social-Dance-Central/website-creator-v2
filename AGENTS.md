@@ -6,6 +6,29 @@ This is the canonical contributor guide for every coding agent. Agent-specific f
 See [`docs/GLOSSARY.md`](docs/GLOSSARY.md) for terms used throughout this guide (chrome vs site
 tokens, Surface A/B, panels, sections, and more).
 
+## Ship rules (read first; they matter most when going fast)
+
+These come from a review of a 50-PR sprint (#791–#840). Each rule names the failure it prevents.
+
+- **Run `npm run verify` before opening a PR, and again on the final commit before merging.** Use
+  `npm run verify -- --full` when the change touches `server/`, the export, dependencies or bundle
+  budgets. It runs the gates CI only runs after merge (eslint, knip, knip:prod, tests). Without it, a
+  test-only export from #782 kept main red for weeks.
+- **Never merge through a red check** (`checks`, `audit`, `database-security`), **and never merge on top
+  of a red main.** Fix main first, or ask the owner. "It was already red" is not a reason.
+- **Settle the behaviour with the owner before writing SQL or UI.** This covers who can answer,
+  sign-in, what is shown or hidden, and how points are counted. The owner trying a deployed feature
+  is not the test pass. Each feedback round became a fix PR plus a schema bump (#828, #838).
+- **Never try a change first on a customer's live page.** Check it in the dev harness ("Verify a UI
+  change visually"). #839 fixed a hero layout already live on a customer site.
+- **A fix PR adds a regression test that fails without the fix.** If it can't (camera, device-only),
+  the PR states the measured cause and the device it was checked on. Don't ship a guess; diagnose
+  first. The scanner took 5 PRs (#821→#840) and the highlight gap took 2 (#818→#835).
+- **One concern per PR.** Split anything over about 800 changed lines, not counting generated graph,
+  snapshots or `setup.sql`: SQL/backend first, then UI, then dev harness. #836 was 106 files.
+- **Search for an existing helper before writing one.** Copies drift: of three `csvCell` copies, only
+  `manage-ui.ts` neutralises spreadsheet formulas.
+
 ## Continuous integration policy
 
 **`lint`, `test`, and `coverage` run on `main`/`prod` pushes only — never on pull requests.**
@@ -97,62 +120,6 @@ Never edit generated AUTO spans. The maintenance contract is in
 `.claude/skills/codebase-knowledge-graph/SKILL.md` (`.agents/skills` is a symlink alias to
 `.claude/skills`).
 
-### Dev harness (`npm run dev` only, never in production)
-
-Dev-only routes are lazy-loaded behind `import.meta.env.DEV` in `src/App.tsx` (the `src/pages/Dev*.tsx`
-files). They need no Supabase session and no `.env`; both mount real components against in-memory
-data. This is the one place the harness parameters are listed. They are parsed in
-`src/pages/DevEditorPreview.tsx` and `src/dev/fixtures/{app-harness,perf-sections,page-menu-demo,store-demo,ticket-store-demo}.ts`.
-
-- `/dev/editor` (`DevEditorPreview.tsx`) mounts `EditorLayout` on a sample page with an admin session
-  already set. Query parameters, combinable:
-  - `?tab=<content|pages|sections|blog|schedule|notifications|design|analytics|settings|advanced>`
-    deep-links a sidebar tab (`schedule` and `notifications` need app mode, e.g. `&app=1`).
-    `&slug=<page>` opens a sub-page in the preview, `&open=<scope>:<group id>` pre-opens one
-    `PanelList` group (e.g. `?open=personalise:main-hero-section`), `&chrome-theme=dark|light`
-    previews the chrome dark toggle.
-  - `?app=1` turns the sample into a festival app (menu pages, a Workshops page with a Schedule,
-    teams, an email footer), e.g. `?app=1&tab=schedule&slug=workshops`. With it: `&friday=N` adds N
-    extra Friday sessions (stress test), `&lang=es` sets the site language (the built-in app chrome
-    is translated), `&dark=1` applies a dark festival theme, `&survey=1` adds a Feedback page with a
-    demo Survey section (`&slug=feedback` opens it; the preview walks through it without sending), and any `&app_<field>=<value>` sets an
-    `app_*` page field (`true`/`false` become booleans, e.g. `&app_menu_depth=top`).
-  - `?notifications=1` (with `?app=1`) switches the Notifications plugin on against a fake festival
-    backend, so the Notifications tab and the wristband code lists work end to end. `?accounts=1`
-    does the same for the Accounts plugin (alone or together with `&notifications=1`): the editor
-    preview draws the account button, still.
-  - `?pagemenu=1` adds an "Info" page with "Venue" and "FAQ" sub-pages; `?pagemenu=app` also turns
-    app mode on and adds Page menu sections (use `&slug=info` to look at the sub-pages).
-  - `?page_url=<url>` replaces the sample with a page export (`{ page }` JSON as downloaded from the
-    editor, or a bare page). A JSON under the ignored `.context/` folder is served at
-    `/.context/<file>`, to check a change against real data, e.g.
-    `?app=1&tab=schedule&slug=workshops&page_url=/.context/bachata-beyond.json`.
-  - `?stats=1` (e.g. `?tab=analytics&stats=1&open=analytics:visitors`) fills Analytics → Visitors
-    with made-up visitor statistics for each range.
-  - Perf and embed knobs: `?gallery=N` injects a large enhanced-gallery section
-    (`&layout=masonry|grid|justified|strip`, `&fit=contain|cover`), `?tickettailor=1` a below-the-fold
-    TicketTailor section (`&tt_url=<TicketTailor URL>`), `?store=1` a Store section of seven real
-    shop products with the Store plugin on and an offline fake of the Store import (picker, Refresh). `?tickets=1` adds a Ticket store
-    section (three passes, one sold out) with the Ticket store plugin on and a made-up publishable key
-    and Turso database (Admin → Ticket store); the preview never opens a payment.
-- `/dev/app` (`DevAppPreview.tsx`) mounts the PUBLISHED app's home (`PublicLanding`, not the editor
-  preview, so the Notifications plugin really runs) on the `?app=1` sample (implied). With
-  `&notifications=1` it talks to the fake festival backend: the bell with its unread badge, the
-  announcements inbox (one announcement of each type) with its push row, and the new-announcement
-  banner. `&accounts=1` (with or without `&notifications=1`) turns the Accounts plugin on against the
-  same fake backend: the account button on the home and its sheet (any emailed code signs in as one
-  stable fake user). `&reminder_in=N` (also on `/dev/editor?app=1&notifications=1`) makes Friday
-  today in the browser's time zone with a session starting in N minutes; `/dev/app` bookmarks it, so
-  the in-app reminder shows. `&fresh=1` forgets this browser's inbox markers, shown reminders and
-  attendee sign-in first. `?survey=live` shows only the demo Survey section, answerable without signing in
-  against the fake backend (anonymous session, `survey_status`, `submit_survey`): this harness has no sub-page routes.
-- `/dev/manage` (`DevManagePreview.tsx`) mounts the published app's management screen (`ManageApp`)
-  against a fake festival project. Any emailed code signs in, and you type the wristband code in the
-  "Or type the wristband code" box instead of using a camera. You sign in as an admin by default;
-  `?role=door` signs in as door staff (the entrance) and `?role=score` as score (only the points
-  scanner, with a schedule of today: two rooms open now, one later). `&dark=1` applies a dark
-  festival theme; the sample teams carry house colours.
-
 ## Reuse the editor-chrome kit
 
 Before adding editor sidebar or panel UI, read `docs/editor-chrome-design-system.md`. Reuse the
@@ -190,6 +157,20 @@ The generator does **not** touch the database or the server mirror. Do these by 
 After filling in the section's content fields and UI, run the targeted commands printed by the
 generator, followed by the full validation suite. New editor UI must use the shared chrome kit.
 
+**Sections backed by the festival backend** (poll, survey, or any section whose content holds a
+backend id) also need the following:
+
+- **Classify every content field as public or private.** Anything an attendee must not see (answer
+  keys, weights, admin data) is stripped before `pageData` is baked (`stripPollAnswerKeys` in
+  `webapp-generator.ts`), and a test proves it is absent. #827 fixed a leaked quiz answer key.
+- **A backend id in section content must stay unique.** Regenerate it when a section is duplicated,
+  imported or cloned, and make the Publish-time sync refuse two sections with the same id.
+- **Publish side effects run once per publish job and use the published snapshot,** not the live
+  editor state. Don't hang them on a dependency that changes on sign-in or token refresh.
+- **Attendee-facing strings go through `t()`** (`src/lib/public/ui-strings*.ts`), like the sibling
+  public sections.
+- **A CSV export of attendee input uses the formula-safe cell helper.**
+
 ## Add a color or theme token
 
 Start at `server/shared/color-tokens.ts`; `COLOR_TOKENS` drives the page schema, effective-color
@@ -207,15 +188,29 @@ static-export code all consume it.
 
 ## Verify a UI change visually
 
-Use the dev-only harness (see "Dev harness" above for every URL parameter) instead of standing up
-the full local stack when you just need to look at editor chrome.
+Use the dev-only harness instead of standing up the full local stack. Every URL parameter is in
+[`docs/dev-harness.md`](docs/dev-harness.md).
 
 ```bash
-npm run dev   # Express + Vite on http://localhost:8080; no Supabase/.env needed for /dev/editor
+npm run dev   # Express + Vite on http://localhost:8080; no Supabase/.env needed for /dev/*
 ```
 
-Open `http://localhost:8080/dev/editor?tab=design&chrome-theme=dark` and screenshot it with the
-chrome-devtools tools.
+Screenshot the page you changed, before and after, with the chrome-devtools tools:
+
+- `/dev/editor`, e.g. `?tab=design&chrome-theme=dark`, for editor chrome;
+- `/dev/app` for the published attendee app;
+- `/dev/manage` (`?role=door|score`) for the staff app.
+
+To check against real content, use `page_url=/.context/<export>.json`. Before merging any UI PR,
+check these:
+
+- **A new option keeps every existing element.** Turn it on over a real page and confirm the logo,
+  title, buttons and menus are still there (#837 dropped them from the hero).
+- **Touch and keyboard, not just the mouse.** A tap fires `mouseenter` with no `mouseleave`, so
+  hover behaviour (pause on hover) filters on `pointerType === "mouse"`, and focus behaviour uses
+  `:focus-visible`.
+- **App images use the CDN variants** (`cdnImage`, `scheduleImage`), never the original upload. #833
+  shipped a 1.4 MB original.
 
 The sample page is intentionally Forest-green themed but keeps a stale blue `color_glow`, so any
 accidental fallback to a default/blue token is immediately visible as a color that doesn't belong.
@@ -485,6 +480,30 @@ published app reports `outdated`, or `setup.sql` silently differs from what the 
 5. Update the table in `supabase-app/README.md` (`scripts/__tests__/app-setup-sql.test.ts` fails when a
    migration has no row).
 
+Unlike `supabase/migrations/`, festival SQL does **not** apply itself. The owner runs `setup.sql` by
+hand on every festival project, then republishes, so every bump is manual work for the owner. Rules
+for `supabase-app/` (schemas 29→40 shipped in 6 days):
+
+- **One bump per feature, not one per feedback round.** Keep follow-ups to an unmerged or unapplied
+  schema in the same migration. 35→38 was one quiz and 39→40 one survey.
+- **Take the number from `origin/main` at merge time.** Run
+  `git fetch origin main && git ls-tree --name-only origin/main supabase-app/migrations/`. Renumber if
+  a sibling PR took it, and keep the PR title's schema number correct (#813 said 32 but was 33).
+- **`create or replace` copies the whole body forward.** Start from the newest definition
+  (`rg -l 'function public.<name>' supabase-app/migrations | sort | tail -1`) and re-review the entire
+  body, not just the branch you added. A race in `answer_poll` was copied through 0035→0038.
+- **An `ON CONFLICT … DO NOTHING` that guards an award or a lock is followed by `if not found then`.**
+  Without it, parallel calls each act on their own input (see `submit_survey`, 0040, for the
+  pattern).
+- **Point amounts, scan windows and identities come from server-side tables, never from RPC
+  parameters.** Staff clients are not trusted either: publish the values with a `save_*` RPC, as
+  poll options do.
+- **Relaxing auth on a write RPC** (anonymous allowed) **adds caps, validates the payload against
+  the stored definition, and bounds every read RPC** that returns the rows.
+- **Dropping and re-adding a CHECK constraint in a migration needs a version guard,** or a later
+  widening breaks `setup.sql` re-runs (#807).
+- **Test every new RPC branch, including the race.** Pre-insert the lock row, then call.
+
 ## Dead code, dependencies and budgets
 
 - `npm run knip` reports unused files, exports and dependencies (config: `knip.json`). It runs on
@@ -571,19 +590,27 @@ published app reports `outdated`, or `setup.sql` silently differs from what the 
   `app-push`, `wristband-profile`), which cut their `// ---<NAME>_START---` … `_END---` block out of
   the assembled program (`EXPRESS_SERVER_TEMPLATE`).
 - Add or update tests with behavioral changes.
+- **Async work inside a lifecycle** (effects, camera/worker start, decoder swaps) re-checks "stopped"
+  after every `await` and disposes what it created. Test fakes of lifecycle methods (`terminate`,
+  `stop`) are spies whose calls the test asserts, not empty functions.
+- Animations step with a clamped delta time, never a fixed per-frame step, so they don't run twice as
+  fast on 120 Hz phones.
+- No test hooks in the public API of production modules. A real test seam is tagged `@internal`
+  (see "Dead code, dependencies and budgets").
 - Keep current architecture documentation separate from completed implementation history.
 
 ## Before you push
 
-Run, in order:
-
 ```bash
-npm run typecheck
-npm run lint
-npm run graph:check
-npx vitest run <changed-test-files>   # targeted run while iterating
-npm test                              # full suite before opening the PR
+npx vitest run <changed-test-files>   # while iterating
+npm run verify                        # before opening the PR and before merging (stops at the first failure)
+npm run verify -- --full              # server/, export, dependency or budget changes
 ```
+
+`npm run verify` (`scripts/verify.mjs`) runs, in order: typecheck, eslint, knip, knip:prod,
+graph:check, the `setup.sql` freshness check, the CI drift guards (read from `ci.yml`), i18n:check and
+the tests affected vs `origin/main`. `--full` swaps in the whole suite and adds the build, both size
+budgets and `audit:security`. Say in the PR which one ran.
 
 The `pre-push` git hook (`npx simple-git-hooks`, run once after cloning) runs `graph:check`,
 `typecheck`, and `eslint` on changed files automatically.
