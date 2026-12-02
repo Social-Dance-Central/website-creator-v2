@@ -208,3 +208,11 @@ Raised on 2026-12-02 for the Ticket store section (Ticket store plugin, websites
 - Total +5 KB, startup +3 KB (2026-12-02, #844: Ticket store plugin + its own Turso database): the Admin → Ticket store group (create the site's Turso database through the editor route, show the token once, rotate), its editor client and es/en strings, plus the Ticket store plugin copy; the group is statically imported by AdvancedPanel, so it lands in startup too. Clean local build 789.25 / 1090.4 KB (local, under the 792 / 1092 caps); CI measured 790.68 / 1093.17 KB. Re-set startup to 795 KB and total to 1097 KB (CI + ~4 KB headroom).
 - Total +15 KB (2026-12-02, Ticket store section): the TicketStoreSection renderer (the editor preview renders it, so it is in the editor's chunk graph), its 8-language visitor strings, the TicketStoreEditor and the Admin → Ticket store Payments settings. Clean local build: 790.97 / 1106.31 KB against the 795 / 1097 KB caps. Re-set total to 1112 KB (local + ~1.5 KB CI difference + ~4 KB); startup still fits.
 - Total +8 KB (2026-12-02, #845: festival schema 41): the editor ships `supabase-app/setup.sql` for admins to copy, so migration 0041 (parallel quiz answers stored once, bounded class scans) grows its lazy chunk; main had no headroom left after the ticket-store PRs. Clean local build: 791.63 / 1110.85 KB; CI measured 1112.41 KB against the 1112 KB cap. Re-set total to 1120 KB (CI + ~8 KB); startup unchanged at 795 KB.
+
+
+Raised on 2026-12-02 for the react-router 7.18.2 -> 7.18.7 security bump (six high advisories): the plain site's startup chunk grows by ~0.3 KB gzipped with no new code of ours. CI measured 255.26 KB against the 255 KB cap (clean local build 254.99 KB). Plain startup re-set to CI + ~3 KB; every other export cap unchanged:
+
+| Site | Startup cap | Total cap |
+| --- | --- | --- |
+| plain (blog) | 257 -> 258 | 428 |
+| app-mode | 263 | 581 |
