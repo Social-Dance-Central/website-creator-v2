@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/sections/content-group.tsx",
   "purpose": "Builds DetailView's Content PanelGroup (language chip + SectionEditorRegistry).",
   "confidence": "verified",
-  "reviewed_hash": "fb024d25fe02",
+  "reviewed_hash": "3a0723a3ec12",
   "symbols": {
     "buildContentGroup": {
       "purpose": "Builds DetailView's Content PanelGroup: language chip + the per-type SectionEditorRegistry body.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/sections/content-group.tsx" language="tsx" blast_radius="medium" current_hash="fb024d25fe02" review_status="verified">
+<file_context path="src/components/editor/panels/sections/content-group.tsx" language="tsx" blast_radius="medium" current_hash="3a0723a3ec12" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,6 +28,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
+- [fn] ticketEmailPageFields — The page fields the ticket email uses (strings only; what the email preview sends). [docstring]
 - [fn] buildContentGroup (exported) — Builds DetailView's Content PanelGroup: language chip + the per-type SectionEditorRegistry body. [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -41,6 +42,7 @@
 - -> src/lib/public/LanguageFlag.tsx::LanguageFlag (calls, medium)
 - -> src/lib/public/schedule.ts::scheduleFromSections (calls, medium)
 - -> src/lib/utils.ts::cn (calls, medium)
+- -> src/components/editor/section-editors/section-editor-props.ts (imports, medium)
 - -> src/components/editor/section-editors/SectionEditorRegistry.tsx (imports, medium)
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/i18n/i18n.ts (imports, medium)

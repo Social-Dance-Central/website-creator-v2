@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/editor/ticket-database.ts",
-  "purpose": "Editor client for POST /api/v1/tickets/database (Supabase session bearer): returns {name, url, token, created}; the token is a secret shown once by the admin group.",
+  "purpose": "Editor client for POST /api/v1/tickets/database (Supabase session bearer): returns {name, url, token, created}; the token is a secret shown once by the admin group. Also previewTicketEmail(): POST /api/v1/tickets/email-preview for the section's email preview.",
   "confidence": "heuristic",
-  "reviewed_hash": "19ba7638dff2",
+  "reviewed_hash": "cadbdb4ec7d7",
   "symbols": {
     "provisionTicketDatabase": {
       "purpose": "POST /api/v1/tickets/database with the session bearer; throws the server's error message.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/ticket-database.ts" language="ts" blast_radius="medium" current_hash="19ba7638dff2" review_status="verified">
+<file_context path="src/lib/editor/ticket-database.ts" language="ts" blast_radius="medium" current_hash="cadbdb4ec7d7" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -29,6 +29,7 @@
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] provisionTicketDatabase (exported) — POST /api/v1/tickets/database with the session bearer; throws the server's error message. [verified]
+- [fn] previewTicketEmail (exported) — The ticket email as the published site sends it, for the section's current settings (made-up tickets). [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -43,7 +44,9 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/advanced/ticket-store-group.tsx::TicketStoreSettings (calls, medium)
+- <- src/components/editor/section-editors/TicketStoreEditor.tsx::EmailPreview (calls, medium)
 - <- src/components/editor/panels/advanced/ticket-store-group.tsx (imports, medium)
+- <- src/components/editor/section-editors/TicketStoreEditor.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

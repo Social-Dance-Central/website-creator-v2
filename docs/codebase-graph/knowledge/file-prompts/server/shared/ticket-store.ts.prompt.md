@@ -59,7 +59,7 @@
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/web/services/turso-platform.ts::hostnameOf (calls, medium)
 - <- server/web/services/turso-platform.ts::provisionTicketDatabase (calls, medium)
-- <- server/worker/services/ticket-stores.ts::collectTicketStores (calls, medium)
+- <- server/worker/services/ticket-stores.ts::ticketStoreConfigOf (calls, medium)
 - <- server/worker/services/webapp-generator.ts::generateWebapp (calls, medium)
 - <- src/components/editor/panels/advanced/ticket-store-group.tsx::buildTicketStoreGroup (calls, medium)
 - <- src/components/editor/panels/advanced/ticket-store-group.tsx::PaymentSettings (calls, medium)
@@ -70,6 +70,7 @@
 - <- server/worker/services/ticket-stores.ts (imports, medium)
 - <- server/worker/services/webapp-generator.ts (imports, medium)
 - <- server/worker/templates/scaffold.ts (imports, medium)
+- <- server/worker/templates/ticket-email-preview.ts (imports, medium)
 - <- src/components/editor/panels/advanced/ticket-store-group.tsx (imports, medium)
 - <- src/components/editor/section-editors/TicketStoreEditor.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
@@ -94,6 +95,7 @@
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - server/shared/__tests__/ticket-store.test.ts
+- server/worker/templates/__tests__/ticket-email-preview.test.ts
 - server/worker/templates/__tests__/tickets.test.ts
 - src/lib/public/__tests__/ticket-store.test.ts
 <!-- AUTO:END test-files -->

@@ -22,7 +22,10 @@ vi.mock("../../middleware/auth.js", () => ({
   },
 }));
 vi.mock("../../middleware/authorize.js", () => ({ authorizeOwnership: (_req: any, _res: any, next: any) => next() }));
-vi.mock("../../middleware/rate-limit.js", () => ({ ticketDatabaseLimiter: (_req: any, _res: any, next: any) => next() }));
+vi.mock("../../middleware/rate-limit.js", () => ({
+  ticketDatabaseLimiter: (_req: any, _res: any, next: any) => next(),
+  ticketEmailPreviewLimiter: (_req: any, _res: any, next: any) => next(),
+}));
 vi.mock("../../services/turso-platform.js", async (importOriginal) => ({
   ...(await importOriginal<TursoPlatformModule>()),
   provisionTicketDatabase: provisionMock,
@@ -79,5 +82,35 @@ describe("POST /api/v1/tickets/database", () => {
     const res = await request(makeApp()).post("/api/v1/tickets/database").send({ pageId: PAGE });
     expect(res.status).toBe(502);
     expect(res.body).toEqual({ error: "Turso could not create the database (403: quota exceeded)" });
+  });
+});
+
+describe("POST /api/v1/tickets/email-preview", () => {
+  const section = {
+    id: "section-tickets",
+    content: {
+      ticket_event_name: "Bachata Fest",
+      ticket_currency: "eur",
+      ticket_passes: [{ id: "pass-full01", name: "Full pass", price: 15000, pass_kind: "Full" }],
+      ticket_email_subject: "Tickets for {{event}}",
+    },
+  };
+
+  it("renders the site's ticket email for any editor (not admin-only), images inlined", async () => {
+    adminMock.isAdmin = false;
+    const res = await request(makeApp()).post("/api/v1/tickets/email-preview").send({ pageId: PAGE, page: { title: "Fest site", color_primary: "#F97316" }, section });
+    expect(res.status).toBe(200);
+    expect(res.headers["cache-control"]).toBe("no-store");
+    expect(res.body.subject).toBe("Tickets for Bachata Fest");
+    expect(res.body.html).toContain("Full pass");
+    expect(res.body.html).toContain("data:image/png;base64,");
+    expect(res.body.html).not.toContain("cid:");
+  });
+
+  it("says what is missing when the section can't sell yet, and refuses bad bodies", async () => {
+    const empty = await request(makeApp()).post("/api/v1/tickets/email-preview").send({ pageId: PAGE, page: {}, section: { id: "s", content: {} } });
+    expect(empty.status).toBe(422);
+    expect(empty.body.error).toMatch(/at least one pass/);
+    expect((await request(makeApp()).post("/api/v1/tickets/email-preview").send({ pageId: "nope", page: {}, section })).status).toBe(400);
   });
 });

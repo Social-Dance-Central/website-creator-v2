@@ -12,7 +12,7 @@
  * live only in the site's Railway service. A new section starts with one pass.
  */
 import { useEffect, useState } from "react";
-import { Ticket } from "lucide-react";
+import { Mail, Ticket } from "lucide-react";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { ChromeItemList } from "@/components/editor/shared/ChromeItemList";
 import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
@@ -20,12 +20,18 @@ import { PanelNote } from "@/components/editor/shared/PanelNote";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { parsePriceToCents as parsePrice, recommendedBookingFee } from "@shared/ticket-store";
+import { previewTicketEmail } from "@/lib/editor/ticket-database";
+import type { TicketEmailPageFields } from "./section-editor-props";
 
 interface TicketStoreEditorProps {
   sectionId: string;
   content: Record<string, unknown>;
   onContentChange: (updates: Record<string, unknown>) => void;
+  pageId?: string;
+  /** The page's branding for "Preview email". */
+  emailPage?: TicketEmailPageFields;
 }
 
 interface PassDraft {
@@ -102,7 +108,64 @@ function PriceInput({ cents, onChange, label }: { cents: number; onChange: (cent
   );
 }
 
-export default function TicketStoreEditor({ content, onContentChange }: TicketStoreEditorProps) {
+/**
+ * "Preview email": the ticket email exactly as the published site sends it (rendered by the
+ * editor's server with the site's own email code), for these settings and made-up tickets.
+ * Shown in a sandboxed frame (no scripts, no links followed in the editor).
+ */
+function EmailPreview({ pageId, sectionId, content, page }: {
+  pageId?: string;
+  sectionId: string;
+  content: Record<string, unknown>;
+  page?: TicketEmailPageFields;
+}) {
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [email, setEmail] = useState<{ subject: string; html: string } | null>(null);
+  const [error, setError] = useState("");
+  const show = async () => {
+    if (!pageId) return;
+    setBusy(true);
+    setError("");
+    try {
+      setEmail(await previewTicketEmail(pageId, { ...page }, { id: sectionId, content }));
+      setOpen(true);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="space-y-2">
+      <Button type="button" variant="secondary" size="sm" disabled={!pageId || busy} onClick={() => { void show(); }}>
+        <Mail aria-hidden />
+        {busy ? "Making the preview…" : "Preview email"}
+      </Button>
+      {error && <p className="text-[12px] text-chrome-danger" role="alert">{error}</p>}
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="sm:max-w-[720px]">
+          <DialogHeader>
+            <DialogTitle>Ticket email preview</DialogTitle>
+            <DialogDescription>
+              {email ? `Subject: ${email.subject}` : ""} · Made-up tickets for your passes; this is what the buyer receives.
+            </DialogDescription>
+          </DialogHeader>
+          {email && (
+            <iframe
+              title="Ticket email preview"
+              sandbox=""
+              srcDoc={email.html}
+              className="h-[70vh] w-full rounded-chrome-sm border border-chrome-line bg-white"
+            />
+          )}
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
+export default function TicketStoreEditor({ sectionId, content, onContentChange, pageId, emailPage }: TicketStoreEditorProps) {
   const passes = toPasses(content.ticket_passes);
   const currency = str(content.ticket_currency) || "eur";
   const max = typeof content.ticket_max_tickets === "number" ? content.ticket_max_tickets : 10;
@@ -322,6 +385,7 @@ export default function TicketStoreEditor({ content, onContentChange }: TicketSt
       <FieldRow label="Reply-to email" help="Where buyers' replies go.">
         <Input type="email" value={str(content.ticket_email_reply_to)} placeholder="info@yourfestival.com" onChange={(e) => { onContentChange({ ticket_email_reply_to: e.target.value }); }} />
       </FieldRow>
+      <EmailPreview pageId={pageId} sectionId={sectionId} content={content} page={emailPage} />
       <PanelNote>Payments and the ticket database are set up by an admin in Admin → Ticket store. Publish after changing passes or prices.</PanelNote>
     </div>
   );

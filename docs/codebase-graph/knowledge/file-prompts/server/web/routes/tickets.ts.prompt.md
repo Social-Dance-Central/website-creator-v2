@@ -4,12 +4,16 @@
 ```json
 {
   "path": "server/web/routes/tickets.ts",
-  "purpose": "Admin → Ticket store's editor route: POST /api/v1/tickets/database {pageId, rotate?} (requireAuth + requireAdmin + ownership + rate limit) creates the site's own Turso database and a full-access token via the Turso Platform API; the token is returned once (no-store) and never stored or logged.",
+  "purpose": "Ticket store editor routes: POST /api/v1/tickets/database {pageId, rotate?} (admin-only + ownership + rate limit) creates the site's own Turso database and a full-access token via the Turso Platform API (returned once, no-store, never stored/logged); POST /api/v1/tickets/email-preview {pageId, page, section} (any page editor, rate limited) renders the ticket email exactly as the published site sends it for the section's current settings.",
   "confidence": "heuristic",
-  "reviewed_hash": "fad4b0c5e411",
+  "reviewed_hash": "242b98d650a3",
   "symbols": {
     "POST /api/v1/tickets/database": {
       "purpose": "Admin-only: get-or-create the page's Turso database and mint a token (rotate optional); 503 without Turso env, 502 on Turso errors.",
+      "confidence": "verified"
+    },
+    "POST /api/v1/tickets/email-preview": {
+      "purpose": "Any editor of pageId: builds the section's store config (ticketStoreConfigOf, direct mode) from the posted content + page branding and returns { subject, html } from renderTicketEmailPreview; 422 when the section can't sell (no valid pass).",
       "confidence": "verified"
     }
   },
@@ -19,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/tickets.ts" language="ts" blast_radius="medium" current_hash="fad4b0c5e411" review_status="verified">
+<file_context path="server/web/routes/tickets.ts" language="ts" blast_radius="medium" current_hash="242b98d650a3" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -43,6 +47,8 @@
 - -> server/shared/logger.ts::getLogger (calls, medium)
 - -> server/web/services/turso-platform.ts::provisionTicketDatabase (calls, medium)
 - -> server/web/services/turso-platform.ts::tursoPlatformConfig (calls, medium)
+- -> server/worker/services/ticket-stores.ts::ticketStoreConfigOf (calls, medium)
+- -> server/worker/templates/ticket-email-preview.ts::renderTicketEmailPreview (calls, medium)
 - -> server/shared/logger.ts (imports, medium)
 - -> server/web/config/env.ts (imports, medium)
 - -> server/web/middleware/auth.ts (imports, medium)
@@ -51,6 +57,8 @@
 - -> server/web/middleware/rate-limit.ts (imports, medium)
 - -> server/web/middleware/validate.ts (imports, medium)
 - -> server/web/services/turso-platform.ts (imports, medium)
+- -> server/worker/services/ticket-stores.ts (imports, medium)
+- -> server/worker/templates/ticket-email-preview.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -70,6 +78,7 @@
 <endpoints>
 <!-- AUTO:BEGIN endpoints -->
 - POST /api/v1/tickets/database — Admin-only: get-or-create the page's Turso database and mint a token (rotate optional); 503 without Turso env, 502 on Turso errors.
+- POST /api/v1/tickets/email-preview — Any editor of pageId: builds the section's store config (ticketStoreConfigOf, direct mode) from the posted content + page branding and returns { subject, html } from renderTicketEmailPreview; 422 when the section can't sell (no valid pass).
 <!-- AUTO:END endpoints -->
 </endpoints>
 

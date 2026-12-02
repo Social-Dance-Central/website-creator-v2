@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/section-editor-props.ts",
   "purpose": "Leaf module holding the `EditorProps<T>` interface + `EditableSectionType` for section-content editors. Extracted out of SectionEditorRegistry so editors can import the props type without a cyclic import back into the registry (which lazy-imports every editor). Imports only leaf constants/types.",
   "confidence": "verified",
-  "reviewed_hash": "518f65d60bfb",
+  "reviewed_hash": "7b906fe2fede",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/section-editor-props.ts" language="ts" blast_radius="high" current_hash="518f65d60bfb" review_status="verified">
+<file_context path="src/components/editor/section-editors/section-editor-props.ts" language="ts" blast_radius="high" current_hash="7b906fe2fede" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -47,12 +47,14 @@ incrementally (see AboutEditor.tsx / ButtonEditor.tsx).
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/editor/panels/sections/content-group.tsx (imports, medium)
 - <- src/components/editor/section-editors/AboutEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/AppHighlightEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/ButtonEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/PageMenuEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/SectionEditorRegistry.tsx (imports, medium)
 - <- src/components/editor/section-editors/StoreEditor.tsx (imports, medium)
+- <- src/components/editor/section-editors/TicketStoreEditor.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

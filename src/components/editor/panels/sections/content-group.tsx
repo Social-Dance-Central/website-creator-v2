@@ -17,6 +17,18 @@ import { resolveAppConfig } from "@/lib/public/app-config";
 import { i18nextEditor } from "@/i18n/i18n";
 import type { Language } from "@/lib/public/languages";
 import type { Page, Section } from "@/types";
+import type { TicketEmailPageFields } from "@/components/editor/section-editors/section-editor-props";
+
+/** The page fields the ticket email uses (strings only; what the email preview sends). */
+function ticketEmailPageFields(page: Page): TicketEmailPageFields {
+  const rec = page as unknown as Record<string, unknown>;
+  const out: Record<string, string> = {};
+  for (const key of ["title", "color_primary", "color_background", "logo", "seo_image", "start_date", "end_date", "location_text", "font_heading"] as const) {
+    const value = rec[key];
+    if (typeof value === "string" && value) out[key] = value;
+  }
+  return out;
+}
 
 export function buildContentGroup({
   section,
@@ -63,6 +75,7 @@ export function buildContentGroup({
           show: s.show,
         }))}
         schedule={section.type === "session_list" ? scheduleFromSections(page.sections, { ...resolveAppConfig(page), language: page.default_language }) : undefined}
+        emailPage={section.type === "ticket_store" ? ticketEmailPageFields(page) : undefined}
       />
     </PanelGroup>
   );

@@ -24,6 +24,19 @@ export type EditableSectionType = Exclude<SectionTypeValue, NonEditableSectionTy
  * editor, so an editor→registry edge would be a cyclic import (the graph `graph:check`
  * ratchet forbids cycles). This module imports only leaf constants/types.
  */
+/** The page fields the ticket email uses (branding, dates, place), for the Ticket store's email preview. */
+export interface TicketEmailPageFields {
+  title?: string;
+  color_primary?: string;
+  color_background?: string;
+  logo?: string;
+  seo_image?: string;
+  start_date?: string;
+  end_date?: string;
+  location_text?: string;
+  font_heading?: string;
+}
+
 export interface EditorProps<T extends EditableSectionType = EditableSectionType> {
   sectionId: string;
   content: Record<string, unknown>;
@@ -34,4 +47,6 @@ export interface EditorProps<T extends EditableSectionType = EditableSectionType
   /** The page's festival schedule (first Schedule section), for editors that pick
    *  sessions from it. Only computed for those section types. */
   schedule?: PublicSchedule;
+  /** The page's branding for the Ticket store's "Preview email" (only for that section type). */
+  emailPage?: TicketEmailPageFields;
 }
