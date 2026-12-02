@@ -142,6 +142,21 @@ describe("report", () => {
     expect(csv).toContain('"Line one\nline two"');
   });
 
+  it("neutralises spreadsheet formulas typed into free-text answers (CSV injection)", () => {
+    const csv = surveyCsv(def, [
+      { first: "yes", heard: ["other"], heard__other: '=HYPERLINK("https://evil.example","x")', issues: "yes", describe: "@SUM(1+1)" },
+      { first: "no", issues: "yes", describe: "+cmd|' /C calc'!A0" },
+    ]);
+    const [, first, second] = csv.slice(1).split("\r\n");
+    expect(first).toContain(`"'=HYPERLINK(""https://evil.example"",""x"")"`);
+    expect(first).toContain("'@SUM(1+1)");
+    expect(second).toContain("'+cmd|' /C calc'!A0");
+    // No cell of the file starts with a formula character.
+    for (const line of csv.slice(1).split("\r\n")) {
+      for (const cell of line.split(",")) expect(cell.replace(/^"/, "")).not.toMatch(/^[=+\-@]/);
+    }
+  });
+
   it("names the scale ends", () => {
     expect(scaleLabels(q("overall"))).toEqual(["Very poor", "Excellent"]);
     expect(scaleLabels(q("nps"))).toEqual(["Not at all likely", "Extremely likely"]);

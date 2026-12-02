@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/sections/use-section-list-actions.ts",
   "purpose": "Add/export/import handlers for SectionsPanel's LIST view.",
   "confidence": "verified",
-  "reviewed_hash": "0891332b861d",
+  "reviewed_hash": "9ad51afe4919",
   "symbols": {
     "useSectionListActions": {
       "purpose": "Hook: add/export/import handlers for SectionsPanel's LIST view.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/sections/use-section-list-actions.ts" language="ts" blast_radius="medium" current_hash="0891332b861d" review_status="verified">
+<file_context path="src/components/editor/panels/sections/use-section-list-actions.ts" language="ts" blast_radius="medium" current_hash="9ad51afe4919" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -35,6 +35,7 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/lib/editor/format.ts::pluralize (calls, medium)
+- -> src/lib/editor/section-backend-ids.ts::withUniqueBackendIds (calls, medium)
 - -> src/lib/page-nodes.ts::assignToPageNodePatch (calls, medium)
 - -> src/lib/section-transfer.ts::dedupeImportedSections (calls, medium)
 - -> src/lib/section-transfer.ts::exportSectionsToJson (calls, medium)
@@ -42,6 +43,7 @@
 - -> src/store/editor-store.shared.ts (calls, medium)
 - -> src/constants/limits.ts (imports, medium)
 - -> src/lib/editor/format.ts (imports, medium)
+- -> src/lib/editor/section-backend-ids.ts (imports, medium)
 - -> src/lib/page-nodes.ts (imports, medium)
 - -> src/lib/section-transfer.ts (imports, medium)
 - -> src/store/index.ts (imports, medium)
@@ -66,6 +68,7 @@
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - `handleImportFile` ADDS sections to the current page, but first runs `dedupeImportedSections` (from `src/lib/section-transfer.ts`) so re-importing an export of the same page is a no-op instead of cloning every section with a fresh id. It also enforces `MAX_SECTIONS` (`src/constants/limits.ts`) as a backstop, failing with a loud toast. New sections receive `sort_order` continuing from `existing.length`.
+- After the de-dup, imported sections go through `withUniqueBackendIds(accepted, existing)`: an imported poll/survey whose poll_id/survey_id the page already uses gets a fresh one (the de-dup compares content including that id, so it must run first).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

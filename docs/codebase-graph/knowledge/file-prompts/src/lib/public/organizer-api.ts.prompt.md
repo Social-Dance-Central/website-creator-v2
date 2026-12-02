@@ -146,7 +146,8 @@ Wave 8 (2026-11-06): the session store DEFAULTS to a new memory-only store (crea
 - <- src/components/public/manage/use-score-queue.ts::useScoreQueue (calls, medium)
 - <- src/components/public/manage/Workspace.tsx::useTeamRole (calls, medium)
 - <- src/components/public/manage/Workspace.tsx::Workspace (calls, medium)
-- <- src/hooks/editor/use-editor-publish.ts::useEditorPublish (calls, medium)
+- <- src/hooks/editor/use-editor-publish.ts::syncPollPoints (calls, medium)
+- <- src/hooks/editor/use-editor-publish.ts::syncSurveys (calls, medium)
 - <- src/hooks/editor/use-festival-organizer.ts::festivalOrganizerApi (calls, medium)
 - <- src/hooks/editor/use-festival-organizer.ts::useOrganizerSessionOf (calls, medium)
 - <- src/hooks/public/use-organizer-session.ts::useOrganizerSession (calls, medium)
@@ -155,8 +156,7 @@ Wave 8 (2026-11-06): the session store DEFAULTS to a new memory-only store (crea
 - <- src/components/editor/EditorToolbar.tsx (imports, medium)
 - <- src/components/editor/panels/notifications/Announcements.tsx (imports, medium)
 - <- src/components/editor/panels/notifications/FestivalSignIn.tsx (imports, medium)
-- <- src/components/editor/panels/notifications/NotificationsPanel.tsx (imports, medium)
-- …and 36 more — query the graph parts for the full list
+- …and 37 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

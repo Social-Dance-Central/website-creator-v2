@@ -20,6 +20,7 @@ import { pageSchema } from "@/schemas/page";
 import { blogPostSchema } from "@/schemas/blog";
 import type { BlogPost, Page, Section } from "@/types";
 import { finalizeSectionsWithIdMap, type RawSection } from "@/lib/section-transfer";
+import { withUniqueBackendIds } from "@/lib/editor/section-backend-ids";
 import { serializeFullPageExport } from "@shared/page-adapter";
 import { positionalSectionItemIds } from "@shared/page-normalization";
 
@@ -221,7 +222,9 @@ export function convertFullPage(json: string): FullPageImportResult {
   remapSectionIdReferences(updates, sections, idMap);
   remapTranslationSectionIds(updates, idMap);
 
-  updates.sections = sections;
+  // The import replaces the page, so only ids repeated inside the file are a clash: a later
+  // poll/survey reusing an earlier one's backend id gets its own (the first keeps it).
+  updates.sections = withUniqueBackendIds(sections, []);
 
   return {
     updates: updates as Partial<Page>,

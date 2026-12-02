@@ -16,7 +16,10 @@ import { Vote, X } from "lucide-react";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { ChromeItemList } from "@/components/editor/shared/ChromeItemList";
 import { ChromeSegmented } from "@/components/editor/shared/ChromeSegmented";
+import { PanelCallout } from "@/components/editor/shared/PanelCallout";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { freshBackendId, randomId, uniqueSlugId } from "@/lib/editor/section-backend-ids";
 import { Textarea } from "@/components/ui/textarea";
 
 interface TeamBonus {
@@ -37,34 +40,11 @@ interface PollEditorProps {
   sectionId: string;
   content: Record<string, unknown>;
   onContentChange: (updates: Record<string, unknown>) => void;
+  /** `poll_id`s of the page's other points-pool sections. */
+  backendIdsInUse?: readonly string[];
 }
 
-/** A URL/answer-key-safe slug: lowercase, accents stripped, non-alphanumerics to "-". */
-function slugify(text: string): string {
-  return text
-    .normalize("NFKD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 60);
-}
-
-function randomId(prefix: string): string {
-  return `${prefix}-${Math.random().toString(36).slice(2, 8)}`;
-}
-
-/** A slug unique among `taken`; falls back to a random id when the text has no slug. */
-function uniqueId(text: string, taken: readonly string[], prefix: string): string {
-  const base = slugify(text);
-  if (!base) return randomId(prefix);
-  if (!taken.includes(base)) return base;
-  for (let n = 2; n < 1000; n += 1) {
-    const candidate = `${base}-${String(n)}`;
-    if (!taken.includes(candidate)) return candidate;
-  }
-  return randomId(prefix);
-}
+const NO_IDS: readonly string[] = [];
 
 function clampPoints(raw: unknown): number {
   const n = typeof raw === "number" ? raw : Number(raw);
@@ -79,7 +59,7 @@ function readTeamBonuses(raw: unknown): TeamBonus[] {
   });
 }
 
-export default function PollEditor({ content, onContentChange }: PollEditorProps) {
+export default function PollEditor({ content, onContentChange, backendIdsInUse = NO_IDS }: PollEditorProps) {
   const question = typeof content.question === "string" ? content.question : "";
   const title = typeof content.title === "string" ? content.title : "";
   const pollId = typeof content.poll_id === "string" ? content.poll_id : "";
@@ -101,10 +81,14 @@ export default function PollEditor({ content, onContentChange }: PollEditorProps
       })
     : [];
 
-  // Every pool needs a stable id so answers can be stored against it.
+  // Every pool needs a stable id so answers can be stored against it — one no other pool on
+  // the page uses, or both would sync to the same backend question on Publish.
   useEffect(() => {
-    if (!pollId) onContentChange({ poll_id: question ? uniqueId(question, [], "poll") : randomId("poll") });
-  }, [pollId, question, onContentChange]);
+    if (!pollId) onContentChange({ poll_id: question ? uniqueSlugId(question, backendIdsInUse, "poll") : randomId("poll") });
+  }, [pollId, question, onContentChange, backendIdsInUse]);
+  // A page saved before copies got their own id can still hold two pools with one id; Publish
+  // refuses to sync them until one of them gets a new id here.
+  const sharesId = pollId.trim() !== "" && backendIdsInUse.includes(pollId.trim());
 
   const saveOptions = (updated: PollOption[]) => { onContentChange({ options: updated }); };
 
@@ -118,7 +102,7 @@ export default function PollEditor({ content, onContentChange }: PollEditorProps
     const option = options[index];
     if (!option || option.id) return;
     const taken = options.map((o) => o.id).filter(Boolean);
-    patchOption(index, { id: uniqueId(option.label, taken, "opt") });
+    patchOption(index, { id: uniqueSlugId(option.label, taken, "opt") });
   };
   const reorder = (from: number, to: number) => {
     const next = options.slice();
@@ -131,6 +115,23 @@ export default function PollEditor({ content, onContentChange }: PollEditorProps
 
   return (
     <div className="space-y-3">
+      {sharesId && (
+        <PanelCallout tone="danger" lead="Another question on this page uses the same id">
+          <p>
+            On Publish both would save to one question in the festival app, so Publish skips the
+            points pool until each question has its own id. Answers already given stay with the
+            other question.
+          </p>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => { onContentChange({ poll_id: freshBackendId(pollId, backendIdsInUse, "poll") }); }}
+          >
+            Give this question its own id
+          </Button>
+        </PanelCallout>
+      )}
       <FieldRow label="Heading (optional)">
         <Input
           value={title}

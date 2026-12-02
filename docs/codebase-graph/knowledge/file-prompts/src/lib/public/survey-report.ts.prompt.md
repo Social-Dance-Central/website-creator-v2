@@ -6,12 +6,8 @@
   "path": "src/lib/public/survey-report.ts",
   "purpose": "Admin side of the survey model, kept out of the app's survey section chunk: the CSV export of the anonymous responses (column per question, matrix row and Other text; choices as labels, N/A kept) and per-question summaries for /manage Stats (choice counts, distributions, N/A-free averages, NPS).",
   "confidence": "heuristic",
-  "reviewed_hash": "c33baf4b03b2",
+  "reviewed_hash": "cf44817ee6ba",
   "symbols": {
-    "csvCell": {
-      "purpose": "Quotes a CSV cell when needed.",
-      "confidence": "verified"
-    },
     "labelOf": {
       "purpose": "The label of a choice id (falls back to the id).",
       "confidence": "verified"
@@ -33,7 +29,7 @@
       "confidence": "verified"
     },
     "surveyCsv": {
-      "purpose": "Responses as CSV with a BOM: one column per question, matrix row and Other text.",
+      "purpose": "Responses as CSV with a BOM: one column per question, matrix row and Other text; every cell through the formula-safe csvCell (src/lib/public/csv.ts) because answers come from anonymous sessions.",
       "confidence": "verified"
     }
   },
@@ -43,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/survey-report.ts" language="ts" blast_radius="medium" current_hash="c33baf4b03b2" review_status="verified">
+<file_context path="src/lib/public/survey-report.ts" language="ts" blast_radius="medium" current_hash="cf44817ee6ba" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -52,10 +48,9 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] csvCell — Quotes a CSV cell when needed. [verified]
 - [fn] ratingCell — A score as CSV text (N/A as "N/A"). [verified]
 - [fn] labelOf — The label of a choice id (falls back to the id). [verified]
-- [fn] surveyCsv (exported) — Responses as CSV with a BOM: one column per question, matrix row and Other text. [verified]
+- [fn] surveyCsv (exported) — Responses as CSV with a BOM: one column per question, matrix row and Other text; every cell through the formula-safe csvCell (src/lib/public/csv.ts) because answers come from anonymous sessions. [verified]
 - [fn] ratingStats — Count, N/A count, average and distribution of scores. [verified]
 - [fn] npsScore (exported) — NPS: % promoters (9-10) minus % detractors (0-6), rounded. [verified]
 - [fn] summarizeSurvey (exported) — Per-question summary for the admin report. [verified]
@@ -64,9 +59,11 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/lib/public/csv.ts::csvCell (calls, medium)
 - -> src/lib/public/survey.ts::allQuestions (calls, medium)
 - -> src/lib/public/survey.ts::choiceIdsOf (calls, medium)
 - -> src/lib/public/survey.ts::isRecord (calls, medium)
+- -> src/lib/public/csv.ts (imports, medium)
 - -> src/lib/public/survey.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

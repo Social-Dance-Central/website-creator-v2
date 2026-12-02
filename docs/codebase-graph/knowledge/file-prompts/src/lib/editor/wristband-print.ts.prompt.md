@@ -6,14 +6,14 @@
   "path": "src/lib/editor/wristband-print.ts",
   "purpose": "Turn a batch of wristband codes into printer files: CSV (code, uppercase QR text, batch) and a self-contained A4 print sheet of level-Q QR SVGs (lazy uqr).",
   "confidence": "verified",
-  "reviewed_hash": "d0c5457a6f37",
+  "reviewed_hash": "d8fedfdef6f7",
   "symbols": {
     "batchFileName": {
       "purpose": "File-name-safe slug of a batch label.",
       "confidence": "verified"
     },
     "buildCodesCsv": {
-      "purpose": "CSV of a batch for printers that make the QR codes themselves.",
+      "purpose": "CSV of a batch for printers that make the QR codes themselves (cells through the shared formula-safe csvCell).",
       "confidence": "verified"
     },
     "buildPrintSheetHtml": {
@@ -22,10 +22,6 @@
     },
     "codeQrText": {
       "purpose": "The uppercase link encoded in a code's QR.",
-      "confidence": "verified"
-    },
-    "csvCell": {
-      "purpose": "Quote a CSV cell when it contains a comma, quote or newline.",
       "confidence": "verified"
     },
     "parsePrintBaseUrl": {
@@ -43,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/wristband-print.ts" language="ts" blast_radius="medium" current_hash="d0c5457a6f37" review_status="verified">
+<file_context path="src/lib/editor/wristband-print.ts" language="ts" blast_radius="medium" current_hash="d8fedfdef6f7" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -54,8 +50,7 @@
 <!-- AUTO:BEGIN owns -->
 - [fn] parsePrintBaseUrl (exported) — Validate the printed address as an https origin and flag temporary hosting hosts. [verified]
 - [fn] codeQrText (exported) — The uppercase link encoded in a code's QR. [verified]
-- [fn] csvCell — Quote a CSV cell when it contains a comma, quote or newline. [verified]
-- [fn] buildCodesCsv (exported) — CSV of a batch for printers that make the QR codes themselves. [verified]
+- [fn] buildCodesCsv (exported) — CSV of a batch for printers that make the QR codes themselves (cells through the shared formula-safe csvCell). [verified]
 - [fn] batchFileName (exported) — File-name-safe slug of a batch label. [verified]
 - [fn] renderCodeQrSvg (exported) — Render one code's QR as SVG (level Q, 4-module quiet zone). [verified]
 - [fn] buildPrintSheetHtml (exported) — A4 grid of QR codes with the code under each, for print / save as PDF. [verified]
@@ -68,6 +63,7 @@
 - -> src/lib/public/wristband-id.ts::wristbandQrText (calls, medium)
 - -> src/lib/slug.ts::slugifyAscii (calls, medium)
 - -> server/shared/html-escape.ts (imports, medium)
+- -> src/lib/public/csv.ts (imports, medium)
 - -> src/lib/public/wristband-id.ts (imports, medium)
 - -> src/lib/slug.ts (imports, medium)
 <!-- AUTO:END depends_on -->

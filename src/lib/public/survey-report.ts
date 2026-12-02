@@ -19,10 +19,7 @@ import {
   type SurveyQuestion,
   type SurveyRating,
 } from "./survey";
-
-function csvCell(value: string): string {
-  return /[",\n\r]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
-}
+import { csvCell } from "./csv";
 
 function ratingCell(value: unknown): string {
   if (value === SURVEY_NA) return "N/A";

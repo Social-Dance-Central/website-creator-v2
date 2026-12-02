@@ -49,4 +49,7 @@ export interface EditorProps<T extends EditableSectionType = EditableSectionType
   schedule?: PublicSchedule;
   /** The page's branding for the Ticket store's "Preview email" (only for that section type). */
   emailPage?: TicketEmailPageFields;
+  /** Poll and survey editors: the festival-backend ids (`poll_id` / `survey_id`) the OTHER
+   *  sections of the same type on the page use, so a new id never repeats one of them. */
+  backendIdsInUse?: readonly string[];
 }

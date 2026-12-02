@@ -6,7 +6,7 @@
   "path": "src/components/public/manage/manage-ui.ts",
   "purpose": "Shared bits of the /manage screens: control classes, the site-language translator, the person search (incl. codes and tickets), pass kinds (Artist / Quest Dancer / Staff tickets count as a full pass), the admin attendee-list filters, shared ticket emails, subtitles and formatRef.",
   "confidence": "verified",
-  "reviewed_hash": "16ab4ea75014",
+  "reviewed_hash": "1a7eca47a180",
   "symbols": {
     "allPassKinds": {
       "purpose": "Every distinct valid pass kind across all tickets, most people first, for the attendee-list pass-kind filter dropdown.",
@@ -131,7 +131,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/manage-ui.ts" language="ts" blast_radius="high" current_hash="16ab4ea75014" review_status="verified">
+<file_context path="src/components/public/manage/manage-ui.ts" language="ts" blast_radius="high" current_hash="1a7eca47a180" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -159,7 +159,6 @@
 - [fn] rankedCounts — The entries of a name→count map, most first and ties by name. [docstring]
 - [fn] computeManageStats (exported) — Roster overview for the Stats tab: totals, dance-role buckets, pass categories, and linked/checked-in/public-profile counts, all from the attendees and tickets already on the phone. [verified]
 - [fn] attendeeSubtitle (exported) — Ticket types (or ids) of valid tickets, else the legacy ticket id, then the email. [verified]
-- [fn] csvCell — One spreadsheet cell: quoted when needed; a leading = + - @ is neutralised so Excel never runs it as a formula. [docstring]
 - [fn] attendeesCsv (exported) — The attendance list as BOM-prefixed CSV (name, code, email, house, role, passes, ticket ids, wristband, check-in, kind); escapes quotes and neutralises formula-leading cells. [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -170,6 +169,7 @@
 - -> src/lib/public/manage-strings.ts::tm (calls, medium)
 - -> src/components/public/PublicLanguageContext.tsx (imports, medium)
 - -> src/lib/public/attendee-pass.ts (imports, medium)
+- -> src/lib/public/csv.ts (imports, medium)
 - -> src/lib/public/manage-strings.ts (imports, medium)
 - -> src/lib/public/organizer-api.ts (imports, medium)
 <!-- AUTO:END depends_on -->

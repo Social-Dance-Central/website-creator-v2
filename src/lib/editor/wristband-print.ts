@@ -14,6 +14,7 @@
  * Editor-only (not shipped in the export; `uqr` is a root dependency only).
  */
 import { escapeHtml } from "@shared/html-escape";
+import { csvCell } from "@/lib/public/csv";
 import { wristbandQrText } from "@/lib/public/wristband-id";
 import { slugifyAscii } from "@/lib/slug";
 
@@ -56,10 +57,6 @@ export function parsePrintBaseUrl(raw: string): BaseUrlResult {
 /** The text encoded in a code's QR (and printed under it as the URL). */
 export function codeQrText(code: PrintableCode): string {
   return wristbandQrText(code.base_url, code.id);
-}
-
-function csvCell(value: string): string {
-  return /[",\r\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
 }
 
 /** `code,qr_text,batch` — one row per code, in the given order. CRLF line ends (what spreadsheet tools expect). */

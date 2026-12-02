@@ -6,7 +6,7 @@
   "path": "src/lib/full-page-transfer.ts",
   "purpose": "Export and import the canonical full-page JSON envelope, regenerating identities and remapping section references on import.",
   "confidence": "verified",
-  "reviewed_hash": "4e56a692a85e",
+  "reviewed_hash": "9fdbb8233d28",
   "symbols": {
     "convertFullPage": {
       "purpose": "parse an export, copy known page fields (identity/system fields skipped), finalize sections with fresh ids, remap CTA/button targets, normalize blog posts (fresh ids, page_id left for caller); throws on invalid JSON or non-object shape",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/full-page-transfer.ts" language="ts" blast_radius="medium" current_hash="4e56a692a85e" review_status="verified">
+<file_context path="src/lib/full-page-transfer.ts" language="ts" blast_radius="medium" current_hash="9fdbb8233d28" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -55,9 +55,11 @@ export format is supported — the legacy v1 full-page importer was removed.
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/page-adapter.ts::serializeFullPageExport (calls, medium)
 - -> server/shared/page-normalization.ts::positionalSectionItemIds (calls, medium)
+- -> src/lib/editor/section-backend-ids.ts::withUniqueBackendIds (calls, medium)
 - -> src/lib/section-transfer.ts::finalizeSectionsWithIdMap (calls, medium)
 - -> server/shared/page-adapter.ts (imports, medium)
 - -> server/shared/page-normalization.ts (imports, medium)
+- -> src/lib/editor/section-backend-ids.ts (imports, medium)
 - -> src/lib/section-transfer.ts (imports, medium)
 - -> src/schemas/blog.ts (imports, medium)
 - -> src/schemas/page.ts (imports, medium)
@@ -98,6 +100,7 @@ Blog posts are validated via `blogPostSchema` and get a fresh `id` but keep thei
 (`AdvancedPanel.applyImport`) must set it to the target page id and persist each
 via `saveBlogPost`, because blog posts do NOT ride `save_full_page`.
 - Kept translation overrides get the same positional schedule ids per locale list (`withPositionalItemIds`), like the sections themselves.
+- Imported sections go through `withUniqueBackendIds(sections, [])`: the import replaces the page, so only a poll_id/survey_id repeated inside the file is reassigned (the first section keeps it).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

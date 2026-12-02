@@ -201,4 +201,17 @@ describe("convertFullPage — errors & edge cases", () => {
     expect(u.color_primary).toBeUndefined();
     expect(result.warnings).toContain("color_primary");
   });
+
+  it("keeps each survey's backend id, but a repeated one gets its own", () => {
+    const survey = (id: string, surveyId: string) =>
+      ({ id, show: true, type: "survey", label: id, layout: "card", content: { survey_id: surveyId, steps: [] } });
+    const result = convertFullPage(JSON.stringify({
+      title: "T",
+      sections: [survey("a", "feedback"), survey("b", "feedback"), survey("c", "staff")],
+    }));
+    const ids = (result.updates.sections ?? []).map((s) => (s.content as Record<string, unknown>).survey_id);
+    expect(ids[0]).toBe("feedback");
+    expect(ids[1]).toMatch(/^feedback-[a-z0-9]{6}$/);
+    expect(ids[2]).toBe("staff");
+  });
 });

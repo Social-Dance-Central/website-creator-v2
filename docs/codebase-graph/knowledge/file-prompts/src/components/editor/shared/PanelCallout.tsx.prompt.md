@@ -49,6 +49,8 @@
 - <- src/components/editor/panels/FaviconDimensionHint.tsx::FaviconDimensionHint (calls, medium)
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx::WristbandAddress (calls, medium)
 - <- src/components/editor/panels/SEOPanel.tsx::SEOPanel (calls, medium)
+- <- src/components/editor/section-editors/PollEditor.tsx::PollEditor (calls, medium)
+- <- src/components/editor/section-editors/SurveyEditor.tsx::SurveyEditor (calls, medium)
 - <- src/components/editor/panels/advanced/app-backend-group.tsx (imports, medium)
 - <- src/components/editor/panels/advanced/color-maintenance-group.tsx (imports, medium)
 - <- src/components/editor/panels/advanced/ticket-store-group.tsx (imports, medium)
@@ -56,6 +58,8 @@
 - <- src/components/editor/panels/FaviconDimensionHint.tsx (imports, medium)
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx (imports, medium)
 - <- src/components/editor/panels/SEOPanel.tsx (imports, medium)
+- <- src/components/editor/section-editors/PollEditor.tsx (imports, medium)
+- <- src/components/editor/section-editors/SurveyEditor.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
