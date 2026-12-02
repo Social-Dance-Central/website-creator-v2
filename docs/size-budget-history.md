@@ -216,3 +216,4 @@ Raised on 2026-12-02 for the react-router 7.18.2 -> 7.18.7 security bump (six hi
 | --- | --- | --- |
 | plain (blog) | 257 -> 258 | 428 |
 | app-mode | 263 | 581 |
+- Startup +4 KB (2026-12-02, #846: poll/survey backend ids, safe CSV, publish sync once): the backend-id helper runs inside the editor store (duplicate, page-node copy, import), the shared formula-safe `csvCell`, the Publish-time duplicate-id refusal and its es/en toast strings add ~2 KB gzipped to the startup graph. Clean local build: 793.60 / 1113.11 KB; CI measured 795.19 KB against the 795 KB cap. Re-set startup to 799 KB (CI + ~4 KB); total unchanged at 1120 KB.
