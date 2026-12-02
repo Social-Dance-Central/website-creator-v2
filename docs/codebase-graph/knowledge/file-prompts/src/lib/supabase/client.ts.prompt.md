@@ -48,6 +48,7 @@
 - <- src/hooks/editor/use-export.ts::getAuthHeader (calls, medium)
 - <- src/hooks/editor/use-page-crud.ts::usePageCrud (calls, medium)
 - <- src/lib/editor/store-import.ts::post (calls, medium)
+- <- src/lib/editor/ticket-database.ts::previewTicketEmail (calls, medium)
 - <- src/lib/editor/ticket-database.ts::provisionTicketDatabase (calls, medium)
 - <- src/lib/editor/visit-stats.ts::fetchVisitStats (calls, medium)
 - <- src/lib/media-upload.ts::enqueueImageVariants (calls, medium)
@@ -80,8 +81,7 @@
 - <- src/components/editor/panels/advanced/use-github-repo-status.ts (imports, medium)
 - <- src/components/editor/panels/MediaMigrationSection.tsx (imports, medium)
 - <- src/hooks/editor/use-editor-publish.ts (imports, medium)
-- <- src/hooks/editor/use-export.ts (imports, medium)
-- …and 13 more — query the graph parts for the full list
+- …and 14 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

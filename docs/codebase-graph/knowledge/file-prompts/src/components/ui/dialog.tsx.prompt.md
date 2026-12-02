@@ -92,6 +92,7 @@
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/AddSectionDialog.tsx::AddSectionDialog (calls, medium)
 - <- src/components/editor/panels/pages/AddPageDialog.tsx::AddPageDialog (calls, medium)
+- <- src/components/editor/section-editors/TicketStoreEditor.tsx::EmailPreview (calls, medium)
 - <- src/components/public/CookieConsent.tsx::CookieConsent (calls, medium)
 - <- src/components/public/sections/schedule/ScheduleSessionDialog.tsx::SessionDialog (calls, medium)
 - <- src/components/public/sections/schedule/ScheduleTutorial.tsx::ScheduleTutorial (calls, medium)
@@ -99,6 +100,7 @@
 - <- src/components/public/sections/StoreSection.tsx::ProductDialog (calls, medium)
 - <- src/components/editor/AddSectionDialog.tsx (imports, medium)
 - <- src/components/editor/panels/pages/AddPageDialog.tsx (imports, medium)
+- <- src/components/editor/section-editors/TicketStoreEditor.tsx (imports, medium)
 - <- src/components/public/CookieConsent.tsx (imports, medium)
 - <- src/components/public/sections/schedule/ScheduleSessionDialog.tsx (imports, medium)
 - <- src/components/public/sections/schedule/ScheduleTutorial.tsx (imports, medium)

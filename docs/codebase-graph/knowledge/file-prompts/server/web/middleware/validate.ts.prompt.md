@@ -55,6 +55,7 @@
 - <- server/web/routes/store.ts::POST /api/v1/store/catalog (calls, high)
 - <- server/web/routes/store.ts::POST /api/v1/store/products (calls, high)
 - <- server/web/routes/tickets.ts::POST /api/v1/tickets/database (calls, high)
+- <- server/web/routes/tickets.ts::POST /api/v1/tickets/email-preview (calls, high)
 - <- server/web/routes/exports.ts (calls, medium)
 - <- server/web/routes/forms.ts (calls, medium)
 - <- server/web/routes/github.ts (calls, medium)

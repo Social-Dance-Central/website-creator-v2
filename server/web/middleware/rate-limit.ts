@@ -198,6 +198,17 @@ export const ticketDatabaseLimiter = rateLimit({
   message: { error: "Ticket database rate limit exceeded" },
 });
 
+/** Ticket store "Preview email": renders on the server; generous per account (one render each). */
+export const ticketEmailPreviewLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => req.user?.id ?? clientIpKey(req),
+  store: limiterStore(),
+  message: { error: "Email preview rate limit exceeded" },
+});
+
 /**
  * Teams & scores "Publish scores": staff push the scoreboard during a live event,
  * often after every round. Generous per account; each call is one small R2 PUT.

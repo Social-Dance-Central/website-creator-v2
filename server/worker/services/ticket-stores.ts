@@ -76,45 +76,53 @@ function passesOf(raw: unknown): unknown[] {
   });
 }
 
+/**
+ * One Ticket store section's server.js config (or why it can't sell). `siteUrl`: the site's own
+ * address, linked in the ticket email's footer. Also the editor's email preview.
+ */
+export function ticketStoreConfigOf(section: Rec, pageData: Rec, siteUrl?: string): ReturnType<typeof buildTicketStoreServerConfig> {
+  const c = section.content && typeof section.content === "object" ? (section.content as Rec) : {};
+  return buildTicketStoreServerConfig({
+    storeId: typeof section.id === "string" ? section.id : "",
+    title: c.ticket_event_name,
+    siteName: pageData.title,
+    currency: typeof c.ticket_currency === "string" && c.ticket_currency ? c.ticket_currency : "eur",
+    passes: passesOf(c.ticket_passes),
+    roles: c.ticket_roles,
+    askHolderEmail: c.ticket_ask_holder_email,
+    maxTickets: c.ticket_max_tickets,
+    mode: pageData.ticket_stripe_mode,
+    account: pageData.ticket_stripe_account,
+    feePercent: pageData.ticket_fee_percent,
+    feeFixed: pageData.ticket_fee_fixed,
+    // "Pass fees on to buyers" (section setting): a booking fee per paid ticket.
+    bookingFee: c.ticket_pass_fees === true
+      ? { percent: c.ticket_booking_fee_percent ?? 0, fixed: c.ticket_booking_fee_fixed ?? 0 }
+      : undefined,
+    email: {
+      subject: c.ticket_email_subject,
+      body: c.ticket_email_body,
+      fromName: c.ticket_email_from_name,
+      replyTo: c.ticket_email_reply_to,
+      accent: hexColor(pageData.color_primary),
+      logoUrl: typeof pageData.logo === "string" ? pageData.logo : undefined,
+      logoBackground: hexColor(pageData.color_background),
+      imageUrl: typeof pageData.seo_image === "string" ? pageData.seo_image : undefined,
+      when: eventDatesLine(pageData.start_date, pageData.end_date),
+      where: pageData.location_text,
+      siteUrl,
+      font: pageData.font_heading,
+    },
+  });
+}
+
 /** `siteUrl`: the site's own address (canonical host), linked in the ticket email's footer. */
 export function collectTicketStores(pageData: Rec, siteUrl?: string): Record<string, TicketStoreServerConfig> {
   const sections = Array.isArray(pageData.sections) ? (pageData.sections as Rec[]) : [];
   const out: Record<string, TicketStoreServerConfig> = {};
   for (const section of sections) {
     if (section.type !== "ticket_store" || section.show === false || typeof section.id !== "string") continue;
-    const c = section.content && typeof section.content === "object" ? (section.content as Rec) : {};
-    const built = buildTicketStoreServerConfig({
-      storeId: section.id,
-      title: c.ticket_event_name,
-      siteName: pageData.title,
-      currency: typeof c.ticket_currency === "string" && c.ticket_currency ? c.ticket_currency : "eur",
-      passes: passesOf(c.ticket_passes),
-      roles: c.ticket_roles,
-      askHolderEmail: c.ticket_ask_holder_email,
-      maxTickets: c.ticket_max_tickets,
-      mode: pageData.ticket_stripe_mode,
-      account: pageData.ticket_stripe_account,
-      feePercent: pageData.ticket_fee_percent,
-      feeFixed: pageData.ticket_fee_fixed,
-      // "Pass fees on to buyers" (section setting): a booking fee per paid ticket.
-      bookingFee: c.ticket_pass_fees === true
-        ? { percent: c.ticket_booking_fee_percent ?? 0, fixed: c.ticket_booking_fee_fixed ?? 0 }
-        : undefined,
-      email: {
-        subject: c.ticket_email_subject,
-        body: c.ticket_email_body,
-        fromName: c.ticket_email_from_name,
-        replyTo: c.ticket_email_reply_to,
-        accent: hexColor(pageData.color_primary),
-        logoUrl: typeof pageData.logo === "string" ? pageData.logo : undefined,
-        logoBackground: hexColor(pageData.color_background),
-        imageUrl: typeof pageData.seo_image === "string" ? pageData.seo_image : undefined,
-        when: eventDatesLine(pageData.start_date, pageData.end_date),
-        where: pageData.location_text,
-        siteUrl,
-        font: pageData.font_heading,
-      },
-    });
+    const built = ticketStoreConfigOf(section, pageData, siteUrl);
     if (built.ok) out[section.id] = built.config;
     else getLogger().warn({ sectionId: section.id, problems: built.problems }, "ticket store section not baked: it cannot sell");
   }
