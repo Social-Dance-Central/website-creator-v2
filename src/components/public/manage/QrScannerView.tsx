@@ -6,7 +6,9 @@
  * (src/lib/public/qr-scanner.ts); this component only owns the element, the
  * lifecycle (start on mount, stop on unmount or when the tab is hidden, restart
  * when it is shown again — one start per visible spell, an unfinished one
- * aborted) and the torch. Every decoded text goes to `onScan` —
+ * aborted) and the torch, which is asked for when the camera opens: toggling it
+ * restarts the camera (switching it on a running Android camera cuts its frame
+ * rate for good). Every decoded text goes to `onScan` —
  * what it means is the caller's business. Mount it from a tap: browsers allow
  * the camera and the read-confirmation beep only after a user gesture. Nothing
  * over the live video uses a backdrop blur: the browser would re-blur it on every
@@ -44,6 +46,9 @@ export function QrScannerView({ onScan, paused = false, className = "" }: QrScan
   const [error, setError] = useState<{ reason: QrCameraErrorReason; message: string } | null>(null);
   const [engine, setEngine] = useState<QrScannerEngine | null>(null);
   const [torch, setTorch] = useState<{ available: boolean; on: boolean }>({ available: false, on: false });
+  // The torch is asked for when the camera opens (see `torch` in startQrScanner), so
+  // toggling it restarts the scanner with the new wish.
+  const [torchWanted, setTorchWanted] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [visible, setVisible] = useState(() => document.visibilityState !== "hidden");
   onScanRef.current = onScan;
@@ -69,6 +74,7 @@ export function QrScannerView({ onScan, paused = false, className = "" }: QrScan
     startQrScanner({
       video,
       signal: abort.signal,
+      torch: torchWanted,
       // Don't even decode while paused (a result sheet is up): the camera keeps
       // running and reads resume the instant it closes.
       active: () => !pausedRef.current,
@@ -83,7 +89,7 @@ export function QrScannerView({ onScan, paused = false, className = "" }: QrScan
         }
         handleRef.current = handle;
         setEngine(handle.engine);
-        setTorch({ available: handle.hasTorch(), on: false });
+        setTorch({ available: handle.hasTorch(), on: handle.torchOn() });
         setState("scanning");
       })
       .catch((err: unknown) => {
@@ -98,7 +104,7 @@ export function QrScannerView({ onScan, paused = false, className = "" }: QrScan
       abort.abort();
       stop();
     };
-  }, [attempt, visible, stop]);
+  }, [attempt, visible, torchWanted, stop]);
 
   useEffect(() => {
     const onVisibility = () => {
@@ -110,12 +116,8 @@ export function QrScannerView({ onScan, paused = false, className = "" }: QrScan
     };
   }, []);
 
-  const toggleTorch = async () => {
-    const handle = handleRef.current;
-    if (!handle) return;
-    const next = !torch.on;
-    const applied = await handle.setTorch(next);
-    setTorch({ available: true, on: next ? applied : false });
+  const toggleTorch = () => {
+    setTorchWanted(!torch.on);
   };
 
   return (
@@ -155,7 +157,7 @@ export function QrScannerView({ onScan, paused = false, className = "" }: QrScan
         <button
           type="button"
           onClick={() => {
-            void toggleTorch();
+            toggleTorch();
           }}
           aria-pressed={torch.on}
           aria-label={torch.on ? text("torchOff") : text("torchOn")}

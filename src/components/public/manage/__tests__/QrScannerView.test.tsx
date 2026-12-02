@@ -11,6 +11,7 @@ interface Start {
   open: () => void;
 }
 const starts: Start[] = [];
+let torchAvailable = false;
 vi.mock("@/lib/public/qr-scanner", async () => {
   const actual = await vi.importActual<typeof QrScannerModule>("@/lib/public/qr-scanner");
   return {
@@ -18,7 +19,7 @@ vi.mock("@/lib/public/qr-scanner", async () => {
     startQrScanner: vi.fn(
       (options: QrScannerOptions) =>
         new Promise<QrScannerHandle>((resolve) => {
-          const handle = { engine: "native" as const, hasTorch: () => false, setTorch: () => Promise.resolve(false), stop: vi.fn() };
+          const handle = { engine: "native" as const, hasTorch: () => torchAvailable, torchOn: () => options.torch === true, stop: vi.fn() };
           starts.push({
             options,
             handle,
@@ -40,6 +41,7 @@ function setVisibility(state: DocumentVisibilityState) {
 
 afterEach(() => {
   starts.length = 0;
+  torchAvailable = false;
   setVisibility("visible");
 });
 
@@ -79,6 +81,23 @@ describe("QrScannerView", () => {
     await act(async () => starts[1]?.open());
     expect(starts[1]?.handle.stop).toHaveBeenCalled();
     expect(running()).toEqual([starts[2]]);
+  });
+
+  it("toggles the torch by reopening the camera with it asked for (never switched on a running camera)", async () => {
+    torchAvailable = true;
+    render(<QrScannerView onScan={vi.fn()} />);
+    expect(starts[0]?.options.torch).toBe(false);
+    await act(async () => starts[0]?.open());
+    const button = await screen.findByRole("button", { pressed: false });
+    act(() => {
+      button.click();
+    });
+    expect(starts[0]?.handle.stop).toHaveBeenCalled();
+    expect(starts).toHaveLength(2);
+    expect(starts[1]?.options.torch).toBe(true);
+    await act(async () => starts[1]?.open());
+    expect(await screen.findByRole("button", { pressed: true })).toBeInTheDocument();
+    expect(running()).toEqual([starts[1]]);
   });
 
   it("does not open the camera while the app is in the background", () => {

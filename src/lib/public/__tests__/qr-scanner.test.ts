@@ -6,13 +6,14 @@ vi.mock("jsqr", () => ({ default: (...args: [Uint8ClampedArray, number, number, 
 
 type FrameCb = () => void;
 
-function makeTrack(capabilities: { torch?: boolean; focusMode?: string[] } = {}) {
+function makeTrack(capabilities: { torch?: boolean; focusMode?: string[] } = {}, settings: { focusMode?: string; torch?: boolean } = {}) {
   const listeners = new Set<() => void>();
   return {
     kind: "video",
     muted: false,
     stop: vi.fn(),
     getCapabilities: vi.fn(() => capabilities),
+    getSettings: vi.fn(() => settings),
     applyConstraints: vi.fn(async () => undefined),
     addEventListener: vi.fn((_type: string, listener: () => void) => listeners.add(listener)),
     removeEventListener: vi.fn((_type: string, listener: () => void) => listeners.delete(listener)),
@@ -394,24 +395,44 @@ describe("startQrScanner", () => {
     expect(detects).toBe(1); // camera never stopped, so reads resume at once
   });
 
-  it("exposes the torch when the camera has one and applies it through track constraints", async () => {
+  it("asks for continuous autofocus when the camera is not in it yet, and exposes the torch", async () => {
     const track = makeTrack({ torch: true, focusMode: ["continuous", "manual"] });
     getUserMedia.mockResolvedValue(makeStream(track));
     installNativeDetector(async () => []);
     handle = await startQrScanner({ video: makeVideo(), onResult: vi.fn(), feedback: false });
+    expect(track.applyConstraints).toHaveBeenCalledTimes(1);
     expect(track.applyConstraints).toHaveBeenCalledWith({ advanced: [{ focusMode: "continuous" }] });
     expect(handle.hasTorch()).toBe(true);
-    expect(await handle.setTorch(true)).toBe(true);
-    expect(track.applyConstraints).toHaveBeenLastCalledWith({ advanced: [{ torch: true }] });
-    track.applyConstraints.mockRejectedValueOnce(new Error("no"));
-    expect(await handle.setTorch(true)).toBe(false);
+    expect(handle.torchOn()).toBe(false);
+    const constraints = getUserMedia.mock.calls[0]?.[0] as MediaStreamConstraints;
+    expect((constraints.video as MediaTrackConstraints).advanced).toBeUndefined();
+  });
+
+  it("asks for the torch when the camera opens, never on the running camera (that slows Android cameras for good)", async () => {
+    const track = makeTrack({ torch: true, focusMode: ["continuous"] }, { focusMode: "continuous", torch: true });
+    getUserMedia.mockResolvedValue(makeStream(track));
+    installNativeDetector(async () => []);
+    handle = await startQrScanner({ video: makeVideo(), onResult: vi.fn(), feedback: false, torch: true });
+    const constraints = getUserMedia.mock.calls[0]?.[0] as MediaStreamConstraints;
+    expect((constraints.video as MediaTrackConstraints).advanced).toEqual([{ torch: true }]);
+    expect((constraints.video as MediaTrackConstraints).frameRate).toEqual({ ideal: 30 });
+    expect(track.applyConstraints).not.toHaveBeenCalled();
+    expect(handle.torchOn()).toBe(true);
+  });
+
+  it("leaves a camera already in continuous autofocus alone (re-applying it slows Android cameras to a few fps)", async () => {
+    const track = makeTrack({ torch: true, focusMode: ["continuous", "manual"] }, { focusMode: "continuous" });
+    getUserMedia.mockResolvedValue(makeStream(track));
+    installNativeDetector(async () => []);
+    handle = await startQrScanner({ video: makeVideo(), onResult: vi.fn(), feedback: false });
+    expect(track.applyConstraints).not.toHaveBeenCalled();
   });
 
   it("reports no torch on cameras without one", async () => {
     installNativeDetector(async () => []);
     handle = await startQrScanner({ video: makeVideo(), onResult: vi.fn(), feedback: false });
     expect(handle.hasTorch()).toBe(false);
-    expect(await handle.setTorch(true)).toBe(false);
+    expect(handle.torchOn()).toBe(false);
   });
 
   it("stops the tracks, detaches the stream and stops decoding", async () => {
