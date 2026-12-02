@@ -18,6 +18,7 @@ type Json = Record<string, unknown>;
 interface Store {
   storeId: string;
   title?: string;
+  siteName?: string;
   currency: string;
   passes: { id: string; name: string; price: number; passKind?: string; capacity?: number; soldOut?: boolean }[];
   roles?: string[];
@@ -326,6 +327,14 @@ describe("ticket store: checkout", () => {
       ],
     });
     expect((params.payment_intent_data as Json).application_fee_amount).toBeUndefined();
+    // What the organizer reads in Stripe's payments list.
+    expect((params.payment_intent_data as Json).description).toBe("Bachata Fest - Full pass ×2, Party pass");
+  });
+
+  it("names the payment after the site when the event has no name", () => {
+    const parsed = block.parseTicketOrder(store, order);
+    const params = block.checkoutSessionParams({ ...store, title: "", siteName: "Dance Club" }, "ord-1", parsed, "https://fest.test/t", NOW);
+    expect((params.payment_intent_data as Json).description).toBe("Dance Club - Full pass ×2, Party pass");
   });
 
   it("adds the booking fee per paid ticket to the amount and as its own checkout line", () => {

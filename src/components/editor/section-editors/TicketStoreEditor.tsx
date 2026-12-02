@@ -231,7 +231,7 @@ export default function TicketStoreEditor({ content, onContentChange }: TicketSt
 
       <ChromeSwitchRow
         label="Pass fees on to buyers"
-        help="Buyers pay a booking fee on each paid ticket, so the organizer receives the full ticket price. Recommended: Stripe's card fee + €0.50 per ticket."
+        help="Buyers pay a booking fee on each paid ticket, so the organizer receives the full ticket price. Recommended: Stripe's European card fee + €0.50 per ticket, grossed up (Stripe also takes its percent of the fee)."
         checked={content.ticket_pass_fees === true}
         onChange={(checked) => {
           const fee = recommendedBookingFee(currency);
@@ -255,7 +255,7 @@ export default function TicketStoreEditor({ content, onContentChange }: TicketSt
                   type="number"
                   min={0}
                   max={50}
-                  step={0.1}
+                  step={0.01}
                   className="w-24"
                   aria-label="Booking fee percent"
                   value={String(percent)}
@@ -280,7 +280,7 @@ export default function TicketStoreEditor({ content, onContentChange }: TicketSt
             </div>
             <PanelNote>
               {example > 0
-                ? `Booking fee ${feeLabel(percent, fixed, currency)} per paid ticket: on a ${showPrice(example)} ${currency.toUpperCase()} ticket the buyer pays ${showPrice(exampleFee)} more. Stripe's fee varies with the card (premium and non-European cards cost more), so you may set any value.`
+                ? `Booking fee ${feeLabel(percent, fixed, currency)} per paid ticket: on a ${showPrice(example)} ${currency.toUpperCase()} ticket the buyer pays ${showPrice(exampleFee)} more. The recommendation covers standard European cards. Premium, business and non-European cards cost Stripe more (up to ~3.25%), so raise the percent if you expect many international buyers.`
                 : `Booking fee ${feeLabel(percent, fixed, currency)} per paid ticket. Stripe's fee varies with the card, so you may set any value.`}
             </PanelNote>
           </div>

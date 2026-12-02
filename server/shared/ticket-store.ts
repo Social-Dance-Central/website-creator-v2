@@ -80,11 +80,18 @@ const STRIPE_CARD_FEES: Record<string, { percent: number; fixed: number }> = {
 
 /**
  * The recommended "pass fees on to buyers" value per ticket: Stripe's card fee plus the
- * platform's €0.50 (EUR: 1.5% + €0.75). Other currencies use Stripe's US rate as a safe guess.
+ * platform's €0.50, GROSSED UP — Stripe takes its percent of the whole payment, booking fee
+ * included, so the fee must cover its own share: percent p/(1−p) and fixed (f + €0.50)/(1−p),
+ * rounded up (EUR: 1.53% + €0.77; on €45 the buyer pays €1.46 and the organizer nets €45.00).
+ * Other currencies use Stripe's US rate as a safe guess. Non-European cards cost Stripe more.
  */
 export function recommendedBookingFee(currency: string): { percent: number; fixed: number } {
   const stripe = STRIPE_CARD_FEES[currency.toLowerCase()] ?? { percent: 2.9, fixed: 30 };
-  return { percent: stripe.percent, fixed: stripe.fixed + TICKET_PLATFORM_FEE_CENTS };
+  const keep = 1 - stripe.percent / 100;
+  return {
+    percent: Math.ceil((stripe.percent / keep) * 100 - 1e-9) / 100,
+    fixed: Math.ceil((stripe.fixed + TICKET_PLATFORM_FEE_CENTS) / keep - 1e-9),
+  };
 }
 
 /** The most tickets one order may carry (server.js refuses more). */
