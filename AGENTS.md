@@ -102,7 +102,7 @@ Never edit generated AUTO spans. The maintenance contract is in
 Dev-only routes are lazy-loaded behind `import.meta.env.DEV` in `src/App.tsx` (the `src/pages/Dev*.tsx`
 files). They need no Supabase session and no `.env`; both mount real components against in-memory
 data. This is the one place the harness parameters are listed. They are parsed in
-`src/pages/DevEditorPreview.tsx` and `src/dev/fixtures/{app-harness,perf-sections,page-menu-demo,store-demo}.ts`.
+`src/pages/DevEditorPreview.tsx` and `src/dev/fixtures/{app-harness,perf-sections,page-menu-demo,store-demo,ticket-store-demo}.ts`.
 
 - `/dev/editor` (`DevEditorPreview.tsx`) mounts `EditorLayout` on a sample page with an admin session
   already set. Query parameters, combinable:
@@ -132,7 +132,9 @@ data. This is the one place the harness parameters are listed. They are parsed i
   - Perf and embed knobs: `?gallery=N` injects a large enhanced-gallery section
     (`&layout=masonry|grid|justified|strip`, `&fit=contain|cover`), `?tickettailor=1` a below-the-fold
     TicketTailor section (`&tt_url=<TicketTailor URL>`), `?store=1` a Store section of seven real
-    shop products with the Store plugin on and an offline fake of the Store import (picker, Refresh).
+    shop products with the Store plugin on and an offline fake of the Store import (picker, Refresh). `?tickets=1` adds a Ticket store
+    section (three passes, one sold out) with the Ticket store plugin on and a made-up publishable key
+    and Turso database (Admin → Ticket store); the preview never opens a payment.
 - `/dev/app` (`DevAppPreview.tsx`) mounts the PUBLISHED app's home (`PublicLanding`, not the editor
   preview, so the Notifications plugin really runs) on the `?app=1` sample (implied). With
   `&notifications=1` it talks to the fake festival backend: the bell with its unread badge, the

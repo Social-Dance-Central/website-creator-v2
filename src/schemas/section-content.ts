@@ -503,6 +503,40 @@ export const surveyContentSchema = z.object({
   alignment: alignmentSchema,
 }).loose();
 
+// Ticket store plugin: the passes a section sells (prices in the currency's smallest unit),
+// the dance roles a holder picks from and the ticket email template. server/shared/ticket-store.ts
+// turns them into the config server.js bakes (buildTicketStoreServerConfig); the published
+// section parses them by hand (src/lib/public/ticket-store.ts).
+export const ticketPassSchema = z.object({
+  /** Stable id (tickets keep it as store_pass_id; capacity counts by it). */
+  id: z.string(),
+  name: z.string(),
+  description: z.string().optional(),
+  /** Cents. */
+  price: z.number(),
+  /** The pass kind the door sees, e.g. "Full". */
+  pass_kind: z.string().optional(),
+  /** Seats to sell; unset = unlimited. */
+  capacity: z.number().nullable().optional(),
+  sold_out: z.boolean().optional(),
+});
+export const ticketStoreContentSchema = z.object({
+  text: z.string().optional(),
+  title: z.string().optional(),
+  alignment: alignmentSchema,
+  /** The event's name in the ticket email ({{event}}) and on the Stripe checkout lines; unset = the site name. */
+  ticket_event_name: z.string().optional(),
+  ticket_currency: z.string().optional(),
+  ticket_passes: z.array(ticketPassSchema).optional(),
+  ticket_roles: z.array(z.string()).optional(),
+  ticket_ask_holder_email: z.boolean().optional(),
+  ticket_max_tickets: z.number().optional(),
+  ticket_email_subject: z.string().optional(),
+  ticket_email_body: z.string().optional(),
+  ticket_email_from_name: z.string().optional(),
+  ticket_email_reply_to: z.string().optional(),
+}).loose();
+
 // section-scaffold:content-schema
 /**
  * "empty" = the deliberate blank/spacer section type (see EMPTY in
@@ -615,6 +649,7 @@ export const sectionContentSchemaMap: Record<SectionTypeValue, z.ZodType> = {
   spotify: spotifyContentSchema,
   poll: pollContentSchema,
   survey: surveyContentSchema,
+  ticket_store: ticketStoreContentSchema,
   // section-scaffold:content-map
   empty: emptyContentSchema,
   metadata: metadataContentSchema,

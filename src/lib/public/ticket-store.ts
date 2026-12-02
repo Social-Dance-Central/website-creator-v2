@@ -1,0 +1,274 @@
+/**
+ * @file ticket-store.ts
+ * @description The Ticket store section's client model (Ticket store plugin): the stored
+ * content read into passes and roles, prices, the order the buyer fills in, the calls to the
+ * site's own server (server/worker/templates/server/tickets.mjs: availability, checkout,
+ * session) and the loader of Stripe.js. Card details are never handled here: the payment runs
+ * in Stripe's embedded checkout (Stripe's iframe), loaded from js.stripe.com only (PCI DSS
+ * SAQ A: Stripe.js is never bundled or self-hosted). Export-safe and import-free apart from
+ * types: hand-written parsing (exports do not ship zod).
+ */
+
+/** Stripe.js for the pinned API version (`STRIPE_JS_URL` in server/shared/ticket-store.ts; a parity test keeps them equal). */
+export const TICKET_STRIPE_JS_URL = "https://js.stripe.com/endive/stripe.js";
+
+/** The most tickets one order may carry (server.js refuses more). */
+export const TICKET_ORDER_MAX = 20;
+
+export interface TicketPass {
+  id: string;
+  name: string;
+  description: string;
+  /** In the currency's smallest unit (cents). */
+  price: number;
+  soldOut: boolean;
+  /** Seats to sell, or null for unlimited. */
+  capacity: number | null;
+}
+
+/** One ticket of the order being filled in. */
+export interface TicketHolderDraft {
+  pass: string;
+  name: string;
+  role: string;
+  email: string;
+}
+
+export interface TicketBuyerDraft {
+  name: string;
+  email: string;
+}
+
+const PASS_ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
+const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+
+function text(value: unknown, max: number): string {
+  return typeof value === "string" ? value.trim().slice(0, max) : "";
+}
+
+/** The stored `ticket_passes`, keeping only well-formed passes (unique ids, whole non-negative prices). */
+export function toTicketPasses(raw: unknown): TicketPass[] {
+  const out: TicketPass[] = [];
+  const seen = new Set<string>();
+  for (const item of Array.isArray(raw) ? raw : []) {
+    if (!item || typeof item !== "object") continue;
+    const p = item as Record<string, unknown>;
+    const id = typeof p.id === "string" ? p.id : "";
+    const name = text(p.name, 120);
+    const price = typeof p.price === "number" ? p.price : NaN;
+    if (!PASS_ID_RE.test(id) || seen.has(id) || !name || !Number.isInteger(price) || price < 0) continue;
+    seen.add(id);
+    const capacity = typeof p.capacity === "number" && Number.isInteger(p.capacity) && p.capacity >= 0 ? p.capacity : null;
+    out.push({ id, name, description: text(p.description, 500), price, soldOut: p.sold_out === true, capacity });
+  }
+  return out;
+}
+
+/** The stored `ticket_roles`: trimmed, unique, at most 10. */
+export function toTicketRoles(raw: unknown): string[] {
+  const roles = (Array.isArray(raw) ? raw : []).map((r) => text(r, 40)).filter(Boolean);
+  return [...new Set(roles)].slice(0, 10);
+}
+
+/** The order's ticket limit: the stored `ticket_max_tickets` within 1..20, default 10. */
+export function toTicketMax(raw: unknown): number {
+  return typeof raw === "number" && Number.isInteger(raw) ? Math.min(Math.max(raw, 1), TICKET_ORDER_MAX) : 10;
+}
+
+/** A 3-letter currency code (lower case), default "eur". */
+export function toTicketCurrency(raw: unknown): string {
+  const code = typeof raw === "string" ? raw.trim().toLowerCase() : "";
+  return /^[a-z]{3}$/.test(code) ? code : "eur";
+}
+
+/** A price in the visitor's language: `€150.00`, `150,00 €`… (Intl; plain fallback). */
+export function formatTicketPrice(cents: number, currency: string, lang: string | undefined): string {
+  try {
+    const format = new Intl.NumberFormat(lang || "en", { style: "currency", currency: currency.toUpperCase() });
+    const digits = format.resolvedOptions().maximumFractionDigits ?? 2;
+    return format.format(cents / 10 ** digits);
+  } catch {
+    return `${(cents / 100).toFixed(2)} ${currency.toUpperCase()}`;
+  }
+}
+
+/** A ticket number as printed: two groups of five. */
+export function formatTicketNumber(number: string): string {
+  return /^[0-9A-Z]{10}$/.test(number) ? `${number.slice(0, 5)}-${number.slice(5)}` : number;
+}
+
+/** Holder drafts for the chosen quantities, keeping what was already typed per pass and position. */
+export function holdersFor(quantities: Readonly<Record<string, number>>, passes: readonly TicketPass[], previous: readonly TicketHolderDraft[]): TicketHolderDraft[] {
+  const out: TicketHolderDraft[] = [];
+  for (const pass of passes) {
+    const kept = previous.filter((h) => h.pass === pass.id);
+    const n = Math.max(0, Math.floor(quantities[pass.id] ?? 0));
+    for (let i = 0; i < n; i++) out.push(kept[i] ?? { pass: pass.id, name: "", role: "", email: "" });
+  }
+  return out;
+}
+
+export type TicketOrderProblem = "no_tickets" | "too_many" | "buyer_name" | "buyer_email" | "holder_name" | "role" | "holder_email";
+
+/** What still keeps the order from going to payment (the server checks the same again). */
+export function orderProblem(
+  buyer: TicketBuyerDraft,
+  holders: readonly TicketHolderDraft[],
+  options: { roles: readonly string[]; askHolderEmail: boolean; max: number },
+): TicketOrderProblem | null {
+  if (!holders.length) return "no_tickets";
+  if (holders.length > options.max) return "too_many";
+  for (const h of holders) {
+    if (!h.name.trim()) return "holder_name";
+    if (options.roles.length && !options.roles.includes(h.role)) return "role";
+    if (options.askHolderEmail && h.email.trim() && !EMAIL_RE.test(h.email.trim())) return "holder_email";
+  }
+  if (!buyer.name.trim()) return "buyer_name";
+  if (!EMAIL_RE.test(buyer.email.trim())) return "buyer_email";
+  return null;
+}
+
+/** The order total in cents. */
+export function orderTotal(holders: readonly TicketHolderDraft[], passes: readonly TicketPass[]): number {
+  return holders.reduce((sum, h) => sum + (passes.find((p) => p.id === h.pass)?.price ?? 0), 0);
+}
+
+/** The checkout request body server.js expects (names and roles only; prices come from the server). */
+export function checkoutBody(buyer: TicketBuyerDraft, holders: readonly TicketHolderDraft[], returnPath: string) {
+  return {
+    buyer: { name: buyer.name.trim(), email: buyer.email.trim() },
+    tickets: holders.map((h) => ({ pass: h.pass, name: h.name.trim(), role: h.role, email: h.email.trim() })),
+    returnPath,
+  };
+}
+
+// ── The site's server ────────────────────────────────────────────────────────
+
+const API = "/api/v1/tickets/";
+
+export interface TicketAvailability {
+  ready: boolean;
+  /** pass id → seats left (null = unlimited). */
+  passes: Record<string, number | null>;
+}
+
+export async function fetchTicketAvailability(storeId: string, signal?: AbortSignal): Promise<TicketAvailability | null> {
+  try {
+    const res = await fetch(`${API}${encodeURIComponent(storeId)}/availability`, { signal, cache: "no-store" });
+    if (!res.ok) return null;
+    const json = await res.json() as { ready?: unknown; passes?: unknown };
+    const passes: Record<string, number | null> = {};
+    if (json.passes && typeof json.passes === "object") {
+      for (const [id, left] of Object.entries(json.passes as Record<string, unknown>)) {
+        passes[id] = typeof left === "number" ? left : null;
+      }
+    }
+    return { ready: json.ready === true, passes };
+  } catch {
+    return null;
+  }
+}
+
+export type CheckoutResult =
+  | { ok: true; clientSecret: string }
+  | { ok: false; error: string; remaining?: Record<string, number> };
+
+export async function startTicketCheckout(storeId: string, body: unknown): Promise<CheckoutResult> {
+  try {
+    const res = await fetch(`${API}${encodeURIComponent(storeId)}/checkout`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const json = await res.json().catch(() => ({})) as { clientSecret?: unknown; error?: unknown; remaining?: unknown };
+    if (res.ok && typeof json.clientSecret === "string") return { ok: true, clientSecret: json.clientSecret };
+    const remaining = json.remaining && typeof json.remaining === "object" ? json.remaining as Record<string, number> : undefined;
+    return { ok: false, error: typeof json.error === "string" ? json.error : res.status === 429 ? "rate_limited" : "unavailable", remaining };
+  } catch {
+    return { ok: false, error: "network" };
+  }
+}
+
+export interface PaidTicket { number: string; name: string; pass: string; role: string | null; status: string }
+
+export type SessionResult =
+  | { status: "paid" | "refunded"; emailSent: boolean; tickets: PaidTicket[] }
+  | { status: "open" | "expired" | "processing" }
+  | { status: "not_found" | "error" };
+
+export async function fetchTicketSession(storeId: string, sessionId: string): Promise<SessionResult> {
+  try {
+    const res = await fetch(`${API}${encodeURIComponent(storeId)}/session?id=${encodeURIComponent(sessionId)}`, { cache: "no-store" });
+    if (res.status === 404) return { status: "not_found" };
+    if (!res.ok) return { status: "error" };
+    const json = await res.json() as Record<string, unknown>;
+    if (json.status === "paid" || json.status === "refunded") {
+      const tickets = (Array.isArray(json.tickets) ? json.tickets : []).flatMap((t: unknown): PaidTicket[] => {
+        if (!t || typeof t !== "object") return [];
+        const r = t as Record<string, unknown>;
+        const s = (v: unknown, fallback = "") => (typeof v === "string" ? v : fallback);
+        return [{ number: s(r.number), name: s(r.name), pass: s(r.pass), role: typeof r.role === "string" ? r.role : null, status: s(r.status, "valid") }];
+      });
+      return { status: json.status, emailSent: json.emailSent === true, tickets };
+    }
+    if (json.status === "open" || json.status === "expired" || json.status === "processing") return { status: json.status };
+    return { status: "error" };
+  } catch {
+    return { status: "error" };
+  }
+}
+
+/** The checkout session id Stripe sends a buyer back with (`?ticket_session=cs_…`), or null. */
+export function returnedSessionId(search: string): string | null {
+  const id = new URLSearchParams(search).get("ticket_session") ?? "";
+  return /^cs_[A-Za-z0-9_]{1,250}$/.test(id) ? id : null;
+}
+
+// ── Stripe.js ────────────────────────────────────────────────────────────────
+
+export interface EmbeddedCheckout {
+  mount(target: string | HTMLElement): void;
+  destroy?(): void;
+  unmount?(): void;
+}
+
+export interface StripeLike {
+  createEmbeddedCheckoutPage(options: { fetchClientSecret: () => Promise<string>; onComplete?: () => void }): Promise<EmbeddedCheckout> | EmbeddedCheckout;
+}
+
+type StripeFactory = (publishableKey: string, options?: { stripeAccount?: string }) => StripeLike;
+
+let stripeScript: Promise<StripeFactory> | null = null;
+
+/** Load Stripe.js once, from js.stripe.com (never bundled), only when a buyer goes to payment. */
+export function loadStripeJs(): Promise<StripeFactory> {
+  const existing = (window as unknown as { Stripe?: StripeFactory }).Stripe;
+  if (existing) return Promise.resolve(existing);
+  stripeScript ??= new Promise<StripeFactory>((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = TICKET_STRIPE_JS_URL;
+    script.async = true;
+    script.onload = () => {
+      const factory = (window as unknown as { Stripe?: StripeFactory }).Stripe;
+      if (factory) resolve(factory);
+      else reject(new Error("Stripe.js did not load"));
+    };
+    script.onerror = () => {
+      stripeScript = null;
+      script.remove();
+      reject(new Error("Stripe.js could not be loaded"));
+    };
+    document.head.appendChild(script);
+  });
+  return stripeScript;
+}
+
+/** A Stripe publishable key (the only Stripe key a page may carry). */
+export function isPublishableKey(value: unknown): value is string {
+  return typeof value === "string" && /^pk_(live|test)_[A-Za-z0-9]{10,250}$/.test(value);
+}
+
+/** A Stripe Connect account id. */
+export function isConnectedAccount(value: unknown): value is string {
+  return typeof value === "string" && /^acct_[A-Za-z0-9]{1,64}$/.test(value);
+}

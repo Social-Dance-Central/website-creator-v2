@@ -462,6 +462,18 @@ describe("generateWebapp app backend (public settings only)", () => {
     expect(await serverJs({ app_mode: false, app_tickets: true, ticket_db_url: "libsql://evil.example.com" })).toContain('const TICKET_DB_URL = "";');
   });
 
+  it("bakes the site's Ticket store sections only with the plugin on", async () => {
+    const tickets = {
+      id: "33333333-3333-4333-8333-333333333333",
+      type: "ticket_store",
+      sort_order: 1,
+      content: { ticket_event_name: "Tickets", ticket_passes: [{ id: "full", name: "Full pass", price: 15000 }], ticket_roles: ["Leader", "Follower"] },
+    };
+    const on = await serverJs({ app_mode: false, app_tickets: true, sections: [tickets] });
+    expect(on).toContain('const TICKET_STORES = {"33333333-3333-4333-8333-333333333333":{"storeId":"33333333-3333-4333-8333-333333333333","currency":"eur","passes":[{"id":"full","name":"Full pass","price":15000}],"mode":"direct","title":"Tickets"');
+    expect(await serverJs({ app_mode: false, sections: [tickets] })).toContain("const TICKET_STORES = {};");
+  });
+
   it("bakes the bookmark-reminder plan only with Notifications, a backend and a festival time zone", async () => {
     const scheduleSection = {
       id: "sched-1",

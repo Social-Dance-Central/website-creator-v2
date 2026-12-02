@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/ticket-store.ts" language="ts" blast_radius="medium" current_hash="04b19236e23f" review_status="verified">
+<file_context path="server/shared/ticket-store.ts" language="ts" blast_radius="high" current_hash="04b19236e23f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -54,10 +54,13 @@
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/web/services/turso-platform.ts::hostnameOf (calls, medium)
 - <- server/web/services/turso-platform.ts::provisionTicketDatabase (calls, medium)
+- <- server/worker/services/ticket-stores.ts::collectTicketStores (calls, medium)
 - <- server/worker/services/webapp-generator.ts::generateWebapp (calls, medium)
 - <- src/components/editor/panels/advanced/ticket-store-group.tsx::buildTicketStoreGroup (calls, medium)
+- <- src/components/editor/panels/advanced/ticket-store-group.tsx::PaymentSettings (calls, medium)
 - <- src/components/editor/panels/advanced/ticket-store-group.tsx::TicketStoreSettings (calls, medium)
 - <- server/web/services/turso-platform.ts (imports, medium)
+- <- server/worker/services/ticket-stores.ts (imports, medium)
 - <- server/worker/services/webapp-generator.ts (imports, medium)
 - <- server/worker/templates/scaffold.ts (imports, medium)
 - <- src/components/editor/panels/advanced/ticket-store-group.tsx (imports, medium)
@@ -83,6 +86,7 @@
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - server/shared/__tests__/ticket-store.test.ts
+- src/lib/public/__tests__/ticket-store.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

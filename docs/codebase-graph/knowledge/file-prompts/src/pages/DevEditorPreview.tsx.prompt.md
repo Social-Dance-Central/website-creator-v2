@@ -6,7 +6,7 @@
   "path": "src/pages/DevEditorPreview.tsx",
   "purpose": "Mount EditorLayout with an in-memory sample page for DEV-only visual inspection of editor chrome without Supabase auth.",
   "confidence": "verified",
-  "reviewed_hash": "e2b82bbd782f",
+  "reviewed_hash": "d660a9ec36df",
   "symbols": {
     "DevEditorPreview": {
       "purpose": "default export dev harness component",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/DevEditorPreview.tsx" language="tsx" blast_radius="low" current_hash="e2b82bbd782f" review_status="verified">
+<file_context path="src/pages/DevEditorPreview.tsx" language="tsx" blast_radius="low" current_hash="d660a9ec36df" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -46,6 +46,8 @@
 - -> src/dev/fixtures/store-demo.ts::buildStoreSection (calls, medium)
 - -> src/dev/fixtures/store-demo.ts::installFakeStoreImport (calls, medium)
 - -> src/dev/fixtures/store-demo.ts::storeDemoEnabled (calls, medium)
+- -> src/dev/fixtures/ticket-store-demo.ts::buildTicketStoreSection (calls, medium)
+- -> src/dev/fixtures/ticket-store-demo.ts::ticketStoreDemoEnabled (calls, medium)
 - -> src/dev/fixtures/visit-stats-demo.ts::seedVisitStatsDemo (calls, medium)
 - -> src/lib/storage.ts::writeStorageString (calls, medium)
 - -> src/store/auth-store.ts (calls, medium)
@@ -60,6 +62,7 @@
 - -> src/dev/fixtures/perf-sections.ts (imports, medium)
 - -> src/dev/fixtures/sample-page.ts (imports, medium)
 - -> src/dev/fixtures/store-demo.ts (imports, medium)
+- -> src/dev/fixtures/ticket-store-demo.ts (imports, medium)
 - -> src/dev/fixtures/visit-stats-demo.ts (imports, medium)
 - -> src/lib/storage.ts (imports, medium)
 - -> src/store/index.ts (imports, medium)

@@ -1,0 +1,278 @@
+/**
+ * @file TicketStoreEditor.tsx
+ * @description Editor for the Ticket store section (Ticket store plugin): the event name,
+ * the passes (name, price, seats, the pass kind the door sees, description, sold out), the
+ * currency, the dance roles a holder picks from, whether each ticket asks for its own email,
+ * the tickets per order, and the ticket email template ({{placeholders}} filled by server.js).
+ * Each pass keeps a STABLE id (`pass-xxxxxx`, frozen when the pass is added): sold tickets
+ * keep it and capacity counts by it, so renaming a pass never resets its seats. Prices are
+ * stored in cents. Everything here is public and published with the site; where the money
+ * goes (Stripe) is an admin setting (Admin → Ticket store → Payments), and the secret keys
+ * live only in the site's Railway service. A new section starts with one pass and the
+ * Leader / Follower roles.
+ */
+import { useEffect, useState } from "react";
+import { Ticket } from "lucide-react";
+import { FieldRow } from "@/components/editor/shared/FieldRow";
+import { ChromeItemList } from "@/components/editor/shared/ChromeItemList";
+import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
+import { PanelNote } from "@/components/editor/shared/PanelNote";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+
+interface TicketStoreEditorProps {
+  sectionId: string;
+  content: Record<string, unknown>;
+  onContentChange: (updates: Record<string, unknown>) => void;
+}
+
+interface PassDraft {
+  id: string;
+  name: string;
+  description?: string;
+  price: number;
+  pass_kind?: string;
+  capacity?: number | null;
+  sold_out?: boolean;
+}
+
+const DEFAULT_ROLES = ["Leader", "Follower"];
+const PLACEHOLDERS = "{{name}}, {{buyer_name}}, {{event}}, {{ticket_count}}, {{order_total}}, {{tickets}}";
+
+function str(value: unknown): string {
+  return typeof value === "string" ? value : "";
+}
+
+function newPassId(): string {
+  return `pass-${Math.random().toString(36).slice(2, 8)}`;
+}
+
+function toPasses(raw: unknown): PassDraft[] {
+  return (Array.isArray(raw) ? raw : []).flatMap((p): PassDraft[] => {
+    if (!p || typeof p !== "object") return [];
+    const r = p as Record<string, unknown>;
+    return [{
+      id: typeof r.id === "string" && r.id ? r.id : newPassId(),
+      name: str(r.name),
+      description: str(r.description) || undefined,
+      price: typeof r.price === "number" && Number.isFinite(r.price) ? Math.max(0, Math.round(r.price)) : 0,
+      pass_kind: str(r.pass_kind) || undefined,
+      capacity: typeof r.capacity === "number" ? r.capacity : null,
+      sold_out: r.sold_out === true ? true : undefined,
+    }];
+  });
+}
+
+/** "150", "149.9", "149,90" → cents; null when not a price. */
+export function parsePrice(text: string): number | null {
+  const [whole = "", cents = "", ...rest] = text.trim().replace(",", ".").split(".");
+  if (rest.length || !/^\d{1,7}$/.test(whole) || !/^\d{0,2}$/.test(cents)) return null;
+  return Number(whole) * 100 + Number(cents.padEnd(2, "0"));
+}
+
+function showPrice(cents: number): string {
+  return cents % 100 === 0 ? String(cents / 100) : (cents / 100).toFixed(2);
+}
+
+/** A price field that keeps what is being typed and stores cents once it reads as a price. */
+function PriceInput({ cents, onChange, label }: { cents: number; onChange: (cents: number) => void; label: string }) {
+  const [draft, setDraft] = useState(showPrice(cents));
+  useEffect(() => {
+    setDraft((current) => (parsePrice(current) === cents ? current : showPrice(cents)));
+  }, [cents]);
+  return (
+    <Input
+      inputMode="decimal"
+      className="w-24"
+      aria-label={label}
+      value={draft}
+      aria-invalid={parsePrice(draft) === null}
+      onChange={(e) => {
+        setDraft(e.target.value);
+        const parsed = parsePrice(e.target.value);
+        if (parsed !== null) onChange(parsed);
+      }}
+      onBlur={() => { setDraft(showPrice(cents)); }}
+    />
+  );
+}
+
+export default function TicketStoreEditor({ content, onContentChange }: TicketStoreEditorProps) {
+  const passes = toPasses(content.ticket_passes);
+  const roles = Array.isArray(content.ticket_roles) ? content.ticket_roles.filter((r): r is string => typeof r === "string") : [];
+  const currency = str(content.ticket_currency) || "eur";
+  const max = typeof content.ticket_max_tickets === "number" ? content.ticket_max_tickets : 10;
+  const [rolesDraft, setRolesDraft] = useState(roles.join(", "));
+
+  // A new section: one pass, the usual roles, euros.
+  useEffect(() => {
+    if (content.ticket_passes === undefined && content.ticket_roles === undefined) {
+      onContentChange({
+        ticket_passes: [{ id: newPassId(), name: "Full pass", price: 15000, pass_kind: "Full" }],
+        ticket_roles: DEFAULT_ROLES,
+        ticket_currency: "eur",
+        ticket_max_tickets: 10,
+      });
+      setRolesDraft(DEFAULT_ROLES.join(", "));
+    }
+    // Only on first mount of an empty section.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const setPasses = (next: PassDraft[]) => { onContentChange({ ticket_passes: next }); };
+  const patchPass = (index: number, patch: Partial<PassDraft>) => {
+    setPasses(passes.map((p, i) => (i === index ? { ...p, ...patch } : p)));
+  };
+  const reorder = (from: number, to: number) => {
+    const next = [...passes];
+    const [moved] = next.splice(from, 1);
+    if (moved) next.splice(to, 0, moved);
+    setPasses(next);
+  };
+
+  return (
+    <div className="space-y-4">
+      <FieldRow label="Event name" help="In the ticket email ({{event}}) and on the buyer's payment. Empty = the site name. The section's heading and intro are its Title & subtitle.">
+        <Input value={str(content.ticket_event_name)} onChange={(e) => { onContentChange({ ticket_event_name: e.target.value }); }} placeholder="Bachata Fest 2027" />
+      </FieldRow>
+
+      <FieldRow label="Passes" help="Prices in the currency below. Seats: leave empty for no limit. Pass type is what the door sees (e.g. Full, Party).">
+        <ChromeItemList
+          items={passes}
+          getKey={(p) => p.id}
+          onReorder={reorder}
+          onAdd={() => { setPasses([...passes, { id: newPassId(), name: "", price: 0 }]); }}
+          addLabel="Add pass"
+          emptyLabel="No passes yet."
+          renderItem={(pass, index) => ({
+            icon: <Ticket />,
+            label: pass.name || `Pass ${String(index + 1)}`,
+            onDelete: () => { setPasses(passes.filter((_, i) => i !== index)); },
+            name: (
+              <Input
+                value={pass.name}
+                onChange={(e) => { patchPass(index, { name: e.target.value }); }}
+                placeholder="Full pass"
+                aria-label={`Name of pass ${String(index + 1)}`}
+              />
+            ),
+            control: (
+              <div className="flex flex-col gap-2">
+                <div className="flex flex-wrap items-end gap-2">
+                  <div className="flex flex-col gap-1">
+                    <span className="text-[11px] font-semibold uppercase tracking-wide text-chrome-ink-3" aria-hidden>{`Price (${currency.toUpperCase()})`}</span>
+                    <PriceInput cents={pass.price} onChange={(price) => { patchPass(index, { price }); }} label={`Price of pass ${String(index + 1)}`} />
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <span className="text-[11px] font-semibold uppercase tracking-wide text-chrome-ink-3" aria-hidden>Seats</span>
+                    <Input
+                      type="number"
+                      min={0}
+                      className="w-24"
+                      placeholder="No limit"
+                      aria-label={`Seats of pass ${String(index + 1)}`}
+                      value={pass.capacity == null ? "" : String(pass.capacity)}
+                      onChange={(e) => {
+                        const n = e.target.value === "" ? null : Math.max(0, Math.floor(Number(e.target.value)));
+                        patchPass(index, { capacity: n === null || Number.isFinite(n) ? n : null });
+                      }}
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <span className="text-[11px] font-semibold uppercase tracking-wide text-chrome-ink-3" aria-hidden>Pass type</span>
+                    <Input
+                      className="w-28"
+                      placeholder="Full"
+                      aria-label={`Pass type of pass ${String(index + 1)}`}
+                      value={pass.pass_kind ?? ""}
+                      onChange={(e) => { patchPass(index, { pass_kind: e.target.value || undefined }); }}
+                    />
+                  </div>
+                </div>
+                <Input
+                  placeholder="Description (optional)"
+                  aria-label={`Description of pass ${String(index + 1)}`}
+                  value={pass.description ?? ""}
+                  onChange={(e) => { patchPass(index, { description: e.target.value || undefined }); }}
+                />
+                <ChromeSwitchRow
+                  label="Sold out"
+                  help="Stop selling this pass now, even with seats left."
+                  checked={pass.sold_out === true}
+                  onChange={(checked) => { patchPass(index, { sold_out: checked || undefined }); }}
+                />
+              </div>
+            ),
+          })}
+        />
+      </FieldRow>
+
+      <FieldRow label="Currency" help="Three-letter code, e.g. EUR, GBP, USD.">
+        <Input
+          className="w-24 uppercase"
+          maxLength={3}
+          value={currency.toUpperCase()}
+          onChange={(e) => {
+            const code = e.target.value.toLowerCase().replace(/[^a-z]/g, "");
+            onContentChange({ ticket_currency: code });
+          }}
+        />
+      </FieldRow>
+
+      <FieldRow label="Dance roles" help="Each ticket picks one, separated by commas. Leave empty not to ask.">
+        <Input
+          value={rolesDraft}
+          placeholder="Leader, Follower"
+          onChange={(e) => {
+            setRolesDraft(e.target.value);
+            onContentChange({ ticket_roles: e.target.value.split(",").map((r) => r.trim()).filter(Boolean) });
+          }}
+        />
+      </FieldRow>
+
+      <ChromeSwitchRow
+        label="Ask each ticket's email"
+        help="Optional on the form: that person gets their own ticket by email too."
+        checked={content.ticket_ask_holder_email === true}
+        onChange={(checked) => { onContentChange({ ticket_ask_holder_email: checked }); }}
+      />
+
+      <FieldRow label="Tickets per order" help="Most tickets one buyer can order at once (1–20).">
+        <Input
+          type="number"
+          min={1}
+          max={20}
+          className="w-24"
+          value={String(max)}
+          onChange={(e) => {
+            const n = Math.floor(Number(e.target.value));
+            if (Number.isFinite(n)) onContentChange({ ticket_max_tickets: Math.min(Math.max(n, 1), 20) });
+          }}
+        />
+      </FieldRow>
+
+      <FieldRow label="Ticket email subject">
+        <Input
+          value={str(content.ticket_email_subject)}
+          placeholder="Your tickets for {{event}}"
+          onChange={(e) => { onContentChange({ ticket_email_subject: e.target.value }); }}
+        />
+      </FieldRow>
+      <FieldRow label="Ticket email" help={`Placeholders: ${PLACEHOLDERS}. {{tickets}} is where the tickets with their QR codes go (added at the end if missing).`}>
+        <Textarea
+          rows={7}
+          value={str(content.ticket_email_body)}
+          placeholder={"Hi {{name}},\n\nThank you for your order! Here are your tickets for {{event}}.\n\n{{tickets}}\n\nShow the QR code at the entrance."}
+          onChange={(e) => { onContentChange({ ticket_email_body: e.target.value }); }}
+        />
+      </FieldRow>
+      <FieldRow label="Sender name" help="Shown as who the email is from.">
+        <Input value={str(content.ticket_email_from_name)} placeholder="Bachata Fest" onChange={(e) => { onContentChange({ ticket_email_from_name: e.target.value }); }} />
+      </FieldRow>
+      <FieldRow label="Reply-to email" help="Where buyers' replies go.">
+        <Input type="email" value={str(content.ticket_email_reply_to)} placeholder="info@yourfestival.com" onChange={(e) => { onContentChange({ ticket_email_reply_to: e.target.value }); }} />
+      </FieldRow>
+      <PanelNote>Payments and the ticket database are set up by an admin in Admin → Ticket store. Publish after changing passes or prices.</PanelNote>
+    </div>
+  );
+}

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { PanelList } from "@/components/editor/shared/PanelList";
 import { buildTicketStoreGroup } from "../ticket-store-group";
@@ -63,5 +63,28 @@ describe("Ticket store group", () => {
     await userEvent.click(screen.getByRole("button", { name: "Create database" }));
     await waitFor(() => { expect(toast.error).toHaveBeenCalled(); });
     expect(updatePage).not.toHaveBeenCalled();
+  });
+
+  it("saves only a publishable key, refuses a secret one, and asks for the account with Connect", async () => {
+    const { updatePage } = renderGroup({ ticket_db_url: DB });
+    await userEvent.click(screen.getByText("Ticket store"));
+    const key = screen.getByLabelText("Publishable key");
+    fireEvent.change(key, { target: { value: "sk_live_abcdefghijklmnop" } });
+    expect(screen.getByText(/That is a SECRET key/)).toBeInTheDocument();
+    expect(updatePage).not.toHaveBeenCalled();
+    fireEvent.change(key, { target: { value: "pk_live_abcdefghijklmnop" } });
+    expect(updatePage).toHaveBeenLastCalledWith({ ticket_stripe_publishable_key: "pk_live_abcdefghijklmnop" });
+    await userEvent.click(screen.getByRole("radio", { name: "Stripe Connect" }));
+    expect(updatePage).toHaveBeenLastCalledWith({ ticket_stripe_mode: "connect" });
+  });
+
+  it("shows the connected account and fee with Connect", async () => {
+    const { updatePage } = renderGroup({ ticket_db_url: DB, ticket_stripe_mode: "connect" });
+    await userEvent.click(screen.getByText("Ticket store"));
+    fireEvent.change(screen.getByLabelText("Connected account"), { target: { value: "acct_1Fest" } });
+    expect(updatePage).toHaveBeenLastCalledWith({ ticket_stripe_account: "acct_1Fest" });
+    fireEvent.change(screen.getByLabelText("Fee %"), { target: { value: "2.5" } });
+    expect(updatePage).toHaveBeenLastCalledWith({ ticket_fee_percent: 2.5 });
+    expect(screen.getByText(/STRIPE_SECRET_KEY \(the platform's secret key\)/)).toBeInTheDocument();
   });
 });

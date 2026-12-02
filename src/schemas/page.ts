@@ -437,6 +437,16 @@ export const pageSchema = z.object({
   // server.js, never shipped to the browser. parseTicketDbUrl (@shared/ticket-store)
   // decides what is valid where it is used.
   ticket_db_url: degradingString(APP_ADDRESS_MAX, "drop"),
+  // The Ticket store's payments (Admin → Ticket store → Payments, admin-only). "direct" =
+  // the organizer's own Stripe account (STRIPE_SECRET_KEY in the site's Railway service);
+  // "connect" = the platform's key with this connected account (`acct_…`) and an optional
+  // platform fee (percent of the order + fixed cents). The publishable key (`pk_…`) is
+  // public: Stripe.js needs it on the page. Validated where used (@shared/ticket-store).
+  ticket_stripe_mode: degradingString(16, "drop"),
+  ticket_stripe_publishable_key: degradingString(256, "drop"),
+  ticket_stripe_account: degradingString(80, "drop"),
+  ticket_fee_percent: z.number().min(0).max(100).optional().catch(undefined),
+  ticket_fee_fixed: z.number().int().min(0).max(100_000).optional().catch(undefined),
   // Festival time zone (IANA, e.g. "Europe/Madrid") used to schedule bookmark
   // reminders (baked at export, server/shared/reminder-plan.ts) and to pick
   // the schedule's "today"; unset = reminders off, "today" = the visitor's date.

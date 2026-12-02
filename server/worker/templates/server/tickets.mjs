@@ -964,7 +964,11 @@ app.post("/api/v1/tickets/:store/checkout", function (req, res, next) {
   if (!ticketStoreReady(store, process.env)) return res.status(503).json({ error: "not_configured" });
   const host = String(req.get("host") || "");
   if (!TICKET_HOST_RE.test(host)) return res.status(400).json({ error: "bad_request" });
-  const path = typeof store.returnPath === "string" && /^\/[A-Za-z0-9/_-]*$/.test(store.returnPath) ? store.returnPath : "/";
+  // Where an off-page payment method (a bank redirect) brings the buyer back: the page the
+  // section is on (the body's path, a plain same-site path only), else the store's, else "/".
+  const asked = req.body && typeof req.body.returnPath === "string" ? req.body.returnPath : "";
+  const path = /^\/[A-Za-z0-9/_-]{0,200}$/.test(asked) && asked.indexOf("//") === -1 ? asked
+    : typeof store.returnPath === "string" && /^\/[A-Za-z0-9/_-]*$/.test(store.returnPath) ? store.returnPath : "/";
   const returnUrl = "https://" + host + path + "?ticket_session={CHECKOUT_SESSION_ID}";
   try {
     const out = await startTicketCheckout(store, req.body, returnUrl, ticketDeps);

@@ -43,6 +43,7 @@ export const DEFAULT_SECTION_LABELS: Record<SectionTypeValue, string> = {
   [SECTION_TYPE.SPOTIFY]: "Spotify",
   [SECTION_TYPE.POLL]: "Poll",
   [SECTION_TYPE.SURVEY]: "Survey",
+  [SECTION_TYPE.TICKET_STORE]: "Ticket store",
   // section-scaffold:default-label
   [SECTION_TYPE.EMPTY]: "Empty Card",
   [SECTION_TYPE.METADATA]: "Page",

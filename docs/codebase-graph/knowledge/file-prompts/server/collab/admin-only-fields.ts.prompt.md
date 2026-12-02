@@ -6,7 +6,7 @@
   "path": "server/collab/admin-only-fields.ts",
   "purpose": "Server-side enforcement of admin-only page fields (app_mode, plugin switches, app-backend public settings, the Ticket store database ticket_db_url): a page-meta Y.Map observer reverting non-admin changes.",
   "confidence": "verified",
-  "reviewed_hash": "ba99b702edfb",
+  "reviewed_hash": "1544bfe25de2",
   "symbols": {
     "connectionContext": {
       "purpose": "Extract the connection context from a Hocuspocus {source:'connection', connection} origin; null for any other shape (an empty object when the connection has no context).",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/collab/admin-only-fields.ts" language="ts" blast_radius="medium" current_hash="ba99b702edfb" review_status="verified">
+<file_context path="server/collab/admin-only-fields.ts" language="ts" blast_radius="medium" current_hash="1544bfe25de2" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

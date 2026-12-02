@@ -83,6 +83,7 @@ import {
   SpotifySection,
   PollSection,
   SurveySection,
+  TicketStoreSection,
   // section-scaffold:public-import
 } from "./section-loaders";
 
@@ -583,6 +584,23 @@ export function SectionRenderer({
             points={readNum(c, "points")}
             backend={app.backend}
             accountsEnabled={app.accounts}
+            isPreview={isPreview}
+          />
+        );
+      }
+
+      case SECTION_TYPE.TICKET_STORE: {
+        const c = sectionFields(section, type);
+        return (
+          <TicketStoreSection
+            storeId={section.id}
+            passes={readRaw(c, "ticket_passes")}
+            roles={readRaw(c, "ticket_roles")}
+            currency={readRaw(c, "ticket_currency")}
+            maxTickets={readRaw(c, "ticket_max_tickets")}
+            askHolderEmail={readRaw(c, "ticket_ask_holder_email") === true}
+            publishableKey={page?.ticket_stripe_publishable_key}
+            account={page?.ticket_stripe_mode === "connect" ? page.ticket_stripe_account : undefined}
             isPreview={isPreview}
           />
         );

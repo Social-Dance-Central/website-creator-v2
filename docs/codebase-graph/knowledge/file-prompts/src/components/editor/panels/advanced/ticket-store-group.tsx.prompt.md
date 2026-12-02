@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/advanced/ticket-store-group.tsx",
   "purpose": "AdvancedPanel's admin-only Ticket store group (shown while the tickets plugin is on, websites and apps): Create database / New token / Replace every token via the editor route, saves ticket_db_url on the page, shows TURSO_AUTH_TOKEN once to copy into Railway, and lists the other Railway vars + the Stripe webhook URL.",
   "confidence": "heuristic",
-  "reviewed_hash": "9de9622df1d2",
+  "reviewed_hash": "d5b52e81c0f5",
   "symbols": {
     "buildTicketStoreGroup": {
       "purpose": "The admin Ticket store PanelGroup, or null while the tickets plugin switch is off.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/advanced/ticket-store-group.tsx" language="tsx" blast_radius="medium" current_hash="9de9622df1d2" review_status="verified">
+<file_context path="src/components/editor/panels/advanced/ticket-store-group.tsx" language="tsx" blast_radius="medium" current_hash="d5b52e81c0f5" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -45,13 +45,18 @@
 - [fn] siteOrigin — The site's https origin for the webhook hint, from its canonical URL; "" when unknown. [docstring]
 - [fn] buildTicketStoreGroup (exported) — The admin Ticket store PanelGroup, or null while the tickets plugin switch is off. [verified]
 - [fn] TicketStoreSettings (exported) — Create database / New token / Replace every token; saves ticket_db_url at once and shows TURSO_AUTH_TOKEN once; Railway + Stripe webhook checklist. [verified]
+- [fn] PaymentSettings — Who takes the ticket money: the organizer's own Stripe account (their keys) or Stripe Connect (the platform's keys with the organizer's connected account and an optional fee). [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/app-plugins.ts::pluginSwitch (calls, medium)
+- -> server/shared/ticket-store.ts::isStripeAccountId (calls, medium)
+- -> server/shared/ticket-store.ts::isStripePublishableKey (calls, medium)
+- -> server/shared/ticket-store.ts::looksLikeStripeSecret (calls, medium)
 - -> server/shared/ticket-store.ts::parseTicketDbUrl (calls, medium)
+- -> src/components/editor/shared/ChromeSegmented.tsx::ChromeSegmented (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/editor/shared/PanelCallout.tsx::PanelCallout (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelEyebrow (calls, medium)
@@ -70,6 +75,7 @@
 - -> src/lib/editor/ticket-database.ts::provisionTicketDatabase (calls, medium)
 - -> server/shared/app-plugins.ts (imports, medium)
 - -> server/shared/ticket-store.ts (imports, medium)
+- -> src/components/editor/shared/ChromeSegmented.tsx (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/editor/shared/PanelCallout.tsx (imports, medium)
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)

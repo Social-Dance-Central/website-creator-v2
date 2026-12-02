@@ -34,7 +34,8 @@ import { PanelNote } from "@/components/editor/shared/PanelNote";
 import { PanelCallout } from "@/components/editor/shared/PanelCallout";
 import { i18nextEditor } from "@/i18n/i18n";
 import { pluginSwitch } from "@shared/app-plugins";
-import { parseTicketDbUrl } from "@shared/ticket-store";
+import { isStripeAccountId, isStripePublishableKey, looksLikeStripeSecret, parseTicketDbUrl } from "@shared/ticket-store";
+import { ChromeSegmented } from "@/components/editor/shared/ChromeSegmented";
 import { provisionTicketDatabase, type TicketDatabase } from "@/lib/editor/ticket-database";
 import type { Page } from "@/types";
 
@@ -142,9 +143,13 @@ export function TicketStoreSettings({ page, updatePage }: { page: Page; updatePa
         </Button>
       )}
 
+      <PaymentSettings page={page} updatePage={updatePage} />
+
       <PanelEyebrow>{t("Railway variables")}</PanelEyebrow>
       <PanelNote>
-        {t("Set these on the site's Railway service, then publish: TURSO_AUTH_TOKEN (above), STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET and RESEND_API_KEY (RESEND_FROM_EMAIL optional).")}
+        {page.ticket_stripe_mode === "connect"
+          ? t("Set these on the site's Railway service, then publish: TURSO_AUTH_TOKEN (above), STRIPE_SECRET_KEY (the platform's secret key), STRIPE_WEBHOOK_SECRET and RESEND_API_KEY (RESEND_FROM_EMAIL optional).")
+          : t("Set these on the site's Railway service, then publish: TURSO_AUTH_TOKEN (above), STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET and RESEND_API_KEY (RESEND_FROM_EMAIL optional).")}
       </PanelNote>
       <PanelNote>
         {origin
@@ -169,5 +174,109 @@ export function TicketStoreSettings({ page, updatePage }: { page: Page; updatePa
         </AlertDialogContent>
       </AlertDialog>
     </div>
+  );
+}
+
+/**
+ * Who takes the ticket money: the organizer's own Stripe account (their keys) or Stripe
+ * Connect (the platform's keys with the organizer's connected account and an optional fee).
+ * Only PUBLIC values are saved here: the publishable key and the account id. A secret key
+ * pasted by mistake is refused, never saved.
+ */
+function PaymentSettings({ page, updatePage }: { page: Page; updatePage: (updates: Partial<Page>) => void }) {
+  const mode = page.ticket_stripe_mode === "connect" ? "connect" : "direct";
+  const [keyDraft, setKeyDraft] = useState(page.ticket_stripe_publishable_key ?? "");
+  const [accountDraft, setAccountDraft] = useState(page.ticket_stripe_account ?? "");
+  const keyError = looksLikeStripeSecret(keyDraft)
+    ? t("That is a SECRET key: never paste it here. Put it in the site's Railway variables (STRIPE_SECRET_KEY) and use the publishable key (pk_…) here.")
+    : keyDraft.trim() && !isStripePublishableKey(keyDraft.trim()) ? t("Use the publishable key from Stripe → Developers → API keys: pk_live_… or pk_test_…") : undefined;
+  const accountError = accountDraft.trim() && !isStripeAccountId(accountDraft.trim()) ? t("A connected account id looks like acct_…") : undefined;
+  return (
+    <>
+      <PanelEyebrow>{t("Payments")}</PanelEyebrow>
+      <FieldRow label={t("Who takes the money")}>
+        <ChromeSegmented
+          ariaLabel={t("Who takes the money")}
+          value={mode}
+          onChange={(value) => { updatePage({ ticket_stripe_mode: value }); }}
+          options={[
+            { value: "direct", label: t("Organizer's Stripe") },
+            { value: "connect", label: t("Stripe Connect") },
+          ]}
+        />
+      </FieldRow>
+      <PanelNote>
+        {mode === "connect"
+          ? t("Payments go to the organizer's connected Stripe account through the platform account; the platform fee below is kept by the platform.")
+          : t("Payments go straight to the organizer's own Stripe account, with their own keys.")}
+      </PanelNote>
+      <FieldRow
+        label={mode === "connect" ? t("Platform publishable key") : t("Publishable key")}
+        help={t("Public: Stripe's payment form needs it on the page.")}
+        error={keyError}
+      >
+        <Input
+          value={keyDraft}
+          placeholder="pk_live_…"
+          spellCheck={false}
+          autoComplete="off"
+          className="font-mono text-xs"
+          onChange={(e) => {
+            const value = e.target.value;
+            setKeyDraft(value);
+            if (isStripePublishableKey(value.trim())) updatePage({ ticket_stripe_publishable_key: value.trim() });
+            else if (!value.trim()) updatePage({ ticket_stripe_publishable_key: "" });
+          }}
+        />
+      </FieldRow>
+      {mode === "connect" && (
+        <>
+          <FieldRow label={t("Connected account")} help={t("The organizer's account in your Stripe Connect dashboard.")} error={accountError}>
+            <Input
+              value={accountDraft}
+              placeholder="acct_…"
+              spellCheck={false}
+              autoComplete="off"
+              className="font-mono text-xs"
+              onChange={(e) => {
+                const value = e.target.value;
+                setAccountDraft(value);
+                if (isStripeAccountId(value.trim())) updatePage({ ticket_stripe_account: value.trim() });
+                else if (!value.trim()) updatePage({ ticket_stripe_account: "" });
+              }}
+            />
+          </FieldRow>
+          <div className="flex gap-3">
+            <FieldRow label={t("Fee %")}>
+              <Input
+                type="number"
+                min={0}
+                max={100}
+                step={0.1}
+                className="w-24"
+                value={page.ticket_fee_percent == null ? "" : String(page.ticket_fee_percent)}
+                onChange={(e) => {
+                  const n = e.target.value === "" ? undefined : Number(e.target.value);
+                  if (n === undefined || (Number.isFinite(n) && n >= 0 && n <= 100)) updatePage({ ticket_fee_percent: n });
+                }}
+              />
+            </FieldRow>
+            <FieldRow label={t("Fixed fee (cents)")}>
+              <Input
+                type="number"
+                min={0}
+                step={1}
+                className="w-28"
+                value={page.ticket_fee_fixed == null ? "" : String(page.ticket_fee_fixed)}
+                onChange={(e) => {
+                  const n = e.target.value === "" ? undefined : Math.floor(Number(e.target.value));
+                  if (n === undefined || (Number.isFinite(n) && n >= 0 && n <= 100000)) updatePage({ ticket_fee_fixed: n });
+                }}
+              />
+            </FieldRow>
+          </div>
+        </>
+      )}
+    </>
   );
 }

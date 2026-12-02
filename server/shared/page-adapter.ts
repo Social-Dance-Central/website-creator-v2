@@ -244,6 +244,9 @@ export const SETTINGS_JSONB_FIELDS = [
   // The Ticket store's Turso database URL (Admin → Ticket store, admin-only): baked into
   // server.js; never shipped to the browser (not a public page field).
   "ticket_db_url",
+  // The Ticket store's payments (Admin → Ticket store → Payments, admin-only): Stripe money
+  // model, publishable key, connected account (Connect) and the platform fee.
+  "ticket_stripe_mode", "ticket_stripe_publishable_key", "ticket_stripe_account", "ticket_fee_percent", "ticket_fee_fixed",
   "nav_dropdown_parent_link",
   // Navbar personalisation (Branding → Navbar). Flat nav_* fields; nav colours
   // proper (color_nav / color_nav_text) ride in COLOR_DB_KEYS above.

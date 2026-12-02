@@ -51,6 +51,7 @@ export const SECTION_TYPE_VALUES = [
   "spotify",
   "poll",
   "survey",
+  "ticket_store",
   "empty",
   "metadata",
 ] as const;

@@ -15,7 +15,7 @@ migration runs against the environment automatically. A handful of older migrati
 "APPLY MANUALLY"; that wording is stale — ignore it. See [`AGENTS.md`](../AGENTS.md#change-the-database)
 for the full mechanics, including the silent-skip hazard on duplicate version prefixes.
 
-Current as of migration `20261202120000_app_tickets_admin_only.sql` (73 migrations).
+Current as of migration `20261202140000_add_ticket_store_section_type.sql` (75 migrations).
 `scripts/__tests__/supabase-readme-current.test.ts` fails when this line does not name the newest file in
 `supabase/migrations/`, so extend this index in the same PR that adds a migration.
 
@@ -81,7 +81,9 @@ precedence over its function and RLS rows:
 | `20261127120000_add_poll_section_type.sql` | Adds `poll` to `section_type_v2` (the app-only Poll section: a question with named options a signed-in attendee votes on; votes live in the festival backend's `poll_votes`, see `supabase-app/`). |
 | `20261128180000_page_visit_stats_link_clicks.sql` | Adds `click` to `page_visit_stats.dimension` (`page_visit_stats_dimension_check`): taps on links that leave a published site (value = destination host + path, views = taps, visitors = distinct people). `get_page_visit_stats` already returns every non-total dimension, so the Visitors panel lists them as "Link clicks". |
 | `20261201120000_add_survey_section_type.sql` | Adds `survey` to `section_type_v2` (the app-only Survey section: a step-by-step questionnaire whose submissions earn the attendee's team points; answers live anonymously in the festival backend's `survey_responses`, see `supabase-app/`). |
-| `20261202120000_app_tickets_admin_only.sql` | **Owns `protect_page_settings_admin_fields` and `clone_page` at head.** Adds `app_tickets` (the Ticket store plugin switch, websites and apps) and `ticket_db_url` (the site's own Turso database, created by the editor through Turso's Platform API) to the admin-only keys; `clone_page` also strips `ticket_db_url` (a clone never shares the source's orders and tickets) and keeps the plugin switch. |
+| `20261202120000_app_tickets_admin_only.sql` | Owned `protect_page_settings_admin_fields` and `clone_page` until `20261202130000`. Adds `app_tickets` (the Ticket store plugin switch, websites and apps) and `ticket_db_url` (the site's own Turso database, created by the editor through Turso's Platform API) to the admin-only keys; `clone_page` also strips `ticket_db_url` (a clone never shares the source's orders and tickets) and keeps the plugin switch. |
+| `20261202130000_ticket_payments_admin_only.sql` | **Owns `protect_page_settings_admin_fields` and `clone_page` at head.** Adds the Ticket store payment settings (`ticket_stripe_mode`, `ticket_stripe_publishable_key`, `ticket_stripe_account`, `ticket_fee_percent`, `ticket_fee_fixed`: who takes the ticket money) to the admin-only keys and to the keys `clone_page` strips. |
+| `20261202140000_add_ticket_store_section_type.sql` | Adds `ticket_store` to `section_type_v2` (the Ticket store section: passes sold with Stripe's embedded checkout; orders and tickets in the site's own Turso database). |
 
 See [Recovery and release operations](../docs/recovery-and-release.md) for migration ordering,
 local history reconciliation and compatibility requirements.
@@ -109,7 +111,7 @@ is the last one in filename order; earlier ones are superseded. `save_full_page_
 | `activate_page_collaboration` | `20260917050000_collab_schema_write_fence.sql` | `20260917040000` |
 | `add_collaborator` | `20260917000000_pin_search_path_authz_predicates.sql` | `20260530000000`, `20260911040000` |
 | `bump_page_version` | `20260910010000_versioned_page_saves.sql` | — |
-| `clone_page` | `20261202120000_app_tickets_admin_only.sql` | `20260918000000`, `20260921020000`, `20260922000000`, `20260923000000`, `20261013100000`, `20261031110000`, `20261101130000`, `20261108090000` |
+| `clone_page` | `20261202130000_ticket_payments_admin_only.sql` | `20260918000000`, `20260921020000`, `20260922000000`, `20260923000000`, `20261013100000`, `20261031110000`, `20261101130000`, `20261108090000`, `20261202120000` |
 | `clone_page_remap_ids` | `20260923000000_clone_page_harden.sql` | `20260918000000` |
 | `current_user_can_access_page` | `20260915130000_authz_definer_execute_hardening.sql` | — |
 | `current_user_can_edit_page` | `20260915130000_authz_definer_execute_hardening.sql` | — |
@@ -125,7 +127,7 @@ is the last one in filename order; earlier ones are superseded. `save_full_page_
 | `maybe_assign_initial_admin` | `20260602000000_admin_role_layer.sql` | — |
 | `migrate_page_ydoc_schema` | `20260917050000_collab_schema_write_fence.sql` | — |
 | `protect_advanced_fields` | `20260602000000_admin_role_layer.sql` | — |
-| `protect_page_settings_admin_fields` | `20261202120000_app_tickets_admin_only.sql` | `20261031100000`, `20261101130000`, `20261105120000`, `20261108090000`, `20261108120500` |
+| `protect_page_settings_admin_fields` | `20261202130000_ticket_payments_admin_only.sql` | `20261031100000`, `20261101130000`, `20261105120000`, `20261108090000`, `20261108120500`, `20261202120000` |
 | `protect_section_page_identity` | `20260910030000_section_page_identity.sql` | — |
 | `persist_page_ydoc` | `20260917050000_collab_schema_write_fence.sql` | — |
 | `record_page_visit_stats` | `20261118120000_page_visit_stats.sql` | — |
@@ -317,7 +319,7 @@ rg -n 'CREATE TYPE|ALTER TYPE' supabase/migrations
 
 | Enum | Current values | Defined / extended in |
 |---|---|---|
-| `section_type_v2` | `about`, `highlights`, `info`, `attributes`, `testimonials`, `blog`, `countdown`, `gallery`, `image`, `video`, `downloads`, `links`, `button`, `enhanced_gallery`, `location`, `details`, `pricing`, `form`, `ticket_tailor`, `html_block`, `script`, `shortcode`, `hero`, `metadata`, `empty`, `schedule`, `teams`, `session_list`, `page_menu`, `store`, `app_highlight`, `spotify`, `poll`, `survey` | `20260419000000`; `hero` `20260705000000`; `metadata` `20260819000000`; `empty` `20260911000000`; `schedule` `20261012000000`; `teams`/`session_list` `20261013000000`; `page_menu` `20261028000000`; `store` `20261108120000`; `app_highlight` `20261109120000`; `spotify` `20261119120000`; `poll` `20261127120000`; `survey` `20261201120000` |
+| `section_type_v2` | `about`, `highlights`, `info`, `attributes`, `testimonials`, `blog`, `countdown`, `gallery`, `image`, `video`, `downloads`, `links`, `button`, `enhanced_gallery`, `location`, `details`, `pricing`, `form`, `ticket_tailor`, `html_block`, `script`, `shortcode`, `hero`, `metadata`, `empty`, `schedule`, `teams`, `session_list`, `page_menu`, `store`, `app_highlight`, `spotify`, `poll`, `survey`, `ticket_store` | `20260419000000`; `hero` `20260705000000`; `metadata` `20260819000000`; `empty` `20260911000000`; `schedule` `20261012000000`; `teams`/`session_list` `20261013000000`; `page_menu` `20261028000000`; `store` `20261108120000`; `app_highlight` `20261109120000`; `spotify` `20261119120000`; `poll` `20261127120000`; `survey` `20261201120000`; `ticket_store` `20261202140000` |
 | `section_layout_v2` | `card`, `card-half`, `full-width`, `card-third`, `card-quarter` | `20260419000000`; `card-third`/`card-quarter` `20260612000000` |
 | `section_bg_type_v2` | `default`, `solid`, `gradient`, `image`, `video` | `20260419000000` |
 | `nav_mode` | `menu`, `submenu`, `page`, `hidden` | `20260419000000` |

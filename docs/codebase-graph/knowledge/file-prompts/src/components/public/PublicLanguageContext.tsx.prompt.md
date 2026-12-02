@@ -89,7 +89,7 @@
 - <- src/components/public/notifications/NotificationBell.tsx::NotificationBell (calls, medium)
 - <- src/components/public/notifications/NotificationPopup.tsx::NotificationPopup (calls, medium)
 - <- src/components/public/notifications/NotificationPrompt.tsx::NotificationPrompt (calls, medium)
-- …and 86 more — query the graph parts for the full list
+- …and 88 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -143,6 +143,7 @@
 - shares_data_with <- src/components/public/sections/SpotifySection.tsx (medium)
 - shares_data_with <- src/components/public/sections/StoreSection.tsx (medium)
 - shares_data_with <- src/components/public/sections/TeamsSection.tsx (medium)
+- shares_data_with <- src/components/public/sections/TicketStoreSection.tsx (medium)
 - shares_data_with <- src/components/public/sections/VideoSection.tsx (medium)
 - shares_data_with <- src/components/public/sections/schedule/ScheduleDayGrid.tsx (medium)
 - shares_data_with <- src/components/public/sections/schedule/ScheduleDayTabs.tsx (medium)

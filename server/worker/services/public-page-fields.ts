@@ -72,6 +72,10 @@ const READ_BY_EXPORTED_SITE = [
   // The staff app's address: /manage keeps organizers signed in only there (no author pages on
   // that origin). Not a secret: /manage on the site's address already redirects to it.
   "app_manage_url", "app_icon", "app_theme_color", "app_splash_color", "app_podium_background",
+  // The Ticket store section opens Stripe.js with the publishable key and, with Stripe
+  // Connect, the connected account (both public by Stripe's design; the secret key never
+  // leaves the site's Railway service).
+  "ticket_stripe_mode", "ticket_stripe_publishable_key", "ticket_stripe_account",
   "nav_dropdown_parent_link", "nav_layout", "nav_sticky", "nav_background_opacity", "nav_height",
   "nav_logo_height", "nav_show_border", "nav_width", "nav_show_cta", "nav_cta_label", "nav_cta_target",
   "nav_cta_type", "nav_cta_style", "nav_font", "nav_link_weight", "nav_link_size", "nav_link_uppercase",
@@ -111,6 +115,8 @@ export const NON_PUBLIC_PAGE_FIELDS = [
   // The Ticket store's Turso database: the export bakes it into server.js (TICKET_DB_URL);
   // the browser never talks to the database.
   "ticket_db_url",
+  // The Ticket store's platform fee (Stripe Connect): only server.js charges it.
+  "ticket_fee_percent", "ticket_fee_fixed",
   // Visitor statistics switch: the export bakes the beacon into index.html (or leaves it
   // out); the site's bundle never reads it.
   "visit_stats_enabled",

@@ -55,12 +55,12 @@ describe("app plugins", () => {
     // Admin-only = app mode (+ its own Admin setting) + every plugin switch + the
     // app backend's public settings + the published app's address (where the
     // organizer's token may be sent) and the staff app's address (where organizers
-    // sign in) and the Ticket store's own database (buyers' orders) — nothing more, nothing less.
+    // sign in) and the Ticket store's database and payments (buyers' orders and money) — nothing more, nothing less.
     const appMode = ["app_mode", "app_install_banner"];
     const pluginSwitches = APP_PLUGINS.map((p) => p.field);
     const appBackendPublicSettings = ["app_backend_url", "app_backend_anon_key", "app_push_public_key"];
     const publishedApp = ["app_published_url", "app_manage_url"];
-    const ticketStore = ["ticket_db_url"];
+    const ticketStore = ["ticket_db_url", "ticket_stripe_mode", "ticket_stripe_publishable_key", "ticket_stripe_account", "ticket_fee_percent", "ticket_fee_fixed"];
     expect([...ADMIN_ONLY_PAGE_FIELDS].sort()).toEqual(
       [...appMode, ...pluginSwitches, ...appBackendPublicSettings, ...publishedApp, ...ticketStore].sort(),
     );

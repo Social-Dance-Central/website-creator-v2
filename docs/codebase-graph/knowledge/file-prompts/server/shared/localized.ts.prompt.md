@@ -47,6 +47,8 @@ Replaces five hand-rolled copies (ui-strings t, manage-strings tm, announcement 
 - <- src/lib/public/ui-strings-pass.ts::tp (calls, medium)
 - <- src/lib/public/ui-strings-store.ts::st (calls, medium)
 - <- src/lib/public/ui-strings-store.ts::stf (calls, medium)
+- <- src/lib/public/ui-strings-tickets.ts::tt (calls, medium)
+- <- src/lib/public/ui-strings-tickets.ts::ttf (calls, medium)
 - <- src/lib/public/ui-strings.ts::t (calls, medium)
 - <- src/lib/public/ui-strings.ts::tf (calls, medium)
 - <- server/shared/announcement-kinds.ts (imports, medium)
@@ -56,6 +58,7 @@ Replaces five hand-rolled copies (ui-strings t, manage-strings tm, announcement 
 - <- src/lib/public/manage-strings.ts (imports, medium)
 - <- src/lib/public/ui-strings-pass.ts (imports, medium)
 - <- src/lib/public/ui-strings-store.ts (imports, medium)
+- <- src/lib/public/ui-strings-tickets.ts (imports, medium)
 - <- src/lib/public/ui-strings.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
