@@ -45,6 +45,8 @@ function scheduleInitialLoadSettle(): void {
  * Test-only: force the first-load vs SPA-navigation state deterministically and
  * suppress the real rAF scheduler so it can't flip the flag mid-test. Not used
  * by application code.
+ *
+ * @internal test seam: the module-level first-load flag can't be reset any other way.
  */
 export function __setScrollRevealSettledForTests(settled: boolean): void {
   initialLoadSettled = settled;
