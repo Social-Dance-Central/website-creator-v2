@@ -54,7 +54,7 @@ describe("collectTicketStores", () => {
         { id: "full", name: "Full pass", price: 15000, passKind: "Full", capacity: 200 },
         { id: "party", name: "Party", price: 4000, soldOut: true },
       ],
-      email: { subject: "Your tickets", body: "Hi {{name}}", fromName: "Fest", replyTo: "info@fest.test", accent: "#ff0066", logoUrl: "https://media.example/logo.png" },
+      email: { subject: "Your tickets", body: "Hi {{name}}", fromName: "Fest", replyTo: "info@fest.test", accent: "#ff0066", logoUrl: "https://media.example/logo.png", defaultLanguage: "en" },
     });
   });
 
@@ -72,6 +72,35 @@ describe("ticket email look", () => {
     expect(hexColor("hsl(0 100% 50%)")).toBe("#ff0000");
     expect(hexColor("red; x")).toBeUndefined();
     expect(hexColor(undefined)).toBeUndefined();
+  });
+
+  it("bakes each language's own email texts from the section's and the page's translations", () => {
+    const id = "11111111-1111-4111-8111-111111111111";
+    const email = collectTicketStores({
+      default_language: "en", enabled_languages: ["en", "es", "fr"],
+      start_date: "2026-11-27", end_date: "2026-11-29", location_text: "CanDance, Amsterdam",
+      translations: {
+        es: { location_text: "CanDance, Ámsterdam", sections: { [id]: { content: { ticket_email_subject: "Tus entradas", ticket_email_body: "Hola {{name}}", ticket_event_name: "Fiesta" } } } },
+        fr: { sections: {} },
+      },
+      sections: [section(id, content)],
+    })[id]?.email;
+    expect(email?.defaultLanguage).toBe("en");
+    expect(email?.when).toBe("27 – 29 Nov 2026");
+    expect(email?.languages).toEqual({
+      es: { subject: "Tus entradas", body: "Hola {{name}}", event: "Fiesta", when: "27 – 29 nov 2026", where: "CanDance, Ámsterdam" },
+    });
+  });
+
+  it("prints a Spanish default language's dates in Spanish; a section's own place wins over the page's translation", () => {
+    const id = "11111111-1111-4111-8111-111111111111";
+    const email = collectTicketStores({
+      default_language: "es", start_date: "2026-12-31", end_date: "2027-01-02",
+      translations: { en: { location_text: "Old town", sections: { [id]: { content: {} } } } },
+      sections: [section(id, { ...content, ticket_email_location: "Sala Norte" })],
+    })[id]?.email;
+    expect(email).toMatchObject({ defaultLanguage: "es", when: "31 dic 2026 – 2 ene 2027", where: "Sala Norte" });
+    expect(email?.languages).toEqual({ en: { when: "31 Dec 2026 – 2 Jan 2027" } });
   });
 
   it("prints the event dates", () => {

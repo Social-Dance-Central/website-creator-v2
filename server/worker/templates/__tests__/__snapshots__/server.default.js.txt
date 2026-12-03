@@ -543,7 +543,11 @@ const TICKET_SCHEMA = [
     + " checked_in_at INTEGER, created_at INTEGER NOT NULL,"
     + " UNIQUE (order_id, position))",
   "CREATE INDEX IF NOT EXISTS tickets_store_pass_idx ON tickets (store_id, pass_id, status)",
+  // v2: the language the buyer ordered in (the ticket emails' language). Its own table, so an
+  // older database gains it with CREATE IF NOT EXISTS (SQLite has no ADD COLUMN IF NOT EXISTS).
+  "CREATE TABLE IF NOT EXISTS ticket_order_languages (order_id TEXT PRIMARY KEY REFERENCES ticket_orders (id), language TEXT NOT NULL)",
   "INSERT OR IGNORE INTO ticket_schema (version) VALUES (1)",
+  "INSERT OR IGNORE INTO ticket_schema (version) VALUES (2)",
 ];
 
 const ticketSchemaReady = new WeakMap();
@@ -716,8 +720,10 @@ function parseTicketOrder(store, body) {
     items.push({ pass_id: pass.id, pass_name: pass.name, pass_kind: pass.passKind || null, unit_amount: pass.price,
       holder_name: name, holder_email: email || null, dance_role: role });
   }
+  // The page language the buyer ordered in ("es", "pt-BR"): the ticket emails' language.
+  const language = typeof input.language === "string" && TICKET_LANGUAGE_RE.test(input.language) ? input.language : "";
   // The amount charged: the tickets plus their booking fees.
-  return { ok: true, buyerName: buyerName, buyerEmail: buyerEmail, items: items, amount: amount + fees, fees: fees };
+  return { ok: true, buyerName: buyerName, buyerEmail: buyerEmail, items: items, amount: amount + fees, fees: fees, language: language };
 }
 
 /**
@@ -799,6 +805,11 @@ async function createTicketOrder(store, orderId, order, deps) {
         + " SELECT ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM ticket_orders WHERE id = ?)",
       [orderId, position, item.pass_id, item.pass_name, item.pass_kind, item.unit_amount, item.holder_name, item.holder_email, item.dance_role, orderId]));
   });
+  if (order.language) {
+    stmts.push(tursoStmt(
+      "INSERT INTO ticket_order_languages (order_id, language) SELECT ?, ? WHERE EXISTS (SELECT 1 FROM ticket_orders WHERE id = ?)",
+      [orderId, order.language, orderId]));
+  }
   const r = await tursoExecute(deps, stmts, true);
   if (!r.ok) {
     deps.log("[tickets] could not store an order: " + r.error);
@@ -855,10 +866,12 @@ function sessionPaymentIntent(session) {
 
 /** An order and its tickets, as the page shows and the email sends them, or null. */
 async function ticketOrderSummary(orderId, deps) {
+  // The language table may be new to an older database: read it only once the schema is in place.
+  const withLanguage = await ensureTicketSchema(deps);
   const r = await tursoExecute(deps, [
     tursoStmt("SELECT id, store_id, status, buyer_name, buyer_email, amount_total, amount_paid, currency, stripe_session_id, email_sent_at FROM ticket_orders WHERE id = ?", [orderId]),
     tursoStmt("SELECT number, holder_name, holder_email, pass_id, pass_name, pass_kind, dance_role, status FROM tickets WHERE order_id = ? ORDER BY position", [orderId]),
-  ]);
+  ].concat(withLanguage ? [tursoStmt("SELECT language FROM ticket_order_languages WHERE order_id = ?", [orderId])] : []));
   if (!r.ok) return null;
   const o = r.results[0].rows[0];
   if (!o) return null;
@@ -873,6 +886,7 @@ async function ticketOrderSummary(orderId, deps) {
     currency: String(o.currency),
     session_id: o.stripe_session_id == null ? null : String(o.stripe_session_id),
     email_sent: o.email_sent_at != null,
+    language: withLanguage && r.results[2] && r.results[2].rows[0] ? String(r.results[2].rows[0].language) : "",
     tickets: r.results[1].rows.map(function (t) {
       return /** @type {TicketSummaryTicket} */ ({
         number: String(t.number), holder_name: t.holder_name, holder_email: t.holder_email, pass_id: t.pass_id,
@@ -1028,8 +1042,78 @@ function qrPng(modules, scale) {
   ]);
 }
 
-const DEFAULT_TICKET_SUBJECT = "Your tickets for {{event}}";
-const DEFAULT_TICKET_BODY = "Hi {{name}},\n\nThank you for your order! Here are your tickets for {{event}}.\n\n{{tickets}}\n\nShow the QR code at the entrance. See you on the dance floor!";
+/** A page language code as the site sends it ("es", "pt-BR"). */
+const TICKET_LANGUAGE_RE = /^[a-z]{2,3}$|^[a-z]{2,3}-[A-Za-z]{2,4}$/;
+
+/**
+ * The email's own words in English and Spanish (owner 2026-12-03: these two are enough); any
+ * other language gets English. The organizer's subject and body are theirs, per language.
+ */
+const MAIL_WORDS = {
+  en: {
+    subject: "Your tickets for {{event}}",
+    body: "Hi {{name}},\n\nThank you for your order! Here are your tickets for {{event}}.\n\n{{tickets}}\n\nShow the QR code at the entrance. See you on the dance floor!",
+    theEvent: "the event",
+    yourTicket: "Your ticket",
+    tickets: function (/** @type {number} */ n) { return n === 1 ? "1 ticket" : n + " tickets"; },
+    yourTickets: function (/** @type {number} */ n) { return n === 1 ? "Your ticket" : "Your " + n + " tickets"; },
+    forEvent: "for",
+    paid: "paid",
+    ticket: "Ticket",
+    holder: "Ticket holder",
+    showQr: "Show this QR code at the entrance",
+    showQrText: "Show the QR code at the entrance.",
+    questions: "Questions about your order? Just reply to this email.",
+    qrAlt: "QR code",
+    poweredBy: "Powered by",
+  },
+  es: {
+    subject: "Tus entradas para {{event}}",
+    body: "Hola {{name}}:\n\n¡Gracias por tu compra! Aquí tienes tus entradas para {{event}}.\n\n{{tickets}}\n\nEnseña el código QR en la entrada. ¡Nos vemos en la pista!",
+    theEvent: "el evento",
+    yourTicket: "Tu entrada",
+    tickets: function (/** @type {number} */ n) { return n === 1 ? "1 entrada" : n + " entradas"; },
+    yourTickets: function (/** @type {number} */ n) { return n === 1 ? "Tu entrada" : "Tus " + n + " entradas"; },
+    forEvent: "para",
+    paid: "pagado",
+    ticket: "Entrada",
+    holder: "Titular",
+    showQr: "Enseña este código QR en la entrada",
+    showQrText: "Enseña el código QR en la entrada.",
+    questions: "¿Dudas sobre tu pedido? Responde a este email.",
+    qrAlt: "Código QR",
+    poweredBy: "Con la tecnología de",
+  },
+};
+
+/**
+ * The email's language and texts for an order: the language's own subject/body/event/dates/place
+ * when the organizer wrote them, else the default language's. The email's own words follow the
+ * TEXT's language (no English body under Spanish labels), English when it is neither.
+ */
+function ticketEmailTexts(email, language) {
+  const fallback = typeof email.defaultLanguage === "string" && TICKET_LANGUAGE_RE.test(email.defaultLanguage) ? email.defaultLanguage : "en";
+  const asked = typeof language === "string" && TICKET_LANGUAGE_RE.test(language) ? language : fallback;
+  const own = asked !== fallback && email.languages && typeof email.languages === "object" ? email.languages[asked] : undefined;
+  const local = own && typeof own === "object" ? own : {};
+  const hasOwnText = !!(local.subject || local.body);
+  const customDefault = !!((typeof email.subject === "string" && email.subject.trim()) || (typeof email.body === "string" && email.body.trim()));
+  // Another language's email: its own words when the organizer wrote them, or when there is
+  // nothing custom at all (then the built-in text in that language); else the default text.
+  const useLocal = asked !== fallback && (hasOwnText || !customDefault);
+  const textLanguage = useLocal ? asked : fallback;
+  const words = textLanguage.split("-")[0] === "es" ? MAIL_WORDS.es : MAIL_WORDS.en;
+  const text = function (/** @type {unknown} */ v) { return typeof v === "string" && v.trim() ? v : ""; };
+  return {
+    language: textLanguage,
+    words: words,
+    subject: useLocal ? text(local.subject) : text(email.subject),
+    body: useLocal ? text(local.body) : text(email.body),
+    event: useLocal ? text(local.event) : "",
+    when: useLocal ? text(local.when) : "",
+    where: useLocal ? text(local.where) : "",
+  };
+}
 
 // The ticket email's look: a dark page and card (like the festival app's sign-in email), the
 // site's colours on top, and white ticket cards so every phone camera reads the QR code.
@@ -1106,19 +1190,19 @@ function ticketCardHtml(t, index, count, look) {
   return "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" bgcolor=\"#FFFFFF\" style=\"width:100%;background:#FFFFFF;border-radius:16px;margin:0 0 18px;border-collapse:separate;\">"
     + "<tr><td bgcolor=\"" + look.accent + "\" style=\"background:" + look.accent + ";border-radius:16px 16px 0 0;padding:14px 22px;\">"
     + "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"><tr>"
-    + "<td align=\"left\" style=\"font-family:" + look.heading + ";font-size:13px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:" + look.onAccent + ";\">" + escapeHtml(t.pass_name || "Ticket") + "</td>"
+    + "<td align=\"left\" style=\"font-family:" + look.heading + ";font-size:13px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:" + look.onAccent + ";\">" + escapeHtml(t.pass_name || look.words.ticket) + "</td>"
     + (count > 1 ? "<td align=\"right\" style=\"font-family:" + MAIL_BODY_FONT + ";font-size:12px;font-weight:600;letter-spacing:1px;color:" + look.onAccent + ";white-space:nowrap;\">" + (index + 1) + " / " + count + "</td>" : "")
     + "</tr></table></td></tr>"
     + "<tr><td align=\"center\" style=\"padding:22px 24px 0;\">"
-    + "<p style=\"margin:0;font-family:" + MAIL_BODY_FONT + ";font-size:11px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#7A849E;\">Ticket holder</p>"
+    + "<p style=\"margin:0;font-family:" + MAIL_BODY_FONT + ";font-size:11px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#7A849E;\">" + escapeHtml(look.words.holder) + "</p>"
     + "<p style=\"margin:6px 0 0;font-family:" + look.heading + ";font-size:24px;line-height:30px;font-weight:800;color:" + TICKET_INK + ";\">" + escapeHtml(t.holder_name || "") + "</p>"
     + "</td></tr>"
     + role
-    + "<tr><td align=\"center\" style=\"padding:18px 24px 0;\"><img src=\"cid:" + cid + "\" width=\"200\" height=\"200\" alt=\"QR code " + escapeHtml(formatTicketNumber(t.number)) + "\" style=\"display:block;width:200px;height:200px;border:0;\"></td></tr>"
+    + "<tr><td align=\"center\" style=\"padding:18px 24px 0;\"><img src=\"cid:" + cid + "\" width=\"200\" height=\"200\" alt=\"" + escapeHtml(look.words.qrAlt) + " " + escapeHtml(formatTicketNumber(t.number)) + "\" style=\"display:block;width:200px;height:200px;border:0;\"></td></tr>"
     + "<tr><td align=\"center\" style=\"padding:10px 24px 0;\"><p style=\"margin:0;font-family:'SFMono-Regular', Menlo, Consolas, 'Courier New', monospace;font-size:22px;line-height:28px;font-weight:700;letter-spacing:4px;color:" + TICKET_INK + ";white-space:nowrap;\">" + escapeHtml(formatTicketNumber(t.number)) + "</p></td></tr>"
     + "<tr><td style=\"padding:18px 0 0;\"><div style=\"border-top:2px dashed #D5DAE8;font-size:0;line-height:0;\">&nbsp;</div></td></tr>"
     + "<tr><td align=\"center\" style=\"padding:12px 24px 18px;\">"
-    + "<p style=\"margin:0;font-family:" + MAIL_BODY_FONT + ";font-size:13px;line-height:19px;color:#5A6480;\">Show this QR code at the entrance</p>"
+    + "<p style=\"margin:0;font-family:" + MAIL_BODY_FONT + ";font-size:13px;line-height:19px;color:#5A6480;\">" + escapeHtml(look.words.showQr) + "</p>"
     + (place ? "<p style=\"margin:4px 0 0;font-family:" + MAIL_BODY_FONT + ";font-size:12px;line-height:18px;font-weight:600;letter-spacing:1px;color:" + TICKET_INK + ";\">" + place + "</p>" : "")
     + "</td></tr>"
     + "</table>";
@@ -1132,17 +1216,20 @@ function ticketCardHtml(t, index, count, look) {
  * total for the buyer, and a Social Dance Central footer. Every value is escaped.
  * Placeholders: name, buyer_name, event, ticket_count, order_total, tickets.
  */
-function renderTicketEmail(store, summary, recipientName, tickets, qr, forBuyer) {
+function renderTicketEmail(store, summary, recipientName, tickets, qr, forBuyer, language) {
   const email = store.email || {};
+  // The buyer's language (saved with the order), unless the caller asks for one (the preview).
+  const texts = ticketEmailTexts(email, language || summary.language);
+  const words = texts.words;
   const brand = typeof email.accent === "string" && /^#[0-9a-fA-F]{6}$/.test(email.accent) ? email.accent.toLowerCase() : "#2f6bff";
   const accent = readableAccent(brand, MAIL_CARD, 4.5);
   const accentOnWhite = readableAccent(brand, "#ffffff", 4.5);
-  const eventName = ticketText(store.title, 120) || ticketText(store.siteName, 120) || "the event";
-  const when = ticketText(email.when, 80);
-  const where = ticketText(email.where, 160);
+  const eventName = ticketText(texts.event, 120) || ticketText(store.title, 120) || ticketText(store.siteName, 120) || words.theEvent;
+  const when = ticketText(texts.when || email.when, 80);
+  const where = ticketText(texts.where || email.where, 160);
   const font = typeof email.font === "string" && /^[A-Za-z0-9 ]{1,40}$/.test(email.font) ? email.font : "";
   const heading = (font ? "'" + font + "', " : "") + "'Arial Black', Arial, sans-serif";
-  const look = { accent: brand, onAccent: inkOn(brand), accentOnWhite: accentOnWhite, heading: heading, when: when, where: where };
+  const look = { accent: brand, onAccent: inkOn(brand), accentOnWhite: accentOnWhite, heading: heading, when: when, where: where, words: words };
   const total = formatTicketAmount(summary.amount_paid == null ? summary.amount_total : summary.amount_paid, summary.currency);
   const plain = {
     name: recipientName,
@@ -1161,7 +1248,7 @@ function renderTicketEmail(store, summary, recipientName, tickets, qr, forBuyer)
     return "- " + (t.pass_name || "") + ": " + (t.holder_name || "") + (t.dance_role ? " (" + t.dance_role + ")" : "") + " · " + formatTicketNumber(t.number);
   }).join("\n");
 
-  const template = typeof email.body === "string" && email.body.trim() ? email.body : DEFAULT_TICKET_BODY;
+  const template = texts.body.trim() ? texts.body : words.body;
   const withTickets = /\{\{\s*tickets\s*\}\}/.test(template) ? template : template + "\n\n{{tickets}}";
   // HTML: escape the template's own text and every value, paragraphs from blank lines.
   const htmlValues = {};
@@ -1202,7 +1289,7 @@ function renderTicketEmail(store, summary, recipientName, tickets, qr, forBuyer)
   const siteUrl = typeof email.siteUrl === "string" && /^https:\/\/[^\s"'<>]+$/.test(email.siteUrl) ? email.siteUrl : "";
   const siteLabel = siteUrl ? siteUrl.replace(/^https:\/\//, "").replace(/\/$/, "") : "";
   const count = tickets.length;
-  const preheader = escapeHtml((count === 1 ? "Your ticket" : "Your " + count + " tickets") + " for " + eventName + (when ? " · " + when : "") + (where ? " · " + where : ""));
+  const preheader = escapeHtml(words.yourTickets(count) + " " + words.forEvent + " " + eventName + (when ? " · " + when : "") + (where ? " · " + where : ""));
 
   const rows = [];
   // Header: the logo on the site's own background (a logo is drawn for it).
@@ -1219,14 +1306,14 @@ function renderTicketEmail(store, summary, recipientName, tickets, qr, forBuyer)
   rows.push("<tr><td class=\"px\" align=\"center\" style=\"padding:34px 40px 6px;\">"
     + ((when || where) ? "<p class=\"eyebrow\" style=\"margin:0 0 10px;font-family:" + heading + ";font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:" + accent + ";\">" + escapeHtml(when || where) + "</p>" : "")
     + "<h1 class=\"h1\" style=\"margin:0;font-family:" + heading + ";font-size:26px;line-height:1.25;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#FFFFFF;\">" + escapeHtml(eventName) + "</h1>"
-    + "<p style=\"margin:12px 0 0;font-family:" + heading + ";font-size:13px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:" + accent + ";\">" + (count === 1 ? "Your ticket" : count + " tickets") + "</p>"
+    + "<p style=\"margin:12px 0 0;font-family:" + heading + ";font-size:13px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:" + accent + ";\">" + escapeHtml(count === 1 ? words.yourTicket : words.tickets(count)) + "</p>"
     + "</td></tr>");
   rows.push("<tr><td class=\"px\" align=\"left\" style=\"padding:24px 40px 4px;\">" + htmlBody + "</td></tr>");
   // The buyer's receipt line.
   if (forBuyer !== false) {
     rows.push("<tr><td class=\"px\" style=\"padding:0 40px 30px;\">"
       + "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border-top:1px solid " + MAIL_LINE + ";\"><tr>"
-      + "<td align=\"left\" style=\"padding:16px 0 0;font-family:" + MAIL_BODY_FONT + ";font-size:14px;color:" + MAIL_DIM + ";\">" + (count === 1 ? "1 ticket" : count + " tickets") + " &middot; paid</td>"
+      + "<td align=\"left\" style=\"padding:16px 0 0;font-family:" + MAIL_BODY_FONT + ";font-size:14px;color:" + MAIL_DIM + ";\">" + escapeHtml(words.tickets(count)) + " &middot; " + escapeHtml(words.paid) + "</td>"
       + "<td align=\"right\" style=\"padding:16px 0 0;font-family:" + heading + ";font-size:18px;font-weight:800;letter-spacing:1px;color:#FFFFFF;white-space:nowrap;\">" + escapeHtml(total) + "</td>"
       + "</tr></table></td></tr>");
   } else {
@@ -1244,7 +1331,7 @@ function renderTicketEmail(store, summary, recipientName, tickets, qr, forBuyer)
     ? "<link href=\"https://fonts.googleapis.com/css2?family=" + encodeURIComponent(font).replace(/%20/g, "+") + ":wght@600;800&display=swap\" rel=\"stylesheet\">"
     : "";
   const html = "<!DOCTYPE html>"
-    + "<html lang=\"en\" xmlns=\"http://www.w3.org/1999/xhtml\"><head>"
+    + "<html lang=\"" + escapeHtml(texts.language) + "\" xmlns=\"http://www.w3.org/1999/xhtml\"><head>"
     + "<meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
     + "<meta name=\"x-apple-disable-message-reformatting\"><meta name=\"color-scheme\" content=\"dark\"><meta name=\"supported-color-schemes\" content=\"dark\">"
     + "<title>" + escapeHtml(eventName) + "</title>" + fontLink
@@ -1259,18 +1346,18 @@ function renderTicketEmail(store, summary, recipientName, tickets, qr, forBuyer)
     + "</td></tr>"
     // Footer: the site, then "Powered by" Social Dance Central with its logo.
     + "<tr><td class=\"px\" align=\"center\" style=\"padding:28px 40px 0;\">"
-    + (email.replyTo ? "<p style=\"margin:0 0 10px;font-family:" + MAIL_BODY_FONT + ";font-size:13px;line-height:20px;color:" + MAIL_DIM + ";\">Questions about your order? Just reply to this email.</p>" : "")
+    + (email.replyTo ? "<p style=\"margin:0 0 10px;font-family:" + MAIL_BODY_FONT + ";font-size:13px;line-height:20px;color:" + MAIL_DIM + ";\">" + escapeHtml(words.questions) + "</p>" : "")
     + (siteUrl ? "<p style=\"margin:0;font-family:" + MAIL_BODY_FONT + ";font-size:13px;line-height:20px;\"><a href=\"" + escapeHtml(siteUrl) + "\" target=\"_blank\" style=\"color:" + MAIL_TEXT + ";text-decoration:none;font-weight:600;\">" + escapeHtml(siteLabel) + "</a></p>" : "")
-    + "<p style=\"margin:26px 0 8px;font-family:" + MAIL_BODY_FONT + ";font-size:10px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:" + MAIL_DIM + ";\">Powered by</p>"
+    + "<p style=\"margin:26px 0 8px;font-family:" + MAIL_BODY_FONT + ";font-size:10px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:" + MAIL_DIM + ";\">" + escapeHtml(words.poweredBy) + "</p>"
     + "<a href=\"" + SDC_SITE_URL + "\" target=\"_blank\" style=\"text-decoration:none;\"><img src=\"cid:sdc-logo\" width=\"120\" height=\"57\" alt=\"Social Dance Central\" style=\"display:block;margin:0 auto;width:120px;height:auto;border:0;font-family:" + MAIL_BODY_FONT + ";font-size:13px;font-weight:700;color:#FFFFFF;\"></a>"
     + "</td></tr>"
     + "</table></td></tr></table></body></html>";
 
-  const subjectTemplate = typeof email.subject === "string" && email.subject.trim() ? email.subject : DEFAULT_TICKET_SUBJECT;
+  const subjectTemplate = texts.subject.trim() ? texts.subject : words.subject;
   const subject = ticketText(fillTemplate(subjectTemplate, plain), 200);
   const textHead = eventName + ([when, where].filter(Boolean).length ? "\n" + [when, where].filter(Boolean).join(" · ") : "") + "\n\n";
-  const textFoot = (forBuyer !== false ? "\n\n" + (count === 1 ? "1 ticket" : count + " tickets") + " · paid " + total : "")
-    + "\n\nShow the QR code at the entrance." + (siteUrl ? "\n" + siteUrl : "") + "\nPowered by Social Dance Central";
+  const textFoot = (forBuyer !== false ? "\n\n" + words.tickets(count) + " · " + words.paid + " " + total : "")
+    + "\n\n" + words.showQrText + (siteUrl ? "\n" + siteUrl : "") + "\n" + words.poweredBy + " Social Dance Central";
   const text = textHead + fillTemplate(withTickets, Object.assign({}, plain, { tickets: cardsText })) + textFoot;
   return { subject: subject, html: html, text: text, attachments: attachments };
 }

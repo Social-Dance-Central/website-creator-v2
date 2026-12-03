@@ -20,14 +20,23 @@ import type { Language } from "@/lib/public/languages";
 import type { Page, Section } from "@/types";
 import type { TicketEmailPageFields } from "@/components/editor/section-editors/section-editor-props";
 
-/** The page fields the ticket email uses (strings only; what the email preview sends). */
-function ticketEmailPageFields(page: Page): TicketEmailPageFields {
+/**
+ * The page fields the ticket email uses (strings only; what the email preview sends), in the
+ * editor's current language: its code, and the page's translated title and place in it.
+ */
+function ticketEmailPageFields(page: Page, language: string | undefined, isDefaultLanguage: boolean): TicketEmailPageFields {
   const rec = page as unknown as Record<string, unknown>;
+  const translated = !isDefaultLanguage && language
+    ? ((page.translations as Record<string, Record<string, unknown>> | undefined)?.[language] ?? {})
+    : {};
   const out: Record<string, string> = {};
   for (const key of ["title", "color_primary", "color_background", "logo", "seo_image", "start_date", "end_date", "location_text", "font_heading"] as const) {
-    const value = rec[key];
+    const own = key === "title" || key === "location_text" ? translated[key] : undefined;
+    const value = typeof own === "string" && own ? own : rec[key];
     if (typeof value === "string" && value) out[key] = value;
   }
+  const code = isDefaultLanguage ? (page.default_language || "en") : language;
+  if (code) out.language = code;
   return out;
 }
 
@@ -76,7 +85,7 @@ export function buildContentGroup({
           show: s.show,
         }))}
         schedule={section.type === "session_list" ? scheduleFromSections(page.sections, { ...resolveAppConfig(page), language: page.default_language }) : undefined}
-        emailPage={section.type === "ticket_store" ? ticketEmailPageFields(page) : undefined}
+        emailPage={section.type === "ticket_store" ? ticketEmailPageFields(page, currentLang?.code, isDefaultLanguage) : undefined}
         backendIdsInUse={section.type === "poll" || section.type === "survey" ? backendIdsInUse(page.sections, section.type, section.id) : undefined}
       />
     </PanelGroup>

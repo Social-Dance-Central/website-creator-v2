@@ -137,6 +137,7 @@ describe("TicketStoreSection", () => {
         { pass: "party", name: "Fred Friend", role: "Leader", email: "fred@fest.test" },
       ],
       returnPath: "/tickets",
+      language: "en",
     }]);
     expect(stripe.factory).toHaveBeenCalledWith("pk_test_51Habc123XYZ", undefined);
     await expect(stripe.secret()).resolves.toBe("cs_test_abc_secret_xyz");

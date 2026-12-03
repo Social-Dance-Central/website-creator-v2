@@ -163,11 +163,13 @@ export function orderAmounts(holders: readonly TicketHolderDraft[], passes: read
 }
 
 /** The checkout request body server.js expects (names and roles only; prices come from the server). */
-export function checkoutBody(buyer: TicketBuyerDraft, holders: readonly TicketHolderDraft[], returnPath: string) {
+export function checkoutBody(buyer: TicketBuyerDraft, holders: readonly TicketHolderDraft[], returnPath: string, language?: string) {
   return {
     buyer: { name: buyer.name.trim(), email: buyer.email.trim() },
     tickets: holders.map((h) => ({ pass: h.pass, name: h.name.trim(), role: h.role, email: h.email.trim() })),
     returnPath,
+    // The page language the buyer sees: their ticket emails' language.
+    ...(language ? { language } : {}),
   };
 }
 

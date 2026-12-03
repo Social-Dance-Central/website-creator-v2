@@ -110,6 +110,20 @@ describe("POST /api/v1/tickets/email-preview", () => {
     expect(res.body.html).not.toContain("cid:");
   });
 
+  it("previews the email in the editor's language: its words, months and place", async () => {
+    const res = await request(makeApp()).post("/api/v1/tickets/email-preview").send({
+      pageId: PAGE,
+      page: { title: "Fest site", start_date: "2026-11-27", end_date: "2026-11-29", location_text: "Sala X, Madrid", language: "es" },
+      section: { id: section.id, content: { ...section.content, ticket_email_subject: "" } },
+    });
+    expect(res.status).toBe(200);
+    expect(res.body.subject).toBe("Tus entradas para Bachata Fest");
+    expect(res.body.html).toContain("<html lang=\"es\"");
+    expect(res.body.html).toContain("27 – 29 nov 2026");
+    expect(res.body.html).toContain("Sala X, Madrid");
+    expect((await request(makeApp()).post("/api/v1/tickets/email-preview").send({ pageId: PAGE, page: { language: "<es>" }, section })).status).toBe(400);
+  });
+
   it("says what is missing when the section can't sell yet, and refuses bad bodies", async () => {
     const empty = await request(makeApp()).post("/api/v1/tickets/email-preview").send({ pageId: PAGE, page: {}, section: { id: "s", content: {} } });
     expect(empty.status).toBe(422);

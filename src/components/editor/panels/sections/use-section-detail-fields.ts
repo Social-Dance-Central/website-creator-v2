@@ -58,10 +58,15 @@ export function useSectionDetailFields(
   // missing it). Treat that as "no content" instead of crashing on
   // `Object.keys(undefined)` (Sentry 157198889).
   const defaultContent = ((section as { content?: unknown }).content ?? {}) as Record<string, unknown>;
+  // Another language: every field the default OR this language has (a field written only in
+  // this language, e.g. a ticket email body left empty in the default, must still show).
+  const translatedContent = isDefaultLanguage
+    ? {}
+    : ((page.translations?.[currentLanguage]?.sections?.[section.id]?.content ?? {}) as Record<string, unknown>);
   const content = isDefaultLanguage
     ? defaultContent
     : Object.fromEntries(
-        Object.keys(defaultContent).map((field) => [
+        [...new Set([...Object.keys(defaultContent), ...Object.keys(translatedContent)])].map((field) => [
           field,
           getTranslatedSectionContent(page, section.id, field),
         ]),

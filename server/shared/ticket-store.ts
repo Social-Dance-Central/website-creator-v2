@@ -139,6 +139,44 @@ export interface TicketEmailServerConfig {
   siteUrl?: string;
   /** The site's heading font (a Google Fonts family name). */
   font?: string;
+  /** The page's default language ("en", "es"): the language of the texts above. */
+  defaultLanguage?: string;
+  /** The other languages' own texts (the section's translations), by language code. */
+  languages?: Record<string, TicketEmailLanguageTexts>;
+}
+
+/** One language's ticket email texts; anything missing falls back to the default language's. */
+export interface TicketEmailLanguageTexts {
+  subject?: string;
+  body?: string;
+  /** The event's name ({{event}}). */
+  event?: string;
+  when?: string;
+  where?: string;
+}
+
+const LANGUAGE_CODE_RE = /^[a-z]{2,3}$|^[a-z]{2,3}-[A-Za-z]{2,4}$/;
+
+/** The languages' texts as server.js holds them: valid codes only, one-line fields trimmed. */
+function emailLanguagesOf(raw: unknown, defaultLanguage: string | undefined): Record<string, TicketEmailLanguageTexts> {
+  const out: Record<string, TicketEmailLanguageTexts> = {};
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return out;
+  for (const [code, value] of Object.entries(raw as Record<string, unknown>).slice(0, 20)) {
+    if (!LANGUAGE_CODE_RE.test(code) || code === defaultLanguage || !value || typeof value !== "object") continue;
+    const v = value as Record<string, unknown>;
+    const texts: TicketEmailLanguageTexts = {};
+    const subject = line(v.subject, 200);
+    if (subject) texts.subject = subject;
+    if (typeof v.body === "string" && v.body.trim()) texts.body = v.body.slice(0, 10_000);
+    const event = line(v.event, 120);
+    if (event) texts.event = event;
+    const when = line(v.when, 80);
+    if (when) texts.when = when;
+    const where = line(v.where, 160);
+    if (where) texts.where = where;
+    if (Object.keys(texts).length) out[code] = texts;
+  }
+  return out;
 }
 
 /** A Ticket store section as server.js holds it (types.d.ts `TicketStoreConfig`). */
@@ -316,6 +354,9 @@ export function buildTicketStoreServerConfig(input: {
   const where = line(e.where, 160);
   if (where) email.where = where;
   if (typeof e.font === "string" && /^[A-Za-z0-9 ]{1,40}$/.test(e.font.trim())) email.font = e.font.trim();
+  if (typeof e.defaultLanguage === "string" && LANGUAGE_CODE_RE.test(e.defaultLanguage)) email.defaultLanguage = e.defaultLanguage;
+  const languages = emailLanguagesOf(e.languages, email.defaultLanguage ?? "en");
+  if (Object.keys(languages).length) email.languages = languages;
   if (Object.keys(email).length) config.email = email;
 
   return problems.length ? { ok: false, problems: [...new Set(problems)] } : { ok: true, config };

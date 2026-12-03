@@ -35,6 +35,8 @@ export interface TicketEmailPageFields {
   end_date?: string;
   location_text?: string;
   font_heading?: string;
+  /** The editor's current language: "Preview email" shows the email a buyer on that language gets. */
+  language?: string;
 }
 
 export interface EditorProps<T extends EditableSectionType = EditableSectionType> {

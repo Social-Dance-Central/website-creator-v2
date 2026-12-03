@@ -96,6 +96,8 @@ const previewPageSchema = z.object({
   end_date: z.string().max(40).optional(),
   location_text: z.string().max(300).optional(),
   font_heading: z.string().max(100).optional(),
+  /** The editor's language: the section content and page fields above are in it. */
+  language: z.string().regex(/^[a-z]{2,3}$|^[a-z]{2,3}-[A-Za-z]{2,4}$/).optional(),
 }).partial();
 
 const emailPreviewSchema = z.object({
@@ -112,8 +114,14 @@ router.post(
   authorizeOwnership,
   validated(emailPreviewSchema, (req, res) => {
     const { page, section } = req.body;
-    // Direct mode: the payment settings don't change the email, and the preview never pays.
-    const built = ticketStoreConfigOf({ id: section.id, content: section.content }, { ...page, ticket_stripe_mode: "direct" });
+    // Direct mode: the payment settings don't change the email, and the preview never pays. The
+    // content and page fields come in the editor's language, so that language is the default here
+    // (its own words, months and texts).
+    const { language, ...fields } = page;
+    const built = ticketStoreConfigOf(
+      { id: section.id, content: section.content },
+      { ...fields, default_language: language ?? "en", ticket_stripe_mode: "direct" },
+    );
     res.setHeader("Cache-Control", "no-store");
     if (!built.ok) {
       res.status(422).json({ error: "Add at least one pass with a name and a price to preview the email.", problems: built.problems });

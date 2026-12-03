@@ -219,7 +219,7 @@ function EmailPreview({ pageId, sectionId, content, page }: {
           <DialogHeader>
             <DialogTitle>Ticket email preview</DialogTitle>
             <DialogDescription>
-              {email ? `Subject: ${email.subject}` : ""} · Made-up tickets for your passes; this is what the buyer receives.
+              {email ? `Subject: ${email.subject}` : ""} · Made-up tickets for your passes; this is what a buyer{page?.language ? ` ordering in ${page.language.toUpperCase()}` : ""} receives.
             </DialogDescription>
           </DialogHeader>
           {email && (
@@ -468,7 +468,7 @@ export default function TicketStoreEditor({ sectionId, content, onContentChange,
               onChange={(e) => { onContentChange({ ticket_email_subject: e.target.value }); }}
             />
           </FieldRow>
-          <FieldRow label="Ticket email" help={`Placeholders: ${PLACEHOLDERS}. {{tickets}} is where the tickets with their QR codes go (added at the end if missing). Its logo, colors and banner are under Style.`}>
+          <FieldRow label="Ticket email" help={`Placeholders: ${PLACEHOLDERS}. {{tickets}} is where the tickets with their QR codes go (added at the end if missing). Its logo, colors and banner are under Style. For another language, switch the editor to it and write that language's subject and text here; buyers get the email in the language they ordered in.`}>
             <Textarea
               rows={7}
               value={str(content.ticket_email_body)}
