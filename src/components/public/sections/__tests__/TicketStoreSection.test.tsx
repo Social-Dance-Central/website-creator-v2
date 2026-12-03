@@ -91,6 +91,19 @@ describe("TicketStoreSection", () => {
     expect(screen.getByRole("button", { name: "Add one Full pass" })).toBeDisabled();
   });
 
+  it("gives its icons and Pay button the chosen ticket colour; the theme's without one", async () => {
+    fakeServer();
+    const { container, unmount } = renderStore({ color: "#e11d48" });
+    const box = container.querySelector<HTMLElement>("[style*='--tk-accent']");
+    expect(box?.style.getPropertyValue("--primary")).toBe("#e11d48");
+    expect(box?.style.getPropertyValue("--tk-accent")).toBe("#e11d48");
+    await screen.findByText("2 left");
+    unmount();
+    const plain = renderStore({ color: "red; x" }).container.querySelector<HTMLElement>("[style*='--tk-accent']");
+    expect(plain?.style.getPropertyValue("--primary")).toBe("");
+    await screen.findByText("2 left");
+  });
+
   it("asks a name and role per ticket, then pays in Stripe's embedded checkout and shows the tickets", async () => {
     const calls = fakeServer();
     const stripe = fakeStripe();

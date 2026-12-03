@@ -476,7 +476,7 @@ export default function TicketStoreEditor({ sectionId, content, onContentChange,
         pageId={pageId}
       />
       <PanelNote>{str(content.ticket_email_logo) ? "The email shows this logo instead of the site's." : "Empty: the email shows the site's logo. Upload another to use it in the email only."}</PanelNote>
-      <FieldRow label="Email colour" help="Pass bands, the line under the logo and highlights in the email. Empty: the site's main colour.">
+      <FieldRow label="Ticket colour" help="The ticket icons and the Pay button on the site, and the pass bands, the line under the logo and highlights in the email. Empty: the site's main colour.">
         <ColorField
           value={str(content.ticket_email_color) || undefined}
           defaultValue={siteColorHex(emailPage?.color_primary)}
