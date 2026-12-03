@@ -539,6 +539,15 @@ export const ticketStoreContentSchema = z.object({
   ticket_email_body: z.string().optional(),
   ticket_email_from_name: z.string().optional(),
   ticket_email_reply_to: z.string().optional(),
+  /** #rrggbb: the email's colour (pass bands, highlights); unset = the site's main colour. */
+  ticket_email_color: z.string().optional(),
+  /** The email's logo; unset = the site's logo. */
+  ticket_email_logo: z.string().optional(),
+  /** The event's dates/place in the email ("12 – 14 Jun 2027", "Sala X, Madrid"); unset = the hero's. */
+  ticket_email_dates: z.string().optional(),
+  ticket_email_location: z.string().optional(),
+  /** Show the site's share image as a banner under the logo; unset = logo only. */
+  ticket_email_banner: z.boolean().optional(),
 }).loose();
 
 // section-scaffold:content-schema

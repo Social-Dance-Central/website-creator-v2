@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/worker/services/ticket-stores.ts",
-  "purpose": "Export: every visible ticket_store section becomes a server.js TICKET_STORES entry via buildTicketStoreServerConfig, with the site's Stripe money model / Connect account / fee and the ticket email's look (site colour as hex from hex or the HSL triplet, logo on the site background, share image, hero dates + place, canonical site URL, heading font); unsellable stores are logged and left out. No secrets.",
+  "purpose": "Export: every visible ticket_store section becomes a server.js TICKET_STORES entry via buildTicketStoreServerConfig, with the site's Stripe money model / Connect account / fee and the ticket email's look (the section's own ticket_email_color else the site colour, as hex from hex or the HSL triplet, the section's own logo else the site logo on the site background, share-image banner only when the section's ticket_email_banner is on, the section's own dates/place else the hero's, canonical site URL, heading font); unsellable stores are logged and left out. No secrets.",
   "confidence": "heuristic",
-  "reviewed_hash": "23d6dbe3fa1a",
+  "reviewed_hash": "bad55525c6b6",
   "symbols": {
     "collectTicketStores": {
       "purpose": "pageData (sections + payment settings) and the site's address to {sectionId: TicketStoreServerConfig}.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/ticket-stores.ts" language="ts" blast_radius="medium" current_hash="23d6dbe3fa1a" review_status="verified">
+<file_context path="server/worker/services/ticket-stores.ts" language="ts" blast_radius="medium" current_hash="bad55525c6b6" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -44,6 +44,7 @@
 - [fn] parseDay — YYYY-MM-DD… to {year, month abbreviation, day} or null. [verified]
 - [fn] eventDatesLine (exported) — Hero start/end dates (YYYY-MM-DD) as one printed line, e.g. "27 – 29 Nov 2026"; "" without a start. [verified]
 - [fn] passesOf — Section content passes (`pass_kind`, `sold_out`) → the shared builder's shape. [docstring]
+- [fn] ownText — A section's own text override, or "" (then the page's value applies). [docstring]
 - [fn] ticketStoreConfigOf (exported) — One Ticket store section's server.js config (or why it can't sell). [docstring]
 - [fn] collectTicketStores (exported) — pageData (sections + payment settings) and the site's address to {sectionId: TicketStoreServerConfig}. [verified]
 <!-- AUTO:END owns -->

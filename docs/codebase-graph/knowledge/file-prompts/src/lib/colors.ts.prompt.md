@@ -68,6 +68,7 @@
 - <- src/components/editor/panels/ButtonEffectsEditor.tsx::getButtonPreviewStyle (calls, medium)
 - <- src/components/editor/panels/ContentPanel.tsx::useHeroFields (calls, medium)
 - <- src/components/editor/panels/sections/DetailView.tsx::DetailView (calls, medium)
+- <- src/components/editor/section-editors/TicketStoreEditor.tsx::siteColorHex (calls, medium)
 - <- src/components/editor/shared/ColorField.tsx::ColorField (calls, medium)
 - <- src/components/editor/shared/ColorPickerPopover.tsx::ColorPickerPopover (calls, medium)
 - <- src/components/public/blog/BlogPostCard.tsx::BlogPostCard (calls, medium)
@@ -102,8 +103,7 @@
 - <- src/lib/public/footer-style.ts::getFooterBackgroundStyle (calls, medium)
 - <- src/lib/public/theme-vars.ts::buildThemeVars (calls, medium)
 - <- src/pages/Blog.tsx::Blog (calls, medium)
-- <- src/pages/BlogPost.tsx::BlogPost (calls, medium)
-- …and 37 more — query the graph parts for the full list
+- …and 39 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
