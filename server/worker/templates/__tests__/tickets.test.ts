@@ -583,6 +583,23 @@ describe("ticket store: the email", () => {
     expect(mail.text).toContain("Powered by Social Dance Central");
   });
 
+  it("paints the band behind the logo: transparent, gradient or a darkened image, with a plain fallback", () => {
+    const band = (email: Record<string, unknown>) => {
+      const html = block.renderTicketEmail({ ...store, email: { logoUrl: "https://media.example/logo.png", ...email } }, summary, "Bea", summary.tickets, qr).html;
+      return html.slice(html.indexOf("<tr><td align=\"center\" bgcolor="), html.indexOf("<img src=\"https://media.example/logo.png\""));
+    };
+    expect(band({ logoBackground: "#e8fff0" })).toContain("style=\"background:#e8fff0;border-radius");
+    expect(band({ logoBackground: "#e8fff0", logoTransparent: true })).toContain("bgcolor=\"#121933\"");
+    const gradient = band({ logoBackground: "#ff0066", logoBackgroundEnd: "#2f6bff" });
+    expect(gradient).toContain("bgcolor=\"#ff0066\"");
+    expect(gradient).toContain("background-image:linear-gradient(135deg,#ff0066,#2f6bff);");
+    const image = band({ logoBackground: "#101010", logoBackgroundImage: "https://media.example/band.jpg", logoOverlay: 40, logoImagePosition: "50% 20%" });
+    expect(image).toContain("background=\"https://media.example/band.jpg\"");
+    expect(image).toContain("background-image:linear-gradient(rgba(0,0,0,0.4),rgba(0,0,0,0.4)),url(https://media.example/band.jpg);background-size:cover;background-position:50% 20%;");
+    // An image address that could leave the CSS url() is not drawn.
+    expect(band({ logoBackground: "#101010", logoBackgroundImage: "https://media.example/a.jpg);background:red" })).not.toContain("url(");
+  });
+
   it("leaves the order total out of a holder's own email", () => {
     const own = block.renderTicketEmail(store, summary, "Fred", summary.tickets.slice(1, 2), qr, false);
     expect(own.html).not.toContain("340.00 EUR");

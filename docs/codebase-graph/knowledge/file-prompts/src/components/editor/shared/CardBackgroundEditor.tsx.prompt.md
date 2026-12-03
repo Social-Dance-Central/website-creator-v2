@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/CardBackgroundEditor.tsx",
   "purpose": "Editor for a section's card-box background (solid/gradient/image/video/transparent/theme), writing the section `card_*` field set independently of the section/line background.",
   "confidence": "verified",
-  "reviewed_hash": "cea08ad8af1c",
+  "reviewed_hash": "55ff36339e97",
   "symbols": {
     "CardBackgroundEditor": {
       "purpose": "Renders a card-background type Select plus the matching color/gradient/image/video controls, emitting card_background_* updates via onChange.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/CardBackgroundEditor.tsx" language="tsx" blast_radius="medium" current_hash="cea08ad8af1c" review_status="verified">
+<file_context path="src/components/editor/shared/CardBackgroundEditor.tsx" language="tsx" blast_radius="medium" current_hash="55ff36339e97" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -73,7 +73,9 @@ background" accordion for `card` and card-grid layouts (hidden for full-width).
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/sections/card-background-group.tsx::buildCardBackgroundGroup (calls, medium)
+- <- src/components/editor/section-editors/TicketStoreEditor.tsx::TicketStoreEditor (calls, medium)
 - <- src/components/editor/panels/sections/card-background-group.tsx (imports, medium)
+- <- src/components/editor/section-editors/TicketStoreEditor.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

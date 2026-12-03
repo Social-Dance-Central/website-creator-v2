@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/worker/services/ticket-stores.ts",
-  "purpose": "Export: every visible ticket_store section becomes a server.js TICKET_STORES entry via buildTicketStoreServerConfig, with the site's Stripe money model / Connect account / fee and the ticket email's look (the section's own ticket_email_color else the site colour, as hex from hex or the HSL triplet, the section's own logo else the site logo, on the section's ticket_email_logo_bg else the site background, a banner only when the section's ticket_email_banner is on (its ticket_email_banner_image, else the share image), the section's own dates/place else the hero's, canonical site URL, heading font); unsellable stores are logged and left out. No secrets.",
+  "purpose": "Export: every visible ticket_store section becomes a server.js TICKET_STORES entry via buildTicketStoreServerConfig, with the site's Stripe money model / Connect account / fee and the ticket email's look (the section's own ticket_email_color else the site colour, as hex from hex or the HSL triplet, the section's own logo else the site logo, on the section's Logo background (logoBandOf: a card background under ticket_email_logo_* — theme default/transparent/solid/gradient/image, legacy ticket_email_logo_bg = solid) else the site background, a banner only when the section's ticket_email_banner is on (its ticket_email_banner_image, else the share image), the section's own dates/place else the hero's, canonical site URL, heading font); unsellable stores are logged and left out. No secrets.",
   "confidence": "heuristic",
-  "reviewed_hash": "f0f0ff023caa",
+  "reviewed_hash": "6f3f72582e2c",
   "symbols": {
     "collectTicketStores": {
       "purpose": "pageData (sections + payment settings) and the site's address to {sectionId: TicketStoreServerConfig}.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/ticket-stores.ts" language="ts" blast_radius="medium" current_hash="f0f0ff023caa" review_status="verified">
+<file_context path="server/worker/services/ticket-stores.ts" language="ts" blast_radius="medium" current_hash="6f3f72582e2c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -45,6 +45,7 @@
 - [fn] eventDatesLine (exported) — Hero start/end dates (YYYY-MM-DD) as one printed line, e.g. "27 – 29 Nov 2026"; "" without a start. [verified]
 - [fn] passesOf — Section content passes (`pass_kind`, `sold_out`) → the shared builder's shape. [docstring]
 - [fn] ownText — A section's own text override, or "" (then the page's value applies). [docstring]
+- [fn] logoBandOf (exported) — The band behind the email's logo, from the section's "Logo background": a card background (the `card_*` keys' shape under `ticket_email_logo_*`) without video: theme default (the site's background), transparent, solid… [docstring]
 - [fn] ticketStoreConfigOf (exported) — One Ticket store section's server.js config (or why it can't sell). [docstring]
 - [fn] collectTicketStores (exported) — pageData (sections + payment settings) and the site's address to {sectionId: TicketStoreServerConfig}. [verified]
 <!-- AUTO:END owns -->

@@ -82,6 +82,53 @@ function ownText(value: unknown): string {
 }
 
 /**
+ * The band behind the email's logo, from the section's "Logo background": a card background (the
+ * `card_*` keys' shape under `ticket_email_logo_*`) without video: theme default (the site's
+ * background), transparent, solid, gradient (unset ends = the site's main / background color) or
+ * image (overlay %, focal point). A section with only `ticket_email_logo_bg` set (#865, before the
+ * type existed) is solid.
+ */
+export function logoBandOf(c: Rec, pageData: Rec): {
+  logoBackground?: string;
+  logoTransparent?: boolean;
+  logoBackgroundEnd?: string;
+  logoBackgroundImage?: string;
+  logoOverlay?: number;
+  logoImagePosition?: string;
+} {
+  const siteBg = hexColor(pageData.color_background);
+  const color = hexColor(c.ticket_email_logo_background_color) ?? hexColor(c.ticket_email_logo_bg);
+  const type = typeof c.ticket_email_logo_background_type === "string"
+    ? c.ticket_email_logo_background_type
+    : hexColor(c.ticket_email_logo_bg) ? "solid" : "default";
+  switch (type) {
+    case "transparent":
+      return { logoTransparent: true };
+    case "solid":
+      return { logoBackground: color ?? siteBg };
+    case "gradient":
+      return {
+        logoBackground: hexColor(c.ticket_email_logo_gradient_start) ?? hexColor(pageData.color_primary) ?? siteBg,
+        logoBackgroundEnd: hexColor(c.ticket_email_logo_gradient_end) ?? siteBg ?? "#ffffff",
+      };
+    case "image": {
+      const image = ownText(c.ticket_email_logo_background_image);
+      if (!image) return { logoBackground: siteBg };
+      const f = c.ticket_email_logo_background_image_focal as { x?: unknown; y?: unknown } | undefined;
+      const pct = (n: unknown) => (typeof n === "number" && Number.isFinite(n) ? Math.round(Math.min(Math.max(n, 0), 1) * 100) : 50);
+      return {
+        logoBackground: siteBg,
+        logoBackgroundImage: image,
+        logoOverlay: typeof c.ticket_email_logo_overlay_opacity === "number" ? c.ticket_email_logo_overlay_opacity : 50,
+        logoImagePosition: `${String(pct(f?.x))}% ${String(pct(f?.y))}%`,
+      };
+    }
+    default:
+      return { logoBackground: siteBg };
+  }
+}
+
+/**
  * One Ticket store section's server.js config (or why it can't sell). `siteUrl`: the site's own
  * address, linked in the ticket email's footer. Also the editor's email preview.
  */
@@ -113,8 +160,7 @@ export function ticketStoreConfigOf(section: Rec, pageData: Rec, siteUrl?: strin
       accent: hexColor(c.ticket_email_color) ?? hexColor(pageData.color_primary),
       // The section's own email logo, else the site's logo.
       logoUrl: ownText(c.ticket_email_logo) || (typeof pageData.logo === "string" ? pageData.logo : undefined),
-      // The band behind the logo: the section's own colour, else the site's background.
-      logoBackground: hexColor(c.ticket_email_logo_bg) ?? hexColor(pageData.color_background),
+      ...logoBandOf(c, pageData),
       // A banner under the logo only when the section switches it on: its own image, else the share image.
       imageUrl: c.ticket_email_banner === true
         ? ownText(c.ticket_email_banner_image) || (typeof pageData.seo_image === "string" ? pageData.seo_image : undefined)
