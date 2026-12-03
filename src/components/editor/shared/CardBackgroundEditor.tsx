@@ -4,7 +4,8 @@
  * itself, independent of the section/line background behind it. Mirrors
  * SectionBackgroundEditor but writes the `card_*` field set, adds a
  * "Transparent" type (see-through card), relabels the default as the theme card
- * color, and omits the divider (dividers are a line-level concern).
+ * color, and omits the divider (dividers are a line-level concern). Other boxes reuse it with their
+ * own content `keys` and `types` (the ticket email's logo band: no video, no border switch).
  */
 
 import { useTranslation } from "react-i18next";
@@ -27,7 +28,35 @@ import { PanelEyebrow } from "./PanelGroup";
 import { FocalPointPicker } from "./FocalPointPicker";
 import { DEFAULT_FOCAL, focalToObjectPosition, type FocalPoint } from "@/lib/public/focal-point";
 
-type CardBackgroundType = "default" | "transparent" | "solid" | "gradient" | "image" | "video";
+export type CardBackgroundType = "default" | "transparent" | "solid" | "gradient" | "image" | "video";
+
+/** The content keys a background writes. The section's card uses `card_*`; other boxes (the ticket
+ *  email's logo band) reuse this editor with their own keys. */
+export interface CardBackgroundKeys {
+  type: string;
+  color: string;
+  gradientStart: string;
+  gradientEnd: string;
+  image: string;
+  imageFocal: string;
+  video: string;
+  overlay: string;
+  hideBorder: string;
+}
+
+const CARD_KEYS: CardBackgroundKeys = {
+  type: "card_background_type",
+  color: "card_background_color",
+  gradientStart: "card_gradient_start",
+  gradientEnd: "card_gradient_end",
+  image: "card_background_image",
+  imageFocal: "card_background_image_focal",
+  video: "card_background_video",
+  overlay: "card_overlay_opacity",
+  hideBorder: "card_hide_border",
+};
+
+const ALL_TYPES: readonly CardBackgroundType[] = ["default", "transparent", "solid", "gradient", "image", "video"];
 
 interface CardBackgroundEditorProps {
   backgroundType?: CardBackgroundType;
@@ -50,6 +79,18 @@ interface CardBackgroundEditorProps {
    * <PanelGroup>. Default false preserves the standalone card + heading.
    */
   hideHeading?: boolean;
+  /** Where each value is written (default: the section card's `card_*` keys). */
+  keys?: CardBackgroundKeys;
+  /** The choices offered (default: all). */
+  types?: readonly CardBackgroundType[];
+  /** The type field's label and help, and the default choice's name (default: the card's). */
+  label?: string;
+  help?: string;
+  defaultLabel?: string;
+  /** The "Transparent card border" switch (default: shown). */
+  showBorderToggle?: boolean;
+  /** Prefix of the type field's id (default "card-bg"). */
+  idPrefix?: string;
   onChange: (updates: Record<string, unknown>) => void;
 }
 
@@ -67,44 +108,54 @@ export function CardBackgroundEditor({
   hideBorder = false,
   pageId,
   hideHeading = false,
+  keys = CARD_KEYS,
+  types = ALL_TYPES,
+  label,
+  help,
+  defaultLabel,
+  showBorderToggle = true,
+  idPrefix = "card-bg",
   onChange,
 }: CardBackgroundEditorProps) {
   const { t } = useTranslation("editor");
+  const typeLabels: Record<CardBackgroundType, string> = {
+    default: defaultLabel ?? t("Theme card color"),
+    transparent: t("Transparent"),
+    solid: t("Solid Color"),
+    gradient: t("Gradient"),
+    image: t("Image"),
+    video: t("Video"),
+  };
   const Wrapper = hideHeading ? "div" : Card;
   return (
     <Wrapper className={hideHeading ? "space-y-4" : "p-4 space-y-4 bg-chrome-surface-2"}>
       {!hideHeading && <PanelEyebrow>{t("Card background")}</PanelEyebrow>}
 
       <FieldRow
-        label={t("Card background")}
-        htmlFor="card-bg-type"
-        help={t("Paints the card only. “Transparent” lets the background behind the card show through.")}
+        label={label ?? t("Card background")}
+        htmlFor={`${idPrefix}-type`}
+        help={help ?? t("Paints the card only. “Transparent” lets the background behind the card show through.")}
       >
         <Select
           value={backgroundType}
-          onValueChange={(v) => { onChange({ card_background_type: v }); }}
+          onValueChange={(v) => { onChange({ [keys.type]: v }); }}
         >
-          <SelectTrigger id="card-bg-type">
+          <SelectTrigger id={`${idPrefix}-type`}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="default">{t("Theme card color")}</SelectItem>
-            <SelectItem value="transparent">{t("Transparent")}</SelectItem>
-            <SelectItem value="solid">{t("Solid Color")}</SelectItem>
-            <SelectItem value="gradient">{t("Gradient")}</SelectItem>
-            <SelectItem value="image">{t("Image")}</SelectItem>
-            <SelectItem value="video">{t("Video")}</SelectItem>
+            {types.map((type) => <SelectItem key={type} value={type}>{typeLabels[type]}</SelectItem>)}
           </SelectContent>
         </Select>
       </FieldRow>
 
       {backgroundType === "solid" && (
         <ColorField
-          id="card-bg-color"
+          id={`${idPrefix}-color`}
           label={t("Color")}
           value={backgroundColor}
           defaultValue="#ffffff"
-          onChange={(v) => { onChange({ card_background_color: v }); }}
+          onChange={(v) => { onChange({ [keys.color]: v }); }}
           size="md"
           className="space-y-2"
         />
@@ -116,7 +167,7 @@ export function CardBackgroundEditor({
             label={t("Gradient start")}
             value={gradientStart}
             defaultValue={gradientStartDefault}
-            onChange={(v) => { onChange({ card_gradient_start: v }); }}
+            onChange={(v) => { onChange({ [keys.gradientStart]: v }); }}
             size="md"
             className="space-y-2"
           />
@@ -124,7 +175,7 @@ export function CardBackgroundEditor({
             label={t("Gradient end")}
             value={gradientEnd}
             defaultValue={gradientEndDefault}
-            onChange={(v) => { onChange({ card_gradient_end: v }); }}
+            onChange={(v) => { onChange({ [keys.gradientEnd]: v }); }}
             size="md"
             className="space-y-2"
           />
@@ -145,8 +196,8 @@ export function CardBackgroundEditor({
             onChange={(url) => {
               onChange(
                 url
-                  ? { card_background_image: url, card_background_image_focal: backgroundImageFocal ?? DEFAULT_FOCAL }
-                  : { card_background_image: url },
+                  ? { [keys.image]: url, [keys.imageFocal]: backgroundImageFocal ?? DEFAULT_FOCAL }
+                  : { [keys.image]: url },
               );
             }}
             pageId={pageId}
@@ -155,7 +206,7 @@ export function CardBackgroundEditor({
             <FocalPointPicker
               image={backgroundImage}
               value={backgroundImageFocal}
-              onChange={(f) => { onChange({ card_background_image_focal: f }); }}
+              onChange={(f) => { onChange({ [keys.imageFocal]: f }); }}
             />
           )}
           <div className="space-y-3">
@@ -163,7 +214,7 @@ export function CardBackgroundEditor({
               label={t("Overlay darkness")}
               help={t("Adjust the dark overlay to improve text readability")}
               value={overlayOpacity}
-              onChange={(v) => { onChange({ card_overlay_opacity: v }); }}
+              onChange={(v) => { onChange({ [keys.overlay]: v }); }}
               min={0}
               max={100}
               step={5}
@@ -196,7 +247,7 @@ export function CardBackgroundEditor({
           <VideoUpload
             label={t("Card video")}
             value={backgroundVideo}
-            onChange={(url) => { onChange({ card_background_video: url }); }}
+            onChange={(url) => { onChange({ [keys.video]: url }); }}
             pageId={pageId}
           />
           <div className="space-y-3">
@@ -204,7 +255,7 @@ export function CardBackgroundEditor({
               label={t("Overlay darkness")}
               help={t("Adjust the dark overlay to improve text readability over the video")}
               value={overlayOpacity}
-              onChange={(v) => { onChange({ card_overlay_opacity: v }); }}
+              onChange={(v) => { onChange({ [keys.overlay]: v }); }}
               min={0}
               max={100}
               step={5}
@@ -216,14 +267,14 @@ export function CardBackgroundEditor({
 
       {/* Transparent card toggle — removes the border and the shadow/glow effect
           (keeps the fill + padding). */}
-      <div className="border-t pt-3">
+      {showBorderToggle && <div className="border-t pt-3">
         <ChromeSwitchRow
           label={t("Transparent card border")}
           checked={hideBorder}
-          onChange={(v) => { onChange({ card_hide_border: v }); }}
+          onChange={(v) => { onChange({ [keys.hideBorder]: v }); }}
           help={t("Removes the border and shadow/glow effect.")}
         />
-      </div>
+      </div>}
     </Wrapper>
   );
 }

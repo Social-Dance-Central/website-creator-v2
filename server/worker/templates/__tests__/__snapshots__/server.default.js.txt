@@ -1177,7 +1177,23 @@ function renderTicketEmail(store, summary, recipientName, tickets, qr, forBuyer)
       + (after.trim() ? "<p style=\"" + pStyle + "\">" + after + "</p>" : "");
   }).join("");
 
-  const logoBg = typeof email.logoBackground === "string" && /^#[0-9a-fA-F]{6}$/.test(email.logoBackground) ? email.logoBackground : "#FFFFFF";
+  const solidBg = typeof email.logoBackground === "string" && /^#[0-9a-fA-F]{6}$/.test(email.logoBackground) ? email.logoBackground : "#FFFFFF";
+  // The band behind the logo: transparent (the card shows through), a solid colour, a gradient
+  // (mail apps without CSS gradients keep its start colour) or a covering image under a dark
+  // overlay (apps without background images keep the colour).
+  const logoBg = email.logoTransparent === true ? MAIL_CARD : solidBg;
+  const gradEnd = !email.logoTransparent && typeof email.logoBackgroundEnd === "string" && /^#[0-9a-fA-F]{6}$/.test(email.logoBackgroundEnd) ? email.logoBackgroundEnd : "";
+  const bandImage = !email.logoTransparent && !gradEnd && typeof email.logoBackgroundImage === "string" && /^https:\/\/[^\s"'()<>\\]+$/.test(email.logoBackgroundImage) ? email.logoBackgroundImage : "";
+  const overlay = typeof email.logoOverlay === "number" && email.logoOverlay >= 0 && email.logoOverlay <= 100 ? email.logoOverlay / 100 : 0.5;
+  const bandPosition = typeof email.logoImagePosition === "string" && /^\d{1,3}% \d{1,3}%$/.test(email.logoImagePosition) ? email.logoImagePosition : "50% 50%";
+  let bandStyle = "background:" + logoBg + ";";
+  if (gradEnd) bandStyle += "background-image:linear-gradient(135deg," + logoBg + "," + gradEnd + ");";
+  if (bandImage) {
+    const shade = "rgba(0,0,0," + overlay + ")";
+    bandStyle += "background-image:linear-gradient(" + shade + "," + shade + "),url(" + bandImage + ");background-size:cover;background-position:" + bandPosition + ";background-repeat:no-repeat;";
+  }
+  // The logo's alt text colour: on an image, what reads on its overlay.
+  const bandInk = bandImage ? (overlay >= 0.35 ? "#FFFFFF" : inkOn(logoBg)) : inkOn(logoBg);
   // No logo of its own (or the platform's) → the Social Dance Central logo, as the site shows.
   const ownLogo = typeof email.logoUrl === "string" && /^https:\/\//.test(email.logoUrl)
     && email.logoUrl.indexOf("https://websitecreator.socialdancecentral.com/branding/") !== 0 ? email.logoUrl : "";
@@ -1190,9 +1206,9 @@ function renderTicketEmail(store, summary, recipientName, tickets, qr, forBuyer)
 
   const rows = [];
   // Header: the logo on the site's own background (a logo is drawn for it).
-  rows.push("<tr><td align=\"center\" bgcolor=\"" + logoBg + "\" style=\"background:" + logoBg + ";border-radius:19px 19px 0 0;padding:26px 24px;\">"
+  rows.push("<tr><td align=\"center\" bgcolor=\"" + logoBg + "\"" + (bandImage ? " background=\"" + escapeHtml(bandImage) + "\"" : "") + " style=\"" + escapeHtml(bandStyle) + "border-radius:19px 19px 0 0;padding:26px 24px;\">"
       + (siteUrl ? "<a href=\"" + escapeHtml(siteUrl) + "\" target=\"_blank\" style=\"text-decoration:none;\">" : "")
-      + "<img src=\"" + escapeHtml(logoSrc) + "\"" + (ownLogo ? "" : " width=\"168\" height=\"79\"") + " alt=\"" + escapeHtml(ownLogo ? eventName : "Social Dance Central") + "\" style=\"display:block;margin:0 auto;max-width:200px;max-height:90px;" + (ownLogo ? "width:auto;" : "width:168px;") + "height:auto;border:0;font-family:" + heading + ";font-size:20px;color:" + inkOn(logoBg) + ";\">"
+      + "<img src=\"" + escapeHtml(logoSrc) + "\"" + (ownLogo ? "" : " width=\"168\" height=\"79\"") + " alt=\"" + escapeHtml(ownLogo ? eventName : "Social Dance Central") + "\" style=\"display:block;margin:0 auto;max-width:200px;max-height:90px;" + (ownLogo ? "width:auto;" : "width:168px;") + "height:auto;border:0;font-family:" + heading + ";font-size:20px;color:" + bandInk + ";\">"
       + (siteUrl ? "</a>" : "")
       + "</td></tr>");
   if (imageUrl) {

@@ -119,7 +119,17 @@ export interface TicketEmailServerConfig {
   accent?: string;
   /** The site's logo (https), shown on `logoBackground`, the site's own background colour. */
   logoUrl?: string;
+  /** #rrggbb behind the logo: the solid colour, the gradient's start, or the fallback under an image. */
   logoBackground?: string;
+  /** The band behind the logo: none of its own (the email's card shows through). */
+  logoTransparent?: boolean;
+  /** #rrggbb: the gradient's end (135°, from `logoBackground`). */
+  logoBackgroundEnd?: string;
+  /** An image behind the logo (https), covering the band, darkened by `logoOverlay` (0–100 %). */
+  logoBackgroundImage?: string;
+  logoOverlay?: number;
+  /** Where the image is cropped from, as CSS ("50% 30%"). */
+  logoImagePosition?: string;
   /** The site's share image (https): the email's banner. */
   imageUrl?: string;
   /** The event's dates and place as printed ("27 – 29 Nov 2026", "CanDance, Amsterdam"). */
@@ -291,6 +301,14 @@ export function buildTicketStoreServerConfig(input: {
   if (typeof e.accent === "string" && /^#[0-9a-fA-F]{6}$/.test(e.accent)) email.accent = e.accent;
   if (typeof e.logoUrl === "string" && /^https:\/\/\S{1,2000}$/.test(e.logoUrl)) email.logoUrl = e.logoUrl;
   if (typeof e.logoBackground === "string" && /^#[0-9a-fA-F]{6}$/.test(e.logoBackground)) email.logoBackground = e.logoBackground;
+  if (e.logoTransparent === true) email.logoTransparent = true;
+  else if (typeof e.logoBackgroundEnd === "string" && /^#[0-9a-fA-F]{6}$/.test(e.logoBackgroundEnd)) email.logoBackgroundEnd = e.logoBackgroundEnd;
+  else if (typeof e.logoBackgroundImage === "string" && /^https:\/\/[^\s"'()<>\\]{1,2000}$/.test(e.logoBackgroundImage)) {
+    // Goes inside a CSS url() in a style attribute: no quotes, brackets or spaces.
+    email.logoBackgroundImage = e.logoBackgroundImage;
+    if (typeof e.logoOverlay === "number" && e.logoOverlay >= 0 && e.logoOverlay <= 100) email.logoOverlay = Math.round(e.logoOverlay);
+    if (typeof e.logoImagePosition === "string" && /^\d{1,3}% \d{1,3}%$/.test(e.logoImagePosition)) email.logoImagePosition = e.logoImagePosition;
+  }
   if (typeof e.imageUrl === "string" && /^https:\/\/\S{1,2000}$/.test(e.imageUrl)) email.imageUrl = e.imageUrl;
   if (typeof e.siteUrl === "string" && /^https:\/\/[^\s"'<>]{1,300}$/.test(e.siteUrl)) email.siteUrl = e.siteUrl;
   const when = line(e.when, 80);

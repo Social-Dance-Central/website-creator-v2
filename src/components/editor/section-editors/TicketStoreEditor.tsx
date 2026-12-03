@@ -17,6 +17,9 @@ import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { ChromeItemList } from "@/components/editor/shared/ChromeItemList";
 import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
 import { PanelNote } from "@/components/editor/shared/PanelNote";
+import { PanelDivision } from "@/components/editor/shared/PanelDivision";
+import { CardBackgroundEditor, type CardBackgroundKeys, type CardBackgroundType } from "@/components/editor/shared/CardBackgroundEditor";
+import { useTranslation } from "react-i18next";
 import { ImageUpload } from "@/components/editor/shared/ImageUpload";
 import { ColorField } from "@/components/editor/shared/ColorField";
 import { hslToHex, sanitizeHex } from "@/lib/colors";
@@ -54,7 +57,7 @@ function str(value: unknown): string {
   return typeof value === "string" ? value : "";
 }
 
-/** A site colour (hex, or the editor's HSL triplet) as #rrggbb, for the email colour swatches. */
+/** A site color (hex, or the editor's HSL triplet) as #rrggbb, for the email color swatches. */
 function siteColorHex(value: string | undefined, fallback = "#2f6bff"): string {
   const v = (value ?? "").trim();
   return sanitizeHex(v) ?? (/^\d/.test(v) ? hslToHex(v) : fallback);
@@ -171,7 +174,7 @@ function DoorList({ pageId, sectionId, title }: { pageId?: string; sectionId: st
           {busy === "pdf" ? "Reading…" : "PDF (print)"}
         </Button>
       </div>
-      {error && <p className="mt-2 text-[12px] text-chrome-danger" role="alert">{error}</p>}
+      {error && <PanelNote tone="danger" role="alert" className="mt-2">{error}</PanelNote>}
     </FieldRow>
   );
 }
@@ -233,7 +236,23 @@ function EmailPreview({ pageId, sectionId, content, page }: {
   );
 }
 
+/** The ticket email's logo band: a card background (keys as the card's `card_*`), without video. */
+const LOGO_BACKGROUND_KEYS: CardBackgroundKeys = {
+  type: "ticket_email_logo_background_type",
+  color: "ticket_email_logo_background_color",
+  gradientStart: "ticket_email_logo_gradient_start",
+  gradientEnd: "ticket_email_logo_gradient_end",
+  image: "ticket_email_logo_background_image",
+  imageFocal: "ticket_email_logo_background_image_focal",
+  video: "ticket_email_logo_background_video",
+  overlay: "ticket_email_logo_overlay_opacity",
+  hideBorder: "ticket_email_logo_hide_border",
+};
+const LOGO_BACKGROUND_TYPES: readonly CardBackgroundType[] = ["default", "transparent", "solid", "gradient", "image"];
+const LOGO_BACKGROUND_TYPE_SET = new Set<string>(LOGO_BACKGROUND_TYPES);
+
 export default function TicketStoreEditor({ sectionId, content, onContentChange, pageId, emailPage }: TicketStoreEditorProps) {
+  const { t } = useTranslation("editor");
   const passes = toPasses(content.ticket_passes);
   const currency = str(content.ticket_currency) || "eur";
   const max = typeof content.ticket_max_tickets === "number" ? content.ticket_max_tickets : 10;
@@ -251,6 +270,11 @@ export default function TicketStoreEditor({ sectionId, content, onContentChange,
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // A section with only a color set (before the type existed) is Solid.
+  const logoBackgroundType: CardBackgroundType = LOGO_BACKGROUND_TYPE_SET.has(str(content.ticket_email_logo_background_type))
+    ? (content.ticket_email_logo_background_type as CardBackgroundType)
+    : str(content.ticket_email_logo_bg) ? "solid" : "default";
+
   const setPasses = (next: PassDraft[]) => { onContentChange({ ticket_passes: next }); };
   const patchPass = (index: number, patch: Partial<PassDraft>) => {
     setPasses(passes.map((p, i) => (i === index ? { ...p, ...patch } : p)));
@@ -263,257 +287,280 @@ export default function TicketStoreEditor({ sectionId, content, onContentChange,
   };
 
   return (
-    <div className="space-y-4">
-      <FieldRow label="Event name" help="In the ticket email ({{event}}) and on the buyer's payment. Empty = the site name. The section's heading and intro are its Title & subtitle.">
-        <Input value={str(content.ticket_event_name)} onChange={(e) => { onContentChange({ ticket_event_name: e.target.value }); }} placeholder="Bachata Fest 2027" />
-      </FieldRow>
-
-      <FieldRow label="Passes" help="Prices in the currency below. Seats: leave empty for no limit. Pass type is what the door sees (e.g. Full, Party).">
-        <ChromeItemList
-          items={passes}
-          getKey={(p) => p.id}
-          onReorder={reorder}
-          onAdd={() => { setPasses([...passes, { id: newPassId(), name: "", price: 0 }]); }}
-          addLabel="Add pass"
-          emptyLabel="No passes yet."
-          renderItem={(pass, index) => ({
-            icon: <Ticket />,
-            label: pass.name || `Pass ${String(index + 1)}`,
-            onDelete: () => { setPasses(passes.filter((_, i) => i !== index)); },
-            name: (
-              <Input
-                value={pass.name}
-                onChange={(e) => { patchPass(index, { name: e.target.value }); }}
-                placeholder="Full pass"
-                aria-label={`Name of pass ${String(index + 1)}`}
-              />
-            ),
-            control: (
-              <div className="flex flex-col gap-2">
-                <div className="flex flex-wrap items-end gap-2">
-                  <div className="flex flex-col gap-1">
-                    <span className="text-[11px] font-semibold uppercase tracking-wide text-chrome-ink-3" aria-hidden>{`Price (${currency.toUpperCase()})`}</span>
-                    <PriceInput cents={pass.price} onChange={(price) => { patchPass(index, { price }); }} label={`Price of pass ${String(index + 1)}`} />
+    <div className="space-y-2">
+      <PanelDivision title={t("Passes")} summary={`${String(passes.length)} · ${currency.toUpperCase()}`} defaultOpen>
+        <div className="space-y-4 pb-3">
+          <PanelNote>Prices in the currency below. Seats: leave empty for no limit. Pass type is what the door sees (e.g. Full, Party).</PanelNote>
+          <ChromeItemList
+            items={passes}
+            getKey={(p) => p.id}
+            onReorder={reorder}
+            onAdd={() => { setPasses([...passes, { id: newPassId(), name: "", price: 0 }]); }}
+            addLabel="Add pass"
+            emptyLabel="No passes yet."
+            renderItem={(pass, index) => ({
+              icon: <Ticket />,
+              label: pass.name || `Pass ${String(index + 1)}`,
+              onDelete: () => { setPasses(passes.filter((_, i) => i !== index)); },
+              name: (
+                <Input
+                  value={pass.name}
+                  onChange={(e) => { patchPass(index, { name: e.target.value }); }}
+                  placeholder="Full pass"
+                  aria-label={`Name of pass ${String(index + 1)}`}
+                />
+              ),
+              control: (
+                <div className="flex flex-col gap-2">
+                  <div className="flex flex-wrap items-end gap-2">
+                    <div className="flex flex-col gap-1">
+                      <span className="text-[11px] font-semibold uppercase tracking-wide text-chrome-ink-3" aria-hidden>{`Price (${currency.toUpperCase()})`}</span>
+                      <PriceInput cents={pass.price} onChange={(price) => { patchPass(index, { price }); }} label={`Price of pass ${String(index + 1)}`} />
+                    </div>
+                    <div className="flex flex-col gap-1">
+                      <span className="text-[11px] font-semibold uppercase tracking-wide text-chrome-ink-3" aria-hidden>Seats</span>
+                      <Input
+                        type="number"
+                        min={0}
+                        className="w-24"
+                        placeholder="No limit"
+                        aria-label={`Seats of pass ${String(index + 1)}`}
+                        value={pass.capacity == null ? "" : String(pass.capacity)}
+                        onChange={(e) => {
+                          const n = e.target.value === "" ? null : Math.max(0, Math.floor(Number(e.target.value)));
+                          patchPass(index, { capacity: n === null || Number.isFinite(n) ? n : null });
+                        }}
+                      />
+                    </div>
+                    <div className="flex flex-col gap-1">
+                      <span className="text-[11px] font-semibold uppercase tracking-wide text-chrome-ink-3" aria-hidden>Pass type</span>
+                      <Input
+                        className="w-28"
+                        placeholder="Full"
+                        aria-label={`Pass type of pass ${String(index + 1)}`}
+                        value={pass.pass_kind ?? ""}
+                        onChange={(e) => { patchPass(index, { pass_kind: e.target.value || undefined }); }}
+                      />
+                    </div>
                   </div>
+                  <Input
+                    placeholder="Description (optional)"
+                    aria-label={`Description of pass ${String(index + 1)}`}
+                    value={pass.description ?? ""}
+                    onChange={(e) => { patchPass(index, { description: e.target.value || undefined }); }}
+                  />
+                  <ChromeSwitchRow
+                    label="Sold out"
+                    help="Stop selling this pass now, even with seats left."
+                    checked={pass.sold_out === true}
+                    onChange={(checked) => { patchPass(index, { sold_out: checked || undefined }); }}
+                  />
+                </div>
+              ),
+            })}
+          />
+
+          <FieldRow label="Currency" help="Three-letter code, e.g. EUR, GBP, USD.">
+            <Input
+              className="w-24 uppercase"
+              maxLength={3}
+              value={currency.toUpperCase()}
+              onChange={(e) => {
+                const code = e.target.value.toLowerCase().replace(/[^a-z]/g, "");
+                onContentChange({ ticket_currency: code });
+              }}
+            />
+          </FieldRow>
+
+        </div>
+      </PanelDivision>
+      <PanelDivision title={t("Ticket store settings")} defaultOpen>
+        <div className="space-y-4 pb-3">
+          <FieldRow label="Event name" help="In the ticket email ({{event}}) and on the buyer's payment. Empty = the site name. The section's heading and intro are its Title & subtitle.">
+            <Input value={str(content.ticket_event_name)} onChange={(e) => { onContentChange({ ticket_event_name: e.target.value }); }} placeholder="Bachata Fest 2027" />
+          </FieldRow>
+
+          <PanelNote>Every ticket asks its holder's dance role (required): Leader, Follower or RoleRotation.</PanelNote>
+
+          <ChromeSwitchRow
+            label="Ask each ticket's email"
+            help="Optional on the form: that person gets their own ticket by email too."
+            checked={content.ticket_ask_holder_email === true}
+            onChange={(checked) => { onContentChange({ ticket_ask_holder_email: checked }); }}
+          />
+
+          <ChromeSwitchRow
+            label="Pass fees on to buyers"
+            help="Buyers pay a booking fee on each paid ticket, so the organizer receives the full ticket price. Recommended: Stripe's European card fee + €0.50 per ticket, grossed up (Stripe also takes its percent of the fee)."
+            checked={content.ticket_pass_fees === true}
+            onChange={(checked) => {
+              const fee = recommendedBookingFee(currency);
+              onContentChange(checked && content.ticket_booking_fee_percent === undefined && content.ticket_booking_fee_fixed === undefined
+                ? { ticket_pass_fees: true, ticket_booking_fee_percent: fee.percent, ticket_booking_fee_fixed: fee.fixed }
+                : { ticket_pass_fees: checked });
+            }}
+          />
+          {content.ticket_pass_fees === true && (() => {
+            const percent = typeof content.ticket_booking_fee_percent === "number" ? content.ticket_booking_fee_percent : 0;
+            const fixed = typeof content.ticket_booking_fee_fixed === "number" ? content.ticket_booking_fee_fixed : 0;
+            const recommended = recommendedBookingFee(currency);
+            const example = passes.find((p) => p.price > 0)?.price ?? 0;
+            const exampleFee = example > 0 ? Math.round(example * percent / 100) + fixed : 0;
+            return (
+              <div className="space-y-2 rounded-lg border border-chrome-line p-3">
+                <div className="flex flex-wrap items-end gap-3">
                   <div className="flex flex-col gap-1">
-                    <span className="text-[11px] font-semibold uppercase tracking-wide text-chrome-ink-3" aria-hidden>Seats</span>
+                    <span className="text-[11px] font-semibold uppercase tracking-wide text-chrome-ink-3" aria-hidden>Percent</span>
                     <Input
                       type="number"
                       min={0}
+                      max={50}
+                      step={0.01}
                       className="w-24"
-                      placeholder="No limit"
-                      aria-label={`Seats of pass ${String(index + 1)}`}
-                      value={pass.capacity == null ? "" : String(pass.capacity)}
+                      aria-label="Booking fee percent"
+                      value={String(percent)}
                       onChange={(e) => {
-                        const n = e.target.value === "" ? null : Math.max(0, Math.floor(Number(e.target.value)));
-                        patchPass(index, { capacity: n === null || Number.isFinite(n) ? n : null });
+                        const n = Number(e.target.value);
+                        if (e.target.value !== "" && Number.isFinite(n) && n >= 0 && n <= 50) onContentChange({ ticket_booking_fee_percent: n });
                       }}
                     />
                   </div>
                   <div className="flex flex-col gap-1">
-                    <span className="text-[11px] font-semibold uppercase tracking-wide text-chrome-ink-3" aria-hidden>Pass type</span>
-                    <Input
-                      className="w-28"
-                      placeholder="Full"
-                      aria-label={`Pass type of pass ${String(index + 1)}`}
-                      value={pass.pass_kind ?? ""}
-                      onChange={(e) => { patchPass(index, { pass_kind: e.target.value || undefined }); }}
-                    />
+                    <span className="text-[11px] font-semibold uppercase tracking-wide text-chrome-ink-3" aria-hidden>{`Per ticket (${currency.toUpperCase()})`}</span>
+                    <PriceInput cents={fixed} onChange={(cents) => { onContentChange({ ticket_booking_fee_fixed: cents }); }} label="Booking fee per ticket" />
                   </div>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => { onContentChange({ ticket_booking_fee_percent: recommended.percent, ticket_booking_fee_fixed: recommended.fixed }); }}
+                  >
+                    {`Use recommended (${feeLabel(recommended.percent, recommended.fixed, currency)})`}
+                  </Button>
                 </div>
-                <Input
-                  placeholder="Description (optional)"
-                  aria-label={`Description of pass ${String(index + 1)}`}
-                  value={pass.description ?? ""}
-                  onChange={(e) => { patchPass(index, { description: e.target.value || undefined }); }}
-                />
-                <ChromeSwitchRow
-                  label="Sold out"
-                  help="Stop selling this pass now, even with seats left."
-                  checked={pass.sold_out === true}
-                  onChange={(checked) => { patchPass(index, { sold_out: checked || undefined }); }}
-                />
+                <PanelNote>
+                  {example > 0
+                    ? `Booking fee ${feeLabel(percent, fixed, currency)} per paid ticket: on a ${showPrice(example)} ${currency.toUpperCase()} ticket the buyer pays ${showPrice(exampleFee)} more. The recommendation covers standard European cards. Premium, business and non-European cards cost Stripe more (up to ~3.25%), so raise the percent if you expect many international buyers.`
+                    : `Booking fee ${feeLabel(percent, fixed, currency)} per paid ticket. Stripe's fee varies with the card, so you may set any value.`}
+                </PanelNote>
               </div>
-            ),
-          })}
-        />
-      </FieldRow>
+            );
+          })()}
 
-      <FieldRow label="Currency" help="Three-letter code, e.g. EUR, GBP, USD.">
-        <Input
-          className="w-24 uppercase"
-          maxLength={3}
-          value={currency.toUpperCase()}
-          onChange={(e) => {
-            const code = e.target.value.toLowerCase().replace(/[^a-z]/g, "");
-            onContentChange({ ticket_currency: code });
-          }}
-        />
-      </FieldRow>
+          <FieldRow label="Tickets per order" help="Most tickets one buyer can order at once (1–20).">
+            <Input
+              type="number"
+              min={1}
+              max={20}
+              className="w-24"
+              value={String(max)}
+              onChange={(e) => {
+                const n = Math.floor(Number(e.target.value));
+                if (Number.isFinite(n)) onContentChange({ ticket_max_tickets: Math.min(Math.max(n, 1), 20) });
+              }}
+            />
+          </FieldRow>
 
-      <PanelNote>Every ticket asks its holder's dance role (required): Leader, Follower or RoleRotation.</PanelNote>
+          <FieldRow label="Ticket email subject">
+            <Input
+              value={str(content.ticket_email_subject)}
+              placeholder="Your tickets for {{event}}"
+              onChange={(e) => { onContentChange({ ticket_email_subject: e.target.value }); }}
+            />
+          </FieldRow>
+          <FieldRow label="Ticket email" help={`Placeholders: ${PLACEHOLDERS}. {{tickets}} is where the tickets with their QR codes go (added at the end if missing). Its logo, colors and banner are under Style.`}>
+            <Textarea
+              rows={7}
+              value={str(content.ticket_email_body)}
+              placeholder={"Hi {{name}},\n\nThank you for your order! Here are your tickets for {{event}}.\n\n{{tickets}}\n\nShow the QR code at the entrance."}
+              onChange={(e) => { onContentChange({ ticket_email_body: e.target.value }); }}
+            />
+          </FieldRow>
+          <FieldRow label="Sender name" help="Shown as who the email is from.">
+            <Input value={str(content.ticket_email_from_name)} placeholder="Bachata Fest" onChange={(e) => { onContentChange({ ticket_email_from_name: e.target.value }); }} />
+          </FieldRow>
+          <FieldRow label="Reply-to email" help="Where buyers' replies go.">
+            <Input type="email" value={str(content.ticket_email_reply_to)} placeholder="info@yourfestival.com" onChange={(e) => { onContentChange({ ticket_email_reply_to: e.target.value }); }} />
+          </FieldRow>
+          <FieldRow label="Event dates in the email" help="Leave empty to use the page's hero dates. Set it when this section sells a different event.">
+            <Input
+              value={str(content.ticket_email_dates)}
+              placeholder="Same as the hero dates"
+              onChange={(e) => { onContentChange({ ticket_email_dates: e.target.value || undefined }); }}
+            />
+          </FieldRow>
+          <FieldRow label="Event location in the email" help="Leave empty to use the page's hero location. Links to a map in the email.">
+            <Input
+              value={str(content.ticket_email_location)}
+              placeholder={emailPage?.location_text || "Same as the hero location"}
+              onChange={(e) => { onContentChange({ ticket_email_location: e.target.value || undefined }); }}
+            />
+          </FieldRow>
+          <DoorList pageId={pageId} sectionId={sectionId} title={str(content.ticket_event_name) || emailPage?.title || "Tickets"} />
 
-      <ChromeSwitchRow
-        label="Ask each ticket's email"
-        help="Optional on the form: that person gets their own ticket by email too."
-        checked={content.ticket_ask_holder_email === true}
-        onChange={(checked) => { onContentChange({ ticket_ask_holder_email: checked }); }}
-      />
-
-      <ChromeSwitchRow
-        label="Pass fees on to buyers"
-        help="Buyers pay a booking fee on each paid ticket, so the organizer receives the full ticket price. Recommended: Stripe's European card fee + €0.50 per ticket, grossed up (Stripe also takes its percent of the fee)."
-        checked={content.ticket_pass_fees === true}
-        onChange={(checked) => {
-          const fee = recommendedBookingFee(currency);
-          onContentChange(checked && content.ticket_booking_fee_percent === undefined && content.ticket_booking_fee_fixed === undefined
-            ? { ticket_pass_fees: true, ticket_booking_fee_percent: fee.percent, ticket_booking_fee_fixed: fee.fixed }
-            : { ticket_pass_fees: checked });
-        }}
-      />
-      {content.ticket_pass_fees === true && (() => {
-        const percent = typeof content.ticket_booking_fee_percent === "number" ? content.ticket_booking_fee_percent : 0;
-        const fixed = typeof content.ticket_booking_fee_fixed === "number" ? content.ticket_booking_fee_fixed : 0;
-        const recommended = recommendedBookingFee(currency);
-        const example = passes.find((p) => p.price > 0)?.price ?? 0;
-        const exampleFee = example > 0 ? Math.round(example * percent / 100) + fixed : 0;
-        return (
-          <div className="space-y-2 rounded-lg border border-chrome-line p-3">
-            <div className="flex flex-wrap items-end gap-3">
-              <div className="flex flex-col gap-1">
-                <span className="text-[11px] font-semibold uppercase tracking-wide text-chrome-ink-3" aria-hidden>Percent</span>
-                <Input
-                  type="number"
-                  min={0}
-                  max={50}
-                  step={0.01}
-                  className="w-24"
-                  aria-label="Booking fee percent"
-                  value={String(percent)}
-                  onChange={(e) => {
-                    const n = Number(e.target.value);
-                    if (e.target.value !== "" && Number.isFinite(n) && n >= 0 && n <= 50) onContentChange({ ticket_booking_fee_percent: n });
-                  }}
-                />
-              </div>
-              <div className="flex flex-col gap-1">
-                <span className="text-[11px] font-semibold uppercase tracking-wide text-chrome-ink-3" aria-hidden>{`Per ticket (${currency.toUpperCase()})`}</span>
-                <PriceInput cents={fixed} onChange={(cents) => { onContentChange({ ticket_booking_fee_fixed: cents }); }} label="Booking fee per ticket" />
-              </div>
-              <Button
-                type="button"
-                size="sm"
-                variant="secondary"
-                onClick={() => { onContentChange({ ticket_booking_fee_percent: recommended.percent, ticket_booking_fee_fixed: recommended.fixed }); }}
-              >
-                {`Use recommended (${feeLabel(recommended.percent, recommended.fixed, currency)})`}
-              </Button>
-            </div>
-            <PanelNote>
-              {example > 0
-                ? `Booking fee ${feeLabel(percent, fixed, currency)} per paid ticket: on a ${showPrice(example)} ${currency.toUpperCase()} ticket the buyer pays ${showPrice(exampleFee)} more. The recommendation covers standard European cards. Premium, business and non-European cards cost Stripe more (up to ~3.25%), so raise the percent if you expect many international buyers.`
-                : `Booking fee ${feeLabel(percent, fixed, currency)} per paid ticket. Stripe's fee varies with the card, so you may set any value.`}
-            </PanelNote>
-          </div>
-        );
-      })()}
-
-      <DoorList pageId={pageId} sectionId={sectionId} title={str(content.ticket_event_name) || emailPage?.title || "Tickets"} />
-
-      <FieldRow label="Tickets per order" help="Most tickets one buyer can order at once (1–20).">
-        <Input
-          type="number"
-          min={1}
-          max={20}
-          className="w-24"
-          value={String(max)}
-          onChange={(e) => {
-            const n = Math.floor(Number(e.target.value));
-            if (Number.isFinite(n)) onContentChange({ ticket_max_tickets: Math.min(Math.max(n, 1), 20) });
-          }}
-        />
-      </FieldRow>
-
-      <FieldRow label="Ticket email subject">
-        <Input
-          value={str(content.ticket_email_subject)}
-          placeholder="Your tickets for {{event}}"
-          onChange={(e) => { onContentChange({ ticket_email_subject: e.target.value }); }}
-        />
-      </FieldRow>
-      <FieldRow label="Ticket email" help={`Placeholders: ${PLACEHOLDERS}. {{tickets}} is where the tickets with their QR codes go (added at the end if missing). The email uses the site's look: logo and main colour.`}>
-        <Textarea
-          rows={7}
-          value={str(content.ticket_email_body)}
-          placeholder={"Hi {{name}},\n\nThank you for your order! Here are your tickets for {{event}}.\n\n{{tickets}}\n\nShow the QR code at the entrance."}
-          onChange={(e) => { onContentChange({ ticket_email_body: e.target.value }); }}
-        />
-      </FieldRow>
-      <FieldRow label="Sender name" help="Shown as who the email is from.">
-        <Input value={str(content.ticket_email_from_name)} placeholder="Bachata Fest" onChange={(e) => { onContentChange({ ticket_email_from_name: e.target.value }); }} />
-      </FieldRow>
-      <FieldRow label="Reply-to email" help="Where buyers' replies go.">
-        <Input type="email" value={str(content.ticket_email_reply_to)} placeholder="info@yourfestival.com" onChange={(e) => { onContentChange({ ticket_email_reply_to: e.target.value }); }} />
-      </FieldRow>
-      <FieldRow label="Event dates in the email" help="Leave empty to use the page's hero dates. Set it when this section sells a different event.">
-        <Input
-          value={str(content.ticket_email_dates)}
-          placeholder="Same as the hero dates"
-          onChange={(e) => { onContentChange({ ticket_email_dates: e.target.value || undefined }); }}
-        />
-      </FieldRow>
-      <FieldRow label="Event location in the email" help="Leave empty to use the page's hero location. Links to a map in the email.">
-        <Input
-          value={str(content.ticket_email_location)}
-          placeholder={emailPage?.location_text || "Same as the hero location"}
-          onChange={(e) => { onContentChange({ ticket_email_location: e.target.value || undefined }); }}
-        />
-      </FieldRow>
-      <ImageUpload
-        label="Email logo"
-        value={str(content.ticket_email_logo)}
-        onChange={(url) => { onContentChange({ ticket_email_logo: url || undefined }); }}
-        pageId={pageId}
-      />
-      <PanelNote>{str(content.ticket_email_logo) ? "The email shows this logo instead of the site's." : "Empty: the email shows the site's logo. Upload another to use it in the email only."}</PanelNote>
-      <FieldRow label="Ticket colour" help="The ticket icons and the Pay button on the site, and the pass bands, the line under the logo and highlights in the email. Empty: the site's main colour.">
-        <ColorField
-          value={str(content.ticket_email_color) || undefined}
-          defaultValue={siteColorHex(emailPage?.color_primary)}
-          onChange={(v) => { onContentChange({ ticket_email_color: v || undefined }); }}
-          allowUnset
-          placeholder="Site colour"
-          size="md"
-        />
-      </FieldRow>
-      <FieldRow label="Logo background" help="The band behind the logo at the top of the email. Empty: the site's background colour.">
-        <ColorField
-          value={str(content.ticket_email_logo_bg) || undefined}
-          defaultValue={siteColorHex(emailPage?.color_background, "#ffffff")}
-          onChange={(v) => { onContentChange({ ticket_email_logo_bg: v || undefined }); }}
-          allowUnset
-          placeholder="Site background"
-          size="md"
-        />
-      </FieldRow>
-      <ChromeSwitchRow
-        label="Show banner image"
-        help="A wide image under the logo. Off: the email shows only the logo."
-        checked={content.ticket_email_banner === true}
-        onChange={(on) => { onContentChange({ ticket_email_banner: on || undefined }); }}
-      />
-      {content.ticket_email_banner === true && (
-        <>
+        </div>
+      </PanelDivision>
+      <PanelDivision title={t("Style")} defaultOpen>
+        <div className="space-y-4 pb-3">
+          <FieldRow label="Ticket color" help="The ticket icons and the Pay button on the site, and the pass bands, the line under the logo and highlights in the email. Empty: the site's main color.">
+            <ColorField
+              value={str(content.ticket_email_color) || undefined}
+              defaultValue={siteColorHex(emailPage?.color_primary)}
+              onChange={(v) => { onContentChange({ ticket_email_color: v || undefined }); }}
+              allowUnset
+              placeholder="Site color"
+              size="md"
+            />
+          </FieldRow>
           <ImageUpload
-            label="Banner image"
-            value={str(content.ticket_email_banner_image)}
-            onChange={(url) => { onContentChange({ ticket_email_banner_image: url || undefined }); }}
+            label="Email logo"
+            value={str(content.ticket_email_logo)}
+            onChange={(url) => { onContentChange({ ticket_email_logo: url || undefined }); }}
             pageId={pageId}
           />
-          <PanelNote>{str(content.ticket_email_banner_image) ? "The email shows this banner." : "Empty: the email shows the site's Social / OG image (Analytics tab). Upload one to use a different banner."}</PanelNote>
-        </>
-      )}
-      <EmailPreview pageId={pageId} sectionId={sectionId} content={content} page={emailPage} />
+          <PanelNote>{str(content.ticket_email_logo) ? "The email shows this logo instead of the site's." : "Empty: the email shows the site's logo. Upload another to use it in the email only."}</PanelNote>
+          <CardBackgroundEditor
+            hideHeading
+            keys={LOGO_BACKGROUND_KEYS}
+            types={LOGO_BACKGROUND_TYPES}
+            idPrefix="ticket-logo-bg"
+            label={t("Logo background")}
+            help={t("Behind the logo at the top of the ticket email. Mail apps that can't show gradients or images (Outlook) show a plain color.")}
+            defaultLabel={t("Theme default")}
+            showBorderToggle={false}
+            backgroundType={logoBackgroundType}
+            backgroundColor={str(content.ticket_email_logo_background_color) || str(content.ticket_email_logo_bg) || undefined}
+            gradientStart={str(content.ticket_email_logo_gradient_start) || undefined}
+            gradientEnd={str(content.ticket_email_logo_gradient_end) || undefined}
+            gradientStartDefault={siteColorHex(emailPage?.color_primary)}
+            gradientEndDefault={siteColorHex(emailPage?.color_background, "#ffffff")}
+            backgroundImage={str(content.ticket_email_logo_background_image) || undefined}
+            backgroundImageFocal={content.ticket_email_logo_background_image_focal as { x: number; y: number } | undefined}
+            overlayOpacity={typeof content.ticket_email_logo_overlay_opacity === "number" ? content.ticket_email_logo_overlay_opacity : undefined}
+            pageId={pageId}
+            // The first change moves a color set before the type existed onto the card-style keys.
+            onChange={(updates) => { onContentChange(content.ticket_email_logo_bg ? { ticket_email_logo_background_type: logoBackgroundType, ticket_email_logo_background_color: content.ticket_email_logo_bg, ticket_email_logo_bg: undefined, ...updates } : updates); }}
+          />
+          <ChromeSwitchRow
+            label="Show banner image"
+            help="A wide image under the logo. Off: the email shows only the logo."
+            checked={content.ticket_email_banner === true}
+            onChange={(on) => { onContentChange({ ticket_email_banner: on || undefined }); }}
+          />
+          {content.ticket_email_banner === true && (
+            <>
+              <ImageUpload
+                label="Banner image"
+                value={str(content.ticket_email_banner_image)}
+                onChange={(url) => { onContentChange({ ticket_email_banner_image: url || undefined }); }}
+                pageId={pageId}
+              />
+              <PanelNote>{str(content.ticket_email_banner_image) ? "The email shows this banner." : "Empty: the email shows the site's Social / OG image (Analytics tab). Upload one to use a different banner."}</PanelNote>
+            </>
+          )}
+          <EmailPreview pageId={pageId} sectionId={sectionId} content={content} page={emailPage} />
+        </div>
+      </PanelDivision>
       <PanelNote>Payments and the ticket database are set up by an admin in Admin → Ticket store. Publish after changing passes or prices.</PanelNote>
     </div>
   );

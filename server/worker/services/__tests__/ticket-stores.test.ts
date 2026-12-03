@@ -110,6 +110,23 @@ describe("ticket email look", () => {
     expect(collectTicketStores({ ...page, sections: [section(id, { ...content, ticket_email_logo_bg: "#111111" })] })[id]?.email?.logoBackground).toBe("#111111");
   });
 
+  it("bakes the logo band as a card background: theme default, transparent, solid, gradient, image", () => {
+    const id = "11111111-1111-4111-8111-111111111111";
+    const page = { color_background: "#e5ffee", color_primary: "#ff0066" };
+    const band = (extra: Record<string, unknown>) => collectTicketStores({ ...page, sections: [section(id, { ...content, ...extra })] })[id]?.email;
+    expect(band({})?.logoBackground).toBe("#e5ffee");
+    expect(band({ ticket_email_logo_background_type: "transparent" })).toMatchObject({ logoTransparent: true });
+    expect(band({ ticket_email_logo_background_type: "solid", ticket_email_logo_background_color: "#111111" })?.logoBackground).toBe("#111111");
+    expect(band({ ticket_email_logo_background_type: "gradient", ticket_email_logo_gradient_end: "#2f6bff" }))
+      .toMatchObject({ logoBackground: "#ff0066", logoBackgroundEnd: "#2f6bff" });
+    expect(band({
+      ticket_email_logo_background_type: "image", ticket_email_logo_background_image: "https://media.example/band.jpg",
+      ticket_email_logo_overlay_opacity: 30, ticket_email_logo_background_image_focal: { x: 0.5, y: 0.2 },
+    })).toMatchObject({ logoBackground: "#e5ffee", logoBackgroundImage: "https://media.example/band.jpg", logoOverlay: 30, logoImagePosition: "50% 20%" });
+    // An image type with no image yet: the site's background.
+    expect(band({ ticket_email_logo_background_type: "image" })?.logoBackgroundImage).toBeUndefined();
+  });
+
   it("uses the section's own email colour over the site's", () => {
     const id = "11111111-1111-4111-8111-111111111111";
     const page = { color_primary: "222 90% 53%" };

@@ -310,8 +310,17 @@ export interface TicketEmailTemplate {
   /** #rrggbb: the site's main colour (pass bands, headings). */
   accent?: string;
   logoUrl?: string;
-  /** #rrggbb behind the logo (the site's own background). */
+  /** #rrggbb behind the logo (the site's own background): the solid colour, gradient start, or image fallback. */
   logoBackground?: string;
+  /** No band of its own: the email's card shows through. */
+  logoTransparent?: boolean;
+  /** #rrggbb: the gradient's end (135°, from logoBackground). */
+  logoBackgroundEnd?: string;
+  /** An image covering the band (https, no quotes/brackets), darkened by logoOverlay (0–100). */
+  logoBackgroundImage?: string;
+  logoOverlay?: number;
+  /** CSS background-position of the image ("50% 30%"). */
+  logoImagePosition?: string;
   /** The email's banner (the site's share image). */
   imageUrl?: string;
   /** The event's dates and place as printed. */
