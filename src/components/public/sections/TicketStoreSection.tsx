@@ -93,8 +93,13 @@ const TONES = {
   "--tk-field-line": "color-mix(in oklab, var(--foreground) 58%, transparent)",
   "--tk-alert": "color-mix(in oklab, var(--destructive) 70%, var(--foreground))",
   "--tk-accent": "color-mix(in oklab, var(--primary) 70%, var(--foreground))",
+  // Cards and fields: a see-through tint of the text colour, so they sit on whatever background
+  // the section has (owner 2026-12-03: the theme's card colour stayed green on a red section).
+  "--tk-card": "color-mix(in oklab, var(--foreground) 7%, transparent)",
+  "--tk-field": "color-mix(in oklab, var(--foreground) 10%, transparent)",
 } as CSSProperties;
-const field = "h-11 w-full rounded-md border border-(--tk-field-line) bg-background px-3 text-foreground";
+// Options keep the page's own pair: a native dropdown list does not see the section behind it.
+const field = "h-11 w-full rounded-md border border-(--tk-field-line) bg-(--tk-field) px-3 text-foreground [&_option]:bg-background [&_option]:text-foreground";
 
 /** The dance role as the visitor reads it (stored in English). */
 const ROLE_LABEL: Record<TicketDanceRole, TicketUiStringKey> = {
@@ -274,7 +279,7 @@ export default function TicketStoreSection(props: TicketStoreSectionProps) {
   if (stage.kind === "done" || stage.kind === "processing") {
     return (
       <div className="mx-auto w-full max-w-2xl text-left" style={TONES}>
-        <div className="rounded-2xl border border-(--tk-line) bg-card p-5 text-card-foreground" role="status">
+        <div className="rounded-2xl border border-(--tk-line) bg-(--tk-card) p-5 text-foreground" role="status">
           <p className="flex items-center gap-2 text-lg font-bold">
             <CheckCircle2 className="h-6 w-6 shrink-0 text-(--tk-accent)" aria-hidden />
             {stage.kind === "done" ? t("ticketsThanks", lang) : t("ticketsProcessing", lang)}
@@ -330,7 +335,7 @@ export default function TicketStoreSection(props: TicketStoreSectionProps) {
               const soldOut = pass.soldOut || seats === 0;
               const q = quantities[pass.id] ?? 0;
               return (
-                <li key={pass.id} className={cn("flex items-center gap-4 rounded-2xl border border-(--tk-line) bg-card p-4 text-card-foreground", soldOut && "opacity-60")}>
+                <li key={pass.id} className={cn("flex items-center gap-4 rounded-2xl border border-(--tk-line) bg-(--tk-card) p-4 text-foreground", soldOut && "opacity-60")}>
                   <Ticket className="h-6 w-6 shrink-0 text-(--tk-accent)" aria-hidden />
                   <div className="min-w-0 flex-1">
                     <p className="font-semibold">{pass.name}</p>
@@ -429,7 +434,7 @@ export default function TicketStoreSection(props: TicketStoreSectionProps) {
                 </div>
               </fieldset>
 
-              <div className="rounded-2xl border border-(--tk-line) bg-card p-4 text-card-foreground">
+              <div className="rounded-2xl border border-(--tk-line) bg-(--tk-card) p-4 text-foreground">
                 {amounts.fees > 0 && (
                   <>
                     <p className="flex items-baseline justify-between text-sm text-(--tk-muted)">

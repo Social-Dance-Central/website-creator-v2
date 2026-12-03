@@ -546,8 +546,10 @@ export const ticketStoreContentSchema = z.object({
   /** The event's dates/place in the email ("12 – 14 Jun 2027", "Sala X, Madrid"); unset = the hero's. */
   ticket_email_dates: z.string().optional(),
   ticket_email_location: z.string().optional(),
-  /** Show the site's share image as a banner under the logo; unset = logo only. */
+  /** Show a banner image under the logo; unset = logo only. */
   ticket_email_banner: z.boolean().optional(),
+  /** The banner image when the banner is on; unset = the site's share image. */
+  ticket_email_banner_image: z.string().optional(),
 }).loose();
 
 // section-scaffold:content-schema
