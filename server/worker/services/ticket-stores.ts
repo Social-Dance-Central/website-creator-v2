@@ -114,8 +114,10 @@ export function ticketStoreConfigOf(section: Rec, pageData: Rec, siteUrl?: strin
       // The section's own email logo, else the site's logo.
       logoUrl: ownText(c.ticket_email_logo) || (typeof pageData.logo === "string" ? pageData.logo : undefined),
       logoBackground: hexColor(pageData.color_background),
-      // The share image as a banner under the logo only when the section switches it on.
-      imageUrl: c.ticket_email_banner === true && typeof pageData.seo_image === "string" ? pageData.seo_image : undefined,
+      // A banner under the logo only when the section switches it on: its own image, else the share image.
+      imageUrl: c.ticket_email_banner === true
+        ? ownText(c.ticket_email_banner_image) || (typeof pageData.seo_image === "string" ? pageData.seo_image : undefined)
+        : undefined,
       // The section's own dates/place (one page may sell several events), else the hero's.
       when: ownText(c.ticket_email_dates) || eventDatesLine(pageData.start_date, pageData.end_date),
       where: ownText(c.ticket_email_location) || pageData.location_text,

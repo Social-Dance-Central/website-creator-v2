@@ -94,6 +94,13 @@ describe("ticket email look", () => {
     })[id]?.email;
     expect(on?.logoUrl).toBe("https://media.example/email-logo.png");
     expect(on?.imageUrl).toBe("https://media.example/share.jpg");
+    const own = collectTicketStores({
+      ...page,
+      sections: [section(id, { ...content, ticket_email_banner: true, ticket_email_banner_image: "https://media.example/banner.jpg" })],
+    })[id]?.email;
+    expect(own?.imageUrl).toBe("https://media.example/banner.jpg");
+    const ownButOff = collectTicketStores({ ...page, sections: [section(id, { ...content, ticket_email_banner_image: "https://media.example/banner.jpg" })] })[id]?.email;
+    expect(ownButOff?.imageUrl).toBeUndefined();
   });
 
   it("uses the section's own email colour over the site's", () => {

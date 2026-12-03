@@ -488,10 +488,21 @@ export default function TicketStoreEditor({ sectionId, content, onContentChange,
       </FieldRow>
       <ChromeSwitchRow
         label="Show banner image"
-        help="The site's share image, under the logo. Off: the email shows only the logo."
+        help="A wide image under the logo. Off: the email shows only the logo."
         checked={content.ticket_email_banner === true}
         onChange={(on) => { onContentChange({ ticket_email_banner: on || undefined }); }}
       />
+      {content.ticket_email_banner === true && (
+        <>
+          <ImageUpload
+            label="Banner image"
+            value={str(content.ticket_email_banner_image)}
+            onChange={(url) => { onContentChange({ ticket_email_banner_image: url || undefined }); }}
+            pageId={pageId}
+          />
+          <PanelNote>{str(content.ticket_email_banner_image) ? "The email shows this banner." : "Empty: the email shows the site's Social / OG image (Analytics tab). Upload one to use a different banner."}</PanelNote>
+        </>
+      )}
       <EmailPreview pageId={pageId} sectionId={sectionId} content={content} page={emailPage} />
       <PanelNote>Payments and the ticket database are set up by an admin in Admin → Ticket store. Publish after changing passes or prices.</PanelNote>
     </div>
