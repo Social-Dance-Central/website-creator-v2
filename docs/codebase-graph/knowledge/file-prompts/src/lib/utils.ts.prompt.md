@@ -60,6 +60,7 @@
 - <- src/components/editor/panels/sections/layout-pickers.tsx::LayoutPicker (calls, medium)
 - <- src/components/editor/panels/sections/layout-pickers.tsx::SpacingPicker (calls, medium)
 - <- src/components/editor/panels/sections/NavigationAssign.tsx::NavigationAssign (calls, medium)
+- <- src/components/editor/panels/sections/SectionGroupList.tsx::GroupHeader (calls, medium)
 - <- src/components/editor/panels/sections/Segmented.tsx::Segmented (calls, medium)
 - <- src/components/editor/panels/sections/type-layout-group.tsx::buildTypeLayoutGroup (calls, medium)
 - <- src/components/editor/panels/seo/SEOScore.tsx::SEOScore (calls, medium)
@@ -81,8 +82,7 @@
 - <- src/components/editor/shared/PanelDivision.tsx::PanelDivision (calls, medium)
 - <- src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
 - <- src/components/editor/shared/PanelList.tsx::PanelList (calls, medium)
-- <- src/components/editor/shared/PanelNote.tsx::PanelNote (calls, medium)
-- …and 184 more — query the graph parts for the full list
+- …and 186 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

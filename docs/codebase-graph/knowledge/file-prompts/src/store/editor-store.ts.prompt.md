@@ -81,6 +81,7 @@ Do not re-add a second implementation behind this name: `EditorStoreApi` require
 - src/components/editor/panels/sections/__tests__/section-order.test.ts
 - src/components/editor/panels/sections/__tests__/use-section-detail-fields.test.tsx
 - src/components/editor/panels/sections/__tests__/use-section-list-actions.test.tsx
+- src/components/editor/panels/sections/__tests__/use-sections-dnd.test.tsx
 - src/hooks/editor/__tests__/use-before-unload.test.ts
 - src/hooks/editor/__tests__/use-keyboard-shortcuts.test.ts
 - src/hooks/editor/__tests__/use-page-crud.test.ts

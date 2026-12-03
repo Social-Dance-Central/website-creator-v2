@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/sections/SectionGroupList.tsx",
   "purpose": "SectionsPanel LIST view's body: empty states or the DndContext-wrapped grouped rows.",
   "confidence": "verified",
-  "reviewed_hash": "3f263030fa10",
+  "reviewed_hash": "86c4f24792e5",
   "symbols": {
     "SectionGroupList": {
       "purpose": "SectionsPanel LIST view's body: empty states, or the DndContext-wrapped, per-page-grouped rows.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/sections/SectionGroupList.tsx" language="tsx" blast_radius="medium" current_hash="3f263030fa10" review_status="verified">
+<file_context path="src/components/editor/panels/sections/SectionGroupList.tsx" language="tsx" blast_radius="medium" current_hash="86c4f24792e5" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,6 +28,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
+- [fn] GroupHeader — A page group's collapsible header. [docstring]
 - [fn] SectionGroupList (exported) — SectionsPanel LIST view's body: empty states, or the DndContext-wrapped, per-page-grouped rows. [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -35,14 +36,18 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/editor/panels/sections/SortableSectionRow.tsx::SortableSectionRow (calls, medium)
+- -> src/components/editor/panels/sections/use-sections-dnd.ts::pageGroupDropId (calls, medium)
 - -> src/components/editor/shared/PanelNote.tsx::PanelNote (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/card.tsx::Card (calls, medium)
+- -> src/lib/utils.ts::cn (calls, medium)
 - -> src/components/editor/panels/sections/section-list-grouping.ts (imports, medium)
 - -> src/components/editor/panels/sections/SortableSectionRow.tsx (imports, medium)
+- -> src/components/editor/panels/sections/use-sections-dnd.ts (imports, medium)
 - -> src/components/editor/shared/PanelNote.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/card.tsx (imports, medium)
+- -> src/lib/utils.ts (imports, medium)
 - -> src/store/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -63,6 +68,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Each group header (`GroupHeader`) is a dnd-kit droppable (`pageGroupDropId(group.key)`), so a section can be dragged onto an empty or collapsed page; the drop semantics live in `use-sections-dnd.ts`.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
