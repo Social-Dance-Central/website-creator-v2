@@ -17,6 +17,9 @@ import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { ChromeItemList } from "@/components/editor/shared/ChromeItemList";
 import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
 import { PanelNote } from "@/components/editor/shared/PanelNote";
+import { ImageUpload } from "@/components/editor/shared/ImageUpload";
+import { ColorField } from "@/components/editor/shared/ColorField";
+import { hslToHex, sanitizeHex } from "@/lib/colors";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
@@ -49,6 +52,12 @@ const PLACEHOLDERS = "{{name}}, {{buyer_name}}, {{event}}, {{ticket_count}}, {{o
 
 function str(value: unknown): string {
   return typeof value === "string" ? value : "";
+}
+
+/** The site's main colour (hex, or the editor's HSL triplet) as #rrggbb, for the email colour swatch. */
+function siteColorHex(value: string | undefined): string {
+  const v = (value ?? "").trim();
+  return sanitizeHex(v) ?? (/^\d/.test(v) ? hslToHex(v) : "#2f6bff");
 }
 
 function newPassId(): string {
@@ -432,7 +441,7 @@ export default function TicketStoreEditor({ sectionId, content, onContentChange,
           onChange={(e) => { onContentChange({ ticket_email_subject: e.target.value }); }}
         />
       </FieldRow>
-      <FieldRow label="Ticket email" help={`Placeholders: ${PLACEHOLDERS}. {{tickets}} is where the tickets with their QR codes go (added at the end if missing). The email uses the site's look: logo, main colour, share image, and the hero dates and location.`}>
+      <FieldRow label="Ticket email" help={`Placeholders: ${PLACEHOLDERS}. {{tickets}} is where the tickets with their QR codes go (added at the end if missing). The email uses the site's look: logo and main colour.`}>
         <Textarea
           rows={7}
           value={str(content.ticket_email_body)}
@@ -446,6 +455,43 @@ export default function TicketStoreEditor({ sectionId, content, onContentChange,
       <FieldRow label="Reply-to email" help="Where buyers' replies go.">
         <Input type="email" value={str(content.ticket_email_reply_to)} placeholder="info@yourfestival.com" onChange={(e) => { onContentChange({ ticket_email_reply_to: e.target.value }); }} />
       </FieldRow>
+      <FieldRow label="Event dates in the email" help="Leave empty to use the page's hero dates. Set it when this section sells a different event.">
+        <Input
+          value={str(content.ticket_email_dates)}
+          placeholder="Same as the hero dates"
+          onChange={(e) => { onContentChange({ ticket_email_dates: e.target.value || undefined }); }}
+        />
+      </FieldRow>
+      <FieldRow label="Event location in the email" help="Leave empty to use the page's hero location. Links to a map in the email.">
+        <Input
+          value={str(content.ticket_email_location)}
+          placeholder={emailPage?.location_text || "Same as the hero location"}
+          onChange={(e) => { onContentChange({ ticket_email_location: e.target.value || undefined }); }}
+        />
+      </FieldRow>
+      <ImageUpload
+        label="Email logo"
+        value={str(content.ticket_email_logo)}
+        onChange={(url) => { onContentChange({ ticket_email_logo: url || undefined }); }}
+        pageId={pageId}
+      />
+      <PanelNote>{str(content.ticket_email_logo) ? "The email shows this logo instead of the site's." : "Empty: the email shows the site's logo. Upload another to use it in the email only."}</PanelNote>
+      <FieldRow label="Email colour" help="Pass bands and highlights in the email. Empty: the site's main colour.">
+        <ColorField
+          value={str(content.ticket_email_color) || undefined}
+          defaultValue={siteColorHex(emailPage?.color_primary)}
+          onChange={(v) => { onContentChange({ ticket_email_color: v || undefined }); }}
+          allowUnset
+          placeholder="Site colour"
+          size="md"
+        />
+      </FieldRow>
+      <ChromeSwitchRow
+        label="Show banner image"
+        help="The site's share image, under the logo. Off: the email shows only the logo."
+        checked={content.ticket_email_banner === true}
+        onChange={(on) => { onContentChange({ ticket_email_banner: on || undefined }); }}
+      />
       <EmailPreview pageId={pageId} sectionId={sectionId} content={content} page={emailPage} />
       <PanelNote>Payments and the ticket database are set up by an admin in Admin → Ticket store. Publish after changing passes or prices.</PanelNote>
     </div>

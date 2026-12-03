@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/TicketStoreEditor.tsx",
   "purpose": "Ticket store section editor: title/intro, passes (stable pass-xxxxxx ids, cents prices, seats, pass kind, description, sold out) in a ChromeItemList, currency, dance roles, ask each ticket's email, tickets per order, and the ticket email template (subject, body with {{placeholders}}, sender, reply-to). Seeds one pass + Leader/Follower on a new section. Includes \"Preview email\": a dialog with the ticket email exactly as the site sends it (server-rendered via previewTicketEmail), in a sandboxed srcdoc frame. A \"Door list\" row downloads the section's sold tickets as CSV or opens the printable A4 list (PDF via print) through ticket-door-list.ts.",
   "confidence": "heuristic",
-  "reviewed_hash": "e73f53ee2a2b",
+  "reviewed_hash": "04909e083b7a",
   "symbols": {
     "DoorList": {
       "purpose": "Door list buttons: CSV download or printable A4 sheet in a new tab (opened inside the click), error shown inline.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/TicketStoreEditor.tsx" language="tsx" blast_radius="medium" current_hash="e73f53ee2a2b" review_status="verified">
+<file_context path="src/components/editor/section-editors/TicketStoreEditor.tsx" language="tsx" blast_radius="medium" current_hash="04909e083b7a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -53,6 +53,7 @@
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] str — The value when it is a string, else an empty string. [verified]
+- [fn] siteColorHex — The site's main colour (hex, or the editor's HSL triplet) as #rrggbb, for the email colour swatch. [docstring]
 - [fn] newPassId — A new stable pass id (pass-xxxxxx), frozen once the pass exists. [verified]
 - [fn] toPasses — Stored ticket_passes to editable drafts (ids kept or minted, prices clamped to whole cents). [verified]
 - [fn] showPrice — Cents as an editable price (whole when round). [verified]
@@ -71,7 +72,9 @@
 - -> server/shared/ticket-store.ts::recommendedBookingFee (calls, medium)
 - -> src/components/editor/shared/ChromeItemList.tsx::ChromeItemList (calls, medium)
 - -> src/components/editor/shared/ChromeSwitchRow.tsx::ChromeSwitchRow (calls, medium)
+- -> src/components/editor/shared/ColorField.tsx::ColorField (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
+- -> src/components/editor/shared/ImageUpload.tsx::ImageUpload (calls, medium)
 - -> src/components/editor/shared/PanelNote.tsx::PanelNote (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/dialog.tsx::Dialog (calls, medium)
@@ -81,6 +84,8 @@
 - -> src/components/ui/dialog.tsx::DialogTitle (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
 - -> src/components/ui/textarea.tsx::Textarea (calls, medium)
+- -> src/lib/colors.ts::hslToHex (calls, medium)
+- -> src/lib/colors.ts::sanitizeHex (calls, medium)
 - -> src/lib/editor/ticket-database.ts::previewTicketEmail (calls, medium)
 - -> src/lib/editor/ticket-door-list.ts::doorListCsv (calls, medium)
 - -> src/lib/editor/ticket-door-list.ts::doorListFileName (calls, medium)
@@ -90,12 +95,15 @@
 - -> src/components/editor/section-editors/section-editor-props.ts (imports, medium)
 - -> src/components/editor/shared/ChromeItemList.tsx (imports, medium)
 - -> src/components/editor/shared/ChromeSwitchRow.tsx (imports, medium)
+- -> src/components/editor/shared/ColorField.tsx (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
+- -> src/components/editor/shared/ImageUpload.tsx (imports, medium)
 - -> src/components/editor/shared/PanelNote.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/dialog.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/textarea.tsx (imports, medium)
+- -> src/lib/colors.ts (imports, medium)
 - -> src/lib/editor/ticket-database.ts (imports, medium)
 - -> src/lib/editor/ticket-door-list.ts (imports, medium)
 <!-- AUTO:END depends_on -->

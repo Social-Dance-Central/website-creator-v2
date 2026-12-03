@@ -55,6 +55,7 @@
 - <- src/components/editor/section-editors/AppHighlightEditor.tsx::AppHighlightEditor (calls, medium)
 - <- src/components/editor/section-editors/ImageSectionEditor.tsx::ImageSectionEditor (calls, medium)
 - <- src/components/editor/section-editors/TestimonialsEditor.tsx::TestimonialsEditor (calls, medium)
+- <- src/components/editor/section-editors/TicketStoreEditor.tsx::TicketStoreEditor (calls, medium)
 - <- src/components/editor/shared/CardBackgroundEditor.tsx::CardBackgroundEditor (calls, medium)
 - <- src/components/editor/shared/SectionBackgroundEditor.tsx::SectionBackgroundEditor (calls, medium)
 - <- src/components/editor/panels/BlogPanel.tsx (imports, medium)
@@ -70,6 +71,7 @@
 - <- src/components/editor/section-editors/AppHighlightEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/ImageSectionEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/TestimonialsEditor.tsx (imports, medium)
+- <- src/components/editor/section-editors/TicketStoreEditor.tsx (imports, medium)
 - <- src/components/editor/shared/CardBackgroundEditor.tsx (imports, medium)
 - <- src/components/editor/shared/SectionBackgroundEditor.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->

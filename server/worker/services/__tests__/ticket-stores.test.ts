@@ -82,11 +82,41 @@ describe("ticket email look", () => {
     expect(eventDatesLine("", "2026-11-29")).toBe("");
   });
 
+  it("shows only the logo unless the section switches the banner on; the section's own logo wins", () => {
+    const page = { logo: "https://media.example/logo.png", seo_image: "https://media.example/share.jpg" };
+    const id = "11111111-1111-4111-8111-111111111111";
+    const off = collectTicketStores({ ...page, sections: [section(id, content)] })[id]?.email;
+    expect(off?.logoUrl).toBe("https://media.example/logo.png");
+    expect(off?.imageUrl).toBeUndefined();
+    const on = collectTicketStores({
+      ...page,
+      sections: [section(id, { ...content, ticket_email_banner: true, ticket_email_logo: "https://media.example/email-logo.png" })],
+    })[id]?.email;
+    expect(on?.logoUrl).toBe("https://media.example/email-logo.png");
+    expect(on?.imageUrl).toBe("https://media.example/share.jpg");
+  });
+
+  it("uses the section's own email colour over the site's", () => {
+    const id = "11111111-1111-4111-8111-111111111111";
+    const page = { color_primary: "222 90% 53%" };
+    expect(collectTicketStores({ ...page, sections: [section(id, content)] })[id]?.email?.accent).toBe("#1b5cf3");
+    expect(collectTicketStores({ ...page, sections: [section(id, { ...content, ticket_email_color: "#E11D48" })] })[id]?.email?.accent).toBe("#e11d48");
+  });
+
+  it("lets a section print its own dates and place (several events on one page)", () => {
+    const id = "11111111-1111-4111-8111-111111111111";
+    const page = { start_date: "2026-11-27", end_date: "2026-11-29", location_text: "CanDance, Amsterdam" };
+    expect(collectTicketStores({ ...page, sections: [section(id, { ...content, ticket_email_dates: " ", ticket_email_location: "" })] })[id]?.email)
+      .toMatchObject({ when: "27 – 29 Nov 2026", where: "CanDance, Amsterdam" });
+    expect(collectTicketStores({ ...page, sections: [section(id, { ...content, ticket_email_dates: "12 – 14 Jun 2027", ticket_email_location: "Sala X, Madrid" })] })[id]?.email)
+      .toMatchObject({ when: "12 – 14 Jun 2027", where: "Sala X, Madrid" });
+  });
+
   it("bakes the site's logo background, share image, dates, place, address and font", () => {
     const stores = collectTicketStores({
       title: "Fest", color_primary: "222 90% 53%", color_background: "140 100% 95%", logo: "https://media.example/logo.png",
       seo_image: "https://media.example/share.jpg", start_date: "2026-11-27", end_date: "2026-11-29", location_text: "CanDance, Amsterdam",
-      font_heading: "Outfit", sections: [section("11111111-1111-4111-8111-111111111111", content)],
+      font_heading: "Outfit", sections: [section("11111111-1111-4111-8111-111111111111", { ...content, ticket_email_banner: true })],
     }, "https://fest.test");
     expect(stores["11111111-1111-4111-8111-111111111111"]?.email).toMatchObject({
       accent: "#1b5cf3", logoBackground: "#e5ffee", imageUrl: "https://media.example/share.jpg",

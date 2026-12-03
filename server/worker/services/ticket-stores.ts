@@ -76,6 +76,11 @@ function passesOf(raw: unknown): unknown[] {
   });
 }
 
+/** A section's own text override, or "" (then the page's value applies). */
+function ownText(value: unknown): string {
+  return typeof value === "string" ? value.trim() : "";
+}
+
 /**
  * One Ticket store section's server.js config (or why it can't sell). `siteUrl`: the site's own
  * address, linked in the ticket email's footer. Also the editor's email preview.
@@ -104,12 +109,16 @@ export function ticketStoreConfigOf(section: Rec, pageData: Rec, siteUrl?: strin
       body: c.ticket_email_body,
       fromName: c.ticket_email_from_name,
       replyTo: c.ticket_email_reply_to,
-      accent: hexColor(pageData.color_primary),
-      logoUrl: typeof pageData.logo === "string" ? pageData.logo : undefined,
+      // The section's own email colour (pass bands, buttons), else the site's main colour.
+      accent: hexColor(c.ticket_email_color) ?? hexColor(pageData.color_primary),
+      // The section's own email logo, else the site's logo.
+      logoUrl: ownText(c.ticket_email_logo) || (typeof pageData.logo === "string" ? pageData.logo : undefined),
       logoBackground: hexColor(pageData.color_background),
-      imageUrl: typeof pageData.seo_image === "string" ? pageData.seo_image : undefined,
-      when: eventDatesLine(pageData.start_date, pageData.end_date),
-      where: pageData.location_text,
+      // The share image as a banner under the logo only when the section switches it on.
+      imageUrl: c.ticket_email_banner === true && typeof pageData.seo_image === "string" ? pageData.seo_image : undefined,
+      // The section's own dates/place (one page may sell several events), else the hero's.
+      when: ownText(c.ticket_email_dates) || eventDatesLine(pageData.start_date, pageData.end_date),
+      where: ownText(c.ticket_email_location) || pageData.location_text,
       siteUrl,
       font: pageData.font_heading,
     },
