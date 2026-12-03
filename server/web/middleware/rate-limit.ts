@@ -209,6 +209,17 @@ export const ticketDoorListLimiter = rateLimit({
   message: { error: "Door list rate limit exceeded" },
 });
 
+/** Ticket store "Promo codes": list/make/pause/delete in the site's ticket database (a fresh token each time). */
+export const ticketPromoCodesLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 40,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => req.user?.id ?? clientIpKey(req),
+  store: limiterStore(),
+  message: { error: "Promo code rate limit exceeded" },
+});
+
 /** Ticket store "Preview email": renders on the server; generous per account (one render each). */
 export const ticketEmailPreviewLimiter = rateLimit({
   windowMs: 60 * 1000,

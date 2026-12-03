@@ -82,6 +82,24 @@ export const TICKET_UI_STRINGS = {
     en: "+ {fee} booking fee", es: "+ {fee} de gastos de gestión", ca: "+ {fee} de despeses de gestió", fr: "+ {fee} de frais de réservation",
     de: "+ {fee} Buchungsgebühr", it: "+ {fee} di commissione", pt: "+ {fee} de taxa de reserva", nl: "+ {fee} boekingskosten",
   },
+  ticketsPromoCode: {
+    en: "Promo code", es: "Código promocional", ca: "Codi promocional", fr: "Code promo", de: "Gutscheincode", it: "Codice promozionale", pt: "Código promocional", nl: "Kortingscode",
+  },
+  ticketsPromoApply: {
+    en: "Apply", es: "Aplicar", ca: "Aplica", fr: "Appliquer", de: "Einlösen", it: "Applica", pt: "Aplicar", nl: "Toepassen",
+  },
+  ticketsPromoRemove: {
+    en: "Remove", es: "Quitar", ca: "Treu", fr: "Retirer", de: "Entfernen", it: "Rimuovi", pt: "Remover", nl: "Verwijderen",
+  },
+  ticketsPromoUnknown: {
+    en: "This code doesn't work: it may be mistyped, ended or used up.", es: "Este código no funciona: puede que esté mal escrito, caducado o agotado.", ca: "Aquest codi no funciona: potser està mal escrit, caducat o esgotat.", fr: "Ce code ne fonctionne pas : il est peut-être mal saisi, expiré ou épuisé.", de: "Dieser Code funktioniert nicht: Er ist vielleicht falsch geschrieben, abgelaufen oder aufgebraucht.", it: "Questo codice non funziona: potrebbe essere scritto male, scaduto o esaurito.", pt: "Este código não funciona: pode estar mal escrito, expirado ou esgotado.", nl: "Deze code werkt niet: misschien verkeerd getypt, verlopen of opgebruikt.",
+  },
+  ticketsPromoOtherPasses: {
+    en: "This code is for other passes.", es: "Este código es para otros pases.", ca: "Aquest codi és per a altres passis.", fr: "Ce code est valable pour d'autres pass.", de: "Dieser Code gilt für andere Pässe.", it: "Questo codice vale per altri pass.", pt: "Este código é para outros passes.", nl: "Deze code geldt voor andere passen.",
+  },
+  ticketsDiscount: {
+    en: "Discount ({code})", es: "Descuento ({code})", ca: "Descompte ({code})", fr: "Réduction ({code})", de: "Rabatt ({code})", it: "Sconto ({code})", pt: "Desconto ({code})", nl: "Korting ({code})",
+  },
   ticketsSubtotal: {
     en: "Tickets", es: "Entradas", ca: "Entrades", fr: "Billets", de: "Tickets", it: "Biglietti", pt: "Bilhetes", nl: "Tickets",
   },

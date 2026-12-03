@@ -271,7 +271,7 @@
 - <- server/worker/services/webapp-generator.ts::generateWebapp (calls, medium)
 - <- server/worker/services/favicon-asset.ts (imports, medium)
 - <- server/worker/services/webapp-generator.ts (imports, medium)
-- <- server/worker/templates/ticket-email-preview.ts (imports, medium)
+- <- server/worker/templates/ticket-server-code.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

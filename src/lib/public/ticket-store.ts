@@ -151,25 +151,46 @@ export function ticketBookingFee(price: number, fee: TicketBookingFee | null): n
 }
 
 /** The order's tickets, booking fees and total in cents. */
-export function orderAmounts(holders: readonly TicketHolderDraft[], passes: readonly TicketPass[], fee: TicketBookingFee | null) {
+/** A promo code the site's server accepted: a fixed amount off each ticket of its passes (null = all). */
+export interface TicketPromoQuote {
+  code: string;
+  amount: number;
+  passes: string[] | null;
+}
+
+/** What a discounted ticket still costs at least (server.js PROMO_MIN_PRICE): a code never makes it free. */
+const PROMO_MIN_PRICE = 50;
+
+/** A code's discount on one ticket (server.js ticketPromoDiscount). */
+export function promoDiscount(promo: TicketPromoQuote | null, passId: string, price: number): number {
+  if (!promo || (promo.passes && !promo.passes.includes(passId)) || price <= PROMO_MIN_PRICE) return 0;
+  return Math.min(promo.amount, price - PROMO_MIN_PRICE);
+}
+
+/** The order's tickets (after the code), the code's discount, the booking fees and the total, as server.js charges them. */
+export function orderAmounts(holders: readonly TicketHolderDraft[], passes: readonly TicketPass[], fee: TicketBookingFee | null, promo: TicketPromoQuote | null = null) {
   let tickets = 0;
+  let discount = 0;
   let fees = 0;
   for (const h of holders) {
-    const price = passes.find((p) => p.id === h.pass)?.price ?? 0;
-    tickets += price;
-    fees += ticketBookingFee(price, fee);
+    const full = passes.find((p) => p.id === h.pass)?.price ?? 0;
+    const off = promoDiscount(promo, h.pass, full);
+    discount += off;
+    tickets += full - off;
+    fees += ticketBookingFee(full - off, fee);
   }
-  return { tickets, fees, total: tickets + fees };
+  return { tickets, discount, fees, total: tickets + fees };
 }
 
 /** The checkout request body server.js expects (names and roles only; prices come from the server). */
-export function checkoutBody(buyer: TicketBuyerDraft, holders: readonly TicketHolderDraft[], returnPath: string, language?: string) {
+export function checkoutBody(buyer: TicketBuyerDraft, holders: readonly TicketHolderDraft[], returnPath: string, language?: string, promo?: string) {
   return {
     buyer: { name: buyer.name.trim(), email: buyer.email.trim() },
     tickets: holders.map((h) => ({ pass: h.pass, name: h.name.trim(), role: h.role, email: h.email.trim() })),
     returnPath,
     // The page language the buyer sees: their ticket emails' language.
     ...(language ? { language } : {}),
+    ...(promo ? { promo } : {}),
   };
 }
 
@@ -219,6 +240,20 @@ export async function startTicketCheckout(storeId: string, body: unknown): Promi
     return { ok: false, error: typeof json.error === "string" ? json.error : res.status === 429 ? "rate_limited" : "unavailable", remaining };
   } catch {
     return { ok: false, error: "network" };
+  }
+}
+
+/** Ask the site's server about a promo code: its discount, or null (unknown, ended, used up, rate limited). */
+export async function fetchTicketPromo(storeId: string, code: string): Promise<TicketPromoQuote | null> {
+  try {
+    const res = await fetch(`${API}${encodeURIComponent(storeId)}/promo?code=${encodeURIComponent(code.trim())}`, { cache: "no-store" });
+    if (!res.ok) return null;
+    const json = await res.json() as { code?: unknown; amount?: unknown; passes?: unknown };
+    if (typeof json.code !== "string" || typeof json.amount !== "number") return null;
+    const passes = Array.isArray(json.passes) ? json.passes.filter((p): p is string => typeof p === "string") : null;
+    return { code: json.code, amount: json.amount, passes };
+  } catch {
+    return null;
   }
 }
 

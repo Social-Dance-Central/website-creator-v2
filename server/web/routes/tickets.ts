@@ -16,16 +16,17 @@
  * allowed to edit `pageId` (the organizers), rate limited, no-store; the editor turns it into
  * the CSV / PDF door list. Logged without personal data.
  */
-import { Router } from "express";
+import { Router, type Response } from "express";
 import { z } from "zod";
 import { requireAdmin, requireAuth } from "../middleware/auth.js";
 import { authorizeOwnership } from "../middleware/authorize.js";
 import { validated } from "../middleware/validate.js";
-import { ticketDatabaseLimiter, ticketDoorListLimiter, ticketEmailPreviewLimiter } from "../middleware/rate-limit.js";
+import { ticketDatabaseLimiter, ticketDoorListLimiter, ticketEmailPreviewLimiter, ticketPromoCodesLimiter } from "../middleware/rate-limit.js";
 import { jsonBody } from "../middleware/json-body.js";
 import { env } from "../config/env.js";
-import { provisionTicketDatabase, readTicketDoorList, tursoPlatformConfig, TursoPlatformError } from "../services/turso-platform.js";
+import { provisionTicketDatabase, readTicketDoorList, tursoPlatformConfig, TursoPlatformError, type TursoPlatformConfig } from "../services/turso-platform.js";
 import { getLogger } from "../../shared/logger.js";
+import { changePromoCode, createPromoCode, listPromoCodes } from "../services/ticket-promo-codes.js";
 import { ticketStoreConfigOf } from "../../worker/services/ticket-stores.js";
 import { renderTicketEmailPreview } from "../../worker/templates/ticket-email-preview.js";
 
@@ -82,6 +83,98 @@ router.post(
       getLogger().warn({ err: error instanceof Error ? error.message : String(error), pageId: req.body.pageId }, "ticket door list not read");
       res.status(status).json({ error: error instanceof TursoPlatformError ? error.message : "The ticket database could not be reached. Try again in a minute." });
     }
+  }),
+);
+
+// ── Promo codes (live in the site's ticket database; page editors, like the door list) ──
+
+const sectionIdSchema = z.string().regex(/^[A-Za-z0-9_-]{1,64}$/);
+const promoCodeSchema = z.string().trim().regex(/^[A-Za-z0-9_-]{3,32}$/);
+const promoListSchema = z.object({ pageId: z.guid(), sectionId: sectionIdSchema });
+const promoCreateSchema = z.object({
+  pageId: z.guid(),
+  sectionId: sectionIdSchema,
+  code: promoCodeSchema,
+  /** Off each ticket, in the currency's smallest unit. */
+  amount: z.number().int().min(1).max(1_000_000),
+  passIds: z.array(z.string().regex(/^[A-Za-z0-9_-]{1,64}$/)).min(1).max(100).nullable(),
+  maxUses: z.number().int().min(1).max(100_000).nullable(),
+  expiresAt: z.number().int().min(0).nullable(),
+});
+const promoChangeSchema = z.object({
+  pageId: z.guid(),
+  sectionId: sectionIdSchema,
+  code: promoCodeSchema,
+  action: z.enum(["pause", "resume", "delete"]),
+});
+
+/** Run one promo code request on the site's database, answering Turso/database trouble plainly. */
+async function onTicketDatabase(res: Response, pageId: string, run: (config: TursoPlatformConfig) => Promise<void>): Promise<void> {
+  const config = tursoPlatformConfig(env);
+  res.setHeader("Cache-Control", "no-store");
+  if (!config) {
+    res.status(503).json({ error: "Ticket databases are not set up on this editor (TURSO_PLATFORM_API_TOKEN and TURSO_ORG)." });
+    return;
+  }
+  try {
+    await run(config);
+  } catch (error) {
+    const status = error instanceof TursoPlatformError && (error.status === 404 || error.status === 400) ? error.status : 502;
+    getLogger().warn({ err: error instanceof Error ? error.message : String(error), pageId }, "ticket promo codes failed");
+    res.status(status).json({ error: error instanceof TursoPlatformError ? error.message : "The ticket database could not be reached. Try again in a minute." });
+  }
+}
+
+router.post(
+  "/tickets/promo-codes/list",
+  requireAuth,
+  ticketPromoCodesLimiter,
+  jsonBody(),
+  authorizeOwnership,
+  validated(promoListSchema, async (req, res) => {
+    await onTicketDatabase(res, req.body.pageId, async (config) => {
+      res.json({ codes: await listPromoCodes(req.body.pageId, req.body.sectionId, config) });
+    });
+  }),
+);
+
+router.post(
+  "/tickets/promo-codes",
+  requireAuth,
+  ticketPromoCodesLimiter,
+  jsonBody(),
+  authorizeOwnership,
+  validated(promoCreateSchema, async (req, res) => {
+    const { pageId, sectionId, ...input } = req.body;
+    await onTicketDatabase(res, pageId, async (config) => {
+      const saved = await createPromoCode(pageId, sectionId, input, config);
+      if (saved === "exists") {
+        res.status(409).json({ error: "This code already exists for this ticket store." });
+        return;
+      }
+      getLogger().info({ pageId, sectionId, userId: req.user?.id, amount: input.amount }, "ticket promo code created");
+      res.status(201).json({ ok: true });
+    });
+  }),
+);
+
+router.post(
+  "/tickets/promo-codes/change",
+  requireAuth,
+  ticketPromoCodesLimiter,
+  jsonBody(),
+  authorizeOwnership,
+  validated(promoChangeSchema, async (req, res) => {
+    const { pageId, sectionId, code, action } = req.body;
+    await onTicketDatabase(res, pageId, async (config) => {
+      const done = await changePromoCode(pageId, sectionId, code, action, config);
+      if (!done) {
+        res.status(404).json({ error: "This code no longer exists." });
+        return;
+      }
+      getLogger().info({ pageId, sectionId, userId: req.user?.id, action }, "ticket promo code changed");
+      res.json({ ok: true });
+    });
   }),
 );
 

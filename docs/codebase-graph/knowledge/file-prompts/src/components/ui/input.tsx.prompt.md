@@ -82,7 +82,7 @@
 - <- src/components/editor/panels/settings/TimeZoneField.tsx::TimeZoneField (calls, medium)
 - <- src/components/editor/panels/SocialLinksEditor.tsx::SocialLinksEditor (calls, medium)
 - <- src/components/editor/panels/TypographyEditor.tsx::CustomFontField (calls, medium)
-- …and 108 more — query the graph parts for the full list
+- …and 110 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

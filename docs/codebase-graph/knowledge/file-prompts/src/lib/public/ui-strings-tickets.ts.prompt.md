@@ -6,7 +6,7 @@
   "path": "src/lib/public/ui-strings-tickets.ts",
   "purpose": "Built-in visitor strings of the Ticket store section (en, es, ca, fr, de, it, pt, nl; English fallback), kept out of the startup string table; tt()/ttf().",
   "confidence": "heuristic",
-  "reviewed_hash": "a6d2764e64bf",
+  "reviewed_hash": "d4178262f45d",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/ui-strings-tickets.ts" language="ts" blast_radius="medium" current_hash="a6d2764e64bf" review_status="verified">
+<file_context path="src/lib/public/ui-strings-tickets.ts" language="ts" blast_radius="medium" current_hash="d4178262f45d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

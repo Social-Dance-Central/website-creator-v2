@@ -6,11 +6,9 @@
  * tickets for the section's passes, and inlines the `cid:` images (QR codes, the Social
  * Dance Central logo) as data: URLs so a browser can show the HTML on its own.
  */
-import { createHmac, timingSafeEqual } from "node:crypto";
-import { crc32, deflateSync } from "node:zlib";
 import { encode } from "uqr";
 import type { TicketStoreServerConfig } from "../../shared/ticket-store.js";
-import { EXPRESS_SERVER_TEMPLATE } from "./scaffold.js";
+import { ticketServerCode } from "./ticket-server-code.js";
 
 interface PreviewTicket {
   number: string;
@@ -21,46 +19,6 @@ interface PreviewTicket {
   pass_kind: string | null;
   dance_role: string | null;
   status: "valid" | "void";
-}
-
-interface RenderedEmail {
-  subject: string;
-  html: string;
-  text: string;
-  attachments: { filename: string; content: string; content_type: string; content_id: string }[];
-}
-
-type RenderTicketEmail = (
-  store: TicketStoreServerConfig,
-  summary: Record<string, unknown>,
-  recipientName: string,
-  tickets: PreviewTicket[],
-  qr: (text: string) => boolean[][],
-  forBuyer?: boolean,
-) => RenderedEmail;
-
-let render: RenderTicketEmail | null = null;
-
-/** server.js's renderTicketEmail, cut from the assembled template once (as its tests do). */
-function renderer(): RenderTicketEmail {
-  if (render) return render;
-  const template = EXPRESS_SERVER_TEMPLATE;
-  const start = template.indexOf("// ---TICKETS_START---");
-  const end = template.indexOf("// ---TICKETS_END---");
-  const escapeStart = template.indexOf("function escapeHtml(value) {");
-  const readStart = template.indexOf("// ---READ_CAPPED_START---");
-  const readEnd = template.indexOf("// ---READ_CAPPED_END---");
-  if (start < 0 || end < start || escapeStart < 0 || readStart < 0 || readEnd < readStart) {
-    throw new Error("server.js template: ticket email code not found");
-  }
-  const escapeSource = template.slice(escapeStart, template.indexOf("\n}\n", escapeStart) + 3);
-  const source = `${escapeSource}\n${template.slice(readStart, readEnd)}\n${template.slice(start, end)}\nreturn renderTicketEmail;`;
-  // eslint-disable-next-line @typescript-eslint/no-implied-eval -- our own server.js template text (a constant), never input
-  const load = new Function("createHmac", "timingSafeEqual", "deflateSync", "crc32", source) as (
-    hmac: typeof createHmac, equal: typeof timingSafeEqual, deflate: typeof deflateSync, crc: typeof crc32,
-  ) => RenderTicketEmail;
-  render = load(createHmac, timingSafeEqual, deflateSync, crc32);
-  return render;
 }
 
 const SAMPLE_PEOPLE = [
@@ -111,7 +69,7 @@ export function renderTicketEmailPreview(store: TicketStoreServerConfig): { subj
     tickets,
   };
   const qr = (text: string) => encode(text, { ecc: "M", border: 0 }).data;
-  const email = renderer()(store, summary, SAMPLE_PEOPLE[0].name, tickets, qr, true);
+  const email = ticketServerCode().renderTicketEmail(store, summary, SAMPLE_PEOPLE[0].name, tickets as unknown as Record<string, unknown>[], qr, true);
   let html = email.html;
   for (const a of email.attachments) {
     html = html.split(`cid:${a.content_id}`).join(`data:${a.content_type};base64,${a.content}`);
