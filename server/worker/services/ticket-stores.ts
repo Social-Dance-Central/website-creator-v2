@@ -113,7 +113,8 @@ export function ticketStoreConfigOf(section: Rec, pageData: Rec, siteUrl?: strin
       accent: hexColor(c.ticket_email_color) ?? hexColor(pageData.color_primary),
       // The section's own email logo, else the site's logo.
       logoUrl: ownText(c.ticket_email_logo) || (typeof pageData.logo === "string" ? pageData.logo : undefined),
-      logoBackground: hexColor(pageData.color_background),
+      // The band behind the logo: the section's own colour, else the site's background.
+      logoBackground: hexColor(c.ticket_email_logo_bg) ?? hexColor(pageData.color_background),
       // A banner under the logo only when the section switches it on: its own image, else the share image.
       imageUrl: c.ticket_email_banner === true
         ? ownText(c.ticket_email_banner_image) || (typeof pageData.seo_image === "string" ? pageData.seo_image : undefined)

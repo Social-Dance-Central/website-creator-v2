@@ -603,6 +603,7 @@ export function SectionRenderer({
             feeFixed={readRaw(c, "ticket_booking_fee_fixed")}
             publishableKey={page?.ticket_stripe_publishable_key}
             account={page?.ticket_stripe_mode === "connect" ? page.ticket_stripe_account : undefined}
+            color={readRaw(c, "ticket_email_color")}
             isPreview={isPreview}
           />
         );

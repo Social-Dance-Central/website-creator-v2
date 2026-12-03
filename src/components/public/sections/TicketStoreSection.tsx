@@ -62,6 +62,8 @@ interface TicketStoreSectionProps {
   /** The site's Stripe publishable key and, with Stripe Connect, the connected account. */
   publishableKey: unknown;
   account: unknown;
+  /** The section's ticket colour (`ticket_email_color`, #rrggbb): its icons and Pay button, as in the email. */
+  color?: unknown;
   isPreview?: boolean;
 }
 
@@ -111,6 +113,13 @@ const ROLE_LABEL: Record<TicketDanceRole, TicketUiStringKey> = {
 export default function TicketStoreSection(props: TicketStoreSectionProps) {
   const { storeId, askHolderEmail, isPreview = false } = props;
   const lang = usePublicLanguageCode();
+  // The ticket colour, when chosen, is this section's primary: the Pay button, the ticket icons
+  // and focus rings take it (the Pay text still picks a colour that reads on it).
+  const color = typeof props.color === "string" && /^#[0-9a-fA-F]{6}$/.test(props.color) ? props.color : null;
+  const tones = useMemo(
+    () => (color ? ({ ...TONES, "--primary": color, "--ring": color, "--tk-accent": color } as CSSProperties) : TONES),
+    [color],
+  );
   const passes = useMemo(() => toTicketPasses(props.passes), [props.passes]);
   const currency = toTicketCurrency(props.currency);
   const max = toTicketMax(props.maxTickets);
@@ -227,7 +236,7 @@ export default function TicketStoreSection(props: TicketStoreSectionProps) {
     const frame = requestAnimationFrame(check);
     const timer = isPreview ? setInterval(check, 1000) : undefined;
     return () => { cancelAnimationFrame(frame); clearInterval(timer); };
-  }, [hasPay, isPreview]);
+  }, [hasPay, isPreview, color]);
 
   const pay = async (event: SyntheticEvent) => {
     event.preventDefault();
@@ -278,7 +287,7 @@ export default function TicketStoreSection(props: TicketStoreSectionProps) {
 
   if (stage.kind === "done" || stage.kind === "processing") {
     return (
-      <div className="mx-auto w-full max-w-2xl text-left" style={TONES}>
+      <div className="mx-auto w-full max-w-2xl text-left" style={tones}>
         <div className="rounded-2xl border border-(--tk-line) bg-(--tk-card) p-5 text-foreground" role="status">
           <p className="flex items-center gap-2 text-lg font-bold">
             <CheckCircle2 className="h-6 w-6 shrink-0 text-(--tk-accent)" aria-hidden />
@@ -319,7 +328,7 @@ export default function TicketStoreSection(props: TicketStoreSectionProps) {
   }
 
   return (
-    <div className="mx-auto w-full max-w-2xl text-left" style={TONES}>
+    <div className="mx-auto w-full max-w-2xl text-left" style={tones}>
       {stage.kind === "paying" ? (
         <div>
           <button type="button" onClick={backToOrder} className="mb-3 py-1 text-sm font-medium text-(--tk-accent) underline underline-offset-2">← {t("ticketsBack", lang)}</button>

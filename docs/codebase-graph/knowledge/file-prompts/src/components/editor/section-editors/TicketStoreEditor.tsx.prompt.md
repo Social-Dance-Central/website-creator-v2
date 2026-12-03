@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/TicketStoreEditor.tsx",
   "purpose": "Ticket store section editor: title/intro, passes (stable pass-xxxxxx ids, cents prices, seats, pass kind, description, sold out) in a ChromeItemList, currency, dance roles, ask each ticket's email, tickets per order, and the ticket email template (subject, body with {{placeholders}}, sender, reply-to). Seeds one pass + Leader/Follower on a new section. Includes \"Preview email\": a dialog with the ticket email exactly as the site sends it (server-rendered via previewTicketEmail), in a sandboxed srcdoc frame. A \"Door list\" row downloads the section's sold tickets as CSV or opens the printable A4 list (PDF via print) through ticket-door-list.ts.",
   "confidence": "heuristic",
-  "reviewed_hash": "6cf45ac10cc3",
+  "reviewed_hash": "e5c5b022cae2",
   "symbols": {
     "DoorList": {
       "purpose": "Door list buttons: CSV download or printable A4 sheet in a new tab (opened inside the click), error shown inline.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/TicketStoreEditor.tsx" language="tsx" blast_radius="medium" current_hash="6cf45ac10cc3" review_status="verified">
+<file_context path="src/components/editor/section-editors/TicketStoreEditor.tsx" language="tsx" blast_radius="medium" current_hash="e5c5b022cae2" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -53,7 +53,7 @@
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] str — The value when it is a string, else an empty string. [verified]
-- [fn] siteColorHex — The site's main colour (hex, or the editor's HSL triplet) as #rrggbb, for the email colour swatch. [docstring]
+- [fn] siteColorHex — A site colour (hex, or the editor's HSL triplet) as #rrggbb, for the email colour swatches. [docstring]
 - [fn] newPassId — A new stable pass id (pass-xxxxxx), frozen once the pass exists. [verified]
 - [fn] toPasses — Stored ticket_passes to editable drafts (ids kept or minted, prices clamped to whole cents). [verified]
 - [fn] showPrice — Cents as an editable price (whole when round). [verified]

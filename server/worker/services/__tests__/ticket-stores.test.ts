@@ -103,6 +103,13 @@ describe("ticket email look", () => {
     expect(ownButOff?.imageUrl).toBeUndefined();
   });
 
+  it("uses the section's own logo background over the site's background", () => {
+    const id = "11111111-1111-4111-8111-111111111111";
+    const page = { color_background: "140 100% 95%" };
+    expect(collectTicketStores({ ...page, sections: [section(id, content)] })[id]?.email?.logoBackground).toBe("#e5ffee");
+    expect(collectTicketStores({ ...page, sections: [section(id, { ...content, ticket_email_logo_bg: "#111111" })] })[id]?.email?.logoBackground).toBe("#111111");
+  });
+
   it("uses the section's own email colour over the site's", () => {
     const id = "11111111-1111-4111-8111-111111111111";
     const page = { color_primary: "222 90% 53%" };

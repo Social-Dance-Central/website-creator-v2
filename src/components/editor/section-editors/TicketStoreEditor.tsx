@@ -54,10 +54,10 @@ function str(value: unknown): string {
   return typeof value === "string" ? value : "";
 }
 
-/** The site's main colour (hex, or the editor's HSL triplet) as #rrggbb, for the email colour swatch. */
-function siteColorHex(value: string | undefined): string {
+/** A site colour (hex, or the editor's HSL triplet) as #rrggbb, for the email colour swatches. */
+function siteColorHex(value: string | undefined, fallback = "#2f6bff"): string {
   const v = (value ?? "").trim();
-  return sanitizeHex(v) ?? (/^\d/.test(v) ? hslToHex(v) : "#2f6bff");
+  return sanitizeHex(v) ?? (/^\d/.test(v) ? hslToHex(v) : fallback);
 }
 
 function newPassId(): string {
@@ -476,13 +476,23 @@ export default function TicketStoreEditor({ sectionId, content, onContentChange,
         pageId={pageId}
       />
       <PanelNote>{str(content.ticket_email_logo) ? "The email shows this logo instead of the site's." : "Empty: the email shows the site's logo. Upload another to use it in the email only."}</PanelNote>
-      <FieldRow label="Email colour" help="Pass bands and highlights in the email. Empty: the site's main colour.">
+      <FieldRow label="Ticket colour" help="The ticket icons and the Pay button on the site, and the pass bands, the line under the logo and highlights in the email. Empty: the site's main colour.">
         <ColorField
           value={str(content.ticket_email_color) || undefined}
           defaultValue={siteColorHex(emailPage?.color_primary)}
           onChange={(v) => { onContentChange({ ticket_email_color: v || undefined }); }}
           allowUnset
           placeholder="Site colour"
+          size="md"
+        />
+      </FieldRow>
+      <FieldRow label="Logo background" help="The band behind the logo at the top of the email. Empty: the site's background colour.">
+        <ColorField
+          value={str(content.ticket_email_logo_bg) || undefined}
+          defaultValue={siteColorHex(emailPage?.color_background, "#ffffff")}
+          onChange={(v) => { onContentChange({ ticket_email_logo_bg: v || undefined }); }}
+          allowUnset
+          placeholder="Site background"
           size="md"
         />
       </FieldRow>
