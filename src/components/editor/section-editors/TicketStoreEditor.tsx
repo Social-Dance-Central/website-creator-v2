@@ -478,6 +478,9 @@ export default function TicketStoreEditor({ sectionId, content, onContentChange,
               onChange={(e) => { onContentChange({ ticket_email_body: e.target.value }); }}
             />
           </FieldRow>
+          <FieldRow label="Sender email" help="The address every ticket email comes from: purchases and free passes. Its domain must be verified for sending. Empty: noreply@socialdancecentral.com.">
+            <Input type="email" value={str(content.ticket_email_from_email)} placeholder="tickets@yourfestival.com" onChange={(e) => { onContentChange({ ticket_email_from_email: e.target.value.trim() || undefined }); }} />
+          </FieldRow>
           <FieldRow label="Sender name" help="Shown as who the email is from.">
             <Input value={str(content.ticket_email_from_name)} placeholder="Bachata Fest" onChange={(e) => { onContentChange({ ticket_email_from_name: e.target.value }); }} />
           </FieldRow>

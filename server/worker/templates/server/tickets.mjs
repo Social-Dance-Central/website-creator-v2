@@ -1342,7 +1342,9 @@ export function renderTicketEmail(store, summary, recipientName, tickets, qr, fo
 async function sendTicketEmails(store, summary, deps) {
   const key = String(deps.env["RESEND_API_KEY"] || "").trim();
   if (!key) return "RESEND_API_KEY not set";
-  const from = String(deps.env["RESEND_FROM_EMAIL"] || "").trim() || "noreply@socialdancecentral.com";
+  // The store's own sender email (Ticket store settings) wins: the editor sends free passes with
+  // it too, so every ticket email of the store comes from one address.
+  const from = ticketEmail(store.email && store.email.fromEmail) || String(deps.env["RESEND_FROM_EMAIL"] || "").trim() || "noreply@socialdancecentral.com";
   const fromName = ticketText(store.email && store.email.fromName, 80).replace(/[<>"]/g, "");
   const sender = fromName && from.indexOf("<") === -1 ? "\"" + fromName + "\" <" + from + ">" : from;
   const replyTo = ticketEmail(store.email && store.email.replyTo);

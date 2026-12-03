@@ -148,7 +148,7 @@ export function TicketFreePasses({ pageId, sectionId, passes, content, page }: {
   return (
     <div className="space-y-4">
       <PanelNote>
-        {t("Free passes don't use a pass's seats. Each person gets the ticket email with the QR code right away, in the editor's current language ({{language}}). No Publish needed.", { language: (page?.language ?? "en").toUpperCase() })}
+        {t("Free passes don't use a pass's seats. Each person gets the ticket email with the QR code right away, from the store's Sender email like its other ticket emails, in the editor's current language ({{language}}). No Publish needed.", { language: (page?.language ?? "en").toUpperCase() })}
       </PanelNote>
 
       <div className="space-y-3 rounded-chrome-sm border border-chrome-line p-3">

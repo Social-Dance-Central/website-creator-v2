@@ -4,8 +4,9 @@
  * (one paid-at-0 order and ticket each, extra to the pass's seats, the ticket email sent right
  * away), listed and cancelled, straight in the SITE'S ticket database with server.js's own
  * functions (ticket-server-code.ts) on a 5-minute full-access token. The email goes out with the
- * editor's Resend key (RESEND_API_KEY / RESEND_FROM_EMAIL): the site's own key lives in its
- * Railway service, which the editor never reads.
+ * editor's Resend key from the store's Sender email (Ticket store settings), the same address
+ * the site's sales emails use; unset, both fall back to server.js's default sender (owner
+ * 2026-12-03: free passes and sales must come from the same address).
  */
 import { randomBytes, randomUUID } from "node:crypto";
 import { encode } from "uqr";
@@ -33,14 +34,15 @@ export type FreePassResult =
 async function depsFor(
   pageId: string,
   config: TursoPlatformConfig,
-  mail: { RESEND_API_KEY?: string; RESEND_FROM_EMAIL?: string },
+  mail: { RESEND_API_KEY?: string },
   fetchFn: FetchLike | undefined,
 ): Promise<TicketServerDeps> {
   const fetcher: FetchLike = fetchFn ?? ((url, init) => fetch(url, init));
   const db = await openTicketDatabase(pageId, config, "full-access", { fetchFn: fetcher });
   return {
     fetch: (u, init) => fetcher(u, { ...init, redirect: "error" }),
-    env: { TURSO_DATABASE_URL: db.url, TURSO_AUTH_TOKEN: db.token, RESEND_API_KEY: mail.RESEND_API_KEY, RESEND_FROM_EMAIL: mail.RESEND_FROM_EMAIL },
+    // No RESEND_FROM_EMAIL: the store's Sender email, else server.js's default, as on the site.
+    env: { TURSO_DATABASE_URL: db.url, TURSO_AUTH_TOKEN: db.token, RESEND_API_KEY: mail.RESEND_API_KEY },
     now: Date.now,
     uuid: randomUUID,
     random: randomBytes,
@@ -56,7 +58,7 @@ export async function issueFreePasses(
   people: readonly FreePassInput[],
   language: string,
   config: TursoPlatformConfig,
-  mail: { RESEND_API_KEY?: string; RESEND_FROM_EMAIL?: string },
+  mail: { RESEND_API_KEY?: string },
   options: { fetchFn?: FetchLike } = {},
 ): Promise<FreePassResult[]> {
   const deps = await depsFor(pageId, config, mail, options.fetchFn);

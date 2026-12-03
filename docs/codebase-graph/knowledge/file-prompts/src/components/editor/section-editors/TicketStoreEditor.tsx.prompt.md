@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/TicketStoreEditor.tsx",
   "purpose": "Ticket store section editor: title/intro, passes (stable pass-xxxxxx ids, cents prices, seats, pass kind, description, sold out) in a ChromeItemList, currency, dance roles, ask each ticket's email, tickets per order, and the ticket email template (subject, body with {{placeholders}}, sender, reply-to). Seeds one pass + Leader/Follower on a new section. Includes \"Preview email\": a dialog with the ticket email exactly as the site sends it (server-rendered via previewTicketEmail), in a sandboxed srcdoc frame. A \"Door list\" row downloads the section's sold tickets as CSV or opens the printable A4 list (PDF via print) through ticket-door-list.ts.",
   "confidence": "heuristic",
-  "reviewed_hash": "0ae9b4bf2e9e",
+  "reviewed_hash": "4d850624fe2e",
   "symbols": {
     "DoorList": {
       "purpose": "Door list buttons: CSV download or printable A4 sheet in a new tab (opened inside the click), error shown inline.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/TicketStoreEditor.tsx" language="tsx" blast_radius="medium" current_hash="0ae9b4bf2e9e" review_status="verified">
+<file_context path="src/components/editor/section-editors/TicketStoreEditor.tsx" language="tsx" blast_radius="medium" current_hash="4d850624fe2e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

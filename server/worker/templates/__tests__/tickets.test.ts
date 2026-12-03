@@ -638,6 +638,21 @@ describe("ticket store: free passes", () => {
     }]);
   });
 
+  it("sends from the store's Sender email, the same address as the sales emails", async () => {
+    const w = fakeWorld();
+    const branded = { ...store, email: { fromEmail: "tickets@fest.test", fromName: "Bachata Fest" } };
+    await block.issueTicketFreePass(branded, ana, "", w.deps);
+    expect(w.mails()[0]?.from).toBe("\"Bachata Fest\" <tickets@fest.test>");
+    // A sale of the same store: the same sender, over the site's RESEND_FROM_EMAIL.
+    await block.startTicketCheckout(branded, order, "https://fest.test/", w.deps);
+    await block.handleStripeEvent(paidEvent("cs_test_1", "00000000-0000-4000-8000-000000000002"), { "sec-tickets": branded }, w.deps);
+    expect(w.mails().slice(1).every((m) => m.from === "\"Bachata Fest\" <tickets@fest.test>")).toBe(true);
+    // No Sender email: the site's RESEND_FROM_EMAIL, as before.
+    const plain = fakeWorld();
+    await block.issueTicketFreePass(store, ana, "", plain.deps);
+    expect(plain.mails()[0]?.from).toBe("tickets@fest.test");
+  });
+
   it("refuses an unknown pass, a missing name, a bad email or role; any pass works, sold out or not", async () => {
     const w = fakeWorld();
     expect(await block.issueTicketFreePass(store, { ...ana, pass: "vip" }, "", w.deps)).toEqual({ ok: false, error: "unknown_pass" });

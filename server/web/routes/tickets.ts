@@ -263,7 +263,7 @@ router.post(
       return;
     }
     await onTicketDatabase(res, pageId, async (config) => {
-      const results = await issueFreePasses(pageId, built.config, people, language ?? "", config, { RESEND_API_KEY: env.RESEND_API_KEY, RESEND_FROM_EMAIL: env.RESEND_FROM_EMAIL });
+      const results = await issueFreePasses(pageId, built.config, people, language ?? "", config, { RESEND_API_KEY: env.RESEND_API_KEY });
       getLogger().info({ pageId, sectionId: section.id, userId: req.user?.id, given: results.filter((r) => r.ok).length }, "ticket free passes given");
       res.json({ results });
     });

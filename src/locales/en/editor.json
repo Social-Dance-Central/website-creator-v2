@@ -875,7 +875,7 @@
   "Form title (optional)": "Form title (optional)",
   "Fourth": "Fourth",
   "Free passes": "Free passes",
-  "Free passes don't use a pass's seats. Each person gets the ticket email with the QR code right away, in the editor's current language ({{language}}). No Publish needed.": "Free passes don't use a pass's seats. Each person gets the ticket email with the QR code right away, in the editor's current language ({{language}}). No Publish needed.",
+  "Free passes don't use a pass's seats. Each person gets the ticket email with the QR code right away, from the store's Sender email like its other ticket emails, in the editor's current language ({{language}}). No Publish needed.": "Free passes don't use a pass's seats. Each person gets the ticket email with the QR code right away, from the store's Sender email like its other ticket emails, in the editor's current language ({{language}}). No Publish needed.",
   "Free passes to give": "Free passes to give",
   "Fri": "Fri",
   "Friday": "Friday",

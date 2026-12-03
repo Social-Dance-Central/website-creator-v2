@@ -914,7 +914,7 @@
   "Form title (optional)": "Título del formulario (opcional)",
   "Fourth": "Cuarto",
   "Free passes": "Invitaciones",
-  "Free passes don't use a pass's seats. Each person gets the ticket email with the QR code right away, in the editor's current language ({{language}}). No Publish needed.": "Las invitaciones no ocupan plazas del pase. Cada persona recibe al momento el email con la entrada y su código QR, en el idioma actual del editor ({{language}}). Sin publicar.",
+  "Free passes don't use a pass's seats. Each person gets the ticket email with the QR code right away, from the store's Sender email like its other ticket emails, in the editor's current language ({{language}}). No Publish needed.": "Las invitaciones no ocupan plazas del pase. Cada persona recibe al momento el email con la entrada y su código QR, desde el email remitente de la tienda como sus otros emails de entradas, en el idioma actual del editor ({{language}}). Sin publicar.",
   "Free passes to give": "Invitaciones por dar",
   "Fri": "V",
   "Friday": "Viernes",

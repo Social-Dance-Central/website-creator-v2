@@ -306,6 +306,8 @@ export interface TicketEmailTemplate {
   subject?: string;
   body?: string;
   fromName?: string;
+  /** The sender address (its domain verified in Resend); unset = RESEND_FROM_EMAIL or the default. */
+  fromEmail?: string;
   replyTo?: string;
   /** #rrggbb: the site's main colour (pass bands, headings). */
   accent?: string;

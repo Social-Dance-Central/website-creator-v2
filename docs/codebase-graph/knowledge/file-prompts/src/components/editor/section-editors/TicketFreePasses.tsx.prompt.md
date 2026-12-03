@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/TicketFreePasses.tsx",
   "purpose": "The Ticket store section's Free passes block (owner 2026-12-03, collapsed by default): add people by hand (pass, name, email, role) or import a CSV (template download), rows flagged until valid, give in batches of 25 with progress (emailed right away in the editor's language, extra to seats), then the given list (number, email sent or not) with cancel behind ConfirmDialog.",
   "confidence": "heuristic",
-  "reviewed_hash": "aa0915e4242f",
+  "reviewed_hash": "a686368a6c71",
   "symbols": {
     "readText": {
       "purpose": "A file's text with FileReader (works in the test DOM too).",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/TicketFreePasses.tsx" language="tsx" blast_radius="medium" current_hash="aa0915e4242f" review_status="verified">
+<file_context path="src/components/editor/section-editors/TicketFreePasses.tsx" language="tsx" blast_radius="medium" current_hash="a686368a6c71" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
