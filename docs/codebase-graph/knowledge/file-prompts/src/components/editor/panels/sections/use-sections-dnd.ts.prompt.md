@@ -4,12 +4,16 @@
 ```json
 {
   "path": "src/components/editor/panels/sections/use-sections-dnd.ts",
-  "purpose": "Drag sensors + reorder-on-drop handler for SectionsPanel's LIST view.",
+  "purpose": "Drag sensors + drop handler for SectionsPanel's LIST view: re-assigns a row dropped into another page group, then reorders.",
   "confidence": "verified",
-  "reviewed_hash": "e799921a09b8",
+  "reviewed_hash": "41d8895417a0",
   "symbols": {
+    "pageGroupDropId": {
+      "purpose": "Droppable id of a page group's header in the Sections list (`page-group:<main|nodeId>`).",
+      "confidence": "verified"
+    },
     "useSectionsDnd": {
-      "purpose": "Hook: drag sensors + reorder-on-drop handler for SectionsPanel's LIST view.",
+      "purpose": "Hook: drag sensors + drop handler (move to the drop's page via assignSectionToPage, then reorder) for SectionsPanel's LIST view.",
       "confidence": "verified"
     }
   },
@@ -19,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/sections/use-sections-dnd.ts" language="ts" blast_radius="medium" current_hash="e799921a09b8" review_status="verified">
+<file_context path="src/components/editor/panels/sections/use-sections-dnd.ts" language="ts" blast_radius="medium" current_hash="41d8895417a0" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,21 +32,29 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] useSectionsDnd (exported) — Hook: drag sensors + reorder-on-drop handler for SectionsPanel's LIST view. [verified]
+- [fn] pageGroupDropId (exported) — Droppable id of a page group's header in the Sections list (`page-group:<main|nodeId>`). [verified]
+- [fn] dropTarget — The page (MAIN_PAGE_ID or a node id) a drop on `overId` lands in, or null. [docstring]
+- [fn] useSectionsDnd (exported) — Hook: drag sensors + drop handler (move to the drop's page via assignSectionToPage, then reorder) for SectionsPanel's LIST view. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/lib/page-nodes.ts::getSectionAssignment (calls, medium)
+- -> src/lib/page-nodes.ts::groupContentByPage (calls, medium)
 - -> src/store/editor-store.shared.ts (calls, medium)
+- -> src/lib/page-nodes.ts (imports, medium)
 - -> src/store/index.ts (imports, medium)
+- -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/editor/panels/sections/SectionGroupList.tsx::GroupHeader (calls, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx::SectionsPanel (calls, medium)
+- <- src/components/editor/panels/sections/SectionGroupList.tsx (imports, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
@@ -55,6 +67,9 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- The list is grouped by page (`groupContentByPage`), so a plain positional reorder cannot move a row between groups: a drop whose target page differs from the row's current page MUST call `assignSectionToPage` first, or the row snaps back into its old group.
+- Dropping into Main uses `assignSectionToPage`'s default `inNav = true` ("Main menu"); a reorder within the same page never touches the row's navigation fields.
+- Header drops (`pageGroupDropId`) place the row before the page's first other section; a header drop on an empty page only re-assigns.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -65,7 +80,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-No direct test imports detected; transitive coverage is not measured here.
+- src/components/editor/panels/sections/__tests__/use-sections-dnd.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

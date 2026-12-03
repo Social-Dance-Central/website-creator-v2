@@ -73,6 +73,8 @@
 - <- src/components/editor/panels/sections/section-list-grouping.ts::buildGroups (calls, medium)
 - <- src/components/editor/panels/sections/use-section-list-actions.ts::useSectionListActions (calls, medium)
 - <- src/components/editor/panels/sections/use-section-selection.ts::useSectionSelection (calls, medium)
+- <- src/components/editor/panels/sections/use-sections-dnd.ts::dropTarget (calls, medium)
+- <- src/components/editor/panels/sections/use-sections-dnd.ts::useSectionsDnd (calls, medium)
 - <- src/components/editor/panels/sections/use-sections-list.ts::useSectionsList (calls, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx::SectionsPanel (calls, medium)
 - <- src/components/editor/shared/LinkTargetField.tsx::LinkTargetField (calls, medium)
@@ -91,6 +93,7 @@
 - <- src/components/editor/panels/sections/section-list-grouping.ts (imports, medium)
 - <- src/components/editor/panels/sections/use-section-list-actions.ts (imports, medium)
 - <- src/components/editor/panels/sections/use-section-selection.ts (imports, medium)
+- <- src/components/editor/panels/sections/use-sections-dnd.ts (imports, medium)
 - <- src/components/editor/panels/sections/use-sections-list.ts (imports, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx (imports, medium)
 - <- src/components/editor/shared/LinkTargetField.tsx (imports, medium)
@@ -134,6 +137,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/editor/panels/sections/__tests__/use-sections-dnd.test.tsx
 - src/lib/__tests__/page-nodes.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
