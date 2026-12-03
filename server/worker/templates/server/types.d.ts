@@ -430,6 +430,8 @@ export interface TicketOrderSummary {
   email_sent: boolean;
   /** The language the buyer ordered in ("" = unknown: an older order). */
   language?: string;
+  /** A free pass given from the editor (its email says so). */
+  free_pass?: boolean;
   tickets: TicketSummaryTicket[];
 }
 

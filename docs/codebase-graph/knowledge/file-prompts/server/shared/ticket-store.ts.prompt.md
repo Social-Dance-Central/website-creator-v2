@@ -69,6 +69,8 @@
 - <- src/components/editor/section-editors/TicketPromoCodes.tsx::TicketPromoCodes (calls, medium)
 - <- src/components/editor/section-editors/TicketStoreEditor.tsx::PriceInput (calls, medium)
 - <- src/components/editor/section-editors/TicketStoreEditor.tsx::TicketStoreEditor (calls, medium)
+- <- server/web/routes/tickets.ts (imports, medium)
+- <- server/web/services/ticket-free-passes.ts (imports, medium)
 - <- server/web/services/turso-platform.ts (imports, medium)
 - <- server/worker/services/ticket-stores.ts (imports, medium)
 - <- server/worker/services/webapp-generator.ts (imports, medium)
@@ -76,8 +78,10 @@
 - <- server/worker/templates/ticket-email-preview.ts (imports, medium)
 - <- server/worker/templates/ticket-server-code.ts (imports, medium)
 - <- src/components/editor/panels/advanced/ticket-store-group.tsx (imports, medium)
+- <- src/components/editor/section-editors/TicketFreePasses.tsx (imports, medium)
 - <- src/components/editor/section-editors/TicketPromoCodes.tsx (imports, medium)
 - <- src/components/editor/section-editors/TicketStoreEditor.tsx (imports, medium)
+- <- src/lib/editor/ticket-free-passes.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

@@ -6,7 +6,7 @@
   "path": "server/web/routes/tickets.ts",
   "purpose": "Ticket store editor routes: POST /api/v1/tickets/database {pageId, rotate?} (admin-only + ownership + rate limit) creates the site's own Turso database and a full-access token via the Turso Platform API (returned once, no-store, never stored/logged); POST /api/v1/tickets/email-preview {pageId, page, section} (any page editor, rate limited) renders the ticket email exactly as the published site sends it for the section's current settings.",
   "confidence": "heuristic",
-  "reviewed_hash": "e5b94b524eaa",
+  "reviewed_hash": "a7acfcbaf188",
   "symbols": {
     "onTicketDatabase": {
       "purpose": "Runs one promo-code request with the Turso Platform config; 503 when the editor has no Turso env, TursoPlatformError status (404/400) or 502 otherwise, no-store.",
@@ -22,6 +22,18 @@
     },
     "POST /api/v1/tickets/email-preview": {
       "purpose": "Any editor of pageId: builds the section's store config (ticketStoreConfigOf, direct mode) from the posted content + page branding and returns { subject, html } from renderTicketEmailPreview; 422 when the section can't sell (no valid pass).",
+      "confidence": "verified"
+    },
+    "POST /api/v1/tickets/free-passes": {
+      "purpose": "Any editor of pageId: gives ≤25 free passes (pass id, name, email, role) with the store built from the sent section + page fields in the editor's language (422 when it can't sell); one result per person (number, emailed).",
+      "confidence": "verified"
+    },
+    "POST /api/v1/tickets/free-passes/list": {
+      "purpose": "Any editor of pageId: the section's given free passes (number, holder, pass, role, status, emailed), newest first.",
+      "confidence": "verified"
+    },
+    "POST /api/v1/tickets/free-passes/void": {
+      "purpose": "Any editor of pageId: cancels a free pass (its ticket becomes void); 404 when already cancelled or not a free pass.",
       "confidence": "verified"
     },
     "POST /api/v1/tickets/promo-codes": {
@@ -43,7 +55,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/tickets.ts" language="ts" blast_radius="medium" current_hash="e5b94b524eaa" review_status="verified">
+<file_context path="server/web/routes/tickets.ts" language="ts" blast_radius="medium" current_hash="a7acfcbaf188" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -65,6 +77,9 @@
 - -> server/web/middleware/rate-limit.ts (calls, high)
 - -> server/web/middleware/validate.ts::validated (calls, high)
 - -> server/shared/logger.ts::getLogger (calls, medium)
+- -> server/web/services/ticket-free-passes.ts::issueFreePasses (calls, medium)
+- -> server/web/services/ticket-free-passes.ts::listFreePasses (calls, medium)
+- -> server/web/services/ticket-free-passes.ts::voidFreePass (calls, medium)
 - -> server/web/services/ticket-promo-codes.ts::changePromoCode (calls, medium)
 - -> server/web/services/ticket-promo-codes.ts::createPromoCode (calls, medium)
 - -> server/web/services/ticket-promo-codes.ts::listPromoCodes (calls, medium)
@@ -74,12 +89,14 @@
 - -> server/worker/services/ticket-stores.ts::ticketStoreConfigOf (calls, medium)
 - -> server/worker/templates/ticket-email-preview.ts::renderTicketEmailPreview (calls, medium)
 - -> server/shared/logger.ts (imports, medium)
+- -> server/shared/ticket-store.ts (imports, medium)
 - -> server/web/config/env.ts (imports, medium)
 - -> server/web/middleware/auth.ts (imports, medium)
 - -> server/web/middleware/authorize.ts (imports, medium)
 - -> server/web/middleware/json-body.ts (imports, medium)
 - -> server/web/middleware/rate-limit.ts (imports, medium)
 - -> server/web/middleware/validate.ts (imports, medium)
+- -> server/web/services/ticket-free-passes.ts (imports, medium)
 - -> server/web/services/ticket-promo-codes.ts (imports, medium)
 - -> server/web/services/turso-platform.ts (imports, medium)
 - -> server/worker/services/ticket-stores.ts (imports, medium)
@@ -108,6 +125,9 @@
 - POST /api/v1/tickets/promo-codes — Any editor of pageId: makes a promo code (3–32 chars, fixed amount ≥1 per ticket, passIds null = all, optional maxUses/expiresAt) → 201, 409 when it exists.
 - POST /api/v1/tickets/promo-codes/change — Any editor of pageId: pause, resume or delete a promo code; 404 when it no longer exists.
 - POST /api/v1/tickets/email-preview — Any editor of pageId: builds the section's store config (ticketStoreConfigOf, direct mode) from the posted content + page branding and returns { subject, html } from renderTicketEmailPreview; 422 when the section can't sell (no valid pass).
+- POST /api/v1/tickets/free-passes — Any editor of pageId: gives ≤25 free passes (pass id, name, email, role) with the store built from the sent section + page fields in the editor's language (422 when it can't sell); one result per person (number, emailed).
+- POST /api/v1/tickets/free-passes/list — Any editor of pageId: the section's given free passes (number, holder, pass, role, status, emailed), newest first.
+- POST /api/v1/tickets/free-passes/void — Any editor of pageId: cancels a free pass (its ticket becomes void); 404 when already cancelled or not a free pass.
 <!-- AUTO:END endpoints -->
 </endpoints>
 

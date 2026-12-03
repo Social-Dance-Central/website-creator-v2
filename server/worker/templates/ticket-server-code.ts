@@ -2,7 +2,7 @@
  * @file ticket-server-code.ts
  * @description The Ticket store code every published site runs (server.js, from
  * ./server/tickets.mjs), loaded ONCE for the editor's own server: the email renderer (Preview
- * email) and the database helpers the editor uses on a site's ticket database (promo codes)
+ * email) and the database helpers the editor uses on a site's ticket database (promo codes, free passes)
  * — the same text, so the editor and the sites never disagree on a table or a rule. Cut from
  * the assembled template between its TICKETS markers (as the tests do); that block defines
  * functions only, the site's routes come after it.
@@ -58,6 +58,24 @@ export interface TicketServerCode {
     deps: TicketServerDeps,
   ) => Promise<"ok" | "exists" | "error">;
   changeTicketPromoCode: (storeId: string, code: string, action: "pause" | "resume" | "delete", deps: TicketServerDeps) => Promise<boolean>;
+  issueTicketFreePass: (
+    store: TicketStoreServerConfig, input: unknown, language: string, deps: TicketServerDeps,
+  ) => Promise<{ ok: true; number: string; emailed: boolean } | { ok: false; error: string }>;
+  listTicketFreePasses: (storeId: string, deps: TicketServerDeps) => Promise<TicketFreePass[] | null>;
+  voidTicketFreePass: (storeId: string, number: string, deps: TicketServerDeps) => Promise<boolean>;
+}
+
+/** A free pass as the editor lists it. */
+export interface TicketFreePass {
+  number: string;
+  name: string;
+  email: string;
+  passId: string;
+  passName: string;
+  role: string;
+  status: "valid" | "void";
+  createdAt: number;
+  emailed: boolean;
 }
 
 let loaded: TicketServerCode | null = null;
@@ -75,7 +93,10 @@ export function ticketServerCode(): TicketServerCode {
     throw new Error("server.js template: ticket code not found");
   }
   const escapeSource = template.slice(escapeStart, template.indexOf("\n}\n", escapeStart) + 3);
-  const names = ["renderTicketEmail", "ticketPromoCode", "listTicketPromoCodes", "saveTicketPromoCode", "changeTicketPromoCode"];
+  const names = [
+    "renderTicketEmail", "ticketPromoCode", "listTicketPromoCodes", "saveTicketPromoCode", "changeTicketPromoCode",
+    "issueTicketFreePass", "listTicketFreePasses", "voidTicketFreePass",
+  ];
   const source = `${escapeSource}\n${template.slice(readStart, readEnd)}\n${template.slice(start, end)}\nreturn { ${names.join(", ")} };`;
   // eslint-disable-next-line @typescript-eslint/no-implied-eval -- our own server.js template text (a constant), never input
   const load = new Function("createHmac", "timingSafeEqual", "deflateSync", "crc32", source) as (
