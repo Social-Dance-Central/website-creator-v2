@@ -43,7 +43,7 @@ interface Deps {
 interface Ticket { number: string; holder_name: string | null; holder_email: string | null; pass_id: string | null; pass_name: string | null; pass_kind: string | null; dance_role: string | null; status: string }
 interface Summary {
   order_id: string; store_id: string; status: string; buyer_name: string; buyer_email: string;
-  amount_total: number; amount_paid: number | null; currency: string; session_id: string | null; email_sent: boolean; tickets: Ticket[];
+  amount_total: number; amount_paid: number | null; currency: string; session_id: string | null; email_sent: boolean; language?: string; tickets: Ticket[];
 }
 interface Stmt { sql: string; args?: Json[] }
 interface Block {
@@ -62,7 +62,7 @@ interface Block {
   ticketOrderSummary: (orderId: string, deps: Deps) => Promise<Summary | null>;
   verifyStripeSignature: (raw: Buffer, header: unknown, secrets: string, now: number) => boolean;
   handleStripeEvent: (event: Json, stores: Record<string, Store>, deps: Deps) => Promise<number>;
-  renderTicketEmail: (store: Store, summary: Summary, name: string, tickets: Ticket[], qr: (text: string) => boolean[][], forBuyer?: boolean) => { subject: string; html: string; text: string; attachments: Json[] };
+  renderTicketEmail: (store: Store, summary: Summary, name: string, tickets: Ticket[], qr: (text: string) => boolean[][], forBuyer?: boolean, language?: string) => { subject: string; html: string; text: string; attachments: Json[] };
   formatTicketAmount: (cents: number, currency: string) => string;
   qrPng: (modules: boolean[][], scale: number) => Buffer;
   ticketStoreReady: (store: Store | undefined, env: Json) => boolean;
@@ -234,7 +234,7 @@ describe("ticket store: order validation", () => {
   it("builds the items from the baked passes, never the browser's prices", () => {
     const parsed = block.parseTicketOrder(store, { ...order, tickets: [{ ...order.tickets[0], price: 1 }] });
     expect(parsed).toEqual({
-      ok: true, buyerName: "Bea Buyer", buyerEmail: "bea@fest.test", amount: 15000, fees: 0,
+      ok: true, buyerName: "Bea Buyer", buyerEmail: "bea@fest.test", amount: 15000, fees: 0, language: "",
       items: [{ pass_id: "full", pass_name: "Full pass", pass_kind: "Full", unit_amount: 15000, holder_name: "Bea Buyer", holder_email: null, dance_role: "Follower" }],
     });
   });
@@ -461,6 +461,26 @@ describe("ticket store: Stripe webhook", () => {
     expect(await block.ticketAvailability(store, w.deps)).toMatchObject({ full: 1 });
   });
 
+  it("keeps the buyer's page language with the order and sends the emails in it", async () => {
+    const w = fakeWorld();
+    const spanish = { ...store, email: { languages: { es: { subject: "Entradas para {{event}}", body: "Hola {{name}}\n\n{{tickets}}" } } } };
+    await block.startTicketCheckout(spanish, { ...order, language: "es" }, "https://fest.test/", w.deps);
+    expect(w.rows("SELECT language FROM ticket_order_languages")).toEqual([{ language: "es" }]);
+    expect((await block.ticketOrderSummary(ORDER_1, w.deps))?.language).toBe("es");
+    expect(await block.handleStripeEvent(paidEvent("cs_test_1", ORDER_1), { "sec-tickets": spanish }, w.deps)).toBe(200);
+    const mails = w.mails();
+    expect(mails.map((m) => m.subject)).toEqual(["Entradas para Bachata Fest", "Entradas para Bachata Fest"]);
+    expect(String(mails[0]?.html)).toContain("<html lang=\"es\"");
+    expect(String(mails[0]?.html)).toContain("Enseña este código QR en la entrada");
+  });
+
+  it("keeps no language for an order without one (or with a made-up one)", async () => {
+    const w = fakeWorld();
+    await block.startTicketCheckout(store, { ...order, language: "<es>" }, "https://fest.test/", w.deps);
+    expect(w.rows("SELECT count(*) AS n FROM ticket_order_languages")).toEqual([{ n: 0 }]);
+    expect((await block.ticketOrderSummary(ORDER_1, w.deps))?.language).toBe("");
+  });
+
   it("never fulfils with another session than the order's", async () => {
     const w = fakeWorld();
     await block.startTicketCheckout(store, order, "https://fest.test/", w.deps);
@@ -598,6 +618,33 @@ describe("ticket store: the email", () => {
     expect(image).toContain("background-image:linear-gradient(rgba(0,0,0,0.4),rgba(0,0,0,0.4)),url(https://media.example/band.jpg);background-size:cover;background-position:50% 20%;");
     // An image address that could leave the CSS url() is not drawn.
     expect(band({ logoBackground: "#101010", logoBackgroundImage: "https://media.example/a.jpg);background:red" })).not.toContain("url(");
+  });
+
+  it("speaks the buyer's language: its own texts, else the built-in Spanish, else the default text in its language", () => {
+    const es = (email: Record<string, unknown>) => block.renderTicketEmail({ ...store, email }, summary, "Bea", summary.tickets, qr, true, "es");
+    // Nothing custom: the built-in Spanish email.
+    const builtIn = es({});
+    expect(builtIn.subject).toBe("Tus entradas para Bachata Fest");
+    expect(builtIn.html).toContain("¡Gracias por tu compra!");
+    expect(builtIn.html).toContain(">Titular</p>");
+    expect(builtIn.html).toContain("2 entradas &middot; pagado");
+    expect(builtIn.text).toContain("Enseña el código QR en la entrada.");
+    // The organizer's Spanish texts, event name, dates and place.
+    const own = es({ subject: "Your tickets", body: "Hi {{name}}", when: "27 – 29 Nov 2026",
+      languages: { es: { subject: "Entradas {{event}}", body: "Hola {{name}}", event: "Fiesta", when: "27 – 29 nov 2026", where: "Sala X, Madrid" } } });
+    expect(own.subject).toBe("Entradas Fiesta");
+    expect(own.html).toContain("Hola Bea");
+    expect(own.html).toContain("27 – 29 nov 2026");
+    expect(own.html).toContain("Sala X, Madrid");
+    // A custom English text and no Spanish one: the English text with English words (never mixed).
+    const fallback = es({ subject: "Your tickets", body: "Hi {{name}}" });
+    expect(fallback.subject).toBe("Your tickets");
+    expect(fallback.html).toContain("<html lang=\"en\"");
+    expect(fallback.html).toContain(">Ticket holder</p>");
+    // A Spanish site's default language is Spanish: no translation needed.
+    expect(block.renderTicketEmail({ ...store, email: { defaultLanguage: "es" } }, summary, "Bea", summary.tickets, qr).subject).toBe("Tus entradas para Bachata Fest");
+    // Any other language gets English words.
+    expect(block.renderTicketEmail(store, summary, "Bea", summary.tickets, qr, true, "fr").html).toContain(">Ticket holder</p>");
   });
 
   it("leaves the order total out of a holder's own email", () => {

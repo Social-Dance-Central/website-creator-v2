@@ -49,10 +49,17 @@ function parseDay(value: unknown): Day | null {
   return month ? { y: match[1] ?? "", m: month, d: String(Number(match[3])) } : null;
 }
 
-/** The site's event dates (hero Start/End date, YYYY-MM-DD…) as printed: "27 – 29 Nov 2026". */
-export function eventDatesLine(start: unknown, end: unknown): string {
-  const a = parseDay(start);
-  const b = parseDay(end);
+const MONTHS_ES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sept", "oct", "nov", "dic"];
+
+/**
+ * The site's event dates (hero Start/End date, YYYY-MM-DD…) as printed: "27 – 29 Nov 2026",
+ * in Spanish "27 – 29 nov 2026"; any other language prints the English months.
+ */
+export function eventDatesLine(start: unknown, end: unknown, language?: string): string {
+  const spanish = (language ?? "").split("-")[0] === "es";
+  const local = (x: Day | null): Day | null => (x && spanish ? { ...x, m: MONTHS_ES[MONTHS.indexOf(x.m)] ?? x.m } : x);
+  const a = local(parseDay(start));
+  const b = local(parseDay(end));
   if (!a) return "";
   const full = (x: Day): string => [x.d, x.m, x.y].join(" ");
   if (!b || (b.y === a.y && b.m === a.m && b.d === a.d)) return full(a);
@@ -74,6 +81,43 @@ function passesOf(raw: unknown): unknown[] {
       soldOut: pass.sold_out === true,
     };
   });
+}
+
+/** The page's default language code ("en" when unset). */
+function defaultLanguageOf(pageData: Rec): string {
+  return typeof pageData.default_language === "string" && pageData.default_language ? pageData.default_language : "en";
+}
+
+/**
+ * Each other language's own ticket email texts, from the section's translation (what the
+ * organizer wrote with the editor in that language) and the page's: subject, body, event name,
+ * dates (in that language's months unless the section prints its own) and place (the section's
+ * translated place, else the page's translated location unless the section prints its own).
+ */
+export function emailLanguageTexts(section: Rec, c: Rec, pageData: Rec): Record<string, Rec> {
+  const defaultLanguage = defaultLanguageOf(pageData);
+  const translations = pageData.translations && typeof pageData.translations === "object" ? (pageData.translations as Record<string, Rec>) : {};
+  const enabled = Array.isArray(pageData.enabled_languages) ? pageData.enabled_languages.filter((l): l is string => typeof l === "string") : [];
+  const id = typeof section.id === "string" ? section.id : "";
+  const baseWhen = ownText(c.ticket_email_dates) || eventDatesLine(pageData.start_date, pageData.end_date, defaultLanguage);
+  const out: Record<string, Rec> = {};
+  for (const language of new Set([...enabled, ...Object.keys(translations)])) {
+    if (language === defaultLanguage) continue;
+    const page = translations[language] && typeof translations[language] === "object" ? translations[language] : {};
+    const sections = page.sections && typeof page.sections === "object" ? (page.sections as Record<string, Rec>) : {};
+    const own = sections[id]?.content && typeof sections[id].content === "object" ? (sections[id].content as Rec) : {};
+    const texts: Rec = {};
+    if (ownText(own.ticket_email_subject)) texts.subject = own.ticket_email_subject;
+    if (ownText(own.ticket_email_body)) texts.body = own.ticket_email_body;
+    if (ownText(own.ticket_event_name)) texts.event = own.ticket_event_name;
+    const when = ownText(own.ticket_email_dates)
+      || (ownText(c.ticket_email_dates) ? "" : eventDatesLine(pageData.start_date, pageData.end_date, language));
+    if (when && when !== baseWhen) texts.when = when;
+    const where = ownText(own.ticket_email_location) || (ownText(c.ticket_email_location) ? "" : ownText(page.location_text));
+    if (where) texts.where = where;
+    if (Object.keys(texts).length) out[language] = texts;
+  }
+  return out;
 }
 
 /** A section's own text override, or "" (then the page's value applies). */
@@ -166,10 +210,12 @@ export function ticketStoreConfigOf(section: Rec, pageData: Rec, siteUrl?: strin
         ? ownText(c.ticket_email_banner_image) || (typeof pageData.seo_image === "string" ? pageData.seo_image : undefined)
         : undefined,
       // The section's own dates/place (one page may sell several events), else the hero's.
-      when: ownText(c.ticket_email_dates) || eventDatesLine(pageData.start_date, pageData.end_date),
+      when: ownText(c.ticket_email_dates) || eventDatesLine(pageData.start_date, pageData.end_date, defaultLanguageOf(pageData)),
       where: ownText(c.ticket_email_location) || pageData.location_text,
       siteUrl,
       font: pageData.font_heading,
+      defaultLanguage: defaultLanguageOf(pageData),
+      languages: emailLanguageTexts(section, c, pageData),
     },
   });
 }

@@ -244,7 +244,7 @@ export default function TicketStoreSection(props: TicketStoreSectionProps) {
     if (problem || isPreview || !publishableKey) return;
     setBusy(true);
     setMessage("");
-    const result = await startTicketCheckout(storeId, checkoutBody(buyer, holders, window.location.pathname));
+    const result = await startTicketCheckout(storeId, checkoutBody(buyer, holders, window.location.pathname, lang));
     if (!result.ok) {
       setBusy(false);
       if (result.error === "sold_out") {

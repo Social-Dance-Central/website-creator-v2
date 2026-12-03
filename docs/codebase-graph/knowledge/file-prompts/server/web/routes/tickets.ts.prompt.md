@@ -6,7 +6,7 @@
   "path": "server/web/routes/tickets.ts",
   "purpose": "Ticket store editor routes: POST /api/v1/tickets/database {pageId, rotate?} (admin-only + ownership + rate limit) creates the site's own Turso database and a full-access token via the Turso Platform API (returned once, no-store, never stored/logged); POST /api/v1/tickets/email-preview {pageId, page, section} (any page editor, rate limited) renders the ticket email exactly as the published site sends it for the section's current settings.",
   "confidence": "heuristic",
-  "reviewed_hash": "18dc03379df7",
+  "reviewed_hash": "813ca620d419",
   "symbols": {
     "POST /api/v1/tickets/database": {
       "purpose": "Admin-only: get-or-create the page's Turso database and mint a token (rotate optional); 503 without Turso env, 502 on Turso errors.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/tickets.ts" language="ts" blast_radius="medium" current_hash="18dc03379df7" review_status="verified">
+<file_context path="server/web/routes/tickets.ts" language="ts" blast_radius="medium" current_hash="813ca620d419" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

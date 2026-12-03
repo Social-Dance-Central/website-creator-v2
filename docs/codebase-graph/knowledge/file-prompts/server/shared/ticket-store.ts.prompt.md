@@ -6,7 +6,7 @@
   "path": "server/shared/ticket-store.ts",
   "purpose": "Ticket store rules shared by editor, export and published section: Stripe key/account guards, price parsing, the pinned Stripe API version + Stripe.js URL, the fixed dance roles (Leader, Follower, RoleRotation: always asked), the recommended booking fee (Stripe card fee + €0.50 per ticket), the Railway secrets list, the default email template, and buildTicketStoreServerConfig (the only path to a server.js TICKET_STORES entry; refuses unsellable stores). Independent of the festival app backend.",
   "confidence": "heuristic",
-  "reviewed_hash": "5c1b9f762c5b",
+  "reviewed_hash": "58725fe7d70b",
   "symbols": {
     "buildTicketStoreServerConfig": {
       "purpose": "Section/plugin settings → the public config server.js bakes per store (passes in cents, capacity, roles, direct|connect money model + fee, email template), or the problems that keep it from selling. Never carries a secret.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/ticket-store.ts" language="ts" blast_radius="high" current_hash="5c1b9f762c5b" review_status="verified">
+<file_context path="server/shared/ticket-store.ts" language="ts" blast_radius="high" current_hash="58725fe7d70b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -39,6 +39,7 @@
 - [fn] ticketDatabaseName (exported) — The Turso database name of a site's Ticket store: one database per site, named after the page id so creating it twice finds the same one. [docstring]
 - [fn] parseTicketDbUrl (exported) — A site's Ticket store database URL as stored on the page (`ticket_db_url`) and baked into server.js: `libsql://<host>.turso.io` (an https URL of the same host is accepted and normalised). [docstring]
 - [fn] recommendedBookingFee (exported) — Recommended booking fee per ticket: Stripe's standard card fee for the currency (EUR/GBP 1.5% + 25/20c, else 2.9% + 30c) plus the platform's 50 cents, grossed up by 1/(1−p) because Stripe also takes its percent of the fee (EUR 1.53% + 77c). [verified]
+- [fn] emailLanguagesOf — The languages' texts as server.js holds them: valid codes only, one-line fields trimmed. [docstring]
 - [fn] isStripePublishableKey (exported) — A Stripe publishable key (`pk_live_…` / `pk_test_…`): the only Stripe key a page may carry. [docstring]
 - [fn] isStripeAccountId (exported) — A Stripe Connect account id (`acct_…`). [docstring]
 - [fn] looksLikeStripeSecret (exported) — Guard for editor fields: true for sk_/rk_ keys pasted where only public values belong. [verified]

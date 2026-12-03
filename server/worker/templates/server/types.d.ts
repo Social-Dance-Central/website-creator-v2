@@ -329,6 +329,10 @@ export interface TicketEmailTemplate {
   siteUrl?: string;
   /** A Google Fonts family for the headings. */
   font?: string;
+  /** The page's default language: the language of the texts above. */
+  defaultLanguage?: string;
+  /** The other languages' own texts, by language code; missing fields = the default's. */
+  languages?: Record<string, { subject?: string; body?: string; event?: string; when?: string; where?: string }>;
 }
 
 /** A Ticket store section as server.js holds it (scaffold.ts `TicketStoreServerConfig`). */
@@ -410,6 +414,8 @@ export interface TicketOrderSummary {
   currency: string;
   session_id: string | null;
   email_sent: boolean;
+  /** The language the buyer ordered in ("" = unknown: an older order). */
+  language?: string;
   tickets: TicketSummaryTicket[];
 }
 

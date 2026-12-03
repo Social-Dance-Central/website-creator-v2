@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/sections/content-group.tsx",
   "purpose": "Builds DetailView's Content PanelGroup (language chip + SectionEditorRegistry).",
   "confidence": "verified",
-  "reviewed_hash": "1f5f5388dff1",
+  "reviewed_hash": "9dd0c9127599",
   "symbols": {
     "buildContentGroup": {
       "purpose": "Builds DetailView's Content PanelGroup: language chip + the per-type SectionEditorRegistry body.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/sections/content-group.tsx" language="tsx" blast_radius="medium" current_hash="1f5f5388dff1" review_status="verified">
+<file_context path="src/components/editor/panels/sections/content-group.tsx" language="tsx" blast_radius="medium" current_hash="9dd0c9127599" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,7 +28,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ticketEmailPageFields — The page fields the ticket email uses (strings only; what the email preview sends). [docstring]
+- [fn] ticketEmailPageFields — The page fields the ticket email uses (strings only; what the email preview sends), in the editor's current language: its code, and the page's translated title and place in it. [docstring]
 - [fn] buildContentGroup (exported) — Builds DetailView's Content PanelGroup: language chip + the per-type SectionEditorRegistry body. [verified]
 <!-- AUTO:END owns -->
 </owns>

@@ -3,9 +3,9 @@
  * Regression for Sentry 157198889: `Object.keys(undefined)` in handleTypeSelect.
  */
 import { describe, it, expect, vi } from "vitest";
-import { renderHook } from "@testing-library/react";
+import { act, renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
-import { EditorLanguageProvider } from "@/contexts/EditorLanguageContext";
+import { EditorLanguageProvider, useEditorLanguage } from "@/contexts/EditorLanguageContext";
 import { createEditorStore } from "@/store/editor-store";
 import type { Page, Section } from "@/types";
 import { useSectionDetailFields } from "../use-section-detail-fields";
@@ -70,5 +70,24 @@ describe("useSectionDetailFields — handleTypeSelect", () => {
     const { result } = setup(section);
     expect(result.current.content).toEqual({});
     expect(() => { result.current.handleTypeSelect("info"); }).not.toThrow();
+  });
+});
+
+describe("useSectionDetailFields — another language", () => {
+  it("shows a field written only in that language (empty in the default)", () => {
+    const section = makeSection({ type: "ticket_store", content: { ticket_event_name: "Fest" } } as Partial<Section>);
+    const page = {
+      ...makePage([section]),
+      translations: { es: { sections: { "sec-1": { content: { ticket_email_body: "Hola {{name}}" } } } } },
+    } as unknown as Page;
+    const store = createEditorStore();
+    store.getState().setPage(page);
+    const wrapper = ({ children }: { children: ReactNode }) => <EditorLanguageProvider>{children}</EditorLanguageProvider>;
+    const { result } = renderHook(
+      () => ({ fields: useSectionDetailFields(section, page, store, vi.fn()), language: useEditorLanguage() }),
+      { wrapper },
+    );
+    act(() => { result.current.language.setLanguage("es"); });
+    expect(result.current.fields.content).toMatchObject({ ticket_event_name: "Fest", ticket_email_body: "Hola {{name}}" });
   });
 });
