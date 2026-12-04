@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/color-contrast.ts" language="ts" blast_radius="medium" current_hash="9c14a0b95228" review_status="verified">
+<file_context path="src/lib/public/color-contrast.ts" language="ts" blast_radius="high" current_hash="9c14a0b95228" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -51,10 +51,12 @@
 - <- src/components/public/CookieConsent.tsx::CookieConsent (calls, medium)
 - <- src/components/public/FooterSection.tsx::FooterSection (calls, medium)
 - <- src/components/public/sections/TicketStoreSection.tsx::TicketStoreSection (calls, medium)
+- <- src/lib/public/theme-vars.ts::buildThemeVars (calls, medium)
 - <- src/components/public/CookieBanner.tsx (imports, medium)
 - <- src/components/public/CookieConsent.tsx (imports, medium)
 - <- src/components/public/FooterSection.tsx (imports, medium)
 - <- src/components/public/sections/TicketStoreSection.tsx (imports, medium)
+- <- src/lib/public/theme-vars.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

@@ -11,7 +11,8 @@ import { useCallback, useEffect, useState, type SyntheticEvent } from "react";
 import { Trash2, UserPlus } from "lucide-react";
 import type { OrganizerApi, OrganizerRole, TeamMember } from "@/lib/public/organizer-api";
 import { ErrorNotice } from "./ErrorNotice";
-import { inputClass, primaryButton, selectChevron, useManageText } from "./manage-ui";
+import { inputClass, primaryButton, selectClass, useManageText } from "./manage-ui";
+import { ThemedSelect } from "@/components/public/ThemedSelect";
 
 export function TeamPanel({ api, me }: { api: OrganizerApi; me: string }) {
   const text = useManageText();
@@ -54,18 +55,19 @@ export function TeamPanel({ api, me }: { api: OrganizerApi; me: string }) {
   };
 
   const roleSelect = (value: OrganizerRole, onChange: (r: OrganizerRole) => void, label: string) => (
-    <select
+    <ThemedSelect
       value={value}
-      onChange={(e) => { onChange(e.target.value as OrganizerRole); }}
+      onChange={(v) => { onChange(v as OrganizerRole); }}
       aria-label={label}
-      className={`w-44 shrink-0 rounded-xl border border-border bg-card py-2.5 pl-3 pr-9 text-base text-card-foreground outline-none focus:ring-2 focus:ring-primary bg-[right_0.6rem_center] bg-[length:0.7rem] ${selectChevron}`}
+      className={`${selectClass} w-44 shrink-0`}
       disabled={busy}
-    >
-      <option value="admin">{text("roleAdmin")}</option>
-      <option value="door">{text("roleDoor")}</option>
-      <option value="score">{text("roleScore")}</option>
-      <option value="door_score">{text("roleDoorScore")}</option>
-    </select>
+      options={[
+        { value: "admin", label: text("roleAdmin") },
+        { value: "door", label: text("roleDoor") },
+        { value: "score", label: text("roleScore") },
+        { value: "door_score", label: text("roleDoorScore") },
+      ]}
+    />
   );
 
   return (

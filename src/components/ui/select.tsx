@@ -77,7 +77,8 @@ function SelectTrigger({
   children,
   ...props
 }: SelectPrimitive.Trigger.Props & {
-  size?: "sm" | "default"
+  /** "auto": no built-in height, the caller's classes size it (public ThemedSelect). */
+  size?: "sm" | "default" | "auto"
 }) {
   return (
     <SelectPrimitive.Trigger

@@ -1,4 +1,5 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
+import { chooseThemedOption } from "@/test/themed-select";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import TicketStoreSection from "../TicketStoreSection";
@@ -79,7 +80,7 @@ function renderStore(props: Partial<Parameters<typeof TicketStoreSection>[0]> = 
 async function fillOneTicket() {
   await userEvent.click(await screen.findByRole("button", { name: "Add one Full pass" }));
   await userEvent.type(screen.getByLabelText("Full name"), "Bea Buyer");
-  await userEvent.selectOptions(screen.getByLabelText("Dance role"), "Follower");
+  await chooseThemedOption(userEvent, screen.getByLabelText("Dance role"), "Follower");
   await userEvent.type(screen.getByLabelText("Your name"), "Bea Buyer");
   await userEvent.type(screen.getByLabelText("Email for your tickets"), "bea@fest.test");
 }
@@ -136,7 +137,7 @@ describe("TicketStoreSection", () => {
     expect(screen.queryByLabelText(label)).not.toBeInTheDocument();
 
     await userEvent.type(screen.getByLabelText("Full name"), "Bea Buyer");
-    await userEvent.selectOptions(screen.getByLabelText("Dance role"), "Follower");
+    await chooseThemedOption(userEvent, screen.getByLabelText("Dance role"), "Follower");
     await userEvent.type(screen.getByLabelText("Your name"), "Bea Buyer");
     await userEvent.type(screen.getByLabelText("Email for your tickets"), "bea@fest.test");
     await userEvent.click(screen.getByRole("button", { name: "Pay €150.00" }));
@@ -201,8 +202,8 @@ describe("TicketStoreSection", () => {
 
     await userEvent.type(screen.getAllByLabelText("Full name")[0]!, "Bea Buyer");
     await userEvent.type(screen.getAllByLabelText("Full name")[1]!, "Fred Friend");
-    await userEvent.selectOptions(screen.getAllByLabelText("Dance role")[0]!, "Follower");
-    await userEvent.selectOptions(screen.getAllByLabelText("Dance role")[1]!, "Leader");
+    await chooseThemedOption(userEvent, screen.getAllByLabelText("Dance role")[0]!, "Follower");
+    await chooseThemedOption(userEvent, screen.getAllByLabelText("Dance role")[1]!, "Leader");
     await userEvent.type(screen.getByLabelText("Your name"), "Bea Buyer");
     await userEvent.type(screen.getByLabelText("Email for your tickets"), "bea@fest.test");
     await userEvent.click(screen.getByRole("button", { name: "Pay €170.00" }));
@@ -235,8 +236,8 @@ describe("TicketStoreSection", () => {
     await userEvent.type(names[0]!, "Bea Buyer");
     await userEvent.type(names[1]!, "Fred Friend");
     const roles = screen.getAllByLabelText("Dance role");
-    await userEvent.selectOptions(roles[0]!, "Follower");
-    await userEvent.selectOptions(roles[1]!, "Leader");
+    await chooseThemedOption(userEvent, roles[0]!, "Follower");
+    await chooseThemedOption(userEvent, roles[1]!, "Leader");
     await userEvent.type(screen.getAllByLabelText("Their email (optional, they get this ticket too)")[1]!, "fred@fest.test");
     await userEvent.click(screen.getByRole("button", { name: "Pay €190.00" }));
 
@@ -478,7 +479,7 @@ describe("TicketStoreSection", () => {
     renderStore({ account: "acct_1Festival" });
     await userEvent.click(screen.getByRole("button", { name: "Add one Party pass" }));
     await userEvent.type(screen.getByLabelText("Full name"), "Bea");
-    await userEvent.selectOptions(screen.getByLabelText("Dance role"), "RoleRotation");
+    await chooseThemedOption(userEvent, screen.getByLabelText("Dance role"), "RoleRotation");
     await userEvent.type(screen.getByLabelText("Your name"), "Bea");
     await userEvent.type(screen.getByLabelText("Email for your tickets"), "bea@fest.test");
     await userEvent.click(screen.getByRole("button", { name: "Pay €40.00" }));
@@ -491,7 +492,7 @@ describe("TicketStoreSection", () => {
     renderStore({ account: "acct_1Festival", publishableKey: undefined });
     await userEvent.click(screen.getByRole("button", { name: "Add one Party pass" }));
     await userEvent.type(screen.getByLabelText("Full name"), "Bea");
-    await userEvent.selectOptions(screen.getByLabelText("Dance role"), "Leader");
+    await chooseThemedOption(userEvent, screen.getByLabelText("Dance role"), "Leader");
     await userEvent.type(screen.getByLabelText("Your name"), "Bea");
     await userEvent.type(screen.getByLabelText("Email for your tickets"), "bea@fest.test");
     await userEvent.click(screen.getByRole("button", { name: "Pay €40.00" }));
@@ -504,7 +505,7 @@ describe("TicketStoreSection", () => {
     renderStore();
     await userEvent.click(screen.getByRole("button", { name: "Add one Full pass" }));
     await userEvent.type(screen.getByLabelText("Full name"), "Bea");
-    await userEvent.selectOptions(screen.getByLabelText("Dance role"), "Leader");
+    await chooseThemedOption(userEvent, screen.getByLabelText("Dance role"), "Leader");
     await userEvent.type(screen.getByLabelText("Your name"), "Bea");
     await userEvent.type(screen.getByLabelText("Email for your tickets"), "bea@fest.test");
     await userEvent.click(screen.getByRole("button", { name: "Pay €150.00" }));
@@ -543,10 +544,14 @@ describe("TicketStoreSection", () => {
     fakeStripe();
     renderStore();
     await userEvent.click(screen.getByRole("button", { name: "Add one Party pass" }));
-    const role = screen.getByLabelText<HTMLSelectElement>("Dance role");
-    expect([...role.options].map((o) => [o.value, o.textContent])).toEqual([
-      ["", "Choose…"], ["Leader", "Leader"], ["Follower", "Follower"], ["RoleRotation", "RoleRotation"],
+    // The page draws the dropdown itself (a native list was light on dark sites in Firefox).
+    const role = screen.getByRole("combobox", { name: "Dance role" });
+    expect(role).toHaveTextContent("Choose…");
+    await userEvent.click(role);
+    expect(within(await screen.findByRole("listbox")).getAllByRole("option").map((o) => o.textContent)).toEqual([
+      "Leader", "Follower", "RoleRotation",
     ]);
+    await userEvent.keyboard("{Escape}");
     await userEvent.type(screen.getByLabelText("Full name"), "Bea");
     await userEvent.type(screen.getByLabelText("Your name"), "Bea");
     await userEvent.type(screen.getByLabelText("Email for your tickets"), "bea@fest.test");

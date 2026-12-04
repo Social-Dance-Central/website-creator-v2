@@ -18,6 +18,7 @@
 <covers>
 <!-- AUTO:BEGIN covers -->
 - src/components/public/sections/TicketStoreSection.tsx
+- src/test/themed-select.ts
 <!-- AUTO:END covers -->
 </covers>
 

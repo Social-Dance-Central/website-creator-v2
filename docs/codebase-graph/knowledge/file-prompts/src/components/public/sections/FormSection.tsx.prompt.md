@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/FormSection.tsx",
   "purpose": "Submit public form values by saved page and section identity.",
   "confidence": "verified",
-  "reviewed_hash": "8909f18c1d29",
+  "reviewed_hash": "e7027d8f6630",
   "symbols": {
     "cls": {
       "purpose": "Joins truthy class strings into a single className string.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/FormSection.tsx" language="tsx" blast_radius="medium" current_hash="8909f18c1d29" review_status="verified">
+<file_context path="src/components/public/sections/FormSection.tsx" language="tsx" blast_radius="medium" current_hash="e7027d8f6630" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -41,15 +41,11 @@
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/public/PreviewDocumentContext.tsx::usePreviewDocument (calls, medium)
 - -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
+- -> src/components/public/ThemedSelect.tsx::ThemedSelect (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/checkbox.tsx::Checkbox (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
 - -> src/components/ui/label.tsx::Label (calls, medium)
-- -> src/components/ui/select.tsx::Select (calls, medium)
-- -> src/components/ui/select.tsx::SelectContent (calls, medium)
-- -> src/components/ui/select.tsx::SelectItem (calls, medium)
-- -> src/components/ui/select.tsx::SelectTrigger (calls, medium)
-- -> src/components/ui/select.tsx::SelectValue (calls, medium)
 - -> src/components/ui/textarea.tsx::Textarea (calls, medium)
 - -> src/lib/public/analytics.ts::track (calls, medium)
 - -> src/lib/public/timeout-signal.ts (calls, medium)
@@ -58,11 +54,11 @@
 - -> src/lib/public/ui-strings.ts::tf (calls, medium)
 - -> src/components/public/PreviewDocumentContext.tsx (imports, medium)
 - -> src/components/public/PublicLanguageContext.tsx (imports, medium)
+- -> src/components/public/ThemedSelect.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/checkbox.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/label.tsx (imports, medium)
-- -> src/components/ui/select.tsx (imports, medium)
 - -> src/components/ui/textarea.tsx (imports, medium)
 - -> src/lib/public/analytics.ts (imports, medium)
 - -> src/lib/public/section-items.ts (imports, medium)

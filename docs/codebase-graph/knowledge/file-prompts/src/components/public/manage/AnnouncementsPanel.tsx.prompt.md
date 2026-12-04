@@ -6,7 +6,7 @@
   "path": "src/components/public/manage/AnnouncementsPanel.tsx",
   "purpose": "Admin-only /manage Announcements tab: compose, schedule, send, edit and delete festival push announcements, reusing the editor's OrganizerApi.",
   "confidence": "verified",
-  "reviewed_hash": "5d11b0578f3f",
+  "reviewed_hash": "baf32f984003",
   "symbols": {
     "AnnouncementRow": {
       "purpose": "One announcement card (kind/house badge, title, body, status) with the shared two-tap delete confirm, plus an Edit button on editable (scheduled) rows; used by both the Scheduled and History lists.",
@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/AnnouncementsPanel.tsx" language="tsx" blast_radius="medium" current_hash="5d11b0578f3f" review_status="verified">
+<file_context path="src/components/public/manage/AnnouncementsPanel.tsx" language="tsx" blast_radius="medium" current_hash="baf32f984003" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -70,12 +70,14 @@ Ports the website editor's Notifications composer (src/components/editor/panels/
 - -> src/components/public/manage/ErrorNotice.tsx::ErrorNotice (calls, medium)
 - -> src/components/public/manage/manage-ui.ts::useManageText (calls, medium)
 - -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
+- -> src/components/public/ThemedSelect.tsx::ThemedSelect (calls, medium)
 - -> src/lib/public/organizer-api.ts (calls, medium)
 - -> src/lib/utils.ts::pad2 (calls, medium)
 - -> server/shared/announcement-kinds.ts (imports, medium)
 - -> src/components/public/manage/ErrorNotice.tsx (imports, medium)
 - -> src/components/public/manage/manage-ui.ts (imports, medium)
 - -> src/components/public/PublicLanguageContext.tsx (imports, medium)
+- -> src/components/public/ThemedSelect.tsx (imports, medium)
 - -> src/lib/public/organizer-api.ts (imports, medium)
 - -> src/lib/public/schedule.ts (imports, medium)
 - -> src/lib/utils.ts (imports, medium)

@@ -3,6 +3,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import StoreSection from "../StoreSection";
 import { basketStorageKey, toStoreCurrency, type StoreProduct } from "@/lib/public/store";
+import { chooseThemedOption } from "@/test/themed-select";
 
 const SHOP = "https://therolerotationstore.com";
 const image = (name: string) => ({ src: `${SHOP}/${name}.jpg`, thumb: `${SHOP}/${name}-300.jpg`, alt: "" });
@@ -61,10 +62,12 @@ describe("StoreSection", () => {
     const dialog = screen.getByRole("dialog");
     const add = within(dialog).getByRole("button", { name: "Add to basket" });
     expect(add).toBeDisabled();
-    await user.selectOptions(within(dialog).getByLabelText("Colour"), "Black");
+    await chooseThemedOption(user, within(dialog).getByLabelText("Colour"), "Black");
     // M is sold out in black.
-    expect(within(dialog).getByRole("option", { name: "M — Sold out" })).toBeDisabled();
-    await user.selectOptions(within(dialog).getByLabelText("Size"), "S");
+    await user.click(within(dialog).getByLabelText("Size"));
+    expect(within(await screen.findByRole("listbox")).getByRole("option", { name: "M — Sold out" })).toHaveAttribute("aria-disabled", "true");
+    await user.keyboard("{Escape}");
+    await chooseThemedOption(user, within(dialog).getByLabelText("Size"), "S");
     const quantity = within(dialog).getByLabelText("Quantity");
     await user.clear(quantity);
     await user.type(quantity, "2");

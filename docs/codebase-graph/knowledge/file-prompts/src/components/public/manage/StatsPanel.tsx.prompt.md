@@ -6,7 +6,7 @@
   "path": "src/components/public/manage/StatsPanel.tsx",
   "purpose": "The admin 'Stats' tab on /manage: roster overview computed on the phone, live per-option poll/quiz tallies (poll_vote_counts) and the anonymous free-text answers per question (pool_text_answer_list), both refreshed every 10 s; it also loads survey reports (30s) for the Surveys block (SurveyResults).",
   "confidence": "heuristic",
-  "reviewed_hash": "40a54ad1c933",
+  "reviewed_hash": "b242351748d3",
   "symbols": {
     "StatCard": {
       "purpose": "A titled card wrapping a divided list of StatRow rows.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/StatsPanel.tsx" language="tsx" blast_radius="medium" current_hash="40a54ad1c933" review_status="verified">
+<file_context path="src/components/public/manage/StatsPanel.tsx" language="tsx" blast_radius="medium" current_hash="b242351748d3" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -49,11 +49,13 @@
 - -> src/components/public/manage/manage-ui.ts::computeManageStats (calls, medium)
 - -> src/components/public/manage/manage-ui.ts::useManageText (calls, medium)
 - -> src/components/public/manage/SurveyResults.tsx::SurveyResults (calls, medium)
+- -> src/components/public/ThemedSelect.tsx::ThemedSelect (calls, medium)
 - -> src/lib/public/organizer-api.ts (calls, medium)
 - -> src/components/public/account/account-ui.ts (imports, medium)
 - -> src/components/public/manage/manage-ui.ts (imports, medium)
 - -> src/components/public/manage/PersonPass.tsx (imports, medium)
 - -> src/components/public/manage/SurveyResults.tsx (imports, medium)
+- -> src/components/public/ThemedSelect.tsx (imports, medium)
 - -> src/lib/public/organizer-api.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

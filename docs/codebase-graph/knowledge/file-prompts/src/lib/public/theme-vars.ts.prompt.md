@@ -6,7 +6,7 @@
   "path": "src/lib/public/theme-vars.ts",
   "purpose": "Build the full set of CSS custom properties (--background, --primary, etc.) from EffectiveColors for the three public renderers.",
   "confidence": "verified",
-  "reviewed_hash": "57394a93778b",
+  "reviewed_hash": "516c901253b0",
   "symbols": {
     "buildThemeVars": {
       "purpose": "Map EffectiveColors + border/shadow/heading-font opts to a CSSProperties object of CSS custom properties.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/theme-vars.ts" language="ts" blast_radius="medium" current_hash="57394a93778b" review_status="verified">
+<file_context path="src/lib/public/theme-vars.ts" language="ts" blast_radius="medium" current_hash="516c901253b0" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -36,7 +36,9 @@ Single source for all --* CSS custom property names consumed by index.css, Tailw
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/lib/colors.ts::toCSS (calls, medium)
+- -> src/lib/public/color-contrast.ts::isDarkColor (calls, medium)
 - -> src/lib/colors.ts (imports, medium)
+- -> src/lib/public/color-contrast.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

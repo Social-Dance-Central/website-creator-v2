@@ -15,6 +15,7 @@ import { OrganizerApiError, type Attendee, type OrganizerApi, type Ticket } from
 import { parseWristbandScan } from "@/lib/public/wristband-id";
 import { ErrorNotice } from "./ErrorNotice";
 import { autoPassTicketId, ghostButton, inputClass, personTicketCategory, primaryButton, selectClass, useManageText, type PassChoice } from "./manage-ui";
+import { ThemedSelect } from "@/components/public/ThemedSelect";
 
 export function AttendeeForm({
   api,
@@ -175,21 +176,13 @@ export function AttendeeForm({
       {hasPass && (
         <label className="block text-sm font-medium" htmlFor="att-pass">
           {text("pass")}
-          <select
+          <ThemedSelect
             id="att-pass"
             value={pass}
-            onChange={(e) => {
-              setPass(e.target.value);
-            }}
+            onChange={setPass}
             className={`${selectClass} mt-1 font-normal`}
-          >
-            <option value="">{text("noPass")}</option>
-            {passes.map((choice) => (
-              <option key={choice.label} value={choice.label}>
-                {choice.label}
-              </option>
-            ))}
-          </select>
+            options={[{ value: "", label: text("noPass") }, ...passes.map((choice) => ({ value: choice.label, label: choice.label }))]}
+          />
         </label>
       )}
       {adding &&
@@ -202,42 +195,29 @@ export function AttendeeForm({
       {hasTeam && (
         <label className="block text-sm font-medium" htmlFor="att-team">
           {text("team")}
-          <select
+          <ThemedSelect
             id="att-team"
             value={team}
-            onChange={(e) => {
-              setTeam(e.target.value);
-            }}
+            onChange={setTeam}
             className={`${selectClass} mt-1 font-normal`}
-          >
-            <option value="">{text("noTeam")}</option>
-            {teamChoices.map((choice) => (
-              <option key={choice} value={choice}>
-                {choice}
-              </option>
-            ))}
-          </select>
+            options={[{ value: "", label: text("noTeam") }, ...teamChoices.map((choice) => ({ value: choice, label: choice }))]}
+          />
         </label>
       )}
       {hasTeam && (
         <label className="block text-sm font-medium" htmlFor="att-role">
           {text("danceRole")}
-          <select
+          <ThemedSelect
             id="att-role"
             value={role}
-            onChange={(e) => {
-              setRole(e.target.value);
-            }}
+            onChange={setRole}
             className={`${selectClass} mt-1 font-normal`}
-          >
-            <option value="">{text("noRole")}</option>
-            {roleOptions.map((choice) => (
-              <option key={choice.value} value={choice.value}>
-                {choice.label}
-              </option>
-            ))}
-            {extraRole && <option value={extraRole}>{extraRole}</option>}
-          </select>
+            options={[
+              { value: "", label: text("noRole") },
+              ...roleOptions.map((choice) => ({ value: choice.value, label: choice.label })),
+              ...(extraRole ? [{ value: extraRole, label: extraRole }] : []),
+            ]}
+          />
         </label>
       )}
       {hasGivenTo && field("att-given-to", text("givenToField"), givenTo, setGivenTo, { type: "email", inputMode: "email", autoComplete: "off" })}

@@ -6,7 +6,7 @@
   "path": "src/components/public/manage/manage-ui.ts",
   "purpose": "Shared bits of the /manage screens: control classes, the site-language translator, the person search (incl. codes and tickets), pass kinds (Artist / Quest Dancer / Staff tickets count as a full pass), the admin attendee-list filters, shared ticket emails, subtitles and formatRef.",
   "confidence": "verified",
-  "reviewed_hash": "1a7eca47a180",
+  "reviewed_hash": "7ad723549052",
   "symbols": {
     "allPassKinds": {
       "purpose": "Every distinct valid pass kind across all tickets, most people first, for the attendee-list pass-kind filter dropdown.",
@@ -34,6 +34,10 @@
     },
     "CategoryFilter": {
       "purpose": "A pass-category filter value: 'all' or a TicketCategory.",
+      "confidence": "verified"
+    },
+    "compactSelectClass": {
+      "purpose": "Compact ThemedSelect trigger classes for toolbar filters (attendee list, stats house filter).",
       "confidence": "verified"
     },
     "computeManageStats": {
@@ -96,12 +100,8 @@
       "purpose": "A dance-role filter value: 'all', a DanceRoleBucket, or 'unset' for no role.",
       "confidence": "verified"
     },
-    "selectChevron": {
-      "purpose": "Tailwind classes that drop a native <select>'s browser chrome (appearance-none) and draw a themed currentColor chevron.",
-      "confidence": "verified"
-    },
     "selectClass": {
-      "purpose": "Tailwind classes of a full-width themed <select>: like inputClass but appearance-none with its own chevron.",
+      "purpose": "The staff app's full-width ThemedSelect trigger classes (matches inputClass).",
       "confidence": "verified"
     },
     "sharedTicketEmails": {
@@ -131,7 +131,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/manage-ui.ts" language="ts" blast_radius="high" current_hash="1a7eca47a180" review_status="verified">
+<file_context path="src/components/public/manage/manage-ui.ts" language="ts" blast_radius="high" current_hash="7ad723549052" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

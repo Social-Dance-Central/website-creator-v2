@@ -33,6 +33,7 @@ import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext
 import { pad2 } from "@/lib/utils";
 import { ErrorNotice } from "./ErrorNotice";
 import { ghostButton, inputClass, primaryButton, selectClass, useManageText, type ManageText } from "./manage-ui";
+import { ThemedSelect } from "@/components/public/ThemedSelect";
 
 /** The app server's dispatch / prune calls fan out to every subscriber: give them a minute. */
 const APP_SERVER_CALL_TIMEOUT_MS = 60_000;
@@ -300,17 +301,15 @@ function Compose({ api, state, teams, text, lang, onError, editing, onCancelEdit
       )}
       <label className="flex flex-col gap-1 text-sm font-semibold">
         {text("annType")}
-        <select value={kind} onChange={(e) => { setKind(e.target.value as AnnouncementKind); }} aria-label={text("annType")} className={selectClass}>
-          {kinds.map((k) => <option key={k} value={k}>{text(KIND_TEXT[k])}</option>)}
-        </select>
+        <ThemedSelect value={kind} onChange={(v) => { setKind(v as AnnouncementKind); }} aria-label={text("annType")} className={selectClass}
+          options={kinds.map((k) => ({ value: k, label: text(KIND_TEXT[k]) }))} />
       </label>
       {team && (
         <>
           <label className="flex flex-col gap-1 text-sm font-semibold">
             {text("annHouse")}
-            <select value={team.id} onChange={(e) => { if (e.target.value) setTeamId(e.target.value); }} aria-label={text("annHouse")} className={selectClass}>
-              {teams.map((x) => <option key={x.id} value={x.id}>{houseName(x)}</option>)}
-            </select>
+            <ThemedSelect value={team.id} onChange={(v) => { if (v) setTeamId(v); }} aria-label={text("annHouse")} className={selectClass}
+              options={teams.map((x) => ({ value: x.id, label: houseName(x) }))} />
           </label>
           <label className="flex items-start gap-2 text-sm">
             <input type="checkbox" checked={teamOnly} onChange={(e) => { setTeamOnly(e.target.checked); }} className="mt-1 h-4 w-4 shrink-0" />
@@ -338,10 +337,8 @@ function Compose({ api, state, teams, text, lang, onError, editing, onCancelEdit
       </label>
       <label className="flex flex-col gap-1 text-sm font-semibold">
         {text("annWhen")}
-        <select value={when} onChange={(e) => { setWhen(e.target.value === "later" ? "later" : "now"); }} aria-label={text("annWhen")} className={selectClass}>
-          <option value="now">{text("annNow")}</option>
-          <option value="later">{text("annLater")}</option>
-        </select>
+        <ThemedSelect value={when} onChange={(v) => { setWhen(v === "later" ? "later" : "now"); }} aria-label={text("annWhen")} className={selectClass}
+          options={[{ value: "now", label: text("annNow") }, { value: "later", label: text("annLater") }]} />
       </label>
       {when === "later" && (
         <label className="flex flex-col gap-1 text-sm font-semibold">

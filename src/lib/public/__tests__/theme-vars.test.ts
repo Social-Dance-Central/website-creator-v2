@@ -66,7 +66,31 @@ describe("buildThemeVars", () => {
         "--secondary-foreground", "--accent", "--accent-foreground", "--gradient-end", "--border",
         "--input", "--ring", "--glow-color", "--border-radius-card",
         "--shadow-card-custom", "--primary-color", "--link-color", "--font-heading",
+        // Not a variable: the native-picker scheme (see the color-scheme tests below).
+        "colorScheme",
       ].sort(),
     );
+  });
+});
+
+// Regression (rolerotationacademymadrid.com/brrave ticket form): a native <select>'s
+// open list rendered light over the dark site. macOS and phones ignore `option`
+// colours and only follow `color-scheme`.
+describe("buildThemeVars — color-scheme for native pickers", () => {
+  const scheme = (background: string) =>
+    (buildThemeVars(
+      // eslint-disable-next-line react-hooks/rules-of-hooks
+      useEffectiveColors({ color_background: background } as Partial<Page>),
+      { borderRadius: "12px", shadow: "none", fontHeading: "Inter" },
+    ) as Record<string, string>).colorScheme;
+
+  it("is dark on a dark page background", () => {
+    expect(scheme("#16060b")).toBe("dark");
+    expect(vars.colorScheme).toBe("dark"); // #222222 above
+  });
+
+  it("is light on a light page background", () => {
+    expect(scheme("#ffffff")).toBe("light");
+    expect(scheme("#f5f1ee")).toBe("light");
   });
 });

@@ -6,7 +6,7 @@
   "path": "src/components/public/manage/TeamPanel.tsx",
   "purpose": "Team tab of /manage (admins): add an email as admin, door, score or door + score (schema 29), change roles, remove; the project keeps at least one admin.",
   "confidence": "verified",
-  "reviewed_hash": "776fce05db76",
+  "reviewed_hash": "71e129a9902d",
   "symbols": {
     "TeamPanel": {
       "purpose": "Team list and form over organizer_team / set_organizer / remove_organizer.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/TeamPanel.tsx" language="tsx" blast_radius="medium" current_hash="776fce05db76" review_status="verified">
+<file_context path="src/components/public/manage/TeamPanel.tsx" language="tsx" blast_radius="medium" current_hash="71e129a9902d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -36,9 +36,11 @@
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/public/manage/ErrorNotice.tsx::ErrorNotice (calls, medium)
 - -> src/components/public/manage/manage-ui.ts::useManageText (calls, medium)
+- -> src/components/public/ThemedSelect.tsx::ThemedSelect (calls, medium)
 - -> src/lib/public/organizer-api.ts (calls, medium)
 - -> src/components/public/manage/ErrorNotice.tsx (imports, medium)
 - -> src/components/public/manage/manage-ui.ts (imports, medium)
+- -> src/components/public/ThemedSelect.tsx (imports, medium)
 - -> src/lib/public/organizer-api.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
