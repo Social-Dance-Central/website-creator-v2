@@ -14,9 +14,10 @@
  *
  * Export-safe: imports only the shared ui select and public libs.
  */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
+import { popupSurfaceFor } from "@/lib/public/painted-background";
 
 export interface ThemedSelectOption {
   value: string;
@@ -48,9 +49,9 @@ export interface ThemedSelectProps {
   "aria-describedby"?: string;
 }
 
-/** Item look on the themed card surface (the vendored item uses editor-chrome tokens). */
+/** Item look: the popup's own text colour (the vendored item uses editor-chrome tokens). */
 const ITEM =
-  "cursor-pointer rounded-md px-3 py-2.5 pr-8 text-sm text-card-foreground whitespace-normal focus:bg-foreground/10 focus:text-card-foreground not-data-[variant=destructive]:focus:**:text-card-foreground data-selected:font-semibold";
+  "cursor-pointer rounded-md px-3 py-2.5 pr-8 text-sm text-inherit whitespace-normal focus:bg-[color-mix(in_oklab,var(--ts-fg,var(--foreground))_14%,transparent)] focus:text-inherit not-data-[variant=destructive]:focus:**:text-inherit data-selected:font-semibold";
 
 export function ThemedSelect({
   id,
@@ -71,6 +72,10 @@ export function ThemedSelect({
   // "" is "nothing chosen" (placeholder) unless the list offers "" as a real choice.
   const emptyIsChoice = options.some((o) => o.value === "");
   const anchor = useRef<HTMLSpanElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  // The list wears the colours where its field sits (read on open: the section, not the
+  // theme's card colour, which was green on BRRAVE's red ticket section).
+  const [surface, setSurface] = useState<CSSProperties>({});
   const [container, setContainer] = useState<HTMLElement | undefined>(undefined);
   useEffect(() => {
     setContainer(anchor.current?.closest<HTMLElement>("[data-theme-root]") ?? undefined);
@@ -86,8 +91,10 @@ export function ThemedSelect({
         name={name}
         required={required}
         disabled={disabled}
+        onOpenChange={(open) => { if (open) setSurface(popupSurfaceFor(trigger.current)); }}
       >
         <SelectTrigger
+          ref={trigger}
           id={id}
           size="auto"
           aria-label={ariaLabel}
@@ -105,8 +112,9 @@ export function ThemedSelect({
           container={container}
           alignItemWithTrigger={false}
           aria-label={ariaLabel}
+          style={surface}
           className={cn(
-            "rounded-xl border border-foreground/15 bg-card p-1 text-card-foreground shadow-lg ring-0",
+            "rounded-xl border border-[color-mix(in_oklab,var(--ts-fg,var(--foreground))_20%,transparent)] bg-[var(--ts-bg,var(--card))] p-1 text-[var(--ts-fg,var(--card-foreground))] shadow-lg ring-0 backdrop-blur-xl",
             contentClassName,
           )}
         >

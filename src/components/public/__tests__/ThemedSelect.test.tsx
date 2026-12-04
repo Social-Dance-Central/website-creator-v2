@@ -37,7 +37,11 @@ describe("ThemedSelect", () => {
     const listbox = await screen.findByRole("listbox");
     // Portalled into the themed root (theme variables + fonts), never document.body.
     expect(screen.getByTestId("root")).toContainElement(listbox);
-    expect(listbox.closest('[data-slot="select-content"]')?.className).toContain("bg-card");
+    // It wears the colours where the field sits (--ts-bg/--ts-fg, read on open), the theme's
+    // card colour only as a fallback (it was green on BRRAVE's red ticket section).
+    const popup = listbox.closest<HTMLElement>('[data-slot="select-content"]');
+    expect(popup?.className).toContain("bg-[var(--ts-bg,var(--card))]");
+    expect(popup?.style.getPropertyValue("--ts-fg")).not.toBe("");
     expect(within(listbox).getAllByRole("option").map((o) => o.textContent)).toEqual(["Leader", "Follower", "RoleRotation"]);
   });
 

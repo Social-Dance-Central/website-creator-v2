@@ -96,13 +96,15 @@
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/section-editors/TicketFreePasses.tsx::TicketFreePasses (calls, medium)
 - <- src/components/public/sections/TicketStoreSection.tsx::openCheckoutForm (calls, medium)
-- <- src/components/public/sections/TicketStoreSection.tsx::paintedAt (calls, medium)
 - <- src/components/public/sections/TicketStoreSection.tsx::TicketStoreSection (calls, medium)
 - <- src/lib/editor/ticket-door-list.ts::doorListCsv (calls, medium)
 - <- src/lib/editor/ticket-door-list.ts::doorListPrintHtml (calls, medium)
+- <- src/lib/public/painted-background.ts::isLightText (calls, medium)
+- <- src/lib/public/painted-background.ts::paintedAt (calls, medium)
 - <- src/components/editor/section-editors/TicketFreePasses.tsx (imports, medium)
 - <- src/components/public/sections/TicketStoreSection.tsx (imports, medium)
 - <- src/lib/editor/ticket-door-list.ts (imports, medium)
+- <- src/lib/public/painted-background.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

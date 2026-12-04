@@ -6,7 +6,7 @@
   "path": "src/components/public/ThemedSelect.tsx",
   "purpose": "The public site's and staff app's dropdown (replaces every native <select>): a themed Base UI select whose listbox the page draws itself, portalled into [data-theme-root], so it looks the same in every browser (native lists were light on dark sites in Firefox/macOS).",
   "confidence": "verified",
-  "reviewed_hash": "c89daf2e5c6e",
+  "reviewed_hash": "611dbc1cbed9",
   "symbols": {
     "ThemedSelect": {
       "purpose": "Themed dropdown from a plain options list: \"\" shows the placeholder unless an option's value is \"\" (\"No team\"); trigger is size=\"auto\" so the caller's classes set its height; popup portalled into the closest [data-theme-root] resolved after mount.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/ThemedSelect.tsx" language="tsx" blast_radius="high" current_hash="c89daf2e5c6e" review_status="verified">
+<file_context path="src/components/public/ThemedSelect.tsx" language="tsx" blast_radius="high" current_hash="611dbc1cbed9" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -47,8 +47,10 @@
 - -> src/components/ui/select.tsx::SelectItem (calls, medium)
 - -> src/components/ui/select.tsx::SelectTrigger (calls, medium)
 - -> src/components/ui/select.tsx::SelectValue (calls, medium)
+- -> src/lib/public/painted-background.ts::popupSurfaceFor (calls, medium)
 - -> src/lib/utils.ts::cn (calls, medium)
 - -> src/components/ui/select.tsx (imports, medium)
+- -> src/lib/public/painted-background.ts (imports, medium)
 - -> src/lib/utils.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
