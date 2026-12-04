@@ -91,6 +91,42 @@ describe("TicketStoreSection", () => {
     expect(screen.getByRole("button", { name: "Add one Full pass" })).toBeDisabled();
   });
 
+  it("says the per-order limit only once the buyer reaches it", async () => {
+    fakeServer({ left: { full: null } });
+    renderStore({ maxTickets: 2 });
+    await screen.findByText("Full pass");
+    expect(screen.queryByText("Up to 2 tickets per order")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Add one Full pass" }));
+    expect(screen.queryByText("Up to 2 tickets per order")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Add one Party pass" }));
+    expect(screen.getByText("Up to 2 tickets per order")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Add one Full pass" })).toBeDisabled();
+    await userEvent.click(screen.getByRole("button", { name: "Remove one Party pass" }));
+    expect(screen.queryByText("Up to 2 tickets per order")).not.toBeInTheDocument();
+  });
+
+  it("asks each holder's own email only with two tickets or more, and never sends a hidden one", async () => {
+    const calls = fakeServer({ left: { full: null } });
+    fakeStripe();
+    renderStore();
+    const label = "Their email (optional, they get this ticket too)";
+    await userEvent.click(screen.getByRole("button", { name: "Add one Full pass" }));
+    expect(screen.queryByLabelText(label)).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Add one Party pass" }));
+    expect(screen.getAllByLabelText(label)).toHaveLength(2);
+    await userEvent.type(screen.getAllByLabelText(label)[0]!, "typed@fest.test");
+    await userEvent.click(screen.getByRole("button", { name: "Remove one Party pass" }));
+    expect(screen.queryByLabelText(label)).not.toBeInTheDocument();
+
+    await userEvent.type(screen.getByLabelText("Full name"), "Bea Buyer");
+    await userEvent.selectOptions(screen.getByLabelText("Dance role"), "Follower");
+    await userEvent.type(screen.getByLabelText("Your name"), "Bea Buyer");
+    await userEvent.type(screen.getByLabelText("Email for your tickets"), "bea@fest.test");
+    await userEvent.click(screen.getByRole("button", { name: "Pay €150.00" }));
+    await waitFor(() => { expect(calls.checkout).toHaveLength(1); });
+    expect(JSON.stringify(calls.checkout[0])).not.toContain("typed@fest.test");
+  });
+
   it("gives its icons and Pay button the chosen ticket colour; the theme's without one", async () => {
     fakeServer();
     const { container, unmount } = renderStore({ color: "#e11d48" });
