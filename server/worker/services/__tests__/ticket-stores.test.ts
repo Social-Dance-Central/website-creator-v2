@@ -156,6 +156,14 @@ describe("ticket email look", () => {
     expect(band({ ticket_email_logo_background_type: "image" })?.logoBackgroundImage).toBeUndefined();
   });
 
+  it("bakes the store's Sender email, dropping one that isn't an address", () => {
+    const id = "11111111-1111-4111-8111-111111111111";
+    const from = (value: unknown) => collectTicketStores({ sections: [section(id, { ...content, ticket_email_from_email: value })] })[id]?.email?.fromEmail;
+    expect(from(" Tickets@Fest.test ")).toBe("tickets@fest.test");
+    expect(from("Fest <tickets@fest.test>")).toBeUndefined();
+    expect(from("nope")).toBeUndefined();
+  });
+
   it("uses the section's own email colour over the site's", () => {
     const id = "11111111-1111-4111-8111-111111111111";
     const page = { color_primary: "222 90% 53%" };

@@ -199,6 +199,7 @@ export function ticketStoreConfigOf(section: Rec, pageData: Rec, siteUrl?: strin
       subject: c.ticket_email_subject,
       body: c.ticket_email_body,
       fromName: c.ticket_email_from_name,
+      fromEmail: c.ticket_email_from_email,
       replyTo: c.ticket_email_reply_to,
       // The section's own email colour (pass bands, buttons), else the site's main colour.
       accent: hexColor(c.ticket_email_color) ?? hexColor(pageData.color_primary),

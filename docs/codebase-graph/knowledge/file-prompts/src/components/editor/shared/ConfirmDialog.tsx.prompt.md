@@ -51,9 +51,11 @@
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/notifications/Announcements.tsx::History (calls, medium)
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx::CodeLists (calls, medium)
+- <- src/components/editor/section-editors/TicketFreePasses.tsx::TicketFreePasses (calls, medium)
 - <- src/components/editor/section-editors/TicketPromoCodes.tsx::TicketPromoCodes (calls, medium)
 - <- src/components/editor/panels/notifications/Announcements.tsx (imports, medium)
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx (imports, medium)
+- <- src/components/editor/section-editors/TicketFreePasses.tsx (imports, medium)
 - <- src/components/editor/section-editors/TicketPromoCodes.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

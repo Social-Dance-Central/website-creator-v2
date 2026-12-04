@@ -84,7 +84,7 @@
 - <- server/web/routes/tickets.ts (calls, medium)
 - <- server/web/routes/tickets.ts::onTicketDatabase (calls, medium)
 - <- server/web/services/form-config.ts::loadPublishedFormConfig (calls, medium)
-- …and 60 more — query the graph parts for the full list
+- …and 62 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

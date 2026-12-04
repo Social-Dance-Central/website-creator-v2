@@ -114,6 +114,8 @@ export interface TicketEmailServerConfig {
   subject?: string;
   body?: string;
   fromName?: string;
+  /** The sender address of every ticket email of the store (sales and free passes). */
+  fromEmail?: string;
   replyTo?: string;
   /** #rrggbb: the site's main colour (pass bands, headings). */
   accent?: string;
@@ -336,6 +338,8 @@ export function buildTicketStoreServerConfig(input: {
   if (fromName) email.fromName = fromName;
   const replyTo = typeof e.replyTo === "string" ? e.replyTo.trim().toLowerCase() : "";
   if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(replyTo) && replyTo.length <= 320) email.replyTo = replyTo;
+  const fromEmail = typeof e.fromEmail === "string" ? e.fromEmail.trim().toLowerCase() : "";
+  if (/^[^@\s<>"]+@[^@\s<>"]+\.[^@\s<>"]+$/.test(fromEmail) && fromEmail.length <= 320) email.fromEmail = fromEmail;
   if (typeof e.accent === "string" && /^#[0-9a-fA-F]{6}$/.test(e.accent)) email.accent = e.accent;
   if (typeof e.logoUrl === "string" && /^https:\/\/\S{1,2000}$/.test(e.logoUrl)) email.logoUrl = e.logoUrl;
   if (typeof e.logoBackground === "string" && /^#[0-9a-fA-F]{6}$/.test(e.logoBackground)) email.logoBackground = e.logoBackground;

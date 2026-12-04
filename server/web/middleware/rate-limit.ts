@@ -220,6 +220,17 @@ export const ticketPromoCodesLimiter = rateLimit({
   message: { error: "Promo code rate limit exceeded" },
 });
 
+/** Ticket store "Free passes": give (≤25 a request, each emailed), list, cancel in the site's ticket database. */
+export const ticketFreePassesLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => req.user?.id ?? clientIpKey(req),
+  store: limiterStore(),
+  message: { error: "Free passes rate limit exceeded" },
+});
+
 /** Ticket store "Preview email": renders on the server; generous per account (one render each). */
 export const ticketEmailPreviewLimiter = rateLimit({
   windowMs: 60 * 1000,

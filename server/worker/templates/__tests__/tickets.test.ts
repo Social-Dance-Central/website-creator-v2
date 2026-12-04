@@ -73,6 +73,9 @@ interface Block {
   listTicketPromoCodes: (storeId: string, deps: Deps) => Promise<Json[] | null>;
   saveTicketPromoCode: (storeId: string, input: Json, deps: Deps) => Promise<string>;
   changeTicketPromoCode: (storeId: string, code: string, action: string, deps: Deps) => Promise<boolean>;
+  issueTicketFreePass: (store: Store, input: unknown, language: string, deps: Deps) => Promise<Json>;
+  listTicketFreePasses: (storeId: string, deps: Deps) => Promise<Json[] | null>;
+  voidTicketFreePass: (storeId: string, number: string, deps: Deps) => Promise<boolean>;
 }
 
 // Cut from the assembled server.js (../server/tickets.mjs; escapeHtml: ../server/forms.mjs;
@@ -85,7 +88,7 @@ const escapeSource = template.slice(escapeStart, template.indexOf("\n}\n", escap
 const readCapped = template.slice(template.indexOf("// ---READ_CAPPED_START---"), template.indexOf("// ---READ_CAPPED_END---"));
 // eslint-disable-next-line @typescript-eslint/no-implied-eval -- evaluates our own template source, not input
 const block = new Function("createHmac", "timingSafeEqual", "deflateSync", "crc32",
-  `${escapeSource}\n${readCapped}\n${template.slice(start, end)}\nreturn { ticketPublishableKey, ticketBookingFee, stripeForm, tursoBaseUrl, tursoStmt, tursoExecute, newTicketNumber, parseTicketOrder, ticketApplicationFee, checkoutSessionParams, startTicketCheckout, ticketAvailability, ticketOrderSummary, verifyStripeSignature, handleStripeEvent, renderTicketEmail, formatTicketAmount, qrPng, ticketStoreReady, TICKET_DANCE_ROLES, ticketPromoCode, ticketPromoDiscount, ticketPromoLookup, listTicketPromoCodes, saveTicketPromoCode, changeTicketPromoCode };`,
+  `${escapeSource}\n${readCapped}\n${template.slice(start, end)}\nreturn { ticketPublishableKey, ticketBookingFee, stripeForm, tursoBaseUrl, tursoStmt, tursoExecute, newTicketNumber, parseTicketOrder, ticketApplicationFee, checkoutSessionParams, startTicketCheckout, ticketAvailability, ticketOrderSummary, verifyStripeSignature, handleStripeEvent, renderTicketEmail, formatTicketAmount, qrPng, ticketStoreReady, TICKET_DANCE_ROLES, ticketPromoCode, ticketPromoDiscount, ticketPromoLookup, listTicketPromoCodes, saveTicketPromoCode, changeTicketPromoCode, issueTicketFreePass, listTicketFreePasses, voidTicketFreePass };`,
 )(createHmac, timingSafeEqual, deflateSync, crc32) as Block;
 
 const TURSO = "https://tickets-fest.aws-eu-west-1.turso.io";
@@ -602,6 +605,74 @@ describe("ticket store: promo codes", () => {
     expect(await checkout("once")).toEqual({ status: 400, body: { error: "unknown_promo" } });
     expect(await block.changeTicketPromoCode("sec-tickets", "ONCE", "delete", w.deps)).toBe(true);
     expect(await block.changeTicketPromoCode("sec-tickets", "ONCE", "delete", w.deps)).toBe(false);
+  });
+});
+
+describe("ticket store: free passes", () => {
+  const ana = { pass: "full", name: "Ana Artist", email: "ANA@fest.test", role: "Leader" };
+
+  it("gives a ticket worth 0, emailed once as a free pass, without taking a seat", async () => {
+    const w = fakeWorld();
+    const before = await block.ticketAvailability(store, w.deps);
+    const given = await block.issueTicketFreePass(store, ana, "es", w.deps);
+    expect(given).toMatchObject({ ok: true, emailed: true });
+    expect(String(given.number)).toMatch(/^[0-9A-HJKMNP-TV-Z]{10}$/);
+    expect(w.rows("SELECT status, amount_total, amount_paid, buyer_email FROM ticket_orders")).toEqual([
+      { status: "paid", amount_total: 0, amount_paid: 0, buyer_email: "ana@fest.test" },
+    ]);
+    expect(w.rows("SELECT pass_id, holder_name, dance_role, status FROM tickets")).toEqual([
+      { pass_id: "full", holder_name: "Ana Artist", dance_role: "Leader", status: "valid" },
+    ]);
+    // Extra to capacity: the full pass keeps its seats.
+    expect(await block.ticketAvailability(store, w.deps)).toEqual(before);
+    // One email, in Spanish, saying it is free (never "paid 0.00").
+    const mails = w.mails();
+    expect(mails.map((m) => m.to)).toEqual(["ana@fest.test"]);
+    expect(String(mails[0]?.html)).toContain("1 entrada &middot; invitación");
+    expect(String(mails[0]?.html)).toContain("¡Tienes una invitación!");
+    expect(String(mails[0]?.html)).not.toContain("0.00 EUR");
+    expect(String(mails[0]?.text)).toContain("1 entrada · invitación");
+    expect(await block.listTicketFreePasses("sec-tickets", w.deps)).toEqual([{
+      number: given.number, name: "Ana Artist", email: "ana@fest.test", passId: "full", passName: "Full pass",
+      role: "Leader", status: "valid", createdAt: NOW, emailed: true,
+    }]);
+  });
+
+  it("sends from the store's Sender email, the same address as the sales emails", async () => {
+    const w = fakeWorld();
+    const branded = { ...store, email: { fromEmail: "tickets@fest.test", fromName: "Bachata Fest" } };
+    await block.issueTicketFreePass(branded, ana, "", w.deps);
+    expect(w.mails()[0]?.from).toBe("\"Bachata Fest\" <tickets@fest.test>");
+    // A sale of the same store: the same sender, over the site's RESEND_FROM_EMAIL.
+    await block.startTicketCheckout(branded, order, "https://fest.test/", w.deps);
+    await block.handleStripeEvent(paidEvent("cs_test_1", "00000000-0000-4000-8000-000000000002"), { "sec-tickets": branded }, w.deps);
+    expect(w.mails().slice(1).every((m) => m.from === "\"Bachata Fest\" <tickets@fest.test>")).toBe(true);
+    // No Sender email: the site's RESEND_FROM_EMAIL, as before.
+    const plain = fakeWorld();
+    await block.issueTicketFreePass(store, ana, "", plain.deps);
+    expect(plain.mails()[0]?.from).toBe("tickets@fest.test");
+  });
+
+  it("refuses an unknown pass, a missing name, a bad email or role; any pass works, sold out or not", async () => {
+    const w = fakeWorld();
+    expect(await block.issueTicketFreePass(store, { ...ana, pass: "vip" }, "", w.deps)).toEqual({ ok: false, error: "unknown_pass" });
+    expect(await block.issueTicketFreePass(store, { ...ana, name: " " }, "", w.deps)).toEqual({ ok: false, error: "holder_name" });
+    expect(await block.issueTicketFreePass(store, { ...ana, email: "nope" }, "", w.deps)).toEqual({ ok: false, error: "holder_email" });
+    expect(await block.issueTicketFreePass(store, { ...ana, role: "Both" }, "", w.deps)).toEqual({ ok: false, error: "role" });
+    expect(await block.issueTicketFreePass(store, { ...ana, pass: "closed" }, "", w.deps)).toMatchObject({ ok: true });
+  });
+
+  it("cancels a free pass (void at the door), never a sold ticket", async () => {
+    const w = fakeWorld();
+    const given = await block.issueTicketFreePass(store, ana, "", w.deps);
+    expect(await block.voidTicketFreePass("sec-tickets", String(given.number), w.deps)).toBe(true);
+    expect(await block.voidTicketFreePass("sec-tickets", String(given.number), w.deps)).toBe(false);
+    expect((await block.listTicketFreePasses("sec-tickets", w.deps))?.[0]).toMatchObject({ status: "void" });
+    await block.startTicketCheckout(store, order, "https://fest.test/", w.deps);
+    await block.handleStripeEvent(paidEvent("cs_test_1", "00000000-0000-4000-8000-000000000002"), { "sec-tickets": store }, w.deps);
+    const sold = w.rows("SELECT t.number FROM tickets t WHERE t.order_id NOT IN (SELECT order_id FROM ticket_free_passes)");
+    expect(sold.length).toBeGreaterThan(0);
+    expect(await block.voidTicketFreePass("sec-tickets", String(sold[0]?.number), w.deps)).toBe(false);
   });
 });
 

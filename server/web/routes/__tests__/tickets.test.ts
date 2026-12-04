@@ -4,15 +4,22 @@ import type * as TursoPlatform from "../../services/turso-platform.js";
 
 type TursoPlatformModule = typeof TursoPlatform;
 
-const { envMock, provisionMock, adminMock, doorListMock, promoMock } = vi.hoisted(() => ({
+const { envMock, provisionMock, adminMock, doorListMock, promoMock, freeMock } = vi.hoisted(() => ({
   doorListMock: vi.fn(),
   promoMock: { list: vi.fn(), create: vi.fn(), change: vi.fn() },
+  freeMock: { issue: vi.fn(), list: vi.fn(), void: vi.fn() },
   envMock: { TURSO_PLATFORM_API_TOKEN: "platform-token", TURSO_ORG: "socialdance" } as Record<string, string | undefined>,
   provisionMock: vi.fn(),
   adminMock: { isAdmin: true },
 }));
 
 vi.mock("../../config/env.js", () => ({ env: envMock }));
+vi.mock("../../services/ticket-free-passes.js", () => ({
+  FREE_PASSES_PER_REQUEST: 25,
+  issueFreePasses: freeMock.issue,
+  listFreePasses: freeMock.list,
+  voidFreePass: freeMock.void,
+}));
 vi.mock("../../services/ticket-promo-codes.js", () => ({
   listPromoCodes: promoMock.list,
   createPromoCode: promoMock.create,
@@ -33,6 +40,7 @@ vi.mock("../../middleware/rate-limit.js", () => ({
   ticketDatabaseLimiter: (_req: any, _res: any, next: any) => next(),
   ticketEmailPreviewLimiter: (_req: any, _res: any, next: any) => next(),
   ticketPromoCodesLimiter: (_req: any, _res: any, next: any) => next(),
+  ticketFreePassesLimiter: (_req: any, _res: any, next: any) => next(),
   ticketDoorListLimiter: (_req: any, _res: any, next: any) => next(),
 }));
 vi.mock("../../services/turso-platform.js", async (importOriginal) => ({
@@ -209,5 +217,53 @@ describe("POST /api/v1/tickets/promo-codes", () => {
     expect((await change("delete")).status).toBe(404);
     envMock.TURSO_PLATFORM_API_TOKEN = undefined;
     expect((await change("resume")).status).toBe(503);
+  });
+});
+
+describe("POST /api/v1/tickets/free-passes", () => {
+  beforeEach(() => {
+    freeMock.issue.mockReset();
+    freeMock.list.mockReset();
+    freeMock.void.mockReset();
+    envMock.TURSO_PLATFORM_API_TOKEN = "platform-token";
+    adminMock.isAdmin = false;
+  });
+  const section = {
+    id: "section-tickets",
+    content: { ticket_currency: "eur", ticket_passes: [{ id: "pass-full01", name: "Full pass", price: 15000 }] },
+  };
+  const ana = { pass: "pass-full01", name: "Ana Artist", email: "ana@fest.test", role: "Leader" };
+
+  it("gives the passes with the store as the site holds it, in the editor's language", async () => {
+    freeMock.issue.mockResolvedValue([{ ok: true, number: "K7QX3M9AB2", emailed: true }]);
+    const res = await request(makeApp()).post("/api/v1/tickets/free-passes").send({ pageId: PAGE, page: { title: "Fest", language: "es" }, section, people: [ana] });
+    expect(res.status).toBe(200);
+    expect(res.body.results).toEqual([{ ok: true, number: "K7QX3M9AB2", emailed: true }]);
+    const [pageId, store, people, language] = freeMock.issue.mock.calls[0] as [string, { storeId: string; passes: unknown[]; email?: { defaultLanguage?: string } }, unknown[], string];
+    expect(pageId).toBe(PAGE);
+    expect(store.storeId).toBe("section-tickets");
+    expect(store.email?.defaultLanguage).toBe("es");
+    expect(people).toEqual([ana]);
+    expect(language).toBe("es");
+  });
+
+  it("refuses more than 25 at once, a bad role or email, and a section that can't sell", async () => {
+    const send = (body: Record<string, unknown>) => request(makeApp()).post("/api/v1/tickets/free-passes").send({ pageId: PAGE, page: {}, section, people: [ana], ...body });
+    expect((await send({ people: Array(26).fill(ana) })).status).toBe(400);
+    expect((await send({ people: [{ ...ana, role: "Both" }] })).status).toBe(400);
+    expect((await send({ people: [{ ...ana, email: "nope" }] })).status).toBe(400);
+    expect((await send({ section: { id: "s", content: {} } })).status).toBe(422);
+    expect(freeMock.issue).not.toHaveBeenCalled();
+  });
+
+  it("lists and cancels; 404 when already cancelled", async () => {
+    freeMock.list.mockResolvedValue([{ number: "K7QX3M9AB2", name: "Ana Artist" }]);
+    const list = await request(makeApp()).post("/api/v1/tickets/free-passes/list").send({ pageId: PAGE, sectionId: "section-tickets" });
+    expect(list.body.passes).toHaveLength(1);
+    freeMock.void.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+    const cancel = () => request(makeApp()).post("/api/v1/tickets/free-passes/void").send({ pageId: PAGE, sectionId: "section-tickets", number: "K7QX3M9AB2" });
+    expect((await cancel()).status).toBe(200);
+    expect((await cancel()).status).toBe(404);
+    expect((await request(makeApp()).post("/api/v1/tickets/free-passes/void").send({ pageId: PAGE, sectionId: "section-tickets", number: "nope" })).status).toBe(400);
   });
 });

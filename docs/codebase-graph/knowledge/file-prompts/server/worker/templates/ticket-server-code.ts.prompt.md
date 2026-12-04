@@ -6,7 +6,7 @@
   "path": "server/worker/templates/ticket-server-code.ts",
   "purpose": "The Ticket store code every site runs (server.js tickets block), cut from EXPRESS_SERVER_TEMPLATE between TICKETS markers and evaluated ONCE for the editor's server: renderTicketEmail (Preview email) and the promo code database helpers — the same text as the sites, so tables and rules never drift.",
   "confidence": "heuristic",
-  "reviewed_hash": "da31e053aede",
+  "reviewed_hash": "05fbabdb911a",
   "symbols": {
     "ticketServerCode": {
       "purpose": "Lazily evaluates server.js's ticket block (escapeHtml + readCapped + tickets part) and returns renderTicketEmail, ticketPromoCode and the promo code list/save/change helpers.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/templates/ticket-server-code.ts" language="ts" blast_radius="medium" current_hash="da31e053aede" review_status="verified">
+<file_context path="server/worker/templates/ticket-server-code.ts" language="ts" blast_radius="medium" current_hash="05fbabdb911a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -42,10 +42,14 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- server/web/services/ticket-free-passes.ts::issueFreePasses (calls, medium)
+- <- server/web/services/ticket-free-passes.ts::listFreePasses (calls, medium)
+- <- server/web/services/ticket-free-passes.ts::voidFreePass (calls, medium)
 - <- server/web/services/ticket-promo-codes.ts::changePromoCode (calls, medium)
 - <- server/web/services/ticket-promo-codes.ts::createPromoCode (calls, medium)
 - <- server/web/services/ticket-promo-codes.ts::listPromoCodes (calls, medium)
 - <- server/worker/templates/ticket-email-preview.ts::renderTicketEmailPreview (calls, medium)
+- <- server/web/services/ticket-free-passes.ts (imports, medium)
 - <- server/web/services/ticket-promo-codes.ts (imports, medium)
 - <- server/worker/templates/ticket-email-preview.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
