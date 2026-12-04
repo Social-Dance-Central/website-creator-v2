@@ -12,6 +12,10 @@
  *      (i.e. via `getTranslatedPage()`).
  *   2. The synthesized value from the section's nav `label` / `description`.
  *   3. The page-level global SEO (`seo_title` / `seo_description` / `og_*`).
+ *
+ * Share image (`og:image` / `twitter:image`): the sub-page's own `content.seo_image`
+ * (Advanced SEO only), else the site-wide `seo_image`. Lets a ticket/event page
+ * share its own poster or logo instead of the site's generic banner.
  */
 import type { Page, Section } from "@/types";
 import { toPlainText } from "@/lib/public/rich-text";
@@ -21,6 +25,10 @@ export interface SubPageHeadFields {
   description?: string;
   ogTitle?: string;
   ogDescription?: string;
+  /** Link-preview image: the page's own share image, else the site-wide one. */
+  ogImage?: string;
+  /** Alt text for {@link ogImage}: the page's title when it has its own image. */
+  ogImageAlt?: string;
 }
 
 /**
@@ -108,5 +116,12 @@ export function subPageHeadFields(
   const ogDescription =
     seoDescription || sectionDescription || page.og_description || page.seo_description;
 
-  return { title, description, ogTitle, ogDescription };
+  const ownImage =
+    advancedSeo && typeof content.seo_image === "string" ? content.seo_image.trim() : "";
+  // The site-wide alt text describes the site-wide image, so a page with its own
+  // image describes it with its own title instead.
+  const ogImage = ownImage || page.seo_image || undefined;
+  const ogImageAlt = ownImage ? ogTitle || undefined : page.og_image_alt || undefined;
+
+  return { title, description, ogTitle, ogDescription, ogImage, ogImageAlt };
 }

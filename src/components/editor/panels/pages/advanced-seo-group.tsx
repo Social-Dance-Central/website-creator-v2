@@ -1,7 +1,7 @@
 /**
  * @file advanced-seo-group.tsx
  * @description Builds PageDetail's "Advanced SEO" PanelGroup (per-page title,
- * meta description, noindex, canonical URL). Returned as a plain `<PanelGroup>`
+ * meta description, share image, noindex, canonical URL). Returned as a plain `<PanelGroup>`
  * element for the same reason as `page-settings-group.tsx` (see its header comment).
  * Only rendered by the caller when `hasUrl` is true.
  */
@@ -14,6 +14,7 @@ import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
 import { advancedSeoSummary } from "@/lib/editor/panel-summaries";
 import { isValidCanonicalUrl } from "@/lib/public/url-utils";
 import { PanelNote } from "@/components/editor/shared/PanelNote";
+import { ImageUpload } from "@/components/editor/shared/ImageUpload";
 
 export function buildAdvancedSeoGroup({
   advancedSeoEnabled,
@@ -23,6 +24,7 @@ export function buildAdvancedSeoGroup({
   seoDescription,
   content,
   nodeLabel,
+  pageId,
 }: {
   advancedSeoEnabled: boolean;
   updateContent: (patch: Record<string, unknown>) => void;
@@ -31,6 +33,8 @@ export function buildAdvancedSeoGroup({
   seoDescription: string;
   content: Record<string, unknown>;
   nodeLabel: string;
+  /** Owning page id, so the share-image upload lands in this page's media. */
+  pageId?: string;
 }) {
   const t = i18nextEditor.t.bind(i18nextEditor);
   return (
@@ -68,6 +72,17 @@ export function buildAdvancedSeoGroup({
         />
         <PanelNote className="mt-1">
           {t("{{count}}/160 chars • Recommended: 150–160", { count: seoDescription.length })}
+        </PanelNote>
+      </div>
+      <div>
+        <ImageUpload
+          label={t("Share image")}
+          value={typeof content.seo_image === "string" ? content.seo_image : ""}
+          onChange={(url) => { updateContent({ seo_image: url }); }}
+          pageId={pageId}
+        />
+        <PanelNote className="mt-1">
+          {t("Shown when this page's link is shared (WhatsApp, Instagram, Facebook…). Leave empty to use the site's image from SEO settings.")}
         </PanelNote>
       </div>
       <ChromeSwitchRow

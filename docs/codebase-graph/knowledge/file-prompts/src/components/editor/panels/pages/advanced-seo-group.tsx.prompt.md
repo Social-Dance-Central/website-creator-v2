@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/pages/advanced-seo-group.tsx",
   "purpose": "Builds PageDetail's Advanced SEO PanelGroup (per-page title/description/canonical).",
   "confidence": "verified",
-  "reviewed_hash": "ba43ca5bc522",
+  "reviewed_hash": "066e222a39ca",
   "symbols": {
     "buildAdvancedSeoGroup": {
       "purpose": "Builds PageDetail's Advanced SEO PanelGroup: per-page title/description/noindex/canonical.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/pages/advanced-seo-group.tsx" language="tsx" blast_radius="medium" current_hash="ba43ca5bc522" review_status="verified">
+<file_context path="src/components/editor/panels/pages/advanced-seo-group.tsx" language="tsx" blast_radius="medium" current_hash="066e222a39ca" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -35,6 +35,7 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/editor/shared/ChromeSwitchRow.tsx::ChromeSwitchRow (calls, medium)
+- -> src/components/editor/shared/ImageUpload.tsx::ImageUpload (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelFieldLabel (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
 - -> src/components/editor/shared/PanelNote.tsx::PanelNote (calls, medium)
@@ -43,6 +44,7 @@
 - -> src/lib/editor/panel-summaries.ts::advancedSeoSummary (calls, medium)
 - -> src/lib/public/url-utils.ts::isValidCanonicalUrl (calls, medium)
 - -> src/components/editor/shared/ChromeSwitchRow.tsx (imports, medium)
+- -> src/components/editor/shared/ImageUpload.tsx (imports, medium)
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/components/editor/shared/PanelNote.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
