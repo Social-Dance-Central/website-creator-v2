@@ -319,6 +319,56 @@ describe("TicketStoreSection", () => {
     expect(calls.session[0]).not.toContain("_secret_");
   });
 
+  it("paints the form's fields from what is ON SCREEN under the card: a photo layer, never the page's green below it", async () => {
+    fakeServer({ checkout: json({ clientSecret: "cs_test_abc_secret_xyz", ui: "form" }) });
+    const palette: Record<string, string> = { "var(--foreground)": "rgb(250, 250, 250)", "var(--background)": "rgb(12, 39, 13)" };
+    const real = window.getComputedStyle.bind(window);
+    vi.spyOn(window, "getComputedStyle").mockImplementation((el, pseudo) => {
+      const style = real(el, pseudo);
+      const color = palette[(el as HTMLElement).style.color];
+      return new Proxy(style, {
+        get(target, key) {
+          if (key === "color" && color) return color;
+          const value: unknown = Reflect.get(target, key);
+          return typeof value === "function" ? (value as (...a: unknown[]) => unknown).bind(target) : value;
+        },
+      });
+    });
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({ left: 0, top: 0, width: 400, height: 200, right: 400, bottom: 200, x: 0, y: 0, toJSON: () => ({}) } as DOMRect);
+    // What the browser paints under the card, top first: the section's photo layer, then the
+    // page container in the theme's green (an ANCESTOR of the card, unlike the photo layer).
+    const photo = document.createElement("div");
+    photo.style.backgroundImage = "url(https://media.test/red.jpg)";
+    const page = document.createElement("div");
+    page.style.backgroundColor = "rgb(12, 39, 13)";
+    let layers: Element[] = [photo, page];
+    Object.defineProperty(document, "elementsFromPoint", { configurable: true, value: () => layers });
+    type FormOptions = { appearance?: { theme?: string; variables?: Record<string, string> } };
+    const init = vi.fn<(options: FormOptions) => unknown>(() => ({ createForm: () => ({ mount: vi.fn(), destroy: vi.fn() }) }));
+    (window as unknown as { Stripe?: unknown }).Stripe = vi.fn(() => ({ createEmbeddedCheckoutPage: vi.fn(), initCheckoutFormSdk: init }));
+    try {
+      const { unmount } = renderStore({ askHolderEmail: false });
+      await fillOneTicket();
+      await userEvent.click(screen.getByRole("button", { name: "Pay €150.00" }));
+      await waitFor(() => { expect(init).toHaveBeenCalled(); });
+      // Neutral near-black tinted like the section's fields: not the green under the photo.
+      expect(init.mock.calls[0]?.[0].appearance?.variables?.colorBackground).toBe("#393939");
+      unmount();
+
+      // A solid colour really on screen (no photo): its own hue, tinted.
+      layers = [page];
+      fakeServer({ checkout: json({ clientSecret: "cs_test_abc_secret_xyz", ui: "form" }) });
+      renderStore({ askHolderEmail: false });
+      await fillOneTicket();
+      await userEvent.click(screen.getByRole("button", { name: "Pay €150.00" }));
+      await waitFor(() => { expect(init).toHaveBeenCalledTimes(2); });
+      expect(init.mock.calls[1]?.[0].appearance?.variables?.colorBackground).not.toBe("#393939");
+      expect(init.mock.calls[1]?.[0].appearance?.variables?.colorBackground).toMatch(/^#[0-9a-f]{6}$/);
+    } finally {
+      delete (document as unknown as { elementsFromPoint?: unknown }).elementsFromPoint;
+    }
+  });
+
   it("goes back to the order with an error when Stripe's form can't be mounted", async () => {
     fakeServer({ checkout: json({ clientSecret: "cs_test_abc_secret_xyz", ui: "form" }) });
     const destroy = vi.fn();

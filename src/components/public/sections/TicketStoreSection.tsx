@@ -190,12 +190,30 @@ async function openCheckoutForm(stripe: StripeLike, clientSecret: string, el: HT
 }
 
 /**
- * The colour really visible behind `el`: the first ancestor painting a solid colour, or null when
- * an image or a gradient comes first (a section's photo: its colour is unknown). See-through
- * colours are passed over (approximation: what is behind them shows through).
+ * The colour really visible behind `el` on screen, or null when it is an image, a gradient or
+ * unknown. Read from what the browser paints there (elementsFromPoint, in stacking order), not
+ * from `el`'s ancestors: a section's photo is usually its own absolutely placed layer, so the
+ * first solid ancestor is the page's colour UNDER the photo (green under a red photo). A few
+ * points across the card; any image among them = null. See-through colours are passed over.
  */
 function visibleBackground(el: HTMLElement): string | null {
-  for (let node: HTMLElement | null = el; node; node = node.parentElement) {
+  if (typeof document.elementsFromPoint !== "function") return null;
+  const box = el.getBoundingClientRect();
+  if (!box.width || !box.height) return null;
+  let found: string | null = null;
+  for (const [fx, fy] of [[0.5, 0.5], [0.08, 0.15], [0.92, 0.85]] as const) {
+    const colour = paintedAt(box.left + box.width * fx, box.top + box.height * fy, el);
+    if (colour === null) return null;
+    found ??= colour;
+  }
+  return found;
+}
+
+/** The first solid colour painted at (x, y) under `el`, or null for an image, a gradient or nothing. */
+function paintedAt(x: number, y: number, el: HTMLElement): string | null {
+  for (const node of document.elementsFromPoint(x, y)) {
+    if (node === el || el.contains(node)) continue;
+    if (node instanceof HTMLImageElement || node instanceof HTMLVideoElement || node instanceof HTMLCanvasElement || node instanceof SVGElement) return null;
     const style = getComputedStyle(node);
     if (style.backgroundImage && style.backgroundImage !== "none") return null;
     if (cssColorToHex(style.backgroundColor || "")) return style.backgroundColor;
