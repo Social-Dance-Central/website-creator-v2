@@ -240,3 +240,128 @@ export async function readTicketDoorList(
     };
   });
 }
+
+// ── Sales numbers (counts only: no names, no emails leave the editor's server) ──
+
+/** One pass's numbers: paid tickets, free passes, refunded tickets and the dance roles of the valid ones. */
+export interface TicketStatsPass {
+  passId: string;
+  passName: string;
+  sold: number;
+  free: number;
+  refunded: number;
+  /** Valid tickets (paid + free) per dance role ("" = none recorded). */
+  roles: Record<string, number>;
+}
+
+export interface TicketStats {
+  /** Valid paid tickets. */
+  sold: number;
+  /** Valid free passes (given from the editor; not sold, no seats). */
+  free: number;
+  /** Paid tickets refunded since (void). */
+  refunded: number;
+  passes: TicketStatsPass[];
+  /** Valid tickets (paid + free) per dance role ("" = none recorded), most first. */
+  roles: { role: string; sold: number; free: number }[];
+  /**
+   * Valid PAID tickets per buyer billing country (ISO alpha-2; null = unknown: paid before the
+   * site recorded countries, or Stripe had none), most first, unknown last.
+   */
+  countries: { country: string | null; tickets: number }[];
+}
+
+const STATS_TICKETS_SQL = "SELECT pass_id, pass_name, dance_role, status, order_id FROM tickets WHERE store_id = ?";
+const STATS_FREE_SQL = "SELECT f.order_id FROM ticket_free_passes f JOIN ticket_orders o ON o.id = f.order_id WHERE o.store_id = ?";
+const STATS_COUNTRIES_SQL = "SELECT c.order_id, c.country FROM ticket_order_countries c JOIN ticket_orders o ON o.id = c.order_id WHERE o.store_id = ?";
+
+type HranaResult = { type: string; error?: { message?: string }; response?: { result?: { rows?: HranaValue[][] } } };
+
+/** A query's rows; a table the site hasn't made yet (older server.js, no sale yet) has none. */
+function statsRows(result: HranaResult | undefined): (string | number | null)[][] {
+  if (result?.type === "ok") return (result.response?.result?.rows ?? []).map((row) => row.map(hranaValue));
+  if (/no such table/i.test(result?.error?.message ?? "")) return [];
+  throw new TursoPlatformError("The ticket database could not be read", 502);
+}
+
+/** Sales numbers from the rows of the three queries (pure; exported for tests). */
+export function ticketStatsFrom(
+  tickets: readonly (string | number | null)[][],
+  freeOrders: ReadonlySet<string>,
+  countries: ReadonlyMap<string, string>,
+): TicketStats {
+  const passes = new Map<string, TicketStatsPass>();
+  const roles = new Map<string, { sold: number; free: number }>();
+  const byCountry = new Map<string | null, number>();
+  let sold = 0;
+  let free = 0;
+  let refunded = 0;
+  for (const [passId, passName, role, status, orderId] of tickets) {
+    const id = String(passId ?? "");
+    const pass = passes.get(id) ?? { passId: id, passName: String(passName ?? ""), sold: 0, free: 0, refunded: 0, roles: {} };
+    passes.set(id, pass);
+    const isFree = freeOrders.has(String(orderId));
+    if (status === "void") {
+      // A revoked free pass was never sold: not a refund.
+      if (!isFree) { pass.refunded++; refunded++; }
+      continue;
+    }
+    const r = typeof role === "string" ? role : "";
+    pass.roles[r] = (pass.roles[r] ?? 0) + 1;
+    const roleRow = roles.get(r) ?? { sold: 0, free: 0 };
+    roles.set(r, roleRow);
+    if (isFree) {
+      pass.free++; free++; roleRow.free++;
+    } else {
+      pass.sold++; sold++; roleRow.sold++;
+      const country = countries.get(String(orderId)) ?? null;
+      byCountry.set(country, (byCountry.get(country) ?? 0) + 1);
+    }
+  }
+  return {
+    sold,
+    free,
+    refunded,
+    passes: [...passes.values()].sort((a, b) => b.sold + b.free - (a.sold + a.free)),
+    roles: [...roles.entries()].map(([role, n]) => ({ role, ...n })).sort((a, b) => b.sold + b.free - (a.sold + a.free)),
+    countries: [...byCountry.entries()]
+      .map(([country, n]) => ({ country, tickets: n }))
+      .sort((a, b) => (a.country === null ? 1 : 0) - (b.country === null ? 1 : 0) || b.tickets - a.tickets || String(a.country).localeCompare(String(b.country))),
+  };
+}
+
+/**
+ * A Ticket store section's sales numbers (`storeId` = the section id), read like the door list
+ * (READ-ONLY 5-minute token, one pipeline) but answered as counts only.
+ */
+export async function readTicketStats(
+  pageId: string,
+  storeId: string,
+  config: TursoPlatformConfig,
+  options: { fetchFn?: FetchLike } = {},
+): Promise<TicketStats> {
+  const fetchFn: FetchLike = options.fetchFn ?? ((url, init) => fetch(url, init));
+  const { url, token: jwt } = await openTicketDatabase(pageId, config, "read-only", { fetchFn });
+  const arg = [{ type: "text", value: storeId }];
+  const res = await fetchFn(url + "/v2/pipeline", {
+    method: "POST",
+    redirect: "error",
+    signal: AbortSignal.timeout(TURSO_TIMEOUT_MS),
+    headers: { Authorization: "Bearer " + jwt, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      requests: [
+        { type: "execute", stmt: { sql: STATS_TICKETS_SQL, args: arg } },
+        { type: "execute", stmt: { sql: STATS_FREE_SQL, args: arg } },
+        { type: "execute", stmt: { sql: STATS_COUNTRIES_SQL, args: arg } },
+        { type: "close" },
+      ],
+    }),
+  });
+  if (!res.ok) throw new TursoPlatformError(`The ticket database answered ${String(res.status)}`, 502);
+  const body = await res.json() as { results?: HranaResult[] };
+  const [ticketsResult, freeResult, countriesResult] = body.results ?? [];
+  const tickets = statsRows(ticketsResult);
+  const freeOrders = new Set(statsRows(freeResult).map(([orderId]) => String(orderId)));
+  const countries = new Map(statsRows(countriesResult).map(([orderId, country]) => [String(orderId), String(country)] as const));
+  return ticketStatsFrom(tickets, freeOrders, countries);
+}

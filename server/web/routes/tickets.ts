@@ -15,6 +15,9 @@
  * read from the site's own database with a read-only token that expires after 5 minutes. Anyone
  * allowed to edit `pageId` (the organizers), rate limited, no-store; the editor turns it into
  * the CSV / PDF door list. Logged without personal data.
+ *  - POST /api/v1/tickets/stats {pageId, sectionId} → { sold, free, refunded, passes, roles, countries }
+ * The same section's sales numbers from the same database (same access and limit): counts only,
+ * no names or emails.
  */
 import { Router, type Response } from "express";
 import { z } from "zod";
@@ -24,7 +27,7 @@ import { validated } from "../middleware/validate.js";
 import { ticketDatabaseLimiter, ticketDoorListLimiter, ticketEmailPreviewLimiter, ticketFreePassesLimiter, ticketPromoCodesLimiter } from "../middleware/rate-limit.js";
 import { jsonBody } from "../middleware/json-body.js";
 import { env } from "../config/env.js";
-import { provisionTicketDatabase, readTicketDoorList, tursoPlatformConfig, TursoPlatformError, type TursoPlatformConfig } from "../services/turso-platform.js";
+import { provisionTicketDatabase, readTicketDoorList, readTicketStats, tursoPlatformConfig, TursoPlatformError, type TursoPlatformConfig } from "../services/turso-platform.js";
 import { getLogger } from "../../shared/logger.js";
 import { changePromoCode, createPromoCode, listPromoCodes } from "../services/ticket-promo-codes.js";
 import { FREE_PASSES_PER_REQUEST, issueFreePasses, listFreePasses, voidFreePass } from "../services/ticket-free-passes.js";
@@ -83,6 +86,29 @@ router.post(
     } catch (error) {
       const status = error instanceof TursoPlatformError && error.status === 404 ? 404 : 502;
       getLogger().warn({ err: error instanceof Error ? error.message : String(error), pageId: req.body.pageId }, "ticket door list not read");
+      res.status(status).json({ error: error instanceof TursoPlatformError ? error.message : "The ticket database could not be reached. Try again in a minute." });
+    }
+  }),
+);
+
+router.post(
+  "/tickets/stats",
+  requireAuth,
+  ticketDoorListLimiter,
+  jsonBody(),
+  authorizeOwnership,
+  validated(doorListSchema, async (req, res) => {
+    const config = tursoPlatformConfig(env);
+    res.setHeader("Cache-Control", "no-store");
+    if (!config) {
+      res.status(503).json({ error: "Ticket databases are not set up on this editor (TURSO_PLATFORM_API_TOKEN and TURSO_ORG)." });
+      return;
+    }
+    try {
+      res.json(await readTicketStats(req.body.pageId, req.body.sectionId, config));
+    } catch (error) {
+      const status = error instanceof TursoPlatformError && error.status === 404 ? 404 : 502;
+      getLogger().warn({ err: error instanceof Error ? error.message : String(error), pageId: req.body.pageId }, "ticket sales numbers not read");
       res.status(status).json({ error: error instanceof TursoPlatformError ? error.message : "The ticket database could not be reached. Try again in a minute." });
     }
   }),

@@ -20,6 +20,7 @@ import { PanelNote } from "@/components/editor/shared/PanelNote";
 import { PanelDivision } from "@/components/editor/shared/PanelDivision";
 import { TicketPromoCodes } from "./TicketPromoCodes";
 import { TicketFreePasses } from "./TicketFreePasses";
+import { TicketSales } from "./TicketSales";
 import { CardBackgroundEditor, type CardBackgroundKeys, type CardBackgroundType } from "@/components/editor/shared/CardBackgroundEditor";
 import { useTranslation } from "react-i18next";
 import { ImageUpload } from "@/components/editor/shared/ImageUpload";
@@ -290,6 +291,10 @@ export default function TicketStoreEditor({ sectionId, content, onContentChange,
 
   return (
     <div className="space-y-2">
+      {/* Opened on demand: it reads the site's ticket database. */}
+      <PanelDivision title={t("Sales")}>
+        <TicketSales pageId={pageId} sectionId={sectionId} passes={passes.map((p) => ({ id: p.id, name: p.name, capacity: p.capacity }))} />
+      </PanelDivision>
       <PanelDivision title={t("Passes")} summary={`${String(passes.length)} · ${currency.toUpperCase()}`} defaultOpen>
         <div className="space-y-4 pb-3">
           <PanelNote>Prices in the currency below. Seats: leave empty for no limit. Pass type is what the door sees (e.g. Full, Party).</PanelNote>

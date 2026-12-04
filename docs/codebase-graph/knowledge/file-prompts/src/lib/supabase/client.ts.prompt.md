@@ -53,6 +53,7 @@
 - <- src/lib/editor/ticket-door-list.ts::fetchDoorList (calls, medium)
 - <- src/lib/editor/ticket-free-passes.ts::post (calls, medium)
 - <- src/lib/editor/ticket-promo-codes.ts::post (calls, medium)
+- <- src/lib/editor/ticket-stats.ts::fetchTicketStats (calls, medium)
 - <- src/lib/editor/visit-stats.ts::fetchVisitStats (calls, medium)
 - <- src/lib/media-upload.ts::enqueueImageVariants (calls, medium)
 - <- src/lib/media-upload.ts::enqueueTranscode (calls, medium)
@@ -80,8 +81,7 @@
 - <- src/pages/PagePreview.tsx::PagePreview (calls, medium)
 - <- src/pages/section-page/use-section-page-data.ts::useSectionPageData (calls, medium)
 - <- src/pages/SignIn.tsx::SignIn (calls, medium)
-- <- src/components/editor/EditorToolbar.tsx (imports, medium)
-- …and 20 more — query the graph parts for the full list
+- …and 22 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -99,6 +99,7 @@
 - shares_data_with <- src/lib/editor/ticket-door-list.ts (high)
 - shares_data_with <- src/lib/editor/ticket-free-passes.ts (high)
 - shares_data_with <- src/lib/editor/ticket-promo-codes.ts (high)
+- shares_data_with <- src/lib/editor/ticket-stats.ts (high)
 - shares_data_with <- src/lib/editor/visit-stats.ts (high)
 - shares_data_with <- src/lib/media-upload.ts (high)
 - shares_data_with <- src/lib/supabase/queries.ts (high)

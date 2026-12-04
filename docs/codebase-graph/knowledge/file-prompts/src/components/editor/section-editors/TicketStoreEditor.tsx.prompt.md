@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/TicketStoreEditor.tsx",
   "purpose": "Ticket store section editor: title/intro, passes (stable pass-xxxxxx ids, cents prices, seats, pass kind, description, sold out) in a ChromeItemList, currency, dance roles, ask each ticket's email, tickets per order, and the ticket email template (subject, body with {{placeholders}}, sender, reply-to). Seeds one pass + Leader/Follower on a new section. Includes \"Preview email\": a dialog with the ticket email exactly as the site sends it (server-rendered via previewTicketEmail), in a sandboxed srcdoc frame. A \"Door list\" row downloads the section's sold tickets as CSV or opens the printable A4 list (PDF via print) through ticket-door-list.ts.",
   "confidence": "heuristic",
-  "reviewed_hash": "494aecb8f9bc",
+  "reviewed_hash": "c9a266c8b6f6",
   "symbols": {
     "DoorList": {
       "purpose": "Door list buttons: CSV download or printable A4 sheet in a new tab (opened inside the click), error shown inline.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/TicketStoreEditor.tsx" language="tsx" blast_radius="medium" current_hash="494aecb8f9bc" review_status="verified">
+<file_context path="src/components/editor/section-editors/TicketStoreEditor.tsx" language="tsx" blast_radius="medium" current_hash="c9a266c8b6f6" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -72,6 +72,7 @@
 - -> server/shared/ticket-store.ts::recommendedBookingFee (calls, medium)
 - -> src/components/editor/section-editors/TicketFreePasses.tsx::TicketFreePasses (calls, medium)
 - -> src/components/editor/section-editors/TicketPromoCodes.tsx::TicketPromoCodes (calls, medium)
+- -> src/components/editor/section-editors/TicketSales.tsx::TicketSales (calls, medium)
 - -> src/components/editor/shared/CardBackgroundEditor.tsx::CardBackgroundEditor (calls, medium)
 - -> src/components/editor/shared/ChromeItemList.tsx::ChromeItemList (calls, medium)
 - -> src/components/editor/shared/ChromeSwitchRow.tsx::ChromeSwitchRow (calls, medium)
@@ -99,6 +100,7 @@
 - -> src/components/editor/section-editors/section-editor-props.ts (imports, medium)
 - -> src/components/editor/section-editors/TicketFreePasses.tsx (imports, medium)
 - -> src/components/editor/section-editors/TicketPromoCodes.tsx (imports, medium)
+- -> src/components/editor/section-editors/TicketSales.tsx (imports, medium)
 - -> src/components/editor/shared/CardBackgroundEditor.tsx (imports, medium)
 - -> src/components/editor/shared/ChromeItemList.tsx (imports, medium)
 - -> src/components/editor/shared/ChromeSwitchRow.tsx (imports, medium)
@@ -106,9 +108,7 @@
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/editor/shared/ImageUpload.tsx (imports, medium)
 - -> src/components/editor/shared/PanelDivision.tsx (imports, medium)
-- -> src/components/editor/shared/PanelNote.tsx (imports, medium)
-- -> src/components/ui/button.tsx (imports, medium)
-- …and 6 more — query the graph parts for the full list
+- …and 8 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 

@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/web/services/turso-platform.ts",
-  "purpose": "Turso Platform API client for Ticket store databases (one per site, named from the page id): get-or-create the database in TURSO_GROUP, optional token rotation, mint a never-expiring full-access token; only turso.io hostnames are accepted. readTicketDoorList(pageId, storeId): looks the database up, mints a READ-ONLY token expiring in 5 minutes, runs one Hrana /v2/pipeline query (tickets ⟕ orders for the store) and maps rows; no tables yet = [].",
+  "purpose": "Turso Platform API client for Ticket store databases (one per site, named from the page id): get-or-create the database in TURSO_GROUP, optional token rotation, mint a never-expiring full-access token; only turso.io hostnames are accepted. readTicketDoorList(pageId, storeId): looks the database up, mints a READ-ONLY token expiring in 5 minutes, runs one Hrana /v2/pipeline query (tickets ⟕ orders for the store) and maps rows; no tables yet = []. Also readTicketStats: a section's sales numbers (sold/free/refunded, per pass and role, per buyer billing country) from the same read-only token, counts only.",
   "confidence": "heuristic",
-  "reviewed_hash": "bb9f85f7c3c9",
+  "reviewed_hash": "41997eaaf81e",
   "symbols": {
     "apiError": {
       "purpose": "A TursoPlatformError naming the failed step, the status and Turso's error text (capped).",
@@ -28,6 +28,10 @@
       "purpose": "A Ticket store section's sold tickets via a 5-minute read-only token (never stored).",
       "confidence": "verified"
     },
+    "statsRows": {
+      "purpose": "A Hrana result's rows as plain values; a table the site hasn't made yet is no rows, any other error a 502.",
+      "confidence": "verified"
+    },
     "TursoPlatformError": {
       "purpose": "Error carrying the Turso Platform API status.",
       "confidence": "verified"
@@ -39,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/services/turso-platform.ts" language="ts" blast_radius="medium" current_hash="bb9f85f7c3c9" review_status="verified">
+<file_context path="server/web/services/turso-platform.ts" language="ts" blast_radius="medium" current_hash="41997eaaf81e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -57,6 +61,9 @@
 - [fn] hranaValue — A Hrana value ({type, value}) as a JS string/number/null. [verified]
 - [fn] openTicketDatabase (exported) — Open the page's ticket database for one editor request: looks it up and mints a token that expires in 5 minutes, read-only (door list) or full-access (promo codes). [docstring]
 - [fn] readTicketDoorList (exported) — A Ticket store section's sold tickets via a 5-minute read-only token (never stored). [verified]
+- [fn] statsRows — A Hrana result's rows as plain values; a table the site hasn't made yet is no rows, any other error a 502. [verified]
+- [fn] ticketStatsFrom (exported) — Sales numbers from the rows of the three queries (pure; exported for tests). [docstring]
+- [fn] readTicketStats (exported) — A Ticket store section's sales numbers (`storeId` = the section id), read like the door list (READ-ONLY 5-minute token, one pipeline) but answered as counts only. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 

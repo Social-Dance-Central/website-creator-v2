@@ -62,6 +62,7 @@ interface Block {
   startTicketCheckout: (store: Store, body: unknown, returnUrl: string, deps: Deps) => Promise<{ status: number; body: Json }>;
   ticketAvailability: (store: Store, deps: Deps) => Promise<Json | null>;
   ticketOrderSummary: (orderId: string, deps: Deps) => Promise<Summary | null>;
+  sessionCountry: (session: Json) => string | null;
   verifyStripeSignature: (raw: Buffer, header: unknown, secrets: string, now: number) => boolean;
   handleStripeEvent: (event: Json, stores: Record<string, Store>, deps: Deps) => Promise<number>;
   renderTicketEmail: (store: Store, summary: Summary, name: string, tickets: Ticket[], qr: (text: string) => boolean[][], forBuyer?: boolean, language?: string) => { subject: string; html: string; text: string; attachments: Json[] };
@@ -91,7 +92,7 @@ const escapeSource = template.slice(escapeStart, template.indexOf("\n}\n", escap
 const readCapped = template.slice(template.indexOf("// ---READ_CAPPED_START---"), template.indexOf("// ---READ_CAPPED_END---"));
 // eslint-disable-next-line @typescript-eslint/no-implied-eval -- evaluates our own template source, not input
 const block = new Function("createHmac", "timingSafeEqual", "deflateSync", "crc32",
-  `${escapeSource}\n${readCapped}\n${template.slice(start, end)}\nreturn { ticketPublishableKey, ticketBookingFee, stripeForm, tursoBaseUrl, tursoStmt, tursoExecute, newTicketNumber, parseTicketOrder, ticketApplicationFee, checkoutSessionParams, startTicketCheckout, ticketAvailability, ticketOrderSummary, verifyStripeSignature, handleStripeEvent, renderTicketEmail, formatTicketAmount, qrPng, ticketStoreReady, TICKET_DANCE_ROLES, ticketPromoCode, ticketPromoDiscount, ticketPromoLookup, ticketHasLivePromo, listTicketPromoCodes, saveTicketPromoCode, changeTicketPromoCode, issueTicketFreePass, listTicketFreePasses, voidTicketFreePass };`,
+  `${escapeSource}\n${readCapped}\n${template.slice(start, end)}\nreturn { ticketPublishableKey, ticketBookingFee, stripeForm, tursoBaseUrl, tursoStmt, tursoExecute, newTicketNumber, parseTicketOrder, ticketApplicationFee, checkoutSessionParams, startTicketCheckout, ticketAvailability, ticketOrderSummary, verifyStripeSignature, handleStripeEvent, renderTicketEmail, formatTicketAmount, qrPng, ticketStoreReady, TICKET_DANCE_ROLES, ticketPromoCode, ticketPromoDiscount, ticketPromoLookup, ticketHasLivePromo, listTicketPromoCodes, saveTicketPromoCode, changeTicketPromoCode, issueTicketFreePass, listTicketFreePasses, voidTicketFreePass, sessionCountry };`,
 )(createHmac, timingSafeEqual, deflateSync, crc32) as Block;
 
 const TURSO = "https://tickets-fest.aws-eu-west-1.turso.io";
@@ -556,6 +557,30 @@ describe("ticket store: Stripe webhook", () => {
     expect(mails.map((m) => m.subject)).toEqual(["Entradas para Bachata Fest", "Entradas para Bachata Fest"]);
     expect(String(mails[0]?.html)).toContain("<html lang=\"es\"");
     expect(String(mails[0]?.html)).toContain("Enseña este código QR en la entrada");
+  });
+
+  it("keeps the buyer's billing country with a paid order, once", async () => {
+    const w = fakeWorld();
+    await block.startTicketCheckout(store, order, "https://fest.test/", w.deps);
+    const event = paidEvent("cs_test_1", ORDER_1);
+    const paid = { ...event, data: { object: { ...event.data.object, customer_details: { address: { country: "es" } } } } };
+    expect(await block.handleStripeEvent(paid, { "sec-tickets": store }, w.deps)).toBe(200);
+    expect(w.rows("SELECT order_id, country FROM ticket_order_countries")).toEqual([{ order_id: ORDER_1, country: "ES" }]);
+    // A resent event with another country changes nothing.
+    const again = { ...event, data: { object: { ...event.data.object, customer_details: { address: { country: "FR" } } } } };
+    expect(await block.handleStripeEvent(again, { "sec-tickets": store }, w.deps)).toBe(200);
+    expect(w.rows("SELECT country FROM ticket_order_countries")).toEqual([{ country: "ES" }]);
+  });
+
+  it("keeps no country when Stripe has none (or a made-up one)", async () => {
+    expect(block.sessionCountry({})).toBeNull();
+    expect(block.sessionCountry({ customer_details: { address: { country: "ESP" } } })).toBeNull();
+    expect(block.sessionCountry({ customer_details: { address: null } })).toBeNull();
+    expect(block.sessionCountry({ customer_details: { address: { country: " de " } } })).toBe("DE");
+    const w = fakeWorld();
+    await block.startTicketCheckout(store, order, "https://fest.test/", w.deps);
+    expect(await block.handleStripeEvent(paidEvent("cs_test_1", ORDER_1), { "sec-tickets": store }, w.deps)).toBe(200);
+    expect(w.rows("SELECT count(*) AS n FROM ticket_order_countries")).toEqual([{ n: 0 }]);
   });
 
   it("keeps no language for an order without one (or with a made-up one)", async () => {

@@ -65,6 +65,7 @@
 - <- server/web/routes/tickets.ts::POST /api/v1/tickets/promo-codes (calls, high)
 - <- server/web/routes/tickets.ts::POST /api/v1/tickets/promo-codes/change (calls, high)
 - <- server/web/routes/tickets.ts::POST /api/v1/tickets/promo-codes/list (calls, high)
+- <- server/web/routes/tickets.ts::POST /api/v1/tickets/stats (calls, high)
 - <- server/web/routes/exports.ts (imports, medium)
 - <- server/web/routes/github.ts (imports, medium)
 - <- server/web/routes/live-scores.ts (imports, medium)

@@ -4,7 +4,8 @@ import type * as TursoPlatform from "../../services/turso-platform.js";
 
 type TursoPlatformModule = typeof TursoPlatform;
 
-const { envMock, provisionMock, adminMock, doorListMock, promoMock, freeMock } = vi.hoisted(() => ({
+const { envMock, provisionMock, adminMock, doorListMock, statsMock, promoMock, freeMock } = vi.hoisted(() => ({
+  statsMock: vi.fn(),
   doorListMock: vi.fn(),
   promoMock: { list: vi.fn(), create: vi.fn(), change: vi.fn() },
   freeMock: { issue: vi.fn(), list: vi.fn(), void: vi.fn() },
@@ -47,6 +48,7 @@ vi.mock("../../services/turso-platform.js", async (importOriginal) => ({
   ...(await importOriginal<TursoPlatformModule>()),
   provisionTicketDatabase: provisionMock,
   readTicketDoorList: doorListMock,
+  readTicketStats: statsMock,
 }));
 
 import express from "express";
@@ -171,6 +173,33 @@ describe("POST /api/v1/tickets/door-list", () => {
     expect(missing.body.error).toMatch(/no ticket database yet/);
     envMock.TURSO_PLATFORM_API_TOKEN = undefined;
     expect((await request(makeApp()).post("/api/v1/tickets/door-list").send({ pageId: PAGE, sectionId: "s" })).status).toBe(503);
+  });
+});
+
+describe("POST /api/v1/tickets/stats", () => {
+  beforeEach(() => {
+    statsMock.mockReset();
+    envMock.TURSO_PLATFORM_API_TOKEN = "platform-token";
+  });
+
+  it("returns the section's sales numbers to anyone who can edit the page, no-store", async () => {
+    adminMock.isAdmin = false;
+    statsMock.mockResolvedValue({ sold: 3, free: 0, refunded: 0, passes: [], roles: [], countries: [] });
+    const res = await request(makeApp()).post("/api/v1/tickets/stats").send({ pageId: PAGE, sectionId: "section-1" });
+    expect(res.status).toBe(200);
+    expect(res.headers["cache-control"]).toBe("no-store");
+    expect(res.body).toMatchObject({ sold: 3 });
+    expect(statsMock).toHaveBeenCalledWith(PAGE, "section-1", { token: "platform-token", org: "socialdance", group: "default" });
+  });
+
+  it("refuses bad bodies, explains a missing database and an editor without Turso", async () => {
+    expect((await request(makeApp()).post("/api/v1/tickets/stats").send({ pageId: PAGE, sectionId: "../x" })).status).toBe(400);
+    statsMock.mockRejectedValue(new TursoPlatformError("This site has no ticket database yet", 404));
+    const missing = await request(makeApp()).post("/api/v1/tickets/stats").send({ pageId: PAGE, sectionId: "s" });
+    expect(missing.status).toBe(404);
+    expect(missing.body.error).toMatch(/no ticket database yet/);
+    envMock.TURSO_PLATFORM_API_TOKEN = undefined;
+    expect((await request(makeApp()).post("/api/v1/tickets/stats").send({ pageId: PAGE, sectionId: "s" })).status).toBe(503);
   });
 });
 
