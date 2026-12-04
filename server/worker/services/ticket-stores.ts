@@ -225,6 +225,11 @@ export function ticketStoreConfigOf(section: Rec, pageData: Rec, siteUrl?: strin
     // Stripe's payment page, when it is the fallback for the payment form: the Pay button in the
     // ticket colour (else the site's main colour, else the theme's default one) and the site's
     // text font (unset or blank = the theme's Inter), as the published site resolves them.
+    // Boxes the buyer ticks before paying (section switches), each linking to its page when set.
+    consents: {
+      terms: c.ticket_terms === true ? { url: c.ticket_terms_url } : undefined,
+      nonRefundable: c.ticket_non_refundable === true ? { url: c.ticket_non_refundable_url } : undefined,
+    },
     checkout: {
       button: hexColor(c.ticket_email_color) ?? hexColor(pageData.color_primary) ?? SITE_DEFAULT_PRIMARY,
       font: ownText(pageData.font_body) || SITE_DEFAULT_BODY_FONT,

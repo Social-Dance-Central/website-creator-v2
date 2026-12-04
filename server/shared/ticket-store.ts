@@ -202,6 +202,29 @@ export interface TicketStoreServerConfig {
   email?: TicketEmailServerConfig;
   /** The fallback Stripe payment page's branding (types.d.ts `TicketCheckoutLook`). */
   checkout?: TicketCheckoutLook;
+  /** The boxes a buyer must tick before paying (types.d.ts `TicketConsents`). */
+  consents?: TicketConsents;
+}
+
+/**
+ * Boxes the buyer must tick before paying: "I accept the terms and conditions" and "Tickets are
+ * non-refundable, only transferable". Each links to the organizer's page when a URL is set. The
+ * page asks, server.js refuses an order without them and records what was accepted.
+ */
+export interface TicketConsents {
+  terms?: { url?: string };
+  nonRefundable?: { url?: string };
+}
+
+/**
+ * A consent box's link: an https URL or a path on the site ("/legal/terms"), else undefined (the
+ * box shows its text without a link). No quotes, spaces or brackets; never protocol-relative.
+ */
+export function consentLink(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const v = value.trim();
+  if (/^https:\/\/[^\s"'<>()\\]{1,2000}$/.test(v)) return v;
+  return /^\/(?!\/)[^\s"'<>()\\]{0,300}$/.test(v) ? v : undefined;
 }
 
 /**
@@ -293,6 +316,7 @@ export function buildTicketStoreServerConfig(input: {
   email?: unknown;
   bookingFee?: unknown;
   checkout?: unknown;
+  consents?: unknown;
 }): { ok: true; config: TicketStoreServerConfig } | { ok: false; problems: TicketStoreProblem[] } {
   const problems: TicketStoreProblem[] = [];
   if (!STORE_ID_RE.test(input.storeId)) problems.push("bad_pass");
@@ -401,6 +425,16 @@ export function buildTicketStoreServerConfig(input: {
   const font = stripeCheckoutFont(k.font);
   if (font) look.font = font;
   if (Object.keys(look).length) config.checkout = look;
+
+  const c = input.consents && typeof input.consents === "object" ? (input.consents as Record<string, unknown>) : {};
+  const consents: TicketConsents = {};
+  for (const kind of ["terms", "nonRefundable"] as const) {
+    const box = c[kind] && typeof c[kind] === "object" ? (c[kind] as Record<string, unknown>) : null;
+    if (!box) continue;
+    const url = consentLink(box.url);
+    consents[kind] = url ? { url } : {};
+  }
+  if (Object.keys(consents).length) config.consents = consents;
 
   return problems.length ? { ok: false, problems: [...new Set(problems)] } : { ok: true, config };
 }

@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/TicketStoreSection.tsx",
   "purpose": "Ticket store section (Ticket store plugin, websites + apps): pass cards with price and seats left, quantities, a name/role/optional email form per ticket and buyer details; Pay posts /api/v1/tickets/:id/checkout and mounts Stripe.js embedded checkout in the page (Connect account when set), then shows the session's ticket numbers; reads ?ticket_session= after a bank redirect; Pay is off in the editor preview and without a publishable key. The section's ticket colour (ticket_email_color, shared with the email) overrides --primary/--ring/--tk-accent for its icons and Pay button; cards and fields are see-through tints so they sit on any section background. The Stripe publishable key: with Connect the one the site's server serves from Railway (STRIPE_PUBLISHABLE_KEY, via the availability call) wins over the page's; with the organizer's own Stripe the page's wins, the server's as fallback.",
   "confidence": "heuristic",
-  "reviewed_hash": "6333f8abc734",
+  "reviewed_hash": "697dede35f56",
   "symbols": {
     "TicketStoreSection": {
       "purpose": "The section (see file purpose).",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/TicketStoreSection.tsx" language="tsx" blast_radius="medium" current_hash="6333f8abc734" review_status="verified">
+<file_context path="src/components/public/sections/TicketStoreSection.tsx" language="tsx" blast_radius="medium" current_hash="697dede35f56" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,6 +28,8 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
+- [fn] ConsentBox — A consent checkbox in the section's tones (a native one is a white square on dark sites): the real input stays (keyboard, screen readers, the label's click), drawn over by its box and tick. [docstring]
+- [fn] ConsentText — One consent box: the translated sentence with its linked words where `{link}` is. [docstring]
 - [fn] openCheckoutForm — Stripe's payment form alone (no event name or total on top), in the page's colours and font: resolved from `el`'s CSS (Stripe takes #rrggbb only). [docstring]
 - [fn] ticketColor — The section's ticket colour as #rrggbb (`#rgb` expanded, as the export reads it), or null. [docstring]
 - [fn] TicketStoreSection (exported) — The section (see file purpose). [verified]
@@ -42,6 +44,7 @@
 - -> src/lib/public/ticket-store.ts (calls, medium)
 - -> src/lib/public/ticket-store.ts::checkoutBody (calls, medium)
 - -> src/lib/public/ticket-store.ts::checkoutFormAppearance (calls, medium)
+- -> src/lib/public/ticket-store.ts::consentHref (calls, medium)
 - -> src/lib/public/ticket-store.ts::fetchTicketAvailability (calls, medium)
 - -> src/lib/public/ticket-store.ts::fetchTicketPromo (calls, medium)
 - -> src/lib/public/ticket-store.ts::fetchTicketSession (calls, medium)

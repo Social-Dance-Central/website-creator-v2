@@ -192,6 +192,33 @@ export const TICKET_UI_STRINGS = {
     en: "Enter a valid email for your tickets.", es: "Escribe un email válido para tus entradas.", ca: "Escriu un correu vàlid per a les entrades.", fr: "Indiquez un e-mail valide pour vos billets.",
     de: "Gib eine gültige E-Mail für deine Tickets ein.", it: "Inserisci un'email valida per i biglietti.", pt: "Escreve um email válido para os bilhetes.", nl: "Vul een geldig e-mailadres in voor je tickets.",
   },
+  // Consent boxes: "{link}" is where the linked words go (ticketsTermsLink / ticketsTransferableLink).
+  ticketsAcceptTerms: {
+    en: "I accept the {link}.", es: "Acepto los {link}.", ca: "Accepto els {link}.", fr: "J'accepte les {link}.",
+    de: "Ich akzeptiere die {link}.", it: "Accetto i {link}.", pt: "Aceito os {link}.", nl: "Ik ga akkoord met de {link}.",
+  },
+  ticketsTermsLink: {
+    en: "terms and conditions", es: "términos y condiciones", ca: "termes i condicions", fr: "conditions générales",
+    de: "Allgemeinen Geschäftsbedingungen", it: "termini e condizioni", pt: "termos e condições", nl: "algemene voorwaarden",
+  },
+  ticketsNonRefundable: {
+    en: "Tickets are non-refundable, only {link}.", es: "Las entradas no son reembolsables, solo {link}.", ca: "Les entrades no són reemborsables, només {link}.",
+    fr: "Les billets ne sont pas remboursables, seulement {link}.", de: "Tickets sind nicht erstattbar, nur {link}.", it: "I biglietti non sono rimborsabili, solo {link}.",
+    pt: "Os bilhetes não são reembolsáveis, apenas {link}.", nl: "Tickets worden niet terugbetaald, alleen {link}.",
+  },
+  ticketsTransferableLink: {
+    en: "transferable", es: "transferibles", ca: "transferibles", fr: "transférables", de: "übertragbar", it: "trasferibili", pt: "transferíveis", nl: "overdraagbaar",
+  },
+  ticketsProblemTerms: {
+    en: "Accept the terms and conditions to continue.", es: "Acepta los términos y condiciones para continuar.", ca: "Accepta els termes i condicions per continuar.",
+    fr: "Acceptez les conditions générales pour continuer.", de: "Akzeptiere die Allgemeinen Geschäftsbedingungen, um fortzufahren.", it: "Accetta i termini e condizioni per continuare.",
+    pt: "Aceita os termos e condições para continuar.", nl: "Ga akkoord met de algemene voorwaarden om verder te gaan.",
+  },
+  ticketsProblemNonRefundable: {
+    en: "Confirm that tickets are non-refundable to continue.", es: "Confirma que las entradas no son reembolsables para continuar.", ca: "Confirma que les entrades no són reemborsables per continuar.",
+    fr: "Confirmez que les billets ne sont pas remboursables pour continuer.", de: "Bestätige, dass Tickets nicht erstattbar sind, um fortzufahren.", it: "Conferma che i biglietti non sono rimborsabili per continuare.",
+    pt: "Confirma que os bilhetes não são reembolsáveis para continuar.", nl: "Bevestig dat tickets niet worden terugbetaald om verder te gaan.",
+  },
 } as const;
 
 export type TicketUiStringKey = keyof typeof TICKET_UI_STRINGS;

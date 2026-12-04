@@ -6,7 +6,7 @@
   "path": "src/dev/fixtures/ticket-store-demo.ts",
   "purpose": "Dev harness ?tickets=1 (/dev/editor): a Ticket store section (three passes, one sold out) and the page fields of a set-up site (plugin on, made-up Turso URL and publishable key). Dev-only.",
   "confidence": "heuristic",
-  "reviewed_hash": "7fdabd780b9c",
+  "reviewed_hash": "4486b4f5cb3e",
   "symbols": {
     "buildTicketStoreSection": {
       "purpose": "The demo Ticket store section, or null without ?tickets.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/dev/fixtures/ticket-store-demo.ts" language="ts" blast_radius="medium" current_hash="7fdabd780b9c" review_status="verified">
+<file_context path="src/dev/fixtures/ticket-store-demo.ts" language="ts" blast_radius="medium" current_hash="4486b4f5cb3e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

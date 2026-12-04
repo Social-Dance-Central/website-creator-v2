@@ -82,7 +82,7 @@
 - <- src/components/editor/shared/PanelDivision.tsx::PanelDivision (calls, medium)
 - <- src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
 - <- src/components/editor/shared/PanelList.tsx::PanelList (calls, medium)
-- …and 186 more — query the graph parts for the full list
+- …and 187 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

@@ -9,6 +9,7 @@ import {
   looksLikeStripeSecret,
   parsePriceToCents,
   stripeCheckoutFont,
+  consentLink,
 } from "../ticket-store.js";
 
 const base = {
@@ -46,6 +47,22 @@ describe("ticket store config", () => {
     expect(stripeCheckoutFont("'Montserrat', sans-serif")).toBe("montserrat");
     expect(stripeCheckoutFont("Roboto Slab")).toBe("roboto_slab");
     expect(stripeCheckoutFont("Bebas Neue")).toBeNull();
+  });
+
+  it("keeps the consent boxes the store asks for, with a safe link only", () => {
+    const consents = (value: unknown) => {
+      const out = buildTicketStoreServerConfig({ ...base, consents: value });
+      return out.ok ? out.config.consents : null;
+    };
+    expect(consents({ terms: { url: "https://fest.test/terms" }, nonRefundable: { url: "/legal/refunds" } }))
+      .toEqual({ terms: { url: "https://fest.test/terms" }, nonRefundable: { url: "/legal/refunds" } });
+    expect(consents({ terms: { url: "javascript:alert(1)" } })).toEqual({ terms: {} });
+    expect(consents({ terms: undefined, nonRefundable: undefined })).toBeUndefined();
+    expect(consents(undefined)).toBeUndefined();
+    for (const bad of ["javascript:alert(1)", "//evil.test/x", "http://fest.test", "/a b", '/x"onclick', "data:text/html,x", ""]) {
+      expect(consentLink(bad)).toBeUndefined();
+    }
+    expect(consentLink(" /legal/terms ")).toBe("/legal/terms");
   });
 
   it("needs a connected account and a sane fee with Connect", () => {

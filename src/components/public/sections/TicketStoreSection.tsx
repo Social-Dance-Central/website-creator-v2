@@ -15,7 +15,7 @@
  * Logic lives in src/lib/public/ticket-store.ts; strings in ui-strings-tickets.ts. Export-safe.
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type SyntheticEvent } from "react";
-import { CheckCircle2, Lock, Minus, Plus, Ticket } from "lucide-react";
+import { Check, CheckCircle2, Lock, Minus, Plus, Ticket } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
 import { tt as t, ttf as tf, type TicketUiStringKey } from "@/lib/public/ui-strings-tickets";
@@ -32,6 +32,7 @@ import {
   isConnectedAccount,
   isPublishableKey,
   checkoutFormAppearance,
+  consentHref,
   loadStripeJs,
   orderProblem,
   orderAmounts,
@@ -50,6 +51,7 @@ import {
   type StripeLike,
   type PaidTicket,
   type TicketBuyerDraft,
+  type TicketConsentDraft,
   type TicketDanceRole,
   type TicketHolderDraft,
   type TicketOrderProblem,
@@ -63,6 +65,12 @@ interface TicketStoreSectionProps {
   currency: unknown;
   maxTickets: unknown;
   askHolderEmail: boolean;
+  /** Boxes to tick before paying: the terms (`ticket_terms`) and "non-refundable, only
+   *  transferable" (`ticket_non_refundable`), each linking to its page (https or a site path). */
+  terms?: boolean;
+  termsUrl?: unknown;
+  nonRefundable?: boolean;
+  nonRefundableUrl?: unknown;
   /** "Pass fees on to buyers" and its percent + fixed (cents) per paid ticket. */
   passFees?: unknown;
   feePercent?: unknown;
@@ -89,7 +97,49 @@ const PROBLEM_KEY: Record<TicketOrderProblem, TicketUiStringKey | null> = {
   holder_email: "ticketsProblemHolderEmail",
   buyer_name: "ticketsProblemBuyerName",
   buyer_email: "ticketsProblemBuyerEmail",
+  terms: "ticketsProblemTerms",
+  non_refundable: "ticketsProblemNonRefundable",
 };
+
+/**
+ * A consent checkbox in the section's tones (a native one is a white square on dark sites): the
+ * real input stays (keyboard, screen readers, the label's click), drawn over by its box and tick.
+ */
+function ConsentBox({ checked, invalid, onChange }: { checked: boolean; invalid: boolean; onChange: (checked: boolean) => void }) {
+  return (
+    <span className="relative mt-0.5 grid h-[18px] w-[18px] shrink-0 place-items-center">
+      <input
+        type="checkbox"
+        checked={checked}
+        aria-invalid={invalid}
+        onChange={(e) => { onChange(e.target.checked); }}
+        className={cn(
+          "peer h-full w-full cursor-pointer appearance-none rounded-[5px] border-[1.5px] bg-(--tk-field) transition-colors",
+          "checked:border-(--tk-accent) checked:bg-(--tk-accent) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ring)",
+          invalid ? "border-(--tk-alert)" : "border-(--tk-field-line)",
+        )}
+      />
+      <Check aria-hidden strokeWidth={3.5} className="pointer-events-none absolute hidden h-3 w-3 text-(--background) peer-checked:block" />
+    </span>
+  );
+}
+
+/**
+ * One consent box: the translated sentence with its linked words where `{link}` is. The link
+ * opens in a new tab, so the order being filled in stays as it is.
+ */
+function ConsentText({ template, words, href }: { template: string; words: string; href: string | null }) {
+  const [before = "", after = ""] = template.split("{link}");
+  return (
+    <span>
+      {before}
+      {href
+        ? <a href={href} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-(--tk-accent)" onClick={(e) => { e.stopPropagation(); }}>{words}</a>
+        : words}
+      {after}
+    </span>
+  );
+}
 
 /**
  * Tones that read on every colour preset (owner 2026-12-02: Sunset/Ocean looked off). Mixed from
@@ -183,6 +233,8 @@ export default function TicketStoreSection(props: TicketStoreSectionProps) {
   const [quantities, setQuantities] = useState<Record<string, number>>({});
   const [holders, setHolders] = useState<TicketHolderDraft[]>([]);
   const [buyer, setBuyer] = useState<TicketBuyerDraft>({ name: "", email: "" });
+  const asked: TicketConsentDraft = useMemo(() => ({ terms: props.terms === true, nonRefundable: props.nonRefundable === true }), [props.terms, props.nonRefundable]);
+  const [accepted, setAccepted] = useState<TicketConsentDraft>({ terms: false, nonRefundable: false });
   const [showProblems, setShowProblems] = useState(false);
   const [message, setMessage] = useState("");
   // A promo code: typed, then checked with the site's server (checkout applies it again).
@@ -266,7 +318,8 @@ export default function TicketStoreSection(props: TicketStoreSectionProps) {
   // emailed to them. One left after removing others drops any email typed for it earlier.
   const holderEmails = askHolderEmail && holders.length >= 2;
   const orderHolders = holderEmails ? holders : holders.map((h) => (h.email ? { ...h, email: "" } : h));
-  const problem = orderProblem(buyer, orderHolders, { askHolderEmail: holderEmails, max });
+  const problem = orderProblem(buyer, orderHolders, { askHolderEmail: holderEmails, max, asked, accepted });
+  const consentProblem = showProblems && (problem === "terms" || problem === "non_refundable");
   const problemKey = problem ? PROBLEM_KEY[problem] : null;
   const amounts = orderAmounts(holders, passes, bookingFee, promo);
   const total = amounts.total;
@@ -319,7 +372,7 @@ export default function TicketStoreSection(props: TicketStoreSectionProps) {
     if (problem || isPreview || !publishableKey) return;
     setBusy(true);
     setMessage("");
-    const result = await startTicketCheckout(storeId, checkoutBody(buyer, orderHolders, window.location.pathname, lang, promo?.code));
+    const result = await startTicketCheckout(storeId, checkoutBody(buyer, orderHolders, window.location.pathname, lang, promo?.code, accepted));
     if (!result.ok) {
       setBusy(false);
       if (result.error === "unknown_promo") {
@@ -330,7 +383,11 @@ export default function TicketStoreSection(props: TicketStoreSectionProps) {
         setMessage(t("ticketsSoldOutNow", lang));
         await refreshAvailability();
       } else {
-        setMessage(t(result.error === "rate_limited" ? "ticketsTooMany" : result.error === "not_configured" ? "ticketsNotOpen" : "ticketsError", lang));
+        // The server asks for a box this page didn't show (a newer publish): say which.
+        const key: TicketUiStringKey = result.error === "terms" ? "ticketsProblemTerms"
+          : result.error === "non_refundable" ? "ticketsProblemNonRefundable"
+          : result.error === "rate_limited" ? "ticketsTooMany" : result.error === "not_configured" ? "ticketsNotOpen" : "ticketsError";
+        setMessage(t(key, lang));
       }
       return;
     }
@@ -530,6 +587,31 @@ export default function TicketStoreSection(props: TicketStoreSectionProps) {
                   </div>
                 </div>
               </fieldset>
+
+              {(asked.terms || asked.nonRefundable) && (
+                // Right above the total and Pay: nobody reaches the payment without seeing them.
+                <div
+                  className={cn(
+                    "grid gap-2.5 rounded-2xl border bg-(--tk-card) px-4 py-3.5 text-sm text-(--tk-muted) transition-colors",
+                    consentProblem ? "border-(--tk-alert) motion-safe:animate-[pulse_0.6s_ease-in-out_2]" : "border-(--tk-line)",
+                  )}
+                >
+                  {asked.terms && (
+                    <label className={cn("flex cursor-pointer items-start gap-2.5", accepted.terms && "text-foreground", consentProblem && !accepted.terms && "text-(--tk-alert)")}>
+                      <ConsentBox checked={accepted.terms} invalid={consentProblem && !accepted.terms}
+                        onChange={(checked) => { setAccepted({ ...accepted, terms: checked }); }} />
+                      <ConsentText template={t("ticketsAcceptTerms", lang)} words={t("ticketsTermsLink", lang)} href={consentHref(props.termsUrl)} />
+                    </label>
+                  )}
+                  {asked.nonRefundable && (
+                    <label className={cn("flex cursor-pointer items-start gap-2.5", accepted.nonRefundable && "text-foreground", consentProblem && !accepted.nonRefundable && "text-(--tk-alert)")}>
+                      <ConsentBox checked={accepted.nonRefundable} invalid={consentProblem && !accepted.nonRefundable}
+                        onChange={(checked) => { setAccepted({ ...accepted, nonRefundable: checked }); }} />
+                      <ConsentText template={t("ticketsNonRefundable", lang)} words={t("ticketsTransferableLink", lang)} href={consentHref(props.nonRefundableUrl)} />
+                    </label>
+                  )}
+                </div>
+              )}
 
               <div className="rounded-2xl border border-(--tk-line) bg-(--tk-card) p-4 text-foreground">
                 <div className="mb-3">

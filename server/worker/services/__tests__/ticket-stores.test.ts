@@ -60,6 +60,15 @@ describe("collectTicketStores", () => {
     });
   });
 
+  it("bakes the consent boxes the section switches on, with their pages", () => {
+    const consents = (extra: Record<string, unknown>) => collectTicketStores({ sections: [section("s1", { ...content, ...extra })] }).s1?.consents;
+    expect(consents({})).toBeUndefined();
+    expect(consents({ ticket_terms: true, ticket_terms_url: "/legal/terms", ticket_non_refundable: true }))
+      .toEqual({ terms: { url: "/legal/terms" }, nonRefundable: {} });
+    // A link left behind after switching the box off is not baked.
+    expect(consents({ ticket_terms: false, ticket_terms_url: "/legal/terms" })).toBeUndefined();
+  });
+
   it("bakes the fallback page's look as the published site resolves it: colours, then the theme's defaults", () => {
     const look = (extra: Record<string, unknown>, page: Record<string, unknown> = {}) =>
       collectTicketStores({ ...page, sections: [section("s1", { ...content, ...extra })] }).s1?.checkout;

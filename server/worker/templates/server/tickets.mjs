@@ -236,6 +236,10 @@ const TICKET_SCHEMA = [
   // v2: the language the buyer ordered in (the ticket emails' language). Its own table, so an
   // older database gains it with CREATE IF NOT EXISTS (SQLite has no ADD COLUMN IF NOT EXISTS).
   "CREATE TABLE IF NOT EXISTS ticket_order_languages (order_id TEXT PRIMARY KEY REFERENCES ticket_orders (id), language TEXT NOT NULL)",
+  // The boxes the buyer ticked before paying ("terms", "non_refundable"), with the page linked
+  // then and when: evidence for a refund request or a card dispute. Its own table, like languages.
+  "CREATE TABLE IF NOT EXISTS ticket_order_consents (order_id TEXT NOT NULL REFERENCES ticket_orders (id), kind TEXT NOT NULL,"
+    + " document_url TEXT, accepted_at INTEGER NOT NULL, PRIMARY KEY (order_id, kind))",
   "INSERT OR IGNORE INTO ticket_schema (version) VALUES (1)",
   // v3: promo codes (made in the editor: a fixed amount off each ticket, never down to free) and
   // the code each order used, with its discount.
@@ -584,7 +588,7 @@ export function ticketBookingFee(store, price) {
   return Math.round(price * percent / 100) + fixed;
 }
 
-/** @param {TicketStoreConfig} store @param {unknown} body @param {TicketPromo | null} [promo] @returns {{ ok: true, buyerName: string, buyerEmail: string, items: Record<string, unknown>[], amount: number, fees: number, language: string, promo: { code: string, maxUses: number | null, discount: number } | null } | { ok: false, error: string }} */
+/** @param {TicketStoreConfig} store @param {unknown} body @param {TicketPromo | null} [promo] @returns {{ ok: true, buyerName: string, buyerEmail: string, items: Record<string, unknown>[], amount: number, fees: number, language: string, promo: { code: string, maxUses: number | null, discount: number } | null, consents: { kind: string, url: string | null }[] } | { ok: false, error: string }} */
 export function parseTicketOrder(store, body, promo) {
   const input = body && typeof body === "object" ? /** @type {Record<string, unknown>} */ (body) : {};
   const buyer = input.buyer && typeof input.buyer === "object" ? /** @type {Record<string, unknown>} */ (input.buyer) : {};
@@ -627,9 +631,34 @@ export function parseTicketOrder(store, body, promo) {
   }
   // The page language the buyer ordered in ("es", "pt-BR"): the ticket emails' language.
   const language = typeof input.language === "string" && TICKET_LANGUAGE_RE.test(input.language) ? input.language : "";
+  // The boxes the store asks for must arrive ticked (the page asks first; never trust it alone).
+  const consents = ticketConsents(store, input.accept);
+  if (!consents.ok) return { ok: false, error: consents.error };
   // The amount charged: the tickets plus their booking fees.
   return { ok: true, buyerName: buyerName, buyerEmail: buyerEmail, items: items, amount: amount + fees, fees: fees, language: language,
-    promo: discount > 0 && promo ? { code: promo.code, maxUses: promo.maxUses, discount: discount } : null };
+    promo: discount > 0 && promo ? { code: promo.code, maxUses: promo.maxUses, discount: discount } : null,
+    consents: consents.accepted };
+}
+
+/**
+ * The consents an order carries: every box the store asks for ("terms", "non_refundable") must be
+ * ticked (`accept: { terms: true, nonRefundable: true }`); answers them with their page link.
+ */
+/** @param {TicketStoreConfig} store @param {unknown} accept @returns {{ ok: true, accepted: { kind: string, url: string | null }[] } | { ok: false, error: string }} */
+export function ticketConsents(store, accept) {
+  const a = accept && typeof accept === "object" ? /** @type {Record<string, unknown>} */ (accept) : {};
+  const asked = store.consents || {};
+  /** @type {{ kind: string, url: string | null }[]} */
+  const accepted = [];
+  if (asked.terms) {
+    if (a.terms !== true) return { ok: false, error: "terms" };
+    accepted.push({ kind: "terms", url: asked.terms.url || null });
+  }
+  if (asked.nonRefundable) {
+    if (a.nonRefundable !== true) return { ok: false, error: "non_refundable" };
+    accepted.push({ kind: "non_refundable", url: asked.nonRefundable.url || null });
+  }
+  return { ok: true, accepted: accepted };
 }
 
 /**
@@ -662,7 +691,7 @@ export function checkoutUiParams(store, ui) {
 }
 
 /** The Checkout Session parameters of an order (one line per pass, then the booking fees). */
-/** @param {TicketStoreConfig} store @param {string} orderId @param {{ buyerEmail: string, items: Record<string, unknown>[], amount: number, fees?: number, promo?: { code: string } | null }} order @param {string} returnUrl @param {number} nowMs @param {"form" | "page"} [ui] @returns {Record<string, unknown>} */
+/** @param {TicketStoreConfig} store @param {string} orderId @param {{ buyerEmail: string, items: Record<string, unknown>[], amount: number, fees?: number, promo?: { code: string } | null, consents?: { kind: string, url: string | null }[] }} order @param {string} returnUrl @param {number} nowMs @param {"form" | "page"} [ui] @returns {Record<string, unknown>} */
 export function checkoutSessionParams(store, orderId, order, returnUrl, nowMs, ui) {
   /** @type {Map<string, { name: string, price: number, quantity: number }>} */
   const lines = new Map();
@@ -679,6 +708,10 @@ export function checkoutSessionParams(store, orderId, order, returnUrl, nowMs, u
     return line.quantity > 1 ? line.name + " ×" + line.quantity : line.name;
   }).join(", ");
   const description = [title || ticketText(store.siteName, 120), passList].filter(Boolean).join(" - ").slice(0, 500);
+  // On the payment in Stripe too (what the organizer sees in a dispute): which boxes were ticked.
+  /** @type {Record<string, string>} */
+  const metadata = { order_id: orderId, store_id: store.storeId };
+  (order.consents || []).forEach(function (consent) { metadata[consent.kind + "_accepted"] = "yes"; });
   /** @type {Record<string, unknown>} */
   const params = {
     ...checkoutUiParams(store, ui || "form"),
@@ -687,7 +720,7 @@ export function checkoutSessionParams(store, orderId, order, returnUrl, nowMs, u
     customer_email: order.buyerEmail,
     client_reference_id: orderId,
     expires_at: Math.floor(nowMs / 1000) + TICKET_SESSION_MINUTES * 60,
-    metadata: { order_id: orderId, store_id: store.storeId },
+    metadata: metadata,
     line_items: [...lines.values()].map(function (line) {
       return {
         quantity: line.quantity,
@@ -696,7 +729,7 @@ export function checkoutSessionParams(store, orderId, order, returnUrl, nowMs, u
     }).concat(order.fees && order.fees > 0
       ? [{ quantity: 1, price_data: { currency: store.currency, unit_amount: order.fees, product_data: { name: "Booking fee" } } }]
       : []),
-    payment_intent_data: { description: description, metadata: { order_id: orderId, store_id: store.storeId } },
+    payment_intent_data: { description: description, metadata: metadata },
   };
   const fee = ticketApplicationFee(store, order.amount, order.items.length);
   if (fee > 0) /** @type {Record<string, unknown>} */ (params.payment_intent_data).application_fee_amount = fee;
@@ -708,7 +741,7 @@ export function checkoutSessionParams(store, orderId, order, returnUrl, nowMs, u
  * pass with a capacity still has room (taken + wanted ≤ capacity), then its items. Answers
  * { status: "ok" } / { status: "sold_out", remaining } / { status: "error" }.
  */
-/** @param {TicketStoreConfig} store @param {string} orderId @param {{ buyerName: string, buyerEmail: string, items: Record<string, unknown>[], amount: number, language?: string, promo?: { code: string, maxUses: number | null, discount: number } | null }} order @param {TicketDeps} deps @returns {Promise<{ status: "ok" } | { status: "sold_out", remaining: Record<string, number> } | { status: "promo_used_up" } | { status: "error" }>} */
+/** @param {TicketStoreConfig} store @param {string} orderId @param {{ buyerName: string, buyerEmail: string, items: Record<string, unknown>[], amount: number, language?: string, promo?: { code: string, maxUses: number | null, discount: number } | null, consents?: { kind: string, url: string | null }[] }} order @param {TicketDeps} deps @returns {Promise<{ status: "ok" } | { status: "sold_out", remaining: Record<string, number> } | { status: "promo_used_up" } | { status: "error" }>} */
 export async function createTicketOrder(store, orderId, order, deps) {
   if (!(await ensureTicketSchema(deps))) return { status: "error" };
   const caps = ticketCapacities(store);
@@ -752,6 +785,11 @@ export async function createTicketOrder(store, orderId, order, deps) {
       "INSERT INTO ticket_order_languages (order_id, language) SELECT ?, ? WHERE EXISTS (SELECT 1 FROM ticket_orders WHERE id = ?)",
       [orderId, order.language, orderId]));
   }
+  (order.consents || []).forEach(function (consent) {
+    stmts.push(tursoStmt(
+      "INSERT INTO ticket_order_consents (order_id, kind, document_url, accepted_at) SELECT ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM ticket_orders WHERE id = ?)",
+      [orderId, consent.kind, consent.url, now, orderId]));
+  });
   const r = await tursoExecute(deps, stmts, true);
   if (!r.ok) {
     deps.log("[tickets] could not store an order: " + r.error);
