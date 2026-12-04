@@ -70,7 +70,7 @@ const OPTIONAL_STRING_KEYS = [
   "card_background_video", "parent_section_id", "page_slug", "hidden_parent_id", "divider_type",
   "divider_color",
 ] as const;
-const OPTIONAL_BOOLEAN_KEYS = ["show_title", "show_subtitle", "card_hide_border"] as const;
+const OPTIONAL_BOOLEAN_KEYS = ["show_title", "show_subtitle", "card_hide_border", "background_image_whole"] as const;
 const OPTIONAL_NUMBER_KEYS = ["overlay_opacity", "card_overlay_opacity"] as const;
 
 /** A trimmed copy of a session whose reference fields (`dayId`, `roomId`, …) carry padding; the same object otherwise. */

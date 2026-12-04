@@ -6,7 +6,7 @@
   "path": "src/components/public/SectionWrapper.tsx",
   "purpose": "Render each page section's background, card chrome, entrance animation, divider, and preview edit button based on layout type and per-section effect/background config.",
   "confidence": "verified",
-  "reviewed_hash": "058afec46a32",
+  "reviewed_hash": "a7b4297471ee",
   "symbols": {
     "getBackgroundStyle": {
       "purpose": "verified",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/SectionWrapper.tsx" language="tsx" blast_radius="medium" current_hash="058afec46a32" review_status="verified">
+<file_context path="src/components/public/SectionWrapper.tsx" language="tsx" blast_radius="medium" current_hash="a7b4297471ee" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -45,6 +45,7 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/public/BackgroundMedia.tsx::BackgroundImageSizer (calls, medium)
 - -> src/components/public/BackgroundMedia.tsx::BackgroundMedia (calls, medium)
 - -> src/components/public/FallbackVideo.tsx::FallbackVideo (calls, medium)
 - -> src/components/public/SectionDivider.tsx::SectionDivider (calls, medium)

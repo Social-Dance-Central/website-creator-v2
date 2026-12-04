@@ -80,6 +80,7 @@ export function SectionBlock({
         backgroundImageMobile={section.background_image_mobile}
         backgroundImageFocal={section.background_image_focal}
         backgroundImageMobileFocal={section.background_image_mobile_focal}
+        backgroundImageWhole={section.background_image_whole}
         backgroundVideo={section.background_video}
         overlayOpacity={section.overlay_opacity ?? 50}
         cardBackgroundType={section.card_background_type}

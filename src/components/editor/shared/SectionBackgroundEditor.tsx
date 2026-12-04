@@ -24,6 +24,7 @@ import { FieldRow } from "./FieldRow";
 import { ChromeSlider } from "./ChromeSlider";
 import { PanelEyebrow } from "./PanelGroup";
 import { FocalPointPicker } from "./FocalPointPicker";
+import { ChromeSwitchRow } from "./ChromeSwitchRow";
 import { DEFAULT_FOCAL, focalToObjectPosition, type FocalPoint } from "@/lib/public/focal-point";
 
 type BackgroundType = "default" | "solid" | "gradient" | "image" | "video";
@@ -52,6 +53,8 @@ interface SectionBackgroundEditorProps {
   backgroundImageMobile?: string;
   /** Crop focus for the mobile background image (0–1). Unset → center. */
   backgroundImageMobileFocal?: FocalPoint;
+  /** Show the whole image (band ≥ image height) instead of cover-cropping it. */
+  backgroundImageWhole?: boolean;
   backgroundVideo?: string;
   overlayOpacity?: number;
   pageId?: string;
@@ -81,6 +84,7 @@ export function SectionBackgroundEditor({
   backgroundImageFocal,
   backgroundImageMobile,
   backgroundImageMobileFocal,
+  backgroundImageWhole = false,
   backgroundVideo,
   overlayOpacity = 50,
   pageId,
@@ -170,6 +174,15 @@ export function SectionBackgroundEditor({
             }}
             pageId={pageId}
           />
+
+          {backgroundImage && (
+            <ChromeSwitchRow
+              label={t("Show the whole image")}
+              help={t("The band grows to the image's height so its edges are never cropped.")}
+              checked={backgroundImageWhole}
+              onChange={(v) => { onChange({ background_image_whole: v }); }}
+            />
+          )}
 
           {backgroundImage && (
             <FocalPointPicker

@@ -73,6 +73,71 @@ function BackgroundImageLayer({
   );
 }
 
+/**
+ * "Show the whole image" sizer: an invisible, IN-FLOW copy of the background image
+ * (`w-full h-auto`) that gives its band a minimum height equal to the image's own
+ * height at the band's width, so the cover layer above never has to crop it. The
+ * band must be a one-column CSS grid and stack its content in the same cell
+ * (`[grid-area:1/1]`, see {@link WHOLE_IMAGE_CELL}): the band is then
+ * max(image height, content height) tall, and a taller content still falls back to
+ * the normal cover crop. Same srcset/sizes as the visible layer, so the browser picks
+ * the same variant and serves it from cache instead of downloading it twice.
+ * Pure CSS (no measuring), so the export, the SSR'd HTML and the preview agree.
+ */
+export function BackgroundImageSizer({
+  image,
+  imageMobile,
+  widths = DEFAULT_WIDTHS,
+  displayWidth = 2560,
+  sizes = "100vw",
+}: {
+  image: string;
+  imageMobile?: string;
+  widths?: number[];
+  displayWidth?: number;
+  sizes?: string;
+}) {
+  const layer = (url: string, visibilityClass: string) => {
+    const sources = cdnPictureSources(url, { widths, displayWidth, sizes });
+    return (
+      <picture className={`${WHOLE_IMAGE_CELL} ${visibilityClass}`.trim()}>
+        {sources.avif && <source type="image/avif" srcSet={sources.avif} sizes={sources.sizes} />}
+        {sources.webp && <source type="image/webp" srcSet={sources.webp} sizes={sources.sizes} />}
+        <img
+          src={sources.imgSrc}
+          sizes={sources.sizes}
+          alt=""
+          aria-hidden="true"
+          data-bg-sizer=""
+          onError={handleImgVariantError(url)}
+          ref={imgVariantRecoveryRef(url)}
+          className="invisible pointer-events-none block w-full h-auto"
+          loading="lazy"
+          decoding="async"
+        />
+      </picture>
+    );
+  };
+  return imageMobile ? (
+    <>
+      {layer(image, "hidden md:block")}
+      {layer(imageMobile, "block md:hidden")}
+    </>
+  ) : (
+    layer(image, "block")
+  );
+}
+
+/** Grid cell shared by the whole-image sizer and the band's content (stacked). */
+export const WHOLE_IMAGE_CELL = "[grid-area:1/1]";
+/**
+ * The band's content in whole-image mode: the sizer's cell, bottom-aligned. A wide
+ * banner keeps its subject in the upper part (BRRAVE: the dancers in a ring), so the
+ * text/logo sits under it, like a poster, instead of over the faces. Content taller
+ * than the image fills the cell and the alignment has no effect.
+ */
+export const WHOLE_IMAGE_CONTENT = `${WHOLE_IMAGE_CELL} self-end`;
+
 interface BackgroundMediaProps {
   /** Desktop image URL (required — callers gate on presence before rendering). */
   image: string;

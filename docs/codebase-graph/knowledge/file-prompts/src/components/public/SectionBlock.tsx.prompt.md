@@ -6,7 +6,7 @@
   "path": "src/components/public/SectionBlock.tsx",
   "purpose": "Render a full-width section with themed wrapper, title, subtitle and content while keeping spacer sections visually empty.",
   "confidence": "verified",
-  "reviewed_hash": "b7700748cfb2",
+  "reviewed_hash": "5713e05d98a0",
   "symbols": {
     "SectionBlock": {
       "purpose": "Apply section background/card/spacing settings and shared style getters, then render accessible headings and section content.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/SectionBlock.tsx" language="tsx" blast_radius="medium" current_hash="b7700748cfb2" review_status="verified">
+<file_context path="src/components/public/SectionBlock.tsx" language="tsx" blast_radius="medium" current_hash="5713e05d98a0" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

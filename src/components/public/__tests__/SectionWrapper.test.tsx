@@ -135,6 +135,38 @@ describe("SectionWrapper — background styles", () => {
     expect(overlay).toBeTruthy();
   });
 
+  it("shows the whole image: the section is a grid stacking an in-flow sizer under the content", () => {
+    const { container, getByText } = render(
+      <SectionWrapper
+        {...DEFAULT_PROPS}
+        layout="full-width"
+        backgroundType="image"
+        backgroundImage="https://example.com/bg.jpg"
+        backgroundImageWhole
+      />,
+    );
+    const section = container.querySelector("section");
+    expect(section?.className).toContain("grid");
+    const sizer = container.querySelector("img[data-bg-sizer]");
+    expect(sizer?.getAttribute("src")).toContain("https://example.com/bg.jpg");
+    expect(sizer?.className).toContain("invisible");
+    expect(sizer?.closest("picture")?.className).toContain("[grid-area:1/1]");
+    const content = getByText("Hello World").closest(".relative.z-\\[2\\]");
+    expect(content?.className).toContain("[grid-area:1/1] self-end");
+  });
+
+  it("does not add a sizer without the whole-image option, nor for a non-image background", () => {
+    const off = render(
+      <SectionWrapper {...DEFAULT_PROPS} layout="full-width" backgroundType="image" backgroundImage="https://example.com/bg.jpg" />,
+    );
+    expect(off.container.querySelector("img[data-bg-sizer]")).toBeNull();
+    expect(off.container.querySelector("section")?.className).not.toMatch(/\bgrid\b/);
+    const solid = render(
+      <SectionWrapper {...DEFAULT_PROPS} layout="full-width" backgroundType="solid" backgroundColor="#000" backgroundImageWhole />,
+    );
+    expect(solid.container.querySelector("img[data-bg-sizer]")).toBeNull();
+  });
+
   it("renders a single cover <img> when backgroundImageMobile is unset", () => {
     const { container } = render(
       <SectionWrapper

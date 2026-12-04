@@ -4,12 +4,16 @@
 ```json
 {
   "path": "src/components/public/BackgroundMedia.tsx",
-  "purpose": "The single shared cover-image background layer used by the hero, section line-backgrounds, card boxes, and the bottom CTA — a <picture>/<img object-cover> anchored by an object-position focal point, with optional stacked mobile image, overlay, blur, zoom, and an optional `fixed` mode that pins the layer (and overlay) to the viewport (fixed -z-10) as a parallax backdrop.",
+  "purpose": "The single shared cover-image background layer used by the hero, section line-backgrounds, card boxes, and the bottom CTA — a <picture>/<img object-cover> anchored by an object-position focal point, with optional stacked mobile image, overlay, blur, zoom, and an optional `fixed` mode that pins the layer (and overlay) to the viewport (fixed -z-10) as a parallax backdrop; plus BackgroundImageSizer, an invisible in-flow copy of the image that lets a grid band grow to the image's own height (\"Show the whole image\").",
   "confidence": "verified",
-  "reviewed_hash": "f8e9f43864a5",
+  "reviewed_hash": "9afeabe8139d",
   "symbols": {
     "BackgroundImageLayer": {
       "purpose": "Render one <picture> cover layer (precomputed AVIF/WebP srcSet + onError variant fallback) with object-position from the focal point and an optional Tailwind visibility class for the mobile/desktop split.",
+      "confidence": "verified"
+    },
+    "BackgroundImageSizer": {
+      "purpose": "\"Show the whole image\" sizer: an invisible in-flow <picture> (w-full h-auto, same srcset as the cover layer) placed in grid cell 1/1 of a one-column grid band, so the band is max(image height, content height) tall and the cover layer never crops the image; renders a desktop + mobile pair split by md: visibility when imageMobile is set.",
       "confidence": "verified"
     },
     "BackgroundMedia": {
@@ -23,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/BackgroundMedia.tsx" language="tsx" blast_radius="high" current_hash="f8e9f43864a5" review_status="verified">
+<file_context path="src/components/public/BackgroundMedia.tsx" language="tsx" blast_radius="high" current_hash="9afeabe8139d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -34,6 +38,7 @@ Replaces the two divergent mechanisms this repo used to carry an image backgroun
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] BackgroundImageLayer — Render one <picture> cover layer (precomputed AVIF/WebP srcSet + onError variant fallback) with object-position from the focal point and an optional Tailwind visibility class for the mobile/desktop split. [verified]
+- [fn] BackgroundImageSizer (exported) — "Show the whole image" sizer: an invisible in-flow <picture> (w-full h-auto, same srcset as the cover layer) placed in grid cell 1/1 of a one-column grid band, so the band is max(image height, content height) tall and the cover layer never crops the image; renders a desktop + mobile pair split by md: visibility when imageMobile is set. [verified]
 - [fn] BackgroundMedia (exported) — Absolute cover-image background + optional overlay: renders a desktop BackgroundImageLayer (always) and, when imageMobile is set, a second stacked mobile layer toggled via Tailwind md: visibility, each with its own focal point. [verified]
 <!-- AUTO:END owns -->
 </owns>

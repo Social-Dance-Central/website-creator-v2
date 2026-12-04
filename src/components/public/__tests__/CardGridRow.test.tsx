@@ -206,6 +206,61 @@ describe("CardGridRow — shared band image", () => {
   });
 });
 
+// Regression (rolerotationacademymadrid.com/brrave): a wide 1920×518 band image
+// behind a short first row was cover-cropped, cutting its top edge off right under
+// the navbar. "Show the whole image" makes the band at least as tall as the image.
+describe("CardGridRow — show the whole band image", () => {
+  const WHOLE = {
+    background_type: "image" as const,
+    background_image: "https://cdn.example/desktop.jpg",
+    background_image_whole: true,
+  };
+
+  it("stacks an invisible in-flow copy of the image under the content in one grid cell", () => {
+    const { container, getByTestId } = render(
+      <CardGridRow {...DEFAULT_PROPS} sections={[makeSection("s1", WHOLE)]} />,
+    );
+    const band = container.firstElementChild?.firstElementChild as HTMLElement;
+    expect(band.className).toContain("grid");
+    const sizer = container.querySelector("img[data-bg-sizer]");
+    expect(sizer?.getAttribute("src")).toContain("https://cdn.example/desktop.jpg");
+    expect(sizer?.className).toContain("invisible");
+    expect(sizer?.className).toContain("w-full h-auto");
+    expect(sizer?.closest("picture")?.className).toContain("[grid-area:1/1]");
+    // The row's content shares that cell (bottom-aligned, under the subject), so the
+    // band is max(image, content) tall.
+    const content = getByTestId("content-s1").closest(".relative.z-\\[1\\]");
+    expect(content?.className).toContain("[grid-area:1/1] self-end");
+  });
+
+  it("sizes from the mobile image below md when one is set", () => {
+    const { container } = render(
+      <CardGridRow
+        {...DEFAULT_PROPS}
+        sections={[makeSection("s1", { ...WHOLE, background_image_mobile: "https://cdn.example/mobile.jpg" })]}
+      />,
+    );
+    const sizers = [...container.querySelectorAll("img[data-bg-sizer]")];
+    expect(sizers.map((i) => i.closest("picture")?.className)).toEqual([
+      "[grid-area:1/1] hidden md:block",
+      "[grid-area:1/1] block md:hidden",
+    ]);
+    expect(sizers[1]?.getAttribute("src")).toContain("https://cdn.example/mobile.jpg");
+  });
+
+  it("keeps the cover crop (no sizer, no grid) when the option is off", () => {
+    const { container } = render(
+      <CardGridRow
+        {...DEFAULT_PROPS}
+        sections={[makeSection("s1", { ...WHOLE, background_image_whole: false })]}
+      />,
+    );
+    expect(container.querySelector("img[data-bg-sizer]")).toBeNull();
+    const band = container.firstElementChild?.firstElementChild as HTMLElement;
+    expect(band.className).toBe("relative overflow-hidden");
+  });
+});
+
 // ---------------------------------------------------------------------------
 // Tests — spacer / empty section
 // ---------------------------------------------------------------------------

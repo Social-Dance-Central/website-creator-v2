@@ -13,7 +13,7 @@ import { getAlignmentClasses } from "@/lib/public/alignment-classes";
 import { SafeHtml } from "@/components/shared/SafeHtml";
 import { RichTextContent } from "@/components/shared/RichTextContent";
 import { SectionWrapper, getBackgroundStyle } from "./SectionWrapper";
-import { BackgroundMedia } from "./BackgroundMedia";
+import { BackgroundImageSizer, BackgroundMedia, WHOLE_IMAGE_CONTENT } from "./BackgroundMedia";
 import { SectionDivider } from "./SectionDivider";
 import { CardSpanHandle } from "./CardSpanHandle";
 import { getCardSpan, isEmbedSection, isSpacerSection } from "@/lib/section-layout-matrix";
@@ -141,9 +141,14 @@ export function CardGridRow({
     ) : null;
   const svgDividerInBand = dividerEl !== null && isSvgDivider(dividerType);
 
+  // "Show the whole image": the band is a one-column grid whose first cell stacks an
+  // invisible in-flow copy of the image under the content, so the band is at least
+  // as tall as the image (see BackgroundImageSizer); the in-band divider takes row 2.
+  const wholeImage = !!imageBand?.background_image_whole;
+
   return (
     <div>
-      <div className="relative overflow-hidden">
+      <div className={`relative overflow-hidden${wholeImage ? " grid" : ""}`}>
         {bandStyle && (
           <div
             className="absolute inset-0 z-0 pointer-events-none"
@@ -160,7 +165,13 @@ export function CardGridRow({
             overlayOpacity={imageBand.overlay_opacity ?? 50}
           />
         )}
-        <div className={`${flushToNav ? "w-full px-0" : "container mx-auto px-4"} ${topPadClass(collapseTop, "grid", compactTop)} ${bottomPadClass(lastSection?.spacing_to_next, "grid", !flushToNav)} relative z-[1]`}>
+        {wholeImage && (
+          <BackgroundImageSizer
+            image={imageBand.background_image ?? ""}
+            imageMobile={imageBand.background_image_mobile}
+          />
+        )}
+        <div className={`${flushToNav ? "w-full px-0" : "container mx-auto px-4"} ${topPadClass(collapseTop, "grid", compactTop)} ${bottomPadClass(lastSection?.spacing_to_next, "grid", !flushToNav)} relative z-[1]${wholeImage ? ` ${WHOLE_IMAGE_CONTENT}` : ""}`}>
         <div className={`${containerClass} gap-3 sm:gap-4 md:gap-6 ${getContainerMaxWidth(columns)} mx-auto`}>
           {sections.map((section) => {
             const baseSpan = getCardSpan(section.card_span, columns);
