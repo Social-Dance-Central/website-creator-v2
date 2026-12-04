@@ -6,7 +6,7 @@
   "path": "server/web/routes/tickets.ts",
   "purpose": "Ticket store editor routes: POST /api/v1/tickets/database {pageId, rotate?} (admin-only + ownership + rate limit) creates the site's own Turso database and a full-access token via the Turso Platform API (returned once, no-store, never stored/logged); POST /api/v1/tickets/email-preview {pageId, page, section} (any page editor, rate limited) renders the ticket email exactly as the published site sends it for the section's current settings.",
   "confidence": "heuristic",
-  "reviewed_hash": "3e76ff11e622",
+  "reviewed_hash": "03f355ebb43d",
   "symbols": {
     "onTicketDatabase": {
       "purpose": "Runs one promo-code request with the Turso Platform config; 503 when the editor has no Turso env, TursoPlatformError status (404/400) or 502 otherwise, no-store.",
@@ -47,6 +47,10 @@
     "POST /api/v1/tickets/promo-codes/list": {
       "purpose": "Any editor of pageId: the section's promo codes with uses from the site's ticket database (listPromoCodes, 5-minute full-access token); 404 no database, 503 without Turso env, 502 on Turso errors.",
       "confidence": "verified"
+    },
+    "POST /api/v1/tickets/stats": {
+      "purpose": "Any editor of pageId: readTicketStats (5-minute read-only token) → sales counts (sold/free/refunded, passes, roles, countries; no personal data); 404 no database, 503 without Turso env, 502 on Turso errors.",
+      "confidence": "verified"
     }
   },
   "edges_extra": [],
@@ -55,7 +59,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/tickets.ts" language="ts" blast_radius="medium" current_hash="3e76ff11e622" review_status="verified">
+<file_context path="server/web/routes/tickets.ts" language="ts" blast_radius="medium" current_hash="03f355ebb43d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -85,6 +89,7 @@
 - -> server/web/services/ticket-promo-codes.ts::listPromoCodes (calls, medium)
 - -> server/web/services/turso-platform.ts::provisionTicketDatabase (calls, medium)
 - -> server/web/services/turso-platform.ts::readTicketDoorList (calls, medium)
+- -> server/web/services/turso-platform.ts::readTicketStats (calls, medium)
 - -> server/web/services/turso-platform.ts::tursoPlatformConfig (calls, medium)
 - -> server/worker/services/ticket-stores.ts::ticketStoreConfigOf (calls, medium)
 - -> server/worker/templates/ticket-email-preview.ts::renderTicketEmailPreview (calls, medium)
@@ -121,6 +126,7 @@
 <!-- AUTO:BEGIN endpoints -->
 - POST /api/v1/tickets/database — Admin-only: get-or-create the page's Turso database and mint a token (rotate optional); 503 without Turso env, 502 on Turso errors.
 - POST /api/v1/tickets/door-list — Any editor of pageId: readTicketDoorList (5-minute read-only token) → { tickets }; 404 when the site has no ticket database, 503 without Turso env, 502 on Turso errors.
+- POST /api/v1/tickets/stats — Any editor of pageId: readTicketStats (5-minute read-only token) → sales counts (sold/free/refunded, passes, roles, countries; no personal data); 404 no database, 503 without Turso env, 502 on Turso errors.
 - POST /api/v1/tickets/promo-codes/list — Any editor of pageId: the section's promo codes with uses from the site's ticket database (listPromoCodes, 5-minute full-access token); 404 no database, 503 without Turso env, 502 on Turso errors.
 - POST /api/v1/tickets/promo-codes — Any editor of pageId: makes a promo code (3–32 chars, fixed amount ≥1 per ticket, passIds null = all, optional maxUses/expiresAt) → 201, 409 when it exists.
 - POST /api/v1/tickets/promo-codes/change — Any editor of pageId: pause, resume or delete a promo code; 404 when it no longer exists.

@@ -564,6 +564,10 @@ const TICKET_SCHEMA = [
   "CREATE TABLE IF NOT EXISTS ticket_free_passes (order_id TEXT PRIMARY KEY REFERENCES ticket_orders (id), created_at INTEGER NOT NULL)",
   "INSERT OR IGNORE INTO ticket_schema (version) VALUES (3)",
   "INSERT OR IGNORE INTO ticket_schema (version) VALUES (4)",
+  // v5: the buyer's billing country (ISO 3166-1 alpha-2) Stripe collected with the payment, for
+  // the editor's sales numbers. Its own table, like languages; orders paid before it have none.
+  "CREATE TABLE IF NOT EXISTS ticket_order_countries (order_id TEXT PRIMARY KEY REFERENCES ticket_orders (id), country TEXT NOT NULL)",
+  "INSERT OR IGNORE INTO ticket_schema (version) VALUES (5)",
 ];
 
 // ── Free passes ─────────────────────────────────────────────────────────────
@@ -1154,6 +1158,17 @@ function refusedFormMode(json) {
   return /^ui_mode/.test(String(e.param || "")) || /\bui_mode\b/.test(String(e.message || ""));
 }
 
+/**
+ * The buyer's billing country of a completed session (Stripe's `customer_details.address.country`,
+ * collected with the card), as an ISO 3166-1 alpha-2 code, or null when Stripe has none.
+ */
+function sessionCountry(session) {
+  const details = session.customer_details && typeof session.customer_details === "object" ? /** @type {Record<string, unknown>} */ (session.customer_details) : {};
+  const address = details.address && typeof details.address === "object" ? /** @type {Record<string, unknown>} */ (details.address) : {};
+  const country = typeof address.country === "string" ? address.country.trim().toUpperCase() : "";
+  return /^[A-Z]{2}$/.test(country) ? country : null;
+}
+
 /** The payment intent id of a session (a string, or an expanded object). */
 function sessionPaymentIntent(session) {
   const pi = session.payment_intent;
@@ -1204,7 +1219,7 @@ async function ticketOrderSummary(orderId, deps) {
  * item that already has its ticket gets no second one. A paid session is never refused,
  * even after its seats were released. A ticket-number collision (≈ never) retries.
  */
-async function fulfilTicketOrder(orderId, sessionId, paymentIntent, amountPaid, deps) {
+async function fulfilTicketOrder(orderId, sessionId, paymentIntent, amountPaid, deps, country) {
   if (!(await ensureTicketSchema(deps))) return null;
   for (let attempt = 0; attempt < 3; attempt++) {
     const items = await tursoExecute(deps, [tursoStmt("SELECT position FROM ticket_order_items WHERE order_id = ? ORDER BY position", [orderId])]);
@@ -1222,6 +1237,13 @@ async function fulfilTicketOrder(orderId, sessionId, paymentIntent, amountPaid, 
           + " WHERE o.id = ? AND i.position = ? AND o.status = 'paid' AND o.stripe_session_id = ?"
           + " AND NOT EXISTS (SELECT 1 FROM tickets t WHERE t.order_id = o.id AND t.position = i.position)",
         [newTicketNumber(deps.random), now, orderId, row.position, sessionId]));
+    }
+    // The buyer's billing country, once (the first fulfilment wins; webhook and return page race).
+    if (country) {
+      stmts.push(tursoStmt(
+        "INSERT OR IGNORE INTO ticket_order_countries (order_id, country)"
+          + " SELECT ?, ? WHERE EXISTS (SELECT 1 FROM ticket_orders WHERE id = ? AND stripe_session_id = ? AND status = 'paid')",
+        [orderId, country, orderId, sessionId]));
     }
     const r = await tursoExecute(deps, stmts, true);
     if (r.ok) {
@@ -1259,7 +1281,7 @@ async function fulfilTicketSession(store, session, deps) {
   const orderId = typeof session.client_reference_id === "string" ? session.client_reference_id : String(metadata.order_id || "");
   if (!orderId || typeof session.id !== "string" || !SESSION_ID_RE.test(session.id)) return { summary: null, emailed: null };
   const summary = await fulfilTicketOrder(orderId, session.id, sessionPaymentIntent(session),
-    typeof session.amount_total === "number" ? session.amount_total : null, deps);
+    typeof session.amount_total === "number" ? session.amount_total : null, deps, sessionCountry(session));
   if (!summary || summary.store_id !== store.storeId) return { summary: null, emailed: null };
   if (summary.amount_paid !== summary.amount_total) deps.log("[tickets] an order paid an amount other than its total: check it in Stripe");
   const emailed = await sendTicketEmailsOnce(store, summary, deps);

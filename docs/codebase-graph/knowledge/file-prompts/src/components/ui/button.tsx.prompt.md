@@ -86,7 +86,7 @@
 - <- src/components/editor/panels/sections/SectionsListHeader.tsx::SectionsListHeader (calls, medium)
 - <- src/components/editor/panels/sections/title-subtitle-group.tsx::buildTitleSubtitleGroup (calls, medium)
 - <- src/components/editor/panels/settings/ScoreboardHideField.tsx::ScoreboardHideField (calls, medium)
-- …and 127 more — query the graph parts for the full list
+- …and 129 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

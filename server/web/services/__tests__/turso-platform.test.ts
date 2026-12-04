@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from "vitest";
-import { provisionTicketDatabase, readTicketDoorList, tursoPlatformConfig, TursoPlatformError } from "../turso-platform.js";
+import { provisionTicketDatabase, readTicketDoorList, readTicketStats, ticketStatsFrom, tursoPlatformConfig, TursoPlatformError } from "../turso-platform.js";
 
 const PAGE = "3F2504E0-4F89-11D3-9A0C-0305E82C3301";
 const NAME = "sdc-tickets-3f2504e04f8911d39a0c0305e82c3301";
@@ -107,6 +107,61 @@ describe("turso platform: door list", () => {
   it("is an empty list before the first sale (no tables yet)", async () => {
     const db = fakeDb(() => json({ results: [{ type: "error", error: { message: "SQLite input error: no such table: tickets" } }] }));
     expect(await readTicketDoorList(PAGE, "section-1", config, { fetchFn: db.fetchFn })).toEqual([]);
+  });
+
+  it("counts the section's sales: paid, free, refunded, per pass, role and buyer country (no personal data)", async () => {
+    const t = (pass: string, name: string, role: string | null, status: string, order: string) => [txt(pass), txt(name), txt(role), txt(status), txt(order)];
+    const db = fakeDb(() => json({ results: [
+      { type: "ok", response: { result: { rows: [
+        t("pass-full", "Full pass", "Leader", "valid", "o1"),
+        t("pass-full", "Full pass", "Follower", "valid", "o1"),
+        t("pass-full", "Full pass", "RoleRotation", "valid", "o2"),
+        t("pass-party", "Party pass", "Follower", "valid", "o3"),
+        t("pass-party", "Party pass", "Leader", "void", "o4"),
+        t("pass-full", "Full pass", "Leader", "valid", "free1"),
+        t("pass-full", "Full pass", "Follower", "void", "free2"),
+      ] } } },
+      { type: "ok", response: { result: { rows: [[txt("free1")], [txt("free2")]] } } },
+      { type: "ok", response: { result: { rows: [[txt("o1"), txt("ES")], [txt("o2"), txt("FR")], [txt("o4"), txt("ES")]] } } },
+      { type: "ok" },
+    ] }));
+    const stats = await readTicketStats(PAGE, "section-1", config, { fetchFn: db.fetchFn });
+    expect(stats).toEqual({
+      sold: 4,
+      free: 1,
+      refunded: 1,
+      passes: [
+        { passId: "pass-full", passName: "Full pass", sold: 3, free: 1, refunded: 0, roles: { Leader: 2, Follower: 1, RoleRotation: 1 } },
+        { passId: "pass-party", passName: "Party pass", sold: 1, free: 0, refunded: 1, roles: { Follower: 1 } },
+      ],
+      roles: [
+        { role: "Leader", sold: 1, free: 1 },
+        { role: "Follower", sold: 2, free: 0 },
+        { role: "RoleRotation", sold: 1, free: 0 },
+      ],
+      countries: [{ country: "ES", tickets: 2 }, { country: "FR", tickets: 1 }, { country: null, tickets: 1 }],
+    });
+    const query = db.calls.find((c) => c.url.endsWith("/v2/pipeline"));
+    expect(query?.auth).toBe("Bearer read-token");
+    expect(query?.body).not.toMatch(/holder_name|holder_email|buyer_email|buyer_name/);
+    expect(db.calls.some((c) => c.url.includes("full-access"))).toBe(false);
+  });
+
+  it("counts zero before the first sale and on an older site without free passes or countries", async () => {
+    const noTable = (name: string) => ({ type: "error", error: { message: `SQLite input error: no such table: ${name}` } });
+    const empty = await readTicketStats(PAGE, "s", config, { fetchFn: fakeDb(() => json({ results: [noTable("tickets"), noTable("ticket_free_passes"), noTable("ticket_order_countries")] })).fetchFn });
+    expect(empty).toEqual({ sold: 0, free: 0, refunded: 0, passes: [], roles: [], countries: [] });
+    const older = await readTicketStats(PAGE, "s", config, { fetchFn: fakeDb(() => json({ results: [
+      { type: "ok", response: { result: { rows: [[txt("p"), txt("Full"), txt(null), txt("valid"), txt("o1")]] } } }, noTable("ticket_free_passes"), noTable("ticket_order_countries"),
+    ] })).fetchFn });
+    expect(older).toMatchObject({ sold: 1, roles: [{ role: "", sold: 1, free: 0 }], countries: [{ country: null, tickets: 1 }] });
+    await expect(readTicketStats(PAGE, "s", config, { fetchFn: fakeDb(() => json({ results: [{ type: "error", error: { message: "boom" } }] })).fetchFn })).rejects.toThrow(/could not be read/);
+  });
+
+  it("orders countries by tickets, then code, unknown last", () => {
+    const rows = [["p", "P", "Leader", "valid", "a"], ["p", "P", "Leader", "valid", "b"], ["p", "P", "Leader", "valid", "c"], ["p", "P", "Leader", "valid", "d"]];
+    const stats = ticketStatsFrom(rows, new Set(), new Map([["a", "PT"], ["b", "DE"], ["c", "DE"]]));
+    expect(stats.countries).toEqual([{ country: "DE", tickets: 2 }, { country: "PT", tickets: 1 }, { country: null, tickets: 1 }]);
   });
 
   it("says so when the site has no ticket database, or the database fails", async () => {
