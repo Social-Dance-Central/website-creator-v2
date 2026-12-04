@@ -10,6 +10,7 @@ import {
   holdersFor,
   orderProblem,
   orderAmounts,
+  promoDiscount,
   ticketBookingFee,
   toBookingFee,
   returnedSessionId,
@@ -76,6 +77,7 @@ describe("ticket store model", () => {
       tickets: [{ pass: "full", name: "Bea", role: "Follower", email: "" }],
       returnPath: "/t",
     });
+    expect(checkoutBody({ name: "Bea", email: "bea@fest.test" }, holders, "/t", "es", "SUMMER")).toMatchObject({ language: "es", promo: "SUMMER" });
   });
 
   it("reads only a Stripe session id from the return URL", () => {
@@ -92,6 +94,12 @@ describe("ticket store model", () => {
     expect(ticketBookingFee(15000, fee)).toBe(300);
     expect(ticketBookingFee(0, fee)).toBe(0);
     const holders = [{ pass: "full", name: "A", role: "Leader", email: "" }, { pass: "party", name: "B", role: "Leader", email: "" }];
-    expect(orderAmounts(holders, passes, fee)).toEqual({ tickets: 19000, fees: 435, total: 19435 });
+    expect(orderAmounts(holders, passes, fee)).toEqual({ tickets: 19000, discount: 0, fees: 435, total: 19435 });
+    // A promo code for the full pass: 20 off it, the fee on what is paid (like server.js).
+    const promo = { code: "SUMMER", amount: 2000, passes: ["full"] };
+    expect(promoDiscount(promo, "full", 15000)).toBe(2000);
+    expect(promoDiscount(promo, "party", 4000)).toBe(0);
+    expect(promoDiscount({ ...promo, passes: null, amount: 99999 }, "full", 15000)).toBe(14950);
+    expect(orderAmounts(holders, passes, fee, promo)).toEqual({ tickets: 17000, discount: 2000, fees: ticketBookingFee(13000, fee) + ticketBookingFee(4000, fee), total: 17000 + ticketBookingFee(13000, fee) + ticketBookingFee(4000, fee) });
   });
 });

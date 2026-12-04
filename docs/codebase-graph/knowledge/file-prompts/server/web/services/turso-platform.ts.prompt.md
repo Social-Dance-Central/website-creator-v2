@@ -6,7 +6,7 @@
   "path": "server/web/services/turso-platform.ts",
   "purpose": "Turso Platform API client for Ticket store databases (one per site, named from the page id): get-or-create the database in TURSO_GROUP, optional token rotation, mint a never-expiring full-access token; only turso.io hostnames are accepted. readTicketDoorList(pageId, storeId): looks the database up, mints a READ-ONLY token expiring in 5 minutes, runs one Hrana /v2/pipeline query (tickets ⟕ orders for the store) and maps rows; no tables yet = [].",
   "confidence": "heuristic",
-  "reviewed_hash": "3b9fc1cdbe07",
+  "reviewed_hash": "bb9f85f7c3c9",
   "symbols": {
     "apiError": {
       "purpose": "A TursoPlatformError naming the failed step, the status and Turso's error text (capped).",
@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/services/turso-platform.ts" language="ts" blast_radius="medium" current_hash="3b9fc1cdbe07" review_status="verified">
+<file_context path="server/web/services/turso-platform.ts" language="ts" blast_radius="medium" current_hash="bb9f85f7c3c9" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -55,6 +55,7 @@
 - [fn] hostnameOf — The libsql:// URL of a Platform API database answer, only for a *.turso.io hostname (else null). [verified]
 - [fn] provisionTicketDatabase (exported) — The site's Ticket store database (created when missing) and a NEW full-access token for it. [docstring]
 - [fn] hranaValue — A Hrana value ({type, value}) as a JS string/number/null. [verified]
+- [fn] openTicketDatabase (exported) — Open the page's ticket database for one editor request: looks it up and mints a token that expires in 5 minutes, read-only (door list) or full-access (promo codes). [docstring]
 - [fn] readTicketDoorList (exported) — A Ticket store section's sold tickets via a 5-minute read-only token (never stored). [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -71,7 +72,12 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/web/routes/tickets.ts (calls, medium)
+- <- server/web/routes/tickets.ts::onTicketDatabase (calls, medium)
+- <- server/web/services/ticket-promo-codes.ts::openFor (calls, medium)
 - <- server/web/routes/tickets.ts (imports, medium)
+- <- server/web/services/ticket-promo-codes.ts (imports, medium)
+- <- server/web/services/ticket-promo-codes.ts::createPromoCode (instantiates, medium)
+- <- server/web/services/ticket-promo-codes.ts::listPromoCodes (instantiates, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

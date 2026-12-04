@@ -22,6 +22,7 @@ import { readableTextOn } from "@/lib/public/color-contrast";
 import {
   checkoutBody,
   fetchTicketAvailability,
+  fetchTicketPromo,
   fetchTicketSession,
   formatTicketNumber,
   formatTicketPrice,
@@ -33,6 +34,8 @@ import {
   orderAmounts,
   ticketBookingFee,
   toBookingFee,
+  promoDiscount,
+  type TicketPromoQuote,
   returnedSessionId,
   startTicketCheckout,
   toTicketCurrency,
@@ -139,6 +142,11 @@ export default function TicketStoreSection(props: TicketStoreSectionProps) {
   const [buyer, setBuyer] = useState<TicketBuyerDraft>({ name: "", email: "" });
   const [showProblems, setShowProblems] = useState(false);
   const [message, setMessage] = useState("");
+  // A promo code: typed, then checked with the site's server (checkout applies it again).
+  const [promoInput, setPromoInput] = useState("");
+  const [promo, setPromo] = useState<TicketPromoQuote | null>(null);
+  const [promoNote, setPromoNote] = useState<TicketUiStringKey | null>(null);
+  const [promoBusy, setPromoBusy] = useState(false);
   const [busy, setBusy] = useState(false);
   const [stage, setStage] = useState<Stage>({ kind: "order" });
   const checkoutRef = useRef<EmbeddedCheckout | null>(null);
@@ -209,7 +217,7 @@ export default function TicketStoreSection(props: TicketStoreSectionProps) {
   const orderHolders = holderEmails ? holders : holders.map((h) => (h.email ? { ...h, email: "" } : h));
   const problem = orderProblem(buyer, orderHolders, { askHolderEmail: holderEmails, max });
   const problemKey = problem ? PROBLEM_KEY[problem] : null;
-  const amounts = orderAmounts(holders, passes, bookingFee);
+  const amounts = orderAmounts(holders, passes, bookingFee, promo);
   const total = amounts.total;
   const count = holders.length;
   // The Pay button's text: the theme's button text while it reads on the button colour, else the
@@ -242,16 +250,32 @@ export default function TicketStoreSection(props: TicketStoreSectionProps) {
     return () => { cancelAnimationFrame(frame); clearInterval(timer); };
   }, [hasPay, isPreview, color]);
 
+  const applyPromo = async () => {
+    const code = promoInput.trim();
+    if (!code || isPreview) return;
+    setPromoBusy(true);
+    const quote = await fetchTicketPromo(storeId, code);
+    setPromoBusy(false);
+    setPromo(quote);
+    // A code that lowers none of the chosen tickets: say it is for other passes.
+    const helps = quote && holders.some((h) => promoDiscount(quote, h.pass, passes.find((p) => p.id === h.pass)?.price ?? 0) > 0);
+    setPromoNote(!quote ? "ticketsPromoUnknown" : holders.length && !helps ? "ticketsPromoOtherPasses" : null);
+  };
+
   const pay = async (event: SyntheticEvent) => {
     event.preventDefault();
     setShowProblems(true);
     if (problem || isPreview || !publishableKey) return;
     setBusy(true);
     setMessage("");
-    const result = await startTicketCheckout(storeId, checkoutBody(buyer, orderHolders, window.location.pathname, lang));
+    const result = await startTicketCheckout(storeId, checkoutBody(buyer, orderHolders, window.location.pathname, lang, promo?.code));
     if (!result.ok) {
       setBusy(false);
-      if (result.error === "sold_out") {
+      if (result.error === "unknown_promo") {
+        // Ended or used up since it was applied: the order goes back to full price.
+        setPromo(null);
+        setPromoNote("ticketsPromoUnknown");
+      } else if (result.error === "sold_out") {
         setMessage(t("ticketsSoldOutNow", lang));
         await refreshAvailability();
       } else {
@@ -449,17 +473,47 @@ export default function TicketStoreSection(props: TicketStoreSectionProps) {
               </fieldset>
 
               <div className="rounded-2xl border border-(--tk-line) bg-(--tk-card) p-4 text-foreground">
+                <div className="mb-3">
+                  <label htmlFor={`ticket-${storeId}-promo`} className="mb-1.5 block text-sm font-semibold">{t("ticketsPromoCode", lang)}</label>
+                  {promo ? (
+                    <p className="flex items-center justify-between gap-2 text-sm">
+                      <span className="font-mono font-semibold tracking-wide">{promo.code}</span>
+                      <button type="button" className="py-1 text-sm font-medium text-(--tk-accent) underline underline-offset-2"
+                        onClick={() => { setPromo(null); setPromoInput(""); setPromoNote(null); }}>
+                        {t("ticketsPromoRemove", lang)}
+                      </button>
+                    </p>
+                  ) : (
+                    <div className="flex gap-2">
+                      <input id={`ticket-${storeId}-promo`} className={field + " uppercase"} autoComplete="off" value={promoInput} maxLength={32}
+                        onChange={(e) => { setPromoInput(e.target.value.replace(/\s/g, "")); setPromoNote(null); }}
+                        onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void applyPromo(); } }} />
+                      <button type="button" disabled={!promoInput.trim() || promoBusy || isPreview}
+                        className="h-11 shrink-0 rounded-md border border-(--tk-field-line) px-4 text-sm font-semibold disabled:opacity-40"
+                        onClick={() => { void applyPromo(); }}>
+                        {t("ticketsPromoApply", lang)}
+                      </button>
+                    </div>
+                  )}
+                  {promoNote && <p className="mt-1.5 text-sm font-medium text-(--tk-alert)" role="status">{t(promoNote, lang)}</p>}
+                </div>
+                {(amounts.fees > 0 || amounts.discount > 0) && (
+                  <p className="flex items-baseline justify-between text-sm text-(--tk-muted)">
+                    <span>{t("ticketsSubtotal", lang)}</span>
+                    <span>{price(amounts.tickets + amounts.discount)}</span>
+                  </p>
+                )}
+                {amounts.discount > 0 && (
+                  <p className="flex items-baseline justify-between text-sm text-(--tk-muted)">
+                    <span>{tf("ticketsDiscount", lang, { code: promo?.code ?? "" })}</span>
+                    <span>−{price(amounts.discount)}</span>
+                  </p>
+                )}
                 {amounts.fees > 0 && (
-                  <>
-                    <p className="flex items-baseline justify-between text-sm text-(--tk-muted)">
-                      <span>{t("ticketsSubtotal", lang)}</span>
-                      <span>{price(amounts.tickets)}</span>
-                    </p>
-                    <p className="mb-1 flex items-baseline justify-between text-sm text-(--tk-muted)">
-                      <span>{t("ticketsBookingFee", lang)}</span>
-                      <span>{price(amounts.fees)}</span>
-                    </p>
-                  </>
+                  <p className="mb-1 flex items-baseline justify-between text-sm text-(--tk-muted)">
+                    <span>{t("ticketsBookingFee", lang)}</span>
+                    <span>{price(amounts.fees)}</span>
+                  </p>
                 )}
                 <p className="flex items-baseline justify-between text-lg">
                   <span className="font-semibold">{t("ticketsTotal", lang)}</span>

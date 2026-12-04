@@ -18,6 +18,7 @@ import { ChromeItemList } from "@/components/editor/shared/ChromeItemList";
 import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
 import { PanelNote } from "@/components/editor/shared/PanelNote";
 import { PanelDivision } from "@/components/editor/shared/PanelDivision";
+import { TicketPromoCodes } from "./TicketPromoCodes";
 import { CardBackgroundEditor, type CardBackgroundKeys, type CardBackgroundType } from "@/components/editor/shared/CardBackgroundEditor";
 import { useTranslation } from "react-i18next";
 import { ImageUpload } from "@/components/editor/shared/ImageUpload";
@@ -560,6 +561,10 @@ export default function TicketStoreEditor({ sectionId, content, onContentChange,
           )}
           <EmailPreview pageId={pageId} sectionId={sectionId} content={content} page={emailPage} />
         </div>
+      </PanelDivision>
+      {/* Opened on demand: it reads the site's ticket database. */}
+      <PanelDivision title={t("Promo codes")}>
+        <TicketPromoCodes pageId={pageId} sectionId={sectionId} passes={passes.map((p) => ({ id: p.id, name: p.name }))} currency={currency} />
       </PanelDivision>
       <PanelNote>Payments and the ticket database are set up by an admin in Admin → Ticket store. Publish after changing passes or prices.</PanelNote>
     </div>
