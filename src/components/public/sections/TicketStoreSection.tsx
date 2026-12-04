@@ -203,7 +203,11 @@ export default function TicketStoreSection(props: TicketStoreSectionProps) {
     setHolders((prev) => prev.map((h, i) => (i === index ? { ...h, ...patch } : h)));
   };
 
-  const problem = orderProblem(buyer, holders, { askHolderEmail, max });
+  // A ticket holder's own email only with 2+ tickets: a single ticket is the buyer's, already
+  // emailed to them. One left after removing others drops any email typed for it earlier.
+  const holderEmails = askHolderEmail && holders.length >= 2;
+  const orderHolders = holderEmails ? holders : holders.map((h) => (h.email ? { ...h, email: "" } : h));
+  const problem = orderProblem(buyer, orderHolders, { askHolderEmail: holderEmails, max });
   const problemKey = problem ? PROBLEM_KEY[problem] : null;
   const amounts = orderAmounts(holders, passes, bookingFee);
   const total = amounts.total;
@@ -244,7 +248,7 @@ export default function TicketStoreSection(props: TicketStoreSectionProps) {
     if (problem || isPreview || !publishableKey) return;
     setBusy(true);
     setMessage("");
-    const result = await startTicketCheckout(storeId, checkoutBody(buyer, holders, window.location.pathname, lang));
+    const result = await startTicketCheckout(storeId, checkoutBody(buyer, orderHolders, window.location.pathname, lang));
     if (!result.ok) {
       setBusy(false);
       if (result.error === "sold_out") {
@@ -382,7 +386,8 @@ export default function TicketStoreSection(props: TicketStoreSectionProps) {
               );
             })}
           </ul>
-          <p className="text-sm text-(--tk-muted)">{tf("ticketsMax", lang, { max })}</p>
+          {/* Only once the buyer reaches the limit: it explains why "+" stopped working. */}
+          {count >= max && <p className="text-sm text-(--tk-muted)" role="status">{tf("ticketsMax", lang, { max })}</p>}
 
           {count > 0 && (
             <>
@@ -412,7 +417,7 @@ export default function TicketStoreSection(props: TicketStoreSectionProps) {
                             {TICKET_DANCE_ROLES.map((role) => <option key={role} value={role}>{t(ROLE_LABEL[role], lang)}</option>)}
                           </select>
                         </div>
-                        {askHolderEmail && (
+                        {holderEmails && (
                           <div className="sm:col-span-2">
                             <label htmlFor={`${id}-email`} className="mb-1.5 block text-sm font-semibold">{t("ticketsHolderEmail", lang)}</label>
                             <input id={`${id}-email`} type="email" className={field} autoComplete="off" value={holder.email}
