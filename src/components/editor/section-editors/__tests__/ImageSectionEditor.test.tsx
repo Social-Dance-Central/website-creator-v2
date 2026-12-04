@@ -8,6 +8,13 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import ImageSectionEditor from "../ImageSectionEditor";
 
+// Tiptap doesn't run in jsdom; stand in a textarea that forwards HTML.
+vi.mock("@/components/editor/shared/RichTextEditor", () => ({
+  RichTextEditor: ({ content, onChange, placeholder }: { content: string; onChange: (v: string) => void; placeholder?: string }) => (
+    <textarea placeholder={placeholder} value={content} onChange={(e) => { onChange(e.target.value); }} />
+  ),
+}));
+
 function setup(content: Record<string, unknown> = {}, sections?: { id: string; label: string }[]) {
   const onContentChange = vi.fn();
   render(
@@ -29,6 +36,27 @@ describe("ImageSectionEditor", () => {
       expect(
         screen.getByPlaceholderText("Describe the image for accessibility..."),
       ).toBeInTheDocument();
+    });
+
+    it("edits the caption as rich text (HTML)", async () => {
+      const user = userEvent.setup();
+      const { onContentChange } = setup({ caption: "" });
+      await user.type(screen.getByPlaceholderText("Add a caption..."), "x");
+      expect(onContentChange).toHaveBeenCalledWith({ caption: "x" });
+    });
+
+    it("Faded caption is on by default and writes captionFaded: false when turned off", async () => {
+      const user = userEvent.setup();
+      const { onContentChange } = setup({});
+      const toggle = screen.getByRole("switch", { name: "Faded caption" });
+      expect(toggle).toHaveAttribute("aria-checked", "true");
+      await user.click(toggle);
+      expect(onContentChange).toHaveBeenCalledWith({ captionFaded: false });
+    });
+
+    it("Faded caption reflects a stored false", () => {
+      setup({ captionFaded: false });
+      expect(screen.getByRole("switch", { name: "Faded caption" })).toHaveAttribute("aria-checked", "false");
     });
 
     it("renders the Link on Click selector", () => {
