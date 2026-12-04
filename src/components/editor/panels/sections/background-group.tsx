@@ -54,6 +54,7 @@ export function buildBackgroundGroup({
         backgroundImageFocal={lineFirst.background_image_focal}
         backgroundImageMobile={lineFirst.background_image_mobile}
         backgroundImageMobileFocal={lineFirst.background_image_mobile_focal}
+        backgroundImageWhole={lineFirst.background_image_whole}
         backgroundVideo={lineFirst.background_video}
         overlayOpacity={lineFirst.overlay_opacity}
         pageId={pageId}

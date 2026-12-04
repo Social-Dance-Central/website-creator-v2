@@ -127,6 +127,10 @@ const baseSectionFields = {
   background_image_mobile: z.string().optional(),
   /** Crop focus for background_image_mobile (0–1, top-left origin). Unset → center. */
   background_image_mobile_focal: focalPointSchema,
+  /** Show the whole line-background image: the band grows to at least the image's
+   *  own height (at its width) instead of cover-cropping it to the content's height.
+   *  Unset/false → cover crop (the historical look). Stored in the section `design` jsonb. */
+  background_image_whole: z.boolean().optional(),
   background_video: z.string().optional(),
   overlay_opacity: z.number().optional(),
   // Card background — paints the card box only (independent of the section/line

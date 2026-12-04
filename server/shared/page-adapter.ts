@@ -302,6 +302,8 @@ export const SECTION_DESIGN_FIELDS = [
   // Mobile line-background image — bg_value holds only one URL, so this rides in design jsonb.
   "background_image_mobile",
   "background_image_mobile_focal",
+  // Show the whole line-background image (band ≥ image height) instead of cover-cropping.
+  "background_image_whole",
   // Card background (paints the card box; the line background stays in bg_type/bg_value).
   "card_background_type",
   "card_background_color",

@@ -15,7 +15,7 @@ import {
 import type { SectionLayout } from "@/types";
 import { SectionDivider } from "./SectionDivider";
 import { FallbackVideo } from "./FallbackVideo";
-import { BackgroundMedia } from "./BackgroundMedia";
+import { BackgroundImageSizer, BackgroundMedia, WHOLE_IMAGE_CONTENT } from "./BackgroundMedia";
 import { useVideoFallback } from "@/hooks/public/use-video-fallback";
 
 // Per-layout card width as full literal class strings — Tailwind only generates
@@ -43,6 +43,9 @@ interface SectionWrapperProps {
   backgroundImageFocal?: unknown;
   /** Focal point for the mobile line-background image. */
   backgroundImageMobileFocal?: unknown;
+  /** Show the whole line-background image: the band is at least the image's height
+   *  (at its width) instead of cover-cropping it to the content (full-width/card path). */
+  backgroundImageWhole?: boolean;
   backgroundVideo?: string;
   overlayOpacity?: number;
   /** Card box background (independent of the section/line background above).
@@ -226,6 +229,7 @@ export function SectionWrapper({
   backgroundImageMobile,
   backgroundImageFocal,
   backgroundImageMobileFocal,
+  backgroundImageWhole = false,
   backgroundVideo,
   overlayOpacity = 50,
   cardBackgroundType,
@@ -346,6 +350,14 @@ export function SectionWrapper({
       focalMobile={backgroundImageMobileFocal}
       overlayOpacity={overlayOpacity}
     />
+  ) : null;
+  // "Show the whole image": the <section> becomes a one-column grid whose first cell
+  // stacks an invisible in-flow copy of the image under the content, so the band is
+  // at least as tall as the image (see BackgroundImageSizer); the in-band divider
+  // takes row 2.
+  const wholeImage = hasSectionImageLayer && backgroundImageWhole;
+  const wholeImageSizer = wholeImage ? (
+    <BackgroundImageSizer image={backgroundImage} imageMobile={backgroundImageMobile} />
   ) : null;
 
   // Card-background video (drawn behind the card's content, inside the card box).
@@ -476,16 +488,17 @@ export function SectionWrapper({
         id={`section-${id}`}
         className={`${topPad} scroll-mt-[var(--nav-offset,4rem)] ${scrollClass} ${
           backgroundType === "video" || hasSectionImageLayer ? "relative overflow-hidden" : ""
-        } ${onClick ? "cursor-pointer" : ""}`}
+        }${wholeImage ? " grid" : ""} ${onClick ? "cursor-pointer" : ""}`}
         onClick={onClick}
         style={backgroundType !== "video" ? bgStyle : {}}
       >
         {videoEl}
         {sectionBgMediaEl}
+        {wholeImageSizer}
         <div
           className={`${flushToNav || selfPadded ? "w-full" : layout === "card" ? "container mx-auto px-4" : `w-full ${fullWidthInsetClass(fullWidthInset)}`} ${bottomPad} ${
             backgroundType === "video" || hasSectionImageLayer ? "relative z-[2]" : ""
-          }`}
+          }${wholeImage ? ` ${WHOLE_IMAGE_CONTENT}` : ""}`}
         >
           {layout === "card" ? (
             <div

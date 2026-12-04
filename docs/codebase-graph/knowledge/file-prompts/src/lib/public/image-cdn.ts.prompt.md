@@ -81,6 +81,7 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/BackgroundMedia.tsx::BackgroundImageLayer (calls, medium)
+- <- src/components/public/BackgroundMedia.tsx::BackgroundImageSizer (calls, medium)
 - <- src/components/public/CdnPicture.tsx::CdnPicture (calls, medium)
 - <- src/components/public/hero/HeroSection.tsx::HeroSection (calls, medium)
 - <- src/components/public/navigation/AppHeader.tsx::AppHeader (calls, medium)

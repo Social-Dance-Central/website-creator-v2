@@ -145,6 +145,21 @@ describe("SectionBackgroundEditor", () => {
         expect.objectContaining({ background_image_mobile: "https://cdn.example.com/bg.jpg" }),
       );
     });
+
+    it("offers 'Show the whole image' once an image is set and writes background_image_whole", async () => {
+      const user = userEvent.setup();
+      const onChange = vi.fn();
+      setup({ backgroundType: "image", backgroundImage: "https://cdn.example.com/bg.jpg", onChange });
+      const toggle = screen.getByRole("switch", { name: "Show the whole image" });
+      expect(toggle).toHaveAttribute("aria-checked", "false");
+      await user.click(toggle);
+      expect(onChange).toHaveBeenCalledWith({ background_image_whole: true });
+    });
+
+    it("hides 'Show the whole image' until an image is chosen", () => {
+      setup({ backgroundType: "image" });
+      expect(screen.queryByRole("switch", { name: "Show the whole image" })).toBeNull();
+    });
   });
 
   describe("background type — video", () => {

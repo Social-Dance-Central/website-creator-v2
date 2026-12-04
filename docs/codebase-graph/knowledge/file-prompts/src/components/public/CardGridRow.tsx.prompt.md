@@ -6,7 +6,7 @@
   "path": "src/components/public/CardGridRow.tsx",
   "purpose": "Render a responsive row of card-layout sections, switching between CSS grid and flex layout based on whether any card uses a wide span, with optional editor resize handles.",
   "confidence": "verified",
-  "reviewed_hash": "4f245495fbde",
+  "reviewed_hash": "9e01a1f8decf",
   "symbols": {
     "CardGridRow": {
       "purpose": "Public component that lays out N card sections in a responsive row and wires CardSpanHandle for editor preview resize.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/CardGridRow.tsx" language="tsx" blast_radius="medium" current_hash="4f245495fbde" review_status="verified">
+<file_context path="src/components/public/CardGridRow.tsx" language="tsx" blast_radius="medium" current_hash="9e01a1f8decf" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -40,6 +40,7 @@ Layout strategy: rows with no span-2 cards use the legacy "flex flex-col sm:flex
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/public/BackgroundMedia.tsx::BackgroundImageSizer (calls, medium)
 - -> src/components/public/BackgroundMedia.tsx::BackgroundMedia (calls, medium)
 - -> src/components/public/CardSpanHandle.tsx::CardSpanHandle (calls, medium)
 - -> src/components/public/SectionDivider.tsx::SectionDivider (calls, medium)
