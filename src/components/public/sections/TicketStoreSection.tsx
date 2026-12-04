@@ -188,7 +188,17 @@ async function openCheckoutForm(stripe: StripeLike, clientSecret: string, el: HT
   sdk.on?.("change", (session) => {
     if (!done && session.status?.type === "complete") { done = true; onComplete(); }
   });
-  return sdk.createForm();
+  const form = sdk.createForm();
+  // The form's Pay button only asks: confirm the payment with what the buyer chose. A card is
+  // paid right here (the session turns "complete" above); a bank or wallet that must leave the
+  // page comes back through the return URL. The answer goes back to the form, which shows a
+  // declined card itself.
+  form.on?.("confirm", async (event) => {
+    const loaded = await sdk.loadActions?.();
+    if (loaded?.type !== "success" || !loaded.actions) return { type: "error", error: loaded?.error ?? { message: "unavailable" } };
+    return loaded.actions.confirm({ formConfirmEvent: event, redirect: "if_required" });
+  });
+  return form;
 }
 
 /**

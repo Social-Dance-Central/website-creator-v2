@@ -284,10 +284,13 @@ describe("TicketStoreSection", () => {
     });
     const mount = vi.fn();
     let change: ((session: { status?: { type?: string } }) => void) | undefined;
+    let confirmHandler: ((event: unknown) => Promise<unknown>) | undefined;
+    const confirm = vi.fn(() => Promise.resolve({ type: "success" }));
     type FormOptions = { clientSecret?: string; appearance?: { theme?: string; variables?: Record<string, string> }; fonts?: { cssSrc: string }[] };
     const init = vi.fn<(options: FormOptions) => unknown>(() => ({
-      createForm: () => ({ mount, destroy: vi.fn() }),
+      createForm: () => ({ mount, destroy: vi.fn(), on: (_event: string, handler: typeof confirmHandler) => { confirmHandler = handler; } }),
       on: (_event: string, handler: typeof change) => { change = handler; },
+      loadActions: () => Promise.resolve({ type: "success", actions: { confirm } }),
     }));
     const page = vi.fn();
     (window as unknown as { Stripe?: unknown }).Stripe = vi.fn(() => ({ createEmbeddedCheckoutPage: page, initCheckoutFormSdk: init }));
@@ -308,6 +311,12 @@ describe("TicketStoreSection", () => {
     expect(options?.fonts).toEqual([{ cssSrc: "https://fonts.googleapis.com/css2?family=Lato:wght@400;500;600&display=swap" }]);
     // Stripe's form shows the total itself: the section's own summary is gone.
     expect(screen.queryByText("Total")).not.toBeInTheDocument();
+
+    // Stripe's own Pay button only fires "confirm": the section pays with the form's event,
+    // staying on the page unless the payment method must leave it.
+    const formEvent = { source: "checkout-form-pay-button", paymentMethodType: "card" };
+    expect(await confirmHandler?.(formEvent)).toEqual({ type: "success" });
+    expect(confirm).toHaveBeenCalledWith({ formConfirmEvent: formEvent, redirect: "if_required" });
 
     change?.({ status: { type: "open" } });
     expect(calls.session).toEqual([]);
