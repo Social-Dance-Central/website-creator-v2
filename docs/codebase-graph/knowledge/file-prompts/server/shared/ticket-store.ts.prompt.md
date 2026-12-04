@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/shared/ticket-store.ts",
-  "purpose": "Ticket store rules shared by editor, export and published section: Stripe key/account guards, price parsing, the pinned Stripe API version + Stripe.js URL, the fixed dance roles (Leader, Follower, RoleRotation: always asked), the recommended booking fee (Stripe card fee + €0.50 per ticket), the Railway secrets list, the default email template, the checkout look (TicketCheckoutLook: layout page|form, #rrggbb background/button, a Stripe checkout font via stripeCheckoutFont) and buildTicketStoreServerConfig (the only path to a server.js TICKET_STORES entry; refuses unsellable stores). Independent of the festival app backend.",
+  "purpose": "Ticket store rules shared by editor, export and published section: Stripe key/account guards, price parsing, the pinned Stripe API version + Stripe.js URL, the fixed dance roles (Leader, Follower, RoleRotation: always asked), the recommended booking fee (Stripe card fee + €0.50 per ticket), the Railway secrets list, the default email template, the fallback Stripe payment page's look (TicketCheckoutLook: #rrggbb button, a Stripe checkout font via stripeCheckoutFont; the checkout opens Stripe's payment form first) and buildTicketStoreServerConfig (the only path to a server.js TICKET_STORES entry; refuses unsellable stores). Independent of the festival app backend.",
   "confidence": "heuristic",
-  "reviewed_hash": "4f32a2c763f2",
+  "reviewed_hash": "c3cde090fd2c",
   "symbols": {
     "buildTicketStoreServerConfig": {
       "purpose": "Section/plugin settings → the public config server.js bakes per store (passes in cents, capacity, roles, direct|connect money model + fee, email template), or the problems that keep it from selling. Never carries a secret.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/ticket-store.ts" language="ts" blast_radius="high" current_hash="4f32a2c763f2" review_status="verified">
+<file_context path="server/shared/ticket-store.ts" language="ts" blast_radius="high" current_hash="c3cde090fd2c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

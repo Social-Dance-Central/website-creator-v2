@@ -292,17 +292,75 @@ export interface StripeLike {
   }): Promise<CheckoutFormSdk> | CheckoutFormSdk;
 }
 
-/** Colours as Stripe's Appearance takes them (#rrggbb: no rgba(), oklab() or var()); null when unreadable. */
+/** A CSS number, or a percentage of `percentOf` (e.g. alpha "50%" → 0.5); null when malformed. */
+function cssNumber(raw: string | undefined, percentOf = 1): number | null {
+  if (raw === undefined) return null;
+  const percent = raw.endsWith("%");
+  const body = percent ? raw.slice(0, -1) : raw;
+  // Digits with at most one dot and an optional minus: Number() alone would take "", "1e3", "0x1".
+  if (!/^-?[\d.]+$/.test(body) || body.split(".").length > 2 || !/\d/.test(body)) return null;
+  const n = Number(body);
+  return Number.isFinite(n) ? (percent ? (n / 100) * percentOf : n) : null;
+}
+
+/** sRGB channels 0–1 → #rrggbb (clamped). */
+function srgbHex(channels: number[]): string {
+  return "#" + channels.map((c) => Math.round(Math.min(1, Math.max(0, c)) * 255).toString(16).padStart(2, "0")).join("");
+}
+
+/** OKLab → gamma-encoded sRGB channels 0–1 (Björn Ottosson's matrices). */
+function oklabToSrgb(l: number, a: number, b: number): number[] {
+  const l_ = (l + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+  const m_ = (l - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+  const s_ = (l - 0.0894841775 * a - 1.291485548 * b) ** 3;
+  const linear = [
+    4.0767416621 * l_ - 3.3077115913 * m_ + 0.2309699292 * s_,
+    -1.2684380046 * l_ + 2.6097574011 * m_ - 0.3413193965 * s_,
+    -0.0041960863 * l_ - 0.7034186147 * m_ + 1.707614701 * s_,
+  ];
+  return linear.map((c) => (c <= 0.0031308 ? 12.92 * c : 1.055 * Math.max(c, 0) ** (1 / 2.4) - 0.055));
+}
+
+/**
+ * A resolved CSS colour as Stripe's Appearance takes it (#rrggbb: no rgba(), oklch() or var()):
+ * rgb()/rgba(), color(srgb …), oklab() and oklch() (what browsers report for modern theme
+ * colours). Null when unreadable or see-through (alpha < 1).
+ */
 export function cssColorToHex(css: string): string | null {
-  const v = css.trim();
-  if (!/^rgba?\([\d.,%/ ]+\)$/.test(v)) return null;
-  const parts = v.slice(v.indexOf("(") + 1, -1).split(/[\s,/]+/).filter(Boolean);
-  if (parts.length < 3 || parts.length > 4) return null;
-  const alpha = parts[3];
-  if (alpha !== undefined && (alpha.endsWith("%") ? parseFloat(alpha) < 100 : parseFloat(alpha) < 1)) return null;
-  const rgb = parts.slice(0, 3).map(Number);
-  if (!rgb.every((n) => Number.isFinite(n))) return null;
-  return "#" + rgb.map((n) => Math.round(Math.min(255, Math.max(0, n))).toString(16).padStart(2, "0")).join("");
+  const m = /^(rgba?|color|oklab|oklch)\(([^()]*)\)$/.exec(css.trim().toLowerCase());
+  if (!m) return null;
+  const fn = m[1] ?? "";
+  const [main = "", alphaPart] = (m[2] ?? "").split("/");
+  let parts = main.split(/[\s,]+/).filter(Boolean);
+  let alpha = alphaPart;
+  if (fn === "color") {
+    if (parts[0] !== "srgb") return null;
+    parts = parts.slice(1);
+  }
+  if (alpha === undefined && parts.length === 4 && (fn === "rgba" || fn === "rgb")) alpha = parts.pop();
+  if (parts.length !== 3) return null;
+  if (alpha !== undefined) {
+    const a = cssNumber(alpha.trim());
+    if (a === null || a < 1) return null;
+  }
+  if (fn === "rgb" || fn === "rgba") {
+    const rgb = parts.map((p) => cssNumber(p, 255));
+    return rgb.every((n): n is number => n !== null) ? srgbHex(rgb.map((n) => n / 255)) : null;
+  }
+  if (fn === "color") {
+    const rgb = parts.map((p) => cssNumber(p));
+    return rgb.every((n): n is number => n !== null) ? srgbHex(rgb) : null;
+  }
+  const l = cssNumber(parts[0]);
+  if (l === null) return null;
+  if (fn === "oklab") {
+    const a = cssNumber(parts[1], 0.4), b = cssNumber(parts[2], 0.4);
+    return a === null || b === null ? null : srgbHex(oklabToSrgb(l, a, b));
+  }
+  const c = cssNumber(parts[1], 0.4), h = cssNumber((parts[2] ?? "").replace(/deg$/, ""));
+  if (c === null || h === null) return null;
+  const rad = (h * Math.PI) / 180;
+  return srgbHex(oklabToSrgb(l, c * Math.cos(rad), c * Math.sin(rad)));
 }
 
 const GENERIC_FONTS = new Set(["serif", "sans-serif", "monospace", "cursive", "fantasy", "system-ui", "ui-sans-serif", "ui-serif", "ui-monospace", "-apple-system", "blinkmacsystemfont", "inherit", "initial"]);

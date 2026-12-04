@@ -198,19 +198,16 @@ export interface TicketStoreServerConfig {
   bookingFee?: { percent: number; fixed: number };
   returnPath?: string;
   email?: TicketEmailServerConfig;
-  /** How Stripe's checkout looks (types.d.ts `TicketCheckoutLook`). */
+  /** The fallback Stripe payment page's branding (types.d.ts `TicketCheckoutLook`). */
   checkout?: TicketCheckoutLook;
 }
 
 /**
- * How the checkout looks. `page` (the default): Stripe's embedded payment page, with the event
- * name and total at the top. Stripe paints it with `branding_settings`: `background`, `button`
- * (the ticket colour) and `font`. `form`: only Stripe's payment form (email, payment method, Pay),
- * styled in the browser to match the site. The section shows the total itself.
+ * The checkout opens Stripe's payment form alone (styled in the browser from the site's colours
+ * and font). When Stripe refuses the form, server.js opens Stripe's embedded payment page instead,
+ * painted white with `branding_settings`: `button` (the ticket colour) and `font`.
  */
 export interface TicketCheckoutLook {
-  layout: "page" | "form";
-  background?: string;
   button?: string;
   font?: StripeCheckoutFont;
 }
@@ -395,12 +392,11 @@ export function buildTicketStoreServerConfig(input: {
   if (Object.keys(email).length) config.email = email;
 
   const k = input.checkout && typeof input.checkout === "object" ? (input.checkout as Record<string, unknown>) : {};
-  const look: TicketCheckoutLook = { layout: k.layout === "form" ? "form" : "page" };
-  if (typeof k.background === "string" && HEX6_RE.test(k.background)) look.background = k.background.toLowerCase();
+  const look: TicketCheckoutLook = {};
   if (typeof k.button === "string" && HEX6_RE.test(k.button)) look.button = k.button.toLowerCase();
   const font = stripeCheckoutFont(k.font);
   if (font) look.font = font;
-  config.checkout = look;
+  if (Object.keys(look).length) config.checkout = look;
 
   return problems.length ? { ok: false, problems: [...new Set(problems)] } : { ok: true, config };
 }

@@ -605,7 +605,6 @@ export function SectionRenderer({
             publishableKey={page?.ticket_stripe_publishable_key}
             account={page?.ticket_stripe_mode === "connect" ? page.ticket_stripe_account : undefined}
             color={readRaw(c, "ticket_email_color")}
-            checkoutBackground={readRaw(c, "ticket_checkout_background")}
             isPreview={isPreview}
           />
         );

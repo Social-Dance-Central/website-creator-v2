@@ -738,22 +738,18 @@ function ticketApplicationFee(store, amount, tickets) {
 }
 
 /**
- * How Stripe shows the checkout: "page" = its embedded payment page (event name and total at the
- * top) painted with the section's colours (branding_settings); "form" = only its payment form,
- * styled by the page. `plain` = the page without branding (when Stripe refused it).
+ * How Stripe shows the checkout: "form" = only its payment form (the page styles it); "page" =
+ * its embedded payment page, the fallback when Stripe refuses the form. The page's header keeps
+ * Stripe's own business name; branding_settings paints it white with the ticket colour's Pay
+ * button and the site's font (when Stripe has it).
  */
 function checkoutUiParams(store, ui) {
   if (ui === "form") return { ui_mode: "form" };
-  const params = { ui_mode: "embedded_page", redirect_on_completion: "if_required" };
+  const branding = { border_style: "rounded", background_color: "#ffffff" };
   const look = store.checkout;
-  if (ui === "page" && look) {
-    const branding = { border_style: "rounded" };
-    if (look.background) branding.background_color = look.background;
-    if (look.button) branding.button_color = look.button;
-    if (look.font) branding.font_family = look.font;
-    params.branding_settings = branding;
-  }
-  return params;
+  if (look && look.button) branding.button_color = look.button;
+  if (look && look.font) branding.font_family = look.font;
+  return { ui_mode: "embedded_page", redirect_on_completion: "if_required", branding_settings: branding };
 }
 
 /** The Checkout Session parameters of an order (one line per pass, then the booking fees). */
@@ -772,7 +768,7 @@ function checkoutSessionParams(store, orderId, order, returnUrl, nowMs, ui) {
   }).join(", ");
   const description = [title || ticketText(store.siteName, 120), passList].filter(Boolean).join(" - ").slice(0, 500);
   const params = {
-    ...checkoutUiParams(store, ui || "plain"),
+    ...checkoutUiParams(store, ui || "form"),
     mode: "payment",
     return_url: returnUrl,
     customer_email: order.buyerEmail,
@@ -852,16 +848,17 @@ async function startTicketCheckout(store, body, returnUrl, deps) {
   if (created.status === "sold_out") return { status: 409, body: { error: "sold_out", remaining: created.remaining } };
   if (created.status !== "ok") return { status: 503, body: { error: "unavailable" } };
 
-  let ui = store.checkout ? store.checkout.layout : "plain";
+  let ui = "form";
   let session = await stripeCall(deps, store, "POST", "/checkout/sessions",
     checkoutSessionParams(store, orderId, order, returnUrl, deps.now(), ui), "ticket-order-" + orderId);
-  // Stripe refused the look (a parameter this account or version doesn't take): the plain
-  // embedded page still sells. Another idempotency key: the first one belongs to other params.
-  if (ui !== "plain" && session.status === 400 && refusedLookParam(session.json)) {
-    deps.log("[tickets] Stripe refused the checkout look (" + ui + "), opening the plain page: " + stripeErrorMessage(session.json));
-    ui = "plain";
+  // Stripe refused the form itself (ui_mode): its embedded page still sells. Only then: a retry
+  // that wouldn't change what Stripe refused would fail the same way. Another idempotency key:
+  // the first one belongs to other params (a 400 created no session).
+  if (session.status === 400 && refusedFormMode(session.json)) {
+    deps.log("[tickets] Stripe refused the payment form, opening its payment page: " + stripeErrorMessage(session.json));
+    ui = "page";
     session = await stripeCall(deps, store, "POST", "/checkout/sessions",
-      checkoutSessionParams(store, orderId, order, returnUrl, deps.now(), ui), "ticket-order-" + orderId + "-plain");
+      checkoutSessionParams(store, orderId, order, returnUrl, deps.now(), ui), "ticket-order-" + orderId + "-page");
   }
   const s = session.json && typeof session.json === "object" ? /** @type {Record<string, unknown>} */ (session.json) : {};
   if (session.status !== 200 || typeof s.id !== "string" || !SESSION_ID_RE.test(s.id) || typeof s.client_secret !== "string") {
@@ -889,11 +886,15 @@ function stripeErrorMessage(json) {
   return err && typeof err === "object" ? ticketText(/** @type {Record<string, unknown>} */ (err).message, 300) : "";
 }
 
-/** Did Stripe refuse one of the look's parameters (ui_mode, branding_settings, redirect/return)? */
-function refusedLookParam(json) {
+/**
+ * Did Stripe refuse the form mode itself? Its error names `ui_mode` as the parameter, or in the
+ * message when it names no parameter or another one (e.g. "return_url … with ui_mode form").
+ */
+function refusedFormMode(json) {
   const err = json && typeof json === "object" ? /** @type {Record<string, unknown>} */ (json).error : null;
-  const param = err && typeof err === "object" ? String(/** @type {Record<string, unknown>} */ (err).param || "") : "";
-  return /^(ui_mode|branding_settings|redirect_on_completion|return_url)/.test(param);
+  if (!err || typeof err !== "object") return false;
+  const e = /** @type {Record<string, unknown>} */ (err);
+  return /^ui_mode/.test(String(e.param || "")) || /\bui_mode\b/.test(String(e.message || ""));
 }
 
 /** The payment intent id of a session (a string, or an expanded object). */

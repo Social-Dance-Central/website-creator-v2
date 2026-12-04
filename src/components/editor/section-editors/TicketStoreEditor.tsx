@@ -16,7 +16,6 @@ import { FileSpreadsheet, FileText, Mail, Ticket } from "lucide-react";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { ChromeItemList } from "@/components/editor/shared/ChromeItemList";
 import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
-import { ChromeSegmented } from "@/components/editor/shared/ChromeSegmented";
 import { PanelNote } from "@/components/editor/shared/PanelNote";
 import { PanelDivision } from "@/components/editor/shared/PanelDivision";
 import { CardBackgroundEditor, type CardBackgroundKeys, type CardBackgroundType } from "@/components/editor/shared/CardBackgroundEditor";
@@ -503,7 +502,7 @@ export default function TicketStoreEditor({ sectionId, content, onContentChange,
       </PanelDivision>
       <PanelDivision title={t("Style")} defaultOpen>
         <div className="space-y-4 pb-3">
-          <FieldRow label="Ticket color" help="The ticket icons and the Pay button on the site, and the pass bands, the line under the logo and highlights in the email. Empty: the site's main color.">
+          <FieldRow label="Ticket color" help="The ticket icons and the Pay buttons on the site (including Stripe's payment form), and the pass bands, the line under the logo and highlights in the email. Empty: the site's main color.">
             <ColorField
               value={str(content.ticket_email_color) || undefined}
               defaultValue={siteColorHex(emailPage?.color_primary)}
@@ -513,34 +512,6 @@ export default function TicketStoreEditor({ sectionId, content, onContentChange,
               size="md"
             />
           </FieldRow>
-          <FieldRow
-            label="Payment"
-            help={content.ticket_checkout_layout === "form"
-              ? "Only Stripe's payment form (email, payment method, Pay), in the site's colors and font. The section shows the total above it."
-              : "Stripe's payment page: the event name and total on top, then the payment form. The Pay button takes the Ticket color."}
-          >
-            <ChromeSegmented
-              ariaLabel="Payment layout"
-              value={content.ticket_checkout_layout === "form" ? "form" : "page"}
-              onChange={(v) => { onContentChange({ ticket_checkout_layout: v === "form" ? "form" : undefined }); }}
-              options={[
-                { value: "page", label: "Stripe page" },
-                { value: "form", label: "Form only" },
-              ]}
-            />
-          </FieldRow>
-          {content.ticket_checkout_layout !== "form" && (
-            <FieldRow label="Payment page background" help="Behind Stripe's payment page. Empty: white.">
-              <ColorField
-                value={str(content.ticket_checkout_background) || undefined}
-                defaultValue="#ffffff"
-                onChange={(v) => { onContentChange({ ticket_checkout_background: v || undefined }); }}
-                allowUnset
-                placeholder="White"
-                size="md"
-              />
-            </FieldRow>
-          )}
           <ImageUpload
             label="Email logo"
             value={str(content.ticket_email_logo)}

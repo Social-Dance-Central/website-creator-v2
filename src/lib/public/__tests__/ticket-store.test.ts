@@ -105,7 +105,27 @@ describe("checkout form appearance", () => {
     expect(cssColorToHex("rgb(16 16 16)")).toBe("#101010");
     expect(cssColorToHex("rgba(0, 0, 0, 1)")).toBe("#000000");
     expect(cssColorToHex("rgba(0, 0, 0, 0.5)")).toBeNull();
-    expect(cssColorToHex("oklab(0.5 0.1 0.1)")).toBeNull();
+    expect(cssColorToHex("rgb(0 0 0 / 50%)")).toBeNull();
+    expect(cssColorToHex("rgb(0 0 0 / 100%)")).toBe("#000000");
+    // Malformed alpha is unreadable, never "opaque".
+    for (const bad of ["rgba(0, 0, 0, .)", "rgb(0 0 0 / %)", "rgba(0, 0, 0, abc)", "rgb(0 0 0 / 1e3)", "rgb(1, 2)", "hsl(0 0% 0%)"]) {
+      expect(cssColorToHex(bad)).toBeNull();
+    }
+  });
+
+  it("reads the modern colours browsers report (oklch, oklab, color(srgb))", () => {
+    expect(cssColorToHex("color(srgb 1 0 0.4)")).toBe("#ff0066");
+    expect(cssColorToHex("color(display-p3 1 0 0)")).toBeNull();
+    // Pure white / black and a known sRGB red, in OKLab and OKLCH.
+    expect(cssColorToHex("oklab(1 0 0)")).toBe("#ffffff");
+    expect(cssColorToHex("oklch(0 0 0)")).toBe("#000000");
+    expect(cssColorToHex("oklch(0.628 0.2577 29.23)")).toBe("#ff0000");
+    expect(cssColorToHex("oklab(62.8% 0.2249 0.1258)")).toBe("#ff0000");
+    expect(cssColorToHex("oklch(0.2 0.05 20 / 0.5)")).toBeNull();
+    // A dark OKLCH background still picks Stripe's night theme.
+    const dark = checkoutFormAppearance({ background: "oklch(0.18 0.05 20)", text: "", primary: "", danger: "" }, "");
+    expect(dark.appearance.theme).toBe("night");
+    expect(dark.appearance.variables?.colorBackground).toMatch(/^#[0-9a-f]{6}$/);
   });
 
   it("only names a web font (never a generic family)", () => {

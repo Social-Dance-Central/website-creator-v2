@@ -544,12 +544,6 @@ export const ticketStoreContentSchema = z.object({
   ticket_email_reply_to: z.string().optional(),
   /** #rrggbb: the ticket colour: the section's icons and Pay button, and the email's pass bands and highlights; unset = the site's main colour. */
   ticket_email_color: z.string().optional(),
-  /** How Stripe's checkout shows: "page" (unset) = Stripe's embedded payment page, event name and
-   *  total on top, painted white (or `ticket_checkout_background`) with the Pay button in the ticket
-   *  colour; "form" = only Stripe's payment form, in the site's own colours and font. */
-  ticket_checkout_layout: z.enum(["page", "form"]).optional(),
-  /** #rrggbb behind Stripe's payment page ("page" layout); unset = white. */
-  ticket_checkout_background: z.string().optional(),
   /** The band behind the email's logo: a card background (`card_*` shape, no video); unset = the
    *  theme default (the site's background), or solid when only the older `ticket_email_logo_bg` is set. */
   ticket_email_logo_background_type: z.enum(["default", "transparent", "solid", "gradient", "image"]).optional(),
