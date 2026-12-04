@@ -5,8 +5,8 @@
 // (PCI DSS SAQ A). The orders and tickets live in the SITE'S OWN Turso database (libSQL),
 // reached over Turso's HTTP API (Hrana `/v2/pipeline`) with plain fetch; this server creates
 // its tables on first use. It is independent of the festival app backend and /manage.
-//  - GET  /api/v1/tickets/:store/availability  what is left of each pass with a capacity (and the
-//    publishable key from STRIPE_PUBLISHABLE_KEY, when set);
+//  - GET  /api/v1/tickets/:store/availability  what is left of each pass with a capacity, whether
+//    any promo code is live (`promo`), and the publishable key from STRIPE_PUBLISHABLE_KEY, when set;
 //  - POST /api/v1/tickets/:store/checkout      validates the order against the BAKED pass
 //    list (names, prices and capacities come from the export, never from the browser),
 //    stores it as pending (one write transaction: the capacity check and the insert are
@@ -392,6 +392,21 @@ export async function ticketPromoLookup(store, code, deps) {
   const promo = promoOfRow(row);
   if (!promo.active || (promo.expiresAt != null && promo.expiresAt <= now) || (promo.maxUses != null && promo.uses >= promo.maxUses)) return null;
   return promo;
+}
+
+/**
+ * Whether the store has at least one live code (active, not expired, uses left), so the page
+ * shows its promo code box only when a code can work. False when the database cannot say.
+ */
+/** @param {TicketStoreConfig} store @param {TicketDeps} deps @returns {Promise<boolean>} */
+export async function ticketHasLivePromo(store, deps) {
+  if (!(await ensureTicketSchema(deps))) return false;
+  const now = deps.now();
+  const r = await tursoExecute(deps, [tursoStmt(
+    "SELECT 1 AS live FROM ticket_promo_codes c WHERE c.store_id = ? AND c.active = 1 AND (c.expires_at IS NULL OR c.expires_at > ?)"
+      + " AND (c.max_uses IS NULL OR " + PROMO_USES_SQL + " < c.max_uses) LIMIT 1",
+    [store.storeId, now, store.storeId, now])]);
+  return r.ok && r.results[0].rows.length > 0;
 }
 
 /** A code's discount on one ticket of a pass: its amount, never below the minimum price; 0 when the code is for other passes. */
@@ -1604,9 +1619,9 @@ app.get("/api/v1/tickets/:store/availability", async function (req, res) {
   if (!store) return res.status(404).json({ error: "not_found" });
   const key = ticketPublishableKey(process.env);
   const publishable = key ? { publishableKey: key } : {};
-  if (!ticketStoreReady(store, process.env)) return res.json({ ready: false, passes: {}, ...publishable });
-  const left = await ticketAvailability(store, ticketDeps);
-  res.json({ ready: !!left, passes: left || {}, ...publishable });
+  if (!ticketStoreReady(store, process.env)) return res.json({ ready: false, passes: {}, promo: false, ...publishable });
+  const [left, promo] = await Promise.all([ticketAvailability(store, ticketDeps), ticketHasLivePromo(store, ticketDeps)]);
+  res.json({ ready: !!left, passes: left || {}, promo: promo, ...publishable });
 });
 
 app.post("/api/v1/tickets/:store/checkout", function (req, res, next) {

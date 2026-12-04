@@ -72,6 +72,7 @@ interface Block {
   ticketPromoCode: (value: unknown) => string;
   ticketPromoDiscount: (promo: Json | null, passId: string, price: number) => number;
   ticketPromoLookup: (store: Store, code: string, deps: Deps) => Promise<Json | null>;
+  ticketHasLivePromo: (store: Store, deps: Deps) => Promise<boolean>;
   listTicketPromoCodes: (storeId: string, deps: Deps) => Promise<Json[] | null>;
   saveTicketPromoCode: (storeId: string, input: Json, deps: Deps) => Promise<string>;
   changeTicketPromoCode: (storeId: string, code: string, action: string, deps: Deps) => Promise<boolean>;
@@ -90,7 +91,7 @@ const escapeSource = template.slice(escapeStart, template.indexOf("\n}\n", escap
 const readCapped = template.slice(template.indexOf("// ---READ_CAPPED_START---"), template.indexOf("// ---READ_CAPPED_END---"));
 // eslint-disable-next-line @typescript-eslint/no-implied-eval -- evaluates our own template source, not input
 const block = new Function("createHmac", "timingSafeEqual", "deflateSync", "crc32",
-  `${escapeSource}\n${readCapped}\n${template.slice(start, end)}\nreturn { ticketPublishableKey, ticketBookingFee, stripeForm, tursoBaseUrl, tursoStmt, tursoExecute, newTicketNumber, parseTicketOrder, ticketApplicationFee, checkoutSessionParams, startTicketCheckout, ticketAvailability, ticketOrderSummary, verifyStripeSignature, handleStripeEvent, renderTicketEmail, formatTicketAmount, qrPng, ticketStoreReady, TICKET_DANCE_ROLES, ticketPromoCode, ticketPromoDiscount, ticketPromoLookup, listTicketPromoCodes, saveTicketPromoCode, changeTicketPromoCode, issueTicketFreePass, listTicketFreePasses, voidTicketFreePass };`,
+  `${escapeSource}\n${readCapped}\n${template.slice(start, end)}\nreturn { ticketPublishableKey, ticketBookingFee, stripeForm, tursoBaseUrl, tursoStmt, tursoExecute, newTicketNumber, parseTicketOrder, ticketApplicationFee, checkoutSessionParams, startTicketCheckout, ticketAvailability, ticketOrderSummary, verifyStripeSignature, handleStripeEvent, renderTicketEmail, formatTicketAmount, qrPng, ticketStoreReady, TICKET_DANCE_ROLES, ticketPromoCode, ticketPromoDiscount, ticketPromoLookup, ticketHasLivePromo, listTicketPromoCodes, saveTicketPromoCode, changeTicketPromoCode, issueTicketFreePass, listTicketFreePasses, voidTicketFreePass };`,
 )(createHmac, timingSafeEqual, deflateSync, crc32) as Block;
 
 const TURSO = "https://tickets-fest.aws-eu-west-1.turso.io";
@@ -679,6 +680,29 @@ describe("ticket store: promo codes", () => {
     expect(await checkout("once")).toEqual({ status: 400, body: { error: "unknown_promo" } });
     expect(await block.changeTicketPromoCode("sec-tickets", "ONCE", "delete", w.deps)).toBe(true);
     expect(await block.changeTicketPromoCode("sec-tickets", "ONCE", "delete", w.deps)).toBe(false);
+  });
+
+  it("says whether the store has a live code, so the page shows its promo box only then", async () => {
+    const w = fakeWorld();
+    const live = () => block.ticketHasLivePromo(store, w.deps);
+    expect(await live()).toBe(false);
+    // Ended, paused, used up or another store's: none of them count.
+    await block.saveTicketPromoCode("sec-tickets", code({ code: "ENDED", expiresAt: NOW - 1 }), w.deps);
+    await block.saveTicketPromoCode("sec-tickets", code({ code: "PAUSED" }), w.deps);
+    await block.changeTicketPromoCode("sec-tickets", "PAUSED", "pause", w.deps);
+    await block.saveTicketPromoCode("other-store", code({ code: "ELSEWHERE" }), w.deps);
+    await block.saveTicketPromoCode("sec-tickets", code({ code: "ONCE", maxUses: 1 }), w.deps);
+    expect(await live()).toBe(true);
+    expect((await block.startTicketCheckout(store, { ...order, promo: "once" }, "https://fest.test/", w.deps)).status).toBe(200);
+    expect(await live()).toBe(false);
+    // A code that is live again (resumed) shows the box again.
+    await block.changeTicketPromoCode("sec-tickets", "PAUSED", "resume", w.deps);
+    expect(await live()).toBe(true);
+  });
+
+  it("says no live code when the database cannot answer", async () => {
+    const w = fakeWorld();
+    expect(await block.ticketHasLivePromo(store, { ...w.deps, env: { ...env, TURSO_AUTH_TOKEN: "wrong" } })).toBe(false);
   });
 });
 
