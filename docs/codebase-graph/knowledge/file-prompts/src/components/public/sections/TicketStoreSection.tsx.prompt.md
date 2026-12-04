@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/sections/TicketStoreSection.tsx",
-  "purpose": "Ticket store section (Ticket store plugin, websites + apps): pass cards with price and seats left, quantities, a name/role/optional email form per ticket and buyer details; Pay posts /api/v1/tickets/:id/checkout and mounts Stripe.js embedded checkout in the page (Connect account when set), then shows the session's ticket numbers; reads ?ticket_session= after a bank redirect; Pay is off in the editor preview and without a publishable key. The section's ticket colour (ticket_email_color, shared with the email) overrides --primary/--ring/--tk-accent for its icons and Pay button; cards and fields are see-through tints so they sit on any section background. The Stripe publishable key: with Connect the one the site's server serves from Railway (STRIPE_PUBLISHABLE_KEY, via the availability call) wins over the page's; with the organizer's own Stripe the page's wins, the server's as fallback. The checkout response says which Stripe UI it opened: ui \"form\" (the default) = openCheckoutForm (initCheckoutFormSdk + createForm, appearance from the page's resolved --background/--foreground/--primary/--destructive and font; completes on the session's change event status complete) on the section's card (Stripe's form shows its own Total due); ui \"page\" (only when Stripe refused the form) = createEmbeddedCheckoutPage in a white box. A mount that throws drops the checkout and returns to the order with the error. The ticket colour accepts #rgb like the export.",
+  "purpose": "Ticket store section (Ticket store plugin, websites + apps): pass cards with price and seats left, quantities, a name/role/optional email form per ticket and buyer details; Pay posts /api/v1/tickets/:id/checkout and mounts Stripe.js embedded checkout in the page (Connect account when set), then shows the session's ticket numbers; reads ?ticket_session= after a bank redirect; Pay is off in the editor preview and without a publishable key. The section's ticket colour (ticket_email_color, shared with the email) overrides --primary/--ring/--tk-accent for its icons and Pay button; cards and fields are see-through tints so they sit on any section background. The Stripe publishable key: with Connect the one the site's server serves from Railway (STRIPE_PUBLISHABLE_KEY, via the availability call) wins over the page's; with the organizer's own Stripe the page's wins, the server's as fallback.",
   "confidence": "heuristic",
-  "reviewed_hash": "e70fda3b95bf",
+  "reviewed_hash": "6333f8abc734",
   "symbols": {
     "TicketStoreSection": {
       "purpose": "The section (see file purpose).",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/TicketStoreSection.tsx" language="tsx" blast_radius="medium" current_hash="e70fda3b95bf" review_status="verified">
+<file_context path="src/components/public/sections/TicketStoreSection.tsx" language="tsx" blast_radius="medium" current_hash="6333f8abc734" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -43,6 +43,7 @@
 - -> src/lib/public/ticket-store.ts::checkoutBody (calls, medium)
 - -> src/lib/public/ticket-store.ts::checkoutFormAppearance (calls, medium)
 - -> src/lib/public/ticket-store.ts::fetchTicketAvailability (calls, medium)
+- -> src/lib/public/ticket-store.ts::fetchTicketPromo (calls, medium)
 - -> src/lib/public/ticket-store.ts::fetchTicketSession (calls, medium)
 - -> src/lib/public/ticket-store.ts::formatTicketNumber (calls, medium)
 - -> src/lib/public/ticket-store.ts::formatTicketPrice (calls, medium)
@@ -52,6 +53,7 @@
 - -> src/lib/public/ticket-store.ts::loadStripeJs (calls, medium)
 - -> src/lib/public/ticket-store.ts::orderAmounts (calls, medium)
 - -> src/lib/public/ticket-store.ts::orderProblem (calls, medium)
+- -> src/lib/public/ticket-store.ts::promoDiscount (calls, medium)
 - -> src/lib/public/ticket-store.ts::returnedSessionId (calls, medium)
 - -> src/lib/public/ticket-store.ts::startTicketCheckout (calls, medium)
 - -> src/lib/public/ticket-store.ts::ticketBookingFee (calls, medium)

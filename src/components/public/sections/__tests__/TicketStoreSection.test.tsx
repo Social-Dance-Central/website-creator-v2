@@ -16,10 +16,15 @@ function json(body: unknown, status = 200) {
 interface Calls { checkout: unknown[]; session: string[] }
 
 /** The site's server: availability, checkout and session answers. */
-function fakeServer(options: { checkout?: Response; left?: Record<string, number | null>; session?: unknown; publishableKey?: string } = {}): Calls {
+function fakeServer(options: { checkout?: Response; left?: Record<string, number | null>; session?: unknown; publishableKey?: string; promos?: Record<string, unknown> } = {}): Calls {
   const calls: Calls = { checkout: [], session: [] };
   vi.stubGlobal("fetch", vi.fn((url: string, init?: RequestInit) => {
     if (url.endsWith("/availability")) return Promise.resolve(json({ ready: true, passes: options.left ?? { full: 2 }, publishableKey: options.publishableKey }));
+    if (url.includes("/promo?code=")) {
+      const code = decodeURIComponent(url.split("code=")[1] ?? "").toUpperCase();
+      const promo = options.promos?.[code];
+      return Promise.resolve(promo ? json(promo) : json({ error: "unknown_promo" }, 404));
+    }
     if (url.endsWith("/checkout")) {
       calls.checkout.push(JSON.parse(typeof init?.body === "string" ? init.body : "{}"));
       return Promise.resolve(options.checkout ?? json({ clientSecret: "cs_test_abc_secret_xyz" }));
@@ -156,6 +161,41 @@ describe("TicketStoreSection", () => {
     const box = renderStore({ color: "#0A8" }).container.querySelector<HTMLElement>("[style*='--tk-accent']");
     expect(box?.style.getPropertyValue("--primary")).toBe("#00aa88");
     await screen.findByText("2 left");
+  });
+
+  it("applies a promo code: the discount on its passes before paying, sent with the order", async () => {
+    const calls = fakeServer({ promos: { SUMMER: { code: "SUMMER", amount: 2000, passes: ["full"] } } });
+    fakeStripe();
+    renderStore();
+    await userEvent.click(screen.getByRole("button", { name: "Add one Full pass" }));
+    await userEvent.click(screen.getByRole("button", { name: "Add one Party pass" }));
+    // A wrong code says so and changes nothing.
+    await userEvent.type(screen.getByLabelText("Promo code"), "nope");
+    await userEvent.click(screen.getByRole("button", { name: "Apply" }));
+    expect(await screen.findByText(/This code doesn't work/)).toBeInTheDocument();
+    await userEvent.clear(screen.getByLabelText("Promo code"));
+    await userEvent.type(screen.getByLabelText("Promo code"), "summer");
+    await userEvent.click(screen.getByRole("button", { name: "Apply" }));
+    expect(await screen.findByText("Discount (SUMMER)")).toBeInTheDocument();
+    expect(screen.getByText("−€20.00")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Pay €170.00" })).toBeInTheDocument();
+    // Removing it goes back to full price; applying it again brings the discount back.
+    await userEvent.click(screen.getByRole("button", { name: "Remove" }));
+    expect(screen.queryByText("Discount (SUMMER)")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Pay €190.00" })).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText("Promo code"), "SUMMER");
+    await userEvent.click(screen.getByRole("button", { name: "Apply" }));
+    expect(await screen.findByText("Discount (SUMMER)")).toBeInTheDocument();
+
+    await userEvent.type(screen.getAllByLabelText("Full name")[0]!, "Bea Buyer");
+    await userEvent.type(screen.getAllByLabelText("Full name")[1]!, "Fred Friend");
+    await userEvent.selectOptions(screen.getAllByLabelText("Dance role")[0]!, "Follower");
+    await userEvent.selectOptions(screen.getAllByLabelText("Dance role")[1]!, "Leader");
+    await userEvent.type(screen.getByLabelText("Your name"), "Bea Buyer");
+    await userEvent.type(screen.getByLabelText("Email for your tickets"), "bea@fest.test");
+    await userEvent.click(screen.getByRole("button", { name: "Pay €170.00" }));
+    await waitFor(() => { expect(calls.checkout).toHaveLength(1); });
+    expect(calls.checkout[0]).toMatchObject({ promo: "SUMMER" });
   });
 
   it("asks a name and role per ticket, then pays in Stripe's embedded checkout and shows the tickets", async () => {

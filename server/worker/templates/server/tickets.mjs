@@ -29,7 +29,7 @@
 // The database URL is baked (TICKET_DB_URL; TURSO_DATABASE_URL overrides). Assembly
 // contract: core.mjs.
 /** @import { Request } from "express" */
-/** @import { Env, TicketCallResult, TicketDeps, TicketEmail, TicketEmailTemplate, TicketOrderSummary, TicketStoreConfig, TicketSummaryTicket, TursoResult, TursoStmt } from "./types.js" */
+/** @import { Env, TicketCallResult, TicketDeps, TicketEmail, TicketEmailTemplate, TicketOrderSummary, TicketPromo, TicketStoreConfig, TicketSummaryTicket, TursoResult, TursoStmt } from "./types.js" */
 import { app, clientIp, crc32, createHmac, deflateSync, express, makeWindowLimiter, randomBytes, randomUUID, readCappedJson, timingSafeEqual } from "./core.mjs";
 import { escapeHtml } from "./forms.mjs";
 
@@ -237,8 +237,103 @@ const TICKET_SCHEMA = [
   // older database gains it with CREATE IF NOT EXISTS (SQLite has no ADD COLUMN IF NOT EXISTS).
   "CREATE TABLE IF NOT EXISTS ticket_order_languages (order_id TEXT PRIMARY KEY REFERENCES ticket_orders (id), language TEXT NOT NULL)",
   "INSERT OR IGNORE INTO ticket_schema (version) VALUES (1)",
+  // v3: promo codes (made in the editor: a fixed amount off each ticket, never down to free) and
+  // the code each order used, with its discount.
+  "CREATE TABLE IF NOT EXISTS ticket_promo_codes ("
+    + "store_id TEXT NOT NULL, code TEXT NOT NULL, amount INTEGER NOT NULL CHECK (amount > 0),"
+    + " pass_ids TEXT NOT NULL DEFAULT '', max_uses INTEGER, expires_at INTEGER,"
+    + " active INTEGER NOT NULL DEFAULT 1, created_at INTEGER NOT NULL, PRIMARY KEY (store_id, code))",
+  "CREATE TABLE IF NOT EXISTS ticket_order_promos (order_id TEXT PRIMARY KEY REFERENCES ticket_orders (id), code TEXT NOT NULL, discount INTEGER NOT NULL)",
+  "CREATE INDEX IF NOT EXISTS ticket_order_promos_code_idx ON ticket_order_promos (code)",
   "INSERT OR IGNORE INTO ticket_schema (version) VALUES (2)",
+  "INSERT OR IGNORE INTO ticket_schema (version) VALUES (3)",
 ];
+
+// ── Promo codes ─────────────────────────────────────────────────────────────
+
+/** A promo code as typed: letters, digits, - and _, 3–32, case-insensitive (kept upper-case). */
+const PROMO_CODE_RE = /^[A-Z0-9_-]{3,32}$/;
+/** What a discounted ticket still costs at least (smallest currency unit): a code never makes it free. */
+const PROMO_MIN_PRICE = 50;
+
+/** @param {unknown} value @returns {string} */
+export function ticketPromoCode(value) {
+  const code = typeof value === "string" ? value.trim().toUpperCase() : "";
+  return PROMO_CODE_RE.test(code) ? code : "";
+}
+
+/** The uses of a code that count: paid orders and checkouts still holding their seats. Args: store id, now. */
+const PROMO_USES_SQL = "(SELECT count(*) FROM ticket_order_promos p JOIN ticket_orders o ON o.id = p.order_id"
+  + " WHERE o.store_id = ? AND p.code = c.code AND (o.status = 'paid' OR (o.status = 'pending' AND o.expires_at > ?)))";
+
+/** @param {Record<string, unknown>} row @returns {TicketPromo} */
+function promoOfRow(row) {
+  const passIds = String(row.pass_ids || "").split(",").filter(Boolean);
+  return {
+    code: String(row.code),
+    amount: Number(row.amount),
+    passIds: passIds.length ? passIds : null,
+    maxUses: row.max_uses == null ? null : Number(row.max_uses),
+    expiresAt: row.expires_at == null ? null : Number(row.expires_at),
+    active: Number(row.active) === 1,
+    uses: row.uses == null ? 0 : Number(row.uses),
+  };
+}
+
+/** A live code of the store (active, not expired, uses left), or null. */
+/** @param {TicketStoreConfig} store @param {string} code @param {TicketDeps} deps @returns {Promise<TicketPromo | null>} */
+export async function ticketPromoLookup(store, code, deps) {
+  if (!code || !(await ensureTicketSchema(deps))) return null;
+  const now = deps.now();
+  const r = await tursoExecute(deps, [tursoStmt(
+    "SELECT code, amount, pass_ids, max_uses, expires_at, active, " + PROMO_USES_SQL + " AS uses FROM ticket_promo_codes c WHERE c.store_id = ? AND c.code = ?",
+    [store.storeId, now, store.storeId, code])]);
+  const row = r.ok ? r.results[0].rows[0] : undefined;
+  if (!row) return null;
+  const promo = promoOfRow(row);
+  if (!promo.active || (promo.expiresAt != null && promo.expiresAt <= now) || (promo.maxUses != null && promo.uses >= promo.maxUses)) return null;
+  return promo;
+}
+
+/** A code's discount on one ticket of a pass: its amount, never below the minimum price; 0 when the code is for other passes. */
+/** @param {TicketPromo | null | undefined} promo @param {string} passId @param {number} price @returns {number} */
+export function ticketPromoDiscount(promo, passId, price) {
+  if (!promo || (promo.passIds && promo.passIds.indexOf(passId) === -1) || price <= PROMO_MIN_PRICE) return 0;
+  return Math.min(promo.amount, price - PROMO_MIN_PRICE);
+}
+
+/** The store's codes with their uses (the editor's list). */
+/** @param {string} storeId @param {TicketDeps} deps @returns {Promise<TicketPromo[] | null>} */
+export async function listTicketPromoCodes(storeId, deps) {
+  if (!(await ensureTicketSchema(deps))) return null;
+  const r = await tursoExecute(deps, [tursoStmt(
+    "SELECT code, amount, pass_ids, max_uses, expires_at, active, " + PROMO_USES_SQL + " AS uses FROM ticket_promo_codes c WHERE c.store_id = ? ORDER BY c.created_at DESC",
+    [storeId, deps.now(), storeId])]);
+  return r.ok ? r.results[0].rows.map(promoOfRow) : null;
+}
+
+/** Make a code (the editor). "exists" when the store already has it. */
+/** @param {string} storeId @param {{ code: string, amount: number, passIds: string[] | null, maxUses: number | null, expiresAt: number | null }} input @param {TicketDeps} deps @returns {Promise<"ok" | "exists" | "error">} */
+export async function saveTicketPromoCode(storeId, input, deps) {
+  if (!(await ensureTicketSchema(deps))) return "error";
+  const r = await tursoExecute(deps, [tursoStmt(
+    "INSERT INTO ticket_promo_codes (store_id, code, amount, pass_ids, max_uses, expires_at, active, created_at) SELECT ?, ?, ?, ?, ?, ?, 1, ?"
+      + " WHERE NOT EXISTS (SELECT 1 FROM ticket_promo_codes WHERE store_id = ? AND code = ?)",
+    [storeId, input.code, input.amount, (input.passIds || []).join(","), input.maxUses, input.expiresAt, deps.now(), storeId, input.code])]);
+  if (!r.ok) return "error";
+  return r.results[0].affected === 1 ? "ok" : "exists";
+}
+
+/** Pause/resume or delete a code (the editor); orders that used it keep their discount. */
+/** @param {string} storeId @param {string} code @param {"pause" | "resume" | "delete"} action @param {TicketDeps} deps @returns {Promise<boolean>} */
+export async function changeTicketPromoCode(storeId, code, action, deps) {
+  if (!(await ensureTicketSchema(deps))) return false;
+  const stmt = action === "delete"
+    ? tursoStmt("DELETE FROM ticket_promo_codes WHERE store_id = ? AND code = ?", [storeId, code])
+    : tursoStmt("UPDATE ticket_promo_codes SET active = ? WHERE store_id = ? AND code = ?", [action === "resume" ? 1 : 0, storeId, code]);
+  const r = await tursoExecute(deps, [stmt]);
+  return r.ok && r.results[0].affected === 1;
+}
 
 /** @type {WeakMap<TicketDeps, Promise<boolean>>} */
 const ticketSchemaReady = new WeakMap();
@@ -392,8 +487,8 @@ export function ticketBookingFee(store, price) {
   return Math.round(price * percent / 100) + fixed;
 }
 
-/** @param {TicketStoreConfig} store @param {unknown} body @returns {{ ok: true, buyerName: string, buyerEmail: string, items: Record<string, unknown>[], amount: number, fees: number, language: string } | { ok: false, error: string }} */
-export function parseTicketOrder(store, body) {
+/** @param {TicketStoreConfig} store @param {unknown} body @param {TicketPromo | null} [promo] @returns {{ ok: true, buyerName: string, buyerEmail: string, items: Record<string, unknown>[], amount: number, fees: number, language: string, promo: { code: string, maxUses: number | null, discount: number } | null } | { ok: false, error: string }} */
+export function parseTicketOrder(store, body, promo) {
   const input = body && typeof body === "object" ? /** @type {Record<string, unknown>} */ (body) : {};
   const buyer = input.buyer && typeof input.buyer === "object" ? /** @type {Record<string, unknown>} */ (input.buyer) : {};
   const buyerName = ticketText(buyer.name, 120);
@@ -409,6 +504,7 @@ export function parseTicketOrder(store, body) {
   const items = [];
   let amount = 0;
   let fees = 0;
+  let discount = 0;
   for (const raw of tickets) {
     const t = raw && typeof raw === "object" ? /** @type {Record<string, unknown>} */ (raw) : {};
     const pass = (store.passes || []).find(function (p) { return p.id === t.pass; });
@@ -423,15 +519,20 @@ export function parseTicketOrder(store, body) {
     const role = typeof t.role === "string" ? t.role : "";
     if (roles.indexOf(role) === -1) return { ok: false, error: "role" };
     if (!Number.isInteger(pass.price) || pass.price < 0) return { ok: false, error: "unknown_pass" };
-    amount += pass.price;
-    fees += ticketBookingFee(store, pass.price);
-    items.push({ pass_id: pass.id, pass_name: pass.name, pass_kind: pass.passKind || null, unit_amount: pass.price,
+    // A promo code takes its amount off each ticket of its passes; the booking fee is on what is paid.
+    const off = ticketPromoDiscount(promo, pass.id, pass.price);
+    const price = pass.price - off;
+    discount += off;
+    amount += price;
+    fees += ticketBookingFee(store, price);
+    items.push({ pass_id: pass.id, pass_name: pass.name, pass_kind: pass.passKind || null, unit_amount: price, discount: off,
       holder_name: name, holder_email: email || null, dance_role: role });
   }
   // The page language the buyer ordered in ("es", "pt-BR"): the ticket emails' language.
   const language = typeof input.language === "string" && TICKET_LANGUAGE_RE.test(input.language) ? input.language : "";
   // The amount charged: the tickets plus their booking fees.
-  return { ok: true, buyerName: buyerName, buyerEmail: buyerEmail, items: items, amount: amount + fees, fees: fees, language: language };
+  return { ok: true, buyerName: buyerName, buyerEmail: buyerEmail, items: items, amount: amount + fees, fees: fees, language: language,
+    promo: discount > 0 && promo ? { code: promo.code, maxUses: promo.maxUses, discount: discount } : null };
 }
 
 /**
@@ -464,15 +565,16 @@ export function checkoutUiParams(store, ui) {
 }
 
 /** The Checkout Session parameters of an order (one line per pass, then the booking fees). */
-/** @param {TicketStoreConfig} store @param {string} orderId @param {{ buyerEmail: string, items: Record<string, unknown>[], amount: number, fees?: number }} order @param {string} returnUrl @param {number} nowMs @param {"form" | "page"} [ui] @returns {Record<string, unknown>} */
+/** @param {TicketStoreConfig} store @param {string} orderId @param {{ buyerEmail: string, items: Record<string, unknown>[], amount: number, fees?: number, promo?: { code: string } | null }} order @param {string} returnUrl @param {number} nowMs @param {"form" | "page"} [ui] @returns {Record<string, unknown>} */
 export function checkoutSessionParams(store, orderId, order, returnUrl, nowMs, ui) {
   /** @type {Map<string, { name: string, price: number, quantity: number }>} */
   const lines = new Map();
+  const code = order.promo ? order.promo.code : "";
   for (const item of order.items) {
     const id = String(item.pass_id);
     const line = lines.get(id);
     if (line) line.quantity += 1;
-    else lines.set(id, { name: String(item.pass_name), price: Number(item.unit_amount), quantity: 1 });
+    else lines.set(id, { name: String(item.pass_name) + (Number(item.discount) > 0 && code ? " (" + code + ")" : ""), price: Number(item.unit_amount), quantity: 1 });
   }
   const title = ticketText(store.title, 120);
   // What the organizer reads in Stripe's payments list: "Event - Full pass ×2, Party pass".
@@ -509,7 +611,7 @@ export function checkoutSessionParams(store, orderId, order, returnUrl, nowMs, u
  * pass with a capacity still has room (taken + wanted ≤ capacity), then its items. Answers
  * { status: "ok" } / { status: "sold_out", remaining } / { status: "error" }.
  */
-/** @param {TicketStoreConfig} store @param {string} orderId @param {{ buyerName: string, buyerEmail: string, items: Record<string, unknown>[], amount: number, language?: string }} order @param {TicketDeps} deps @returns {Promise<{ status: "ok" } | { status: "sold_out", remaining: Record<string, number> } | { status: "error" }>} */
+/** @param {TicketStoreConfig} store @param {string} orderId @param {{ buyerName: string, buyerEmail: string, items: Record<string, unknown>[], amount: number, language?: string, promo?: { code: string, maxUses: number | null, discount: number } | null }} order @param {TicketDeps} deps @returns {Promise<{ status: "ok" } | { status: "sold_out", remaining: Record<string, number> } | { status: "promo_used_up" } | { status: "error" }>} */
 export async function createTicketOrder(store, orderId, order, deps) {
   if (!(await ensureTicketSchema(deps))) return { status: "error" };
   const caps = ticketCapacities(store);
@@ -526,6 +628,11 @@ export async function createTicketOrder(store, orderId, order, deps) {
     checks.push(TAKEN_SQL + " + ? <= ?");
     checkArgs.push(store.storeId, id, store.storeId, now, id, wanted[id], caps[id]);
   }
+  // A code with a use limit: still a use left, in the same transaction as the seats.
+  if (order.promo && order.promo.maxUses != null) {
+    checks.push("(SELECT " + PROMO_USES_SQL + " FROM ticket_promo_codes c WHERE c.store_id = ? AND c.code = ?) < ?");
+    checkArgs.push(store.storeId, now, store.storeId, order.promo.code, order.promo.maxUses);
+  }
   /** @type {TursoStmt[]} */
   const stmts = [tursoStmt(
     "INSERT INTO ticket_orders (id, store_id, status, buyer_name, buyer_email, amount_total, currency, stripe_account, expires_at, created_at, updated_at)"
@@ -538,6 +645,11 @@ export async function createTicketOrder(store, orderId, order, deps) {
         + " SELECT ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM ticket_orders WHERE id = ?)",
       [orderId, position, item.pass_id, item.pass_name, item.pass_kind, item.unit_amount, item.holder_name, item.holder_email, item.dance_role, orderId]));
   });
+  if (order.promo) {
+    stmts.push(tursoStmt(
+      "INSERT INTO ticket_order_promos (order_id, code, discount) SELECT ?, ?, ? WHERE EXISTS (SELECT 1 FROM ticket_orders WHERE id = ?)",
+      [orderId, order.promo.code, order.promo.discount, orderId]));
+  }
   if (order.language) {
     stmts.push(tursoStmt(
       "INSERT INTO ticket_order_languages (order_id, language) SELECT ?, ? WHERE EXISTS (SELECT 1 FROM ticket_orders WHERE id = ?)",
@@ -549,6 +661,10 @@ export async function createTicketOrder(store, orderId, order, deps) {
     return { status: "error" };
   }
   if (r.results[0].affected === 1) return { status: "ok" };
+  if (order.promo && order.promo.maxUses != null) {
+    const still = await ticketPromoLookup(store, order.promo.code, deps);
+    if (!still) return { status: "promo_used_up" };
+  }
   const left = await ticketAvailability(store, deps);
   /** @type {Record<string, number>} */
   const remaining = {};
@@ -562,11 +678,18 @@ export async function createTicketOrder(store, orderId, order, deps) {
 /** Start a checkout: store the pending order, create its session. */
 /** @param {TicketStoreConfig} store @param {unknown} body @param {string} returnUrl @param {TicketDeps} deps @returns {Promise<{ status: number, body: Record<string, unknown> }>} */
 export async function startTicketCheckout(store, body, returnUrl, deps) {
-  const order = parseTicketOrder(store, body);
+  const input = body && typeof body === "object" ? /** @type {Record<string, unknown>} */ (body) : {};
+  // A promo code the buyer typed: it must be live now (the price never trusts the browser).
+  const asked = input.promo === undefined || input.promo === null || input.promo === "" ? "" : ticketPromoCode(input.promo);
+  if (input.promo && !asked) return { status: 400, body: { error: "unknown_promo" } };
+  const promo = asked ? await ticketPromoLookup(store, asked, deps) : null;
+  if (asked && !promo) return { status: 400, body: { error: "unknown_promo" } };
+  const order = parseTicketOrder(store, body, promo);
   if (!order.ok) return { status: 400, body: { error: order.error } };
   const orderId = deps.uuid();
   const created = await createTicketOrder(store, orderId, order, deps);
   if (created.status === "sold_out") return { status: 409, body: { error: "sold_out", remaining: created.remaining } };
+  if (created.status === "promo_used_up") return { status: 409, body: { error: "unknown_promo" } };
   if (created.status !== "ok") return { status: 503, body: { error: "unavailable" } };
 
   /** @type {"form" | "page"} */
@@ -1299,6 +1422,8 @@ if (TICKET_STORE_IDS.length) {
 
 const ticketCheckoutLimited = makeWindowLimiter({ windowMs: 15 * 60 * 1000, max: 10, maxKeys: 10000 });
 const ticketReadLimited = makeWindowLimiter({ windowMs: 15 * 60 * 1000, max: 120, maxKeys: 10000 });
+// Promo code checks: few per visitor, so codes can't be guessed.
+const ticketPromoLimited = makeWindowLimiter({ windowMs: 15 * 60 * 1000, max: 20, maxKeys: 10000 });
 const ticketJsonParser = express.json({ limit: "32kb" });
 const stripeRawParser = express.raw({ type: "*/*", limit: "512kb" });
 const TICKET_HOST_RE = /^[a-z0-9.-]+(?::\d{1,5})?$/i;
@@ -1310,6 +1435,18 @@ function requestedStore(req) {
   if (!STORE_ID_RE.test(id) || !Object.prototype.hasOwnProperty.call(TICKET_STORES, id)) return null;
   return TICKET_STORES[id];
 }
+
+// A promo code's discount, for the page to show before paying (checkout applies it again).
+app.get("/api/v1/tickets/:store/promo", async function (req, res) {
+  res.setHeader("Cache-Control", "no-store");
+  if (ticketPromoLimited(clientIp(req))) return res.status(429).json({ error: "rate_limited" });
+  const store = requestedStore(req);
+  if (!store) return res.status(404).json({ error: "not_found" });
+  const code = ticketPromoCode(req.query.code);
+  const promo = code && ticketStoreReady(store, process.env) ? await ticketPromoLookup(store, code, ticketDeps) : null;
+  if (!promo) return res.status(404).json({ error: "unknown_promo" });
+  res.json({ code: promo.code, amount: promo.amount, passes: promo.passIds });
+});
 
 app.get("/api/v1/tickets/:store/availability", async function (req, res) {
   res.setHeader("Cache-Control", "no-store");

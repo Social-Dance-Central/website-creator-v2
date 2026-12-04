@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/public/ticket-store.ts",
-  "purpose": "Ticket store section client model (export-safe, no zod): stored passes/currency/max parsing, the fixed dance roles, the booking fee (toBookingFee, ticketBookingFee, orderAmounts mirror server.js), price + ticket number formatting, holder drafts, order checks (role always required), checkout body, calls to server.js (availability, checkout, session), the ?ticket_session= reader the one-time Stripe.js loader from js.stripe.com (never bundled), and the form-only checkout's Stripe Appearance from the page's resolved colours and web font (checkoutFormAppearance, cssColorToHex, webFontFamily). fetchTicketAvailability also returns the server's publishableKey (Railway STRIPE_PUBLISHABLE_KEY) when set.",
+  "purpose": "Ticket store section client model (export-safe, no zod): stored passes/currency/max parsing, the fixed dance roles, the booking fee (toBookingFee, ticketBookingFee, orderAmounts mirror server.js), price + ticket number formatting, holder drafts, order checks (role always required), checkout body, calls to server.js (availability, checkout, session), the ?ticket_session= reader and the one-time Stripe.js loader from js.stripe.com (never bundled). fetchTicketAvailability also returns the server's publishableKey (Railway STRIPE_PUBLISHABLE_KEY) when set.",
   "confidence": "heuristic",
-  "reviewed_hash": "857859fe4746",
+  "reviewed_hash": "dbb3fa10dba1",
   "symbols": {
     "fetchTicketAvailability": {
       "purpose": "GET /api/v1/tickets/:store/availability: ready + seats left per pass (null = unlimited), or null.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/ticket-store.ts" language="ts" blast_radius="medium" current_hash="857859fe4746" review_status="verified">
+<file_context path="src/lib/public/ticket-store.ts" language="ts" blast_radius="medium" current_hash="dbb3fa10dba1" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -62,10 +62,12 @@
 - [fn] orderProblem (exported) — What still keeps the order from going to payment (the server checks the same again). [docstring]
 - [fn] toBookingFee (exported) — Stored pass-fees switch + values to {percent, fixed}, or null. [verified]
 - [fn] ticketBookingFee (exported) — One paid ticket's booking fee (percent of price + fixed cents); 0 for free tickets or no fee. [verified]
+- [fn] promoDiscount (exported) — A code's discount on one ticket (server.js ticketPromoDiscount). [docstring]
 - [fn] orderAmounts (exported) — {tickets, fees, total} of the holders' passes with the booking fee. [verified]
 - [fn] checkoutBody (exported) — The checkout request body server.js expects (names and roles only; prices come from the server). [docstring]
 - [fn] fetchTicketAvailability (exported) — GET /api/v1/tickets/:store/availability: ready + seats left per pass (null = unlimited), or null. [verified]
 - [fn] startTicketCheckout (exported) — POST /api/v1/tickets/:store/checkout: the client secret, or an error (+ seats remaining when sold out). [verified]
+- [fn] fetchTicketPromo (exported) — Ask the site's server about a promo code: its discount, or null (unknown, ended, used up, rate limited). [docstring]
 - [fn] fetchTicketSession (exported) — GET /api/v1/tickets/:store/session?id=cs_…: paid/refunded with tickets, open/expired/processing, not_found or error. [verified]
 - [fn] returnedSessionId (exported) — The checkout session id Stripe sends a buyer back with (`?ticket_session=cs_…`), or null. [docstring]
 - [fn] cssNumber — A CSS number, or a percentage of `percentOf` (e.g. [docstring]

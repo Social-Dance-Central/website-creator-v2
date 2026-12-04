@@ -217,10 +217,5 @@ Raised on 2026-12-02 for the react-router 7.18.2 -> 7.18.7 security bump (six hi
 | plain (blog) | 257 -> 258 | 428 |
 | app-mode | 263 | 581 |
 - Startup +4 KB (2026-12-02, #846: poll/survey backend ids, safe CSV, publish sync once): the backend-id helper runs inside the editor store (duplicate, page-node copy, import), the shared formula-safe `csvCell`, the Publish-time duplicate-id refusal and its es/en toast strings add ~2 KB gzipped to the startup graph. Clean local build: 793.60 / 1113.11 KB; CI measured 795.19 KB against the 795 KB cap. Re-set startup to 799 KB (CI + ~4 KB); total unchanged at 1120 KB.
-
-Raised on 2026-12-04 for the ticket checkout's payment form (#872: Stripe's form-only checkout styled from the site's colours and font, with the OKLab colour conversion) and the consent boxes stacked on it (#874: terms and non-refundable boxes, 6 × 8-language strings). Both live in the lazy TicketStoreSection chunk, so only the total grows; startup is unchanged. CI measured #872 at 428.05 KB (plain) / 581.5 KB (app) and #874 at 429.68 / 583.08 KB, against 428 / 581 KB caps. Totals re-set to CI + ~2-4 KB:
-
-| Site | Startup cap | Total cap |
-| --- | --- | --- |
-| plain (blog) | 258 | 428 -> 432 |
-| app-mode | 263 | 581 -> 586 |
+- Total +8 KB (2026-12-03, Ticket store promo codes): the Promo codes editor block (list, make, pause, delete), its editor client and es strings, and the visitor's promo field with 8-language strings; the ticket email work of the same day (logo band, languages, ticket colour) had used up the headroom. Clean local build: 781.44 / 1115.60 KB against the 799 / 1120 KB caps (CI measures ~1.4 KB more). Re-set total to 1128 KB (CI + ~6 KB, room for the Free passes block next); startup unchanged.
+- Export totals +4 KB (2026-12-04, Ticket store promo codes): the visitor's promo field (apply/remove, discount line, the code's math mirrored from server.js) and its 8-language strings in the lazy TicketStoreSection chunk. CI measured app total 581.07 KB against the 581 KB cap and plain total 427.66 / 428 KB. Re-set plain total 428 -> 432 KB and app total 581 -> 585 KB; startup caps unchanged (256.6 / 258, 256.4 / 263).

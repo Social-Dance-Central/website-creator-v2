@@ -68,6 +68,12 @@ interface Block {
   qrPng: (modules: boolean[][], scale: number) => Buffer;
   ticketStoreReady: (store: Store | undefined, env: Json) => boolean;
   TICKET_DANCE_ROLES: string[];
+  ticketPromoCode: (value: unknown) => string;
+  ticketPromoDiscount: (promo: Json | null, passId: string, price: number) => number;
+  ticketPromoLookup: (store: Store, code: string, deps: Deps) => Promise<Json | null>;
+  listTicketPromoCodes: (storeId: string, deps: Deps) => Promise<Json[] | null>;
+  saveTicketPromoCode: (storeId: string, input: Json, deps: Deps) => Promise<string>;
+  changeTicketPromoCode: (storeId: string, code: string, action: string, deps: Deps) => Promise<boolean>;
 }
 
 // Cut from the assembled server.js (../server/tickets.mjs; escapeHtml: ../server/forms.mjs;
@@ -80,7 +86,7 @@ const escapeSource = template.slice(escapeStart, template.indexOf("\n}\n", escap
 const readCapped = template.slice(template.indexOf("// ---READ_CAPPED_START---"), template.indexOf("// ---READ_CAPPED_END---"));
 // eslint-disable-next-line @typescript-eslint/no-implied-eval -- evaluates our own template source, not input
 const block = new Function("createHmac", "timingSafeEqual", "deflateSync", "crc32",
-  `${escapeSource}\n${readCapped}\n${template.slice(start, end)}\nreturn { ticketPublishableKey, ticketBookingFee, stripeForm, tursoBaseUrl, tursoStmt, tursoExecute, newTicketNumber, parseTicketOrder, ticketApplicationFee, checkoutSessionParams, startTicketCheckout, ticketAvailability, ticketOrderSummary, verifyStripeSignature, handleStripeEvent, renderTicketEmail, formatTicketAmount, qrPng, ticketStoreReady, TICKET_DANCE_ROLES };`,
+  `${escapeSource}\n${readCapped}\n${template.slice(start, end)}\nreturn { ticketPublishableKey, ticketBookingFee, stripeForm, tursoBaseUrl, tursoStmt, tursoExecute, newTicketNumber, parseTicketOrder, ticketApplicationFee, checkoutSessionParams, startTicketCheckout, ticketAvailability, ticketOrderSummary, verifyStripeSignature, handleStripeEvent, renderTicketEmail, formatTicketAmount, qrPng, ticketStoreReady, TICKET_DANCE_ROLES, ticketPromoCode, ticketPromoDiscount, ticketPromoLookup, listTicketPromoCodes, saveTicketPromoCode, changeTicketPromoCode };`,
 )(createHmac, timingSafeEqual, deflateSync, crc32) as Block;
 
 const TURSO = "https://tickets-fest.aws-eu-west-1.turso.io";
@@ -236,8 +242,8 @@ describe("ticket store: order validation", () => {
   it("builds the items from the baked passes, never the browser's prices", () => {
     const parsed = block.parseTicketOrder(store, { ...order, tickets: [{ ...order.tickets[0], price: 1 }] });
     expect(parsed).toEqual({
-      ok: true, buyerName: "Bea Buyer", buyerEmail: "bea@fest.test", amount: 15000, fees: 0, language: "",
-      items: [{ pass_id: "full", pass_name: "Full pass", pass_kind: "Full", unit_amount: 15000, holder_name: "Bea Buyer", holder_email: null, dance_role: "Follower" }],
+      ok: true, buyerName: "Bea Buyer", buyerEmail: "bea@fest.test", amount: 15000, fees: 0, language: "", promo: null,
+      items: [{ pass_id: "full", pass_name: "Full pass", pass_kind: "Full", unit_amount: 15000, discount: 0, holder_name: "Bea Buyer", holder_email: null, dance_role: "Follower" }],
     });
   });
 
@@ -589,6 +595,60 @@ describe("ticket store: Stripe webhook", () => {
     expect(w.rows("SELECT status, refunded_at FROM ticket_orders")).toEqual([{ status: "refunded", refunded_at: NOW }]);
     expect(await block.ticketAvailability(store, w.deps)).toMatchObject({ full: 3 });
     expect((await block.ticketOrderSummary(ORDER_1, w.deps))?.status).toBe("refunded");
+  });
+});
+
+describe("ticket store: promo codes", () => {
+  const code = (input: Json = {}) => ({ code: "SUMMER", amount: 2000, passIds: ["full"], maxUses: null, expiresAt: null, ...input });
+  const stripeBody = (w: ReturnType<typeof fakeWorld>) => decodeURIComponent(
+    (w.calls.find((c) => c.url === "https://api.stripe.com/v1/checkout/sessions")?.body ?? "").replace(/\+/g, " "),
+  );
+
+  it("reads codes case-insensitively and never discounts a ticket below the minimum price", () => {
+    expect(block.ticketPromoCode(" early-bird ")).toBe("EARLY-BIRD");
+    expect(block.ticketPromoCode("ab")).toBe("");
+    expect(block.ticketPromoCode("no spaces")).toBe("");
+    const all = { amount: 1000, passIds: null };
+    expect(block.ticketPromoDiscount(all, "full", 15000)).toBe(1000);
+    expect(block.ticketPromoDiscount({ amount: 20000, passIds: null }, "full", 15000)).toBe(14950);
+    expect(block.ticketPromoDiscount({ amount: 1000, passIds: ["party"] }, "full", 15000)).toBe(0);
+    expect(block.ticketPromoDiscount(all, "free", 0)).toBe(0);
+    expect(block.ticketPromoDiscount(all, "cheap", 50)).toBe(0);
+  });
+
+  it("takes the code off its passes at checkout, names it on Stripe and keeps its use", async () => {
+    const w = fakeWorld();
+    expect(await block.saveTicketPromoCode("sec-tickets", code(), w.deps)).toBe("ok");
+    expect(await block.saveTicketPromoCode("sec-tickets", code(), w.deps)).toBe("exists");
+    expect((await block.startTicketCheckout(store, { ...order, promo: "summer" }, "https://fest.test/", w.deps)).status).toBe(200);
+    // Two full passes at 150 − 20, one party pass at full price.
+    expect(w.rows("SELECT amount_total FROM ticket_orders")).toEqual([{ amount_total: 30000 }]);
+    expect(w.rows("SELECT code, discount FROM ticket_order_promos")).toEqual([{ code: "SUMMER", discount: 4000 }]);
+    expect(stripeBody(w)).toContain("Full pass (SUMMER)");
+    expect(stripeBody(w)).toContain("[unit_amount]=13000");
+    expect(await block.listTicketPromoCodes("sec-tickets", w.deps)).toEqual([
+      { code: "SUMMER", amount: 2000, passIds: ["full"], maxUses: null, expiresAt: null, active: true, uses: 1 },
+    ]);
+  });
+
+  it("refuses a code that is unknown, paused, ended or used up", async () => {
+    const w = fakeWorld();
+    const checkout = (promo: string) => block.startTicketCheckout(store, { ...order, promo }, "https://fest.test/", w.deps);
+    expect(await checkout("NOPE")).toEqual({ status: 400, body: { error: "unknown_promo" } });
+    expect(await checkout("<script>")).toEqual({ status: 400, body: { error: "unknown_promo" } });
+    await block.saveTicketPromoCode("sec-tickets", code({ code: "ENDED", expiresAt: NOW - 1 }), w.deps);
+    expect(await checkout("ended")).toEqual({ status: 400, body: { error: "unknown_promo" } });
+    await block.saveTicketPromoCode("sec-tickets", code({ code: "PAUSED" }), w.deps);
+    expect(await block.changeTicketPromoCode("sec-tickets", "PAUSED", "pause", w.deps)).toBe(true);
+    expect(await checkout("paused")).toEqual({ status: 400, body: { error: "unknown_promo" } });
+    expect(await block.changeTicketPromoCode("sec-tickets", "PAUSED", "resume", w.deps)).toBe(true);
+    expect(await block.ticketPromoLookup(store, "PAUSED", w.deps)).toMatchObject({ code: "PAUSED", active: true });
+    // One use: the first checkout holds it, the second is refused.
+    await block.saveTicketPromoCode("sec-tickets", code({ code: "ONCE", maxUses: 1 }), w.deps);
+    expect((await checkout("once")).status).toBe(200);
+    expect(await checkout("once")).toEqual({ status: 400, body: { error: "unknown_promo" } });
+    expect(await block.changeTicketPromoCode("sec-tickets", "ONCE", "delete", w.deps)).toBe(true);
+    expect(await block.changeTicketPromoCode("sec-tickets", "ONCE", "delete", w.deps)).toBe(false);
   });
 });
 

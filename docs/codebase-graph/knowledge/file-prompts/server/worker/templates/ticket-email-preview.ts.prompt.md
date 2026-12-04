@@ -4,14 +4,10 @@
 ```json
 {
   "path": "server/worker/templates/ticket-email-preview.ts",
-  "purpose": "The editor's ticket email preview (owner 2026-12-02): runs the assembled server.js renderTicketEmail (cut from EXPRESS_SERVER_TEMPLATE once and evaluated, as tickets.test.ts does) on made-up tickets for the section's passes (Alex/Sam/Robin Dancer, PREVW numbers, booking fee in the total) and inlines the cid: images (QR codes, SDC logo) as data: URLs.",
+  "purpose": "The editor's ticket email preview (owner 2026-12-02): runs the sites' own renderTicketEmail (via ticketServerCode, the server.js ticket block evaluated once) on made-up tickets for the section's passes (Alex/Sam/Robin Dancer, PREVW numbers, booking fee in the total) and inlines the cid: images (QR codes, SDC logo) as data: URLs.",
   "confidence": "heuristic",
-  "reviewed_hash": "aae58d7e1ad1",
+  "reviewed_hash": "f53c58087c50",
   "symbols": {
-    "renderer": {
-      "purpose": "Lazily evaluates server.js's ticket block (escapeHtml + readCapped + tickets part) and returns its renderTicketEmail.",
-      "confidence": "verified"
-    },
     "renderTicketEmailPreview": {
       "purpose": "{ subject, html } of the buyer's ticket email for a made-up order on this store config, images inlined.",
       "confidence": "verified"
@@ -23,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/templates/ticket-email-preview.ts" language="ts" blast_radius="medium" current_hash="aae58d7e1ad1" review_status="verified">
+<file_context path="server/worker/templates/ticket-email-preview.ts" language="ts" blast_radius="medium" current_hash="f53c58087c50" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -32,15 +28,16 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] renderer — Lazily evaluates server.js's ticket block (escapeHtml + readCapped + tickets part) and returns its renderTicketEmail. [verified]
 - [fn] renderTicketEmailPreview (exported) — { subject, html } of the buyer's ticket email for a made-up order on this store config, images inlined. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/worker/templates/ticket-server-code.ts (calls, medium)
+- -> server/worker/templates/ticket-server-code.ts::ticketServerCode (calls, medium)
 - -> server/shared/ticket-store.ts (imports, medium)
-- -> server/worker/templates/scaffold.ts (imports, medium)
+- -> server/worker/templates/ticket-server-code.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

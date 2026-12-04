@@ -370,6 +370,20 @@ export interface TicketCheckoutLook {
 }
 
 /** What the ticket store functions get (tests pass their own). */
+/** A promo code: a fixed amount off each ticket of its passes (null = every pass). */
+export interface TicketPromo {
+  code: string;
+  /** Off each ticket, in the currency's smallest unit. */
+  amount: number;
+  passIds: string[] | null;
+  maxUses: number | null;
+  /** Epoch ms; null = no end. */
+  expiresAt: number | null;
+  active: boolean;
+  /** Paid orders + checkouts holding seats that used it. */
+  uses: number;
+}
+
 export interface TicketDeps {
   fetch: (url: string, init?: RequestInit) => Promise<globalThis.Response>;
   env: Env;

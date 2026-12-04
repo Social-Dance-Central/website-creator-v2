@@ -4,14 +4,20 @@ import type * as TursoPlatform from "../../services/turso-platform.js";
 
 type TursoPlatformModule = typeof TursoPlatform;
 
-const { envMock, provisionMock, adminMock, doorListMock } = vi.hoisted(() => ({
+const { envMock, provisionMock, adminMock, doorListMock, promoMock } = vi.hoisted(() => ({
   doorListMock: vi.fn(),
+  promoMock: { list: vi.fn(), create: vi.fn(), change: vi.fn() },
   envMock: { TURSO_PLATFORM_API_TOKEN: "platform-token", TURSO_ORG: "socialdance" } as Record<string, string | undefined>,
   provisionMock: vi.fn(),
   adminMock: { isAdmin: true },
 }));
 
 vi.mock("../../config/env.js", () => ({ env: envMock }));
+vi.mock("../../services/ticket-promo-codes.js", () => ({
+  listPromoCodes: promoMock.list,
+  createPromoCode: promoMock.create,
+  changePromoCode: promoMock.change,
+}));
 vi.mock("../../middleware/auth.js", () => ({
   requireAuth: (req: any, _res: any, next: any) => {
     req.user = { id: "user-1" };
@@ -26,6 +32,7 @@ vi.mock("../../middleware/authorize.js", () => ({ authorizeOwnership: (_req: any
 vi.mock("../../middleware/rate-limit.js", () => ({
   ticketDatabaseLimiter: (_req: any, _res: any, next: any) => next(),
   ticketEmailPreviewLimiter: (_req: any, _res: any, next: any) => next(),
+  ticketPromoCodesLimiter: (_req: any, _res: any, next: any) => next(),
   ticketDoorListLimiter: (_req: any, _res: any, next: any) => next(),
 }));
 vi.mock("../../services/turso-platform.js", async (importOriginal) => ({
@@ -156,5 +163,51 @@ describe("POST /api/v1/tickets/door-list", () => {
     expect(missing.body.error).toMatch(/no ticket database yet/);
     envMock.TURSO_PLATFORM_API_TOKEN = undefined;
     expect((await request(makeApp()).post("/api/v1/tickets/door-list").send({ pageId: PAGE, sectionId: "s" })).status).toBe(503);
+  });
+});
+
+describe("POST /api/v1/tickets/promo-codes", () => {
+  beforeEach(() => {
+    promoMock.list.mockReset();
+    promoMock.create.mockReset();
+    promoMock.change.mockReset();
+    envMock.TURSO_PLATFORM_API_TOKEN = "platform-token";
+    adminMock.isAdmin = false;
+  });
+  const body = { pageId: PAGE, sectionId: "section-1", code: "summer", amount: 2000, passIds: ["pass-full01"], maxUses: 10, expiresAt: null };
+
+  it("lists the section's codes for any page editor, no-store", async () => {
+    promoMock.list.mockResolvedValue([{ code: "SUMMER", amount: 2000, passIds: null, maxUses: null, expiresAt: null, active: true, uses: 3 }]);
+    const res = await request(makeApp()).post("/api/v1/tickets/promo-codes/list").send({ pageId: PAGE, sectionId: "section-1" });
+    expect(res.status).toBe(200);
+    expect(res.headers["cache-control"]).toBe("no-store");
+    expect(res.body.codes[0]).toMatchObject({ code: "SUMMER", uses: 3 });
+    expect(promoMock.list).toHaveBeenCalledWith(PAGE, "section-1", expect.objectContaining({ org: "socialdance" }));
+  });
+
+  it("makes a code, and says so when it already exists", async () => {
+    promoMock.create.mockResolvedValueOnce("ok").mockResolvedValueOnce("exists");
+    expect((await request(makeApp()).post("/api/v1/tickets/promo-codes").send(body)).status).toBe(201);
+    expect(promoMock.create).toHaveBeenCalledWith(PAGE, "section-1", { code: "summer", amount: 2000, passIds: ["pass-full01"], maxUses: 10, expiresAt: null }, expect.anything());
+    const again = await request(makeApp()).post("/api/v1/tickets/promo-codes").send(body);
+    expect(again.status).toBe(409);
+    expect(again.body.error).toMatch(/already exists/);
+  });
+
+  it("refuses a free code, a bad code and a bad action", async () => {
+    for (const bad of [{ ...body, amount: 0 }, { ...body, code: "a b" }, { ...body, passIds: [] }, { ...body, maxUses: 0 }]) {
+      expect((await request(makeApp()).post("/api/v1/tickets/promo-codes").send(bad)).status).toBe(400);
+    }
+    expect((await request(makeApp()).post("/api/v1/tickets/promo-codes/change").send({ pageId: PAGE, sectionId: "section-1", code: "SUMMER", action: "boost" })).status).toBe(400);
+    expect(promoMock.create).not.toHaveBeenCalled();
+  });
+
+  it("pauses, resumes and deletes; 404 when the code is gone; 503 without Turso", async () => {
+    promoMock.change.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+    const change = (action: string) => request(makeApp()).post("/api/v1/tickets/promo-codes/change").send({ pageId: PAGE, sectionId: "section-1", code: "SUMMER", action });
+    expect((await change("pause")).status).toBe(200);
+    expect((await change("delete")).status).toBe(404);
+    envMock.TURSO_PLATFORM_API_TOKEN = undefined;
+    expect((await change("resume")).status).toBe(503);
   });
 });

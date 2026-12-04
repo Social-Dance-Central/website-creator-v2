@@ -60,13 +60,14 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/web/services/turso-platform.ts::hostnameOf (calls, medium)
+- <- server/web/services/turso-platform.ts::openTicketDatabase (calls, medium)
 - <- server/web/services/turso-platform.ts::provisionTicketDatabase (calls, medium)
-- <- server/web/services/turso-platform.ts::readTicketDoorList (calls, medium)
 - <- server/worker/services/ticket-stores.ts::ticketStoreConfigOf (calls, medium)
 - <- server/worker/services/webapp-generator.ts::generateWebapp (calls, medium)
 - <- src/components/editor/panels/advanced/ticket-store-group.tsx::buildTicketStoreGroup (calls, medium)
 - <- src/components/editor/panels/advanced/ticket-store-group.tsx::PaymentSettings (calls, medium)
 - <- src/components/editor/panels/advanced/ticket-store-group.tsx::TicketStoreSettings (calls, medium)
+- <- src/components/editor/section-editors/TicketPromoCodes.tsx::TicketPromoCodes (calls, medium)
 - <- src/components/editor/section-editors/TicketStoreEditor.tsx::PriceInput (calls, medium)
 - <- src/components/editor/section-editors/TicketStoreEditor.tsx::TicketStoreEditor (calls, medium)
 - <- server/web/services/turso-platform.ts (imports, medium)
@@ -74,7 +75,9 @@
 - <- server/worker/services/webapp-generator.ts (imports, medium)
 - <- server/worker/templates/scaffold.ts (imports, medium)
 - <- server/worker/templates/ticket-email-preview.ts (imports, medium)
+- <- server/worker/templates/ticket-server-code.ts (imports, medium)
 - <- src/components/editor/panels/advanced/ticket-store-group.tsx (imports, medium)
+- <- src/components/editor/section-editors/TicketPromoCodes.tsx (imports, medium)
 - <- src/components/editor/section-editors/TicketStoreEditor.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

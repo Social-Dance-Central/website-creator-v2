@@ -157,12 +157,22 @@ const DOOR_LIST_SQL =
  * minted for this one read and never stored or logged. A database without sales yet (no
  * tables) is an empty list.
  */
-export async function readTicketDoorList(
+/** A site's ticket database, opened for the editor: its https address and a 5-minute token. */
+export interface OpenTicketDatabase {
+  url: string;
+  token: string;
+}
+
+/**
+ * Open the page's ticket database for one editor request: looks it up and mints a token that
+ * expires in 5 minutes, read-only (door list) or full-access (promo codes). Never stored.
+ */
+export async function openTicketDatabase(
   pageId: string,
-  storeId: string,
   config: TursoPlatformConfig,
+  access: "read-only" | "full-access",
   options: { fetchFn?: FetchLike } = {},
-): Promise<DoorListTicket[]> {
+): Promise<OpenTicketDatabase> {
   const fetchFn: FetchLike = options.fetchFn ?? ((url, init) => fetch(url, init));
   const name = ticketDatabaseName(pageId);
   const base = `/organizations/${encodeURIComponent(config.org)}/databases`;
@@ -171,14 +181,27 @@ export async function readTicketDoorList(
   if (found.status !== 200) throw apiError("look up the database", found.status, found.json);
   const url = hostnameOf(found.json);
   if (!url) throw new TursoPlatformError("Turso answered without a database address", 502);
-  const minted = await call(fetchFn, config, `${base}/${name}/auth/tokens?expiration=5m&authorization=read-only`, {
+  const minted = await call(fetchFn, config, `${base}/${name}/auth/tokens?expiration=5m&authorization=${access}`, {
     method: "POST",
     body: JSON.stringify({ permissions: { read_attach: { databases: [] } } }),
   });
   const jwt = minted.json && typeof minted.json === "object" ? (minted.json as { jwt?: unknown }).jwt : undefined;
-  if (minted.status !== 200 || typeof jwt !== "string" || !jwt) throw apiError("create a read token", minted.status, minted.json);
+  if (minted.status !== 200 || typeof jwt !== "string" || !jwt) {
+    throw apiError(access === "read-only" ? "create a read token" : "create a write token", minted.status, minted.json);
+  }
+  return { url: url.replace(/^libsql:\/\//, "https://"), token: jwt };
+}
 
-  const res = await fetchFn(url.replace(/^libsql:\/\//, "https://") + "/v2/pipeline", {
+export async function readTicketDoorList(
+  pageId: string,
+  storeId: string,
+  config: TursoPlatformConfig,
+  options: { fetchFn?: FetchLike } = {},
+): Promise<DoorListTicket[]> {
+  const fetchFn: FetchLike = options.fetchFn ?? ((url, init) => fetch(url, init));
+  const { url, token: jwt } = await openTicketDatabase(pageId, config, "read-only", { fetchFn });
+
+  const res = await fetchFn(url + "/v2/pipeline", {
     method: "POST",
     redirect: "error",
     signal: AbortSignal.timeout(TURSO_TIMEOUT_MS),
