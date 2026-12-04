@@ -188,8 +188,8 @@ export function buildRouteHead(route: string, page: Page, blogPosts: BlogPost[])
       description: headFields.description,
       ogTitle: headFields.ogTitle,
       ogDescription: headFields.ogDescription,
-      ogImage: toStr(page.seo_image) || undefined,
-      ogImageAlt: toStr(page.og_image_alt) || undefined,
+      ogImage: headFields.ogImage,
+      ogImageAlt: headFields.ogImageAlt,
       canonicalUrl: isAdvancedSeoEnabled(mainSectionContent) && mainSectionContent?.canonical_url?.trim()
         ? mainSectionContent.canonical_url.trim()
         : joinCanonical(base, `/${slug}`),

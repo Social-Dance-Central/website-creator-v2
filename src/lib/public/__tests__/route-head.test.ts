@@ -117,6 +117,44 @@ describe("buildRouteHead — section (/<slug>)", () => {
     expect(model.title).toBe("Ads");
     expect(model.robotsIndex).toBe(false);
   });
+
+  // Regression (rolerotationacademymadrid.com/brrave): a ticket page shared on
+  // WhatsApp showed the site's generic banner instead of the event's logo.
+  it("shares the page's own image (Advanced SEO) instead of the site's banner", () => {
+    const metaSections = [
+      {
+        id: "m1",
+        type: "metadata",
+        show: true,
+        page_slug: "brrave",
+        navigation_mode: "page",
+        label: "Brrave",
+        content: { advanced_seo: true, seo_title: "Brrave", seo_image: "https://cdn.example/brrave-logo.png" },
+      },
+    ] as unknown as Section[];
+    const page = basePage({ sections: metaSections, seo_image: "https://cdn.example/site-banner.jpg", og_image_alt: "Site banner" });
+    const model = buildRouteHead("/brrave", page, []);
+    expect(model.ogImage).toBe("https://cdn.example/brrave-logo.png");
+    expect(model.ogImageAlt).toBe("Brrave");
+    // The home keeps the site-wide image.
+    expect(buildRouteHead("/", page, []).ogImage).toBe("https://cdn.example/site-banner.jpg");
+  });
+
+  it("keeps the site's image when the page has none or Advanced SEO is off", () => {
+    const withImage = (content: Record<string, unknown>) =>
+      basePage({
+        seo_image: "https://cdn.example/site-banner.jpg",
+        og_image_alt: "Site banner",
+        sections: [
+          { id: "m1", type: "metadata", show: true, page_slug: "x", navigation_mode: "page", label: "X", content },
+        ] as unknown as Section[],
+      });
+    const off = buildRouteHead("/x", withImage({ advanced_seo: false, seo_image: "https://cdn.example/own.png" }), []);
+    expect(off.ogImage).toBe("https://cdn.example/site-banner.jpg");
+    expect(off.ogImageAlt).toBe("Site banner");
+    const empty = buildRouteHead("/x", withImage({ advanced_seo: true, seo_image: "  " }), []);
+    expect(empty.ogImage).toBe("https://cdn.example/site-banner.jpg");
+  });
 });
 
 describe("buildRouteHead — blog index (/blog)", () => {

@@ -133,6 +133,7 @@
 - src/components/editor/panels/pages/__tests__/PageDetail.floating-cta.test.tsx
 - src/components/editor/panels/pages/__tests__/PageDetail.page-title.test.tsx
 - src/components/editor/panels/pages/__tests__/PageDetail.publish.test.tsx
+- src/components/editor/panels/pages/__tests__/PageDetail.share-image.test.tsx
 - src/components/editor/panels/pages/__tests__/use-page-actions.test.tsx
 - src/components/editor/panels/schedule/__tests__/SchedulePanel.test.tsx
 - src/components/editor/panels/sections/__tests__/use-section-list-actions.test.tsx

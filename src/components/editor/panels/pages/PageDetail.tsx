@@ -209,6 +209,7 @@ export function PageDetail({
               seoDescription,
               content,
               nodeLabel: node.label,
+              pageId: page?.id,
             })}
 
           {hasUrl &&
