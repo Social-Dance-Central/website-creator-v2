@@ -33,6 +33,7 @@ import {
   isPublishableKey,
   checkoutFormAppearance,
   consentHref,
+  cssColorToHex,
   loadStripeJs,
   orderProblem,
   orderAmounts,
@@ -165,14 +166,14 @@ const TONES = {
  */
 async function openCheckoutForm(stripe: StripeLike, clientSecret: string, el: HTMLElement | null, onComplete: () => void): Promise<EmbeddedCheckout> {
   if (!stripe.initCheckoutFormSdk) throw new Error("Stripe.js has no checkout form");
-  const colors = { background: "", text: "", primary: "", danger: "" };
+  const colors: { background: string | null; text: string; primary: string; danger: string } = { background: null, text: "", primary: "", danger: "" };
   let font = "";
   if (el && typeof getComputedStyle === "function") {
     const probe = document.createElement("span");
     probe.style.cssText = "position:absolute;visibility:hidden;pointer-events:none";
     el.appendChild(probe);
     const resolve = (value: string) => { probe.style.color = value; return getComputedStyle(probe).color; };
-    colors.background = resolve("var(--background)");
+    colors.background = visibleBackground(el);
     colors.text = resolve("var(--foreground)");
     colors.primary = resolve("var(--primary)");
     colors.danger = resolve("var(--destructive)");
@@ -186,6 +187,20 @@ async function openCheckoutForm(stripe: StripeLike, clientSecret: string, el: HT
     if (!done && session.status?.type === "complete") { done = true; onComplete(); }
   });
   return sdk.createForm();
+}
+
+/**
+ * The colour really visible behind `el`: the first ancestor painting a solid colour, or null when
+ * an image or a gradient comes first (a section's photo: its colour is unknown). See-through
+ * colours are passed over (approximation: what is behind them shows through).
+ */
+function visibleBackground(el: HTMLElement): string | null {
+  for (let node: HTMLElement | null = el; node; node = node.parentElement) {
+    const style = getComputedStyle(node);
+    if (style.backgroundImage && style.backgroundImage !== "none") return null;
+    if (cssColorToHex(style.backgroundColor || "")) return style.backgroundColor;
+  }
+  return null;
 }
 
 /** The section's ticket colour as #rrggbb (`#rgb` expanded, as the export reads it), or null. */
@@ -535,6 +550,25 @@ export default function TicketStoreSection(props: TicketStoreSectionProps) {
 
           {count > 0 && (
             <>
+              {/* The buyer first (owner 2026-12-04): who pays and gets the tickets, then who comes. */}
+              <fieldset className="space-y-3">
+                <legend className="text-lg font-bold">{t("ticketsBuyer", lang)}</legend>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor={`ticket-${storeId}-buyer-name`} className="mb-1.5 block text-sm font-semibold">{t("ticketsBuyerName", lang)}</label>
+                    <input id={`ticket-${storeId}-buyer-name`} className={field} autoComplete="name" value={buyer.name}
+                      aria-invalid={showProblems && !buyer.name.trim()}
+                      onChange={(e) => { setBuyer({ ...buyer, name: e.target.value }); }} />
+                  </div>
+                  <div>
+                    <label htmlFor={`ticket-${storeId}-buyer-email`} className="mb-1.5 block text-sm font-semibold">{t("ticketsBuyerEmail", lang)}</label>
+                    <input id={`ticket-${storeId}-buyer-email`} type="email" className={field} autoComplete="email" value={buyer.email}
+                      aria-invalid={showProblems && problem === "buyer_email"}
+                      onChange={(e) => { setBuyer({ ...buyer, email: e.target.value }); }} />
+                  </div>
+                </div>
+              </fieldset>
+
               <fieldset className="space-y-4">
                 <legend className="text-lg font-bold">{t("ticketsWho", lang)}</legend>
                 {holders.map((holder, index) => {
@@ -572,24 +606,6 @@ export default function TicketStoreSection(props: TicketStoreSectionProps) {
                     </div>
                   );
                 })}
-              </fieldset>
-
-              <fieldset className="space-y-3">
-                <legend className="text-lg font-bold">{t("ticketsBuyer", lang)}</legend>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <div>
-                    <label htmlFor={`ticket-${storeId}-buyer-name`} className="mb-1.5 block text-sm font-semibold">{t("ticketsBuyerName", lang)}</label>
-                    <input id={`ticket-${storeId}-buyer-name`} className={field} autoComplete="name" value={buyer.name}
-                      aria-invalid={showProblems && !buyer.name.trim()}
-                      onChange={(e) => { setBuyer({ ...buyer, name: e.target.value }); }} />
-                  </div>
-                  <div>
-                    <label htmlFor={`ticket-${storeId}-buyer-email`} className="mb-1.5 block text-sm font-semibold">{t("ticketsBuyerEmail", lang)}</label>
-                    <input id={`ticket-${storeId}-buyer-email`} type="email" className={field} autoComplete="email" value={buyer.email}
-                      aria-invalid={showProblems && problem === "buyer_email"}
-                      onChange={(e) => { setBuyer({ ...buyer, email: e.target.value }); }} />
-                  </div>
-                </div>
               </fieldset>
 
               {(asked.terms || asked.nonRefundable) && (
