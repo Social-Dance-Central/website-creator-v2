@@ -337,11 +337,29 @@ export interface CheckoutAppearance {
   variables?: Record<string, string>;
 }
 
-/** The form-only checkout (Stripe.js `initCheckoutFormSdk`): `createForm()` is the iframe to mount. */
+/**
+ * The form-only checkout's form (`createForm()`): the iframe to mount. Its own Pay button only
+ * fires `confirm`: the page must answer with `actions.confirm({ formConfirmEvent })` or nothing
+ * is paid (the fields grey out and come back). Read from Stripe.js (endive), not in Stripe's docs.
+ */
+export interface CheckoutForm extends EmbeddedCheckout {
+  on?(event: "confirm", handler: (event: unknown) => unknown): void;
+}
+
+/** What `confirm` answers: "success" (paid, or on its way after a bank redirect) or "error". */
+export interface CheckoutConfirmResult { type?: string; error?: { message?: string } }
+
+/** The form-only checkout (Stripe.js `initCheckoutFormSdk`). */
 export interface CheckoutFormSdk {
-  createForm(options?: Record<string, unknown>): EmbeddedCheckout;
+  createForm(options?: Record<string, unknown>): CheckoutForm;
   /** The session's state on every change; `status.type === "complete"` once it is paid. */
   on?(event: "change", handler: (session: { status?: { type?: string } }) => void): void;
+  /** The session's actions; `confirm` pays with what the buyer chose in the form. */
+  loadActions?(): Promise<{
+    type?: string;
+    actions?: { confirm(options: { formConfirmEvent: unknown; redirect?: "if_required" | "always" }): Promise<CheckoutConfirmResult> };
+    error?: { message?: string };
+  }>;
 }
 
 export interface StripeLike {
