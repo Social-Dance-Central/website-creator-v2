@@ -16,10 +16,12 @@ function json(body: unknown, status = 200) {
 interface Calls { checkout: unknown[]; session: string[] }
 
 /** The site's server: availability, checkout and session answers. */
-function fakeServer(options: { checkout?: Response; left?: Record<string, number | null>; session?: unknown; publishableKey?: string; promos?: Record<string, unknown> } = {}): Calls {
+function fakeServer(options: { checkout?: Response; left?: Record<string, number | null>; session?: unknown; publishableKey?: string; promos?: Record<string, unknown>; livePromo?: boolean } = {}): Calls {
   const calls: Calls = { checkout: [], session: [] };
   vi.stubGlobal("fetch", vi.fn((url: string, init?: RequestInit) => {
-    if (url.endsWith("/availability")) return Promise.resolve(json({ ready: true, passes: options.left ?? { full: 2 }, publishableKey: options.publishableKey }));
+    if (url.endsWith("/availability")) return Promise.resolve(json({
+      ready: true, passes: options.left ?? { full: 2 }, publishableKey: options.publishableKey, promo: options.livePromo ?? Boolean(options.promos),
+    }));
     if (url.includes("/promo?code=")) {
       const code = decodeURIComponent(url.split("code=")[1] ?? "").toUpperCase();
       const promo = options.promos?.[code];
@@ -163,10 +165,20 @@ describe("TicketStoreSection", () => {
     await screen.findByText("2 left");
   });
 
+  it("shows no promo code box when the site's server has no live code", async () => {
+    fakeServer({ livePromo: false });
+    renderStore();
+    await screen.findByText("2 left");
+    await userEvent.click(screen.getByRole("button", { name: "Add one Full pass" }));
+    expect(screen.queryByLabelText("Promo code")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Apply" })).not.toBeInTheDocument();
+  });
+
   it("applies a promo code: the discount on its passes before paying, sent with the order", async () => {
     const calls = fakeServer({ promos: { SUMMER: { code: "SUMMER", amount: 2000, passes: ["full"] } } });
     fakeStripe();
     renderStore();
+    await screen.findByText("2 left");
     await userEvent.click(screen.getByRole("button", { name: "Add one Full pass" }));
     await userEvent.click(screen.getByRole("button", { name: "Add one Party pass" }));
     // A wrong code says so and changes nothing.
@@ -406,6 +418,8 @@ describe("TicketStoreSection", () => {
     await userEvent.click(screen.getByRole("button", { name: "Add one Party pass" }));
     expect(screen.getByRole("button", { name: "Pay €40.00" })).toBeDisabled();
     expect(screen.getByText("Payments open on the published site.")).toBeInTheDocument();
+    // The promo box still shows in the preview (its look can be styled), but can't apply.
+    expect(screen.getByLabelText("Promo code")).toBeInTheDocument();
     expect(calls.checkout).toEqual([]);
   });
 

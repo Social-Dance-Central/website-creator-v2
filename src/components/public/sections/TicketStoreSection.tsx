@@ -242,6 +242,9 @@ export default function TicketStoreSection(props: TicketStoreSectionProps) {
   const [promo, setPromo] = useState<TicketPromoQuote | null>(null);
   const [promoNote, setPromoNote] = useState<TicketUiStringKey | null>(null);
   const [promoBusy, setPromoBusy] = useState(false);
+  // The promo box shows only when the site's server has a live code (an applied code keeps it);
+  // the editor preview always shows it so its look can be styled.
+  const [promoLive, setPromoLive] = useState(false);
   const [busy, setBusy] = useState(false);
   const [stage, setStage] = useState<Stage>({ kind: "order" });
   const checkoutRef = useRef<EmbeddedCheckout | null>(null);
@@ -256,6 +259,7 @@ export default function TicketStoreSection(props: TicketStoreSectionProps) {
     setReady(a.ready);
     setServerKey(a.publishableKey);
     setLeft(a.passes);
+    setPromoLive(a.promo);
   }, [isPreview, storeId]);
 
   useEffect(() => { void refreshAvailability(); }, [refreshAvailability]);
@@ -614,30 +618,32 @@ export default function TicketStoreSection(props: TicketStoreSectionProps) {
               )}
 
               <div className="rounded-2xl border border-(--tk-line) bg-(--tk-card) p-4 text-foreground">
-                <div className="mb-3">
-                  <label htmlFor={`ticket-${storeId}-promo`} className="mb-1.5 block text-sm font-semibold">{t("ticketsPromoCode", lang)}</label>
-                  {promo ? (
-                    <p className="flex items-center justify-between gap-2 text-sm">
-                      <span className="font-mono font-semibold tracking-wide">{promo.code}</span>
-                      <button type="button" className="py-1 text-sm font-medium text-(--tk-accent) underline underline-offset-2"
-                        onClick={() => { setPromo(null); setPromoInput(""); setPromoNote(null); }}>
-                        {t("ticketsPromoRemove", lang)}
-                      </button>
-                    </p>
-                  ) : (
-                    <div className="flex gap-2">
-                      <input id={`ticket-${storeId}-promo`} className={field + " uppercase"} autoComplete="off" value={promoInput} maxLength={32}
-                        onChange={(e) => { setPromoInput(e.target.value.replace(/\s/g, "")); setPromoNote(null); }}
-                        onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void applyPromo(); } }} />
-                      <button type="button" disabled={!promoInput.trim() || promoBusy || isPreview}
-                        className="h-11 shrink-0 rounded-md border border-(--tk-field-line) px-4 text-sm font-semibold disabled:opacity-40"
-                        onClick={() => { void applyPromo(); }}>
-                        {t("ticketsPromoApply", lang)}
-                      </button>
-                    </div>
-                  )}
-                  {promoNote && <p className="mt-1.5 text-sm font-medium text-(--tk-alert)" role="status">{t(promoNote, lang)}</p>}
-                </div>
+                {(isPreview || promoLive || promo || promoNote) && (
+                  <div className="mb-3">
+                    <label htmlFor={`ticket-${storeId}-promo`} className="mb-1.5 block text-sm font-semibold">{t("ticketsPromoCode", lang)}</label>
+                    {promo ? (
+                      <p className="flex items-center justify-between gap-2 text-sm">
+                        <span className="font-mono font-semibold tracking-wide">{promo.code}</span>
+                        <button type="button" className="py-1 text-sm font-medium text-(--tk-accent) underline underline-offset-2"
+                          onClick={() => { setPromo(null); setPromoInput(""); setPromoNote(null); }}>
+                          {t("ticketsPromoRemove", lang)}
+                        </button>
+                      </p>
+                    ) : (
+                      <div className="flex gap-2">
+                        <input id={`ticket-${storeId}-promo`} className={field + " uppercase"} autoComplete="off" value={promoInput} maxLength={32}
+                          onChange={(e) => { setPromoInput(e.target.value.replace(/\s/g, "")); setPromoNote(null); }}
+                          onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void applyPromo(); } }} />
+                        <button type="button" disabled={!promoInput.trim() || promoBusy || isPreview}
+                          className="h-11 shrink-0 rounded-md border border-(--tk-field-line) px-4 text-sm font-semibold disabled:opacity-40"
+                          onClick={() => { void applyPromo(); }}>
+                          {t("ticketsPromoApply", lang)}
+                        </button>
+                      </div>
+                    )}
+                    {promoNote && <p className="mt-1.5 text-sm font-medium text-(--tk-alert)" role="status">{t(promoNote, lang)}</p>}
+                  </div>
+                )}
                 {(amounts.fees > 0 || amounts.discount > 0) && (
                   <p className="flex items-baseline justify-between text-sm text-(--tk-muted)">
                     <span>{t("ticketsSubtotal", lang)}</span>
