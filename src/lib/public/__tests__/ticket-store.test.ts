@@ -133,6 +133,7 @@ describe("checkout form appearance", () => {
     expect(cssColorToHex("oklch(0.2 0.05 20 / 0.5)")).toBeNull();
     // A dark OKLCH background still picks Stripe's night theme.
     const dark = checkoutFormAppearance({ background: "oklch(0.18 0.05 20)", text: "", primary: "", danger: "" }, "");
+    // No text colour: the visible background alone picks the theme.
     expect(dark.appearance.theme).toBe("night");
     expect(dark.appearance.variables?.colorBackground).toMatch(/^#[0-9a-f]{6}$/);
   });
@@ -149,7 +150,8 @@ describe("checkout form appearance", () => {
       theme: "night",
       labels: "above",
       variables: {
-        borderRadius: "8px", fontSizeBase: "16px", colorBackground: "#140508", colorText: "#fafafa", colorPrimary: "#ff0066", colorDanger: "#dc2626",
+        // The section's field tints (text 7% then 10%) over the visible #140508.
+        borderRadius: "8px", fontSizeBase: "16px", colorBackground: "#392d30", colorText: "#fafafa", colorPrimary: "#ff0066", colorDanger: "#dc2626",
         fontFamily: '"Montserrat", system-ui, sans-serif',
       },
     });
@@ -157,6 +159,18 @@ describe("checkout form appearance", () => {
     const light = checkoutFormAppearance({ background: "rgb(255, 255, 255)", text: "", primary: "", danger: "" }, "system-ui");
     expect(light.appearance.theme).toBe("stripe");
     expect(light.fonts).toEqual([]);
+  });
+
+  it("never paints the fields in a theme colour nobody sees: a photo behind = neutral, tinted like the section's fields", () => {
+    // Light text over an image (unknown colour): near-black, not the theme's green or red.
+    expect(checkoutFormAppearance({ background: null, text: "rgb(250, 250, 250)", primary: "", danger: "" }, "").appearance)
+      .toMatchObject({ theme: "night", variables: { colorBackground: "#393939" } });
+    // Dark text over an image: near-white.
+    expect(checkoutFormAppearance({ background: null, text: "rgb(42, 47, 60)", primary: "", danger: "" }, "").appearance)
+      .toMatchObject({ theme: "stripe", variables: { colorBackground: "#dcdddf" } });
+    // A solid section colour that is visible: its own hue, tinted.
+    expect(checkoutFormAppearance({ background: "rgb(16, 40, 20)", text: "rgb(250, 250, 250)", primary: "", danger: "" }, "").appearance.variables)
+      .toMatchObject({ colorBackground: "#364b39" });
   });
 });
 

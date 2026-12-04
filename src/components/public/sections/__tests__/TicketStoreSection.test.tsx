@@ -219,7 +219,14 @@ describe("TicketStoreSection", () => {
     expect(screen.getByText("Ticket 1 · Full pass")).toBeInTheDocument();
     expect(screen.getByText("Ticket 2 · Party pass")).toBeInTheDocument();
 
-    // Nothing goes out until every ticket has a name and a role.
+    // The buyer's details come first on the form, then who's coming.
+    const legends = [...document.querySelectorAll("legend")].map((l) => l.textContent);
+    expect(legends.indexOf("Your details")).toBeLessThan(legends.indexOf("Who's coming?"));
+    // Nothing goes out until the buyer and every ticket are filled in, in the form's order.
+    await userEvent.click(screen.getByRole("button", { name: "Pay €190.00" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Enter your name.");
+    await userEvent.type(screen.getByLabelText("Your name"), "Bea Buyer");
+    await userEvent.type(screen.getByLabelText("Email for your tickets"), "bea@fest.test");
     await userEvent.click(screen.getByRole("button", { name: "Pay €190.00" }));
     expect(screen.getByRole("alert")).toHaveTextContent("Enter a name for every ticket.");
     expect(calls.checkout).toEqual([]);
@@ -231,8 +238,6 @@ describe("TicketStoreSection", () => {
     await userEvent.selectOptions(roles[0]!, "Follower");
     await userEvent.selectOptions(roles[1]!, "Leader");
     await userEvent.type(screen.getAllByLabelText("Their email (optional, they get this ticket too)")[1]!, "fred@fest.test");
-    await userEvent.type(screen.getByLabelText("Your name"), "Bea Buyer");
-    await userEvent.type(screen.getByLabelText("Email for your tickets"), "bea@fest.test");
     await userEvent.click(screen.getByRole("button", { name: "Pay €190.00" }));
 
     await waitFor(() => { expect(stripe.mount).toHaveBeenCalled(); });
@@ -258,7 +263,8 @@ describe("TicketStoreSection", () => {
     const calls = fakeServer({ checkout: json({ clientSecret: "cs_test_form1_secret_xyz", ui: "form" }) });
     // The page's resolved theme (jsdom has no cascade): what the section reads for Stripe.
     const palette: Record<string, string> = {
-      "var(--background)": "rgb(26, 6, 9)",
+      // The theme's background (green) is NOT what the buyer sees behind a section with its own photo.
+      "var(--background)": "rgb(12, 40, 16)",
       "var(--foreground)": "rgb(250, 250, 250)",
       "var(--primary)": "oklch(0.7 0.15 85)",
       "var(--destructive)": "rgb(239, 67, 67)",
@@ -295,7 +301,8 @@ describe("TicketStoreSection", () => {
     expect(options).toMatchObject({ clientSecret: "cs_test_form1_secret_xyz" });
     expect(options?.appearance?.theme).toBe("night");
     expect(options?.appearance?.variables).toMatchObject({
-      colorBackground: "#1a0609", colorText: "#fafafa", colorDanger: "#ef4343", fontFamily: '"Lato", system-ui, sans-serif',
+      // Nothing solid painted behind the form in jsdom: neutral near-black, tinted like the section's fields.
+      colorBackground: "#393939", colorText: "#fafafa", colorDanger: "#ef4343", fontFamily: '"Lato", system-ui, sans-serif',
     });
     expect(options?.appearance?.variables?.colorPrimary).toMatch(/^#[0-9a-f]{6}$/);
     expect(options?.fonts).toEqual([{ cssSrc: "https://fonts.googleapis.com/css2?family=Lato:wght@400;500;600&display=swap" }]);

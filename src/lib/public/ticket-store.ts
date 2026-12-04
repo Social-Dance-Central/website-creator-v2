@@ -123,13 +123,14 @@ export function orderProblem(
 ): TicketOrderProblem | null {
   if (!holders.length) return "no_tickets";
   if (holders.length > options.max) return "too_many";
+  // In the form's order: the buyer's details, then each ticket, then the boxes.
+  if (!buyer.name.trim()) return "buyer_name";
+  if (!EMAIL_RE.test(buyer.email.trim())) return "buyer_email";
   for (const h of holders) {
     if (!h.name.trim()) return "holder_name";
     if (!(TICKET_DANCE_ROLES as readonly string[]).includes(h.role)) return "role";
     if (options.askHolderEmail && h.email.trim() && !EMAIL_RE.test(h.email.trim())) return "holder_email";
   }
-  if (!buyer.name.trim()) return "buyer_name";
-  if (!EMAIL_RE.test(buyer.email.trim())) return "buyer_email";
   if (options.asked?.terms && !options.accepted?.terms) return "terms";
   if (options.asked?.nonRefundable && !options.accepted?.nonRefundable) return "non_refundable";
   return null;
@@ -431,25 +432,37 @@ export function webFontFamily(stack: string): string | null {
   return first && /^[A-Za-z0-9 ]{1,40}$/.test(first) && !GENERIC_FONTS.has(first.toLowerCase()) ? first : null;
 }
 
+/** Two #rrggbb colours mixed: `amount` of `b` over `a` (what a see-through tint looks like). */
+function mixHex(a: string, b: string, amount: number): string {
+  const ch = (hex: string, i: number) => parseInt(hex.slice(i, i + 2), 16);
+  return "#" + [1, 3, 5].map((i) => Math.round(ch(a, i) + (ch(b, i) - ch(a, i)) * amount).toString(16).padStart(2, "0")).join("");
+}
+
 /**
- * The payment form's look from the page's own colours and font: the form sits on the section's
- * card, so its fields, labels and Pay button follow the site (dark sites get Stripe's
- * night theme). `colors` are the resolved CSS colours (rgb()).
+ * The payment form's look from the page's own colours and font, so it reads like the section's
+ * own fields. `colors.background` is the colour really visible behind the form (null when that
+ * is an image or a gradient: then a neutral near-black, or white for dark text). Never the
+ * theme's `--background` alone: a section with its own image (a red photo on a green theme)
+ * would get fields in a colour nobody sees. The fields take the section's see-through tints
+ * (card 7% + field 10% of the text colour) mixed onto that, since Stripe takes opaque colours
+ * only. Light text = Stripe's night theme. Colours are resolved CSS colours.
  */
-export function checkoutFormAppearance(colors: { background: string; text: string; primary: string; danger: string }, fontStack: string): { appearance: CheckoutAppearance; fonts: { cssSrc: string }[] } {
-  const background = cssColorToHex(colors.background);
+export function checkoutFormAppearance(colors: { background: string | null; text: string; primary: string; danger: string }, fontStack: string): { appearance: CheckoutAppearance; fonts: { cssSrc: string }[] } {
+  const visible = colors.background ? cssColorToHex(colors.background) : null;
   const text = cssColorToHex(colors.text);
   const primary = cssColorToHex(colors.primary);
   const danger = cssColorToHex(colors.danger);
   const font = webFontFamily(fontStack);
-  const variables: Record<string, string> = { borderRadius: "8px", fontSizeBase: "16px" };
-  if (background) variables.colorBackground = background;
+  const lightText = text ? !isDark(text) : visible ? isDark(visible) : false;
+  const base = visible ?? (lightText ? "#141414" : "#ffffff");
+  const field = text ? mixHex(mixHex(base, text, 0.07), text, 0.1) : base;
+  const variables: Record<string, string> = { borderRadius: "8px", fontSizeBase: "16px", colorBackground: field };
   if (text) variables.colorText = text;
   if (primary) variables.colorPrimary = primary;
   if (danger) variables.colorDanger = danger;
   if (font) variables.fontFamily = `"${font}", system-ui, sans-serif`;
   return {
-    appearance: { theme: background && isDark(background) ? "night" : "stripe", labels: "above", variables },
+    appearance: { theme: lightText ? "night" : "stripe", labels: "above", variables },
     fonts: font ? [{ cssSrc: `https://fonts.googleapis.com/css2?family=${encodeURIComponent(font).replace(/%20/g, "+")}:wght@400;500;600&display=swap` }] : [],
   };
 }

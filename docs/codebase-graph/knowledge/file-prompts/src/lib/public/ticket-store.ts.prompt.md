@@ -6,7 +6,7 @@
   "path": "src/lib/public/ticket-store.ts",
   "purpose": "Ticket store section client model (export-safe, no zod): stored passes/currency/max parsing, the fixed dance roles, the booking fee (toBookingFee, ticketBookingFee, orderAmounts mirror server.js), price + ticket number formatting, holder drafts, order checks (role always required), checkout body, calls to server.js (availability, checkout, session), the ?ticket_session= reader and the one-time Stripe.js loader from js.stripe.com (never bundled). fetchTicketAvailability also returns the server's publishableKey (Railway STRIPE_PUBLISHABLE_KEY) when set.",
   "confidence": "heuristic",
-  "reviewed_hash": "a2accaedf4f9",
+  "reviewed_hash": "75227feef257",
   "symbols": {
     "fetchTicketAvailability": {
       "purpose": "GET /api/v1/tickets/:store/availability: ready + seats left per pass (null = unlimited), or null.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/ticket-store.ts" language="ts" blast_radius="medium" current_hash="a2accaedf4f9" review_status="verified">
+<file_context path="src/lib/public/ticket-store.ts" language="ts" blast_radius="medium" current_hash="75227feef257" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -76,7 +76,8 @@
 - [fn] oklabToSrgb — OKLab → gamma-encoded sRGB channels 0–1 (Björn Ottosson's matrices). [docstring]
 - [fn] cssColorToHex (exported) — A resolved CSS colour as Stripe's Appearance takes it (#rrggbb: no rgba(), oklch() or var()): rgb()/rgba(), color(srgb …), oklab() and oklch() (what browsers report for modern theme colours). [docstring]
 - [fn] webFontFamily (exported) — The page's own font family (first of a font stack) when it's a web font, else null. [docstring]
-- [fn] checkoutFormAppearance (exported) — The payment form's look from the page's own colours and font: the form sits on the section's card, so its fields, labels and Pay button follow the site (dark sites get Stripe's night theme). [docstring]
+- [fn] mixHex — Two #rrggbb colours mixed: `amount` of `b` over `a` (what a see-through tint looks like). [docstring]
+- [fn] checkoutFormAppearance (exported) — The payment form's look from the page's own colours and font, so it reads like the section's own fields. [docstring]
 - [fn] isDark — Is a #rrggbb colour dark (relative luminance under 0.18)? Picks Stripe's night theme. [docstring]
 - [fn] loadStripeJs (exported) — Load Stripe.js once, from js.stripe.com (never bundled), only when a buyer goes to payment. [docstring]
 - [fn] isPublishableKey (exported) — A Stripe publishable key (the only Stripe key a page may carry). [docstring]
@@ -96,6 +97,7 @@
 - <- src/components/editor/section-editors/TicketFreePasses.tsx::TicketFreePasses (calls, medium)
 - <- src/components/public/sections/TicketStoreSection.tsx::openCheckoutForm (calls, medium)
 - <- src/components/public/sections/TicketStoreSection.tsx::TicketStoreSection (calls, medium)
+- <- src/components/public/sections/TicketStoreSection.tsx::visibleBackground (calls, medium)
 - <- src/lib/editor/ticket-door-list.ts::doorListCsv (calls, medium)
 - <- src/lib/editor/ticket-door-list.ts::doorListPrintHtml (calls, medium)
 - <- src/components/editor/section-editors/TicketFreePasses.tsx (imports, medium)
