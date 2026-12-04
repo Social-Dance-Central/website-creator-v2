@@ -184,6 +184,39 @@ describe("TicketStoreSection", () => {
     expect(calls.session[0]).toContain("/api/v1/tickets/sec-1/session?id=cs_test_abc");
   });
 
+  it("opens only Stripe's payment form, in the site's look, when the server says so; completes in the page", async () => {
+    fakeServer({ checkout: json({ clientSecret: "cs_test_abc_secret_xyz", ui: "form" }) });
+    const mount = vi.fn();
+    let change: ((session: { status?: { type?: string } }) => void) | undefined;
+    const init = vi.fn(() => ({
+      createForm: () => ({ mount, destroy: vi.fn() }),
+      on: (_event: string, handler: typeof change) => { change = handler; },
+    }));
+    const page = vi.fn();
+    (window as unknown as { Stripe?: unknown }).Stripe = vi.fn(() => ({ createEmbeddedCheckoutPage: page, initCheckoutFormSdk: init }));
+    renderStore({ askHolderEmail: false });
+    await userEvent.click(screen.getByRole("button", { name: "Add one Full pass" }));
+    await userEvent.type(screen.getByLabelText("Full name"), "Bea Buyer");
+    await userEvent.selectOptions(screen.getByLabelText("Dance role"), "Follower");
+    await userEvent.type(screen.getByLabelText("Your name"), "Bea Buyer");
+    await userEvent.type(screen.getByLabelText("Email for your tickets"), "bea@fest.test");
+    await userEvent.click(screen.getByRole("button", { name: "Pay €150.00" }));
+
+    await waitFor(() => { expect(mount).toHaveBeenCalled(); });
+    expect(page).not.toHaveBeenCalled();
+    expect(init).toHaveBeenCalledWith(expect.objectContaining({
+      clientSecret: "cs_test_abc_secret_xyz",
+      appearance: expect.objectContaining({ labels: "above" }) as unknown,
+    }));
+    // The total is the section's own, above Stripe's form.
+    expect(screen.getByText("Total")).toBeInTheDocument();
+    expect(screen.getByText("€150.00")).toBeInTheDocument();
+
+    change?.({ status: { type: "open" } });
+    change?.({ status: { type: "complete" } });
+    expect(await screen.findByText("Thank you! Your payment is confirmed.")).toBeInTheDocument();
+  });
+
   it("opens Stripe on the connected account with Connect", async () => {
     fakeServer();
     const stripe = fakeStripe();

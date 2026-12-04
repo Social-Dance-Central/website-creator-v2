@@ -357,6 +357,19 @@ export interface TicketStoreConfig {
   /** The page the store is on, where an off-page payment method returns. */
   returnPath?: string;
   email?: TicketEmailTemplate;
+  /** How Stripe's checkout looks: its embedded page (painted with branding_settings) or only its payment form. */
+  checkout?: TicketCheckoutLook;
+}
+
+/** scaffold.ts `TicketCheckoutLook`: `page` = Stripe's embedded page; `form` = only its payment form. */
+export interface TicketCheckoutLook {
+  layout: "page" | "form";
+  /** #rrggbb behind Stripe's page. */
+  background?: string;
+  /** #rrggbb of Stripe's Pay button. */
+  button?: string;
+  /** One of Stripe's checkout fonts (`branding_settings.font_family`), e.g. "montserrat". */
+  font?: string;
 }
 
 /** What the ticket store functions get (tests pass their own). */

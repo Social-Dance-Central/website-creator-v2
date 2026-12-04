@@ -8,6 +8,7 @@ import {
   isStripePublishableKey,
   looksLikeStripeSecret,
   parsePriceToCents,
+  stripeCheckoutFont,
 } from "../ticket-store.js";
 
 const base = {
@@ -26,12 +27,26 @@ describe("ticket store config", () => {
       ok: true,
       config: {
         storeId: "sec-1", currency: "eur", mode: "direct", title: "Fest", roles: ["Leader", "Follower", "RoleRotation"], askHolderEmail: true, maxTickets: 20, returnPath: "/tickets",
+        checkout: { layout: "page" },
         passes: [
           { id: "full", name: "Full pass", price: 15000, passKind: "Full", capacity: 200 },
           { id: "party", name: "Party", price: 4000 },
         ],
       },
     });
+  });
+
+  it("keeps the checkout look: layout, #rrggbb colours and a font Stripe has", () => {
+    const look = (checkout: unknown) => {
+      const out = buildTicketStoreServerConfig({ ...base, checkout });
+      return out.ok ? out.config.checkout : null;
+    };
+    expect(look({ layout: "form", background: "#FFFFFF", button: "#ff0066", font: "Open Sans" })).toEqual({ layout: "form", background: "#ffffff", button: "#ff0066", font: "open_sans" });
+    expect(look({ layout: "weird", background: "red", button: "#fff", font: "Comic Sans" })).toEqual({ layout: "page" });
+    expect(look(undefined)).toEqual({ layout: "page" });
+    expect(stripeCheckoutFont("'Montserrat', sans-serif")).toBe("montserrat");
+    expect(stripeCheckoutFont("Roboto Slab")).toBe("roboto_slab");
+    expect(stripeCheckoutFont("Bebas Neue")).toBeNull();
   });
 
   it("needs a connected account and a sane fee with Connect", () => {

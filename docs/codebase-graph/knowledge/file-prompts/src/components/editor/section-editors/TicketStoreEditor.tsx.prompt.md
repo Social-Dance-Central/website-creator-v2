@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/TicketStoreEditor.tsx",
   "purpose": "Ticket store section editor: title/intro, passes (stable pass-xxxxxx ids, cents prices, seats, pass kind, description, sold out) in a ChromeItemList, currency, dance roles, ask each ticket's email, tickets per order, and the ticket email template (subject, body with {{placeholders}}, sender, reply-to). Seeds one pass + Leader/Follower on a new section. Includes \"Preview email\": a dialog with the ticket email exactly as the site sends it (server-rendered via previewTicketEmail), in a sandboxed srcdoc frame. A \"Door list\" row downloads the section's sold tickets as CSV or opens the printable A4 list (PDF via print) through ticket-door-list.ts.",
   "confidence": "heuristic",
-  "reviewed_hash": "1a2effc4d92a",
+  "reviewed_hash": "ac4496aaa7a1",
   "symbols": {
     "DoorList": {
       "purpose": "Door list buttons: CSV download or printable A4 sheet in a new tab (opened inside the click), error shown inline.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/TicketStoreEditor.tsx" language="tsx" blast_radius="medium" current_hash="1a2effc4d92a" review_status="verified">
+<file_context path="src/components/editor/section-editors/TicketStoreEditor.tsx" language="tsx" blast_radius="medium" current_hash="ac4496aaa7a1" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -72,6 +72,7 @@
 - -> server/shared/ticket-store.ts::recommendedBookingFee (calls, medium)
 - -> src/components/editor/shared/CardBackgroundEditor.tsx::CardBackgroundEditor (calls, medium)
 - -> src/components/editor/shared/ChromeItemList.tsx::ChromeItemList (calls, medium)
+- -> src/components/editor/shared/ChromeSegmented.tsx::ChromeSegmented (calls, medium)
 - -> src/components/editor/shared/ChromeSwitchRow.tsx::ChromeSwitchRow (calls, medium)
 - -> src/components/editor/shared/ColorField.tsx::ColorField (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
@@ -97,6 +98,7 @@
 - -> src/components/editor/section-editors/section-editor-props.ts (imports, medium)
 - -> src/components/editor/shared/CardBackgroundEditor.tsx (imports, medium)
 - -> src/components/editor/shared/ChromeItemList.tsx (imports, medium)
+- -> src/components/editor/shared/ChromeSegmented.tsx (imports, medium)
 - -> src/components/editor/shared/ChromeSwitchRow.tsx (imports, medium)
 - -> src/components/editor/shared/ColorField.tsx (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
@@ -106,9 +108,7 @@
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/dialog.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
-- -> src/components/ui/textarea.tsx (imports, medium)
-- -> src/lib/colors.ts (imports, medium)
-- …and 2 more — query the graph parts for the full list
+- …and 4 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 

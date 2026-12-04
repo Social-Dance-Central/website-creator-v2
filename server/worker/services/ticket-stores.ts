@@ -217,6 +217,14 @@ export function ticketStoreConfigOf(section: Rec, pageData: Rec, siteUrl?: strin
       defaultLanguage: defaultLanguageOf(pageData),
       languages: emailLanguageTexts(section, c, pageData),
     },
+    // Stripe's checkout: its page (white unless the section picks a colour; the Pay button in the
+    // ticket colour; the site's text font when Stripe has it) or only its payment form.
+    checkout: {
+      layout: c.ticket_checkout_layout === "form" ? "form" : "page",
+      background: hexColor(c.ticket_checkout_background) ?? "#ffffff",
+      button: hexColor(c.ticket_email_color) ?? hexColor(pageData.color_primary),
+      font: pageData.font_body ?? pageData.font_heading,
+    },
   });
 }
 

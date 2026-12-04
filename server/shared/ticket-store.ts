@@ -198,7 +198,41 @@ export interface TicketStoreServerConfig {
   bookingFee?: { percent: number; fixed: number };
   returnPath?: string;
   email?: TicketEmailServerConfig;
+  /** How Stripe's checkout looks (types.d.ts `TicketCheckoutLook`). */
+  checkout?: TicketCheckoutLook;
 }
+
+/**
+ * How the checkout looks. `page` (the default): Stripe's embedded payment page, with the event
+ * name and total at the top. Stripe paints it with `branding_settings`: `background`, `button`
+ * (the ticket colour) and `font`. `form`: only Stripe's payment form (email, payment method, Pay),
+ * styled in the browser to match the site. The section shows the total itself.
+ */
+export interface TicketCheckoutLook {
+  layout: "page" | "form";
+  background?: string;
+  button?: string;
+  font?: StripeCheckoutFont;
+}
+
+/** The fonts Stripe's checkout page can use (`branding_settings.font_family`). */
+export const STRIPE_CHECKOUT_FONTS = [
+  "be_vietnam_pro", "bitter", "chakra_petch", "hahmlet", "inconsolata", "inter", "lato", "lora",
+  "m_plus_1_code", "montserrat", "noto_sans", "noto_sans_jp", "noto_serif", "nunito", "open_sans",
+  "pridi", "pt_sans", "pt_serif", "raleway", "roboto", "roboto_slab", "source_sans_pro",
+  "titillium_web", "ubuntu_mono", "zen_maru_gothic",
+] as const;
+export type StripeCheckoutFont = (typeof STRIPE_CHECKOUT_FONTS)[number];
+
+/** A site font ("Open Sans", "Montserrat") as Stripe's checkout font, or null when Stripe has no such font. */
+export function stripeCheckoutFont(value: unknown): StripeCheckoutFont | null {
+  if (typeof value !== "string") return null;
+  const first = value.split(",")[0] ?? "";
+  const key = first.replace(/["']/g, "").trim().toLowerCase().replace(/[\s-]+/g, "_");
+  return (STRIPE_CHECKOUT_FONTS as readonly string[]).includes(key) ? (key as StripeCheckoutFont) : null;
+}
+
+const HEX6_RE = /^#[0-9a-fA-F]{6}$/;
 
 const STORE_ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
 const PASS_ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
@@ -259,6 +293,7 @@ export function buildTicketStoreServerConfig(input: {
   returnPath?: unknown;
   email?: unknown;
   bookingFee?: unknown;
+  checkout?: unknown;
 }): { ok: true; config: TicketStoreServerConfig } | { ok: false; problems: TicketStoreProblem[] } {
   const problems: TicketStoreProblem[] = [];
   if (!STORE_ID_RE.test(input.storeId)) problems.push("bad_pass");
@@ -358,6 +393,14 @@ export function buildTicketStoreServerConfig(input: {
   const languages = emailLanguagesOf(e.languages, email.defaultLanguage ?? "en");
   if (Object.keys(languages).length) email.languages = languages;
   if (Object.keys(email).length) config.email = email;
+
+  const k = input.checkout && typeof input.checkout === "object" ? (input.checkout as Record<string, unknown>) : {};
+  const look: TicketCheckoutLook = { layout: k.layout === "form" ? "form" : "page" };
+  if (typeof k.background === "string" && HEX6_RE.test(k.background)) look.background = k.background.toLowerCase();
+  if (typeof k.button === "string" && HEX6_RE.test(k.button)) look.button = k.button.toLowerCase();
+  const font = stripeCheckoutFont(k.font);
+  if (font) look.font = font;
+  config.checkout = look;
 
   return problems.length ? { ok: false, problems: [...new Set(problems)] } : { ok: true, config };
 }

@@ -55,7 +55,17 @@ describe("collectTicketStores", () => {
         { id: "party", name: "Party", price: 4000, soldOut: true },
       ],
       email: { subject: "Your tickets", body: "Hi {{name}}", fromName: "Fest", replyTo: "info@fest.test", accent: "#ff0066", logoUrl: "https://media.example/logo.png", defaultLanguage: "en" },
+      // Stripe's page by default: white, the Pay button in the ticket (here: the site's) colour.
+      checkout: { layout: "page", background: "#ffffff", button: "#ff0066" },
     });
+  });
+
+  it("bakes the section's checkout look: form only, its own colours, the site's font when Stripe has it", () => {
+    const look = (extra: Record<string, unknown>, page: Record<string, unknown> = {}) =>
+      collectTicketStores({ ...page, sections: [section("s1", { ...content, ...extra })] }).s1?.checkout;
+    expect(look({ ticket_checkout_layout: "form" }, { font_body: "Lato" })).toEqual({ layout: "form", background: "#ffffff", font: "lato" });
+    expect(look({ ticket_checkout_background: "#101010", ticket_email_color: "#00AA88" }, { font_body: "Bebas Neue", color_primary: "#ff0066" }))
+      .toEqual({ layout: "page", background: "#101010", button: "#00aa88" });
   });
 
   it("leaves out a store that cannot sell", () => {

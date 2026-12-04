@@ -16,6 +16,9 @@ import {
   toTicketCurrency,
   toTicketMax,
   toTicketPasses,
+  checkoutFormAppearance,
+  cssColorToHex,
+  webFontFamily,
 } from "../ticket-store";
 
 const passes = toTicketPasses([
@@ -93,5 +96,37 @@ describe("ticket store model", () => {
     expect(ticketBookingFee(0, fee)).toBe(0);
     const holders = [{ pass: "full", name: "A", role: "Leader", email: "" }, { pass: "party", name: "B", role: "Leader", email: "" }];
     expect(orderAmounts(holders, passes, fee)).toEqual({ tickets: 19000, fees: 435, total: 19435 });
+  });
+});
+
+describe("checkout form appearance", () => {
+  it("turns resolved CSS colours into #rrggbb, and refuses see-through or unreadable ones", () => {
+    expect(cssColorToHex("rgb(255, 0, 102)")).toBe("#ff0066");
+    expect(cssColorToHex("rgb(16 16 16)")).toBe("#101010");
+    expect(cssColorToHex("rgba(0, 0, 0, 1)")).toBe("#000000");
+    expect(cssColorToHex("rgba(0, 0, 0, 0.5)")).toBeNull();
+    expect(cssColorToHex("oklab(0.5 0.1 0.1)")).toBeNull();
+  });
+
+  it("only names a web font (never a generic family)", () => {
+    expect(webFontFamily('"Open Sans", sans-serif')).toBe("Open Sans");
+    expect(webFontFamily("system-ui, sans-serif")).toBeNull();
+    expect(webFontFamily("")).toBeNull();
+  });
+
+  it("styles the form like the site: night theme on dark, its colours and its Google font", () => {
+    const dark = checkoutFormAppearance({ background: "rgb(20, 5, 8)", text: "rgb(250, 250, 250)", primary: "rgb(255, 0, 102)", danger: "rgb(220, 38, 38)" }, "Montserrat, sans-serif");
+    expect(dark.appearance).toEqual({
+      theme: "night",
+      labels: "above",
+      variables: {
+        borderRadius: "8px", fontSizeBase: "16px", colorBackground: "#140508", colorText: "#fafafa", colorPrimary: "#ff0066", colorDanger: "#dc2626",
+        fontFamily: '"Montserrat", system-ui, sans-serif',
+      },
+    });
+    expect(dark.fonts).toEqual([{ cssSrc: "https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap" }]);
+    const light = checkoutFormAppearance({ background: "rgb(255, 255, 255)", text: "", primary: "", danger: "" }, "system-ui");
+    expect(light.appearance.theme).toBe("stripe");
+    expect(light.fonts).toEqual([]);
   });
 });

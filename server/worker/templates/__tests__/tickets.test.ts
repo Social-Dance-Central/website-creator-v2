@@ -17,6 +17,7 @@ import { TICKET_DANCE_ROLES } from "../../../shared/ticket-store.js";
 type Json = Record<string, unknown>;
 interface Store {
   storeId: string;
+  checkout?: { layout: string; background?: string; button?: string; font?: string };
   title?: string;
   siteName?: string;
   currency: string;
@@ -56,7 +57,7 @@ interface Block {
   parseTicketOrder: (store: Store, body: unknown) => Json;
   ticketApplicationFee: (store: Store, amount: number, tickets: number) => number;
   ticketBookingFee: (store: Store, price: number) => number;
-  checkoutSessionParams: (store: Store, orderId: string, order: Json, returnUrl: string, now: number) => Json;
+  checkoutSessionParams: (store: Store, orderId: string, order: Json, returnUrl: string, now: number, ui?: "page" | "form" | "plain") => Json;
   startTicketCheckout: (store: Store, body: unknown, returnUrl: string, deps: Deps) => Promise<{ status: number; body: Json }>;
   ticketAvailability: (store: Store, deps: Deps) => Promise<Json | null>;
   ticketOrderSummary: (orderId: string, deps: Deps) => Promise<Summary | null>;
@@ -181,7 +182,7 @@ function fakeTurso() {
 }
 
 /** Stripe + Resend + the site's Turso database; records every call. */
-function fakeWorld(options: { stripeStatus?: number; resendStatus?: number; random?: () => Buffer } = {}) {
+function fakeWorld(options: { stripeStatus?: number; resendStatus?: number; random?: () => Buffer; refuseLook?: boolean } = {}) {
   const turso = fakeTurso();
   const calls: { url: string; method: string; headers: Record<string, string>; body: string }[] = [];
   let sessions = 0;
@@ -196,6 +197,9 @@ function fakeWorld(options: { stripeStatus?: number; resendStatus?: number; rand
     }
     if (url === "https://api.stripe.com/v1/checkout/sessions") {
       if (options.stripeStatus) return json({ error: { message: "No such price" } }, options.stripeStatus);
+      if (options.refuseLook && (body.includes("branding_settings") || body.includes("ui_mode=form"))) {
+        return json({ error: { message: "Received unknown parameter", param: body.includes("ui_mode=form") ? "ui_mode" : "branding_settings[font_family]" } }, 400);
+      }
       sessions += 1;
       return json({ id: "cs_test_" + String(sessions), client_secret: "cs_test_" + String(sessions) + "_secret_xyz" });
     }
@@ -341,6 +345,42 @@ describe("ticket store: checkout", () => {
     expect((params.payment_intent_data as Json).description).toBe("Bachata Fest - Full pass ×2, Party pass");
   });
 
+  it("paints Stripe's page with the section's look, or opens only its payment form", () => {
+    const parsed = block.parseTicketOrder(store, order);
+    const look = { ...store, checkout: { layout: "page", background: "#ffffff", button: "#ff0066", font: "montserrat" } };
+    const page = block.checkoutSessionParams(look, "ord-1", parsed, "https://fest.test/t", NOW, "page");
+    expect(page).toMatchObject({
+      ui_mode: "embedded_page", redirect_on_completion: "if_required", return_url: "https://fest.test/t",
+      branding_settings: { border_style: "rounded", background_color: "#ffffff", button_color: "#ff0066", font_family: "montserrat" },
+    });
+    const form = block.checkoutSessionParams({ ...look, checkout: { layout: "form" } }, "ord-1", parsed, "https://fest.test/t", NOW, "form");
+    expect(form).toMatchObject({ ui_mode: "form", return_url: "https://fest.test/t" });
+    expect(form.redirect_on_completion).toBeUndefined();
+    expect(form.branding_settings).toBeUndefined();
+    // Without a look (or after Stripe refused it): the plain page, as before.
+    const plain = block.checkoutSessionParams(look, "ord-1", parsed, "https://fest.test/t", NOW);
+    expect(plain).toMatchObject({ ui_mode: "embedded_page", redirect_on_completion: "if_required" });
+    expect(plain.branding_settings).toBeUndefined();
+  });
+
+  it("answers which checkout it opened, and falls back to the plain page when Stripe refuses the look", async () => {
+    const formStore = { ...store, checkout: { layout: "form" } };
+    const ok = await block.startTicketCheckout(formStore, order, "https://fest.test/t", fakeWorld().deps);
+    expect(ok).toEqual({ status: 200, body: { clientSecret: "cs_test_1_secret_xyz", ui: "form" } });
+
+    for (const look of [{ layout: "form" }, { layout: "page", background: "#000000" }]) {
+      const w = fakeWorld({ refuseLook: true });
+      const out = await block.startTicketCheckout({ ...store, checkout: look }, order, "https://fest.test/t", w.deps);
+      expect(out).toEqual({ status: 200, body: { clientSecret: "cs_test_1_secret_xyz", ui: "page" } });
+      const stripe = w.calls.filter((c) => c.url === "https://api.stripe.com/v1/checkout/sessions");
+      expect(stripe).toHaveLength(2);
+      expect(stripe[1]?.body).not.toContain("branding_settings");
+      expect(stripe[1]?.body).toContain("ui_mode=embedded_page");
+      // Another idempotency key: Stripe keeps the first one's (refused) answer.
+      expect(stripe[1]?.headers["Idempotency-Key"]).not.toBe(stripe[0]?.headers["Idempotency-Key"]);
+    }
+  });
+
   it("names the payment after the site when the event has no name", () => {
     const parsed = block.parseTicketOrder(store, order);
     const params = block.checkoutSessionParams({ ...store, title: "", siteName: "Dance Club" }, "ord-1", parsed, "https://fest.test/t", NOW);
@@ -371,7 +411,7 @@ describe("ticket store: checkout", () => {
   it("stores the pending order in the site's database, then opens and attaches the session", async () => {
     const w = fakeWorld();
     const out = await block.startTicketCheckout(store, order, "https://fest.test/t?ticket_session={CHECKOUT_SESSION_ID}", w.deps);
-    expect(out).toEqual({ status: 200, body: { clientSecret: "cs_test_1_secret_xyz" } });
+    expect(out).toEqual({ status: 200, body: { clientSecret: "cs_test_1_secret_xyz", ui: "page" } });
     expect(w.rows("SELECT id, store_id, status, buyer_name, buyer_email, amount_total, currency, stripe_account, stripe_session_id, expires_at FROM ticket_orders")).toEqual([{
       id: ORDER_1, store_id: "sec-tickets", status: "pending", buyer_name: "Bea Buyer", buyer_email: "bea@fest.test",
       amount_total: 34000, currency: "eur", stripe_account: null, stripe_session_id: "cs_test_1", expires_at: NOW + 40 * 60 * 1000,

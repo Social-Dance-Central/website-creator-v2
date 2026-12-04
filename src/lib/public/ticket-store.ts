@@ -202,8 +202,11 @@ export async function fetchTicketAvailability(storeId: string, signal?: AbortSig
   }
 }
 
+/** How the server opened the checkout: Stripe's embedded page, or only its payment form. */
+export type CheckoutUi = "page" | "form";
+
 export type CheckoutResult =
-  | { ok: true; clientSecret: string }
+  | { ok: true; clientSecret: string; ui: CheckoutUi }
   | { ok: false; error: string; remaining?: Record<string, number> };
 
 export async function startTicketCheckout(storeId: string, body: unknown): Promise<CheckoutResult> {
@@ -213,8 +216,8 @@ export async function startTicketCheckout(storeId: string, body: unknown): Promi
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     });
-    const json = await res.json().catch(() => ({})) as { clientSecret?: unknown; error?: unknown; remaining?: unknown };
-    if (res.ok && typeof json.clientSecret === "string") return { ok: true, clientSecret: json.clientSecret };
+    const json = await res.json().catch(() => ({})) as { clientSecret?: unknown; ui?: unknown; error?: unknown; remaining?: unknown };
+    if (res.ok && typeof json.clientSecret === "string") return { ok: true, clientSecret: json.clientSecret, ui: json.ui === "form" ? "form" : "page" };
     const remaining = json.remaining && typeof json.remaining === "object" ? json.remaining as Record<string, number> : undefined;
     return { ok: false, error: typeof json.error === "string" ? json.error : res.status === 429 ? "rate_limited" : "unavailable", remaining };
   } catch {
@@ -265,8 +268,79 @@ export interface EmbeddedCheckout {
   unmount?(): void;
 }
 
+/** Stripe's Appearance API, as the payment-form-only checkout takes it. */
+export interface CheckoutAppearance {
+  theme?: "stripe" | "night" | "flat";
+  inputs?: "spaced" | "condensed";
+  labels?: "auto" | "above" | "floating";
+  variables?: Record<string, string>;
+}
+
+/** The form-only checkout (Stripe.js `initCheckoutFormSdk`): `createForm()` is the iframe to mount. */
+export interface CheckoutFormSdk {
+  createForm(options?: Record<string, unknown>): EmbeddedCheckout;
+  /** The session's state on every change; `status.type === "complete"` once it is paid. */
+  on?(event: "change", handler: (session: { status?: { type?: string } }) => void): void;
+}
+
 export interface StripeLike {
   createEmbeddedCheckoutPage(options: { fetchClientSecret: () => Promise<string>; onComplete?: () => void }): Promise<EmbeddedCheckout> | EmbeddedCheckout;
+  initCheckoutFormSdk?(options: {
+    clientSecret: string;
+    appearance?: CheckoutAppearance;
+    fonts?: { cssSrc: string }[];
+  }): Promise<CheckoutFormSdk> | CheckoutFormSdk;
+}
+
+/** Colours as Stripe's Appearance takes them (#rrggbb: no rgba(), oklab() or var()); null when unreadable. */
+export function cssColorToHex(css: string): string | null {
+  const v = css.trim();
+  if (!/^rgba?\([\d.,%/ ]+\)$/.test(v)) return null;
+  const parts = v.slice(v.indexOf("(") + 1, -1).split(/[\s,/]+/).filter(Boolean);
+  if (parts.length < 3 || parts.length > 4) return null;
+  const alpha = parts[3];
+  if (alpha !== undefined && (alpha.endsWith("%") ? parseFloat(alpha) < 100 : parseFloat(alpha) < 1)) return null;
+  const rgb = parts.slice(0, 3).map(Number);
+  if (!rgb.every((n) => Number.isFinite(n))) return null;
+  return "#" + rgb.map((n) => Math.round(Math.min(255, Math.max(0, n))).toString(16).padStart(2, "0")).join("");
+}
+
+const GENERIC_FONTS = new Set(["serif", "sans-serif", "monospace", "cursive", "fantasy", "system-ui", "ui-sans-serif", "ui-serif", "ui-monospace", "-apple-system", "blinkmacsystemfont", "inherit", "initial"]);
+
+/** The page's own font family (first of a font stack) when it's a web font, else null. */
+export function webFontFamily(stack: string): string | null {
+  const first = (stack.split(",")[0] ?? "").replace(/["']/g, "").trim();
+  return first && /^[A-Za-z0-9 ]{1,40}$/.test(first) && !GENERIC_FONTS.has(first.toLowerCase()) ? first : null;
+}
+
+/**
+ * The payment form's look from the page's own colours and font: the form sits on the section's
+ * background, so its fields, labels and Pay button follow the site (dark sites get Stripe's
+ * night theme). `colors` are the resolved CSS colours (rgb()).
+ */
+export function checkoutFormAppearance(colors: { background: string; text: string; primary: string; danger: string }, fontStack: string): { appearance: CheckoutAppearance; fonts: { cssSrc: string }[] } {
+  const background = cssColorToHex(colors.background);
+  const text = cssColorToHex(colors.text);
+  const primary = cssColorToHex(colors.primary);
+  const danger = cssColorToHex(colors.danger);
+  const font = webFontFamily(fontStack);
+  const variables: Record<string, string> = { borderRadius: "8px", fontSizeBase: "16px" };
+  if (background) variables.colorBackground = background;
+  if (text) variables.colorText = text;
+  if (primary) variables.colorPrimary = primary;
+  if (danger) variables.colorDanger = danger;
+  if (font) variables.fontFamily = `"${font}", system-ui, sans-serif`;
+  return {
+    appearance: { theme: background && isDark(background) ? "night" : "stripe", labels: "above", variables },
+    fonts: font ? [{ cssSrc: `https://fonts.googleapis.com/css2?family=${encodeURIComponent(font).replace(/%20/g, "+")}:wght@400;500;600&display=swap` }] : [],
+  };
+}
+
+/** Is a #rrggbb colour dark (relative luminance under 0.18)? Picks Stripe's night theme. */
+function isDark(hex: string): boolean {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+  const lin = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * lin(r ?? 0) + 0.7152 * lin(g ?? 0) + 0.0722 * lin(b ?? 0) < 0.18;
 }
 
 type StripeFactory = (publishableKey: string, options?: { stripeAccount?: string }) => StripeLike;
