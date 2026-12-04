@@ -21,6 +21,7 @@
  */
 
 import { hiddenPageSectionIds } from "@shared/page-visibility";
+import { sectionOwnsPageUrl } from "./page-url";
 import type { Section } from "@/types";
 
 /** Which page a section renders on. */
@@ -52,7 +53,11 @@ export function sectionRoute(sectionId: string, sections: Section[]): SectionRou
   if (section.navigation_mode === "hidden") {
     if (section.hidden_location === "parent" && section.hidden_parent_id) {
       const owner = sections.find((s) => s.id === section.hidden_parent_id);
-      if (owner?.navigation_mode === "page" && owner.page_slug) {
+      // The owner is a page-mode page OR a hidden page pinned to its own slug
+      // (e.g. a `metadata` page node). Missing the latter sent links to a child
+      // of a hidden page to the home page (`/#section-<id>`) instead of
+      // `/<slug>#section-<id>`.
+      if (owner?.page_slug && sectionOwnsPageUrl(owner)) {
         return { slug: owner.page_slug, pageTop: false };
       }
     }
