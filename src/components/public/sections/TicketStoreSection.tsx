@@ -18,6 +18,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { Check, CheckCircle2, Lock, Minus, Plus, Ticket } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemedSelect } from "@/components/public/ThemedSelect";
+import { visibleBackground } from "@/lib/public/painted-background";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
 import { tt as t, ttf as tf, type TicketUiStringKey } from "@/lib/public/ui-strings-tickets";
 import { cn } from "@/lib/utils";
@@ -34,7 +35,6 @@ import {
   isPublishableKey,
   checkoutFormAppearance,
   consentHref,
-  cssColorToHex,
   loadStripeJs,
   orderProblem,
   orderAmounts,
@@ -200,50 +200,6 @@ async function openCheckoutForm(stripe: StripeLike, clientSecret: string, el: HT
     return loaded.actions.confirm({ formConfirmEvent: event, redirect: "if_required" });
   });
   return form;
-}
-
-/**
- * The colour really visible behind `el` on screen, or null when it is an image, a gradient or
- * unknown. Read from what the browser paints there (elementsFromPoint, in stacking order), not
- * from `el`'s ancestors: a section's photo is usually its own absolutely placed layer, so the
- * first solid ancestor is the page's colour UNDER the photo (green under a red photo). A few
- * points across the part of the card inside the window (a point off screen hits nothing); any
- * image among them = null; points where something covers the card are skipped.
- */
-function visibleBackground(el: HTMLElement): string | null {
-  if (typeof document.elementsFromPoint !== "function") return null;
-  const box = el.getBoundingClientRect();
-  const left = Math.max(box.left, 0);
-  const top = Math.max(box.top, 0);
-  const right = Math.min(box.right, window.innerWidth);
-  const bottom = Math.min(box.bottom, window.innerHeight);
-  if (right - left < 1 || bottom - top < 1) return null;
-  let found: string | null = null;
-  for (const [fx, fy] of [[0.5, 0.5], [0.08, 0.15], [0.92, 0.85]] as const) {
-    const colour = paintedAt(left + (right - left) * fx, top + (bottom - top) * fy, el);
-    if (colour === undefined) continue;
-    if (colour === null) return null;
-    found ??= colour;
-  }
-  return found;
-}
-
-/**
- * The first solid colour painted at (x, y) UNDER `el`: null for an image, a gradient or nothing;
- * undefined when `el` isn't hit there (something covers it, so its place in the stack is unknown).
- * Whatever is above `el` (a sticky header, a banner, a floating badge) never counts.
- */
-function paintedAt(x: number, y: number, el: HTMLElement): string | null | undefined {
-  let under = false;
-  for (const node of document.elementsFromPoint(x, y)) {
-    if (node === el || el.contains(node)) { under = true; continue; }
-    if (!under) continue;
-    if (node instanceof HTMLImageElement || node instanceof HTMLVideoElement || node instanceof HTMLCanvasElement || node instanceof SVGElement) return null;
-    const style = getComputedStyle(node);
-    if (style.backgroundImage && style.backgroundImage !== "none") return null;
-    if (cssColorToHex(style.backgroundColor || "")) return style.backgroundColor;
-  }
-  return under ? null : undefined;
 }
 
 /** The section's ticket colour as #rrggbb (`#rgb` expanded, as the export reads it), or null. */
