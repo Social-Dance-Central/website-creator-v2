@@ -208,9 +208,8 @@ describe("TicketStoreSection", () => {
       clientSecret: "cs_test_abc_secret_xyz",
       appearance: expect.objectContaining({ labels: "above" }) as unknown,
     }));
-    // The total is the section's own, above Stripe's form.
-    expect(screen.getByText("Total")).toBeInTheDocument();
-    expect(screen.getByText("€150.00")).toBeInTheDocument();
+    // Stripe's form shows the total itself: the section's own summary is gone.
+    expect(screen.queryByText("Total")).not.toBeInTheDocument();
 
     change?.({ status: { type: "open" } });
     change?.({ status: { type: "complete" } });

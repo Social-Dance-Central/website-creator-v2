@@ -315,7 +315,7 @@ export function webFontFamily(stack: string): string | null {
 
 /**
  * The payment form's look from the page's own colours and font: the form sits on the section's
- * background, so its fields, labels and Pay button follow the site (dark sites get Stripe's
+ * card, so its fields, labels and Pay button follow the site (dark sites get Stripe's
  * night theme). `colors` are the resolved CSS colours (rgb()).
  */
 export function checkoutFormAppearance(colors: { background: string; text: string; primary: string; danger: string }, fontStack: string): { appearance: CheckoutAppearance; fonts: { cssSrc: string }[] } {

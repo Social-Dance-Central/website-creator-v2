@@ -70,7 +70,7 @@
 - [fn] returnedSessionId (exported) — The checkout session id Stripe sends a buyer back with (`?ticket_session=cs_…`), or null. [docstring]
 - [fn] cssColorToHex (exported) — Colours as Stripe's Appearance takes them (#rrggbb: no rgba(), oklab() or var()); null when unreadable. [docstring]
 - [fn] webFontFamily (exported) — The page's own font family (first of a font stack) when it's a web font, else null. [docstring]
-- [fn] checkoutFormAppearance (exported) — The payment form's look from the page's own colours and font: the form sits on the section's background, so its fields, labels and Pay button follow the site (dark sites get Stripe's night theme). [docstring]
+- [fn] checkoutFormAppearance (exported) — The payment form's look from the page's own colours and font: the form sits on the section's card, so its fields, labels and Pay button follow the site (dark sites get Stripe's night theme). [docstring]
 - [fn] isDark — Is a #rrggbb colour dark (relative luminance under 0.18)? Picks Stripe's night theme. [docstring]
 - [fn] loadStripeJs (exported) — Load Stripe.js once, from js.stripe.com (never bundled), only when a buyer goes to payment. [docstring]
 - [fn] isPublishableKey (exported) — A Stripe publishable key (the only Stripe key a page may carry). [docstring]

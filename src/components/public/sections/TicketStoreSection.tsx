@@ -375,12 +375,8 @@ export default function TicketStoreSection(props: TicketStoreSectionProps) {
         <div>
           <button type="button" onClick={backToOrder} className="mb-3 py-1 text-sm font-medium text-(--tk-accent) underline underline-offset-2">← {t("ticketsBack", lang)}</button>
           {stage.ui === "form" ? (
-            // Only Stripe's payment form: the order's total is ours, in the site's own look.
+            // Only Stripe's payment form (it shows "Total due" above its Pay button), on the section's card.
             <div className="rounded-2xl border border-(--tk-line) bg-(--tk-card) p-4 text-foreground">
-              <p className="mb-4 flex items-baseline justify-between text-lg">
-                <span className="font-semibold">{t("ticketsTotal", lang)}</span>
-                <span className="font-bold">{price(total)}</span>
-              </p>
               <div ref={mountRef} className="min-h-[360px]" aria-label={t("ticketsLoadingPayment", lang)} />
             </div>
           ) : (
