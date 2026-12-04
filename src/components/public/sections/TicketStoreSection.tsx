@@ -81,6 +81,8 @@ interface TicketStoreSectionProps {
   account: unknown;
   /** The section's ticket colour (`ticket_email_color`, #rrggbb): its icons and Pay button, as in the email. */
   color?: unknown;
+  /** The fields of Stripe's payment form (`ticket_form_field_color`, #rrggbb); unset = automatic. */
+  fieldColor?: unknown;
   isPreview?: boolean;
 }
 
@@ -164,7 +166,7 @@ const TONES = {
  * resolved from `el`'s CSS (Stripe takes #rrggbb only). Completes in the page (the session turns
  * "complete") or, after a bank redirect, through the return URL like the embedded page.
  */
-async function openCheckoutForm(stripe: StripeLike, clientSecret: string, el: HTMLElement | null, onComplete: () => void): Promise<EmbeddedCheckout> {
+async function openCheckoutForm(stripe: StripeLike, clientSecret: string, el: HTMLElement | null, onComplete: () => void, fieldColor: string | null): Promise<EmbeddedCheckout> {
   if (!stripe.initCheckoutFormSdk) throw new Error("Stripe.js has no checkout form");
   const colors: { background: string | null; text: string; primary: string; danger: string } = { background: null, text: "", primary: "", danger: "" };
   let font = "";
@@ -180,7 +182,7 @@ async function openCheckoutForm(stripe: StripeLike, clientSecret: string, el: HT
     font = getComputedStyle(el).fontFamily;
     probe.remove();
   }
-  const { appearance, fonts } = checkoutFormAppearance(colors, font);
+  const { appearance, fonts } = checkoutFormAppearance(colors, font, fieldColor);
   const sdk = await stripe.initCheckoutFormSdk({ clientSecret, appearance, fonts });
   let done = false;
   sdk.on?.("change", (session) => {
@@ -451,7 +453,7 @@ export default function TicketStoreSection(props: TicketStoreSectionProps) {
         void showSession(sessionId);
       };
       const checkout = result.ui === "form"
-        ? await openCheckoutForm(stripe, secret, payRef.current?.parentElement ?? null, complete)
+        ? await openCheckoutForm(stripe, secret, payRef.current?.parentElement ?? null, complete, ticketColor(props.fieldColor))
         : await stripe.createEmbeddedCheckoutPage({ fetchClientSecret: () => Promise.resolve(secret), onComplete: complete });
       setStage({ kind: "paying", ui: result.ui });
       checkoutRef.current = checkout;
