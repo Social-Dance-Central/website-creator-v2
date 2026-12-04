@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/TicketStoreSection.tsx",
   "purpose": "Ticket store section (Ticket store plugin, websites + apps): pass cards with price and seats left, quantities, a name/role/optional email form per ticket and buyer details; Pay posts /api/v1/tickets/:id/checkout and mounts Stripe.js embedded checkout in the page (Connect account when set), then shows the session's ticket numbers; reads ?ticket_session= after a bank redirect; Pay is off in the editor preview and without a publishable key. The section's ticket colour (ticket_email_color, shared with the email) overrides --primary/--ring/--tk-accent for its icons and Pay button; cards and fields are see-through tints so they sit on any section background. The Stripe publishable key: with Connect the one the site's server serves from Railway (STRIPE_PUBLISHABLE_KEY, via the availability call) wins over the page's; with the organizer's own Stripe the page's wins, the server's as fallback.",
   "confidence": "heuristic",
-  "reviewed_hash": "456f3c770859",
+  "reviewed_hash": "277b1f7f308c",
   "symbols": {
     "TicketStoreSection": {
       "purpose": "The section (see file purpose).",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/TicketStoreSection.tsx" language="tsx" blast_radius="medium" current_hash="456f3c770859" review_status="verified">
+<file_context path="src/components/public/sections/TicketStoreSection.tsx" language="tsx" blast_radius="medium" current_hash="277b1f7f308c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -31,7 +31,8 @@
 - [fn] ConsentBox — A consent checkbox in the section's tones (a native one is a white square on dark sites): the real input stays (keyboard, screen readers, the label's click), drawn over by its box and tick. [docstring]
 - [fn] ConsentText — One consent box: the translated sentence with its linked words where `{link}` is. [docstring]
 - [fn] openCheckoutForm — Stripe's payment form alone (no event name or total on top), in the page's colours and font: resolved from `el`'s CSS (Stripe takes #rrggbb only). [docstring]
-- [fn] visibleBackground — The colour really visible behind `el`: the first ancestor painting a solid colour, or null when an image or a gradient comes first (a section's photo: its colour is unknown). [docstring]
+- [fn] visibleBackground — The colour really visible behind `el` on screen, or null when it is an image, a gradient or unknown. [docstring]
+- [fn] paintedAt — The first solid colour painted at (x, y) UNDER `el`: null for an image, a gradient or nothing; undefined when `el` isn't hit there (something covers it, so its place in the stack is unknown). [docstring]
 - [fn] ticketColor — The section's ticket colour as #rrggbb (`#rgb` expanded, as the export reads it), or null. [docstring]
 - [fn] TicketStoreSection (exported) — The section (see file purpose). [verified]
 <!-- AUTO:END owns -->

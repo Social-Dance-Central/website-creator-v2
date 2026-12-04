@@ -190,17 +190,47 @@ async function openCheckoutForm(stripe: StripeLike, clientSecret: string, el: HT
 }
 
 /**
- * The colour really visible behind `el`: the first ancestor painting a solid colour, or null when
- * an image or a gradient comes first (a section's photo: its colour is unknown). See-through
- * colours are passed over (approximation: what is behind them shows through).
+ * The colour really visible behind `el` on screen, or null when it is an image, a gradient or
+ * unknown. Read from what the browser paints there (elementsFromPoint, in stacking order), not
+ * from `el`'s ancestors: a section's photo is usually its own absolutely placed layer, so the
+ * first solid ancestor is the page's colour UNDER the photo (green under a red photo). A few
+ * points across the part of the card inside the window (a point off screen hits nothing); any
+ * image among them = null; points where something covers the card are skipped.
  */
 function visibleBackground(el: HTMLElement): string | null {
-  for (let node: HTMLElement | null = el; node; node = node.parentElement) {
+  if (typeof document.elementsFromPoint !== "function") return null;
+  const box = el.getBoundingClientRect();
+  const left = Math.max(box.left, 0);
+  const top = Math.max(box.top, 0);
+  const right = Math.min(box.right, window.innerWidth);
+  const bottom = Math.min(box.bottom, window.innerHeight);
+  if (right - left < 1 || bottom - top < 1) return null;
+  let found: string | null = null;
+  for (const [fx, fy] of [[0.5, 0.5], [0.08, 0.15], [0.92, 0.85]] as const) {
+    const colour = paintedAt(left + (right - left) * fx, top + (bottom - top) * fy, el);
+    if (colour === undefined) continue;
+    if (colour === null) return null;
+    found ??= colour;
+  }
+  return found;
+}
+
+/**
+ * The first solid colour painted at (x, y) UNDER `el`: null for an image, a gradient or nothing;
+ * undefined when `el` isn't hit there (something covers it, so its place in the stack is unknown).
+ * Whatever is above `el` (a sticky header, a banner, a floating badge) never counts.
+ */
+function paintedAt(x: number, y: number, el: HTMLElement): string | null | undefined {
+  let under = false;
+  for (const node of document.elementsFromPoint(x, y)) {
+    if (node === el || el.contains(node)) { under = true; continue; }
+    if (!under) continue;
+    if (node instanceof HTMLImageElement || node instanceof HTMLVideoElement || node instanceof HTMLCanvasElement || node instanceof SVGElement) return null;
     const style = getComputedStyle(node);
     if (style.backgroundImage && style.backgroundImage !== "none") return null;
     if (cssColorToHex(style.backgroundColor || "")) return style.backgroundColor;
   }
-  return null;
+  return under ? null : undefined;
 }
 
 /** The section's ticket colour as #rrggbb (`#rgb` expanded, as the export reads it), or null. */
