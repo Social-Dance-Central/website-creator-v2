@@ -46,7 +46,10 @@ module.exports = [
     // on top of main's scoreboard changes: ~1.2 KB gzipped on a clean dist build.
     // 2026-12-03: 1120 → 1128 KB. Ticket store promo codes (editor block, client, 8-language
     // visitor strings) on top of the email work: clean local 1115.6 KB; see size-budget-history.md.
-    limit: "1128 KB",
+    // 2026-12-04: 1128 → 1132 KB. Themed dropdowns everywhere (#882): ThemedSelect replaces the
+    // native <select>s in the staff app, ticket/store/form sections (all rendered by the editor
+    // preview, so they land in the editor's chunk graph). CI measured 1128.90 KB.
+    limit: "1132 KB",
   },
   {
     name: "Total CSS",
