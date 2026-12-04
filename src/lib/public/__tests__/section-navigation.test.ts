@@ -22,6 +22,22 @@ const childSection = {
   hidden_parent_id: "p1",
 } as unknown as Section;
 const sections = [inlineSection, pageSection, childSection];
+// A hidden page pinned to its own slug (a structural `metadata` page node) and a
+// child section that renders on it — e.g. a ticket store on an event page.
+const hiddenPageNode = {
+  id: "hp",
+  type: "metadata",
+  navigation_mode: "hidden",
+  hidden_location: "page",
+  page_slug: "event",
+} as unknown as Section;
+const hiddenPageChild = {
+  id: "tickets",
+  navigation_mode: "hidden",
+  hidden_location: "parent",
+  hidden_parent_id: "hp",
+} as unknown as Section;
+const withHiddenPage = [...sections, hiddenPageNode, hiddenPageChild];
 
 describe("sectionRoute", () => {
   it("resolves a page-mode section to its own route (page top)", () => {
@@ -30,6 +46,10 @@ describe("sectionRoute", () => {
 
   it("resolves a hidden child to its owner page's sub-page", () => {
     expect(sectionRoute("child", sections)).toEqual({ slug: "about", pageTop: false });
+  });
+
+  it("resolves a child of a hidden page (own slug) to that page, not home", () => {
+    expect(sectionRoute("tickets", withHiddenPage)).toEqual({ slug: "event", pageTop: false });
   });
 
   it("resolves an inline/home section to the home page (null slug)", () => {
@@ -44,6 +64,10 @@ describe("sectionRoute", () => {
 describe("sectionHref", () => {
   it("deep-links a sub-page section", () => {
     expect(sectionHref("child", sections)).toBe("/about#section-child");
+  });
+
+  it("deep-links a section on a hidden page to that page, not the home page", () => {
+    expect(sectionHref("tickets", withHiddenPage)).toBe("/event#section-tickets");
   });
 
   it("uses a root anchor for a home section", () => {

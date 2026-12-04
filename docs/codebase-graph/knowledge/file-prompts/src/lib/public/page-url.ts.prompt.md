@@ -38,8 +38,10 @@
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/shared/LinkTargetField.tsx::LinkTargetField (calls, medium)
 - <- src/lib/public/cta-link.ts::resolveCtaLink (calls, medium)
+- <- src/lib/public/section-navigation.ts::sectionRoute (calls, medium)
 - <- src/lib/page-nodes.ts (imports, medium)
 - <- src/lib/public/cta-link.ts (imports, medium)
+- <- src/lib/public/section-navigation.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

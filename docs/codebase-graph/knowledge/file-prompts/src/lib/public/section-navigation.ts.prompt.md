@@ -6,7 +6,7 @@
   "path": "src/lib/public/section-navigation.ts",
   "purpose": "Provide a single goToSection entry-point handling page-mode routing, same-page scrolling, and cross-route hash navigation for CTAs and nav menus.",
   "confidence": "verified",
-  "reviewed_hash": "4695eb9e447c",
+  "reviewed_hash": "de535f8b70af",
   "symbols": {
     "goToSection": {
       "purpose": "Resolve a section target and navigate or scroll appropriately across page-mode, in-page, and cross-route cases.",
@@ -24,6 +24,10 @@
       "purpose": "Sections the published site shows: show on and not taken off by a hidden page; the menu source for navbar, app menu and Page menu.",
       "confidence": "verified"
     },
+    "sectionRoute": {
+      "purpose": "Which route a section renders on: its own slug for a page; a hidden child inherits its owner's slug when the owner owns a URL (page-mode OR hidden page pinned to its slug, via sectionOwnsPageUrl); else home (null).",
+      "confidence": "verified"
+    },
     "sectionsForRoute": {
       "purpose": "All sections that render on a route (slug null = home; else the anchor unless it is a metadata node, then its children; unknown slug = []) — the input to the per-route FAQPage JSON-LD.",
       "confidence": "verified"
@@ -39,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/section-navigation.ts" language="ts" blast_radius="high" current_hash="4695eb9e447c" review_status="verified">
+<file_context path="src/lib/public/section-navigation.ts" language="ts" blast_radius="high" current_hash="de535f8b70af" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -49,7 +53,7 @@ Centralises navigation logic that previously diverged across NavigationHeader, C
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] sectionRoute (exported) — Resolve which page a section renders on, given the full sections array. [docstring]
+- [fn] sectionRoute (exported) — Which route a section renders on: its own slug for a page; a hidden child inherits its owner's slug when the owner owns a URL (page-mode OR hidden page pinned to its slug, via sectionOwnsPageUrl); else home (null). [verified]
 - [fn] findSubPageSection (exported) — The section that anchors the sub-page at `slug` — the inverse of {@link sectionRoute}. [docstring]
 - [fn] publishedSections (exported) — Sections the published site shows: show on and not taken off by a hidden page; the menu source for navbar, app menu and Page menu. [verified]
 - [fn] mainPageSections (exported) — The sections the home page renders (shown, not metadata, not page-mode, hidden only when located on main), sorted by sort_order — shared by PublicLanding's render loop and sectionsForRoute. [verified]
@@ -64,7 +68,9 @@ Centralises navigation logic that previously diverged across NavigationHeader, C
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/page-visibility.ts::hiddenPageSectionIds (calls, medium)
+- -> src/lib/public/page-url.ts::sectionOwnsPageUrl (calls, medium)
 - -> server/shared/page-visibility.ts (imports, medium)
+- -> src/lib/public/page-url.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
