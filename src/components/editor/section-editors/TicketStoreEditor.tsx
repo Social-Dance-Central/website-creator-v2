@@ -507,7 +507,7 @@ export default function TicketStoreEditor({ sectionId, content, onContentChange,
       </PanelDivision>
       <PanelDivision title={t("Style")} defaultOpen>
         <div className="space-y-4 pb-3">
-          <FieldRow label="Ticket color" help="The ticket icons and the Pay button on the site, and the pass bands, the line under the logo and highlights in the email. Empty: the site's main color.">
+          <FieldRow label="Ticket color" help="The ticket icons and the Pay buttons on the site (including Stripe's payment form), and the pass bands, the line under the logo and highlights in the email. Empty: the site's main color.">
             <ColorField
               value={str(content.ticket_email_color) || undefined}
               defaultValue={siteColorHex(emailPage?.color_primary)}

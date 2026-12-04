@@ -8,6 +8,7 @@ import {
   isStripePublishableKey,
   looksLikeStripeSecret,
   parsePriceToCents,
+  stripeCheckoutFont,
 } from "../ticket-store.js";
 
 const base = {
@@ -32,6 +33,19 @@ describe("ticket store config", () => {
         ],
       },
     });
+  });
+
+  it("keeps the fallback page's look: a #rrggbb button and a font Stripe has", () => {
+    const look = (checkout: unknown) => {
+      const out = buildTicketStoreServerConfig({ ...base, checkout });
+      return out.ok ? out.config.checkout : null;
+    };
+    expect(look({ button: "#FF0066", font: "Open Sans" })).toEqual({ button: "#ff0066", font: "open_sans" });
+    expect(look({ button: "red", font: "Comic Sans" })).toBeUndefined();
+    expect(look(undefined)).toBeUndefined();
+    expect(stripeCheckoutFont("'Montserrat', sans-serif")).toBe("montserrat");
+    expect(stripeCheckoutFont("Roboto Slab")).toBe("roboto_slab");
+    expect(stripeCheckoutFont("Bebas Neue")).toBeNull();
   });
 
   it("needs a connected account and a sane fee with Connect", () => {

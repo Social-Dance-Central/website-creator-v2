@@ -359,6 +359,16 @@ export interface TicketStoreConfig {
   /** The page the store is on, where an off-page payment method returns. */
   returnPath?: string;
   email?: TicketEmailTemplate;
+  /** The fallback Stripe payment page's branding (the checkout opens Stripe's payment form first). */
+  checkout?: TicketCheckoutLook;
+}
+
+/** server/shared/ticket-store.ts `TicketCheckoutLook`: what paints Stripe's payment page when it is the fallback. */
+export interface TicketCheckoutLook {
+  /** #rrggbb of Stripe's Pay button (the ticket colour, else the site's main colour). */
+  button?: string;
+  /** One of Stripe's checkout fonts (`branding_settings.font_family`), e.g. "inter". */
+  font?: string;
 }
 
 /** What the ticket store functions get (tests pass their own). */

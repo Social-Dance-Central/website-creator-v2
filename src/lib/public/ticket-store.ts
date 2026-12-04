@@ -223,8 +223,11 @@ export async function fetchTicketAvailability(storeId: string, signal?: AbortSig
   }
 }
 
+/** How the server opened the checkout: Stripe's embedded page, or only its payment form. */
+export type CheckoutUi = "page" | "form";
+
 export type CheckoutResult =
-  | { ok: true; clientSecret: string }
+  | { ok: true; clientSecret: string; ui: CheckoutUi }
   | { ok: false; error: string; remaining?: Record<string, number> };
 
 export async function startTicketCheckout(storeId: string, body: unknown): Promise<CheckoutResult> {
@@ -234,8 +237,8 @@ export async function startTicketCheckout(storeId: string, body: unknown): Promi
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     });
-    const json = await res.json().catch(() => ({})) as { clientSecret?: unknown; error?: unknown; remaining?: unknown };
-    if (res.ok && typeof json.clientSecret === "string") return { ok: true, clientSecret: json.clientSecret };
+    const json = await res.json().catch(() => ({})) as { clientSecret?: unknown; ui?: unknown; error?: unknown; remaining?: unknown };
+    if (res.ok && typeof json.clientSecret === "string") return { ok: true, clientSecret: json.clientSecret, ui: json.ui === "form" ? "form" : "page" };
     const remaining = json.remaining && typeof json.remaining === "object" ? json.remaining as Record<string, number> : undefined;
     return { ok: false, error: typeof json.error === "string" ? json.error : res.status === 429 ? "rate_limited" : "unavailable", remaining };
   } catch {
@@ -300,8 +303,137 @@ export interface EmbeddedCheckout {
   unmount?(): void;
 }
 
+/** Stripe's Appearance API, as the payment-form-only checkout takes it. */
+export interface CheckoutAppearance {
+  theme?: "stripe" | "night" | "flat";
+  inputs?: "spaced" | "condensed";
+  labels?: "auto" | "above" | "floating";
+  variables?: Record<string, string>;
+}
+
+/** The form-only checkout (Stripe.js `initCheckoutFormSdk`): `createForm()` is the iframe to mount. */
+export interface CheckoutFormSdk {
+  createForm(options?: Record<string, unknown>): EmbeddedCheckout;
+  /** The session's state on every change; `status.type === "complete"` once it is paid. */
+  on?(event: "change", handler: (session: { status?: { type?: string } }) => void): void;
+}
+
 export interface StripeLike {
   createEmbeddedCheckoutPage(options: { fetchClientSecret: () => Promise<string>; onComplete?: () => void }): Promise<EmbeddedCheckout> | EmbeddedCheckout;
+  initCheckoutFormSdk?(options: {
+    clientSecret: string;
+    appearance?: CheckoutAppearance;
+    fonts?: { cssSrc: string }[];
+  }): Promise<CheckoutFormSdk> | CheckoutFormSdk;
+}
+
+/** A CSS number, or a percentage of `percentOf` (e.g. alpha "50%" → 0.5); null when malformed. */
+function cssNumber(raw: string | undefined, percentOf = 1): number | null {
+  if (raw === undefined) return null;
+  const percent = raw.endsWith("%");
+  const body = percent ? raw.slice(0, -1) : raw;
+  // Digits with at most one dot and an optional minus: Number() alone would take "", "1e3", "0x1".
+  if (!/^-?[\d.]+$/.test(body) || body.split(".").length > 2 || !/\d/.test(body)) return null;
+  const n = Number(body);
+  return Number.isFinite(n) ? (percent ? (n / 100) * percentOf : n) : null;
+}
+
+/** sRGB channels 0–1 → #rrggbb (clamped). */
+function srgbHex(channels: number[]): string {
+  return "#" + channels.map((c) => Math.round(Math.min(1, Math.max(0, c)) * 255).toString(16).padStart(2, "0")).join("");
+}
+
+/** OKLab → gamma-encoded sRGB channels 0–1 (Björn Ottosson's matrices). */
+function oklabToSrgb(l: number, a: number, b: number): number[] {
+  const l_ = (l + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+  const m_ = (l - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+  const s_ = (l - 0.0894841775 * a - 1.291485548 * b) ** 3;
+  const linear = [
+    4.0767416621 * l_ - 3.3077115913 * m_ + 0.2309699292 * s_,
+    -1.2684380046 * l_ + 2.6097574011 * m_ - 0.3413193965 * s_,
+    -0.0041960863 * l_ - 0.7034186147 * m_ + 1.707614701 * s_,
+  ];
+  return linear.map((c) => (c <= 0.0031308 ? 12.92 * c : 1.055 * Math.max(c, 0) ** (1 / 2.4) - 0.055));
+}
+
+/**
+ * A resolved CSS colour as Stripe's Appearance takes it (#rrggbb: no rgba(), oklch() or var()):
+ * rgb()/rgba(), color(srgb …), oklab() and oklch() (what browsers report for modern theme
+ * colours). Null when unreadable or see-through (alpha < 1).
+ */
+export function cssColorToHex(css: string): string | null {
+  const m = /^(rgba?|color|oklab|oklch)\(([^()]*)\)$/.exec(css.trim().toLowerCase());
+  if (!m) return null;
+  const fn = m[1] ?? "";
+  const [main = "", alphaPart] = (m[2] ?? "").split("/");
+  let parts = main.split(/[\s,]+/).filter(Boolean);
+  let alpha = alphaPart;
+  if (fn === "color") {
+    if (parts[0] !== "srgb") return null;
+    parts = parts.slice(1);
+  }
+  if (alpha === undefined && parts.length === 4 && (fn === "rgba" || fn === "rgb")) alpha = parts.pop();
+  if (parts.length !== 3) return null;
+  if (alpha !== undefined) {
+    const a = cssNumber(alpha.trim());
+    if (a === null || a < 1) return null;
+  }
+  if (fn === "rgb" || fn === "rgba") {
+    const rgb = parts.map((p) => cssNumber(p, 255));
+    return rgb.every((n): n is number => n !== null) ? srgbHex(rgb.map((n) => n / 255)) : null;
+  }
+  if (fn === "color") {
+    const rgb = parts.map((p) => cssNumber(p));
+    return rgb.every((n): n is number => n !== null) ? srgbHex(rgb) : null;
+  }
+  const l = cssNumber(parts[0]);
+  if (l === null) return null;
+  if (fn === "oklab") {
+    const a = cssNumber(parts[1], 0.4), b = cssNumber(parts[2], 0.4);
+    return a === null || b === null ? null : srgbHex(oklabToSrgb(l, a, b));
+  }
+  const c = cssNumber(parts[1], 0.4), h = cssNumber((parts[2] ?? "").replace(/deg$/, ""));
+  if (c === null || h === null) return null;
+  const rad = (h * Math.PI) / 180;
+  return srgbHex(oklabToSrgb(l, c * Math.cos(rad), c * Math.sin(rad)));
+}
+
+const GENERIC_FONTS = new Set(["serif", "sans-serif", "monospace", "cursive", "fantasy", "system-ui", "ui-sans-serif", "ui-serif", "ui-monospace", "-apple-system", "blinkmacsystemfont", "inherit", "initial"]);
+
+/** The page's own font family (first of a font stack) when it's a web font, else null. */
+export function webFontFamily(stack: string): string | null {
+  const first = (stack.split(",")[0] ?? "").replace(/["']/g, "").trim();
+  return first && /^[A-Za-z0-9 ]{1,40}$/.test(first) && !GENERIC_FONTS.has(first.toLowerCase()) ? first : null;
+}
+
+/**
+ * The payment form's look from the page's own colours and font: the form sits on the section's
+ * card, so its fields, labels and Pay button follow the site (dark sites get Stripe's
+ * night theme). `colors` are the resolved CSS colours (rgb()).
+ */
+export function checkoutFormAppearance(colors: { background: string; text: string; primary: string; danger: string }, fontStack: string): { appearance: CheckoutAppearance; fonts: { cssSrc: string }[] } {
+  const background = cssColorToHex(colors.background);
+  const text = cssColorToHex(colors.text);
+  const primary = cssColorToHex(colors.primary);
+  const danger = cssColorToHex(colors.danger);
+  const font = webFontFamily(fontStack);
+  const variables: Record<string, string> = { borderRadius: "8px", fontSizeBase: "16px" };
+  if (background) variables.colorBackground = background;
+  if (text) variables.colorText = text;
+  if (primary) variables.colorPrimary = primary;
+  if (danger) variables.colorDanger = danger;
+  if (font) variables.fontFamily = `"${font}", system-ui, sans-serif`;
+  return {
+    appearance: { theme: background && isDark(background) ? "night" : "stripe", labels: "above", variables },
+    fonts: font ? [{ cssSrc: `https://fonts.googleapis.com/css2?family=${encodeURIComponent(font).replace(/%20/g, "+")}:wght@400;500;600&display=swap` }] : [],
+  };
+}
+
+/** Is a #rrggbb colour dark (relative luminance under 0.18)? Picks Stripe's night theme. */
+function isDark(hex: string): boolean {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+  const lin = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * lin(r ?? 0) + 0.7152 * lin(g ?? 0) + 0.0722 * lin(b ?? 0) < 0.18;
 }
 
 type StripeFactory = (publishableKey: string, options?: { stripeAccount?: string }) => StripeLike;

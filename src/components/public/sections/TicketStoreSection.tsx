@@ -6,7 +6,9 @@
  * — always asked: Leader, Follower or RoleRotation —
  * optional email) and the buyer's details; "Pay" asks the site's own server for a Stripe
  * Checkout Session and mounts Stripe's EMBEDDED checkout right here (Stripe's iframe: card
- * details never reach the page, its scripts or the site's server). When Stripe completes the
+ * details never reach the page, its scripts or the site's server): only Stripe's payment form,
+ * styled here from the site's colours and font (Stripe's embedded payment page, painted by the
+ * server, only when Stripe refuses the form). When Stripe completes the
  * payment in the page (or brings the buyer back with `?ticket_session=` after a bank
  * redirect), the section asks the server for the session and shows the ticket numbers; the
  * server sends them by email too. In the editor preview the form works but "Pay" is off.
@@ -29,6 +31,7 @@ import {
   holdersFor,
   isConnectedAccount,
   isPublishableKey,
+  checkoutFormAppearance,
   loadStripeJs,
   orderProblem,
   orderAmounts,
@@ -42,7 +45,9 @@ import {
   toTicketMax,
   toTicketPasses,
   TICKET_DANCE_ROLES,
+  type CheckoutUi,
   type EmbeddedCheckout,
+  type StripeLike,
   type PaidTicket,
   type TicketBuyerDraft,
   type TicketDanceRole,
@@ -72,7 +77,7 @@ interface TicketStoreSectionProps {
 
 type Stage =
   | { kind: "order" }
-  | { kind: "paying" }
+  | { kind: "paying"; ui: CheckoutUi }
   | { kind: "done"; tickets: PaidTicket[]; emailSent: boolean }
   | { kind: "processing" };
 
@@ -103,6 +108,44 @@ const TONES = {
   "--tk-card": "color-mix(in oklab, var(--foreground) 7%, transparent)",
   "--tk-field": "color-mix(in oklab, var(--foreground) 10%, transparent)",
 } as CSSProperties;
+/**
+ * Stripe's payment form alone (no event name or total on top), in the page's colours and font:
+ * resolved from `el`'s CSS (Stripe takes #rrggbb only). Completes in the page (the session turns
+ * "complete") or, after a bank redirect, through the return URL like the embedded page.
+ */
+async function openCheckoutForm(stripe: StripeLike, clientSecret: string, el: HTMLElement | null, onComplete: () => void): Promise<EmbeddedCheckout> {
+  if (!stripe.initCheckoutFormSdk) throw new Error("Stripe.js has no checkout form");
+  const colors = { background: "", text: "", primary: "", danger: "" };
+  let font = "";
+  if (el && typeof getComputedStyle === "function") {
+    const probe = document.createElement("span");
+    probe.style.cssText = "position:absolute;visibility:hidden;pointer-events:none";
+    el.appendChild(probe);
+    const resolve = (value: string) => { probe.style.color = value; return getComputedStyle(probe).color; };
+    colors.background = resolve("var(--background)");
+    colors.text = resolve("var(--foreground)");
+    colors.primary = resolve("var(--primary)");
+    colors.danger = resolve("var(--destructive)");
+    font = getComputedStyle(el).fontFamily;
+    probe.remove();
+  }
+  const { appearance, fonts } = checkoutFormAppearance(colors, font);
+  const sdk = await stripe.initCheckoutFormSdk({ clientSecret, appearance, fonts });
+  let done = false;
+  sdk.on?.("change", (session) => {
+    if (!done && session.status?.type === "complete") { done = true; onComplete(); }
+  });
+  return sdk.createForm();
+}
+
+/** The section's ticket colour as #rrggbb (`#rgb` expanded, as the export reads it), or null. */
+function ticketColor(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const v = value.trim().toLowerCase();
+  if (/^#[0-9a-f]{6}$/.test(v)) return v;
+  return /^#[0-9a-f]{3}$/.test(v) ? "#" + v.slice(1).replace(/[0-9a-f]/g, "$&$&") : null;
+}
+
 // Options keep the page's own pair: a native dropdown list does not see the section behind it.
 const field = "h-11 w-full rounded-md border border-(--tk-field-line) bg-(--tk-field) px-3 text-foreground [&_option]:bg-background [&_option]:text-foreground";
 
@@ -118,7 +161,7 @@ export default function TicketStoreSection(props: TicketStoreSectionProps) {
   const lang = usePublicLanguageCode();
   // The ticket colour, when chosen, is this section's primary: the Pay button, the ticket icons
   // and focus rings take it (the Pay text still picks a colour that reads on it).
-  const color = typeof props.color === "string" && /^#[0-9a-fA-F]{6}$/.test(props.color) ? props.color : null;
+  const color = ticketColor(props.color);
   const tones = useMemo(
     () => (color ? ({ ...TONES, "--primary": color, "--ring": color, "--tk-accent": color } as CSSProperties) : TONES),
     [color],
@@ -190,12 +233,20 @@ export default function TicketStoreSection(props: TicketStoreSectionProps) {
 
   useEffect(() => () => { checkoutRef.current?.destroy?.(); }, []);
 
-  // Mount Stripe's checkout once its box is on screen (after the "paying" render).
+  // Mount Stripe's checkout once its box is on screen (after the "paying" render). A mount that
+  // throws drops that checkout and brings the buyer back to the order with the payment error.
   useEffect(() => {
     if (stage.kind === "paying" && checkoutTick > 0 && checkoutRef.current && mountRef.current) {
-      checkoutRef.current.mount(mountRef.current);
+      try {
+        checkoutRef.current.mount(mountRef.current);
+      } catch {
+        try { checkoutRef.current.destroy?.(); } catch { /* already broken */ }
+        checkoutRef.current = null;
+        setStage({ kind: "order" });
+        setMessage(t("ticketsError", lang));
+      }
     }
-  }, [stage.kind, checkoutTick]);
+  }, [stage.kind, checkoutTick, lang]);
 
   const setQuantity = (passId: string, next: number) => {
     const others = Object.entries(quantities).reduce((sum, [id, n]) => (id === passId ? sum : sum + n), 0);
@@ -286,17 +337,17 @@ export default function TicketStoreSection(props: TicketStoreSectionProps) {
     try {
       const Stripe = await loadStripeJs();
       const stripe = Stripe(publishableKey, account ? { stripeAccount: account } : undefined);
-      setStage({ kind: "paying" });
-      const checkout = await stripe.createEmbeddedCheckoutPage({
-        fetchClientSecret: () => Promise.resolve(result.clientSecret),
-        onComplete: () => {
-          const secret = result.clientSecret;
-          const sessionId = secret.slice(0, secret.indexOf("_secret_"));
-          checkoutRef.current?.destroy?.();
-          checkoutRef.current = null;
-          void showSession(sessionId);
-        },
-      });
+      const secret = result.clientSecret;
+      const complete = () => {
+        const sessionId = secret.slice(0, secret.indexOf("_secret_"));
+        checkoutRef.current?.destroy?.();
+        checkoutRef.current = null;
+        void showSession(sessionId);
+      };
+      const checkout = result.ui === "form"
+        ? await openCheckoutForm(stripe, secret, payRef.current?.parentElement ?? null, complete)
+        : await stripe.createEmbeddedCheckoutPage({ fetchClientSecret: () => Promise.resolve(secret), onComplete: complete });
+      setStage({ kind: "paying", ui: result.ui });
       checkoutRef.current = checkout;
       setCheckoutTick((n) => n + 1);
     } catch {
@@ -360,7 +411,15 @@ export default function TicketStoreSection(props: TicketStoreSectionProps) {
       {stage.kind === "paying" ? (
         <div>
           <button type="button" onClick={backToOrder} className="mb-3 py-1 text-sm font-medium text-(--tk-accent) underline underline-offset-2">← {t("ticketsBack", lang)}</button>
-          <div ref={mountRef} className="min-h-[420px] overflow-hidden rounded-2xl bg-white" aria-label={t("ticketsLoadingPayment", lang)} />
+          {stage.ui === "form" ? (
+            // Only Stripe's payment form (it shows "Total due" above its Pay button), on the section's card.
+            <div className="rounded-2xl border border-(--tk-line) bg-(--tk-card) p-4 text-foreground">
+              <div ref={mountRef} className="min-h-[360px]" aria-label={t("ticketsLoadingPayment", lang)} />
+            </div>
+          ) : (
+            // Stripe's payment page: only when Stripe refused the form (server.js paints it white).
+            <div ref={mountRef} className="min-h-[420px] overflow-hidden rounded-2xl bg-white" aria-label={t("ticketsLoadingPayment", lang)} />
+          )}
         </div>
       ) : passes.length === 0 ? (
         <p className="text-(--tk-muted)">{t("ticketsNoPasses", lang)}</p>

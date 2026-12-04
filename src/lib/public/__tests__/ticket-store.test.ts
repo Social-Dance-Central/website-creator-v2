@@ -17,6 +17,9 @@ import {
   toTicketCurrency,
   toTicketMax,
   toTicketPasses,
+  checkoutFormAppearance,
+  cssColorToHex,
+  webFontFamily,
 } from "../ticket-store";
 
 const passes = toTicketPasses([
@@ -101,5 +104,57 @@ describe("ticket store model", () => {
     expect(promoDiscount(promo, "party", 4000)).toBe(0);
     expect(promoDiscount({ ...promo, passes: null, amount: 99999 }, "full", 15000)).toBe(14950);
     expect(orderAmounts(holders, passes, fee, promo)).toEqual({ tickets: 17000, discount: 2000, fees: ticketBookingFee(13000, fee) + ticketBookingFee(4000, fee), total: 17000 + ticketBookingFee(13000, fee) + ticketBookingFee(4000, fee) });
+  });
+});
+
+describe("checkout form appearance", () => {
+  it("turns resolved CSS colours into #rrggbb, and refuses see-through or unreadable ones", () => {
+    expect(cssColorToHex("rgb(255, 0, 102)")).toBe("#ff0066");
+    expect(cssColorToHex("rgb(16 16 16)")).toBe("#101010");
+    expect(cssColorToHex("rgba(0, 0, 0, 1)")).toBe("#000000");
+    expect(cssColorToHex("rgba(0, 0, 0, 0.5)")).toBeNull();
+    expect(cssColorToHex("rgb(0 0 0 / 50%)")).toBeNull();
+    expect(cssColorToHex("rgb(0 0 0 / 100%)")).toBe("#000000");
+    // Malformed alpha is unreadable, never "opaque".
+    for (const bad of ["rgba(0, 0, 0, .)", "rgb(0 0 0 / %)", "rgba(0, 0, 0, abc)", "rgb(0 0 0 / 1e3)", "rgb(1, 2)", "hsl(0 0% 0%)"]) {
+      expect(cssColorToHex(bad)).toBeNull();
+    }
+  });
+
+  it("reads the modern colours browsers report (oklch, oklab, color(srgb))", () => {
+    expect(cssColorToHex("color(srgb 1 0 0.4)")).toBe("#ff0066");
+    expect(cssColorToHex("color(display-p3 1 0 0)")).toBeNull();
+    // Pure white / black and a known sRGB red, in OKLab and OKLCH.
+    expect(cssColorToHex("oklab(1 0 0)")).toBe("#ffffff");
+    expect(cssColorToHex("oklch(0 0 0)")).toBe("#000000");
+    expect(cssColorToHex("oklch(0.628 0.2577 29.23)")).toBe("#ff0000");
+    expect(cssColorToHex("oklab(62.8% 0.2249 0.1258)")).toBe("#ff0000");
+    expect(cssColorToHex("oklch(0.2 0.05 20 / 0.5)")).toBeNull();
+    // A dark OKLCH background still picks Stripe's night theme.
+    const dark = checkoutFormAppearance({ background: "oklch(0.18 0.05 20)", text: "", primary: "", danger: "" }, "");
+    expect(dark.appearance.theme).toBe("night");
+    expect(dark.appearance.variables?.colorBackground).toMatch(/^#[0-9a-f]{6}$/);
+  });
+
+  it("only names a web font (never a generic family)", () => {
+    expect(webFontFamily('"Open Sans", sans-serif')).toBe("Open Sans");
+    expect(webFontFamily("system-ui, sans-serif")).toBeNull();
+    expect(webFontFamily("")).toBeNull();
+  });
+
+  it("styles the form like the site: night theme on dark, its colours and its Google font", () => {
+    const dark = checkoutFormAppearance({ background: "rgb(20, 5, 8)", text: "rgb(250, 250, 250)", primary: "rgb(255, 0, 102)", danger: "rgb(220, 38, 38)" }, "Montserrat, sans-serif");
+    expect(dark.appearance).toEqual({
+      theme: "night",
+      labels: "above",
+      variables: {
+        borderRadius: "8px", fontSizeBase: "16px", colorBackground: "#140508", colorText: "#fafafa", colorPrimary: "#ff0066", colorDanger: "#dc2626",
+        fontFamily: '"Montserrat", system-ui, sans-serif',
+      },
+    });
+    expect(dark.fonts).toEqual([{ cssSrc: "https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap" }]);
+    const light = checkoutFormAppearance({ background: "rgb(255, 255, 255)", text: "", primary: "", danger: "" }, "system-ui");
+    expect(light.appearance.theme).toBe("stripe");
+    expect(light.fonts).toEqual([]);
   });
 });

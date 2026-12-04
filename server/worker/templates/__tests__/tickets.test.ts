@@ -17,6 +17,7 @@ import { TICKET_DANCE_ROLES } from "../../../shared/ticket-store.js";
 type Json = Record<string, unknown>;
 interface Store {
   storeId: string;
+  checkout?: { button?: string; font?: string };
   title?: string;
   siteName?: string;
   currency: string;
@@ -56,7 +57,7 @@ interface Block {
   parseTicketOrder: (store: Store, body: unknown) => Json;
   ticketApplicationFee: (store: Store, amount: number, tickets: number) => number;
   ticketBookingFee: (store: Store, price: number) => number;
-  checkoutSessionParams: (store: Store, orderId: string, order: Json, returnUrl: string, now: number) => Json;
+  checkoutSessionParams: (store: Store, orderId: string, order: Json, returnUrl: string, now: number, ui?: "form" | "page") => Json;
   startTicketCheckout: (store: Store, body: unknown, returnUrl: string, deps: Deps) => Promise<{ status: number; body: Json }>;
   ticketAvailability: (store: Store, deps: Deps) => Promise<Json | null>;
   ticketOrderSummary: (orderId: string, deps: Deps) => Promise<Summary | null>;
@@ -190,7 +191,7 @@ function fakeTurso() {
 }
 
 /** Stripe + Resend + the site's Turso database; records every call. */
-function fakeWorld(options: { stripeStatus?: number; resendStatus?: number; random?: () => Buffer } = {}) {
+function fakeWorld(options: { stripeStatus?: number; resendStatus?: number; random?: () => Buffer; refuseForm?: { param?: string; message: string } } = {}) {
   const turso = fakeTurso();
   const calls: { url: string; method: string; headers: Record<string, string>; body: string }[] = [];
   let sessions = 0;
@@ -205,6 +206,7 @@ function fakeWorld(options: { stripeStatus?: number; resendStatus?: number; rand
     }
     if (url === "https://api.stripe.com/v1/checkout/sessions") {
       if (options.stripeStatus) return json({ error: { message: "No such price" } }, options.stripeStatus);
+      if (options.refuseForm && body.includes("ui_mode=form")) return json({ error: options.refuseForm }, 400);
       sessions += 1;
       return json({ id: "cs_test_" + String(sessions), client_secret: "cs_test_" + String(sessions) + "_secret_xyz" });
     }
@@ -333,11 +335,11 @@ describe("ticket store: checkout", () => {
     expect(block.stripeForm({ a: 1, b: { c: "x y", d: [{ e: true }] }, skip: null })).toBe("a=1&b%5Bc%5D=x%20y&b%5Bd%5D%5B0%5D%5Be%5D=true");
   });
 
-  it("creates an embedded checkout with one line per pass, the order id and a 30-minute expiry", () => {
+  it("creates a form-only checkout with one line per pass, the order id and a 30-minute expiry", () => {
     const parsed = block.parseTicketOrder(store, order);
     const params = block.checkoutSessionParams(store, "ord-1", parsed, "https://fest.test/tickets?ticket_session={CHECKOUT_SESSION_ID}", NOW);
     expect(params).toMatchObject({
-      ui_mode: "embedded_page", mode: "payment", redirect_on_completion: "if_required",
+      ui_mode: "form", mode: "payment", return_url: "https://fest.test/tickets?ticket_session={CHECKOUT_SESSION_ID}",
       customer_email: "bea@fest.test", client_reference_id: "ord-1", expires_at: NOW / 1000 + 1800,
       metadata: { order_id: "ord-1", store_id: "sec-tickets" },
       line_items: [
@@ -348,6 +350,51 @@ describe("ticket store: checkout", () => {
     expect((params.payment_intent_data as Json).application_fee_amount).toBeUndefined();
     // What the organizer reads in Stripe's payments list.
     expect((params.payment_intent_data as Json).description).toBe("Bachata Fest - Full pass ×2, Party pass");
+  });
+
+  it("opens Stripe's payment form alone; its fallback page is white with the ticket colour and the site font", () => {
+    const parsed = block.parseTicketOrder(store, order);
+    const look = { ...store, checkout: { button: "#ff0066", font: "inter" } };
+    const form = block.checkoutSessionParams(look, "ord-1", parsed, "https://fest.test/t", NOW, "form");
+    expect(form).toMatchObject({ ui_mode: "form", return_url: "https://fest.test/t" });
+    expect(form.redirect_on_completion).toBeUndefined();
+    expect(form.branding_settings).toBeUndefined();
+    const page = block.checkoutSessionParams(look, "ord-1", parsed, "https://fest.test/t", NOW, "page");
+    expect(page).toMatchObject({
+      ui_mode: "embedded_page", redirect_on_completion: "if_required", return_url: "https://fest.test/t",
+      branding_settings: { border_style: "rounded", background_color: "#ffffff", button_color: "#ff0066", font_family: "inter" },
+    });
+    // No look baked (an older config): still white, Stripe's own button and font.
+    const bare = block.checkoutSessionParams(store, "ord-1", parsed, "https://fest.test/t", NOW, "page");
+    expect(bare.branding_settings).toEqual({ border_style: "rounded", background_color: "#ffffff" });
+  });
+
+  it("answers which checkout it opened; opens Stripe's page only when Stripe refuses the form mode itself", async () => {
+    const ok = await block.startTicketCheckout(store, order, "https://fest.test/t", fakeWorld().deps);
+    expect(ok).toEqual({ status: 200, body: { clientSecret: "cs_test_1_secret_xyz", ui: "form" } });
+
+    // Named as the parameter, or only in the message (another or no parameter).
+    for (const refusal of [
+      { param: "ui_mode", message: "Invalid ui_mode" },
+      { message: "ui_mode `form` is not available for this account." },
+      { param: "return_url", message: "return_url cannot be used with ui_mode form" },
+    ]) {
+      const w = fakeWorld({ refuseForm: refusal });
+      const out = await block.startTicketCheckout(store, order, "https://fest.test/t", w.deps);
+      expect(out).toEqual({ status: 200, body: { clientSecret: "cs_test_1_secret_xyz", ui: "page" } });
+      const stripe = w.calls.filter((c) => c.url === "https://api.stripe.com/v1/checkout/sessions");
+      expect(stripe).toHaveLength(2);
+      expect(stripe[1]?.body).toContain("ui_mode=embedded_page");
+      // Another idempotency key: Stripe keeps the first one's (refused) answer.
+      expect(stripe[1]?.headers["Idempotency-Key"]).not.toBe(stripe[0]?.headers["Idempotency-Key"]);
+    }
+  });
+
+  it("does not retry a refusal the page would repeat (it names neither ui_mode nor the form)", async () => {
+    const w = fakeWorld({ refuseForm: { param: "line_items[0][price_data][unit_amount]", message: "Amount too small" } });
+    const out = await block.startTicketCheckout(store, order, "https://fest.test/t", w.deps);
+    expect(out).toEqual({ status: 502, body: { error: "payment_unavailable" } });
+    expect(w.calls.filter((c) => c.url === "https://api.stripe.com/v1/checkout/sessions")).toHaveLength(1);
   });
 
   it("names the payment after the site when the event has no name", () => {
@@ -380,7 +427,7 @@ describe("ticket store: checkout", () => {
   it("stores the pending order in the site's database, then opens and attaches the session", async () => {
     const w = fakeWorld();
     const out = await block.startTicketCheckout(store, order, "https://fest.test/t?ticket_session={CHECKOUT_SESSION_ID}", w.deps);
-    expect(out).toEqual({ status: 200, body: { clientSecret: "cs_test_1_secret_xyz" } });
+    expect(out).toEqual({ status: 200, body: { clientSecret: "cs_test_1_secret_xyz", ui: "form" } });
     expect(w.rows("SELECT id, store_id, status, buyer_name, buyer_email, amount_total, currency, stripe_account, stripe_session_id, expires_at FROM ticket_orders")).toEqual([{
       id: ORDER_1, store_id: "sec-tickets", status: "pending", buyer_name: "Bea Buyer", buyer_email: "bea@fest.test",
       amount_total: 34000, currency: "eur", stripe_account: null, stripe_session_id: "cs_test_1", expires_at: NOW + 40 * 60 * 1000,

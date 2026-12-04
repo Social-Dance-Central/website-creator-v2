@@ -14,6 +14,10 @@ import { getLogger } from "../../shared/logger.js";
 
 type Rec = Record<string, unknown>;
 
+/** The published theme's defaults (src/index.css `--primary`; use-style-settings.ts `fontBody`). */
+const SITE_DEFAULT_PRIMARY = "#1b5cf3";
+const SITE_DEFAULT_BODY_FONT = "Inter";
+
 /**
  * A stored site colour as #rrggbb, or undefined: `#rrggbb`, `#rgb`, or the editor's bare HSL
  * triplet ("222 90% 53%", optionally wrapped in hsl()). The email needs hex (mail apps).
@@ -217,6 +221,13 @@ export function ticketStoreConfigOf(section: Rec, pageData: Rec, siteUrl?: strin
       font: pageData.font_heading,
       defaultLanguage: defaultLanguageOf(pageData),
       languages: emailLanguageTexts(section, c, pageData),
+    },
+    // Stripe's payment page, when it is the fallback for the payment form: the Pay button in the
+    // ticket colour (else the site's main colour, else the theme's default one) and the site's
+    // text font (unset or blank = the theme's Inter), as the published site resolves them.
+    checkout: {
+      button: hexColor(c.ticket_email_color) ?? hexColor(pageData.color_primary) ?? SITE_DEFAULT_PRIMARY,
+      font: ownText(pageData.font_body) || SITE_DEFAULT_BODY_FONT,
     },
   });
 }

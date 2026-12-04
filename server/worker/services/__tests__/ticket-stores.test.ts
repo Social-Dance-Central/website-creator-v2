@@ -55,7 +55,23 @@ describe("collectTicketStores", () => {
         { id: "party", name: "Party", price: 4000, soldOut: true },
       ],
       email: { subject: "Your tickets", body: "Hi {{name}}", fromName: "Fest", replyTo: "info@fest.test", accent: "#ff0066", logoUrl: "https://media.example/logo.png", defaultLanguage: "en" },
+      // Stripe's fallback page: the Pay button in the ticket (here: the site's) colour, the theme's Inter.
+      checkout: { button: "#ff0066", font: "inter" },
     });
+  });
+
+  it("bakes the fallback page's look as the published site resolves it: colours, then the theme's defaults", () => {
+    const look = (extra: Record<string, unknown>, page: Record<string, unknown> = {}) =>
+      collectTicketStores({ ...page, sections: [section("s1", { ...content, ...extra })] }).s1?.checkout;
+    // The body font is kept when Stripe has it; unset or blank = the theme's Inter (never the heading font).
+    expect(look({}, { font_body: "Lato", font_heading: "Montserrat" })).toEqual({ button: "#1b5cf3", font: "lato" });
+    expect(look({}, { font_body: "   ", font_heading: "Lato" })).toEqual({ button: "#1b5cf3", font: "inter" });
+    expect(look({}, { font_heading: "Lato" })).toEqual({ button: "#1b5cf3", font: "inter" });
+    // A body font Stripe lacks: Stripe's own font.
+    expect(look({}, { font_body: "Bebas Neue" })).toEqual({ button: "#1b5cf3" });
+    // The ticket colour (shorthand too) wins over the site's main colour.
+    expect(look({ ticket_email_color: "#0A8" }, { color_primary: "#ff0066" })).toEqual({ button: "#00aa88", font: "inter" });
+    expect(look({}, { color_primary: "222 90% 53%" })).toEqual({ button: "#1b5cf3", font: "inter" });
   });
 
   it("leaves out a store that cannot sell", () => {

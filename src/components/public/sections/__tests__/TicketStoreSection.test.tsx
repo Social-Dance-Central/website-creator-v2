@@ -73,10 +73,20 @@ function renderStore(props: Partial<Parameters<typeof TicketStoreSection>[0]> = 
   );
 }
 
+/** One Full pass with its holder and the buyer filled in (holder email not asked). */
+async function fillOneTicket() {
+  await userEvent.click(await screen.findByRole("button", { name: "Add one Full pass" }));
+  await userEvent.type(screen.getByLabelText("Full name"), "Bea Buyer");
+  await userEvent.selectOptions(screen.getByLabelText("Dance role"), "Follower");
+  await userEvent.type(screen.getByLabelText("Your name"), "Bea Buyer");
+  await userEvent.type(screen.getByLabelText("Email for your tickets"), "bea@fest.test");
+}
+
 beforeEach(() => {
   window.history.replaceState(null, "", "/tickets");
 });
 afterEach(() => {
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
   delete (window as unknown as { Stripe?: unknown }).Stripe;
 });
@@ -142,6 +152,14 @@ describe("TicketStoreSection", () => {
     unmount();
     const plain = renderStore({ color: "red; x" }).container.querySelector<HTMLElement>("[style*='--tk-accent']");
     expect(plain?.style.getPropertyValue("--primary")).toBe("");
+    await screen.findByText("2 left");
+    unmount();
+  });
+
+  it("reads a shorthand ticket colour (#rgb) as the export does", async () => {
+    fakeServer();
+    const box = renderStore({ color: "#0A8" }).container.querySelector<HTMLElement>("[style*='--tk-accent']");
+    expect(box?.style.getPropertyValue("--primary")).toBe("#00aa88");
     await screen.findByText("2 left");
   });
 
@@ -222,6 +240,79 @@ describe("TicketStoreSection", () => {
     expect(await screen.findByText("Thank you! Your payment is confirmed.")).toBeInTheDocument();
     expect(screen.getByText("K7QX3-M9AB2")).toBeInTheDocument();
     expect(calls.session[0]).toContain("/api/v1/tickets/sec-1/session?id=cs_test_abc");
+  });
+
+  it("opens only Stripe's payment form with the site's colours and font; completes on that session", async () => {
+    const calls = fakeServer({ checkout: json({ clientSecret: "cs_test_form1_secret_xyz", ui: "form" }) });
+    // The page's resolved theme (jsdom has no cascade): what the section reads for Stripe.
+    const palette: Record<string, string> = {
+      "var(--background)": "rgb(26, 6, 9)",
+      "var(--foreground)": "rgb(250, 250, 250)",
+      "var(--primary)": "oklch(0.7 0.15 85)",
+      "var(--destructive)": "rgb(239, 67, 67)",
+    };
+    const real = window.getComputedStyle.bind(window);
+    vi.spyOn(window, "getComputedStyle").mockImplementation((el, pseudo) => {
+      const style = real(el, pseudo);
+      const color = palette[(el as HTMLElement).style.color];
+      return new Proxy(style, {
+        get(target, key) {
+          if (key === "color" && color) return color;
+          if (key === "fontFamily") return '"Lato", system-ui, sans-serif';
+          const value: unknown = Reflect.get(target, key);
+          return typeof value === "function" ? (value as (...a: unknown[]) => unknown).bind(target) : value;
+        },
+      });
+    });
+    const mount = vi.fn();
+    let change: ((session: { status?: { type?: string } }) => void) | undefined;
+    type FormOptions = { clientSecret?: string; appearance?: { theme?: string; variables?: Record<string, string> }; fonts?: { cssSrc: string }[] };
+    const init = vi.fn<(options: FormOptions) => unknown>(() => ({
+      createForm: () => ({ mount, destroy: vi.fn() }),
+      on: (_event: string, handler: typeof change) => { change = handler; },
+    }));
+    const page = vi.fn();
+    (window as unknown as { Stripe?: unknown }).Stripe = vi.fn(() => ({ createEmbeddedCheckoutPage: page, initCheckoutFormSdk: init }));
+    renderStore({ askHolderEmail: false });
+    await fillOneTicket();
+    await userEvent.click(screen.getByRole("button", { name: "Pay €150.00" }));
+
+    await waitFor(() => { expect(mount).toHaveBeenCalled(); });
+    expect(page).not.toHaveBeenCalled();
+    const options = init.mock.calls[0]?.[0];
+    expect(options).toMatchObject({ clientSecret: "cs_test_form1_secret_xyz" });
+    expect(options?.appearance?.theme).toBe("night");
+    expect(options?.appearance?.variables).toMatchObject({
+      colorBackground: "#1a0609", colorText: "#fafafa", colorDanger: "#ef4343", fontFamily: '"Lato", system-ui, sans-serif',
+    });
+    expect(options?.appearance?.variables?.colorPrimary).toMatch(/^#[0-9a-f]{6}$/);
+    expect(options?.fonts).toEqual([{ cssSrc: "https://fonts.googleapis.com/css2?family=Lato:wght@400;500;600&display=swap" }]);
+    // Stripe's form shows the total itself: the section's own summary is gone.
+    expect(screen.queryByText("Total")).not.toBeInTheDocument();
+
+    change?.({ status: { type: "open" } });
+    expect(calls.session).toEqual([]);
+    change?.({ status: { type: "complete" } });
+    expect(await screen.findByText("Thank you! Your payment is confirmed.")).toBeInTheDocument();
+    // The lookup is for THIS checkout's session (the id before "_secret_").
+    expect(calls.session).toHaveLength(1);
+    expect(calls.session[0]).toContain("/api/v1/tickets/sec-1/session?id=cs_test_form1");
+    expect(calls.session[0]).not.toContain("_secret_");
+  });
+
+  it("goes back to the order with an error when Stripe's form can't be mounted", async () => {
+    fakeServer({ checkout: json({ clientSecret: "cs_test_abc_secret_xyz", ui: "form" }) });
+    const destroy = vi.fn();
+    (window as unknown as { Stripe?: unknown }).Stripe = vi.fn(() => ({
+      createEmbeddedCheckoutPage: vi.fn(),
+      initCheckoutFormSdk: () => ({ createForm: () => ({ mount: () => { throw new Error("IntegrationError"); }, destroy }) }),
+    }));
+    renderStore({ askHolderEmail: false });
+    await fillOneTicket();
+    await userEvent.click(screen.getByRole("button", { name: "Pay €150.00" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Something went wrong. Please try again.");
+    expect(destroy).toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Pay €150.00" })).toBeEnabled();
   });
 
   it("opens Stripe on the connected account with Connect", async () => {
