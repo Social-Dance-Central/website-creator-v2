@@ -45,6 +45,7 @@
 - <- src/components/public/hero/layouts/StackedLayout.tsx::StackedLayout (calls, medium)
 - <- src/components/public/PublicLanding.tsx::PublicLanding (calls, medium)
 - <- src/components/public/sections/EnhancedGallerySection.tsx::EnhancedGallerySection (calls, medium)
+- <- src/components/public/sections/ImageSection.tsx::captionHtml (calls, medium)
 - <- src/components/public/sections/ImageSection.tsx::ImageSection (calls, medium)
 - <- src/components/public/sections/VideoSection.tsx::VideoSection (calls, medium)
 - <- src/lib/public/rich-text.ts::hasPlainText (calls, medium)

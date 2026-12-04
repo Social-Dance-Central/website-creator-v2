@@ -19,8 +19,41 @@ describe("ImageSection: basic rendering", () => {
   });
 
   it("renders the caption below the image and decodes entities", () => {
-    const { getByText } = render(<ImageSection image={IMG} caption="Jazz &amp; Blues" />);
+    const { getByText } = render(<ImageSection image={IMG} caption={"Jazz &amp; Blues"} />);
     expect(getByText("Jazz & Blues")).toBeTruthy();
+  });
+
+  it("renders a rich-text caption with mixed styles", () => {
+    const { container } = render(
+      <ImageSection
+        image={IMG}
+        caption={'<p><strong>Bold</strong> and <em>italic</em> <span style="color: rgb(255, 0, 0)">red</span></p>'}
+      />,
+    );
+    const cap = container.querySelector("figcaption");
+    expect(cap?.querySelector("strong")?.textContent).toBe("Bold");
+    expect(cap?.querySelector("em")?.textContent).toBe("italic");
+    expect(cap?.querySelector("span")?.getAttribute("style")).toContain("color");
+  });
+
+  it("never turns an encoded legacy plain caption into live HTML", () => {
+    // JS string (not a JSX attribute string, which would decode the entities itself).
+    const { container } = render(<ImageSection image={IMG} caption={"a &lt;b&gt; tag"} />);
+    const cap = container.querySelector("figcaption");
+    expect(cap?.textContent).toBe("a <b> tag");
+    expect(cap?.querySelector("b")).toBeNull();
+  });
+
+  it("fades the caption by default and not when captionFaded is false", () => {
+    const { container, rerender } = render(<ImageSection image={IMG} caption="Hi" />);
+    expect(container.querySelector("figcaption")?.className).toContain("opacity-70");
+    rerender(<ImageSection image={IMG} caption="Hi" captionFaded={false} />);
+    expect(container.querySelector("figcaption")?.className).not.toContain("opacity-70");
+  });
+
+  it("omits the figcaption for an emptied rich caption", () => {
+    const { container } = render(<ImageSection image={IMG} caption="<p></p>" />);
+    expect(container.querySelector("figcaption")).toBeNull();
   });
 
   it("uses alt text on the img", () => {

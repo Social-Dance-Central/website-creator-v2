@@ -82,6 +82,9 @@ export const countdownContentSchema = z.object({
 export const imageContentSchema = z.object({
   image: z.string().optional(),
   caption: z.string().optional(),
+  // Faded (70% opacity) caption look. Unset = faded, the original default; false =
+  // full strength so colours picked in the rich-text caption show as chosen.
+  captionFaded: z.boolean().optional(),
   altText: z.string().optional(),
   title: z.string().optional(),
   alignment: alignmentSchema,

@@ -285,6 +285,7 @@ export function SectionRenderer({
           <ImageSection
             image={readStr(c, "image")}
             caption={readStr(c, "caption")}
+            captionFaded={readBool(c, "captionFaded") !== false}
             altText={readStr(c, "altText")}
             linkType={readStr(c, "linkType")}
             linkTarget={readStr(c, "linkTarget")}

@@ -2,10 +2,27 @@ import type { Section } from "@/types";
 import { decodeEntities } from "@/lib/public/decode-entities";
 import { useCtaAnchorProps } from "@/lib/public/cta-link";
 import { CdnPicture } from "@/components/public/CdnPicture";
+import { RichTextContent } from "@/components/shared/RichTextContent";
+import { hasPlainText } from "@/lib/public/rich-text";
+import { parseSimpleMarkdown } from "@/lib/public/simple-markdown";
+
+const HTML_TAG_RE = /<\/?[a-z][\s\S]*>/i;
+
+/**
+ * Captions are rich HTML from the RichTextEditor. Legacy captions were plain
+ * text (sometimes with imported entities like `&amp;`): decode those and run the
+ * simple-markdown upgrade, wrapped in a <p> so RichTextContent passes it through
+ * instead of escaping it a second time.
+ */
+function captionHtml(caption: string): string {
+  return HTML_TAG_RE.test(caption) ? caption : `<p>${parseSimpleMarkdown(decodeEntities(caption))}</p>`;
+}
 
 interface ImageSectionProps {
   image?: string;
   caption?: string;
+  /** Faded (70% opacity) caption. Defaults to true — the original look. */
+  captionFaded?: boolean;
   altText?: string;
   linkType?: string;
   linkTarget?: string;
@@ -15,7 +32,7 @@ interface ImageSectionProps {
   bleed?: boolean;
 }
 
-export default function ImageSection({ image, caption, altText, linkType, linkTarget, sections, bleed = false }: ImageSectionProps) {
+export default function ImageSection({ image, caption, captionFaded = true, altText, linkType, linkTarget, sections, bleed = false }: ImageSectionProps) {
   // Real anchor (scroll / external / internal); editor preview intercepts the click.
   const anchor = useCtaAnchorProps(linkType, linkTarget, sections);
 
@@ -52,8 +69,8 @@ export default function ImageSection({ image, caption, altText, linkType, linkTa
       ) : (
         imageBox
       )}
-      {caption && (
-        <figcaption className="mt-3 text-center text-sm opacity-70">{decodeEntities(caption)}</figcaption>
+      {caption && hasPlainText(caption) && (
+        <RichTextContent as="figcaption" html={captionHtml(caption)} className={`mt-3 text-center text-sm${captionFaded ? " opacity-70" : ""}`} />
       )}
     </figure>
   );

@@ -1,8 +1,10 @@
 import { useTranslation } from "react-i18next";
 import { Input } from "@/components/ui/input";
+import { RichTextEditor } from "@/components/editor/shared/RichTextEditor";
 import { ImageUpload } from "@/components/editor/shared/ImageUpload";
 import { LinkTargetField, type LinkTargetOption } from "@/components/editor/shared/LinkTargetField";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
+import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
 import { toStr } from "@/lib/public/coerce";
 
 interface ImageSectionEditorProps {
@@ -27,12 +29,23 @@ export default function ImageSectionEditor({ pageId, content, onContentChange, s
       />
 
       <FieldRow label={t("Caption (optional)")}>
-        <Input
-          value={str("caption")}
-          onChange={(e) => { onContentChange({ caption: e.target.value }); }}
+        {/* Rich text so a caption can mix styles (bold / italic / colour / size / links). */}
+        <RichTextEditor
+          content={str("caption")}
+          onChange={(html) => { onContentChange({ caption: html }); }}
           placeholder={t("Add a caption...")}
+          minHeight="80px"
+          pageId={pageId}
+          ariaLabel={t("Caption (optional)")}
         />
       </FieldRow>
+
+      <ChromeSwitchRow
+        label={t("Faded caption")}
+        help={t("Turn off to show caption colours at full strength.")}
+        checked={content.captionFaded !== false}
+        onChange={(checked) => { onContentChange({ captionFaded: checked }); }}
+      />
 
       <FieldRow label={t("Alt Text")}>
         <Input

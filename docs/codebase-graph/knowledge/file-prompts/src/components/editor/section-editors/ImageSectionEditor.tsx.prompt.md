@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/ImageSectionEditor.tsx",
   "purpose": "Render the editor panel for image sections, writing image, caption, altText, linkType, and linkTarget content fields.",
   "confidence": "verified",
-  "reviewed_hash": "2f8b32390998",
+  "reviewed_hash": "c5f50fd5f815",
   "symbols": {
     "ImageSectionEditor": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/ImageSectionEditor.tsx" language="tsx" blast_radius="medium" current_hash="2f8b32390998" review_status="verified">
+<file_context path="src/components/editor/section-editors/ImageSectionEditor.tsx" language="tsx" blast_radius="medium" current_hash="c5f50fd5f815" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -34,14 +34,18 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/editor/shared/ChromeSwitchRow.tsx::ChromeSwitchRow (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/editor/shared/ImageUpload.tsx::ImageUpload (calls, medium)
 - -> src/components/editor/shared/LinkTargetField.tsx::LinkTargetField (calls, medium)
+- -> src/components/editor/shared/RichTextEditor.tsx::RichTextEditor (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
 - -> src/lib/public/coerce.ts::toStr (calls, medium)
+- -> src/components/editor/shared/ChromeSwitchRow.tsx (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/editor/shared/ImageUpload.tsx (imports, medium)
 - -> src/components/editor/shared/LinkTargetField.tsx (imports, medium)
+- -> src/components/editor/shared/RichTextEditor.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/lib/public/coerce.ts (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -62,7 +66,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Writes five content fields: `image` (URL string via ImageUpload), `caption` (optional string), `altText` (string), `linkType` ("url"|"whatsapp"|"scroll-to-section"|undefined), and `linkTarget` (string|undefined). When linkType is cleared (NO_LINK sentinel "none"), both `linkType` and `linkTarget` are set to `undefined` to avoid stale orphaned values. For `scroll-to-section` type, `linkTarget` stores the section UUID and a `sections` prop list is used to resolve labels in the Select display. `LinkTargetField` always stores the canonical "scroll-to-section" token (no `scrollType` prop). Paired renderer: `src/components/public/sections/ImageSection.tsx`.
+Writes five content fields: `image` (URL string via ImageUpload), `caption` (optional rich-text HTML via RichTextEditor, so a caption can mix bold/italic/colour/size/links), `altText` (string), `linkType` ("url"|"whatsapp"|"scroll-to-section"|undefined), and `linkTarget` (string|undefined). When linkType is cleared (NO_LINK sentinel "none"), both `linkType` and `linkTarget` are set to `undefined` to avoid stale orphaned values. For `scroll-to-section` type, `linkTarget` stores the section UUID and a `sections` prop list is used to resolve labels in the Select display. `LinkTargetField` always stores the canonical "scroll-to-section" token (no `scrollType` prop). Paired renderer: `src/components/public/sections/ImageSection.tsx`.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

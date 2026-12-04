@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/sections/ImageSection.tsx",
-  "purpose": "Render a section image with optional CTA link, hover scale effect, alt text, and caption.",
+  "purpose": "Render a section image with optional CTA link, hover scale effect, alt text, and rich-text caption.",
   "confidence": "verified",
-  "reviewed_hash": "59b89dabdc38",
+  "reviewed_hash": "0315461fbf23",
   "symbols": {
     "ImageSection": {
       "purpose": "default export; renders <figure> with optional <a> wrapper from useCtaAnchorProps",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/ImageSection.tsx" language="tsx" blast_radius="medium" current_hash="59b89dabdc38" review_status="verified">
+<file_context path="src/components/public/sections/ImageSection.tsx" language="tsx" blast_radius="medium" current_hash="0315461fbf23" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,6 +28,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
+- [fn] captionHtml — Captions are rich HTML from the RichTextEditor. [docstring]
 - [fn] ImageSection (exported) — default export; renders <figure> with optional <a> wrapper from useCtaAnchorProps [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -36,10 +37,16 @@
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/plain-text.ts::decodeEntities (calls, medium)
 - -> src/components/public/CdnPicture.tsx::CdnPicture (calls, medium)
+- -> src/components/shared/RichTextContent.tsx::RichTextContent (calls, medium)
 - -> src/lib/public/cta-link.ts::useCtaAnchorProps (calls, medium)
+- -> src/lib/public/rich-text.ts::hasPlainText (calls, medium)
+- -> src/lib/public/simple-markdown.ts::parseSimpleMarkdown (calls, medium)
 - -> src/components/public/CdnPicture.tsx (imports, medium)
+- -> src/components/shared/RichTextContent.tsx (imports, medium)
 - -> src/lib/public/cta-link.ts (imports, medium)
 - -> src/lib/public/decode-entities.ts (imports, medium)
+- -> src/lib/public/rich-text.ts (imports, medium)
+- -> src/lib/public/simple-markdown.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -61,7 +68,7 @@
 <!-- SEMANTIC:BEGIN invariants -->
 - When `image` is falsy a placeholder div is rendered — never a broken `<img>`.
 - `useCtaAnchorProps` returns null when linkType/linkTarget are absent; the image then renders without an anchor wrapper.
-- `decodeEntities` is applied to both altText and caption before rendering to prevent double-encoding.
+- `decodeEntities` is applied to altText. The caption is rich HTML (RichTextEditor) rendered via `RichTextContent as="figcaption"`; a legacy plain-text caption (no tags) is entity-decoded, upgraded with `parseSimpleMarkdown` and wrapped in `<p>` so it is escaped exactly once. An emptied caption (`<p></p>`) renders no figcaption (`hasPlainText`).
 - The `<figure>`/`<figcaption>` semantic structure must be preserved for accessibility.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>

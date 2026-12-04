@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/shared/RichTextContent.tsx" language="tsx" blast_radius="medium" current_hash="00b615280dc6" review_status="verified">
+<file_context path="src/components/shared/RichTextContent.tsx" language="tsx" blast_radius="high" current_hash="00b615280dc6" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -50,10 +50,12 @@ This is the single source of truth for rich-text rendering on the public site. A
 - <- src/components/public/hero/HeroTextContent.tsx::HeroTextContent (calls, medium)
 - <- src/components/public/SectionBlock.tsx::SectionBlock (calls, medium)
 - <- src/components/public/sections/AboutSection.tsx::AboutSection (calls, medium)
+- <- src/components/public/sections/ImageSection.tsx::ImageSection (calls, medium)
 - <- src/components/public/CardGridRow.tsx (imports, medium)
 - <- src/components/public/hero/HeroTextContent.tsx (imports, medium)
 - <- src/components/public/SectionBlock.tsx (imports, medium)
 - <- src/components/public/sections/AboutSection.tsx (imports, medium)
+- <- src/components/public/sections/ImageSection.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
