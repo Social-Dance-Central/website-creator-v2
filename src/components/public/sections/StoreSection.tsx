@@ -41,6 +41,7 @@ import {
   type StoreCurrency,
   type StoreProduct,
 } from "@/lib/public/store";
+import { ThemedSelect } from "@/components/public/ThemedSelect";
 
 interface StoreSectionProps {
   /** The stored `store_products`, read here (not in SectionRenderer) so the parsing ships in this lazy chunk. */
@@ -386,20 +387,19 @@ function ProductDialog({ product, currency, container, onClose, onViewBasket, on
                 return (
                   <div key={option.name}>
                     <label htmlFor={id} className="mb-1.5 block text-sm font-semibold">{optionLabel(option.name, lang)}</label>
-                    <select
+                    <ThemedSelect
                       id={id}
                       value={selected[index] ?? ""}
                       disabled={choices.length === 1 && selected[index] === choices[0]?.value}
-                      onChange={(e) => { choose(index, e.target.value); }}
+                      onChange={(value) => { choose(index, value); }}
+                      placeholder={t("storeSelect", lang)}
+                      options={choices.map((c) => ({
+                        value: c.value,
+                        label: c.inStock ? c.value : `${c.value} — ${t("storeSoldOut", lang)}`,
+                        disabled: !c.inStock,
+                      }))}
                       className="h-11 w-full rounded-md border border-border bg-background px-3 text-foreground disabled:opacity-80"
-                    >
-                      <option value="">{t("storeSelect", lang)}</option>
-                      {choices.map((c) => (
-                        <option key={c.value} value={c.value} disabled={!c.inStock}>
-                          {c.inStock ? c.value : `${c.value} — ${t("storeSoldOut", lang)}`}
-                        </option>
-                      ))}
-                    </select>
+                    />
                   </div>
                 );
               })}

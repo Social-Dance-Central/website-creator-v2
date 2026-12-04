@@ -6,7 +6,7 @@
   "path": "src/components/public/manage/AttendeeForm.tsx",
   "purpose": "Add/edit one attendee on /manage: name, email, team (from the list's teams) and dance role, Instagram, notes, and (for an Artist or Quest Dancer ticket) the public-profile Website + Link image override. Adding picks a pass (Battle/Full = door, takes the typed Ticket Tailor code; Full pass Artist/Quest Dancer = auto id ARTIST-/QUESTDANCER-), with the ticket id after the pass; the wristband and legacy ticket-id fields are editing-only. Profile flag read-only.",
   "confidence": "verified",
-  "reviewed_hash": "d30ebca6f850",
+  "reviewed_hash": "377fb873fcd4",
   "symbols": {
     "AttendeeForm": {
       "purpose": "Validates the wristband code locally, saves or deletes through the organizer API.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/AttendeeForm.tsx" language="tsx" blast_radius="medium" current_hash="d30ebca6f850" review_status="verified">
+<file_context path="src/components/public/manage/AttendeeForm.tsx" language="tsx" blast_radius="medium" current_hash="377fb873fcd4" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -38,10 +38,12 @@
 - -> src/components/public/manage/manage-ui.ts::autoPassTicketId (calls, medium)
 - -> src/components/public/manage/manage-ui.ts::personTicketCategory (calls, medium)
 - -> src/components/public/manage/manage-ui.ts::useManageText (calls, medium)
+- -> src/components/public/ThemedSelect.tsx::ThemedSelect (calls, medium)
 - -> src/lib/public/organizer-api.ts (calls, medium)
 - -> src/lib/public/wristband-id.ts::parseWristbandScan (calls, medium)
 - -> src/components/public/manage/ErrorNotice.tsx (imports, medium)
 - -> src/components/public/manage/manage-ui.ts (imports, medium)
+- -> src/components/public/ThemedSelect.tsx (imports, medium)
 - -> src/lib/public/organizer-api.ts (imports, medium)
 - -> src/lib/public/wristband-id.ts (imports, medium)
 - -> src/lib/public/organizer-api.ts::OrganizerApiError (instantiates, medium)

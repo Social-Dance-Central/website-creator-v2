@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { toCSS } from "@/lib/colors";
 import type { EffectiveColors } from "@/types";
+import { isDarkColor } from "@/lib/public/color-contrast";
 
 /**
  * Builds the page's theme CSS custom properties from its effective colors.
@@ -17,6 +18,11 @@ import type { EffectiveColors } from "@/types";
  *
  * Callers keep their own outer style props (overflowX, backgroundColor, color,
  * fontFamily from the body font) and spread this in.
+ *
+ * It also sets `color-scheme` from the page background. The browser draws native
+ * pickers itself (a <select>'s open list, date/time pickers, scrollbars), and
+ * without this a dark site showed them light: macOS and phones ignore `option`
+ * colours and only follow `color-scheme` (BRRAVE ticket form's "Rol de baile").
  */
 export function buildThemeVars(
   colors: EffectiveColors,
@@ -56,5 +62,6 @@ export function buildThemeVars(
     "--primary-color": toCSS(colors.primary),
     "--link-color": toCSS(colors.link),
     "--font-heading": `'${opts.fontHeading}'`,
+    colorScheme: isDarkColor(toCSS(colors.background)) ? "dark" : "light",
   } as CSSProperties;
 }

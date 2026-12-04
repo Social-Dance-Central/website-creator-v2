@@ -197,6 +197,13 @@
   html {
     @apply font-sans;
   }
+  /* The theme root sets `color-scheme` from the page background (buildThemeVars), so
+     native pickers follow a dark site. An iframe whose element scheme differs from its
+     document's gets an opaque backdrop, so embeds (Stripe, YouTube, maps, ticket
+     widgets) keep the default scheme and stay exactly as transparent as before. */
+  [data-theme-root] iframe {
+    color-scheme: normal;
+  }
 
   /* Tailwind v4's Preflight no longer sets a pointer cursor on buttons; restore
      it so every clickable control (nav items, CTAs, editor chrome) signals it.

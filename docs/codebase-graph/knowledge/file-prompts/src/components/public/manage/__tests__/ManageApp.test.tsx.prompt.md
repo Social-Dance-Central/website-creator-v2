@@ -22,6 +22,7 @@
 - src/lib/public/manage-sync.ts
 - src/lib/public/organizer-api.ts
 - src/lib/public/qr-scanner.ts
+- src/test/themed-select.ts
 <!-- AUTO:END covers -->
 </covers>
 

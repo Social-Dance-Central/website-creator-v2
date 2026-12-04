@@ -19,6 +19,7 @@ import {
 import { createMemoryManageStore, loadOutbox, saveOutbox, saveSnapshot } from "@/lib/public/manage-sync";
 import type { QrScannerOptions } from "@/lib/public/qr-scanner";
 import type * as QrScannerModule from "@/lib/public/qr-scanner";
+import { chooseThemedOption } from "@/test/themed-select";
 
 // The camera engine is exercised by its own tests; here a scan is "the engine decoded text".
 const scanners: QrScannerOptions[] = [];
@@ -898,13 +899,15 @@ describe("ManageApp: pass kinds and teams (schema 15)", () => {
     expect(screen.getByRole("button", { name: /Katharina Brandt/ })).toHaveTextContent("Battle pass");
     await user.clear(screen.getByLabelText("Search attendees"));
     // Admins filter by house with the Team dropdown (#797); "No team" finds the ones still to place.
-    await user.selectOptions(screen.getByRole("combobox", { name: "Team" }), "No team");
+    await chooseThemedOption(user, screen.getByRole("combobox", { name: "Team" }), "No team");
     expect(screen.queryByRole("button", { name: /Jonas Becker/ })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /Lena Vogel/ }));
     await user.click(screen.getByRole("button", { name: "Edit details" }));
     const select = screen.getByLabelText("Team");
-    expect([...select.querySelectorAll("option")].map((o) => o.textContent)).toEqual(["No team", "Piroufae", "Spinvokers"]);
-    await user.selectOptions(select, "Spinvokers");
+    await user.click(select);
+    expect(within(await screen.findByRole("listbox")).getAllByRole("option").map((o) => o.textContent)).toEqual(["No team", "Piroufae", "Spinvokers"]);
+    await user.keyboard("{Escape}");
+    await chooseThemedOption(user, select, "Spinvokers");
     await user.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() => { expect(api.updateAttendee).toHaveBeenCalled(); });
     expect(api.updateAttendee.mock.calls[0]?.[1]).toMatchObject({ team: "Spinvokers", dance_role: "Follower" });
@@ -958,7 +961,7 @@ describe("ManageApp: the pass of someone added by hand", () => {
     await user.click(await screen.findByRole("button", { name: /Attendees/ }));
     await user.click(await screen.findByRole("button", { name: /^Add/ }));
     await user.type(screen.getByLabelText("Name"), "Dani");
-    if (pass) await user.selectOptions(screen.getByLabelText("Pass"), pass);
+    if (pass) await chooseThemedOption(user, screen.getByLabelText("Pass"), pass);
     await user.click(screen.getByRole("button", { name: "Add" }));
     return user;
   };
@@ -969,11 +972,13 @@ describe("ManageApp: the pass of someone added by hand", () => {
     render(<ManageApp page={page} api={api} />);
     await user.click(await screen.findByRole("button", { name: /Attendees/ }));
     await user.click(await screen.findByRole("button", { name: /^Add/ }));
-    expect([...screen.getByLabelText("Pass").querySelectorAll("option")].map((o) => o.textContent)).toEqual([
+    await user.click(screen.getByLabelText("Pass"));
+    expect(within(await screen.findByRole("listbox")).getAllByRole("option").map((o) => o.textContent)).toEqual([
       "No pass", "Battle Pass", "Full pass", "Full pass Artist", "Full pass Quest Dancer", "Full pass Staff",
     ]);
+    await user.keyboard("{Escape}");
     await user.type(screen.getByLabelText("Name"), "Dani");
-    await user.selectOptions(screen.getByLabelText("Pass"), "Battle Pass");
+    await chooseThemedOption(user, screen.getByLabelText("Pass"), "Battle Pass");
     await user.click(screen.getByRole("button", { name: "Add" }));
     await waitFor(() => { expect(api.addManualTicket).toHaveBeenCalledWith("new", { externalId: expect.any(String) as string, passKind: "Battle Pass", ticketType: "Battle Pass", holderName: "Dani" }); });
     // The new person shows with their pass at once, without waiting for the next poll.
@@ -987,7 +992,7 @@ describe("ManageApp: the pass of someone added by hand", () => {
     await user.click(await screen.findByRole("button", { name: /Attendees/ }));
     await user.click(await screen.findByRole("button", { name: /^Add/ }));
     await user.type(screen.getByLabelText("Name"), "Dani");
-    await user.selectOptions(screen.getByLabelText("Pass"), "Full pass Quest Dancer");
+    await chooseThemedOption(user, screen.getByLabelText("Pass"), "Full pass Quest Dancer");
     // A role pass generates its own id: no ticket-id field to type into.
     expect(screen.queryByLabelText(/Ticket id/)).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Add" }));
@@ -1004,7 +1009,7 @@ describe("ManageApp: the pass of someone added by hand", () => {
     await user.click(await screen.findByRole("button", { name: /^Add/ }));
     await user.type(screen.getByLabelText("Name"), "Dani");
     await user.type(screen.getByLabelText("Ticket id (optional)"), "DOOR-7");
-    await user.selectOptions(screen.getByLabelText("Pass"), "Full pass");
+    await chooseThemedOption(user, screen.getByLabelText("Pass"), "Full pass");
     await user.click(screen.getByRole("button", { name: "Add" }));
     await waitFor(() => { expect(api.addManualTicket).toHaveBeenCalledWith("new", { externalId: "DOOR-7", passKind: "Full pass", ticketType: "Full pass", holderName: "Dani" }); });
     api.addManualTicket.mockClear();
@@ -1267,7 +1272,7 @@ describe("ManageApp: admins and door staff (schema 16, door since 21)", () => {
     expect(api.setTeamMember).toHaveBeenCalledWith("Door@Fest.test", "door");
     expect(await within(panel).findByText("door@fest.test")).toBeInTheDocument();
     // The last admin cannot step down.
-    await user.selectOptions(within(panel).getByLabelText("Role of org@fest.test"), "score");
+    await chooseThemedOption(user, within(panel).getByLabelText("Role of org@fest.test"), "Score");
     expect(await within(panel).findByRole("alert")).toHaveTextContent("The team needs at least one admin.");
     await user.click(within(panel).getByRole("button", { name: "Remove door@fest.test" }));
     expect(api.removeTeamMember).toHaveBeenCalledWith("door@fest.test");
@@ -1301,7 +1306,7 @@ describe("ManageApp: admins and door staff (schema 16, door since 21)", () => {
     // Bea has no email of her own (not linked, no holder email); Ana is linked.
     expect(stats).toHaveTextContent("No email1");
     // Filter the house split to Artists only: Ana (Eledancers) stays, Bea (Spinvokers, participant) drops.
-    await user.selectOptions(within(stats).getByRole("combobox", { name: "Filter houses by pass" }), "artist");
+    await chooseThemedOption(user, within(stats).getByRole("combobox", { name: "Filter houses by pass" }), "Artists");
     expect(within(stats).getByText("Eledancers")).toBeInTheDocument();
     expect(within(stats).queryByText("Spinvokers")).not.toBeInTheDocument();
     admin.unmount();

@@ -6,7 +6,7 @@
   "path": "src/components/public/manage/AttendeesPanel.tsx",
   "purpose": "Attendees tab: searchable list (codes, tickets, aliases) with a house-colour stripe per row; admins get role/team/pass-category/pass-kind filter dropdowns (non-admins keep a 'no team yet' toggle) and export the filtered list as CSV; a tap opens the person, Edit details the form.",
   "confidence": "verified",
-  "reviewed_hash": "a6ce030bbcfd",
+  "reviewed_hash": "ce2f83cd216c",
   "symbols": {
     "AttendeesPanel": {
       "purpose": "List, search, admin filters and counts; switches to AttendeeForm for edit or add.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/manage/AttendeesPanel.tsx" language="tsx" blast_radius="medium" current_hash="a6ce030bbcfd" review_status="verified">
+<file_context path="src/components/public/manage/AttendeesPanel.tsx" language="tsx" blast_radius="medium" current_hash="ce2f83cd216c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -51,12 +51,14 @@
 - -> src/components/public/manage/manage-ui.ts::passesAttendeeFilters (calls, medium)
 - -> src/components/public/manage/manage-ui.ts::personTicketCategory (calls, medium)
 - -> src/components/public/manage/manage-ui.ts::useManageText (calls, medium)
+- -> src/components/public/ThemedSelect.tsx::ThemedSelect (calls, medium)
 - -> src/lib/public/attendee-pass.ts::formatRef (calls, medium)
 - -> src/components/public/account/account-ui.ts (imports, medium)
 - -> src/components/public/manage/AttendeeDetail.tsx (imports, medium)
 - -> src/components/public/manage/AttendeeForm.tsx (imports, medium)
 - -> src/components/public/manage/manage-ui.ts (imports, medium)
 - -> src/components/public/manage/PersonPass.tsx (imports, medium)
+- -> src/components/public/ThemedSelect.tsx (imports, medium)
 - -> src/lib/public/organizer-api.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

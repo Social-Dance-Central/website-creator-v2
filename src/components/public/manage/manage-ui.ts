@@ -14,16 +14,12 @@ export { formatRef } from "@/lib/public/attendee-pass";
 
 export const inputClass =
   "w-full rounded-xl border border-border bg-card px-3 py-2.5 text-base text-card-foreground outline-none focus:ring-2 focus:ring-primary";
-// A down-chevron drawn in-theme so a native <select> keeps an arrow once `appearance-none`
-// removes the browser one. `stroke='currentColor'` makes it follow `text-card-foreground`
-// in both light and dark; no padding or width here, so each select keeps its own sizing.
-const SELECT_ARROW =
-  "bg-[url(\"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='currentColor'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M6%209l6%206%206-6'/%3E%3C/svg%3E\")]";
-/** Append to a native <select> so it drops the browser's white/native chrome and shows a themed chevron. */
-export const selectChevron = `cursor-pointer appearance-none bg-no-repeat ${SELECT_ARROW}`;
-/** The standard full-width <select> styling: matches `inputClass` but honours the app theme and draws its own arrow. */
+/** The staff app's full-width dropdown trigger (ThemedSelect): matches `inputClass`. */
 export const selectClass =
-  `w-full cursor-pointer appearance-none rounded-xl border border-border bg-card py-2.5 pl-3 pr-10 text-base text-card-foreground outline-none focus:ring-2 focus:ring-primary bg-no-repeat bg-[right_0.75rem_center] bg-[length:0.75rem] ${SELECT_ARROW}`;
+  "h-auto w-full rounded-xl border border-border bg-card py-2.5 pl-3 pr-3 text-base text-card-foreground";
+/** A compact dropdown trigger for filters in a toolbar row (ThemedSelect). */
+export const compactSelectClass =
+  "h-8 w-auto max-w-[12rem] gap-1 rounded-lg border border-border bg-card py-1 pl-2 pr-1.5 text-sm text-card-foreground";
 export const primaryButton =
   "inline-flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-50";
 export const ghostButton = "inline-flex items-center justify-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-semibold";

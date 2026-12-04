@@ -4,13 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { ThemedSelect } from "@/components/public/ThemedSelect";
 import { Checkbox } from "@/components/ui/checkbox";
 import { usePreviewDocument } from "@/components/public/PreviewDocumentContext";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
@@ -228,29 +222,20 @@ export default function FormSection({
 
       case "select":
         return (
-          <Select
+          <ThemedSelect
+            id={controlId}
             value={typeof value === "string" ? value : ""}
-            onValueChange={(v) => {
-              setFormData((prev) => ({ ...prev, [field.id]: v ?? "" }));
+            onChange={(v) => {
+              setFormData((prev) => ({ ...prev, [field.id]: v }));
             }}
-          >
-            <SelectTrigger
-              id={controlId}
-              className={cls(
-                "h-11 shadow-sm bg-card text-foreground border-border hover:border-border focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors",
-                !!error && "border-destructive",
-              )}
-            >
-              <SelectValue placeholder={`Select ${field.label}`} />
-            </SelectTrigger>
-            <SelectContent>
-              {(field.options ?? []).filter((o) => o.trim()).map((option) => (
-                <SelectItem key={option} value={option} className="py-2.5">
-                  {option}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            placeholder={`Select ${field.label}`}
+            invalid={!!error}
+            options={(field.options ?? []).filter((o) => o.trim()).map((option) => ({ value: option, label: option }))}
+            className={cls(
+              "h-11 shadow-sm bg-card text-foreground border-border hover:border-border focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors",
+              !!error && "border-destructive",
+            )}
+          />
         );
 
       case "date":

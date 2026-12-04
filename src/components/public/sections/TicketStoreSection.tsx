@@ -17,6 +17,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type SyntheticEvent } from "react";
 import { Check, CheckCircle2, Lock, Minus, Plus, Ticket } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ThemedSelect } from "@/components/public/ThemedSelect";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
 import { tt as t, ttf as tf, type TicketUiStringKey } from "@/lib/public/ui-strings-tickets";
 import { cn } from "@/lib/utils";
@@ -254,7 +255,7 @@ function ticketColor(value: unknown): string | null {
 }
 
 // Options keep the page's own pair: a native dropdown list does not see the section behind it.
-const field = "h-11 w-full rounded-md border border-(--tk-field-line) bg-(--tk-field) px-3 text-foreground [&_option]:bg-background [&_option]:text-foreground";
+const field = "h-11 w-full rounded-md border border-(--tk-field-line) bg-(--tk-field) px-3 text-foreground";
 
 /** The dance role as the visitor reads it (stored in English). */
 const ROLE_LABEL: Record<TicketDanceRole, TicketUiStringKey> = {
@@ -630,12 +631,11 @@ export default function TicketStoreSection(props: TicketStoreSectionProps) {
                         </div>
                         <div>
                           <label htmlFor={`${id}-role`} className="mb-1.5 block text-sm font-semibold">{t("ticketsRole", lang)}</label>
-                          <select id={`${id}-role`} className={field} value={holder.role} required
-                            aria-invalid={showProblems && !(TICKET_DANCE_ROLES as readonly string[]).includes(holder.role)}
-                            onChange={(e) => { updateHolder(index, { role: e.target.value }); }}>
-                            <option value="" disabled>{t("ticketsChooseRole", lang)}</option>
-                            {TICKET_DANCE_ROLES.map((role) => <option key={role} value={role}>{t(ROLE_LABEL[role], lang)}</option>)}
-                          </select>
+                          <ThemedSelect id={`${id}-role`} className={field} value={holder.role} required
+                            invalid={showProblems && !(TICKET_DANCE_ROLES as readonly string[]).includes(holder.role)}
+                            placeholder={t("ticketsChooseRole", lang)}
+                            options={TICKET_DANCE_ROLES.map((role) => ({ value: role, label: t(ROLE_LABEL[role], lang) }))}
+                            onChange={(role) => { updateHolder(index, { role }); }} />
                         </div>
                         {holderEmails && (
                           <div className="sm:col-span-2">

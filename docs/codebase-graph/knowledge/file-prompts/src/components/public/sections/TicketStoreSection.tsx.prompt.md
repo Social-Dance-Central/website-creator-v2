@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/TicketStoreSection.tsx",
   "purpose": "Ticket store section (Ticket store plugin, websites + apps): pass cards with price and seats left, quantities, a name/role/optional email form per ticket and buyer details; Pay posts /api/v1/tickets/:id/checkout and mounts Stripe.js embedded checkout in the page (Connect account when set), then shows the session's ticket numbers; reads ?ticket_session= after a bank redirect; Pay is off in the editor preview and without a publishable key. The section's ticket colour (ticket_email_color, shared with the email) overrides --primary/--ring/--tk-accent for its icons and Pay button; cards and fields are see-through tints so they sit on any section background. The Stripe publishable key: with Connect the one the site's server serves from Railway (STRIPE_PUBLISHABLE_KEY, via the availability call) wins over the page's; with the organizer's own Stripe the page's wins, the server's as fallback.",
   "confidence": "heuristic",
-  "reviewed_hash": "96788922c65a",
+  "reviewed_hash": "de9ab338c602",
   "symbols": {
     "TicketStoreSection": {
       "purpose": "The section (see file purpose).",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/TicketStoreSection.tsx" language="tsx" blast_radius="medium" current_hash="96788922c65a" review_status="verified">
+<file_context path="src/components/public/sections/TicketStoreSection.tsx" language="tsx" blast_radius="medium" current_hash="de9ab338c602" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -41,6 +41,7 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
+- -> src/components/public/ThemedSelect.tsx::ThemedSelect (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/lib/public/color-contrast.ts::readableTextOn (calls, medium)
 - -> src/lib/public/ticket-store.ts (calls, medium)
@@ -71,6 +72,7 @@
 - -> src/lib/public/ui-strings-tickets.ts::ttf (calls, medium)
 - -> src/lib/utils.ts::cn (calls, medium)
 - -> src/components/public/PublicLanguageContext.tsx (imports, medium)
+- -> src/components/public/ThemedSelect.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/lib/public/color-contrast.ts (imports, medium)
 - -> src/lib/public/ticket-store.ts (imports, medium)

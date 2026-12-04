@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import type { Announcement, AnnouncementInput, OrganizerApi, PushStats } from "@/lib/public/organizer-api";
 import type { PublicScheduleTeam } from "@/lib/public/schedule";
 import { AnnouncementsPanel } from "../AnnouncementsPanel";
+import { chooseThemedOption } from "@/test/themed-select";
 
 /** A fake OrganizerApi that records what the panel asked it to create, edit or delete. */
 function fakeApi(overrides: Partial<Record<keyof OrganizerApi, unknown>> = {}, seed: Announcement[] = []) {
@@ -88,7 +89,7 @@ describe("AnnouncementsPanel", () => {
     const user = userEvent.setup();
     render(<AnnouncementsPanel api={api} teams={TEAMS} />);
     await screen.findByText("7");
-    await user.selectOptions(screen.getByLabelText("Type"), "House");
+    await chooseThemedOption(user, screen.getByLabelText("Type"), "House");
     await user.click(screen.getByRole("checkbox"));
     await user.type(screen.getByPlaceholderText("Doors open at 8"), "Meet at the bar");
     await user.click(screen.getByRole("button", { name: /Send to Fuego/ }));

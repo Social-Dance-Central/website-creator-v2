@@ -19,6 +19,7 @@
 <!-- AUTO:BEGIN covers -->
 - src/components/public/sections/StoreSection.tsx
 - src/lib/public/store.ts
+- src/test/themed-select.ts
 <!-- AUTO:END covers -->
 </covers>
 

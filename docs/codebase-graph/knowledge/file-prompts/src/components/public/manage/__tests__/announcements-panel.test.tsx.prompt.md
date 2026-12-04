@@ -20,6 +20,7 @@
 - src/components/public/manage/AnnouncementsPanel.tsx
 - src/lib/public/organizer-api.ts
 - src/lib/public/schedule.ts
+- src/test/themed-select.ts
 <!-- AUTO:END covers -->
 </covers>
 

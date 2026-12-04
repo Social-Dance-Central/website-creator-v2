@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/StoreSection.tsx",
   "purpose": "Store section renderer: filterable product grid, options popup (selects, quantity, add), basket with editable quantities and one checkout link to The Role Rotation Store; basket kept per site in localStorage. Export-safe.",
   "confidence": "verified",
-  "reviewed_hash": "7cd70adbdee5",
+  "reviewed_hash": "9ab98dcde8ff",
   "symbols": {
     "BasketQuantity": {
       "purpose": "Basket quantity input with a local draft so it can be cleared while typing.",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/StoreSection.tsx" language="tsx" blast_radius="medium" current_hash="7cd70adbdee5" review_status="verified">
+<file_context path="src/components/public/sections/StoreSection.tsx" language="tsx" blast_radius="medium" current_hash="9ab98dcde8ff" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -55,6 +55,7 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
+- -> src/components/public/ThemedSelect.tsx::ThemedSelect (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/dialog.tsx::Dialog (calls, medium)
 - -> src/components/ui/dialog.tsx::DialogContent (calls, medium)
@@ -86,6 +87,7 @@
 - -> src/lib/utils.ts::cn (calls, medium)
 - -> src/components/public/app-layers.ts (imports, medium)
 - -> src/components/public/PublicLanguageContext.tsx (imports, medium)
+- -> src/components/public/ThemedSelect.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/dialog.tsx (imports, medium)
 - -> src/lib/public/store.ts (imports, medium)

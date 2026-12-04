@@ -6,7 +6,7 @@
   "path": "src/components/ui/select.tsx",
   "purpose": "Wrap @base-ui/react/select primitives into a fully styled dropdown with positioner, scroll arrows, and item-check indicator; marked 'use client'.",
   "confidence": "verified",
-  "reviewed_hash": "0ac8c7db285e",
+  "reviewed_hash": "3db347072e89",
   "symbols": {
     "Select": {
       "purpose": "Root re-export of SelectPrimitive.Root (no wrapper).",
@@ -55,7 +55,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/select.tsx" language="tsx" blast_radius="high" current_hash="0ac8c7db285e" review_status="verified">
+<file_context path="src/components/ui/select.tsx" language="tsx" blast_radius="high" current_hash="3db347072e89" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -126,8 +126,8 @@
 - <- src/components/editor/shared/DividerSelector.tsx::DividerSelector (calls, medium)
 - <- src/components/editor/shared/LinkTargetField.tsx::LinkTargetField (calls, medium)
 - <- src/components/editor/shared/SectionBackgroundEditor.tsx::SectionBackgroundEditor (calls, medium)
-- <- src/components/public/sections/FormSection.tsx::FormSection (calls, medium)
 - <- src/components/public/sections/schedule/ScheduleFilterBar.tsx::FilterSelect (calls, medium)
+- <- src/components/public/ThemedSelect.tsx::ThemedSelect (calls, medium)
 - <- src/components/editor/LivePreview.tsx (imports, medium)
 - …and 35 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->

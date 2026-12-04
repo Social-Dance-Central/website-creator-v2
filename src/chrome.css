@@ -28,6 +28,11 @@
    * is a POSITION marker only (4 placements). Shine + Emotion appear at full strength
    * ONLY inside the gradient and the 8% open-card highlight — never as standalone UI.
    * No violet, no plum. There is deliberately no `select` colour. */
+  /* The preview (and any embed) keeps the default scheme even in dark chrome: an
+     iframe whose element scheme differs from its document's gets an opaque backdrop. */
+  [data-editor] iframe {
+    color-scheme: normal;
+  }
   [data-editor] {
     /* Clarity matting + warm off-white neutrals (turn 21c). */
     --chrome-bg: #F5F1EE;
@@ -156,6 +161,9 @@
   html.editor-chrome-dark [data-slot="dialog-content"],
   html.editor-chrome-dark [data-slot="alert-dialog-content"],
   html.editor-chrome-dark [data-slot="sheet-content"] {
+    /* Native pickers (date/time inputs, selects, scrollbars) are drawn by the browser
+       and only follow `color-scheme`: without it they stayed light in dark chrome. */
+    color-scheme: dark;
     --chrome-bg: #141414;
     --chrome-surface: #1F1F1F;
     /* Four-step neutral ramp (turn 33) — well #1A1A1A → card #1F1F1F →
