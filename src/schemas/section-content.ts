@@ -552,6 +552,8 @@ export const ticketStoreContentSchema = z.object({
   ticket_email_reply_to: z.string().optional(),
   /** #rrggbb: the ticket colour: the section's icons and Pay button, and the email's pass bands and highlights; unset = the site's main colour. */
   ticket_email_color: z.string().optional(),
+  /** #rrggbb of the fields in Stripe's payment form; unset = automatic (the colour behind the form, tinted like the section's fields). */
+  ticket_form_field_color: z.string().optional(),
   /** The band behind the email's logo: a card background (`card_*` shape, no video); unset = the
    *  theme default (the site's background), or solid when only the older `ticket_email_logo_bg` is set. */
   ticket_email_logo_background_type: z.enum(["default", "transparent", "solid", "gradient", "image"]).optional(),

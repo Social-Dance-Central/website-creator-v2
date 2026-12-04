@@ -445,19 +445,32 @@ function mixHex(a: string, b: string, amount: number): string {
  * theme's `--background` alone: a section with its own image (a red photo on a green theme)
  * would get fields in a colour nobody sees. The fields take the section's see-through tints
  * (card 7% + field 10% of the text colour) mixed onto that, since Stripe takes opaque colours
- * only. Light text = Stripe's night theme. Colours are resolved CSS colours.
+ * only. Light text = Stripe's night theme. `fieldOverride` (the section's "Payment form fields"
+ * colour) replaces all that: the fields take it exactly and the theme follows it. Colours are
+ * resolved CSS colours.
  */
-export function checkoutFormAppearance(colors: { background: string | null; text: string; primary: string; danger: string }, fontStack: string): { appearance: CheckoutAppearance; fonts: { cssSrc: string }[] } {
+export function checkoutFormAppearance(colors: { background: string | null; text: string; primary: string; danger: string }, fontStack: string, fieldOverride?: string | null): { appearance: CheckoutAppearance; fonts: { cssSrc: string }[] } {
   const visible = colors.background ? cssColorToHex(colors.background) : null;
   const text = cssColorToHex(colors.text);
   const primary = cssColorToHex(colors.primary);
   const danger = cssColorToHex(colors.danger);
   const font = webFontFamily(fontStack);
-  const lightText = text ? !isDark(text) : visible ? isDark(visible) : false;
-  const base = visible ?? (lightText ? "#141414" : "#ffffff");
-  const field = text ? mixHex(mixHex(base, text, 0.07), text, 0.1) : base;
+  const override = fieldOverride && /^#[0-9a-f]{6}$/i.test(fieldOverride.trim()) ? fieldOverride.trim().toLowerCase() : fieldOverride ? cssColorToHex(fieldOverride) : null;
+  let lightText = text ? !isDark(text) : visible ? isDark(visible) : false;
+  let colorText = text;
+  let field: string;
+  if (override) {
+    // The section's own field colour, exactly: the theme and the text follow it, so the text
+    // stays readable (the page's text colour when it reads on it, else white or near-black).
+    field = override;
+    lightText = isDark(override);
+    if (!colorText || isDark(colorText) !== !lightText) colorText = lightText ? "#fafafa" : "#1a1a1a";
+  } else {
+    const base = visible ?? (lightText ? "#141414" : "#ffffff");
+    field = text ? mixHex(mixHex(base, text, 0.07), text, 0.1) : base;
+  }
   const variables: Record<string, string> = { borderRadius: "8px", fontSizeBase: "16px", colorBackground: field };
-  if (text) variables.colorText = text;
+  if (colorText) variables.colorText = colorText;
   if (primary) variables.colorPrimary = primary;
   if (danger) variables.colorDanger = danger;
   if (font) variables.fontFamily = `"${font}", system-ui, sans-serif`;

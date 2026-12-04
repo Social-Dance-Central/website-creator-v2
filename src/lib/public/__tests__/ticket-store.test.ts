@@ -174,6 +174,24 @@ describe("checkout form appearance", () => {
   });
 });
 
+describe("payment form field colour chosen in the section", () => {
+  const colors = { background: null, text: "rgb(250, 250, 250)", primary: "", danger: "" };
+
+  it("takes the chosen colour exactly, with Stripe's theme and the text following it", () => {
+    expect(checkoutFormAppearance(colors, "", "#3a0d14").appearance)
+      .toMatchObject({ theme: "night", variables: { colorBackground: "#3a0d14", colorText: "#fafafa" } });
+    // A light field under the page's light text: dark text, light theme (still readable).
+    expect(checkoutFormAppearance(colors, "", "#f5f0e6").appearance)
+      .toMatchObject({ theme: "stripe", variables: { colorBackground: "#f5f0e6", colorText: "#1a1a1a" } });
+  });
+
+  it("stays automatic without a valid colour", () => {
+    const auto = checkoutFormAppearance(colors, "").appearance.variables;
+    expect(checkoutFormAppearance(colors, "", "red; x").appearance.variables).toEqual(auto);
+    expect(checkoutFormAppearance(colors, "", null).appearance.variables).toEqual(auto);
+  });
+});
+
 describe("consent boxes", () => {
   const buyer = { name: "Bea", email: "bea@fest.test" };
   const holders = [{ pass: "full", name: "Bea", role: "Follower" as const, email: "" }];

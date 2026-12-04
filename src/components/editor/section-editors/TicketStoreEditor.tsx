@@ -543,6 +543,16 @@ export default function TicketStoreEditor({ sectionId, content, onContentChange,
               size="md"
             />
           </FieldRow>
+          <FieldRow label="Payment form fields" help="The fields and payment choices in Stripe's payment form. Stripe can't make them see-through, so pick a color that sits well on the section's background (e.g. a dark tone of its photo). Empty: automatic, from the color behind the form.">
+            <ColorField
+              value={str(content.ticket_form_field_color) || undefined}
+              defaultValue="#393939"
+              onChange={(v) => { onContentChange({ ticket_form_field_color: v || undefined }); }}
+              allowUnset
+              placeholder="Automatic"
+              size="md"
+            />
+          </FieldRow>
           <ImageUpload
             label="Email logo"
             value={str(content.ticket_email_logo)}

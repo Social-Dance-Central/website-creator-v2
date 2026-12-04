@@ -398,6 +398,18 @@ describe("TicketStoreSection", () => {
     }
   });
 
+  it("gives Stripe's form fields the section's own field colour when one is chosen", async () => {
+    fakeServer({ checkout: json({ clientSecret: "cs_test_abc_secret_xyz", ui: "form" }) });
+    type FormOptions = { appearance?: { theme?: string; variables?: Record<string, string> } };
+    const init = vi.fn<(options: FormOptions) => unknown>(() => ({ createForm: () => ({ mount: vi.fn(), destroy: vi.fn() }) }));
+    (window as unknown as { Stripe?: unknown }).Stripe = vi.fn(() => ({ createEmbeddedCheckoutPage: vi.fn(), initCheckoutFormSdk: init }));
+    renderStore({ askHolderEmail: false, fieldColor: "#3A0D14" });
+    await fillOneTicket();
+    await userEvent.click(screen.getByRole("button", { name: "Pay €150.00" }));
+    await waitFor(() => { expect(init).toHaveBeenCalled(); });
+    expect(init.mock.calls[0]?.[0].appearance).toMatchObject({ theme: "night", variables: { colorBackground: "#3a0d14" } });
+  });
+
   it("goes back to the order with an error when Stripe's form can't be mounted", async () => {
     fakeServer({ checkout: json({ clientSecret: "cs_test_abc_secret_xyz", ui: "form" }) });
     const destroy = vi.fn();
