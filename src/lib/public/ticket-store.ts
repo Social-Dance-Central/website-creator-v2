@@ -110,13 +110,16 @@ export function holdersFor(quantities: Readonly<Record<string, number>>, passes:
   return out;
 }
 
-export type TicketOrderProblem = "no_tickets" | "too_many" | "buyer_name" | "buyer_email" | "holder_name" | "role" | "holder_email";
+export type TicketOrderProblem = "no_tickets" | "too_many" | "buyer_name" | "buyer_email" | "holder_name" | "role" | "holder_email" | "terms" | "non_refundable";
+
+/** The boxes a store asks the buyer to tick before paying, and what the buyer ticked. */
+export interface TicketConsentDraft { terms: boolean; nonRefundable: boolean }
 
 /** What still keeps the order from going to payment (the server checks the same again). */
 export function orderProblem(
   buyer: TicketBuyerDraft,
   holders: readonly TicketHolderDraft[],
-  options: { askHolderEmail: boolean; max: number },
+  options: { askHolderEmail: boolean; max: number; asked?: TicketConsentDraft; accepted?: TicketConsentDraft },
 ): TicketOrderProblem | null {
   if (!holders.length) return "no_tickets";
   if (holders.length > options.max) return "too_many";
@@ -127,6 +130,8 @@ export function orderProblem(
   }
   if (!buyer.name.trim()) return "buyer_name";
   if (!EMAIL_RE.test(buyer.email.trim())) return "buyer_email";
+  if (options.asked?.terms && !options.accepted?.terms) return "terms";
+  if (options.asked?.nonRefundable && !options.accepted?.nonRefundable) return "non_refundable";
   return null;
 }
 
@@ -183,7 +188,7 @@ export function orderAmounts(holders: readonly TicketHolderDraft[], passes: read
 }
 
 /** The checkout request body server.js expects (names and roles only; prices come from the server). */
-export function checkoutBody(buyer: TicketBuyerDraft, holders: readonly TicketHolderDraft[], returnPath: string, language?: string, promo?: string) {
+export function checkoutBody(buyer: TicketBuyerDraft, holders: readonly TicketHolderDraft[], returnPath: string, language?: string, promo?: string, accepted?: TicketConsentDraft) {
   return {
     buyer: { name: buyer.name.trim(), email: buyer.email.trim() },
     tickets: holders.map((h) => ({ pass: h.pass, name: h.name.trim(), role: h.role, email: h.email.trim() })),
@@ -191,7 +196,20 @@ export function checkoutBody(buyer: TicketBuyerDraft, holders: readonly TicketHo
     // The page language the buyer sees: their ticket emails' language.
     ...(language ? { language } : {}),
     ...(promo ? { promo } : {}),
+    // The boxes ticked (server.js checks the ones its store asks for, and records them).
+    ...(accepted && (accepted.terms || accepted.nonRefundable) ? { accept: { terms: accepted.terms, nonRefundable: accepted.nonRefundable } } : {}),
   };
+}
+
+/**
+ * A consent box's link as the page may use it: an https URL or a path on the site; anything
+ * else (javascript:, //host, quotes) = no link. Mirrors server/shared/ticket-store.ts consentLink.
+ */
+export function consentHref(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const v = value.trim();
+  if (/^https:\/\/[^\s"'<>()\\]{1,2000}$/.test(v)) return v;
+  return /^\/(?!\/)[^\s"'<>()\\]{0,300}$/.test(v) ? v : null;
 }
 
 // ── The site's server ────────────────────────────────────────────────────────

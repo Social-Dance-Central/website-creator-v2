@@ -599,6 +599,10 @@ export function SectionRenderer({
             currency={readRaw(c, "ticket_currency")}
             maxTickets={readRaw(c, "ticket_max_tickets")}
             askHolderEmail={readRaw(c, "ticket_ask_holder_email") === true}
+            terms={readRaw(c, "ticket_terms") === true}
+            termsUrl={readRaw(c, "ticket_terms_url")}
+            nonRefundable={readRaw(c, "ticket_non_refundable") === true}
+            nonRefundableUrl={readRaw(c, "ticket_non_refundable_url")}
             passFees={readRaw(c, "ticket_pass_fees")}
             feePercent={readRaw(c, "ticket_booking_fee_percent")}
             feeFixed={readRaw(c, "ticket_booking_fee_fixed")}

@@ -5,6 +5,7 @@ import {
   TICKET_ORDER_MAX,
   TICKET_STRIPE_JS_URL,
   checkoutBody,
+  consentHref,
   formatTicketNumber,
   formatTicketPrice,
   holdersFor,
@@ -156,5 +157,35 @@ describe("checkout form appearance", () => {
     const light = checkoutFormAppearance({ background: "rgb(255, 255, 255)", text: "", primary: "", danger: "" }, "system-ui");
     expect(light.appearance.theme).toBe("stripe");
     expect(light.fonts).toEqual([]);
+  });
+});
+
+describe("consent boxes", () => {
+  const buyer = { name: "Bea", email: "bea@fest.test" };
+  const holders = [{ pass: "full", name: "Bea", role: "Follower" as const, email: "" }];
+  const asked = { terms: true, nonRefundable: true };
+
+  it("keeps the order from payment until every asked box is ticked, after the other fields", () => {
+    const base = { askHolderEmail: false, max: 4, asked };
+    expect(orderProblem({ name: "", email: "" }, holders, { ...base, accepted: { terms: false, nonRefundable: false } })).toBe("buyer_name");
+    expect(orderProblem(buyer, holders, { ...base, accepted: { terms: false, nonRefundable: false } })).toBe("terms");
+    expect(orderProblem(buyer, holders, { ...base, accepted: { terms: true, nonRefundable: false } })).toBe("non_refundable");
+    expect(orderProblem(buyer, holders, { ...base, accepted: { terms: true, nonRefundable: true } })).toBeNull();
+    // Nothing asked: nothing to tick.
+    expect(orderProblem(buyer, holders, { askHolderEmail: false, max: 4 })).toBeNull();
+  });
+
+  it("sends what was ticked, and nothing when nothing was", () => {
+    expect(checkoutBody(buyer, holders, "/t", "en", undefined, { terms: true, nonRefundable: true }).accept).toEqual({ terms: true, nonRefundable: true });
+    expect(checkoutBody(buyer, holders, "/t", "en", undefined, { terms: false, nonRefundable: false })).not.toHaveProperty("accept");
+    expect(checkoutBody(buyer, holders, "/t")).not.toHaveProperty("accept");
+  });
+
+  it("links only to an https page or a page of the site", () => {
+    expect(consentHref("https://fest.test/terms")).toBe("https://fest.test/terms");
+    expect(consentHref("/legal/refunds")).toBe("/legal/refunds");
+    for (const bad of ["javascript:alert(1)", "//evil.test", "http://fest.test", "data:text/html,x", "/a b", 42, undefined]) {
+      expect(consentHref(bad)).toBeNull();
+    }
   });
 });

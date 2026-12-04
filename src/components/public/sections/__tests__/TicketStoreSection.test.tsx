@@ -315,6 +315,44 @@ describe("TicketStoreSection", () => {
     expect(screen.getByRole("button", { name: "Pay €150.00" })).toBeEnabled();
   });
 
+  it("asks the terms and non-refundable boxes before paying, linked in a new tab, and sends them", async () => {
+    const calls = fakeServer();
+    const stripe = fakeStripe();
+    renderStore({ askHolderEmail: false, terms: true, termsUrl: "/legal/terms", nonRefundable: true, nonRefundableUrl: "javascript:alert(1)" });
+    await fillOneTicket();
+    const terms = screen.getByRole("link", { name: "terms and conditions" });
+    expect(terms).toHaveAttribute("href", "/legal/terms");
+    expect(terms).toHaveAttribute("target", "_blank");
+    expect(terms).toHaveAttribute("rel", "noopener noreferrer");
+    // An unsafe link is dropped: the words stay, without a link.
+    expect(screen.getByText(/Tickets are non-refundable, only/)).toHaveTextContent("Tickets are non-refundable, only transferable.");
+    expect(screen.queryByRole("link", { name: "transferable" })).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Pay €150.00" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Accept the terms and conditions to continue.");
+    expect(screen.getByRole("checkbox", { name: /I accept the/ })).toHaveAttribute("aria-invalid", "true");
+    expect(calls.checkout).toEqual([]);
+
+    await userEvent.click(screen.getByRole("checkbox", { name: /I accept the/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Pay €150.00" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Confirm that tickets are non-refundable to continue.");
+    expect(calls.checkout).toEqual([]);
+
+    await userEvent.click(screen.getByRole("checkbox", { name: /non-refundable/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Pay €150.00" }));
+    await waitFor(() => { expect(stripe.mount).toHaveBeenCalled(); });
+    expect(calls.checkout[0]).toMatchObject({ accept: { terms: true, nonRefundable: true } });
+  });
+
+  it("shows no boxes when the store asks none, and says which one when the server asks for it", async () => {
+    fakeServer({ checkout: json({ error: "non_refundable" }, 400) });
+    renderStore({ askHolderEmail: false });
+    await fillOneTicket();
+    expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Pay €150.00" }));
+    expect(await screen.findByText("Confirm that tickets are non-refundable to continue.")).toBeInTheDocument();
+  });
+
   it("opens Stripe on the connected account with Connect", async () => {
     fakeServer();
     const stripe = fakeStripe();

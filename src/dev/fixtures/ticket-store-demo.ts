@@ -1,7 +1,7 @@
 /**
  * @file ticket-store-demo.ts
  * @description Dev harness `?tickets=1` (/dev/editor): a Ticket store section with three passes
- * (one with seats, one sold out) and the Ticket store plugin on, with a made-up publishable key
+ * (one with seats, one sold out), both consent boxes (terms, non-refundable) and the Ticket store plugin on, with a made-up publishable key
  * and Turso database address so Admin → Ticket store shows a configured site. The editor
  * preview never opens a payment ("Payments open on the published site"). Dev-only.
  */
@@ -40,6 +40,10 @@ export function buildTicketStoreSection(): Section | null {
       ticket_roles: ["Leader", "Follower", "Both"],
       ticket_ask_holder_email: true,
       ticket_max_tickets: 6,
+      ticket_terms: true,
+      ticket_terms_url: "/legal/terms",
+      ticket_non_refundable: true,
+      ticket_non_refundable_url: "/legal/refunds",
       ticket_email_subject: "Your tickets for {{event}}",
     },
   } as unknown as Section;

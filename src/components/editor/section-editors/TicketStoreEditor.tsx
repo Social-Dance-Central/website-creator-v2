@@ -392,6 +392,32 @@ export default function TicketStoreEditor({ sectionId, content, onContentChange,
           />
 
           <ChromeSwitchRow
+            label="Ask to accept the terms"
+            help="A box buyers must tick before paying: “I accept the terms and conditions.” The site records it with the order and on the Stripe payment."
+            checked={content.ticket_terms === true}
+            onChange={(checked) => { onContentChange({ ticket_terms: checked || undefined }); }}
+          />
+          {content.ticket_terms === true && (
+            <FieldRow label="Terms page" help="The page “terms and conditions” links to: a full https:// address or a page of this site (/legal/terms). Opens in a new tab. Empty: no link.">
+              <Input value={str(content.ticket_terms_url)} placeholder="/legal/terms" aria-label="Terms page"
+                onChange={(e) => { onContentChange({ ticket_terms_url: e.target.value || undefined }); }} />
+            </FieldRow>
+          )}
+
+          <ChromeSwitchRow
+            label="Non-refundable notice"
+            help="A box buyers must tick before paying: “Tickets are non-refundable, only transferable.” Recorded with the order and on the Stripe payment."
+            checked={content.ticket_non_refundable === true}
+            onChange={(checked) => { onContentChange({ ticket_non_refundable: checked || undefined }); }}
+          />
+          {content.ticket_non_refundable === true && (
+            <FieldRow label="Transfer policy page" help="The page “transferable” links to (how to pass a ticket to someone else): https:// or a page of this site. Empty: no link.">
+              <Input value={str(content.ticket_non_refundable_url)} placeholder="/legal/refunds" aria-label="Transfer policy page"
+                onChange={(e) => { onContentChange({ ticket_non_refundable_url: e.target.value || undefined }); }} />
+            </FieldRow>
+          )}
+
+          <ChromeSwitchRow
             label="Pass fees on to buyers"
             help="Buyers pay a booking fee on each paid ticket, so the organizer receives the full ticket price. Recommended: Stripe's European card fee + €0.50 per ticket, grossed up (Stripe also takes its percent of the fee)."
             checked={content.ticket_pass_fees === true}

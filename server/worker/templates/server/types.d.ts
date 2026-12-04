@@ -361,6 +361,14 @@ export interface TicketStoreConfig {
   email?: TicketEmailTemplate;
   /** The fallback Stripe payment page's branding (the checkout opens Stripe's payment form first). */
   checkout?: TicketCheckoutLook;
+  /** Boxes the buyer must tick before paying; each with its page's link when set. */
+  consents?: TicketConsents;
+}
+
+/** server/shared/ticket-store.ts `TicketConsents`: "terms" = accept the terms; "nonRefundable" = tickets are non-refundable, only transferable. */
+export interface TicketConsents {
+  terms?: { url?: string };
+  nonRefundable?: { url?: string };
 }
 
 /** server/shared/ticket-store.ts `TicketCheckoutLook`: what paints Stripe's payment page when it is the fallback. */

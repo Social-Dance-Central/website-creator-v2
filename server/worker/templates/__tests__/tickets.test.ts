@@ -18,6 +18,7 @@ type Json = Record<string, unknown>;
 interface Store {
   storeId: string;
   checkout?: { button?: string; font?: string };
+  consents?: { terms?: { url?: string }; nonRefundable?: { url?: string } };
   title?: string;
   siteName?: string;
   currency: string;
@@ -245,7 +246,7 @@ describe("ticket store: order validation", () => {
   it("builds the items from the baked passes, never the browser's prices", () => {
     const parsed = block.parseTicketOrder(store, { ...order, tickets: [{ ...order.tickets[0], price: 1 }] });
     expect(parsed).toEqual({
-      ok: true, buyerName: "Bea Buyer", buyerEmail: "bea@fest.test", amount: 15000, fees: 0, language: "", promo: null,
+      ok: true, buyerName: "Bea Buyer", buyerEmail: "bea@fest.test", amount: 15000, fees: 0, language: "", promo: null, consents: [],
       items: [{ pass_id: "full", pass_name: "Full pass", pass_kind: "Full", unit_amount: 15000, discount: 0, holder_name: "Bea Buyer", holder_email: null, dance_role: "Follower" }],
     });
   });
@@ -422,6 +423,32 @@ describe("ticket store: checkout", () => {
     expect(block.ticketApplicationFee(connectStore, 10000, 1)).toBe(300);
     expect(block.ticketApplicationFee(connectStore, 10000, 3)).toBe(400);
     expect(block.ticketApplicationFee(connectStore, 20, 1)).toBe(20);
+  });
+
+  it("refuses an order without the boxes its store asks for; records the ticked ones with the order and on Stripe", async () => {
+    const asking = { ...store, consents: { terms: { url: "/legal/terms" }, nonRefundable: {} } };
+    expect(block.parseTicketOrder(asking, order)).toEqual({ ok: false, error: "terms" });
+    expect(block.parseTicketOrder(asking, { ...order, accept: { terms: "yes", nonRefundable: true } })).toEqual({ ok: false, error: "terms" });
+    expect(block.parseTicketOrder(asking, { ...order, accept: { terms: true } })).toEqual({ ok: false, error: "non_refundable" });
+    // A store that asks nothing ignores what the page sends.
+    expect(block.parseTicketOrder(store, order)).toMatchObject({ ok: true, consents: [] });
+
+    const w = fakeWorld();
+    const refused = await block.startTicketCheckout(asking, order, "https://fest.test/t", w.deps);
+    expect(refused).toEqual({ status: 400, body: { error: "terms" } });
+    expect(w.calls.filter((c) => c.url === "https://api.stripe.com/v1/checkout/sessions")).toHaveLength(0);
+
+    const out = await block.startTicketCheckout(asking, { ...order, accept: { terms: true, nonRefundable: true } }, "https://fest.test/t", w.deps);
+    expect(out.status).toBe(200);
+    expect(w.rows("SELECT kind, document_url, accepted_at FROM ticket_order_consents ORDER BY kind")).toEqual([
+      { kind: "non_refundable", document_url: null, accepted_at: NOW },
+      { kind: "terms", document_url: "/legal/terms", accepted_at: NOW },
+    ]);
+    const body = w.calls.find((c) => c.url === "https://api.stripe.com/v1/checkout/sessions")?.body ?? "";
+    for (const key of ["metadata%5Bterms_accepted%5D=yes", "metadata%5Bnon_refundable_accepted%5D=yes",
+      "payment_intent_data%5Bmetadata%5D%5Bterms_accepted%5D=yes", "payment_intent_data%5Bmetadata%5D%5Bnon_refundable_accepted%5D=yes"]) {
+      expect(body).toContain(key);
+    }
   });
 
   it("stores the pending order in the site's database, then opens and attaches the session", async () => {

@@ -533,6 +533,12 @@ export const ticketStoreContentSchema = z.object({
   ticket_passes: z.array(ticketPassSchema).optional(),
   ticket_roles: z.array(z.string()).optional(),
   ticket_ask_holder_email: z.boolean().optional(),
+  /** "I accept the terms and conditions" box before paying; `ticket_terms_url` = the terms page (https or a site path). */
+  ticket_terms: z.boolean().optional(),
+  ticket_terms_url: z.string().optional(),
+  /** "Tickets are non-refundable, only transferable" box before paying; the URL = the transfer/refund policy page. */
+  ticket_non_refundable: z.boolean().optional(),
+  ticket_non_refundable_url: z.string().optional(),
   ticket_max_tickets: z.number().optional(),
   /** "Pass fees on to buyers": each paid ticket adds a booking fee of percent + fixed (cents). */
   ticket_pass_fees: z.boolean().optional(),
