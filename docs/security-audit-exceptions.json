@@ -38,5 +38,15 @@
     "expires": "2027-01-31T00:00:00Z",
     "reason": "Production i18next is 26.4.2 (patched; `npm audit --omit=dev` is clean of this advisory). The vulnerable copy is i18next 24.2.3 nested under the i18next-parser devDependency, which pins an older i18next and has no patched release in range. i18next-parser runs only as `npm run i18n:extract` over the repository's own source files at build time (deepExtend over fixed translation keys), never on user input or at runtime. Re-check for a bumped i18next-parser before expiry.",
     "owner": "Repository maintainers"
+  },
+  {
+    "advisory": "https://github.com/advisories/GHSA-c6wh-w8c3-cv3g",
+    "package": "glob",
+    "range": "<=14.0.5",
+    "directory": ".",
+    "severity": "moderate",
+    "expires": "2027-01-31T00:00:00Z",
+    "reason": "No patched glob release inside the dependents' ranges (fix is glob 14.0.6+; rimraf 5 pins glob ^10 and rimraf 3 pins ^7, both under i18next-parser -> broccoli-plugin, still present in i18next-parser 9.4.0). The advisory is an absolute `ignore` pattern bypassed when the root/cwd path contains braces; the remaining copies (glob 10.5.0, 7.2.3) only run in the devDependency i18next-parser (`npm run i18n:extract`) and rimraf cleanup on repository paths, never on request data. The @sentry/bundler-plugins copy is overridden to the patched 14.0.7 and `npm audit --omit=dev` is clean. Re-check for a bumped i18next-parser before expiry.",
+    "owner": "Repository maintainers"
   }
 ]
