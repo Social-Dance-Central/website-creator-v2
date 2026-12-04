@@ -97,7 +97,9 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/notifications/TicketImport.tsx::TicketImport (calls, medium)
+- <- src/lib/editor/ticket-free-passes.ts::freePassesFromCsv (calls, medium)
 - <- src/components/editor/panels/notifications/TicketImport.tsx (imports, medium)
+- <- src/lib/editor/ticket-free-passes.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

@@ -92,10 +92,12 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/editor/section-editors/TicketFreePasses.tsx::TicketFreePasses (calls, medium)
 - <- src/components/public/sections/TicketStoreSection.tsx::openCheckoutForm (calls, medium)
 - <- src/components/public/sections/TicketStoreSection.tsx::TicketStoreSection (calls, medium)
 - <- src/lib/editor/ticket-door-list.ts::doorListCsv (calls, medium)
 - <- src/lib/editor/ticket-door-list.ts::doorListPrintHtml (calls, medium)
+- <- src/components/editor/section-editors/TicketFreePasses.tsx (imports, medium)
 - <- src/components/public/sections/TicketStoreSection.tsx (imports, medium)
 - <- src/lib/editor/ticket-door-list.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->

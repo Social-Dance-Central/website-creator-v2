@@ -556,8 +556,98 @@ const TICKET_SCHEMA = [
   "CREATE TABLE IF NOT EXISTS ticket_order_promos (order_id TEXT PRIMARY KEY REFERENCES ticket_orders (id), code TEXT NOT NULL, discount INTEGER NOT NULL)",
   "CREATE INDEX IF NOT EXISTS ticket_order_promos_code_idx ON ticket_order_promos (code)",
   "INSERT OR IGNORE INTO ticket_schema (version) VALUES (2)",
+  // v4: free passes (given from the editor): their orders, so they never take a pass's seats.
+  "CREATE TABLE IF NOT EXISTS ticket_free_passes (order_id TEXT PRIMARY KEY REFERENCES ticket_orders (id), created_at INTEGER NOT NULL)",
   "INSERT OR IGNORE INTO ticket_schema (version) VALUES (3)",
+  "INSERT OR IGNORE INTO ticket_schema (version) VALUES (4)",
 ];
+
+// ── Free passes ─────────────────────────────────────────────────────────────
+
+/**
+ * One free pass as the editor sends it: a pass of the store (any, sold out or not: free passes
+ * don't take seats), the person's name and email (the ticket is emailed) and dance role.
+ */
+function parseTicketFreePass(store, input) {
+  const v = input && typeof input === "object" ? /** @type {Record<string, unknown>} */ (input) : {};
+  const pass = (store.passes || []).find(function (p) { return p.id === v.pass; });
+  if (!pass) return { ok: false, error: "unknown_pass" };
+  const name = ticketText(v.name, 120);
+  if (!name) return { ok: false, error: "holder_name" };
+  const email = ticketEmail(v.email);
+  if (!email) return { ok: false, error: "holder_email" };
+  const role = typeof v.role === "string" ? v.role : "";
+  if (TICKET_DANCE_ROLES.indexOf(role) === -1) return { ok: false, error: "role" };
+  return { ok: true, pass: pass, name: name, email: email, role: role };
+}
+
+/**
+ * Give one free pass: a paid order of 0 with its one ticket (a fresh number; a collision
+ * retries), marked free so it takes no seat, then its ticket email (sent once). The email goes
+ * in `language` when given. Returns the ticket number and whether the email went out.
+ */
+async function issueTicketFreePass(store, input, language, deps) {
+  const person = parseTicketFreePass(store, input);
+  if (!person.ok) return person;
+  if (!(await ensureTicketSchema(deps))) return { ok: false, error: "unavailable" };
+  const orderId = deps.uuid();
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const now = deps.now();
+    const number = newTicketNumber(deps.random);
+    const stmts = [
+      tursoStmt("INSERT INTO ticket_orders (id, store_id, status, buyer_name, buyer_email, amount_total, amount_paid, currency, expires_at, paid_at, created_at, updated_at)"
+        + " VALUES (?, ?, 'paid', ?, ?, 0, 0, ?, ?, ?, ?, ?)",
+      [orderId, store.storeId, person.name, person.email, store.currency, now, now, now, now]),
+      tursoStmt("INSERT INTO ticket_order_items (order_id, position, pass_id, pass_name, pass_kind, unit_amount, holder_name, holder_email, dance_role) VALUES (?, 0, ?, ?, ?, 0, ?, ?, ?)",
+        [orderId, person.pass.id, person.pass.name, person.pass.passKind || null, person.name, person.email, person.role]),
+      tursoStmt("INSERT INTO tickets (number, order_id, position, store_id, pass_id, pass_name, pass_kind, holder_name, holder_email, dance_role, buyer_email, created_at)"
+        + " VALUES (?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      [number, orderId, store.storeId, person.pass.id, person.pass.name, person.pass.passKind || null, person.name, person.email, person.role, person.email, now]),
+      tursoStmt("INSERT INTO ticket_free_passes (order_id, created_at) VALUES (?, ?)", [orderId, now]),
+    ];
+    if (language && TICKET_LANGUAGE_RE.test(language)) {
+      stmts.push(tursoStmt("INSERT INTO ticket_order_languages (order_id, language) VALUES (?, ?)", [orderId, language]));
+    }
+    const r = await tursoExecute(deps, stmts, true);
+    if (r.ok) {
+      const summary = await ticketOrderSummary(orderId, deps);
+      const emailed = summary ? await sendTicketEmailsOnce(store, summary, deps) : false;
+      return { ok: true, number: number, emailed: emailed };
+    }
+    if (!/UNIQUE|constraint/i.test(r.error || "")) {
+      deps.log("[tickets] could not give a free pass: " + r.error);
+      return { ok: false, error: "unavailable" };
+    }
+  }
+  return { ok: false, error: "unavailable" };
+}
+
+/** The store's free passes, newest first (the editor's list). */
+async function listTicketFreePasses(storeId, deps) {
+  if (!(await ensureTicketSchema(deps))) return null;
+  const r = await tursoExecute(deps, [tursoStmt(
+    "SELECT t.number, t.holder_name, t.holder_email, t.pass_id, t.pass_name, t.dance_role, t.status, t.created_at, o.email_sent_at"
+      + " FROM tickets t JOIN ticket_free_passes f ON f.order_id = t.order_id JOIN ticket_orders o ON o.id = t.order_id"
+      + " WHERE t.store_id = ? ORDER BY t.created_at DESC, t.number",
+    [storeId])]);
+  if (!r.ok) return null;
+  return r.results[0].rows.map(function (row) {
+    return {
+      number: String(row.number), name: String(row.holder_name), email: row.holder_email == null ? "" : String(row.holder_email),
+      passId: String(row.pass_id), passName: String(row.pass_name), role: row.dance_role == null ? "" : String(row.dance_role),
+      status: row.status === "void" ? "void" : "valid", createdAt: Number(row.created_at), emailed: row.email_sent_at != null,
+    };
+  });
+}
+
+/** Cancel a free pass (its ticket becomes void: the door refuses it). Only free passes. */
+async function voidTicketFreePass(storeId, number, deps) {
+  if (!(await ensureTicketSchema(deps))) return false;
+  const r = await tursoExecute(deps, [tursoStmt(
+    "UPDATE tickets SET status = 'void' WHERE store_id = ? AND number = ? AND status = 'valid' AND order_id IN (SELECT order_id FROM ticket_free_passes)",
+    [storeId, number])]);
+  return r.ok && r.results[0].affected === 1;
+}
 
 // ── Promo codes ─────────────────────────────────────────────────────────────
 
@@ -731,7 +821,9 @@ function ticketCapacities(store) {
 
 // Seats of one pass taken in a store (args: store, pass, store, now, pass): its valid
 // tickets plus the items of pending orders still holding seats.
-const TAKEN_SQL = "((SELECT count(*) FROM tickets WHERE store_id = ? AND pass_id = ? AND status = 'valid')"
+// Free passes are extra to capacity (owner 2026-12-03): their tickets are not counted.
+const TAKEN_SQL = "((SELECT count(*) FROM tickets WHERE store_id = ? AND pass_id = ? AND status = 'valid'"
+  + " AND order_id NOT IN (SELECT order_id FROM ticket_free_passes))"
   + " + (SELECT count(*) FROM ticket_order_items i JOIN ticket_orders o ON o.id = i.order_id"
   + " WHERE o.store_id = ? AND o.status = 'pending' AND o.expires_at > ? AND i.pass_id = ?))";
 
@@ -1028,7 +1120,10 @@ async function ticketOrderSummary(orderId, deps) {
   const r = await tursoExecute(deps, [
     tursoStmt("SELECT id, store_id, status, buyer_name, buyer_email, amount_total, amount_paid, currency, stripe_session_id, email_sent_at FROM ticket_orders WHERE id = ?", [orderId]),
     tursoStmt("SELECT number, holder_name, holder_email, pass_id, pass_name, pass_kind, dance_role, status FROM tickets WHERE order_id = ? ORDER BY position", [orderId]),
-  ].concat(withLanguage ? [tursoStmt("SELECT language FROM ticket_order_languages WHERE order_id = ?", [orderId])] : []));
+  ].concat(withLanguage ? [
+    tursoStmt("SELECT language FROM ticket_order_languages WHERE order_id = ?", [orderId]),
+    tursoStmt("SELECT 1 AS free FROM ticket_free_passes WHERE order_id = ?", [orderId]),
+  ] : []));
   if (!r.ok) return null;
   const o = r.results[0].rows[0];
   if (!o) return null;
@@ -1044,6 +1139,7 @@ async function ticketOrderSummary(orderId, deps) {
     session_id: o.stripe_session_id == null ? null : String(o.stripe_session_id),
     email_sent: o.email_sent_at != null,
     language: withLanguage && r.results[2] && r.results[2].rows[0] ? String(r.results[2].rows[0].language) : "",
+    free_pass: !!(withLanguage && r.results[3] && r.results[3].rows[0]),
     tickets: r.results[1].rows.map(function (t) {
       return /** @type {TicketSummaryTicket} */ ({
         number: String(t.number), holder_name: t.holder_name, holder_email: t.holder_email, pass_id: t.pass_id,
@@ -1210,12 +1306,14 @@ const MAIL_WORDS = {
   en: {
     subject: "Your tickets for {{event}}",
     body: "Hi {{name}},\n\nThank you for your order! Here are your tickets for {{event}}.\n\n{{tickets}}\n\nShow the QR code at the entrance. See you on the dance floor!",
+    freeBody: "Hi {{name}},\n\nYou're on the guest list! Here is your ticket for {{event}}.\n\n{{tickets}}\n\nShow the QR code at the entrance. See you on the dance floor!",
     theEvent: "the event",
     yourTicket: "Your ticket",
     tickets: function (/** @type {number} */ n) { return n === 1 ? "1 ticket" : n + " tickets"; },
     yourTickets: function (/** @type {number} */ n) { return n === 1 ? "Your ticket" : "Your " + n + " tickets"; },
     forEvent: "for",
     paid: "paid",
+    free: "free pass",
     ticket: "Ticket",
     holder: "Ticket holder",
     showQr: "Show this QR code at the entrance",
@@ -1227,12 +1325,14 @@ const MAIL_WORDS = {
   es: {
     subject: "Tus entradas para {{event}}",
     body: "Hola {{name}}:\n\n¡Gracias por tu compra! Aquí tienes tus entradas para {{event}}.\n\n{{tickets}}\n\nEnseña el código QR en la entrada. ¡Nos vemos en la pista!",
+    freeBody: "Hola {{name}}:\n\n¡Tienes una invitación! Aquí tienes tu entrada para {{event}}.\n\n{{tickets}}\n\nEnseña el código QR en la entrada. ¡Nos vemos en la pista!",
     theEvent: "el evento",
     yourTicket: "Tu entrada",
     tickets: function (/** @type {number} */ n) { return n === 1 ? "1 entrada" : n + " entradas"; },
     yourTickets: function (/** @type {number} */ n) { return n === 1 ? "Tu entrada" : "Tus " + n + " entradas"; },
     forEvent: "para",
     paid: "pagado",
+    free: "invitación",
     ticket: "Entrada",
     holder: "Titular",
     showQr: "Enseña este código QR en la entrada",
@@ -1387,7 +1487,10 @@ function renderTicketEmail(store, summary, recipientName, tickets, qr, forBuyer,
   const font = typeof email.font === "string" && /^[A-Za-z0-9 ]{1,40}$/.test(email.font) ? email.font : "";
   const heading = (font ? "'" + font + "', " : "") + "'Arial Black', Arial, sans-serif";
   const look = { accent: brand, onAccent: inkOn(brand), accentOnWhite: accentOnWhite, heading: heading, when: when, where: where, words: words };
-  const total = formatTicketAmount(summary.amount_paid == null ? summary.amount_total : summary.amount_paid, summary.currency);
+  const paid = summary.amount_paid == null ? summary.amount_total : summary.amount_paid;
+  const total = formatTicketAmount(paid, summary.currency);
+  // A free pass (given from the editor): its receipt line says so instead of "paid 0.00".
+  const free = summary.free_pass === true;
   const plain = {
     name: recipientName,
     buyer_name: summary.buyer_name,
@@ -1405,7 +1508,8 @@ function renderTicketEmail(store, summary, recipientName, tickets, qr, forBuyer,
     return "- " + (t.pass_name || "") + ": " + (t.holder_name || "") + (t.dance_role ? " (" + t.dance_role + ")" : "") + " · " + formatTicketNumber(t.number);
   }).join("\n");
 
-  const template = texts.body.trim() ? texts.body : words.body;
+  // No text of the organizer's: the built-in one (a free pass gets its own, not "thank you for your order").
+  const template = texts.body.trim() ? texts.body : free ? words.freeBody : words.body;
   const withTickets = /\{\{\s*tickets\s*\}\}/.test(template) ? template : template + "\n\n{{tickets}}";
   // HTML: escape the template's own text and every value, paragraphs from blank lines.
   const htmlValues = {};
@@ -1470,8 +1574,8 @@ function renderTicketEmail(store, summary, recipientName, tickets, qr, forBuyer,
   if (forBuyer !== false) {
     rows.push("<tr><td class=\"px\" style=\"padding:0 40px 30px;\">"
       + "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border-top:1px solid " + MAIL_LINE + ";\"><tr>"
-      + "<td align=\"left\" style=\"padding:16px 0 0;font-family:" + MAIL_BODY_FONT + ";font-size:14px;color:" + MAIL_DIM + ";\">" + escapeHtml(words.tickets(count)) + " &middot; " + escapeHtml(words.paid) + "</td>"
-      + "<td align=\"right\" style=\"padding:16px 0 0;font-family:" + heading + ";font-size:18px;font-weight:800;letter-spacing:1px;color:#FFFFFF;white-space:nowrap;\">" + escapeHtml(total) + "</td>"
+      + "<td align=\"left\" style=\"padding:16px 0 0;font-family:" + MAIL_BODY_FONT + ";font-size:14px;color:" + MAIL_DIM + ";\">" + escapeHtml(words.tickets(count)) + " &middot; " + escapeHtml(free ? words.free : words.paid) + "</td>"
+      + "<td align=\"right\" style=\"padding:16px 0 0;font-family:" + heading + ";font-size:18px;font-weight:800;letter-spacing:1px;color:#FFFFFF;white-space:nowrap;\">" + (free ? "" : escapeHtml(total)) + "</td>"
       + "</tr></table></td></tr>");
   } else {
     rows.push("<tr><td style=\"padding:0 0 26px;font-size:0;line-height:0;\">&nbsp;</td></tr>");
@@ -1513,7 +1617,7 @@ function renderTicketEmail(store, summary, recipientName, tickets, qr, forBuyer,
   const subjectTemplate = texts.subject.trim() ? texts.subject : words.subject;
   const subject = ticketText(fillTemplate(subjectTemplate, plain), 200);
   const textHead = eventName + ([when, where].filter(Boolean).length ? "\n" + [when, where].filter(Boolean).join(" · ") : "") + "\n\n";
-  const textFoot = (forBuyer !== false ? "\n\n" + words.tickets(count) + " · " + words.paid + " " + total : "")
+  const textFoot = (forBuyer !== false ? "\n\n" + words.tickets(count) + " · " + (free ? words.free : words.paid + " " + total) : "")
     + "\n\n" + words.showQrText + (siteUrl ? "\n" + siteUrl : "") + "\n" + words.poweredBy + " Social Dance Central";
   const text = textHead + fillTemplate(withTickets, Object.assign({}, plain, { tickets: cardsText })) + textFoot;
   return { subject: subject, html: html, text: text, attachments: attachments };
@@ -1523,7 +1627,9 @@ function renderTicketEmail(store, summary, recipientName, tickets, qr, forBuyer,
 async function sendTicketEmails(store, summary, deps) {
   const key = String(deps.env["RESEND_API_KEY"] || "").trim();
   if (!key) return "RESEND_API_KEY not set";
-  const from = String(deps.env["RESEND_FROM_EMAIL"] || "").trim() || "noreply@socialdancecentral.com";
+  // The store's own sender email (Ticket store settings) wins: the editor sends free passes with
+  // it too, so every ticket email of the store comes from one address.
+  const from = ticketEmail(store.email && store.email.fromEmail) || String(deps.env["RESEND_FROM_EMAIL"] || "").trim() || "noreply@socialdancecentral.com";
   const fromName = ticketText(store.email && store.email.fromName, 80).replace(/[<>"]/g, "");
   const sender = fromName && from.indexOf("<") === -1 ? "\"" + fromName + "\" <" + from + ">" : from;
   const replyTo = ticketEmail(store.email && store.email.replyTo);

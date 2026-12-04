@@ -541,6 +541,8 @@ export const ticketStoreContentSchema = z.object({
   ticket_email_subject: z.string().optional(),
   ticket_email_body: z.string().optional(),
   ticket_email_from_name: z.string().optional(),
+  /** The sender address of every ticket email (sales and free passes); unset = the site's default sender. */
+  ticket_email_from_email: z.string().optional(),
   ticket_email_reply_to: z.string().optional(),
   /** #rrggbb: the ticket colour: the section's icons and Pay button, and the email's pass bands and highlights; unset = the site's main colour. */
   ticket_email_color: z.string().optional(),

@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/shared/ticket-store.ts",
-  "purpose": "Ticket store rules shared by editor, export and published section: Stripe key/account guards, price parsing, the pinned Stripe API version + Stripe.js URL, the fixed dance roles (Leader, Follower, RoleRotation: always asked), the recommended booking fee (Stripe card fee + €0.50 per ticket), the Railway secrets list, the default email template, the fallback Stripe payment page's look (TicketCheckoutLook: #rrggbb button, a Stripe checkout font via stripeCheckoutFont; the checkout opens Stripe's payment form first) and buildTicketStoreServerConfig (the only path to a server.js TICKET_STORES entry; refuses unsellable stores). Independent of the festival app backend.",
+  "purpose": "Ticket store rules shared by editor, export and published section: Stripe key/account guards, price parsing, the pinned Stripe API version + Stripe.js URL, the fixed dance roles (Leader, Follower, RoleRotation: always asked), the recommended booking fee (Stripe card fee + €0.50 per ticket), the Railway secrets list, the default email template, and buildTicketStoreServerConfig (the only path to a server.js TICKET_STORES entry; refuses unsellable stores). Independent of the festival app backend.",
   "confidence": "heuristic",
-  "reviewed_hash": "c3cde090fd2c",
+  "reviewed_hash": "25b291e578a8",
   "symbols": {
     "buildTicketStoreServerConfig": {
       "purpose": "Section/plugin settings → the public config server.js bakes per store (passes in cents, capacity, roles, direct|connect money model + fee, email template), or the problems that keep it from selling. Never carries a secret.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/ticket-store.ts" language="ts" blast_radius="high" current_hash="c3cde090fd2c" review_status="verified">
+<file_context path="server/shared/ticket-store.ts" language="ts" blast_radius="high" current_hash="25b291e578a8" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -70,6 +70,8 @@
 - <- src/components/editor/section-editors/TicketPromoCodes.tsx::TicketPromoCodes (calls, medium)
 - <- src/components/editor/section-editors/TicketStoreEditor.tsx::PriceInput (calls, medium)
 - <- src/components/editor/section-editors/TicketStoreEditor.tsx::TicketStoreEditor (calls, medium)
+- <- server/web/routes/tickets.ts (imports, medium)
+- <- server/web/services/ticket-free-passes.ts (imports, medium)
 - <- server/web/services/turso-platform.ts (imports, medium)
 - <- server/worker/services/ticket-stores.ts (imports, medium)
 - <- server/worker/services/webapp-generator.ts (imports, medium)
@@ -77,8 +79,10 @@
 - <- server/worker/templates/ticket-email-preview.ts (imports, medium)
 - <- server/worker/templates/ticket-server-code.ts (imports, medium)
 - <- src/components/editor/panels/advanced/ticket-store-group.tsx (imports, medium)
+- <- src/components/editor/section-editors/TicketFreePasses.tsx (imports, medium)
 - <- src/components/editor/section-editors/TicketPromoCodes.tsx (imports, medium)
 - <- src/components/editor/section-editors/TicketStoreEditor.tsx (imports, medium)
+- <- src/lib/editor/ticket-free-passes.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

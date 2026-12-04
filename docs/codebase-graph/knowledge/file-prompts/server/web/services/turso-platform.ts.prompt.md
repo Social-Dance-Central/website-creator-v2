@@ -73,9 +73,12 @@
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/web/routes/tickets.ts (calls, medium)
 - <- server/web/routes/tickets.ts::onTicketDatabase (calls, medium)
+- <- server/web/services/ticket-free-passes.ts::depsFor (calls, medium)
 - <- server/web/services/ticket-promo-codes.ts::openFor (calls, medium)
 - <- server/web/routes/tickets.ts (imports, medium)
+- <- server/web/services/ticket-free-passes.ts (imports, medium)
 - <- server/web/services/ticket-promo-codes.ts (imports, medium)
+- <- server/web/services/ticket-free-passes.ts::listFreePasses (instantiates, medium)
 - <- server/web/services/ticket-promo-codes.ts::createPromoCode (instantiates, medium)
 - <- server/web/services/ticket-promo-codes.ts::listPromoCodes (instantiates, medium)
 <!-- AUTO:END depended_on_by -->

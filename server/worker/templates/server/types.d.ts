@@ -306,6 +306,8 @@ export interface TicketEmailTemplate {
   subject?: string;
   body?: string;
   fromName?: string;
+  /** The sender address (its domain verified in Resend); unset = RESEND_FROM_EMAIL or the default. */
+  fromEmail?: string;
   replyTo?: string;
   /** #rrggbb: the site's main colour (pass bands, headings). */
   accent?: string;
@@ -440,6 +442,8 @@ export interface TicketOrderSummary {
   email_sent: boolean;
   /** The language the buyer ordered in ("" = unknown: an older order). */
   language?: string;
+  /** A free pass given from the editor (its email says so). */
+  free_pass?: boolean;
   tickets: TicketSummaryTicket[];
 }
 

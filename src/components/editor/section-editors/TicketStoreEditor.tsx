@@ -19,6 +19,7 @@ import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
 import { PanelNote } from "@/components/editor/shared/PanelNote";
 import { PanelDivision } from "@/components/editor/shared/PanelDivision";
 import { TicketPromoCodes } from "./TicketPromoCodes";
+import { TicketFreePasses } from "./TicketFreePasses";
 import { CardBackgroundEditor, type CardBackgroundKeys, type CardBackgroundType } from "@/components/editor/shared/CardBackgroundEditor";
 import { useTranslation } from "react-i18next";
 import { ImageUpload } from "@/components/editor/shared/ImageUpload";
@@ -477,6 +478,9 @@ export default function TicketStoreEditor({ sectionId, content, onContentChange,
               onChange={(e) => { onContentChange({ ticket_email_body: e.target.value }); }}
             />
           </FieldRow>
+          <FieldRow label="Sender email" help="The address every ticket email comes from: purchases and free passes. Its domain must be verified for sending. Empty: noreply@socialdancecentral.com.">
+            <Input type="email" value={str(content.ticket_email_from_email)} placeholder="tickets@yourfestival.com" onChange={(e) => { onContentChange({ ticket_email_from_email: e.target.value.trim() || undefined }); }} />
+          </FieldRow>
           <FieldRow label="Sender name" help="Shown as who the email is from.">
             <Input value={str(content.ticket_email_from_name)} placeholder="Bachata Fest" onChange={(e) => { onContentChange({ ticket_email_from_name: e.target.value }); }} />
           </FieldRow>
@@ -565,6 +569,10 @@ export default function TicketStoreEditor({ sectionId, content, onContentChange,
       {/* Opened on demand: it reads the site's ticket database. */}
       <PanelDivision title={t("Promo codes")}>
         <TicketPromoCodes pageId={pageId} sectionId={sectionId} passes={passes.map((p) => ({ id: p.id, name: p.name }))} currency={currency} />
+      </PanelDivision>
+      {/* Opened on demand: it reads the site's ticket database. */}
+      <PanelDivision title={t("Free passes")}>
+        <TicketFreePasses pageId={pageId} sectionId={sectionId} passes={passes.map((p) => ({ id: p.id, name: p.name }))} content={content} page={{ ...emailPage }} />
       </PanelDivision>
       <PanelNote>Payments and the ticket database are set up by an admin in Admin → Ticket store. Publish after changing passes or prices.</PanelNote>
     </div>

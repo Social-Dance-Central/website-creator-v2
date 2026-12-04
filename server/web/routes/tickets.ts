@@ -21,12 +21,14 @@ import { z } from "zod";
 import { requireAdmin, requireAuth } from "../middleware/auth.js";
 import { authorizeOwnership } from "../middleware/authorize.js";
 import { validated } from "../middleware/validate.js";
-import { ticketDatabaseLimiter, ticketDoorListLimiter, ticketEmailPreviewLimiter, ticketPromoCodesLimiter } from "../middleware/rate-limit.js";
+import { ticketDatabaseLimiter, ticketDoorListLimiter, ticketEmailPreviewLimiter, ticketFreePassesLimiter, ticketPromoCodesLimiter } from "../middleware/rate-limit.js";
 import { jsonBody } from "../middleware/json-body.js";
 import { env } from "../config/env.js";
 import { provisionTicketDatabase, readTicketDoorList, tursoPlatformConfig, TursoPlatformError, type TursoPlatformConfig } from "../services/turso-platform.js";
 import { getLogger } from "../../shared/logger.js";
 import { changePromoCode, createPromoCode, listPromoCodes } from "../services/ticket-promo-codes.js";
+import { FREE_PASSES_PER_REQUEST, issueFreePasses, listFreePasses, voidFreePass } from "../services/ticket-free-passes.js";
+import { TICKET_DANCE_ROLES } from "../../shared/ticket-store.js";
 import { ticketStoreConfigOf } from "../../worker/services/ticket-stores.js";
 import { renderTicketEmailPreview } from "../../worker/templates/ticket-email-preview.js";
 
@@ -221,6 +223,82 @@ router.post(
       return;
     }
     res.json(renderTicketEmailPreview(built.config));
+  }),
+);
+
+// ── Free passes (owner 2026-12-03): given from the editor, extra to seats, emailed right away ──
+
+const freePassPersonSchema = z.object({
+  pass: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/),
+  name: z.string().trim().min(1).max(120),
+  email: z.email().max(320),
+  role: z.enum(TICKET_DANCE_ROLES),
+});
+const freePassIssueSchema = z.object({
+  pageId: z.guid(),
+  /** The email's page fields in the editor's language (as Preview email sends them). */
+  page: previewPageSchema,
+  section: z.object({ id: sectionIdSchema, content: z.record(z.string(), z.unknown()) }),
+  people: z.array(freePassPersonSchema).min(1).max(FREE_PASSES_PER_REQUEST),
+});
+const freePassListSchema = z.object({ pageId: z.guid(), sectionId: sectionIdSchema });
+const freePassVoidSchema = z.object({ pageId: z.guid(), sectionId: sectionIdSchema, number: z.string().regex(/^[0-9A-HJKMNP-TV-Z]{10}$/) });
+
+router.post(
+  "/tickets/free-passes",
+  requireAuth,
+  ticketFreePassesLimiter,
+  jsonBody(),
+  authorizeOwnership,
+  validated(freePassIssueSchema, async (req, res) => {
+    const { pageId, page, section, people } = req.body;
+    const { language, ...fields } = page;
+    // The store as the site holds it (its passes, email texts and look), in the editor's language.
+    const built = ticketStoreConfigOf(
+      { id: section.id, content: section.content },
+      { ...fields, default_language: language ?? "en", ticket_stripe_mode: "direct" },
+    );
+    if (!built.ok) {
+      res.status(422).json({ error: "Add at least one pass with a name and a price first.", problems: built.problems });
+      return;
+    }
+    await onTicketDatabase(res, pageId, async (config) => {
+      const results = await issueFreePasses(pageId, built.config, people, language ?? "", config, { RESEND_API_KEY: env.RESEND_API_KEY });
+      getLogger().info({ pageId, sectionId: section.id, userId: req.user?.id, given: results.filter((r) => r.ok).length }, "ticket free passes given");
+      res.json({ results });
+    });
+  }),
+);
+
+router.post(
+  "/tickets/free-passes/list",
+  requireAuth,
+  ticketFreePassesLimiter,
+  jsonBody(),
+  authorizeOwnership,
+  validated(freePassListSchema, async (req, res) => {
+    await onTicketDatabase(res, req.body.pageId, async (config) => {
+      res.json({ passes: await listFreePasses(req.body.pageId, req.body.sectionId, config) });
+    });
+  }),
+);
+
+router.post(
+  "/tickets/free-passes/void",
+  requireAuth,
+  ticketFreePassesLimiter,
+  jsonBody(),
+  authorizeOwnership,
+  validated(freePassVoidSchema, async (req, res) => {
+    const { pageId, sectionId, number } = req.body;
+    await onTicketDatabase(res, pageId, async (config) => {
+      if (!(await voidFreePass(pageId, sectionId, number, config))) {
+        res.status(404).json({ error: "This free pass is already cancelled or doesn't exist." });
+        return;
+      }
+      getLogger().info({ pageId, sectionId, userId: req.user?.id }, "ticket free pass cancelled");
+      res.json({ ok: true });
+    });
   }),
 );
 

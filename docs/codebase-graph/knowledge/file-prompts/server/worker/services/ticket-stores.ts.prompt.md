@@ -6,7 +6,7 @@
   "path": "server/worker/services/ticket-stores.ts",
   "purpose": "Export: every visible ticket_store section becomes a server.js TICKET_STORES entry via buildTicketStoreServerConfig, with the site's Stripe money model / Connect account / fee and the ticket email's look (the section's own ticket_email_color else the site colour, as hex from hex or the HSL triplet, the section's own logo else the site logo, on the section's Logo background (logoBandOf: a card background under ticket_email_logo_* — theme default/transparent/solid/gradient/image, legacy ticket_email_logo_bg = solid) else the site background, a banner only when the section's ticket_email_banner is on (its ticket_email_banner_image, else the share image), the section's own dates/place else the hero's, canonical site URL, heading font, the page's default language and each other language's own subject/body/event/dates/place from the section's and page's translations — emailLanguageTexts; Spanish months via eventDatesLine); unsellable stores are logged and left out. No secrets.",
   "confidence": "heuristic",
-  "reviewed_hash": "815e1ff0e99a",
+  "reviewed_hash": "fce77cfbc768",
   "symbols": {
     "collectTicketStores": {
       "purpose": "pageData (sections + payment settings) and the site's address to {sectionId: TicketStoreServerConfig}.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/ticket-stores.ts" language="ts" blast_radius="medium" current_hash="815e1ff0e99a" review_status="verified">
+<file_context path="server/worker/services/ticket-stores.ts" language="ts" blast_radius="medium" current_hash="fce77cfbc768" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
