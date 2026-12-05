@@ -454,4 +454,15 @@ describe("SectionRenderer — app-only sections need app mode", () => {
       expect(off.container).toBeEmptyDOMElement();
     });
   }
+
+  it("passes a survey's published open switch: a closed survey says so before anyone starts", async () => {
+    const steps = [{ id: "s", questions: [{ id: "q", type: "text", label: "Anything?" }] }];
+    const closed = await renderApp(makeSection(SECTION_TYPE.SURVEY, { survey_id: "fb", title: "Feedback", open: false, steps }, { id: "survey-closed" }), { app_mode: true });
+    expect(await within(closed.container).findByText("This survey is closed. Thank you!")).toBeInTheDocument();
+    expect(within(closed.container).queryByRole("button", { name: "Start the survey" })).not.toBeInTheDocument();
+    closed.unmount();
+
+    const open = await renderApp(makeSection(SECTION_TYPE.SURVEY, { survey_id: "fb", title: "Feedback", steps }, { id: "survey-open" }), { app_mode: true });
+    expect(await within(open.container).findByRole("button", { name: "Start the survey" })).toBeInTheDocument();
+  });
 });

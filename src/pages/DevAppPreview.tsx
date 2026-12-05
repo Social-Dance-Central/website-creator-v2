@@ -11,12 +11,13 @@
  * browser's inbox markers, shown reminders and attendee sign-in first, so the badge and banner show again.
  * `&survey=live` shows only the demo Survey section, answerable without signing in (anonymous
  * session; survey_status, submit_survey) against the fake backend, since this harness has
- * no sub-page routes.
+ * no sub-page routes; `&survey_state=closed|full|stale` makes that survey closed (as published), full
+ * (5000 responses, schema 42) or refuse every answer as stale (`stale_answers`, schema 42).
  * Gated behind `import.meta.env.DEV` in App.tsx; never reachable in production.
  */
 import { useLayoutEffect, useState } from "react";
 import { PublicLanding } from "@/components/public/PublicLanding";
-import { FAKE_BACKEND_URL, installFakeFestivalBackend } from "@/dev/fake-festival-backend";
+import { FAKE_BACKEND_URL, installFakeFestivalBackend, type FakeSurveyState } from "@/dev/fake-festival-backend";
 import { DEMO_SURVEY_CONTENT } from "@/dev/fixtures/survey-demo";
 import SurveySection from "@/components/public/sections/SurveySection";
 import { SAMPLE_PAGE } from "@/dev/fixtures/sample-page";
@@ -39,14 +40,16 @@ export default function DevAppPreview() {
   });
   const query = new URLSearchParams(window.location.search);
   const surveyLive = query.get("survey") === "live";
+  const surveyStateParam = query.get("survey_state");
+  const surveyState: FakeSurveyState = surveyStateParam === "closed" || surveyStateParam === "full" || surveyStateParam === "stale" ? surveyStateParam : "open";
   const fake = query.has("notifications") || query.has("accounts") || surveyLive;
   const [ready, setReady] = useState(!fake);
   useLayoutEffect(() => {
     if (!fake) return;
-    const restore = installFakeFestivalBackend();
+    const restore = installFakeFestivalBackend({ surveyState });
     setReady(true);
     return restore;
-  }, [fake]);
+  }, [fake, surveyState]);
   if (ready && surveyLive) {
     return (
       <div
@@ -62,6 +65,7 @@ export default function DevAppPreview() {
           closing={DEMO_SURVEY_CONTENT.closing}
           rewardNote={DEMO_SURVEY_CONTENT.reward_note}
           points={DEMO_SURVEY_CONTENT.points}
+          open={surveyState !== "closed"}
           backend={{ url: FAKE_BACKEND_URL, anonKey: "sb_publishable_dev-harness" }}
           accountsEnabled
         />

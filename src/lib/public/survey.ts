@@ -83,7 +83,13 @@ export type SurveyAnswers = Record<string, SurveyAnswer>;
 export const SURVEY_NA = "na" as const;
 /** Suffix of the key holding an "Other" choice's text. */
 export const OTHER_SUFFIX = "__other";
-export const MAX_TEXT_ANSWER = 2000;
+/**
+ * The longest survey text answer (and "Other" text) the app sends; `submit_survey` (festival
+ * schema 42) cuts at the same number. The app counts UTF-16 code units (`slice`, `maxLength`)
+ * and SQL `left()` counts characters, which are never more, so the server never cuts anything
+ * the app sends. Not the quiz's free-text limit (PollSection, 1000).
+ */
+export const SURVEY_TEXT_ANSWER_MAX = 2000;
 
 const QUESTION_TYPES: readonly SurveyQuestionType[] = ["single", "multiple", "rating", "matrix", "nps", "text"];
 const SCALES: readonly SurveyScale[] = ["satisfaction", "agreement", "quality", "ease", "extent", "likelihood"];
@@ -242,11 +248,19 @@ export function missingAnswers(definition: SurveyDefinition, step: SurveyStep, a
 /**
  * The answers to send: only visible questions, only valid values (a matrix keeps its
  * answered items, a multiple choice keeps known ids within its maximum, texts are trimmed),
- * and an "Other" text only when that choice is picked.
+ * an "Other" text only when that choice is picked and its key is not another question's id, and
+ * of two questions with one id only the first (as submit_survey).
  */
 export function submittableAnswers(definition: SurveyDefinition, answers: SurveyAnswers): SurveyAnswers {
   const out: SurveyAnswers = {};
+  // A real question id always wins over an "Other" text key (as submit_survey, schema 42).
+  const questionIds = new Set(allQuestions(definition).map((q) => q.id));
+  // A repeated question id: only the first question with it counts, as on the server (marked
+  // before any check, so a later twin never sends what the first would not).
+  const seen = new Set<string>();
   for (const q of allQuestions(definition)) {
+    if (seen.has(q.id)) continue;
+    seen.add(q.id);
     if (!isQuestionVisible(definition, q, answers)) continue;
     const value = answers[q.id];
     switch (q.type) {
@@ -277,14 +291,15 @@ export function submittableAnswers(definition: SurveyDefinition, answers: Survey
         }
         break;
       case "text":
-        if (typeof value === "string" && value.trim()) out[q.id] = value.trim().slice(0, MAX_TEXT_ANSWER);
+        if (typeof value === "string" && value.trim()) out[q.id] = value.trim().slice(0, SURVEY_TEXT_ANSWER_MAX);
         break;
     }
     const otherIds = q.options.filter((o) => o.other).map((o) => o.id);
     const picked = choiceIdsOf(out[q.id]);
     const otherText = answers[q.id + OTHER_SUFFIX];
-    if (otherIds.some((id) => picked.includes(id)) && typeof otherText === "string" && otherText.trim()) {
-      out[q.id + OTHER_SUFFIX] = otherText.trim().slice(0, MAX_TEXT_ANSWER);
+    if (otherIds.some((id) => picked.includes(id)) && !questionIds.has(q.id + OTHER_SUFFIX)
+        && typeof otherText === "string" && otherText.trim()) {
+      out[q.id + OTHER_SUFFIX] = otherText.trim().slice(0, SURVEY_TEXT_ANSWER_MAX);
     }
   }
   return out;

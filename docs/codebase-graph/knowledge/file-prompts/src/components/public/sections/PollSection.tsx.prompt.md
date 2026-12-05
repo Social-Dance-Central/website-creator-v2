@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/PollSection.tsx",
   "purpose": "Public renderer for the app-only points-pool section (type 'poll'). Quiz: one try via answer_poll, a correct pick gets a tick, a wrong one turns red. Vote (answerType 'vote'): pick a favourite via answer_poll, changeable any time, never the voter's own team's option (server 'own_team' error → friendly message). Free text: one anonymous answer via answer_poll_text. Earned points are never stated; the explanation (server-side) appears only after answering. A signed-out tap opens the account sheet; previews are non-interactive.",
   "confidence": "verified",
-  "reviewed_hash": "2cc7cd157c34",
+  "reviewed_hash": "45d061830b88",
   "symbols": {
     "alignClass": {
       "purpose": "Maps the section alignment to the frame's flex/text alignment classes.",
@@ -47,7 +47,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/PollSection.tsx" language="tsx" blast_radius="medium" current_hash="2cc7cd157c34" review_status="verified">
+<file_context path="src/components/public/sections/PollSection.tsx" language="tsx" blast_radius="medium" current_hash="45d061830b88" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

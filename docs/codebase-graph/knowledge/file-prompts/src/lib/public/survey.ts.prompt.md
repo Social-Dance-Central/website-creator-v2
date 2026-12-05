@@ -6,7 +6,7 @@
   "path": "src/lib/public/survey.ts",
   "purpose": "Shared survey model: parses a survey definition (steps of single/multiple/rating/matrix/nps/text questions with N/A and show_if conditions), decides visibility and completeness and builds the submittable answers (only visible, valid answers; Other text only when picked). The admin report lives in survey-report.ts.",
   "confidence": "heuristic",
-  "reviewed_hash": "95176b58245d",
+  "reviewed_hash": "f56cabebd09c",
   "symbols": {
     "allQuestions": {
       "purpose": "Every question of the survey in order.",
@@ -57,7 +57,7 @@
       "confidence": "verified"
     },
     "submittableAnswers": {
-      "purpose": "Only visible, valid answers, plus Other text when that choice is picked.",
+      "purpose": "Only visible, valid answers, plus Other text when that choice is picked and `<id>__other` is not itself a question id (a real question wins); of two questions with one id only the first counts (as the server).",
       "confidence": "verified"
     },
     "text": {
@@ -71,7 +71,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/survey.ts" language="ts" blast_radius="medium" current_hash="95176b58245d" review_status="verified">
+<file_context path="src/lib/public/survey.ts" language="ts" blast_radius="medium" current_hash="f56cabebd09c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -93,7 +93,7 @@
 - [fn] isRating — Whether a value is a valid score in range (or N/A when allowed). [verified]
 - [fn] isAnswered (exported) — Whether a question has a complete answer (every matrix row; N/A counts). [verified]
 - [fn] missingAnswers (exported) — Ids of a step's visible required questions not answered yet. [verified]
-- [fn] submittableAnswers (exported) — Only visible, valid answers, plus Other text when that choice is picked. [verified]
+- [fn] submittableAnswers (exported) — Only visible, valid answers, plus Other text when that choice is picked and `<id>__other` is not itself a question id (a real question wins); of two questions with one id only the first counts (as the server). [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -125,6 +125,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Mirrored server-side by `app_survey_clean_answers` (supabase-app migration 0042): ids are trimmed with JavaScript trim() (`app_js_trim`), `max` is read with JavaScript Number() (`app_survey_max`: "2e0", "0x2", true, ["2"]), and an Other text never takes a defined question id. Change both sides together; survey.test.ts and supabase-app/tests/surveys.sql pin the same `max` cases.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

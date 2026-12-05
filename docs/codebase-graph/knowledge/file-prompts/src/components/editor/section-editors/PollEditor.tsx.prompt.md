@@ -6,14 +6,14 @@
   "path": "src/components/editor/section-editors/PollEditor.tsx",
   "purpose": "Editor for the app-only points-pool section (type 'poll'): question and answer type — Quiz (per-option points + team bonuses), Vote (per-option team that can't vote for it, points for voting, default 0) or Free text (points for answering, placeholder) — plus an optional explanation shown after answering. Stable slug ids frozen once set (the poll_id unique among the page's other pools); warns, with a button that assigns a fresh id, when another pool on the page shares its poll_id. All weights/teams are pushed to the festival backend on Publish.",
   "confidence": "verified",
-  "reviewed_hash": "f49bcada9bae",
+  "reviewed_hash": "1a685d1fddaf",
   "symbols": {
     "clampPoints": {
       "purpose": "Coerces a points value to an integer in 0-1000 (non-numbers become 0).",
       "confidence": "verified"
     },
     "PollEditor": {
-      "purpose": "Default export. Edits the pool's heading, question and option list (add/remove/reorder via ChromeItemList): each option's label, base points and per-team bonus rows, auto-assigning a poll_id not used by the page's other pools (backendIdsInUse) and per-option slug ids; shows a danger callout with a fresh-id button when its poll_id is shared.",
+      "purpose": "Default export. Edits the pool's heading, question and option list (add/remove/reorder via ChromeItemList): each option's label, base points and per-team bonus rows, auto-assigning a poll_id not used by the page's other pools (backendIdsInUse) and per-option slug ids; shows a danger callout with a fresh-id button when its poll_id is shared. Under an option's team rows a PanelNote says a team amount only replaces the points (0/empty = normal) and only options with points are correct (festival schema 42).",
       "confidence": "verified"
     },
     "readTeamBonuses": {
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/PollEditor.tsx" language="tsx" blast_radius="medium" current_hash="f49bcada9bae" review_status="verified">
+<file_context path="src/components/editor/section-editors/PollEditor.tsx" language="tsx" blast_radius="medium" current_hash="1a685d1fddaf" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -38,7 +38,7 @@
 <!-- AUTO:BEGIN owns -->
 - [fn] clampPoints — Coerces a points value to an integer in 0-1000 (non-numbers become 0). [verified]
 - [fn] readTeamBonuses — Reads an option's team_bonuses array into {team, points} rows, tolerating malformed entries. [verified]
-- [fn] PollEditor (exported) — Default export. Edits the pool's heading, question and option list (add/remove/reorder via ChromeItemList): each option's label, base points and per-team bonus rows, auto-assigning a poll_id not used by the page's other pools (backendIdsInUse) and per-option slug ids; shows a danger callout with a fresh-id button when its poll_id is shared. [verified]
+- [fn] PollEditor (exported) — Default export. Edits the pool's heading, question and option list (add/remove/reorder via ChromeItemList): each option's label, base points and per-team bonus rows, auto-assigning a poll_id not used by the page's other pools (backendIdsInUse) and per-option slug ids; shows a danger callout with a fresh-id button when its poll_id is shared. Under an option's team rows a PanelNote says a team amount only replaces the points (0/empty = normal) and only options with points are correct (festival schema 42). [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -48,6 +48,7 @@
 - -> src/components/editor/shared/ChromeSegmented.tsx::ChromeSegmented (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/editor/shared/PanelCallout.tsx::PanelCallout (calls, medium)
+- -> src/components/editor/shared/PanelNote.tsx::PanelNote (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
 - -> src/components/ui/textarea.tsx::Textarea (calls, medium)
@@ -58,6 +59,7 @@
 - -> src/components/editor/shared/ChromeSegmented.tsx (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/editor/shared/PanelCallout.tsx (imports, medium)
+- -> src/components/editor/shared/PanelNote.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/textarea.tsx (imports, medium)
@@ -82,6 +84,7 @@
 <!-- SEMANTIC:BEGIN invariants -->
 - Ids come from `src/lib/editor/section-backend-ids.ts` (`uniqueSlugId`, `randomId`, `freshBackendId`); do not reintroduce a local slug helper.
 - The poll_id is assigned once (when empty) and never changed by editing the question; only the shared-id button reassigns it, on the section the organizer opened.
+- Correctness is the option's own points (> 0); team rows only change the amount (answer_poll, festival schema 42). The editor copy must keep saying so.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -92,6 +95,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/editor/section-editors/__tests__/PollEditor.test.tsx
 - src/components/editor/section-editors/__tests__/PollSurveyEditorIds.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

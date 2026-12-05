@@ -583,6 +583,7 @@ export function SectionRenderer({
             startLabel={readStr(c, "start_label")}
             submitLabel={readStr(c, "submit_label")}
             points={readNum(c, "points")}
+            open={readBool(c, "open")}
             backend={app.backend}
             accountsEnabled={app.accounts}
             isPreview={isPreview}

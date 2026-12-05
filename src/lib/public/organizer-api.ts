@@ -427,7 +427,8 @@ export interface PollTextAnswers {
 }
 
 /** One survey in the admin report (schema 39): its settings, the definition it was
- *  published with, the per-team tally and the anonymous answers (random order). */
+ *  published with, the per-team tally and the anonymous answers (random order). From schema
+ *  42 the backend sends only the latest 1000 answers, with the total and `truncated`. */
 export interface SurveyReport {
   surveyId: string;
   title?: string;
@@ -439,6 +440,10 @@ export interface SurveyReport {
   counted: number;
   teams: { team: string | null; submissions: number; points: number }[];
   responses: Record<string, unknown>[];
+  /** Every response the survey received (before schema 42: the ones sent). */
+  responsesTotal: number;
+  /** Only the latest responses were sent (schema 42: more than 1000). */
+  truncated: boolean;
 }
 
 export interface PollTally {
@@ -1346,7 +1351,8 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
 
     /**
      * Every published survey with its per-team tally and anonymous answers, for the Stats
-     * tab (admins, schema 39). A project not yet on schema 39 (no function) yields [].
+     * tab (admins, schema 39; from schema 42 the latest 1000 answers, the total and
+     * `truncated`). A project not yet on schema 39 (no function) yields [].
      */
     async surveyReport(): Promise<SurveyReport[]> {
       let data: unknown;
@@ -1362,7 +1368,8 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
         const r = row as Record<string, unknown>;
         if (typeof r.survey_id !== "string") return [];
         const teams = Array.isArray(r.teams) ? r.teams : [];
-        const responses = Array.isArray(r.responses) ? r.responses : [];
+        const responses = (Array.isArray(r.responses) ? r.responses : [])
+          .filter((a): a is Record<string, unknown> => typeof a === "object" && a !== null && !Array.isArray(a));
         return [{
           surveyId: r.survey_id,
           title: typeof r.title === "string" && r.title ? r.title : undefined,
@@ -1381,7 +1388,10 @@ export function createOrganizerApi(backend: AppBackendPublic, deps: Deps = {}) {
               points: Number(x.points) || 0,
             }];
           }),
-          responses: responses.filter((a): a is Record<string, unknown> => typeof a === "object" && a !== null && !Array.isArray(a)),
+          responses,
+          // Before schema 42 every response was sent.
+          responsesTotal: Math.max(Number(r.responses_total) || 0, responses.length),
+          truncated: r.truncated === true,
         }];
       });
     },

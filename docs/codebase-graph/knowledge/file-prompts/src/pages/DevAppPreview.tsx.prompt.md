@@ -6,7 +6,7 @@
   "path": "src/pages/DevAppPreview.tsx",
   "purpose": "Dev-only /dev/app harness: mounts the published app home (PublicLanding) on the app sample against the fake festival backend so the inbox, banners and reminders run.",
   "confidence": "verified",
-  "reviewed_hash": "f55074259b25",
+  "reviewed_hash": "0935f8873f87",
   "symbols": {
     "DevAppPreview": {
       "purpose": "Builds the ?app=1 harness page once (implies app=1, &fresh=1 clears markers, &reminder_in bookmarks the Soon session), installs the fake backend in a layout effect before rendering.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/DevAppPreview.tsx" language="tsx" blast_radius="low" current_hash="f55074259b25" review_status="verified">
+<file_context path="src/pages/DevAppPreview.tsx" language="tsx" blast_radius="low" current_hash="0935f8873f87" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

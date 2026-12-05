@@ -13,8 +13,12 @@
  * (`submit_survey`, festival schema 40) stores them WITHOUT the author. The closing message
  * always says the attendee won the survey's point for their house; the backend only RECORDS
  * it (on the survey's own tally, not the live scoreboard) for a signed-in account with a
- * linked pass, the first time. A signed-in attendee who already answered is told before
- * starting (`survey_status`).
+ * linked pass, the first time. Where the session stands (`survey_status`: already answered,
+ * closed, or full at 5000 responses, festival schema 42) is read before the first question for
+ * every session, anonymous included: on load when the phone already has a session, and on Start
+ * otherwise (so merely viewing the page never opens one). A survey published closed
+ * (`open: false`) says so up front, without asking the backend. Submit ignores a second tap
+ * while the first is on its way.
  *
  * Moving between steps scrolls back to the top of the survey (after the new step renders).
  * In the editor preview the survey is fully navigable and "submits" without sending
@@ -29,9 +33,10 @@ import { useAttendeeAccount } from "@/hooks/public/use-attendee-account";
 import { APP_ITEM_TITLE_CLASS, APP_ITEM_TITLE_STYLE } from "@/lib/public/festival-style";
 import { readStorageString, removeStorageItem, writeStorageString } from "@/lib/storage";
 import {
-  MAX_TEXT_ANSWER,
+  SURVEY_TEXT_ANSWER_MAX,
   OTHER_SUFFIX,
   SURVEY_NA,
+  allQuestions,
   isQuestionVisible,
   missingAnswers,
   readSurveyDefinition,
@@ -58,6 +63,8 @@ export interface SurveySectionProps {
   submitLabel?: string;
   /** Team points per submission (the backend's copy decides; used for the preview). */
   points?: number;
+  /** The survey's `open` switch as published; false = closed before anyone starts. */
+  open?: boolean;
   backend: AppBackendPublic | null;
   accountsEnabled: boolean;
   isPreview?: boolean;
@@ -235,11 +242,13 @@ function ScaleLegend({ question, min, max }: { question: SurveyQuestion; min: nu
   );
 }
 
-function QuestionField({ question, answers, onAnswer, error }: {
+function QuestionField({ question, answers, onAnswer, error, otherKeyTaken = false }: {
   question: SurveyQuestion;
   answers: SurveyAnswers;
   onAnswer: (key: string, value: SurveyAnswers[string] | undefined) => void;
   error: boolean;
+  /** `<id>__other` is another question's id: no Other text field (that question owns the key). */
+  otherKeyTaken?: boolean;
 }) {
   const value = answers[question.id];
   let control: ReactNode = null;
@@ -272,12 +281,12 @@ function QuestionField({ question, answers, onAnswer, error }: {
               />
             );
           })}
-          {otherPicked && (
+          {otherPicked && !otherKeyTaken && (
             <input
               type="text"
               className={TEXT_BOX}
               style={{ borderColor: BORDER }}
-              maxLength={MAX_TEXT_ANSWER}
+              maxLength={SURVEY_TEXT_ANSWER_MAX}
               placeholder="Please tell us more"
               aria-label={`${question.label} — other`}
               value={typeof answers[otherKey] === "string" ? answers[otherKey] : ""}
@@ -335,7 +344,7 @@ function QuestionField({ question, answers, onAnswer, error }: {
           className={TEXT_BOX}
           style={{ borderColor: BORDER }}
           rows={4}
-          maxLength={MAX_TEXT_ANSWER}
+          maxLength={SURVEY_TEXT_ANSWER_MAX}
           placeholder={question.placeholder ?? "Your answer (optional)"}
           aria-label={question.label}
           value={typeof value === "string" ? value : ""}
@@ -369,10 +378,16 @@ function QuestionField({ question, answers, onAnswer, error }: {
 
 // ── The survey ───────────────────────────────────────────────────────────────
 
+const CLOSED_NOTE = "This survey is closed. Thank you!";
+const FULL_NOTE = "This survey is no longer taking answers. Thank you!";
+
 function submitErrorText(err: unknown): string {
   const code = err instanceof Error ? err.message : "";
   if (code.includes("survey_closed")) return "This survey is closed.";
+  if (code.includes("survey_full")) return "This survey is no longer taking answers.";
   if (code.includes("bad_answers")) return "Please answer at least one question.";
+  // Answers were sent but none matches the published survey: this page is an older copy.
+  if (code.includes("stale_answers")) return "This survey has changed. Please reload the page and answer again.";
   return "The survey could not be sent. Check your connection and try again — your answers are kept.";
 }
 
@@ -389,24 +404,34 @@ export default function SurveySection({
   startLabel,
   submitLabel,
   points = 1,
+  open,
   backend,
   accountsEnabled,
   isPreview = false,
 }: SurveySectionProps) {
+  const closed = open === false;
   // No sign-in needed: any attendee session can answer once the app has a backend.
   const live = !isPreview && backend !== null && Boolean(surveyId);
   const attendee = useMemo(() => (backend && live ? sharedAttendeeApi(backend) : null), [live, backend]);
-  // Only read to tell a signed-in attendee who already answered, before they start.
+  // Read so a sign-in or sign-out re-checks where the new session stands.
   const accountApi = useMemo(() => (backend && live && accountsEnabled ? sharedAccountApi(backend) : null), [live, backend, accountsEnabled]);
   const account = useAttendeeAccount(accountApi);
   const definition = useMemo<SurveyDefinition>(() => readSurveyDefinition({ steps: rawSteps }), [rawSteps]);
   const steps = definition.steps;
+  // Question ids, so an Other text field never writes another question's answer (as the backend).
+  const questionIds = useMemo(() => new Set(allQuestions(definition).map((q) => q.id)), [definition]);
 
   const [phase, setPhase] = useState<Phase>("intro");
   const [stepIndex, setStepIndex] = useState(0);
   const [answers, setAnswers] = useState<SurveyAnswers>({});
   const [showErrors, setShowErrors] = useState(false);
   const [busy, setBusy] = useState(false);
+  // Set synchronously on the first Submit tap: two taps in one frame both see `busy` false.
+  const sending = useRef(false);
+  // The same for Start: one status check at a time, so an older answer never lands after a
+  // newer one (a late `open` must not show the questions after `full`).
+  const [starting, setStarting] = useState(false);
+  const startingRef = useRef(false);
   const [error, setError] = useState<string | null>(null);
   const [standing, setStanding] = useState<SurveyStatus | null>(null);
   const [result, setResult] = useState<{ team: string | null; already: boolean } | null>(null);
@@ -436,7 +461,7 @@ export default function SurveySection({
     if (surveyId && typeof window !== "undefined") saveDraft(surveyId, { step, answers: next });
   }, [surveyId]);
 
-  // A signed-in attendee's standing with this survey (anonymous visitors are not asked).
+  // This session's standing with the survey (any trusted session may ask, schema 40).
   const loadStanding = useCallback(async (): Promise<SurveyStatus | null> => {
     if (!attendee || !surveyId) return null;
     try {
@@ -449,26 +474,42 @@ export default function SurveySection({
   }, [attendee, surveyId]);
 
   useEffect(() => {
-    if (!account) { setStanding(null); return; }
+    if (!attendee || closed) return;
+    // Only a session the phone already has (anonymous or an account); without one, Start asks.
+    if (!attendee.session) { setStanding(null); return; }
     void loadStanding();
-  }, [account, loadStanding]);
+  }, [account, attendee, closed, loadStanding]);
 
   const scrollTop = () => { setMoves((n) => n + 1); };
 
   const begin = useCallback(async () => {
+    if (startingRef.current) return; // a check is already running
     setError(null);
-    // Only a signed-in attendee is checked (an anonymous visitor's session opens on submit).
-    const s = live && account ? await loadStanding() : null;
-    if (s?.status === "submitted") {
-      setResult({ team: s.team, already: true });
-      setPhase("done");
+    if (closed) return; // the intro explains
+    startingRef.current = true;
+    setStarting(true);
+    try {
+      // Every session is checked before the first question (this opens one if the phone had none).
+      const s = live ? await loadStanding() : null;
+      if (live && s === null) {
+        // The check failed (offline, backend down): stay on the introduction, Start retries.
+        setError("Could not check the survey. Check your connection and try again.");
+        return;
+      }
+      if (s?.status === "submitted") {
+        setResult({ team: s.team, already: true });
+        setPhase("done");
+        scrollTop();
+        return;
+      }
+      if (s?.status === "closed" || s?.status === "full") return; // the intro explains
+      setPhase("steps");
       scrollTop();
-      return;
+    } finally {
+      startingRef.current = false;
+      setStarting(false);
     }
-    if (s?.status === "closed") return; // the intro explains
-    setPhase("steps");
-    scrollTop();
-  }, [live, account, loadStanding]);
+  }, [live, closed, loadStanding]);
 
   const send = useCallback(async () => {
     setError(null);
@@ -479,6 +520,8 @@ export default function SurveySection({
       scrollTop();
       return;
     }
+    if (sending.current) return;
+    sending.current = true;
     setBusy(true);
     try {
       const r = await attendee.submitSurvey(surveyId, submittableAnswers(latest.current.definition, latest.current.answers));
@@ -490,6 +533,7 @@ export default function SurveySection({
     } catch (err) {
       setError(submitErrorText(err));
     } finally {
+      sending.current = false;
       setBusy(false);
     }
   }, [live, attendee, surveyId]);
@@ -572,6 +616,7 @@ export default function SurveySection({
             question={q}
             answers={answers}
             error={showErrors && missing.includes(q.id)}
+            otherKeyTaken={questionIds.has(q.id + OTHER_SUFFIX)}
             onAnswer={(key, value) => {
               const next = Object.fromEntries(Object.entries(answers).filter(([k]) => k !== key));
               if (value !== undefined) next[key] = value;
@@ -598,17 +643,21 @@ export default function SurveySection({
     );
   } else {
     let note: string | null = null;
-    if (!isPreview && backend === null) note = "The survey opens once the festival app is connected.";
-    else if (standing?.status === "closed") note = "This survey is closed. Thank you!";
+    // A survey published closed says so first, even before the app has a backend.
+    if (closed) note = CLOSED_NOTE;
+    else if (!isPreview && backend === null) note = "The survey opens once the festival app is connected.";
+    else if (standing?.status === "closed") note = CLOSED_NOTE;
+    else if (standing?.status === "full") note = FULL_NOTE;
     else if (standing?.status === "submitted") note = "You already sent this survey — thank you!";
-    const blocked = (!isPreview && backend === null) || standing?.status === "closed";
+    const blocked = (!isPreview && backend === null) || closed || standing?.status === "closed" || standing?.status === "full";
     body = (
       <div className="flex w-full flex-col gap-4" data-testid="survey-intro">
         {title && <h3 className={APP_ITEM_TITLE_CLASS} style={APP_ITEM_TITLE_STYLE}>{title}</h3>}
         <Paragraphs text={intro} />
         {note && <p className="text-base opacity-70">{note}</p>}
+        {error && <p className="text-base font-medium" style={{ color: ERROR_RED }} role="alert">{error}</p>}
         {steps.length > 0 && !blocked && (
-          <button type="button" className={`${PRIMARY_BUTTON} self-start`} style={ACCENT} onClick={onStart}>
+          <button type="button" className={`${PRIMARY_BUTTON} self-start`} style={ACCENT} onClick={onStart} disabled={starting} aria-busy={starting}>
             {standing?.status === "submitted" ? "See your result" : stepIndex > 0 ? "Continue" : startLabel || "Start the survey"}
           </button>
         )}

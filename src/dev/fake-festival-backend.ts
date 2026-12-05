@@ -22,12 +22,17 @@ export const FAKE_USER_ID = "00000000-0000-4000-8000-000000000001";
 /** Shaped like a VAPID public key (65-byte point, base64url): enough for the editor's checks. */
 export const FAKE_PUSH_PUBLIC_KEY = "B" + "A".repeat(86);
 
+/** How the demo survey stands on the fake backend (`/dev/app?survey=live&survey_state=…`). */
+export type FakeSurveyState = "open" | "closed" | "full" | "stale";
+
 /**
  * Wrap window.fetch with the fake backend (the two fake origins only; every other
  * request goes to the real fetch). Returns a restore function that puts the fetch
  * that was in place before back, unless something else has wrapped it since.
  */
-export function installFakeFestivalBackend(): () => void {
+
+export function installFakeFestivalBackend(options: { surveyState?: FakeSurveyState } = {}): () => void {
+  const surveyState = options.surveyState ?? "open";
   const ago = (ms: number) => new Date(Date.now() - ms).toISOString();
   const announcements: Array<Record<string, unknown>> = [
     { id: "n6", kind: "team", team: "Piroufae", team_color: "#1FAF7B", team_only: true, title: "Meet at the bar", body: "Battle warm-up in 15 minutes, by the bar.", url: null, publish_at: ago(60_000), created_at: ago(60_000), sent_at: ago(60_000), announcement_deliveries: { sent: 31, failed: 0, finished_at: ago(50_000) } },
@@ -67,7 +72,8 @@ export function installFakeFestivalBackend(): () => void {
       new_link: newLink,
     };
   };
-  let surveySubmitted = false;
+  // Each session's own submission result (keyed by its bearer token), as survey_submissions keeps it.
+  const surveySubmissions = new Map<string, { team: string | null; points: number }>();
   const previousFetch = window.fetch;
   const realFetch = previousFetch.bind(window);
   const json = (body: unknown, status = 200, headers: Record<string, string> = {}) =>
@@ -100,17 +106,28 @@ export function installFakeFestivalBackend(): () => void {
         emails_changed: 0, bad_emails: 0, accounts_linked: rows.some((r) => r.holder_email) ? 1 : 0, accounts_ambiguous: 0, skipped: 0, skipped_rows: [],
       });
     }
-    // Surveys (schema 40): the attendee is on the Piroufae with a pass; one submission per session.
-    // An anonymous visitor (token "dev-anon") answers without earning the point.
-    const anonymousCaller = new Headers(init?.headers).get("Authorization") === "Bearer dev-anon";
+    // Surveys (schemas 40–42): the attendee is on the Piroufae with a pass; one submission per session.
+    // An anonymous visitor (token "dev-anon") answers without earning the point. A closed or full
+    // survey (`survey_state`) reads as such and refuses answers, as submit_survey does; a "stale" one
+    // reads open but refuses every answer as not matching the published survey (`stale_answers`,
+    // schema 42), and empty answers are `bad_answers`. Status and a repeat submit answer with that
+    // session's own stored result (team and points), never a default.
+    const authorization = new Headers(init?.headers).get("Authorization") ?? "";
+    const anonymousCaller = authorization === "Bearer dev-anon";
+    const priorSurvey = surveySubmissions.get(authorization);
     if (url.includes("/rest/v1/rpc/survey_status")) {
-      return json(surveySubmitted ? { status: "submitted", team: "Piroufae", points: 1 } : { status: "open", team: null, points: 1 });
+      if (priorSurvey) return json({ status: "submitted", ...priorSurvey });
+      return json(surveyState === "open" || surveyState === "stale" ? { status: "open", team: null, points: 1 } : { status: surveyState, team: null, points: 0 });
     }
     if (url.includes("/rest/v1/rpc/submit_survey")) {
-      const already = surveySubmitted;
-      surveySubmitted = true;
-      if (anonymousCaller) return json({ status: already ? "already" : "submitted", team: null, points: 0, counted: false });
-      return json({ status: already ? "already" : "submitted", team: "Piroufae", points: 1, counted: !already });
+      if (priorSurvey) return json({ status: "already", ...priorSurvey, counted: priorSurvey.points > 0 });
+      if (surveyState === "closed" || surveyState === "full") return json({ code: "22023", message: `survey_${surveyState}` }, 400);
+      const answers = body.p_answers;
+      if (typeof answers !== "object" || answers === null || Object.keys(answers).length === 0) return json({ code: "22023", message: "bad_answers" }, 400);
+      if (surveyState === "stale") return json({ code: "22023", message: "stale_answers" }, 400);
+      const stored = anonymousCaller ? { team: null, points: 0 } : { team: "Piroufae", points: 1 };
+      surveySubmissions.set(authorization, stored);
+      return json({ status: "submitted", ...stored, counted: stored.points > 0 });
     }
     if (url.includes("/rest/v1/rpc/my_festival_pass")) return json(passState(false));
     if (url.includes("/rest/v1/rpc/choose_my_ticket")) {

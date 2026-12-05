@@ -337,11 +337,21 @@ describe("attendees", () => {
     expect(await api.surveyReport()).toEqual([{
       surveyId: "bb26", title: "Feedback", points: 1, open: true, definition: { steps: [] }, submissions: 2, counted: 2,
       teams: [{ team: "Eledancers", submissions: 1, points: 1 }, { team: null, submissions: 1, points: 1 }],
-      responses: [{ overall: 5 }, { overall: 3 }],
+      responses: [{ overall: 5 }, { overall: 3 }], responsesTotal: 2, truncated: false,
     }]);
     expect(calls[0]?.url).toContain("/rest/v1/rpc/survey_report");
     const missing = createOrganizerApi(backend, { fetch: fetchMock(() => json({ code: "PGRST202", message: "Could not find the function" }, 404)).fn });
     expect(await missing.surveyReport()).toEqual([]);
+  });
+
+  it("reads a bounded survey report (schema 42): the latest answers, the total and truncated", async () => {
+    signedIn();
+    const { fn } = fetchMock(() => json([{
+      survey_id: "bb26", points: 1, open: true, definition: {}, submissions: 4200, counted: 10, teams: [],
+      responses_total: 4200, truncated: true, responses: [{ overall: 5 }],
+    }]));
+    const [report] = await createOrganizerApi(backend, { fetch: fn }).surveyReport();
+    expect(report).toMatchObject({ responsesTotal: 4200, truncated: true, responses: [{ overall: 5 }] });
   });
 
   it("publishes a pool's trusted option weights and team bonuses, clamping and dropping empties", async () => {

@@ -1,12 +1,14 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import SurveySection from "../SurveySection";
 
 const submitSurvey = vi.fn();
 const surveyStatus = vi.fn();
+// The phone's stored attendee session (anonymous or an account); null = none opened yet.
+const attendeeSession: { current: { userId: string } | null } = { current: { userId: "u1" } };
 vi.mock("@/lib/public/attendee-api", () => ({
-  sharedAttendeeApi: () => ({ submitSurvey, surveyStatus }),
+  sharedAttendeeApi: () => ({ submitSurvey, surveyStatus, get session() { return attendeeSession.current; } }),
 }));
 vi.mock("@/lib/public/attendee-account", () => ({ sharedAccountApi: () => ({}) }));
 // A signed-in account by default; `account.current = null` for an anonymous visitor.
@@ -57,6 +59,7 @@ describe("SurveySection", () => {
     surveyStatus.mockReset();
     surveyStatus.mockResolvedValue({ status: "open", team: null, points: 1 });
     account.current = { userId: "u1" };
+    attendeeSession.current = { userId: "u1" };
     window.localStorage.clear();
     window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
   });
@@ -119,16 +122,79 @@ describe("SurveySection", () => {
 
   it("never asks an anonymous visitor to sign in and always shows the house point", async () => {
     account.current = null;
+    attendeeSession.current = null;
     submitSurvey.mockResolvedValueOnce({ status: "submitted", team: null, points: 0, counted: false });
     window.localStorage.setItem("sdc-survey-draft:bb26", JSON.stringify({ step: 1, answers: { first: "no", used: "no" } }));
     renderSurvey({ rewardNote: "You won +{points} point for {team}!" });
     expect(screen.queryByText(/Sign in/i)).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Continue" }));
-    // No standing check for an anonymous visitor (it would only open a session early).
+    // A phone without a session yet is not asked on load (that would open one just for viewing)…
     expect(surveyStatus).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("button", { name: "Continue" }));
+    // …but Start checks it before the first question.
+    expect(surveyStatus).toHaveBeenCalledWith("bb26");
     await userEvent.click(await screen.findByRole("button", { name: "Submit" }));
     expect(await screen.findByTestId("survey-reward")).toHaveTextContent("You won +1 point for your house!");
     expect(submitSurvey).toHaveBeenCalledWith("bb26", { first: "no", used: "no" });
+  });
+
+  it("tells an anonymous session that already answered before it starts", async () => {
+    account.current = null; // the app's anonymous session, never signed in
+    surveyStatus.mockResolvedValue({ status: "submitted", team: null, points: 0 });
+    renderSurvey();
+    expect(await screen.findByText("You already sent this survey — thank you!")).toBeInTheDocument();
+    expect(surveyStatus).toHaveBeenCalledWith("bb26");
+  });
+
+  it("shows a survey published closed up front, without asking the backend", async () => {
+    renderSurvey({ open: false });
+    expect(screen.getByText("This survey is closed. Thank you!")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Start the survey|Continue/ })).not.toBeInTheDocument();
+    await waitFor(() => { expect(surveyStatus).not.toHaveBeenCalled(); });
+  });
+
+  it("shows the closed state before the questions when the backend closed it (anonymous session)", async () => {
+    account.current = null;
+    surveyStatus.mockResolvedValue({ status: "closed", team: null, points: 0 });
+    renderSurvey();
+    expect(await screen.findByText("This survey is closed. Thank you!")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Start the survey" })).not.toBeInTheDocument();
+  });
+
+  it("tells a visitor a full survey takes no more answers, on Start and before any question", async () => {
+    account.current = null;
+    attendeeSession.current = null;
+    surveyStatus.mockResolvedValue({ status: "full", team: null, points: 0 });
+    renderSurvey();
+    await userEvent.click(screen.getByRole("button", { name: "Start the survey" }));
+    expect(await screen.findByText("This survey is no longer taking answers. Thank you!")).toBeInTheDocument();
+    expect(screen.queryByText(/Section 1/)).not.toBeInTheDocument();
+  });
+
+  it("explains a refused submission when the survey filled up meanwhile", async () => {
+    submitSurvey.mockRejectedValueOnce(new Error("survey_full"));
+    window.localStorage.setItem("sdc-survey-draft:bb26", JSON.stringify({ step: 1, answers: { first: "no", used: "no" } }));
+    renderSurvey();
+    await userEvent.click(await screen.findByRole("button", { name: "Continue" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Submit" }));
+    expect(await screen.findByText("This survey is no longer taking answers.")).toBeInTheDocument();
+  });
+
+  it("sends once when Submit is tapped twice in the same frame", async () => {
+    let finish: (v: unknown) => void = () => undefined;
+    submitSurvey.mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }));
+    window.localStorage.setItem("sdc-survey-draft:bb26", JSON.stringify({ step: 1, answers: { first: "no", used: "no" } }));
+    renderSurvey();
+    await userEvent.click(await screen.findByRole("button", { name: "Continue" }));
+    const submit = await screen.findByRole("button", { name: "Submit" });
+    // Two clicks before React re-renders (busy is still false for the second one).
+    act(() => {
+      submit.click();
+      submit.click();
+    });
+    expect(submitSurvey).toHaveBeenCalledTimes(1);
+    await act(async () => { finish({ status: "submitted", team: null, points: 0, counted: false }); });
+    expect(await screen.findByTestId("survey-done")).toBeInTheDocument();
+    expect(submitSurvey).toHaveBeenCalledTimes(1);
   });
 
   it("scrolls back up when moving to the next section", async () => {
@@ -149,6 +215,56 @@ describe("SurveySection", () => {
     await userEvent.click(await screen.findByRole("button", { name: "Submit" }));
     expect(await screen.findByText("This survey is closed.")).toBeInTheDocument();
     expect(window.localStorage.getItem("sdc-survey-draft:bb26")).not.toBeNull();
+  });
+
+  it("asks for a reload when the published survey no longer matches the sent answers (stale_answers)", async () => {
+    submitSurvey.mockRejectedValueOnce(new Error("stale_answers"));
+    window.localStorage.setItem("sdc-survey-draft:bb26", JSON.stringify({ step: 1, answers: { first: "no", used: "no" } }));
+    renderSurvey();
+    await userEvent.click(await screen.findByRole("button", { name: "Continue" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Submit" }));
+    expect(await screen.findByText("This survey has changed. Please reload the page and answer again.")).toBeInTheDocument();
+    expect(screen.queryByText("Please answer at least one question.")).not.toBeInTheDocument();
+  });
+
+  it("shows the generic could-not-be-sent message for an error code it does not know", async () => {
+    // What an app published before a new code exists (e.g. stale_answers before schema 42) shows.
+    submitSurvey.mockRejectedValueOnce(new Error("some_future_code"));
+    window.localStorage.setItem("sdc-survey-draft:bb26", JSON.stringify({ step: 1, answers: { first: "no", used: "no" } }));
+    renderSurvey();
+    await userEvent.click(await screen.findByRole("button", { name: "Continue" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Submit" }));
+    expect(await screen.findByText(/The survey could not be sent\./)).toBeInTheDocument();
+  });
+
+  it("stays on the introduction with a retry message when the status check fails", async () => {
+    attendeeSession.current = null; // only Start asks
+    surveyStatus.mockRejectedValueOnce(new Error("Failed to fetch"));
+    renderSurvey();
+    await userEvent.click(screen.getByRole("button", { name: "Start the survey" }));
+    expect(await screen.findByText("Could not check the survey. Check your connection and try again.")).toBeInTheDocument();
+    expect(screen.getByTestId("survey-intro")).toBeInTheDocument();
+    expect(screen.queryByText(/Section 1/)).not.toBeInTheDocument();
+    // Start again: the check succeeds and the questions open.
+    await userEvent.click(screen.getByRole("button", { name: "Start the survey" }));
+    expect(await screen.findByText("Section 1 of 2")).toBeInTheDocument();
+    expect(screen.queryByText("Could not check the survey. Check your connection and try again.")).not.toBeInTheDocument();
+  });
+
+  it("shows no Other text field when its key is another question's id", async () => {
+    renderSurvey({
+      steps: [{ id: "s", title: "S", questions: [
+        { id: "visit", type: "single", label: "Visit?", options: [{ id: "x", label: "Something else", other: true }] },
+        { id: "visit__other", type: "text", label: "Anything else?" },
+        { id: "came", type: "single", label: "Came?", options: [{ id: "y", label: "Other way", other: true }] },
+      ] }],
+    });
+    await userEvent.click(screen.getByRole("button", { name: "Start the survey" }));
+    await userEvent.click(await screen.findByRole("radio", { name: "Something else" }));
+    expect(screen.queryByRole("textbox", { name: "Visit? — other" })).not.toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Anything else?" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("radio", { name: "Other way" }));
+    expect(screen.getByRole("textbox", { name: "Came? — other" })).toBeInTheDocument();
   });
 
   it("in the editor preview walks through to the closing message without sending", async () => {
@@ -172,5 +288,33 @@ describe("SurveySection", () => {
     renderSurvey({ backend: null });
     expect(screen.getByText("The survey opens once the festival app is connected.")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Start the survey" })).not.toBeInTheDocument();
+  });
+
+  it("says a survey published closed is closed even when the app has no backend", () => {
+    renderSurvey({ backend: null, open: false });
+    expect(screen.getByText("This survey is closed. Thank you!")).toBeInTheDocument();
+    expect(screen.queryByText("The survey opens once the festival app is connected.")).not.toBeInTheDocument();
+  });
+
+  it("checks the status once when Start is tapped repeatedly, and keeps Start disabled meanwhile", async () => {
+    attendeeSession.current = null; // no session yet: only Start asks
+    let answer: (v: unknown) => void = () => undefined;
+    surveyStatus.mockImplementationOnce(() => new Promise((resolve) => { answer = resolve; }));
+    surveyStatus.mockResolvedValue({ status: "open", team: null, points: 1 });
+    renderSurvey();
+    const start = screen.getByRole("button", { name: "Start the survey" });
+    // Two taps in one frame, then a third once React re-rendered.
+    act(() => {
+      start.click();
+      start.click();
+    });
+    expect(start).toBeDisabled();
+    act(() => { start.click(); });
+    expect(surveyStatus).toHaveBeenCalledTimes(1);
+    // The one check says full: the questions never show, whatever arrives later.
+    await act(async () => { answer({ status: "full", team: null, points: 0 }); });
+    expect(await screen.findByText("This survey is no longer taking answers. Thank you!")).toBeInTheDocument();
+    expect(screen.queryByText(/Section 1/)).not.toBeInTheDocument();
+    expect(surveyStatus).toHaveBeenCalledTimes(1);
   });
 });

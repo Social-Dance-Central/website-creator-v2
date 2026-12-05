@@ -63,6 +63,26 @@ describe("readSurveyDefinition", () => {
     expect(q("heard").required).toBe(false);
   });
 
+  it("reads a maximum with JavaScript Number() (app_survey_max in supabase-app mirrors these cases)", () => {
+    const maxOf = (max: unknown) =>
+      readSurveyDefinition({ steps: [{ id: "s", questions: [{ id: "m", type: "multiple", max }] }] }).steps[0]?.questions[0]?.max;
+    expect(maxOf("2e0")).toBe(2);
+    expect(maxOf("0x2")).toBe(2);
+    expect(maxOf("0o3")).toBe(3);
+    expect(maxOf("0b10")).toBe(2);
+    expect(maxOf("\u00a02.5\t")).toBe(3);
+    expect(maxOf(2.5)).toBe(3);
+    expect(maxOf(true)).toBe(1);
+    expect(maxOf(["2"])).toBe(2);
+    expect(maxOf([true])).toBeUndefined();
+    expect(maxOf("")).toBeUndefined();
+    expect(maxOf("-2")).toBeUndefined();
+    expect(maxOf("1e400")).toBeUndefined();
+    expect(maxOf("Infinity")).toBeUndefined();
+    expect(maxOf("+0x2")).toBeUndefined();
+    expect(maxOf(null)).toBeUndefined();
+  });
+
   it("tolerates junk", () => {
     expect(readSurveyDefinition(null)).toEqual({ steps: [] });
     expect(readSurveyDefinition({ steps: [{ id: "s", questions: [{ label: "no id" }, 3] }] }).steps[0]?.questions).toEqual([]);
@@ -105,6 +125,25 @@ describe("conditions and validation", () => {
     };
     expect(submittableAnswers(def, answers)).toEqual({ first: "yes", heard: ["ig", "friends"], used: "no", overall: 5, nps: 10 });
     expect(submittableAnswers(def, { heard: ["other"], heard__other: " a poster " })).toEqual({ heard: ["other"], heard__other: "a poster" });
+  });
+
+  it("sends only the first of two questions with one id, as the server checks only that one", () => {
+    const dup = readSurveyDefinition({ steps: [{ id: "s", questions: [
+      { id: "twice", type: "rating" },
+      { id: "twice", type: "text" },
+    ] }] });
+    expect(submittableAnswers(dup, { twice: "free words" })).toEqual({});
+    expect(submittableAnswers(dup, { twice: 4 })).toEqual({ twice: 4 });
+  });
+
+  it("never sends an Other text at the key of a real question, whichever comes first", () => {
+    const visit = { id: "visit", type: "single", options: [{ id: "x", label: "X", other: true }] };
+    const twin = { id: "visit__other", type: "rating" };
+    for (const questions of [[visit, twin], [twin, visit]]) {
+      const collide = readSurveyDefinition({ steps: [{ id: "s", questions }] });
+      expect(submittableAnswers(collide, { visit: "x", visit__other: "free words" })).toEqual({ visit: "x" });
+      expect(submittableAnswers(collide, { visit: "x", visit__other: 4 })).toEqual({ visit: "x", visit__other: 4 });
+    }
   });
 });
 

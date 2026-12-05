@@ -336,4 +336,54 @@ SELECT test_support.assert_true(
 DROP TRIGGER parallel_lock_winner ON public.poll_votes;
 DROP FUNCTION test_support.parallel_lock_winner();
 
+-- ── Schema 42: the option's own points decide what is correct ──────────────
+-- 'bonus-zero': the right option is worth 1, the Eledancers row was left at the editor's
+-- default 0 and the Piroufae earn 3. 'bonus-wrong': a positive Eledancers value sits on the
+-- WRONG option. (Pat is still on ' PIROUFAE ' from the vote tests: matched trimmed, case-blind.)
+SET ROLE authenticated;
+SELECT test_support.act('a0000000-0000-4000-8000-000000000003', false);
+SELECT public.save_poll_options('bonus-zero', jsonb_build_array(
+  jsonb_build_object('option_id', 'right', 'points', 1, 'team_points', jsonb_build_object('Eledancers', 0, 'Piroufae', 3)),
+  jsonb_build_object('option_id', 'wrong', 'points', 0)));
+SELECT public.save_poll_options('bonus-wrong', jsonb_build_array(
+  jsonb_build_object('option_id', 'right', 'points', 1),
+  jsonb_build_object('option_id', 'wrong', 'points', 0, 'team_points', jsonb_build_object('Eledancers', 5))));
+RESET ROLE;
+
+SET ROLE authenticated;
+SELECT test_support.act('b0000000-0000-4000-8000-0000000000e1', false);
+DO $$
+DECLARE r jsonb := public.answer_poll('bonus-zero', 'right');
+BEGIN
+  PERFORM test_support.assert_true(
+    r ->> 'status' = 'correct' AND (r ->> 'correct')::boolean AND (r ->> 'points')::int = 1,
+    'a team value of 0 on the right option still scores it correct with the base points: ' || r::text);
+  r := public.answer_poll('bonus-wrong', 'wrong');
+  PERFORM test_support.assert_true(
+    r ->> 'status' = 'wrong' AND (r ->> 'correct')::boolean = false AND (r ->> 'points')::int = 0,
+    'a team value on the wrong option never makes it correct: ' || r::text);
+END;
+$$;
+RESET ROLE;
+-- A positive team value replaces the amount on the right option.
+SET ROLE authenticated;
+SELECT test_support.act('b0000000-0000-4000-8000-000000000002', false);
+DO $$
+DECLARE r jsonb := public.answer_poll('bonus-zero', 'right');
+BEGIN
+  PERFORM test_support.assert_true(
+    r ->> 'status' = 'correct' AND (r ->> 'points')::int = 3,
+    'a positive team value replaces the points: ' || r::text);
+END;
+$$;
+RESET ROLE;
+SELECT test_support.assert_true(
+  (SELECT count(*) = 1 AND sum(w.points) = 1 FROM public.points_awards w JOIN public.attendees a ON a.id = w.attendee_id
+     WHERE a.name = 'Ellie Eledancer' AND w.poll_ref = 'bonus-zero')
+  AND NOT EXISTS (SELECT 1 FROM public.points_awards WHERE poll_ref = 'bonus-wrong')
+  AND (SELECT v.correct = false FROM public.poll_votes v WHERE v.poll_id = 'bonus-wrong')
+  AND (SELECT count(*) = 1 AND sum(w.points) = 3 FROM public.points_awards w JOIN public.attendees a ON a.id = w.attendee_id
+     WHERE a.name = 'Pat Buyer' AND w.poll_ref = 'bonus-zero'),
+  'awards follow the option''s own points; the wrong option is locked as wrong');
+
 SELECT 'points pool tests passed';
