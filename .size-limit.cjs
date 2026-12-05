@@ -49,7 +49,9 @@ module.exports = [
     // 2026-12-04: 1128 → 1132 KB. Themed dropdowns everywhere (#882): ThemedSelect replaces the
     // native <select>s in the staff app, ticket/store/form sections (all rendered by the editor
     // preview, so they land in the editor's chunk graph). CI measured 1128.90 KB.
-    limit: "1132 KB",
+    // 2026-12-05: 1132 → 1140 KB. Festival schema 42 (#859): migration 0042 in the setup.sql
+    // chunk, survey answer limits and the visible-only Stats polling. Clean local 1135.3 KB.
+    limit: "1140 KB",
   },
   {
     name: "Total CSS",
