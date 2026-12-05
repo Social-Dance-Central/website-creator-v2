@@ -135,6 +135,7 @@ HeroSection is reused in two contexts: (1) as the page-level hero rendered by Pu
 - src/components/public/hero/__tests__/hero-cta-page-link.test.tsx
 - src/components/public/hero/__tests__/hero-logo.test.tsx
 - src/components/public/hero/__tests__/hero-text-colors.test.tsx
+- src/components/public/hero/__tests__/hero-text-shadow.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 Run: `npx vitest run src/components/public/hero/__tests__/hero-text-colors.test.tsx`

@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/HeroBlockSection.tsx",
   "purpose": "Render a mid-page hero band by building a synthetic Page from section content and delegating to HeroSection, preventing a second h1 and suppressing page-level media bleed.",
   "confidence": "verified",
-  "reviewed_hash": "3b1988220396",
+  "reviewed_hash": "064e12a22278",
   "symbols": {
     "HeroBlockSection": {
       "purpose": "Public section renderer for the 'hero' section type; consumes title, tagline, location_text, start_date, end_date, hero_layout, hero_height, hero_title_color, hero_tagline_color, hero_info_color, show_hero_* flags, CTA fields; inherits colors/fonts/logo from page; renders HeroSection with titleAs (default h2), showScrollIndicator=false, showBackground=false.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/HeroBlockSection.tsx" language="tsx" blast_radius="medium" current_hash="3b1988220396" review_status="verified">
+<file_context path="src/components/public/sections/HeroBlockSection.tsx" language="tsx" blast_radius="medium" current_hash="064e12a22278" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

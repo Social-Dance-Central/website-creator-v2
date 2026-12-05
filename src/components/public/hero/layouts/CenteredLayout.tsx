@@ -58,7 +58,7 @@ export function CenteredLayout({
           <SafeHtml
             as={titleAs}
             html={parseSimpleMarkdown(page.title)}
-            className={`text-5xl md:text-7xl font-bold mb-6 drop-shadow-lg ${animationClass} ${animationSpeedClass} ${showTitle ? "" : "sr-only"}`}
+            className={`text-5xl md:text-7xl font-bold mb-6 ${page.hero_text_shadow === false ? "" : "drop-shadow-lg"} ${animationClass} ${animationSpeedClass} ${showTitle ? "" : "sr-only"}`}
             style={{ fontFamily: `'${fontHeading}', system-ui, sans-serif`, color: headingColor }}
           />
         )}
@@ -68,7 +68,7 @@ export function CenteredLayout({
             as="div"
             mode="permissive"
             html={richTextHtml(page.tagline)}
-            className={`${richTextContentClass} text-xl md:text-2xl text-white/90 mb-8 max-w-2xl mx-auto drop-shadow-md ${animationClass} ${animationSpeedClass} ${showTagline ? "" : "sr-only"}`}
+            className={`${richTextContentClass} text-xl md:text-2xl text-white/90 mb-8 max-w-2xl mx-auto ${page.hero_text_shadow === false ? "" : "drop-shadow-md"} ${animationClass} ${animationSpeedClass} ${showTagline ? "" : "sr-only"}`}
             style={{ animationDelay: "0.2s", color: taglineColor }}
           />
         )}

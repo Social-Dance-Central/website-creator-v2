@@ -501,6 +501,13 @@ export function HeroMediaFields({ page, storeApi }: HeroFieldsProps) {
           </Select>
         </FieldRow>
       )}
+
+      <ChromeSwitchRow
+        label={t("Text shadow")}
+        checked={page.hero_text_shadow ?? true}
+        onChange={(v) => { up({ hero_text_shadow: v }); }}
+        help={t("Soft shadow behind the hero title and tagline")}
+      />
     </>
   );
 }

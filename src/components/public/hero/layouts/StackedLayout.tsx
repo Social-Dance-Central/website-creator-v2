@@ -103,7 +103,7 @@ export function StackedLayout({
               <SafeHtml
                 as={titleAs}
                 html={parseSimpleMarkdown(page.title)}
-                className={`text-4xl md:text-5xl lg:text-6xl font-bold mb-6 drop-shadow-lg ${animationClass} ${animationSpeedClass} ${showTitle ? "" : "sr-only"}`}
+                className={`text-4xl md:text-5xl lg:text-6xl font-bold mb-6 ${page.hero_text_shadow === false ? "" : "drop-shadow-lg"} ${animationClass} ${animationSpeedClass} ${showTitle ? "" : "sr-only"}`}
                 style={{
                   fontFamily: `'${fontHeading}', system-ui, sans-serif`,
                   animationDelay: showMediaCard ? "0.1s" : "0s",
@@ -117,7 +117,7 @@ export function StackedLayout({
                 as="div"
                 mode="permissive"
                 html={richTextHtml(page.tagline)}
-                className={`${richTextContentClass} text-lg md:text-xl text-white/90 mb-8 max-w-xl mx-auto drop-shadow-md ${animationClass} ${animationSpeedClass} ${showTagline ? "" : "sr-only"}`}
+                className={`${richTextContentClass} text-lg md:text-xl text-white/90 mb-8 max-w-xl mx-auto ${page.hero_text_shadow === false ? "" : "drop-shadow-md"} ${animationClass} ${animationSpeedClass} ${showTagline ? "" : "sr-only"}`}
                 style={{ animationDelay: "0.2s", color: taglineColor }}
               />
             )}

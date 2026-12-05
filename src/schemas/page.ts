@@ -111,6 +111,7 @@ export const pageSchema = z.object({
   hero_blur: z.number().min(0).max(20).optional(),
   hero_overlay_opacity: z.number().optional(),
   hero_shadow_enabled: z.boolean().optional(),
+  hero_text_shadow: z.boolean().optional(),
   hero_shadow_intensity: z.string().optional(),
   hero_title_color: z.string().optional(),
   hero_tagline_color: z.string().optional(),

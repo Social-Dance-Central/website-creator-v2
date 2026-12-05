@@ -58,7 +58,7 @@ export function HeroTextContent({
         <SafeHtml
           as={titleAs}
           html={parseSimpleMarkdown(page.title)}
-          className={`text-4xl md:text-5xl lg:text-6xl font-bold mb-6 drop-shadow-lg ${animClass} ${speedClass} ${showTitle ? "" : "sr-only"}`}
+          className={`text-4xl md:text-5xl lg:text-6xl font-bold mb-6 ${page.hero_text_shadow === false ? "" : "drop-shadow-lg"} ${animClass} ${speedClass} ${showTitle ? "" : "sr-only"}`}
           style={{ fontFamily: `'${fontHeading}', system-ui, sans-serif`, color: headingColor }}
         />
       )}
@@ -66,7 +66,7 @@ export function HeroTextContent({
       {page.tagline && (
         <RichTextContent
           html={page.tagline}
-          className={`text-lg md:text-xl text-white/90 mb-8 ${aligned === "right" ? "ml-auto" : ""} max-w-lg drop-shadow-md ${animClass} ${speedClass} ${showTagline ? "" : "sr-only"}`}
+          className={`text-lg md:text-xl text-white/90 mb-8 ${aligned === "right" ? "ml-auto" : ""} max-w-lg ${page.hero_text_shadow === false ? "" : "drop-shadow-md"} ${animClass} ${speedClass} ${showTagline ? "" : "sr-only"}`}
           style={{ animationDelay: "0.2s", color: taglineColor }}
         />
       )}
