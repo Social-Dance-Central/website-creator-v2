@@ -127,6 +127,15 @@ describe("conditions and validation", () => {
     expect(submittableAnswers(def, { heard: ["other"], heard__other: " a poster " })).toEqual({ heard: ["other"], heard__other: "a poster" });
   });
 
+  it("sends only the first of two questions with one id, as the server checks only that one", () => {
+    const dup = readSurveyDefinition({ steps: [{ id: "s", questions: [
+      { id: "twice", type: "rating" },
+      { id: "twice", type: "text" },
+    ] }] });
+    expect(submittableAnswers(dup, { twice: "free words" })).toEqual({});
+    expect(submittableAnswers(dup, { twice: 4 })).toEqual({ twice: 4 });
+  });
+
   it("never sends an Other text at the key of a real question, whichever comes first", () => {
     const visit = { id: "visit", type: "single", options: [{ id: "x", label: "X", other: true }] };
     const twin = { id: "visit__other", type: "rating" };

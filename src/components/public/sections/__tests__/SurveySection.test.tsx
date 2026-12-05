@@ -237,6 +237,36 @@ describe("SurveySection", () => {
     expect(await screen.findByText(/The survey could not be sent\./)).toBeInTheDocument();
   });
 
+  it("stays on the introduction with a retry message when the status check fails", async () => {
+    attendeeSession.current = null; // only Start asks
+    surveyStatus.mockRejectedValueOnce(new Error("Failed to fetch"));
+    renderSurvey();
+    await userEvent.click(screen.getByRole("button", { name: "Start the survey" }));
+    expect(await screen.findByText("Could not check the survey. Check your connection and try again.")).toBeInTheDocument();
+    expect(screen.getByTestId("survey-intro")).toBeInTheDocument();
+    expect(screen.queryByText(/Section 1/)).not.toBeInTheDocument();
+    // Start again: the check succeeds and the questions open.
+    await userEvent.click(screen.getByRole("button", { name: "Start the survey" }));
+    expect(await screen.findByText("Section 1 of 2")).toBeInTheDocument();
+    expect(screen.queryByText("Could not check the survey. Check your connection and try again.")).not.toBeInTheDocument();
+  });
+
+  it("shows no Other text field when its key is another question's id", async () => {
+    renderSurvey({
+      steps: [{ id: "s", title: "S", questions: [
+        { id: "visit", type: "single", label: "Visit?", options: [{ id: "x", label: "Something else", other: true }] },
+        { id: "visit__other", type: "text", label: "Anything else?" },
+        { id: "came", type: "single", label: "Came?", options: [{ id: "y", label: "Other way", other: true }] },
+      ] }],
+    });
+    await userEvent.click(screen.getByRole("button", { name: "Start the survey" }));
+    await userEvent.click(await screen.findByRole("radio", { name: "Something else" }));
+    expect(screen.queryByRole("textbox", { name: "Visit? — other" })).not.toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Anything else?" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("radio", { name: "Other way" }));
+    expect(screen.getByRole("textbox", { name: "Came? — other" })).toBeInTheDocument();
+  });
+
   it("in the editor preview walks through to the closing message without sending", async () => {
     renderSurvey({ isPreview: true, backend: null });
     await userEvent.click(screen.getByRole("button", { name: "Start the survey" }));

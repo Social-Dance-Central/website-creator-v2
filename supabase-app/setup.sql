@@ -7612,8 +7612,13 @@ begin
     if v_type in ('single', 'multiple') and cardinality(v_other) > 0 and v_out ? v_id
        and not ((v_id || '__other') = any (v_qids))
        and jsonb_typeof(p_answers -> (v_id || '__other')) = 'string' then
-      v_picked := case when v_type = 'single' then array[v_out ->> v_id]
-                       else array(select jsonb_array_elements_text(v_out -> v_id)) end;
+      -- Typed reads only: a value of the wrong kind picks nothing and never raises.
+      v_picked := case
+        when v_type = 'single' and jsonb_typeof(v_out -> v_id) = 'string' then array[v_out ->> v_id]
+        when v_type = 'multiple' and jsonb_typeof(v_out -> v_id) = 'array' then array(
+          select e #>> '{}' from jsonb_array_elements(v_out -> v_id) e where jsonb_typeof(e) = 'string')
+        else '{}'::text[]
+      end;
       if v_picked && v_other then
         v_text := left(public.app_js_trim(p_answers ->> (v_id || '__other')), 2000);
         if v_text <> '' then

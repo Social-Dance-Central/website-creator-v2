@@ -312,6 +312,31 @@ SELECT test_support.assert_true(
   'a real question id wins over an Other text key, whichever comes first: '
     || (SELECT jsonb_agg(answers ORDER BY survey_id, seq) FROM public.survey_responses WHERE survey_id IN ('oth42', 'oth42b'))::text);
 
+-- A value of the wrong kind is dropped, never raised on: a string (or object) where a multiple
+-- choice expects a list, a list where a single choice expects a string, and a multiple-choice
+-- question whose id is another question's Other key, sent free text.
+INSERT INTO auth.users (id, email, email_confirmed_at, is_anonymous) VALUES
+  ('d0000000-0000-4000-8000-000000004211', NULL, NULL, true);
+SET ROLE authenticated;
+SELECT test_support.act('a0000000-0000-4000-8000-000000000003', false);
+SELECT public.save_survey('kind42', NULL, 1, true, '{"steps": [{"id": "a", "questions": [
+  {"id": "q", "type": "single", "options": [{"id": "a"}, {"id": "x", "other": true}]},
+  {"id": "q__other", "type": "multiple", "options": [{"id": "a"}, {"id": "o", "other": true}]},
+  {"id": "heard", "type": "multiple", "options": [{"id": "ig"}, {"id": "o", "other": true}]},
+  {"id": "pick", "type": "single", "options": [{"id": "a"}, {"id": "o", "other": true}]},
+  {"id": "grid", "type": "matrix", "items": [{"id": "r"}]},
+  {"id": "ok", "type": "rating"}]}]}'::jsonb);
+RESET ROLE;
+SET ROLE authenticated;
+SELECT test_support.act('d0000000-0000-4000-8000-000000004211', true);
+SELECT (public.submit_survey('kind42', '{"q": "x", "q__other": "free", "q__other__other": "more",
+  "heard": "ig", "heard__other": "text", "pick": ["o"], "pick__other": "text", "grid": [3], "ok": 4}'::jsonb)) ->> 'status';
+RESET ROLE;
+SELECT test_support.assert_true(
+  (SELECT answers FROM public.survey_responses WHERE survey_id = 'kind42') = '{"q": "x", "ok": 4}'::jsonb,
+  'values of the wrong kind are dropped without an error: '
+    || (SELECT answers FROM public.survey_responses WHERE survey_id = 'kind42')::text);
+
 -- A maximum is read as JavaScript Number() reads it (readQuestion; src/lib/public/__tests__/survey.test.ts
 -- pins the same cases): 0 below = no maximum. JSON 1e400 is Infinity to JavaScript (no maximum);
 -- a huge finite one ("0xfffffffffff") is capped at 1000000, which keeps every pick as well.

@@ -36,6 +36,7 @@ import {
   SURVEY_TEXT_ANSWER_MAX,
   OTHER_SUFFIX,
   SURVEY_NA,
+  allQuestions,
   isQuestionVisible,
   missingAnswers,
   readSurveyDefinition,
@@ -241,11 +242,13 @@ function ScaleLegend({ question, min, max }: { question: SurveyQuestion; min: nu
   );
 }
 
-function QuestionField({ question, answers, onAnswer, error }: {
+function QuestionField({ question, answers, onAnswer, error, otherKeyTaken = false }: {
   question: SurveyQuestion;
   answers: SurveyAnswers;
   onAnswer: (key: string, value: SurveyAnswers[string] | undefined) => void;
   error: boolean;
+  /** `<id>__other` is another question's id: no Other text field (that question owns the key). */
+  otherKeyTaken?: boolean;
 }) {
   const value = answers[question.id];
   let control: ReactNode = null;
@@ -278,7 +281,7 @@ function QuestionField({ question, answers, onAnswer, error }: {
               />
             );
           })}
-          {otherPicked && (
+          {otherPicked && !otherKeyTaken && (
             <input
               type="text"
               className={TEXT_BOX}
@@ -415,6 +418,8 @@ export default function SurveySection({
   const account = useAttendeeAccount(accountApi);
   const definition = useMemo<SurveyDefinition>(() => readSurveyDefinition({ steps: rawSteps }), [rawSteps]);
   const steps = definition.steps;
+  // Question ids, so an Other text field never writes another question's answer (as the backend).
+  const questionIds = useMemo(() => new Set(allQuestions(definition).map((q) => q.id)), [definition]);
 
   const [phase, setPhase] = useState<Phase>("intro");
   const [stepIndex, setStepIndex] = useState(0);
@@ -486,6 +491,11 @@ export default function SurveySection({
     try {
       // Every session is checked before the first question (this opens one if the phone had none).
       const s = live ? await loadStanding() : null;
+      if (live && s === null) {
+        // The check failed (offline, backend down): stay on the introduction, Start retries.
+        setError("Could not check the survey. Check your connection and try again.");
+        return;
+      }
       if (s?.status === "submitted") {
         setResult({ team: s.team, already: true });
         setPhase("done");
@@ -606,6 +616,7 @@ export default function SurveySection({
             question={q}
             answers={answers}
             error={showErrors && missing.includes(q.id)}
+            otherKeyTaken={questionIds.has(q.id + OTHER_SUFFIX)}
             onAnswer={(key, value) => {
               const next = Object.fromEntries(Object.entries(answers).filter(([k]) => k !== key));
               if (value !== undefined) next[key] = value;
@@ -644,6 +655,7 @@ export default function SurveySection({
         {title && <h3 className={APP_ITEM_TITLE_CLASS} style={APP_ITEM_TITLE_STYLE}>{title}</h3>}
         <Paragraphs text={intro} />
         {note && <p className="text-base opacity-70">{note}</p>}
+        {error && <p className="text-base font-medium" style={{ color: ERROR_RED }} role="alert">{error}</p>}
         {steps.length > 0 && !blocked && (
           <button type="button" className={`${PRIMARY_BUTTON} self-start`} style={ACCENT} onClick={onStart} disabled={starting} aria-busy={starting}>
             {standing?.status === "submitted" ? "See your result" : stepIndex > 0 ? "Continue" : startLabel || "Start the survey"}

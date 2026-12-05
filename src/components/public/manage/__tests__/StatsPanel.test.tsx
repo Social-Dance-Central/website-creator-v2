@@ -102,6 +102,32 @@ describe("StatsPanel poll results", () => {
     render(<StatsPanel attendees={[]} tickets={new Map()} api={api} />);
     expect(await screen.findByText("4200 responses")).toBeInTheDocument();
     expect(screen.getByTestId("survey-truncated-big")).toHaveTextContent("Stats and CSV: latest 1000 of 4200");
+
+    // The downloaded CSV says so in its name too. jsdom has no object URLs: stub them for this
+    // click only, and run the delayed revoke before putting them back.
+    const own = (key: "createObjectURL" | "revokeObjectURL") => Object.getOwnPropertyDescriptor(URL, key);
+    const saved = { createObjectURL: own("createObjectURL"), revokeObjectURL: own("revokeObjectURL") };
+    const names: string[] = [];
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
+      names.push(this.download);
+    });
+    URL.createObjectURL = vi.fn(() => "blob:survey");
+    URL.revokeObjectURL = vi.fn();
+    vi.useFakeTimers();
+    try {
+      screen.getByRole("button", { name: "Download CSV" }).click();
+      vi.runAllTimers();
+    } finally {
+      vi.useRealTimers();
+      for (const key of ["createObjectURL", "revokeObjectURL"] as const) {
+        const descriptor = saved[key];
+        if (descriptor) Object.defineProperty(URL, key, descriptor);
+        else Reflect.deleteProperty(URL, key);
+      }
+      click.mockRestore();
+    }
+    expect(names).toHaveLength(1);
+    expect(names[0]).toMatch(/^survey-big-latest-1000-\d{4}-\d{2}-\d{2}\.csv$/);
   });
 });
 

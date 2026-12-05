@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/lib/public/attendee-api.ts",
-  "purpose": "Published app's attendee client for the festival app backend: one session per browser and project (anonymous by default, or an attendee account handed over via replaceSession), identity-change listeners, same-identity renewal listeners (onSessionRenewed, the organizer re-check hook), push-subscription calls, bookmark sync, session-less reads of published announcements (inbox list and one by id) with their type, and the page-wide sharedAttendeeApi; surveys (schema 39): submitSurvey (anonymous answers, team points once) and surveyStatus (open/submitted/closed/no_pass before starting).",
+  "purpose": "Published app's attendee client for the festival app backend: one session per browser and project (anonymous by default, or an attendee account handed over via replaceSession), identity-change listeners, same-identity renewal listeners (onSessionRenewed, the organizer re-check hook), push-subscription calls, bookmark sync, session-less reads of published announcements (inbox list and one by id) with their type, and the page-wide sharedAttendeeApi; surveys (schema 39): submitSurvey (anonymous answers, team points once) and surveyStatus (open/submitted/closed/full before starting).",
   "confidence": "verified",
   "reviewed_hash": "73de3db9ae6e",
   "symbols": {

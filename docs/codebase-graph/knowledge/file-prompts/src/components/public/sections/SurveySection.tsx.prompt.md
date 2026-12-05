@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/SurveySection.tsx",
   "purpose": "App-only survey section: introduction, one step of questions at a time with progress, Previous/Next/Submit and validation (visible required questions, every matrix row, N/A counts), a closing message that always shows the house point. No sign-in: answers go through the attendee's session (anonymous or account) via submit_survey; the backend counts the point only for a signed-in account with a pass, first time. Keeps the draft on the device, scrolls back to the top after each move, and the editor preview walks through without sending.",
   "confidence": "heuristic",
-  "reviewed_hash": "a04c8f85eeeb",
+  "reviewed_hash": "e961a96fed35",
   "symbols": {
     "ChoiceRow": {
       "purpose": "One single/multiple-choice option as a full-width radio or checkbox button.",
@@ -29,7 +29,7 @@
       "confidence": "verified"
     },
     "QuestionField": {
-      "purpose": "Renders one question (choice, rating, matrix, NPS or text) with its required marker, Other text field and error.",
+      "purpose": "Renders one question (choice, rating, matrix, NPS or text) with its required marker, Other text field (hidden when `<id>__other` is another question's id) and error.",
       "confidence": "verified"
     },
     "saveDraft": {
@@ -57,7 +57,7 @@
       "confidence": "verified"
     },
     "SurveySection": {
-      "purpose": "The survey section component: phases intro -> steps -> done, live (any session + backend) or preview; `open: false` shows the closed state up front (before the missing-backend notice); survey_status is read for every session before the first question; refs guard Start (one status check at a time, Start disabled meanwhile) and Submit against repeat taps.",
+      "purpose": "The survey section component: phases intro -> steps -> done, live (any session + backend) or preview; `open: false` shows the closed state up front (before the missing-backend notice); survey_status is read for every session before the first question (a failed live check stays on the intro with a retry message); refs guard Start (one status check at a time, Start disabled meanwhile) and Submit against repeat taps.",
       "confidence": "verified"
     }
   },
@@ -67,7 +67,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/SurveySection.tsx" language="tsx" blast_radius="medium" current_hash="a04c8f85eeeb" review_status="verified">
+<file_context path="src/components/public/sections/SurveySection.tsx" language="tsx" blast_radius="medium" current_hash="e961a96fed35" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -86,9 +86,9 @@
 - [fn] ChoiceRow — One single/multiple-choice option as a full-width radio or checkbox button. [verified]
 - [fn] ScaleButtons — Row of score buttons (1-5 or 0-10, which wraps into two rows of six) with an optional inline N/A cell. [verified]
 - [fn] ScaleLegend — Shows what the lowest and highest score mean for a question's scale. [verified]
-- [fn] QuestionField — Renders one question (choice, rating, matrix, NPS or text) with its required marker, Other text field and error. [verified]
+- [fn] QuestionField — Renders one question (choice, rating, matrix, NPS or text) with its required marker, Other text field (hidden when `<id>__other` is another question's id) and error. [verified]
 - [fn] submitErrorText — Maps a submit_survey error code (survey_closed, survey_full, bad_answers, stale_answers = asks to reload the page) to friendly text; unknown codes get the generic could-not-be-sent message. [verified]
-- [fn] SurveySection (exported) — The survey section component: phases intro -> steps -> done, live (any session + backend) or preview; `open: false` shows the closed state up front (before the missing-backend notice); survey_status is read for every session before the first question; refs guard Start (one status check at a time, Start disabled meanwhile) and Submit against repeat taps. [verified]
+- [fn] SurveySection (exported) — The survey section component: phases intro -> steps -> done, live (any session + backend) or preview; `open: false` shows the closed state up front (before the missing-backend notice); survey_status is read for every session before the first question (a failed live check stays on the intro with a retry message); refs guard Start (one status check at a time, Start disabled meanwhile) and Submit against repeat taps. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -98,6 +98,7 @@
 - -> src/lib/public/attendee-account.ts::sharedAccountApi (calls, medium)
 - -> src/lib/public/attendee-api.ts (calls, medium)
 - -> src/lib/public/attendee-api.ts::sharedAttendeeApi (calls, medium)
+- -> src/lib/public/survey.ts::allQuestions (calls, medium)
 - -> src/lib/public/survey.ts::isQuestionVisible (calls, medium)
 - -> src/lib/public/survey.ts::missingAnswers (calls, medium)
 - -> src/lib/public/survey.ts::readSurveyDefinition (calls, medium)

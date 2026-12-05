@@ -22,13 +22,14 @@ export const FAKE_USER_ID = "00000000-0000-4000-8000-000000000001";
 /** Shaped like a VAPID public key (65-byte point, base64url): enough for the editor's checks. */
 export const FAKE_PUSH_PUBLIC_KEY = "B" + "A".repeat(86);
 
+/** How the demo survey stands on the fake backend (`/dev/app?survey=live&survey_state=…`). */
+export type FakeSurveyState = "open" | "closed" | "full" | "stale";
+
 /**
  * Wrap window.fetch with the fake backend (the two fake origins only; every other
  * request goes to the real fetch). Returns a restore function that puts the fetch
  * that was in place before back, unless something else has wrapped it since.
  */
-/** How the demo survey stands on the fake backend (`/dev/app?survey=live&survey_state=…`). */
-export type FakeSurveyState = "open" | "closed" | "full" | "stale";
 
 export function installFakeFestivalBackend(options: { surveyState?: FakeSurveyState } = {}): () => void {
   const surveyState = options.surveyState ?? "open";
