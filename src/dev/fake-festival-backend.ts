@@ -71,7 +71,8 @@ export function installFakeFestivalBackend(options: { surveyState?: FakeSurveySt
       new_link: newLink,
     };
   };
-  let surveySubmitted = false;
+  // Each session's own submission result (keyed by its bearer token), as survey_submissions keeps it.
+  const surveySubmissions = new Map<string, { team: string | null; points: number }>();
   const previousFetch = window.fetch;
   const realFetch = previousFetch.bind(window);
   const json = (body: unknown, status = 200, headers: Record<string, string> = {}) =>
@@ -106,18 +107,21 @@ export function installFakeFestivalBackend(options: { surveyState?: FakeSurveySt
     }
     // Surveys (schemas 40–42): the attendee is on the Piroufae with a pass; one submission per session.
     // An anonymous visitor (token "dev-anon") answers without earning the point. A closed or full
-    // survey (`survey_state`) reads as such and refuses answers, as submit_survey does.
-    const anonymousCaller = new Headers(init?.headers).get("Authorization") === "Bearer dev-anon";
+    // survey (`survey_state`) reads as such and refuses answers, as submit_survey does. Status and a
+    // repeat submit answer with that session's own stored result (team and points), never a default.
+    const authorization = new Headers(init?.headers).get("Authorization") ?? "";
+    const anonymousCaller = authorization === "Bearer dev-anon";
+    const priorSurvey = surveySubmissions.get(authorization);
     if (url.includes("/rest/v1/rpc/survey_status")) {
-      if (surveySubmitted) return json({ status: "submitted", team: "Piroufae", points: 1 });
+      if (priorSurvey) return json({ status: "submitted", ...priorSurvey });
       return json(surveyState === "open" ? { status: "open", team: null, points: 1 } : { status: surveyState, team: null, points: 0 });
     }
     if (url.includes("/rest/v1/rpc/submit_survey")) {
-      if (!surveySubmitted && surveyState !== "open") return json({ code: "22023", message: `survey_${surveyState}` }, 400);
-      const already = surveySubmitted;
-      surveySubmitted = true;
-      if (anonymousCaller) return json({ status: already ? "already" : "submitted", team: null, points: 0, counted: false });
-      return json({ status: already ? "already" : "submitted", team: "Piroufae", points: 1, counted: !already });
+      if (priorSurvey) return json({ status: "already", ...priorSurvey, counted: priorSurvey.points > 0 });
+      if (surveyState !== "open") return json({ code: "22023", message: `survey_${surveyState}` }, 400);
+      const stored = anonymousCaller ? { team: null, points: 0 } : { team: "Piroufae", points: 1 };
+      surveySubmissions.set(authorization, stored);
+      return json({ status: "submitted", ...stored, counted: stored.points > 0 });
     }
     if (url.includes("/rest/v1/rpc/my_festival_pass")) return json(passState(false));
     if (url.includes("/rest/v1/rpc/choose_my_ticket")) {

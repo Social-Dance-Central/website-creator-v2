@@ -241,6 +241,42 @@ SELECT test_support.assert_true(
   (SELECT count(*) = 5000 FROM public.survey_responses WHERE survey_id = 'cap42'),
   'nothing past the ceiling is stored');
 
+-- Ids are trimmed as the app's JavaScript trim() does: a tab, a no-break space, U+3000, U+FEFF
+-- or a line separator around a published id is not part of it (btrim would keep all of them),
+-- while a zero-width space (not whitespace to JavaScript) is. Of two questions with one id only
+-- the first is checked: its rejection is not undone by a later twin.
+RESET ROLE;
+SELECT test_support.assert_true(
+  public.app_js_trim(E'\t\n\u000b\f\r \u00a0\u1680\u2000\u200a\u2028\u2029\u202f\u205f\u3000\ufeffx y\t\u00a0') = 'x y'
+  AND public.app_js_trim(E'\u200bzw') = E'\u200bzw'
+  AND public.app_js_trim(E' \t ') = '',
+  'app_js_trim strips exactly the whitespace JavaScript trim() strips');
+INSERT INTO auth.users (id, email, email_confirmed_at, is_anonymous) VALUES
+  ('d0000000-0000-4000-8000-000000004207', NULL, NULL, true);
+SET ROLE authenticated;
+SELECT test_support.act('a0000000-0000-4000-8000-000000000003', false);
+SELECT public.save_survey('ws42', NULL, 1, true, '{"steps": [{"id": "\ta\u00a0", "questions": [
+  {"id": "\u00a0pick\t", "type": "single", "options": [{"id": "\u3000yes\ufeff"}, {"id": "\nother\r", "other": true}]},
+  {"id": "\ufeffgrid", "type": "matrix", "items": [{"id": "\u2028row\u2029"}, {"id": "\tnone"}]},
+  {"id": "zwq", "type": "single", "options": [{"id": "\u200bzw"}]},
+  {"id": "twice", "type": "rating"},
+  {"id": " twice\t", "type": "text"},
+  {"id": "\t\u00a0", "type": "text"}]}]}'::jsonb);
+RESET ROLE;
+SET ROLE authenticated;
+SELECT test_support.act('d0000000-0000-4000-8000-000000004207', true);
+SELECT (public.submit_survey('ws42', jsonb_build_object(
+  'pick', 'other', 'pick__other', E'\u00a0By the sea\t',
+  'grid', jsonb_build_object('row', 3, 'none', 9),
+  'zwq', 'zw',
+  'twice', 'free words'))) ->> 'status';
+RESET ROLE;
+SELECT test_support.assert_true(
+  (SELECT answers FROM public.survey_responses WHERE survey_id = 'ws42')
+    = '{"pick": "other", "pick__other": "By the sea", "grid": {"row": 3}}'::jsonb,
+  'whitespace-padded ids match the trimmed ids the app sends; a duplicate id cannot accept what the first rejected: '
+    || (SELECT answers FROM public.survey_responses WHERE survey_id = 'ws42')::text);
+
 -- The report carries the total and only the latest 1000 responses.
 SET ROLE authenticated;
 SELECT test_support.act('a0000000-0000-4000-8000-000000000003', false);

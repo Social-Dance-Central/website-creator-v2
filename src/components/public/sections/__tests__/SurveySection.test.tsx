@@ -239,4 +239,32 @@ describe("SurveySection", () => {
     expect(screen.getByText("The survey opens once the festival app is connected.")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Start the survey" })).not.toBeInTheDocument();
   });
+
+  it("says a survey published closed is closed even when the app has no backend", () => {
+    renderSurvey({ backend: null, open: false });
+    expect(screen.getByText("This survey is closed. Thank you!")).toBeInTheDocument();
+    expect(screen.queryByText("The survey opens once the festival app is connected.")).not.toBeInTheDocument();
+  });
+
+  it("checks the status once when Start is tapped repeatedly, and keeps Start disabled meanwhile", async () => {
+    attendeeSession.current = null; // no session yet: only Start asks
+    let answer: (v: unknown) => void = () => undefined;
+    surveyStatus.mockImplementationOnce(() => new Promise((resolve) => { answer = resolve; }));
+    surveyStatus.mockResolvedValue({ status: "open", team: null, points: 1 });
+    renderSurvey();
+    const start = screen.getByRole("button", { name: "Start the survey" });
+    // Two taps in one frame, then a third once React re-rendered.
+    act(() => {
+      start.click();
+      start.click();
+    });
+    expect(start).toBeDisabled();
+    act(() => { start.click(); });
+    expect(surveyStatus).toHaveBeenCalledTimes(1);
+    // The one check says full: the questions never show, whatever arrives later.
+    await act(async () => { answer({ status: "full", team: null, points: 0 }); });
+    expect(await screen.findByText("This survey is no longer taking answers. Thank you!")).toBeInTheDocument();
+    expect(screen.queryByText(/Section 1/)).not.toBeInTheDocument();
+    expect(surveyStatus).toHaveBeenCalledTimes(1);
+  });
 });

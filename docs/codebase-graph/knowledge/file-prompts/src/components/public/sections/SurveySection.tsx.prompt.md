@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/SurveySection.tsx",
   "purpose": "App-only survey section: introduction, one step of questions at a time with progress, Previous/Next/Submit and validation (visible required questions, every matrix row, N/A counts), a closing message that always shows the house point. No sign-in: answers go through the attendee's session (anonymous or account) via submit_survey; the backend counts the point only for a signed-in account with a pass, first time. Keeps the draft on the device, scrolls back to the top after each move, and the editor preview walks through without sending.",
   "confidence": "heuristic",
-  "reviewed_hash": "a07bdb7e0864",
+  "reviewed_hash": "6b7bbc03af10",
   "symbols": {
     "ChoiceRow": {
       "purpose": "One single/multiple-choice option as a full-width radio or checkbox button.",
@@ -57,7 +57,7 @@
       "confidence": "verified"
     },
     "SurveySection": {
-      "purpose": "The survey section component: phases intro -> steps -> done, live (any session + backend) or preview; `open: false` shows the closed state up front; survey_status is read for every session before the first question; a ref guards Submit against a double tap.",
+      "purpose": "The survey section component: phases intro -> steps -> done, live (any session + backend) or preview; `open: false` shows the closed state up front (before the missing-backend notice); survey_status is read for every session before the first question; refs guard Start (one status check at a time, Start disabled meanwhile) and Submit against repeat taps.",
       "confidence": "verified"
     }
   },
@@ -67,7 +67,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/SurveySection.tsx" language="tsx" blast_radius="medium" current_hash="a07bdb7e0864" review_status="verified">
+<file_context path="src/components/public/sections/SurveySection.tsx" language="tsx" blast_radius="medium" current_hash="6b7bbc03af10" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -88,7 +88,7 @@
 - [fn] ScaleLegend — Shows what the lowest and highest score mean for a question's scale. [verified]
 - [fn] QuestionField — Renders one question (choice, rating, matrix, NPS or text) with its required marker, Other text field and error. [verified]
 - [fn] submitErrorText — Maps a submit_survey error code (survey_closed, survey_full, bad_answers) to friendly text. [verified]
-- [fn] SurveySection (exported) — The survey section component: phases intro -> steps -> done, live (any session + backend) or preview; `open: false` shows the closed state up front; survey_status is read for every session before the first question; a ref guards Submit against a double tap. [verified]
+- [fn] SurveySection (exported) — The survey section component: phases intro -> steps -> done, live (any session + backend) or preview; `open: false` shows the closed state up front (before the missing-backend notice); survey_status is read for every session before the first question; refs guard Start (one status check at a time, Start disabled meanwhile) and Submit against repeat taps. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -133,9 +133,10 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- `open === false` (the published switch) blocks Start everywhere, preview included, without a backend call.
+- `open === false` (the published switch) blocks Start everywhere, preview included, without a backend call, and its closed notice wins over "opens once the festival app is connected" when there is no backend.
 - Standing (survey_status) is read on load only when the phone already has an attendee session (anonymous or account), so viewing the page never opens one; Start always reads it (opening a session if needed) and stops on submitted / closed / full (schema 42).
 - `send` sets `sending.current` synchronously; `busy` state alone lets two taps in one frame both submit.
+- `begin` sets `startingRef.current` synchronously and disables Start (`starting`) until its status check settles, so overlapping checks cannot apply out of order (a late `open` after `full`).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

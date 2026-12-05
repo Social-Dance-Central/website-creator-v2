@@ -6,10 +6,10 @@
   "path": "src/hooks/public/use-visible-poll.ts",
   "purpose": "Polls a backend read on mount, on an interval while the tab is visible, and at once when the tab becomes visible again.",
   "confidence": "verified",
-  "reviewed_hash": "b4dd2632aa89",
+  "reviewed_hash": "519e33562f14",
   "symbols": {
     "useVisiblePoll": {
-      "purpose": "Returns the latest value of `read()`; skips timer reads while document.visibilityState is hidden; null `read` = no polling.",
+      "purpose": "Returns the latest value of `read()`; skips timer reads while document.visibilityState is hidden; null `read` = no polling; a synchronous throw from `read` counts as a failed read; function values are stored, never called as updaters.",
       "confidence": "verified"
     }
   },
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-visible-poll.ts" language="ts" blast_radius="medium" current_hash="b4dd2632aa89" review_status="verified">
+<file_context path="src/hooks/public/use-visible-poll.ts" language="ts" blast_radius="medium" current_hash="519e33562f14" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,7 +28,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] useVisiblePoll (exported) — Returns the latest value of `read()`; skips timer reads while document.visibilityState is hidden; null `read` = no polling. [verified]
+- [fn] useVisiblePoll (exported) — Returns the latest value of `read()`; skips timer reads while document.visibilityState is hidden; null `read` = no polling; a synchronous throw from `read` counts as a failed read; function values are stored, never called as updaters. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -55,23 +55,24 @@
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - `read` must be stable (useMemo/useCallback in the caller): a new function identity restarts the interval and reads at once.
-- A failed read keeps the last value; the next tick retries. Results after unmount are dropped (`live` flag).
+- A failed read keeps the last value; the next tick retries. `read` runs inside a Promise executor, so a synchronous throw is a failed read too (the timer and visibility listener still start). Results after unmount are dropped (`live` flag).
+- State is set with `useState(() => initial)` / `setValue(() => next)`: a function-typed value is stored as a value.
 - Export-safe: lives in src/hooks/public, no editor/store imports.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Reading `document` at call time: only call from effects (never during SSR render). The /manage Stats tab is client-only.
+- Call the hook at the top level of a component or another hook (Rules of Hooks), never from an effect or callback. It touches `document` only inside its own effect, so rendering it is SSR-safe; the /manage Stats tab is client-only anyway.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-No direct test imports detected; transitive coverage is not measured here.
+- src/hooks/public/__tests__/use-visible-poll.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-Covered through StatsPanel.test.tsx ("StatsPanel polling": fake timers, hidden tab makes no reads, visible again reloads).
+Direct tests in src/hooks/public/__tests__/use-visible-poll.test.ts (sync throw, function values, null read); also covered through StatsPanel.test.tsx ("StatsPanel polling": fake timers, hidden tab makes no reads, visible again reloads).
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

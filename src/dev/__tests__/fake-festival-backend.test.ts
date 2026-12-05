@@ -28,6 +28,30 @@ describe("installFakeFestivalBackend", () => {
     expect(window.fetch).toBe(real);
   });
 
+  it("reports each session's own survey submission (an anonymous one earns no team point)", async () => {
+    window.fetch = vi.fn(async () => new Response("real")) as unknown as typeof fetch;
+    vi.useFakeTimers();
+    const restore = installFakeFestivalBackend();
+    const rpc = async (name: string, token: string) => {
+      const pending = window.fetch(`${FAKE_BACKEND_URL}/rest/v1/rpc/${name}`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ p_survey_id: "bb26", p_answers: { overall: 5 } }),
+      });
+      await vi.advanceTimersByTimeAsync(300);
+      return (await pending).json() as Promise<Record<string, unknown>>;
+    };
+
+    expect(await rpc("submit_survey", "dev-anon")).toEqual({ status: "submitted", team: null, points: 0, counted: false });
+    expect(await rpc("survey_status", "dev-anon")).toEqual({ status: "submitted", team: null, points: 0 });
+    expect(await rpc("submit_survey", "dev-anon")).toEqual({ status: "already", team: null, points: 0, counted: false });
+    // The signed-in account (another session) has not answered yet, then earns the Piroufae a point.
+    expect(await rpc("survey_status", "dev")).toEqual({ status: "open", team: null, points: 1 });
+    expect(await rpc("submit_survey", "dev")).toEqual({ status: "submitted", team: "Piroufae", points: 1, counted: true });
+    expect(await rpc("survey_status", "dev")).toEqual({ status: "submitted", team: "Piroufae", points: 1 });
+    restore();
+  });
+
   it("does not clobber a fetch someone else wrapped after install", () => {
     const restore = installFakeFestivalBackend();
     const later = vi.fn() as unknown as typeof fetch;

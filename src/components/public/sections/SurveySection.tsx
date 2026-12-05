@@ -421,6 +421,10 @@ export default function SurveySection({
   const [busy, setBusy] = useState(false);
   // Set synchronously on the first Submit tap: two taps in one frame both see `busy` false.
   const sending = useRef(false);
+  // The same for Start: one status check at a time, so an older answer never lands after a
+  // newer one (a late `open` must not show the questions after `full`).
+  const [starting, setStarting] = useState(false);
+  const startingRef = useRef(false);
   const [error, setError] = useState<string | null>(null);
   const [standing, setStanding] = useState<SurveyStatus | null>(null);
   const [result, setResult] = useState<{ team: string | null; already: boolean } | null>(null);
@@ -472,19 +476,27 @@ export default function SurveySection({
   const scrollTop = () => { setMoves((n) => n + 1); };
 
   const begin = useCallback(async () => {
+    if (startingRef.current) return; // a check is already running
     setError(null);
     if (closed) return; // the intro explains
-    // Every session is checked before the first question (this opens one if the phone had none).
-    const s = live ? await loadStanding() : null;
-    if (s?.status === "submitted") {
-      setResult({ team: s.team, already: true });
-      setPhase("done");
+    startingRef.current = true;
+    setStarting(true);
+    try {
+      // Every session is checked before the first question (this opens one if the phone had none).
+      const s = live ? await loadStanding() : null;
+      if (s?.status === "submitted") {
+        setResult({ team: s.team, already: true });
+        setPhase("done");
+        scrollTop();
+        return;
+      }
+      if (s?.status === "closed" || s?.status === "full") return; // the intro explains
+      setPhase("steps");
       scrollTop();
-      return;
+    } finally {
+      startingRef.current = false;
+      setStarting(false);
     }
-    if (s?.status === "closed" || s?.status === "full") return; // the intro explains
-    setPhase("steps");
-    scrollTop();
   }, [live, closed, loadStanding]);
 
   const send = useCallback(async () => {
@@ -618,8 +630,10 @@ export default function SurveySection({
     );
   } else {
     let note: string | null = null;
-    if (!isPreview && backend === null) note = "The survey opens once the festival app is connected.";
-    else if (closed || standing?.status === "closed") note = CLOSED_NOTE;
+    // A survey published closed says so first, even before the app has a backend.
+    if (closed) note = CLOSED_NOTE;
+    else if (!isPreview && backend === null) note = "The survey opens once the festival app is connected.";
+    else if (standing?.status === "closed") note = CLOSED_NOTE;
     else if (standing?.status === "full") note = FULL_NOTE;
     else if (standing?.status === "submitted") note = "You already sent this survey — thank you!";
     const blocked = (!isPreview && backend === null) || closed || standing?.status === "closed" || standing?.status === "full";
@@ -629,7 +643,7 @@ export default function SurveySection({
         <Paragraphs text={intro} />
         {note && <p className="text-base opacity-70">{note}</p>}
         {steps.length > 0 && !blocked && (
-          <button type="button" className={`${PRIMARY_BUTTON} self-start`} style={ACCENT} onClick={onStart}>
+          <button type="button" className={`${PRIMARY_BUTTON} self-start`} style={ACCENT} onClick={onStart} disabled={starting} aria-busy={starting}>
             {standing?.status === "submitted" ? "See your result" : stepIndex > 0 ? "Continue" : startLabel || "Start the survey"}
           </button>
         )}

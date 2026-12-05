@@ -107,9 +107,14 @@ describe("StatsPanel poll results", () => {
 
 describe("StatsPanel polling", () => {
   let visibility: DocumentVisibilityState = "visible";
+  // jsdom defines visibilityState on Document.prototype, not on document: restore whatever own
+  // property there was (normally none, so the mock is deleted) so later tests read the real getter.
+  const ownVisibility = Object.getOwnPropertyDescriptor(document, "visibilityState");
   afterEach(() => {
     vi.useRealTimers();
     visibility = "visible";
+    if (ownVisibility) Object.defineProperty(document, "visibilityState", ownVisibility);
+    else delete (document as { visibilityState?: DocumentVisibilityState }).visibilityState;
   });
 
   it("skips the timed reloads while the tab is hidden and reloads when it is shown again", async () => {
@@ -142,5 +147,10 @@ describe("StatsPanel polling", () => {
     expect(pollResults).toHaveBeenCalledTimes(5);
     expect(pollTextAnswers).toHaveBeenCalledTimes(5);
     expect(surveyReport).toHaveBeenCalledTimes(3);
+  });
+
+  it("puts the real visibilityState back after the mocked test", () => {
+    expect(Object.getOwnPropertyDescriptor(document, "visibilityState")).toEqual(ownVisibility);
+    expect(document.visibilityState).toBe("visible");
   });
 });

@@ -7234,12 +7234,16 @@ grant execute on function public.score_class(text, text, text, text, timestamptz
 --   ratings are integers 1–5 (or "na" when the question allows N/A), NPS integers 0–10, matrix
 --   rows the question's items with a 1–5 rating (or "na"); free text is trimmed and cut at 2000
 --   characters (`SURVEY_TEXT_ANSWER_MAX` in the app); an "Other" text (`<id>__other`) is kept only
---   when that question's Other choice is picked. Nothing left → `bad_answers`. Required and
---   conditional questions stay the app's business (a hidden answer is still a valid answer).
+--   when that question's Other choice is picked. Nothing left → `bad_answers`. Ids and texts
+--   are trimmed exactly as JavaScript's trim() does (`app_js_trim`), and of two questions with
+--   one id only the first is checked. Required and conditional questions stay the app's
+--   business (a hidden answer is still a valid answer).
 -- * **At most 5000 responses per survey.** Past that, `submit_survey` raises `survey_full`
 --   (22023; an app published before schema 42 shows its "could not be sent" error rather than a
 --   false thank-you) and `survey_status` reports `full`. The survey row is locked while a
---   submission is counted and stored, so parallel submissions cannot overshoot the ceiling.
+--   submission is counted and stored, so parallel submissions cannot overshoot the ceiling, and
+--   the session's earlier submission is read under that lock (a same-session race answers
+--   `already`, not `survey_full`).
 -- * **`survey_report` is bounded.** Per survey: the total number of responses (`responses_total`),
 --   the team tallies as before, and only the LATEST 1000 raw responses, with `truncated: true`
 --   when there are more. "Latest" needs an order, so `survey_responses` gains `seq` (an identity
@@ -7380,6 +7384,24 @@ grant execute on function public.answer_poll(text, text) to authenticated;
 alter table public.survey_responses add column if not exists seq bigint generated always as identity;
 create index if not exists survey_responses_survey_seq_idx on public.survey_responses (survey_id, seq);
 
+-- A string without the leading and trailing whitespace JavaScript's String.prototype.trim()
+-- removes (tab, line feed, vertical tab, form feed, carriage return, space, no-break space,
+-- U+FEFF, the Unicode space separators and U+2028/U+2029), so the ids the app reads with trim()
+-- (src/lib/public/survey.ts) are the ids this side looks up. `btrim` only strips spaces, and
+-- `\s` depends on the database locale. Internal.
+create or replace function public.app_js_trim(p_value text)
+returns text
+language sql
+immutable
+set search_path = public, pg_temp
+as $$
+  select regexp_replace(
+    p_value,
+    '^[\u0009-\u000d \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]+|[\u0009-\u000d \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]+$',
+    '', 'g');
+$$;
+revoke all on function public.app_js_trim(text) from public, anon, authenticated;
+
 -- Whether one survey score is valid: an integer lo–hi, or "na" when N/A is allowed. A CASE, so
 -- the number is only read from a JSON number. Internal.
 create or replace function public.app_survey_rating_ok(p_value jsonb, p_low int, p_high int, p_allow_na boolean)
@@ -7421,6 +7443,7 @@ declare
   v_picked text[];
   v_text text;
   v_out jsonb := '{}'::jsonb;
+  v_seen text[] := '{}';
 begin
   if p_answers is null or jsonb_typeof(p_answers) <> 'object' then
     return v_out;
@@ -7432,25 +7455,28 @@ begin
     cross join lateral jsonb_array_elements(case when jsonb_typeof(s.step -> 'questions') = 'array' then s.step -> 'questions' else '[]'::jsonb end)
            with ordinality as x(q, q_no)
     -- As readSurveyDefinition: steps and questions without an id are skipped.
-    where jsonb_typeof(s.step) = 'object' and jsonb_typeof(s.step -> 'id') = 'string' and btrim(s.step ->> 'id') <> ''
-      and jsonb_typeof(x.q) = 'object' and jsonb_typeof(x.q -> 'id') = 'string' and btrim(x.q ->> 'id') <> ''
+    where jsonb_typeof(s.step) = 'object' and jsonb_typeof(s.step -> 'id') = 'string' and public.app_js_trim(s.step ->> 'id') <> ''
+      and jsonb_typeof(x.q) = 'object' and jsonb_typeof(x.q -> 'id') = 'string' and public.app_js_trim(x.q ->> 'id') <> ''
     order by s.step_no, x.q_no
   loop
-    v_id := btrim(q ->> 'id');
-    if v_out ? v_id then
-      continue; -- a repeated question id: the first one counts
+    v_id := public.app_js_trim(q ->> 'id');
+    -- A repeated question id: only the first question with it is checked, even when it
+    -- rejected the answer (marked before the check, so a later twin cannot accept it).
+    if v_id = any (v_seen) then
+      continue;
     end if;
+    v_seen := v_seen || v_id;
     v_val := p_answers -> v_id;
     if v_val is null then
       continue;
     end if;
     v_type := case when q ->> 'type' in ('single', 'multiple', 'rating', 'matrix', 'nps', 'text') then q ->> 'type' else 'text' end;
     v_allow_na := coalesce(q -> 'allow_na' = 'true'::jsonb, false);
-    select coalesce(array_agg(btrim(o ->> 'id')), '{}'),
-           coalesce(array_agg(btrim(o ->> 'id')) filter (where o -> 'other' = 'true'::jsonb), '{}')
+    select coalesce(array_agg(public.app_js_trim(o ->> 'id')), '{}'),
+           coalesce(array_agg(public.app_js_trim(o ->> 'id')) filter (where o -> 'other' = 'true'::jsonb), '{}')
       into v_options, v_other
     from jsonb_array_elements(case when jsonb_typeof(q -> 'options') = 'array' then q -> 'options' else '[]'::jsonb end) o
-    where jsonb_typeof(o) = 'object' and jsonb_typeof(o -> 'id') = 'string' and btrim(o ->> 'id') <> '';
+    where jsonb_typeof(o) = 'object' and jsonb_typeof(o -> 'id') = 'string' and public.app_js_trim(o ->> 'id') <> '';
 
     if v_type = 'single' then
       if jsonb_typeof(v_val) = 'string' and (v_val #>> '{}') = any (v_options) then
@@ -7461,8 +7487,8 @@ begin
         -- As readQuestion: a maximum below 1 (before rounding) is no maximum.
         when jsonb_typeof(q -> 'max') = 'number' then
           case when (q ->> 'max')::numeric >= 1 then least(round((q ->> 'max')::numeric), 1000000)::int end
-        when jsonb_typeof(q -> 'max') = 'string' and btrim(q ->> 'max') ~ '^[0-9]{1,6}(\.[0-9]+)?$' then
-          case when btrim(q ->> 'max')::numeric >= 1 then round(btrim(q ->> 'max')::numeric)::int end
+        when jsonb_typeof(q -> 'max') = 'string' and public.app_js_trim(q ->> 'max') ~ '^[0-9]{1,6}(\.[0-9]+)?$' then
+          case when public.app_js_trim(q ->> 'max')::numeric >= 1 then round(public.app_js_trim(q ->> 'max')::numeric)::int end
       end;
       if jsonb_typeof(v_val) = 'array' then
         select jsonb_agg(to_jsonb(k.e) order by k.ord) into v_row
@@ -7490,9 +7516,9 @@ begin
     elsif v_type = 'matrix' then
       if jsonb_typeof(v_val) = 'object' then
         v_items := array(
-          select btrim(i ->> 'id')
+          select public.app_js_trim(i ->> 'id')
           from jsonb_array_elements(case when jsonb_typeof(q -> 'items') = 'array' then q -> 'items' else '[]'::jsonb end) i
-          where jsonb_typeof(i) = 'object' and jsonb_typeof(i -> 'id') = 'string' and btrim(i ->> 'id') <> ''
+          where jsonb_typeof(i) = 'object' and jsonb_typeof(i -> 'id') = 'string' and public.app_js_trim(i ->> 'id') <> ''
         );
         v_row := '{}'::jsonb;
         foreach v_item in array v_items loop
@@ -7506,7 +7532,7 @@ begin
       end if;
     else -- text
       if jsonb_typeof(v_val) = 'string' then
-        v_text := left(regexp_replace(v_val #>> '{}', '^\s+|\s+$', '', 'g'), 2000);
+        v_text := left(public.app_js_trim(v_val #>> '{}'), 2000);
         if v_text <> '' then
           v_out := v_out || jsonb_build_object(v_id, v_text);
         end if;
@@ -7519,7 +7545,7 @@ begin
       v_picked := case when v_type = 'single' then array[v_out ->> v_id]
                        else array(select jsonb_array_elements_text(v_out -> v_id)) end;
       if v_picked && v_other then
-        v_text := left(regexp_replace(p_answers ->> (v_id || '__other'), '^\s+|\s+$', '', 'g'), 2000);
+        v_text := left(public.app_js_trim(p_answers ->> (v_id || '__other')), 2000);
         if v_text <> '' then
           v_out := v_out || jsonb_build_object(v_id || '__other', v_text);
         end if;
@@ -7556,13 +7582,14 @@ begin
     raise exception 'bad_survey' using errcode = '22023';
   end if;
 
+  -- Locked until this call ends: parallel submissions are counted one after the other.
+  select * into s from public.surveys where survey_id = p_survey_id for no key update;
+  -- Read only once the lock is held: a parallel submit from the same session that took the
+  -- last slot has committed by now, so this one answers `already`, never `survey_full`.
   select * into prior from public.survey_submissions where user_id = uid and survey_id = p_survey_id;
   if prior.survey_id is not null then
     return jsonb_build_object('status', 'already', 'team', prior.team, 'points', prior.points, 'counted', prior.points > 0);
   end if;
-
-  -- Locked until this call ends: parallel submissions are counted one after the other.
-  select * into s from public.surveys where survey_id = p_survey_id for no key update;
   if s.survey_id is null or not s.open then
     raise exception 'survey_closed' using errcode = '22023';
   end if;
