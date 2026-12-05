@@ -464,7 +464,8 @@ export default function TicketStoreSection(props: TicketStoreSectionProps) {
               </ul>
             </>
           )}
-          <Button type="button" variant="outline" className="mt-5 min-h-11" onClick={() => {
+          {/* Section tones, not the outline variant: its bg-background is the THEME colour (green on a red section). */}
+          <button type="button" className="mt-5 inline-flex min-h-11 items-center justify-center rounded-lg border border-(--tk-accent) px-4 text-base font-semibold text-foreground transition-colors hover:bg-(--tk-card) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ring)" onClick={() => {
             setStage({ kind: "order" });
             setQuantities({});
             setHolders([]);
@@ -475,7 +476,7 @@ export default function TicketStoreSection(props: TicketStoreSectionProps) {
             void refreshAvailability();
           }}>
             {t("ticketsBuyMore", lang)}
-          </Button>
+          </button>
         </div>
       </div>
     );
