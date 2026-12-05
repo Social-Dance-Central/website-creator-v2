@@ -54,7 +54,7 @@ function heroSection(content: Record<string, unknown>, extra: Partial<Section> =
   } as unknown as Section;
 }
 
-async function renderHero(content: Record<string, unknown>, extra: Partial<Section> = {}) {
+async function renderHero(content: Record<string, unknown>, extra: Partial<Section> = {}, page: Page = PAGE) {
   let result!: ReturnType<typeof render>;
   await act(async () => {
     result = render(
@@ -62,7 +62,7 @@ async function renderHero(content: Record<string, unknown>, extra: Partial<Secti
         section={heroSection(content, extra)}
         effectiveColors={EFFECTIVE_COLORS}
         styleSettings={STYLE_SETTINGS}
-        page={PAGE}
+        page={page}
       />,
     );
   });
@@ -139,6 +139,13 @@ describe("HeroBlockSection — SEO heading level", () => {
       hero_shadow_enabled: true,
     });
     expect(container.querySelector('[style*="linear-gradient(to top"]')).toBeNull();
+  });
+
+  it("keeps its title/tagline drop shadow when the main hero's Text shadow is off", async () => {
+    const page = { ...PAGE, hero_text_shadow: false } as Page;
+    const { container } = await renderHero({ title: "Block", tagline: "Block tagline", hero_layout: "centered" }, {}, page);
+    expect(container.querySelector(".drop-shadow-lg")).not.toBeNull();
+    expect(container.querySelector(".drop-shadow-md")).not.toBeNull();
   });
 });
 

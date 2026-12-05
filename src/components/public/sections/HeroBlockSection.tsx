@@ -72,6 +72,8 @@ export default function HeroBlockSection({
     // Disabled: the divider would fade to the page background, not the section's.
     // Use the section's own divider controls (SectionWrapper) instead.
     hero_shadow_enabled: false,
+    // The main hero's "Text shadow" switch is a page setting: hero blocks keep their default shadow.
+    hero_text_shadow: undefined,
     hero_title_color: readStr(content, "hero_title_color"),
     hero_tagline_color: readStr(content, "hero_tagline_color"),
     hero_info_color: readStr(content, "hero_info_color"),

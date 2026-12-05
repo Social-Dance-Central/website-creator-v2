@@ -483,13 +483,6 @@ export function HeroMediaFields({ page, storeApi }: HeroFieldsProps) {
         help={t("Gradient fade at the bottom of the hero")}
       />
 
-      <ChromeSwitchRow
-        label={t("Text shadow")}
-        checked={page.hero_text_shadow ?? true}
-        onChange={(v) => { up({ hero_text_shadow: v }); }}
-        help={t("Soft shadow behind the hero title and tagline")}
-      />
-
       {(page.hero_shadow_enabled ?? true) && (
         <FieldRow label={t("Shadow intensity")} htmlFor="hero_shadow_intensity">
           <Select
@@ -508,6 +501,13 @@ export function HeroMediaFields({ page, storeApi }: HeroFieldsProps) {
           </Select>
         </FieldRow>
       )}
+
+      <ChromeSwitchRow
+        label={t("Text shadow")}
+        checked={page.hero_text_shadow ?? true}
+        onChange={(v) => { up({ hero_text_shadow: v }); }}
+        help={t("Soft shadow behind the hero title and tagline")}
+      />
     </>
   );
 }

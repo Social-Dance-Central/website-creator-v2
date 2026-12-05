@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/components/public/hero/__tests__/hero-text-shadow.test.tsx",
-  "purpose": "Verify the hero title and tagline keep their drop shadow by default and lose it when hero_text_shadow is false, across all hero layouts.",
+  "purpose": "Verify the hero title and tagline keep their drop shadow by default and lose it when hero_text_shadow is false, in the centered, left, stacked, right and split layouts (minimal has no title/tagline shadow, so it is not tested).",
   "confidence": "verified",
   "symbols": {},
   "edges_extra": [],
