@@ -52,6 +52,26 @@ describe("installFakeFestivalBackend", () => {
     restore();
   });
 
+  it("a stale demo survey reads open but refuses answers as stale_answers; empty answers are bad_answers", async () => {
+    window.fetch = vi.fn(async () => new Response("real")) as unknown as typeof fetch;
+    vi.useFakeTimers();
+    const restore = installFakeFestivalBackend({ surveyState: "stale" });
+    const rpc = async (name: string, answers: Record<string, unknown>) => {
+      const pending = window.fetch(`${FAKE_BACKEND_URL}/rest/v1/rpc/${name}`, {
+        method: "POST",
+        headers: { Authorization: "Bearer dev-anon" },
+        body: JSON.stringify({ p_survey_id: "bb26", p_answers: answers }),
+      });
+      await vi.advanceTimersByTimeAsync(300);
+      const res = await pending;
+      return { status: res.status, body: (await res.json()) as Record<string, unknown> };
+    };
+    expect((await rpc("survey_status", {})).body).toEqual({ status: "open", team: null, points: 1 });
+    expect(await rpc("submit_survey", {})).toEqual({ status: 400, body: { code: "22023", message: "bad_answers" } });
+    expect(await rpc("submit_survey", { overall: 5 })).toEqual({ status: 400, body: { code: "22023", message: "stale_answers" } });
+    restore();
+  });
+
   it("does not clobber a fetch someone else wrapped after install", () => {
     const restore = installFakeFestivalBackend();
     const later = vi.fn() as unknown as typeof fetch;

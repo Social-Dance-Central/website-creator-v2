@@ -7234,10 +7234,14 @@ grant execute on function public.score_class(text, text, text, text, timestamptz
 --   ratings are integers 1–5 (or "na" when the question allows N/A), NPS integers 0–10, matrix
 --   rows the question's items with a 1–5 rating (or "na"); free text is trimmed and cut at 2000
 --   characters (`SURVEY_TEXT_ANSWER_MAX` in the app); an "Other" text (`<id>__other`) is kept only
---   when that question's Other choice is picked. Nothing left → `bad_answers`. Ids and texts
---   are trimmed exactly as JavaScript's trim() does (`app_js_trim`), and of two questions with
---   one id only the first is checked. Required and conditional questions stay the app's
---   business (a hidden answer is still a valid answer).
+--   when that question's Other choice is picked and `<id>__other` is not itself a question's id
+--   (a real question id always wins). A maximum is read as the app reads it (JavaScript
+--   `Number()`, `app_survey_max`: "2e0", "0x2" and ["2"] are 2). An empty submission →
+--   `bad_answers`; a non-empty one with nothing left → `stale_answers` (the app runs an older
+--   copy of the survey; an app published before schema 42 shows its "could not be sent"
+--   error). Ids and texts are trimmed exactly as JavaScript's trim() does (`app_js_trim`), and
+--   of two questions with one id only the first is checked. Required and conditional questions
+--   stay the app's business (a hidden answer is still a valid answer).
 -- * **At most 5000 responses per survey.** Past that, `submit_survey` raises `survey_full`
 --   (22023; an app published before schema 42 shows its "could not be sent" error rather than a
 --   false thank-you) and `survey_status` reports `full`. The survey row is locked while a
@@ -7420,6 +7424,71 @@ as $$
 $$;
 revoke all on function public.app_survey_rating_ok(jsonb, int, int, boolean) from public, anon, authenticated;
 
+-- A question's maximum as the app reads it (readQuestion in src/lib/public/survey.ts:
+-- `typeof max === "number" ? max : Number(max)`, kept when finite and >= 1, then Math.round).
+-- JavaScript Number(): a string is trimmed (app_js_trim) and read as a decimal literal
+-- ("2e0", ".5e1", "02") or a 0x/0o/0b integer, "" is 0 and anything else NaN; true is 1; a
+-- one-element array is its element's text ([2], ["2"]), so [true] is NaN; null is 0. Returns
+-- null for no maximum (NaN, infinite or below 1), else the rounded count (halves up), capped
+-- at 1000000 (more picks than that cannot fit in a submission, so a larger finite maximum
+-- keeps everything, as no maximum does). Internal.
+create or replace function public.app_survey_max(p_value jsonb, p_in_array boolean default false)
+returns int
+language plpgsql
+immutable
+set search_path = public, pg_temp
+as $$
+declare
+  v text;
+  x float8;
+  v_base int;
+  v_acc numeric := 0;
+begin
+  case jsonb_typeof(p_value)
+    when 'number' then
+      v := p_value #>> '{}'; -- read below as a double, as JSON.parse does
+    when 'boolean' then
+      -- Number(true) = 1, but in an array it is the text "true", which is NaN.
+      if p_in_array or p_value = 'false'::jsonb then
+        return null;
+      end if;
+      return 1;
+    when 'array' then
+      -- Number([x]) = Number(String(x)); [] is 0 and several elements are NaN.
+      if jsonb_array_length(p_value) <> 1 then
+        return null;
+      end if;
+      return public.app_survey_max(p_value -> 0, true);
+    when 'string' then
+      v := public.app_js_trim(p_value #>> '{}');
+      if v ~ '^0[xX][0-9a-fA-F]+$' or v ~ '^0[oO][0-7]+$' or v ~ '^0[bB][01]+$' then
+        v_base := case lower(substr(v, 2, 1)) when 'x' then 16 when 'o' then 8 else 2 end;
+        for i in 3 .. length(v) loop
+          v_acc := least(v_acc * v_base + (strpos('0123456789abcdef', lower(substr(v, i, 1))) - 1), 1000000);
+          exit when v_acc >= 1000000;
+        end loop;
+        return case when v_acc >= 1 then v_acc::int end;
+      elsif v !~ '^[+-]?([0-9]+\.?[0-9]*|\.[0-9]+)([eE][+-]?[0-9]+)?$' then
+        return null; -- NaN ("Infinity" included: not finite either way)
+      end if;
+    else
+      return null; -- null is 0, an object NaN
+  end case;
+  -- A decimal number (JSON or text) as a double, as JavaScript reads it.
+  begin
+    x := v::float8;
+  exception when numeric_value_out_of_range then
+    return null; -- Infinity in JavaScript (no maximum), or a tiny value below 1
+  end;
+  x := least(x, 1000000);
+  if x < 1 then
+    return null;
+  end if;
+  return floor(x + 0.5)::int; -- Math.round
+end;
+$$;
+revoke all on function public.app_survey_max(jsonb, boolean) from public, anon, authenticated;
+
 -- The answers of one submission that match the published survey (see the header). Internal:
 -- only submit_survey calls it.
 create or replace function public.app_survey_clean_answers(p_definition jsonb, p_answers jsonb)
@@ -7444,11 +7513,13 @@ declare
   v_text text;
   v_out jsonb := '{}'::jsonb;
   v_seen text[] := '{}';
+  v_questions jsonb[];
+  v_qids text[];
 begin
   if p_answers is null or jsonb_typeof(p_answers) <> 'object' then
     return v_out;
   end if;
-  for q in
+  v_questions := array(
     select x.q
     from jsonb_array_elements(case when jsonb_typeof(p_definition -> 'steps') = 'array' then p_definition -> 'steps' else '[]'::jsonb end)
            with ordinality as s(step, step_no)
@@ -7458,7 +7529,10 @@ begin
     where jsonb_typeof(s.step) = 'object' and jsonb_typeof(s.step -> 'id') = 'string' and public.app_js_trim(s.step ->> 'id') <> ''
       and jsonb_typeof(x.q) = 'object' and jsonb_typeof(x.q -> 'id') = 'string' and public.app_js_trim(x.q ->> 'id') <> ''
     order by s.step_no, x.q_no
-  loop
+  );
+  -- Every defined question id: an "Other" text never takes a real question's key.
+  v_qids := array(select public.app_js_trim(e ->> 'id') from unnest(v_questions) e);
+  foreach q in array v_questions loop
     v_id := public.app_js_trim(q ->> 'id');
     -- A repeated question id: only the first question with it is checked, even when it
     -- rejected the answer (marked before the check, so a later twin cannot accept it).
@@ -7483,13 +7557,7 @@ begin
         v_out := v_out || jsonb_build_object(v_id, v_val);
       end if;
     elsif v_type = 'multiple' then
-      v_max := case
-        -- As readQuestion: a maximum below 1 (before rounding) is no maximum.
-        when jsonb_typeof(q -> 'max') = 'number' then
-          case when (q ->> 'max')::numeric >= 1 then least(round((q ->> 'max')::numeric), 1000000)::int end
-        when jsonb_typeof(q -> 'max') = 'string' and public.app_js_trim(q ->> 'max') ~ '^[0-9]{1,6}(\.[0-9]+)?$' then
-          case when public.app_js_trim(q ->> 'max')::numeric >= 1 then round(public.app_js_trim(q ->> 'max')::numeric)::int end
-      end;
+      v_max := public.app_survey_max(q -> 'max'); -- as readQuestion; null = no maximum
       if jsonb_typeof(v_val) = 'array' then
         select jsonb_agg(to_jsonb(k.e) order by k.ord) into v_row
         from (
@@ -7539,8 +7607,10 @@ begin
       end if;
     end if;
 
-    -- "Other" text: only with that question's Other choice picked.
+    -- "Other" text: only with that question's Other choice picked, and never at the key of a
+    -- defined question (that question's own, checked answer wins, whichever comes first).
     if v_type in ('single', 'multiple') and cardinality(v_other) > 0 and v_out ? v_id
+       and not ((v_id || '__other') = any (v_qids))
        and jsonb_typeof(p_answers -> (v_id || '__other')) = 'string' then
       v_picked := case when v_type = 'single' then array[v_out ->> v_id]
                        else array(select jsonb_array_elements_text(v_out -> v_id)) end;
@@ -7602,7 +7672,8 @@ begin
   end if;
   v_answers := public.app_survey_clean_answers(s.definition, p_answers);
   if v_answers = '{}'::jsonb then
-    raise exception 'bad_answers' using errcode = '22023';
+    -- Answers were sent, but none matches the published survey: the app runs an older copy.
+    raise exception 'stale_answers' using errcode = '22023';
   end if;
 
   -- Only a signed-in account with a linked pass earns its team the point.

@@ -246,10 +246,12 @@ export function missingAnswers(definition: SurveyDefinition, step: SurveyStep, a
 /**
  * The answers to send: only visible questions, only valid values (a matrix keeps its
  * answered items, a multiple choice keeps known ids within its maximum, texts are trimmed),
- * and an "Other" text only when that choice is picked.
+ * and an "Other" text only when that choice is picked and its key is not another question's id.
  */
 export function submittableAnswers(definition: SurveyDefinition, answers: SurveyAnswers): SurveyAnswers {
   const out: SurveyAnswers = {};
+  // A real question id always wins over an "Other" text key (as submit_survey, schema 42).
+  const questionIds = new Set(allQuestions(definition).map((q) => q.id));
   for (const q of allQuestions(definition)) {
     if (!isQuestionVisible(definition, q, answers)) continue;
     const value = answers[q.id];
@@ -287,7 +289,8 @@ export function submittableAnswers(definition: SurveyDefinition, answers: Survey
     const otherIds = q.options.filter((o) => o.other).map((o) => o.id);
     const picked = choiceIdsOf(out[q.id]);
     const otherText = answers[q.id + OTHER_SUFFIX];
-    if (otherIds.some((id) => picked.includes(id)) && typeof otherText === "string" && otherText.trim()) {
+    if (otherIds.some((id) => picked.includes(id)) && !questionIds.has(q.id + OTHER_SUFFIX)
+        && typeof otherText === "string" && otherText.trim()) {
       out[q.id + OTHER_SUFFIX] = otherText.trim().slice(0, SURVEY_TEXT_ANSWER_MAX);
     }
   }

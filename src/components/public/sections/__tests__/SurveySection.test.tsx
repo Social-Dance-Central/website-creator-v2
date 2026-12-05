@@ -217,6 +217,26 @@ describe("SurveySection", () => {
     expect(window.localStorage.getItem("sdc-survey-draft:bb26")).not.toBeNull();
   });
 
+  it("asks for a reload when the published survey no longer matches the sent answers (stale_answers)", async () => {
+    submitSurvey.mockRejectedValueOnce(new Error("stale_answers"));
+    window.localStorage.setItem("sdc-survey-draft:bb26", JSON.stringify({ step: 1, answers: { first: "no", used: "no" } }));
+    renderSurvey();
+    await userEvent.click(await screen.findByRole("button", { name: "Continue" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Submit" }));
+    expect(await screen.findByText("This survey has changed. Please reload the page and answer again.")).toBeInTheDocument();
+    expect(screen.queryByText("Please answer at least one question.")).not.toBeInTheDocument();
+  });
+
+  it("shows the generic could-not-be-sent message for an error code it does not know", async () => {
+    // What an app published before a new code exists (e.g. stale_answers before schema 42) shows.
+    submitSurvey.mockRejectedValueOnce(new Error("some_future_code"));
+    window.localStorage.setItem("sdc-survey-draft:bb26", JSON.stringify({ step: 1, answers: { first: "no", used: "no" } }));
+    renderSurvey();
+    await userEvent.click(await screen.findByRole("button", { name: "Continue" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Submit" }));
+    expect(await screen.findByText(/The survey could not be sent\./)).toBeInTheDocument();
+  });
+
   it("in the editor preview walks through to the closing message without sending", async () => {
     renderSurvey({ isPreview: true, backend: null });
     await userEvent.click(screen.getByRole("button", { name: "Start the survey" }));

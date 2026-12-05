@@ -6,7 +6,7 @@
   "path": "src/dev/fake-festival-backend.ts",
   "purpose": "In-memory fake of a festival project (Auth + REST, one typed announcement of each kind; session-less reads get published ones only) and the published app push routes for the dev harnesses.",
   "confidence": "verified",
-  "reviewed_hash": "45de1a35e8ae",
+  "reviewed_hash": "8ac721e1fe99",
   "symbols": {
     "installFakeFestivalBackend": {
       "purpose": "Wraps window.fetch for the fake origins; returns the restore function.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/dev/fake-festival-backend.ts" language="ts" blast_radius="medium" current_hash="45de1a35e8ae" review_status="verified">
+<file_context path="src/dev/fake-festival-backend.ts" language="ts" blast_radius="medium" current_hash="8ac721e1fe99" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -62,7 +62,7 @@
 - No unlink_my_pass route: attendees cannot unlink (schema 17).
 - Friends' tickets: the unchosen candidates plus Sam (in the app) and Uma; set_friend_ticket_email refuses a malformed email (bad_email) and dancer@festival.test (own_email).
 - Two Piroufae house announcements (schema 25): one to everyone, one house-only, which session-less reads never get (as RLS).
-- Surveys: one submission per session (keyed by the bearer token); survey_status and a repeat submit_survey return that session's stored team/points (anonymous `dev-anon` = no team, 0 points; the account = Piroufae, 1).
+- Surveys: one submission per session (keyed by the bearer token); survey_status and a repeat submit_survey return that session's stored team/points (anonymous `dev-anon` = no team, 0 points; the account = Piroufae, 1). Empty answers are `bad_answers`; `surveyState: "stale"` reads open but refuses every answer as `stale_answers`.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

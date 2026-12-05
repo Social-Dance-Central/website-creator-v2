@@ -178,10 +178,12 @@ SELECT test_support.act('d0000000-0000-4000-8000-000000004202', true);
 SELECT (public.submit_survey('v42', '{"first": "other", "first__other": "  A poster  ", "overall": "na",
   "recommend": 0, "aspects": {"music": "na", "food": 6}}'::jsonb)) ->> 'status';
 RESET ROLE;
--- Nothing valid left: refused, and nothing is recorded for the session.
+-- Nothing valid left: refused as stale (answers were sent, none matches the published survey;
+-- an empty submission stays bad_answers), and nothing is recorded for the session.
 SET ROLE authenticated;
 SELECT test_support.act('d0000000-0000-4000-8000-000000004203', true);
-SELECT test_support.assert_error($q$SELECT public.submit_survey('v42', '{"evil": 1, "overall": "5", "recommend": 11}'::jsonb)$q$, '22023', 'bad_answers');
+SELECT test_support.assert_error($q$SELECT public.submit_survey('v42', '{"evil": 1, "overall": "5", "recommend": 11}'::jsonb)$q$, '22023', 'stale_answers');
+SELECT test_support.assert_error($q$SELECT public.submit_survey('v42', '{}'::jsonb)$q$, '22023', 'bad_answers');
 SELECT test_support.assert_true(public.survey_status('v42') ->> 'status' = 'open', 'a refused submission leaves the survey open for that session');
 RESET ROLE;
 SELECT test_support.assert_true(
@@ -276,6 +278,74 @@ SELECT test_support.assert_true(
     = '{"pick": "other", "pick__other": "By the sea", "grid": {"row": 3}}'::jsonb,
   'whitespace-padded ids match the trimmed ids the app sends; a duplicate id cannot accept what the first rejected: '
     || (SELECT answers FROM public.survey_responses WHERE survey_id = 'ws42')::text);
+
+-- An "Other" text never lands at the key of a real question: with a question "visit__other"
+-- (before or after "visit"), free text sent as visit's Other is dropped, and that question's own
+-- answer is checked as any other.
+INSERT INTO auth.users (id, email, email_confirmed_at, is_anonymous) VALUES
+  ('d0000000-0000-4000-8000-000000004208', NULL, NULL, true),
+  ('d0000000-0000-4000-8000-000000004209', NULL, NULL, true),
+  ('d0000000-0000-4000-8000-000000004210', NULL, NULL, true);
+SET ROLE authenticated;
+SELECT test_support.act('a0000000-0000-4000-8000-000000000003', false);
+SELECT public.save_survey('oth42', NULL, 1, true, '{"steps": [{"id": "a", "questions": [
+  {"id": "visit", "type": "single", "options": [{"id": "a"}, {"id": "x", "other": true}]},
+  {"id": "visit__other", "type": "rating"}]}]}'::jsonb);
+SELECT public.save_survey('oth42b', NULL, 1, true, '{"steps": [{"id": "a", "questions": [
+  {"id": "visit__other", "type": "rating"},
+  {"id": "visit", "type": "single", "options": [{"id": "a"}, {"id": "x", "other": true}]}]}]}'::jsonb);
+RESET ROLE;
+SET ROLE authenticated;
+SELECT test_support.act('d0000000-0000-4000-8000-000000004208', true);
+SELECT (public.submit_survey('oth42', '{"visit": "x", "visit__other": "free words"}'::jsonb)) ->> 'status';
+SELECT (public.submit_survey('oth42b', '{"visit": "x", "visit__other": "free words"}'::jsonb)) ->> 'status';
+RESET ROLE;
+SET ROLE authenticated;
+SELECT test_support.act('d0000000-0000-4000-8000-000000004209', true);
+SELECT (public.submit_survey('oth42', '{"visit": "x", "visit__other": 4}'::jsonb)) ->> 'status';
+SELECT (public.submit_survey('oth42b', '{"visit": "x", "visit__other": 4}'::jsonb)) ->> 'status';
+RESET ROLE;
+SELECT test_support.assert_true(
+  (SELECT array_agg(answers ORDER BY survey_id, seq) FROM public.survey_responses WHERE survey_id IN ('oth42', 'oth42b')) = ARRAY[
+    '{"visit": "x"}'::jsonb, '{"visit": "x", "visit__other": 4}'::jsonb,
+    '{"visit": "x"}'::jsonb, '{"visit": "x", "visit__other": 4}'::jsonb],
+  'a real question id wins over an Other text key, whichever comes first: '
+    || (SELECT jsonb_agg(answers ORDER BY survey_id, seq) FROM public.survey_responses WHERE survey_id IN ('oth42', 'oth42b'))::text);
+
+-- A maximum is read as JavaScript Number() reads it (readQuestion; src/lib/public/__tests__/survey.test.ts
+-- pins the same cases): 0 below = no maximum. JSON 1e400 is Infinity to JavaScript (no maximum);
+-- a huge finite one ("0xfffffffffff") is capped at 1000000, which keeps every pick as well.
+SELECT test_support.assert_true(
+  (SELECT array_agg(coalesce(public.app_survey_max(t.v), 0) ORDER BY t.n) FROM (VALUES
+    (1, '"2e0"'::jsonb), (2, '"0x2"'), (3, '"0o3"'), (4, '"0b10"'), (5, '"\u00a02.5\t"'), (6, '2.5'),
+    (7, 'true'), (8, '["2"]'), (9, '[2.5]'), (10, '"3"'), (11, '"02"'), (12, '".5e1"'),
+    (13, '[true]'), (14, '""'), (15, '"-2"'), (16, '"1e400"'), (17, '"Infinity"'), (18, '"+0x2"'),
+    (19, 'null'), (20, '1e400'), (21, '"1e-400"'), (22, '0.4'), (23, 'false'), (24, '[]'),
+    (25, '["1", "2"]'), (26, '{"a": 1}'), (27, '"0x"'), (28, '"2 3"'), (29, '"0xfffffffffff"'), (30, '1.5')
+  ) t(n, v)) = ARRAY[2, 2, 3, 2, 3, 3, 1, 2, 3, 3, 2, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1000000, 2],
+  'app_survey_max reads a maximum as JavaScript Number() does: '
+    || (SELECT array_agg(coalesce(public.app_survey_max(t.v), 0) ORDER BY t.n) FROM (VALUES
+    (1, '"2e0"'::jsonb), (2, '"0x2"'), (3, '"0o3"'), (4, '"0b10"'), (5, '"\u00a02.5\t"'), (6, '2.5'),
+    (7, 'true'), (8, '["2"]'), (9, '[2.5]'), (10, '"3"'), (11, '"02"'), (12, '".5e1"'),
+    (13, '[true]'), (14, '""'), (15, '"-2"'), (16, '"1e400"'), (17, '"Infinity"'), (18, '"+0x2"'),
+    (19, 'null'), (20, '1e400'), (21, '"1e-400"'), (22, '0.4'), (23, 'false'), (24, '[]'),
+    (25, '["1", "2"]'), (26, '{"a": 1}'), (27, '"0x"'), (28, '"2 3"'), (29, '"0xfffffffffff"'), (30, '1.5')
+  ) t(n, v))::text);
+-- And end to end: "2e0" keeps two picks (it was unlimited before), "0x1" one.
+SET ROLE authenticated;
+SELECT test_support.act('a0000000-0000-4000-8000-000000000003', false);
+SELECT public.save_survey('max42', NULL, 1, true, '{"steps": [{"id": "a", "questions": [
+  {"id": "two", "type": "multiple", "max": "2e0", "options": [{"id": "a"}, {"id": "b"}, {"id": "c"}]},
+  {"id": "one", "type": "multiple", "max": "0x1", "options": [{"id": "a"}, {"id": "b"}, {"id": "c"}]}]}]}'::jsonb);
+RESET ROLE;
+SET ROLE authenticated;
+SELECT test_support.act('d0000000-0000-4000-8000-000000004210', true);
+SELECT (public.submit_survey('max42', '{"two": ["a", "b", "c"], "one": ["c", "b"]}'::jsonb)) ->> 'status';
+RESET ROLE;
+SELECT test_support.assert_true(
+  (SELECT answers FROM public.survey_responses WHERE survey_id = 'max42') = '{"two": ["a", "b"], "one": ["c"]}'::jsonb,
+  'a string maximum keeps as many picks as the app allows: '
+    || (SELECT answers FROM public.survey_responses WHERE survey_id = 'max42')::text);
 
 -- The report carries the total and only the latest 1000 responses.
 SET ROLE authenticated;

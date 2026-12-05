@@ -383,6 +383,8 @@ function submitErrorText(err: unknown): string {
   if (code.includes("survey_closed")) return "This survey is closed.";
   if (code.includes("survey_full")) return "This survey is no longer taking answers.";
   if (code.includes("bad_answers")) return "Please answer at least one question.";
+  // Answers were sent but none matches the published survey: this page is an older copy.
+  if (code.includes("stale_answers")) return "This survey has changed. Please reload the page and answer again.";
   return "The survey could not be sent. Check your connection and try again — your answers are kept.";
 }
 

@@ -11,8 +11,8 @@
  * browser's inbox markers, shown reminders and attendee sign-in first, so the badge and banner show again.
  * `&survey=live` shows only the demo Survey section, answerable without signing in (anonymous
  * session; survey_status, submit_survey) against the fake backend, since this harness has
- * no sub-page routes; `&survey_state=closed|full` makes that survey closed (as published) or full
- * (5000 responses, schema 42).
+ * no sub-page routes; `&survey_state=closed|full|stale` makes that survey closed (as published), full
+ * (5000 responses, schema 42) or refuse every answer as stale (`stale_answers`, schema 42).
  * Gated behind `import.meta.env.DEV` in App.tsx; never reachable in production.
  */
 import { useLayoutEffect, useState } from "react";
@@ -41,7 +41,7 @@ export default function DevAppPreview() {
   const query = new URLSearchParams(window.location.search);
   const surveyLive = query.get("survey") === "live";
   const surveyStateParam = query.get("survey_state");
-  const surveyState: FakeSurveyState = surveyStateParam === "closed" || surveyStateParam === "full" ? surveyStateParam : "open";
+  const surveyState: FakeSurveyState = surveyStateParam === "closed" || surveyStateParam === "full" || surveyStateParam === "stale" ? surveyStateParam : "open";
   const fake = query.has("notifications") || query.has("accounts") || surveyLive;
   const [ready, setReady] = useState(!fake);
   useLayoutEffect(() => {
