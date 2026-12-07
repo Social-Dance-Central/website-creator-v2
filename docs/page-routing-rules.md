@@ -56,6 +56,18 @@ Any page node (sub-page, submenu, hidden page or external link) can be hidden fr
 
 Which sections a hidden page takes with it is defined once, in `server/shared/page-visibility.ts`. A legacy content section in submenu mode renders on the home page, so a hidden parent never removes it. A link (CTA or text) to a hidden page is not rewritten and leads to the 404 page on the published site.
 
+## Changing a page's type
+
+A page node's type (sub-page, submenu, external link or hidden page) is derived from its navigation fields, so it can be switched in place: "Page type" in the page's Page settings, in the Pages tab. The node keeps its id, so links to it and to its sections hold, and it keeps its label, its settings (`content`) and the sections placed on it. The hidden page type is a published page that is left out of the menu; it is not the Hide action above.
+
+One function decides what a switch does, `planPageKindChange` in `src/lib/page-nodes.ts`. The store action `changePageNodeKind` applies it as one edit, so one undo step:
+
+- **Sub-page to hidden page, or back,** only changes whether the page is in the menu. The slug stays.
+- **A submenu and an external link have no page of their own.** They are listed but cannot be picked while content sections are placed on the page, where the sections would render nowhere. A type change never moves or deletes a section: the owner moves them first.
+- **A type without a URL drops the slug,** so a stale slug cannot collide with a page that takes it later (the trigger only checks route-owning sections).
+- **A hidden page and an external link hold no nested pages.** The pages nested under the node move up to its own parent, as when a page is deleted, and the editor names them in a toast. A hidden page also leaves its own parent.
+- **A legacy anchor** (a content section that renders itself on its own URL) only moves between sub-page and hidden page. A legacy content section in submenu mode keeps its type.
+
 ## Changing the rules
 
 Before modifying slug validation, follow this checklist:

@@ -726,6 +726,87 @@ describe("editor-store.yjs", () => {
     });
   });
 
+  describe("changePageNodeKind", () => {
+    const meta = { type: "metadata" as const, show: true, layout: "card" as const };
+    /** A hidden page with one section placed on it, plus a menu with a nested sub-page tree. */
+    function siteWithPages(): Page {
+      const page = createTestPage(0);
+      page.sections = [
+        {
+          ...meta, id: "promo", label: "Promo", sort_order: 0, content: { seo_title: "Promo" },
+          navigation_mode: "hidden", hidden_location: "page", page_slug: "promo",
+        },
+        {
+          id: "promo-text", type: "about" as const, label: "Text", show: true, sort_order: 1,
+          layout: "card" as const, content: {},
+          navigation_mode: "hidden", hidden_location: "parent", hidden_parent_id: "promo",
+        },
+        { ...meta, id: "menu", label: "Menu", sort_order: 2, content: {}, navigation_mode: "submenu" },
+        {
+          ...meta, id: "info", label: "Info", sort_order: 3, content: {},
+          navigation_mode: "page", page_slug: "info", parent_section_id: "menu",
+        },
+        {
+          ...meta, id: "venue", label: "Venue", sort_order: 4, content: {},
+          navigation_mode: "page", page_slug: "venue", parent_section_id: "info",
+        },
+      ] as Page["sections"];
+      return page;
+    }
+    const byId = (store: ReturnType<typeof createEditorStore>, id: string) =>
+      store.getState().page!.sections!.find((s) => s.id === id)!;
+
+    it("turns a hidden page into a sub-page in place: same id, slug, settings and sections", () => {
+      const store = createEditorStore();
+      store.getState().setPage(siteWithPages());
+      store.getState().changePageNodeKind("promo", "page");
+
+      const promo = byId(store, "promo");
+      expect(promo.navigation_mode).toBe("page");
+      expect(promo.hidden_location).toBeUndefined();
+      expect(promo.page_slug).toBe("promo");
+      expect(promo.content).toEqual({ seo_title: "Promo" });
+      // The section placed on it still points at it.
+      expect(byId(store, "promo-text").hidden_parent_id).toBe("promo");
+    });
+
+    it("moves the nested pages up with the page, as one undo step", () => {
+      const store = createEditorStore();
+      const before = siteWithPages();
+      store.getState().setPage(before);
+      store.getState().changePageNodeKind("info", "hidden");
+
+      const info = byId(store, "info");
+      expect(info.navigation_mode).toBe("hidden");
+      expect(info.hidden_location).toBe("page");
+      expect(info.parent_section_id).toBeUndefined();
+      expect(byId(store, "venue").parent_section_id).toBe("menu");
+      expect(store.temporal.getState().pastStates).toHaveLength(1);
+
+      store.temporal.getState().undo();
+      expect(store.getState().page!.sections).toEqual(before.sections);
+    });
+
+    it("does nothing when the page still holds sections its new kind can't hold", () => {
+      const store = createEditorStore();
+      const before = siteWithPages();
+      store.getState().setPage(before);
+      store.getState().changePageNodeKind("promo", "submenu");
+      expect(store.getState().page!.sections).toEqual(before.sections);
+      expect(store.temporal.getState().pastStates).toHaveLength(0);
+    });
+
+    it("ignores a content section and an unknown id", () => {
+      const store = createEditorStore();
+      const before = siteWithPages();
+      store.getState().setPage(before);
+      store.getState().changePageNodeKind("promo-text", "page");
+      store.getState().changePageNodeKind("missing", "page");
+      expect(store.getState().page!.sections).toEqual(before.sections);
+      expect(store.temporal.getState().pastStates).toHaveLength(0);
+    });
+  });
+
   describe("history equality", () => {
     it("records exactly one past state per updateSectionContent", () => {
       const store = createEditorStore();

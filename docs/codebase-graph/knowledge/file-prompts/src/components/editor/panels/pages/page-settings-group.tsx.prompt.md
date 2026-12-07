@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/components/editor/panels/pages/page-settings-group.tsx",
-  "purpose": "Builds PageDetail's Page settings PanelGroup (publish switch, slug, parent, hide-nav/footer toggles).",
+  "purpose": "Builds PageDetail's Page settings PanelGroup (publish switch, page type, slug, parent, hide-nav/footer toggles).",
   "confidence": "verified",
-  "reviewed_hash": "75f57c5adc09",
+  "reviewed_hash": "0bc5109043b5",
   "symbols": {
     "buildPageSettingsGroup": {
-      "purpose": "Builds PageDetail's Page settings PanelGroup: Publish this page (show), slug, parent select, hide-nav/footer toggles.",
+      "purpose": "Builds PageDetail's Page settings PanelGroup: Publish this page (show), Page type (kind), slug, parent select, hide-nav/footer toggles.",
       "confidence": "verified"
     }
   },
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/pages/page-settings-group.tsx" language="tsx" blast_radius="medium" current_hash="75f57c5adc09" review_status="verified">
+<file_context path="src/components/editor/panels/pages/page-settings-group.tsx" language="tsx" blast_radius="medium" current_hash="0bc5109043b5" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,13 +28,14 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] buildPageSettingsGroup (exported) — Builds PageDetail's Page settings PanelGroup: Publish this page (show), slug, parent select, hide-nav/footer toggles. [verified]
+- [fn] buildPageSettingsGroup (exported) — Builds PageDetail's Page settings PanelGroup: Publish this page (show), Page type (kind), slug, parent select, hide-nav/footer toggles. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/editor/panels/pages/NodeSlugInput.tsx::NodeSlugInput (calls, medium)
+- -> src/components/editor/panels/pages/page-node-presentation.ts::pageKindDescription (calls, medium)
 - -> src/components/editor/shared/ChromeSwitchRow.tsx::ChromeSwitchRow (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelFieldLabel (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
@@ -47,7 +48,9 @@
 - -> src/components/ui/select.tsx::SelectValue (calls, medium)
 - -> src/lib/editor/panel-summaries.ts::pageSettingsSummary (calls, medium)
 - -> src/lib/public/url-utils.ts::isValidCanonicalUrl (calls, medium)
+- -> src/lib/utils.ts::cn (calls, medium)
 - -> src/components/editor/panels/pages/NodeSlugInput.tsx (imports, medium)
+- -> src/components/editor/panels/pages/page-node-presentation.ts (imports, medium)
 - -> src/components/editor/shared/ChromeSwitchRow.tsx (imports, medium)
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/components/editor/shared/PanelNote.tsx (imports, medium)
@@ -57,6 +60,7 @@
 - -> src/lib/editor/panel-summaries.ts (imports, medium)
 - -> src/lib/page-nodes.ts (imports, medium)
 - -> src/lib/public/url-utils.ts (imports, medium)
+- -> src/lib/utils.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -78,6 +82,7 @@
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - 'Publish this page' is the page node's `show`, for every kind. Off = left out of the export with its nested pages and its sections (server/shared/page-visibility.ts); the note under it names the hidden page a published-looking node is nested under (hiddenParent).
+- 'Page type' lists `kindOptions` and is hidden when the node has a single choice (a legacy submenu). A `blocked` option is disabled and shows the reason in place of the kind's description; only its name is dimmed. The list is portalled outside `[data-editor]`, so its small text uses literal sizes, not `PanelNote` (whose size token does not resolve there).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

@@ -6,7 +6,7 @@
   "path": "src/store/editor-store.shared.ts",
   "purpose": "Cycle-breaker module: holds the editor-state TYPES (EditorState, EditorActions, EditorStore, PageUpdate, UpdatePage, TemporalStateShape, EditorStoreApi) and the C3c/C4 collab-slice types (CollabStatus, CollabState, CollabStoreApi) plus the pure predicates hasUnsyncedCollabChanges / isCollabPublishReady — shared by editor-store.ts (public entry) and editor-store.yjs.ts (the Y.Doc-backed factory). Neither imports the other, so there is no import cycle.",
   "confidence": "verified",
-  "reviewed_hash": "1dc410923ee2",
+  "reviewed_hash": "51f643f3326b",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/editor-store.shared.ts" language="ts" blast_radius="high" current_hash="1dc410923ee2" review_status="verified">
+<file_context path="src/store/editor-store.shared.ts" language="ts" blast_radius="high" current_hash="51f643f3326b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -33,6 +33,7 @@ The types and pure predicates every editor consumer imports: `editor-store.ts` r
 <!-- AUTO:BEGIN depends_on -->
 - -> src/lib/editor/yjs/collab-provider.ts (imports, medium)
 - -> src/lib/editor/yjs/presence.ts (imports, medium)
+- -> src/lib/page-nodes.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

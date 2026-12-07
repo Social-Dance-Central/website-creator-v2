@@ -278,3 +278,137 @@ describe("hiddenAncestor", () => {
     expect(hiddenAncestor(mk({ id: "top" }), [])).toBeUndefined();
   });
 });
+
+// ── Changing a page's kind ─────────────────────────────────────────────────────
+import { pageKindChoices, pageKindOwnsUrl, planPageKindChange, type PageNodeKind } from "@/lib/page-nodes";
+
+describe("pageKindChoices", () => {
+  it("lets a page node be any kind, in the Add page order", () => {
+    const node = mk({ id: "n", type: "metadata", navigation_mode: "hidden", hidden_location: "page" });
+    expect(pageKindChoices(node)).toEqual(["page", "submenu", "external", "hidden"]);
+  });
+
+  it("keeps a legacy anchor (content that renders itself) between the kinds that own a URL", () => {
+    expect(pageKindChoices(mk({ id: "a", navigation_mode: "page", page_slug: "about" }))).toEqual(["page", "hidden"]);
+    expect(
+      pageKindChoices(mk({ id: "b", navigation_mode: "hidden", hidden_location: "page", page_slug: "promo" })),
+    ).toEqual(["page", "hidden"]);
+  });
+
+  it("gives a legacy submenu (content on the home page) no other kind", () => {
+    expect(pageKindChoices(mk({ id: "s", navigation_mode: "submenu" }))).toEqual(["submenu"]);
+  });
+});
+
+describe("planPageKindChange", () => {
+  /** A content section placed on page node `nodeId`. */
+  const placedOn = (nodeId: string) =>
+    mk({ id: `on-${nodeId}`, navigation_mode: "hidden", hidden_location: "parent", hidden_parent_id: nodeId });
+
+  it("turns a hidden page into a sub-page in place: only the navigation fields change", () => {
+    const hidden = mk({
+      id: "n", type: "metadata", label: "Promo", navigation_mode: "hidden", hidden_location: "page",
+      page_slug: "promo", content: { seo_title: "Promo" },
+    });
+    // The slug, the settings in `content` and the sections placed on it are not in
+    // the patch, so they stay as they are.
+    expect(planPageKindChange(hidden, "page", [hidden, placedOn("n")])).toStrictEqual({
+      patches: [{ id: "n", patch: { navigation_mode: "page", hidden_location: undefined, hidden_parent_id: undefined } }],
+      movedUpIds: [],
+    });
+  });
+
+  it("turns a sub-page into a hidden page: it leaves the menu tree and its nested pages move up to its parent", () => {
+    const top = mk({ id: "top", type: "metadata", navigation_mode: "page", page_slug: "top" });
+    const info = mk({ id: "n", type: "metadata", navigation_mode: "page", page_slug: "info", parent_section_id: "top" });
+    const venue = mk({ id: "venue", type: "metadata", navigation_mode: "page", page_slug: "venue", parent_section_id: "n" });
+    const faq = mk({ id: "faq", type: "metadata", navigation_mode: "submenu", parent_section_id: "n" });
+    const elsewhere = mk({ id: "other", type: "metadata", navigation_mode: "page", page_slug: "other", parent_section_id: "top" });
+
+    expect(planPageKindChange(info, "hidden", [top, info, venue, faq, elsewhere, placedOn("n")])).toStrictEqual({
+      patches: [
+        {
+          id: "n",
+          patch: { navigation_mode: "hidden", hidden_location: "page", hidden_parent_id: undefined, parent_section_id: undefined },
+        },
+        { id: "venue", patch: { parent_section_id: "top" } },
+        { id: "faq", patch: { parent_section_id: "top" } },
+      ],
+      movedUpIds: ["venue", "faq"],
+    });
+  });
+
+  it("moves nested pages to the top level when a top-level page becomes an external link", () => {
+    const menu = mk({ id: "n", type: "metadata", navigation_mode: "submenu" });
+    const kid = mk({ id: "kid", type: "metadata", navigation_mode: "page", page_slug: "kid", parent_section_id: "n" });
+    expect(planPageKindChange(menu, "external", [menu, kid])).toStrictEqual({
+      patches: [
+        {
+          id: "n",
+          patch: { navigation_mode: "external", hidden_location: undefined, hidden_parent_id: undefined, page_slug: undefined },
+        },
+        { id: "kid", patch: { parent_section_id: undefined } },
+      ],
+      movedUpIds: ["kid"],
+    });
+  });
+
+  it("keeps the nested pages and the parent of a sub-page that becomes a submenu, and drops its URL", () => {
+    const page = mk({ id: "n", type: "metadata", navigation_mode: "page", page_slug: "team", parent_section_id: "top" });
+    const kid = mk({ id: "kid", type: "metadata", navigation_mode: "page", page_slug: "kid", parent_section_id: "n" });
+    expect(planPageKindChange(page, "submenu", [page, kid])).toStrictEqual({
+      patches: [
+        {
+          id: "n",
+          patch: { navigation_mode: "submenu", hidden_location: undefined, hidden_parent_id: undefined, page_slug: undefined },
+        },
+      ],
+      movedUpIds: [],
+    });
+  });
+
+  it("refuses a kind with no page of its own while sections are placed on the node", () => {
+    const hidden = mk({ id: "n", type: "metadata", navigation_mode: "hidden", hidden_location: "page", page_slug: "promo" });
+    expect(planPageKindChange(hidden, "submenu", [hidden, placedOn("n")])).toBeNull();
+    expect(planPageKindChange(hidden, "external", [hidden, placedOn("n")])).toBeNull();
+    // Sections placed on another page don't count, and an empty page can change.
+    expect(planPageKindChange(hidden, "submenu", [hidden, placedOn("other")])).not.toBeNull();
+    expect(planPageKindChange(hidden, "external", [hidden])).not.toBeNull();
+  });
+
+  it("is null for the kind the node already is", () => {
+    const page = mk({ id: "n", type: "metadata", navigation_mode: "page", page_slug: "team" });
+    expect(planPageKindChange(page, "page", [page])).toBeNull();
+  });
+
+  it("only moves a legacy anchor between sub-page and hidden page", () => {
+    const legacy = mk({ id: "n", type: "about", navigation_mode: "page", page_slug: "about" });
+    expect(planPageKindChange(legacy, "hidden", [legacy])?.patches[0]?.patch).toMatchObject({
+      navigation_mode: "hidden",
+      hidden_location: "page",
+    });
+    expect(planPageKindChange(legacy, "submenu", [legacy])).toBeNull();
+    expect(planPageKindChange(legacy, "external", [legacy])).toBeNull();
+    const legacySubmenu = mk({ id: "s", type: "about", navigation_mode: "submenu", parent_section_id: "n" });
+    expect(planPageKindChange(legacySubmenu, "page", [legacy, legacySubmenu])).toBeNull();
+  });
+
+  const KINDS: PageNodeKind[] = ["page", "submenu", "external", "hidden"];
+  const transitions = KINDS.flatMap((from) => KINDS.filter((to) => to !== from).map((to) => [from, to] as const));
+
+  it.each(transitions)("%s → %s leaves the node with the navigation fields of a new %s", (from, to) => {
+    const node = mk({
+      id: "n", type: "metadata", ...newPageNodeOverrides(from, { label: "Info", slug: "info" }),
+    } as Partial<Section> & { id: string });
+    const plan = planPageKindChange(node, to, [node]);
+    const after = { ...node, ...plan?.patches[0]?.patch } as Section;
+    const fresh = newPageNodeOverrides(to, { label: "Info" });
+
+    expect(pageNodeKind(after)).toBe(to);
+    expect(after.navigation_mode).toBe(fresh.navigation_mode);
+    expect(after.hidden_location).toBe(fresh.hidden_location);
+    // The database only checks a slug on a kind that owns a URL; the others carry none.
+    expect(sectionRequiresValidSlug(after)).toBe(pageKindOwnsUrl(to));
+    expect(after.page_slug).toBe(pageKindOwnsUrl(from) && pageKindOwnsUrl(to) ? "info" : undefined);
+  });
+});
