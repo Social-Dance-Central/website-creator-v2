@@ -1,10 +1,10 @@
 /**
- * The floating button's icon form: `floatingCtaIcon` decides whether the button shows a
- * network's logo instead of its label, and `buildFloatingCtaProps` hands that to every
- * public shell together with the label that names the icon for screen readers.
+ * The floating button's icon form: `buildFloatingCtaProps` decides whether the button shows a
+ * network's logo instead of its label (`icon`) and hands that to every public shell together
+ * with the label that names the icon for screen readers.
  */
 import { describe, expect, it } from "vitest";
-import { buildFloatingCtaProps, floatingCtaIcon } from "../cta-props";
+import { buildFloatingCtaProps, type FloatingCtaOverride } from "../cta-props";
 import type { EffectiveColors, Page, StyleSettings } from "@/types";
 
 const colors = { accent: "#0F766E", buttonText: "#FFFFFF", gradientStart: "#111111", gradientEnd: "#222222" } as unknown as EffectiveColors;
@@ -12,6 +12,11 @@ const styles = { animationStyle: "smooth", buttonStyle: "solid", gradientDirecti
 
 function page(fields: Record<string, unknown>): Page {
   return { id: "page-1", sections: [], ...fields } as unknown as Page;
+}
+
+/** The icon the shells are handed for this page (and this sub-page override). */
+function iconOf(site: Page, override?: FloatingCtaOverride) {
+  return buildFloatingCtaProps(site, colors, styles, override).icon;
 }
 
 /** A floating button that chats on WhatsApp, with the icon switch on. */
@@ -22,25 +27,25 @@ const WHATSAPP = {
   floating_cta_target: "+34 600 000 000",
 };
 
-describe("floatingCtaIcon", () => {
+describe("buildFloatingCtaProps: which icon", () => {
   it("is the network of the button's own link when the switch is on", () => {
-    expect(floatingCtaIcon(page(WHATSAPP))).toBe("whatsapp");
+    expect(iconOf(page(WHATSAPP))).toBe("whatsapp");
     expect(
-      floatingCtaIcon(page({ ...WHATSAPP, floating_cta_type: "url", floating_cta_target: "https://instagram.com/aurorafest" })),
+      iconOf(page({ ...WHATSAPP, floating_cta_type: "url", floating_cta_target: "https://instagram.com/aurorafest" })),
     ).toBe("instagram");
   });
 
   it("is undefined while the switch is off or unset, whatever the link", () => {
-    expect(floatingCtaIcon(page({ ...WHATSAPP, floating_cta_social_icon: false }))).toBeUndefined();
-    expect(floatingCtaIcon(page({ ...WHATSAPP, floating_cta_social_icon: undefined }))).toBeUndefined();
+    expect(iconOf(page({ ...WHATSAPP, floating_cta_social_icon: false }))).toBeUndefined();
+    expect(iconOf(page({ ...WHATSAPP, floating_cta_social_icon: undefined }))).toBeUndefined();
   });
 
   it("is undefined when the link is not a network, so the button keeps its label", () => {
     expect(
-      floatingCtaIcon(page({ ...WHATSAPP, floating_cta_type: "url", floating_cta_target: "https://example.com/tickets" })),
+      iconOf(page({ ...WHATSAPP, floating_cta_type: "url", floating_cta_target: "https://example.com/tickets" })),
     ).toBeUndefined();
     expect(
-      floatingCtaIcon(page({ ...WHATSAPP, floating_cta_type: "scroll-to-section", floating_cta_target: "section-1" })),
+      iconOf(page({ ...WHATSAPP, floating_cta_type: "scroll-to-section", floating_cta_target: "section-1" })),
     ).toBeUndefined();
   });
 
@@ -50,19 +55,19 @@ describe("floatingCtaIcon", () => {
       main_cta_type: "url",
       main_cta_target: "https://t.me/aurorafest",
     });
-    expect(floatingCtaIcon(inherited)).toBe("telegram");
+    expect(iconOf(inherited)).toBe("telegram");
   });
 
   describe("with a sub-page's own floating button", () => {
     it("uses the sub-page's link", () => {
-      expect(floatingCtaIcon(page(WHATSAPP), { type: "url", target: "https://instagram.com/aurorafest" })).toBe("instagram");
+      expect(iconOf(page(WHATSAPP), { type: "url", target: "https://instagram.com/aurorafest" })).toBe("instagram");
     });
 
     it("inherits the site switch until the sub-page sets its own", () => {
       const site = page(WHATSAPP);
-      expect(floatingCtaIcon(site, {})).toBe("whatsapp");
-      expect(floatingCtaIcon(site, { socialIcon: false })).toBeUndefined();
-      expect(floatingCtaIcon(page({ ...WHATSAPP, floating_cta_social_icon: false }), { socialIcon: true })).toBe("whatsapp");
+      expect(iconOf(site, {})).toBe("whatsapp");
+      expect(iconOf(site, { socialIcon: false })).toBeUndefined();
+      expect(iconOf(page({ ...WHATSAPP, floating_cta_social_icon: false }), { socialIcon: true })).toBe("whatsapp");
     });
   });
 });

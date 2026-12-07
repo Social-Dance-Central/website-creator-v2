@@ -209,7 +209,7 @@ export const pageSchema = z.object({
   floating_cta_all_pages: z.boolean().optional(),
   // Show the button as a round icon: the logo of the network its link goes to
   // (WhatsApp, Instagram…) in place of the label. A link to anything else keeps
-  // the label. See floatingCtaIcon in lib/public/cta-props.
+  // the label. See buildFloatingCtaProps in lib/public/cta-props.
   floating_cta_social_icon: z.boolean().optional(),
 
   // Footer / Business

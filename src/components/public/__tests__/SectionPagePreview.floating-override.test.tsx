@@ -89,10 +89,10 @@ function makePage(anchorContent: Record<string, unknown>): Page {
   } as unknown as Page;
 }
 
-function renderSubPage(page: Page) {
+function renderSubPage(page: Page, previewLanguage?: string) {
   render(
     <MemoryRouter initialEntries={["/programme"]}>
-      <SectionPagePreview page={page} slug="programme" />
+      <SectionPagePreview page={page} slug="programme" previewLanguage={previewLanguage} />
     </MemoryRouter>,
   );
 }
@@ -183,6 +183,22 @@ describe("SectionPagePreview — per-sub-page floating button override", () => {
       const siteOff = iconSite({ floating_cta_override: true, floating_cta_social_icon: true });
       (siteOff as unknown as Record<string, unknown>).floating_cta_social_icon = false;
       renderSubPage(siteOff);
+      expect(floatingProps[0]?.icon).toBe("whatsapp");
+    });
+
+    it("follows the page node's switch in a translated language, not a stale translated copy", () => {
+      // "Copy from default" stores the node's whole content bag in the translation. The
+      // switch was off then; the editor turned it on later, which writes the node itself.
+      const page = iconSite({ floating_cta_override: true, floating_cta_social_icon: true, floating_cta_label: "Chat" }) as unknown as Record<string, unknown>;
+      page.default_language = "en";
+      page.enabled_languages = ["en", "es"];
+      page.translations = {
+        es: { sections: { anchor: { content: { floating_cta_override: true, floating_cta_social_icon: false, floating_cta_label: "Chatea" } } } },
+      };
+      renderSubPage(page as unknown as Page, "es");
+      expect(floatingProps).toHaveLength(1);
+      // The translated label still applies; the switch is the node's.
+      expect(floatingProps[0]?.label).toBe("Chatea");
       expect(floatingProps[0]?.icon).toBe("whatsapp");
     });
 

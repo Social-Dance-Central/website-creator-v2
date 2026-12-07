@@ -50,8 +50,9 @@ export interface BottomCtaProps extends SharedCtaProps {
 /** FloatingCTA display props (adds the icon form). */
 export interface FloatingCtaProps extends SharedCtaProps {
   /**
-   * The network whose logo the button shows in place of its label (see
-   * {@link floatingCtaIcon}); undefined = the labelled button.
+   * The network whose logo the button shows in place of its label: set when "show as a
+   * social network icon" is on and the button links to a network; undefined = the
+   * labelled button.
    */
   icon: SocialPlatform | undefined;
 }
@@ -141,7 +142,7 @@ function floatingCtaAction(page: Page, override?: FloatingCtaOverride) {
  * switch) and the button links to a network. A link to anything else returns undefined:
  * the button keeps its label, since no logo would say where it leads.
  */
-export function floatingCtaIcon(page: Page, override?: FloatingCtaOverride): SocialPlatform | undefined {
+function floatingCtaIcon(page: Page, override?: FloatingCtaOverride): SocialPlatform | undefined {
   if (!(override?.socialIcon ?? page.floating_cta_social_icon)) return undefined;
   const action = floatingCtaAction(page, override);
   return socialPlatformOfLink(action.type, action.target) ?? undefined;

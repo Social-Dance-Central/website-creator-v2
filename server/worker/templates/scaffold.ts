@@ -2036,7 +2036,7 @@ import { useStyleSettings } from "@/hooks/public/use-style-settings";
 import { useDocumentHead } from "@/hooks/public/use-document-head";
 import { getSiteBaseUrl } from "@/lib/site-config";
 import { toCSS } from "@/lib/colors";
-import { floatingCtaIcon } from "@/lib/public/cta-props";
+import { buildFloatingCtaProps } from "@/lib/public/cta-props";
 import { buildBlogPostTitle } from "@/lib/public/blog-post-title";
 import { buildBlogPostSchema } from "@/lib/public/blog-post-schema";
 import NotFound from "./NotFound";
@@ -2046,6 +2046,9 @@ export default function BlogPost() {
   const colors = useEffectiveColors(pageData);
   const styles = useStyleSettings(pageData);
   const { handleBottomCTA, handleFloatingCTA } = useCTAHandlers({ page: pageData as any, isPreview: false });
+  // The floating button every other page shows (label, link, style, animation, icon):
+  // the shared builder, never a local copy of its props.
+  const floatingCtaProps = buildFloatingCtaProps(pageData as any, colors, styles);
 
   // App's BlogPostsProvider: the bundled posts plus released scheduled ones.
   const post = (useBlogPosts() ?? []).find(p => p.slug === slug);
@@ -2130,18 +2133,8 @@ export default function BlogPost() {
           bgImage={(pageData as any).bottom_cta_bg_image}
         />
       )}
-      {(pageData as any).show_floating_cta && (pageData as any).floating_cta_all_pages && ((pageData as any).floating_cta_label || (pageData as any).main_cta_label) && (
-        <FloatingCTA
-          label={(pageData as any).floating_cta_label || (pageData as any).main_cta_label || ""}
-          icon={floatingCtaIcon(pageData as any)}
-          onCTAClick={handleFloatingCTA}
-          primaryColor={toCSS(colors.accent)}
-          buttonTextColor={colors.buttonText}
-          animationType={styles.ctaAnimationType}
-          buttonStyle={styles.buttonStyle}
-          gradientStart={toCSS((pageData as any).button_gradient_start || colors.primary)}
-          gradientEnd={toCSS((pageData as any).button_gradient_end || colors.gradientEnd)}
-        />
+      {(pageData as any).show_floating_cta && (pageData as any).floating_cta_all_pages && floatingCtaProps.label && (
+        <FloatingCTA {...floatingCtaProps} onCTAClick={handleFloatingCTA} />
       )}
       <FooterSection
         page={pageData}

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router";
-import type { BlogPost as BlogPostType } from "@/types";
+import type { BlogPost as BlogPostType, Page } from "@/types";
 
 // ---------------------------------------------------------------------------
 // Supabase mock
@@ -122,5 +122,66 @@ describe("BlogPost page — language", () => {
     ));
     const { findByText } = wrapWithSlug("test-blog-post");
     expect(await findByText("26 de septiembre de 2026")).toBeTruthy();
+  });
+});
+
+describe("BlogPost page — floating button", () => {
+  /** A site whose floating button chats on WhatsApp on every page, with no label typed anywhere. */
+  const SITE = {
+    id: "page-1",
+    sections: [],
+    show_floating_cta: true,
+    floating_cta_all_pages: true,
+    floating_cta_type: "whatsapp",
+    floating_cta_target: "+34 600 000 000",
+  };
+
+  function renderPost(page: Record<string, unknown>) {
+    return render(
+      <MemoryRouter initialEntries={["/blog/test-blog-post"]}>
+        <Routes>
+          <Route
+            path="/blog/:slug"
+            element={<BlogPost page={page as unknown as Page} isPreview blogSlug="test-blog-post" />}
+          />
+        </Routes>
+      </MemoryRouter>,
+    );
+  }
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockFrom.mockReturnValue(makeChainable({ data: FAKE_POST as unknown as Record<string, unknown>, error: null }));
+  });
+
+  it("shows an unlabelled social icon, named after its network, as the home page does", async () => {
+    const { findByText, getByRole } = renderPost({ ...SITE, floating_cta_social_icon: true });
+    await findByText(/test blog post/i);
+    const button = getByRole("link", { name: "WhatsApp" });
+    expect(button).toHaveAttribute("href", "https://wa.me/34600000000");
+    // The icon form: the logo alone, no visible text.
+    expect(button).toHaveTextContent("");
+    expect(button.querySelectorAll("svg")).toHaveLength(1);
+  });
+
+  it("leaves out an unlabelled button that is not shown as an icon", async () => {
+    const { findByText, queryByRole } = renderPost(SITE);
+    await findByText(/test blog post/i);
+    expect(queryByRole("link", { name: "WhatsApp" })).toBeNull();
+    expect(document.querySelector('a[href^="https://wa.me/"]')).toBeNull();
+  });
+
+  it("uses the floating button's own animation and honours 'animations off', like every other page", async () => {
+    const labelled = { ...SITE, floating_cta_label: "Chat with us", cta_animation_type: "bounce" };
+    const first = renderPost({ ...labelled, floating_cta_animation_type: "shake" });
+    await first.findByText(/test blog post/i);
+    expect(first.getByRole("link", { name: /Chat with us/ })).toHaveClass("animate-shake");
+    first.unmount();
+
+    const second = renderPost({ ...labelled, floating_cta_animation_type: "shake", animation_style: "none" });
+    await second.findByText(/test blog post/i);
+    const still = second.getByRole("link", { name: /Chat with us/ });
+    expect(still).not.toHaveClass("animate-shake");
+    expect(still).not.toHaveClass("animate-bounce");
   });
 });

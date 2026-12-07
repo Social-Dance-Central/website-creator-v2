@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/lib/public/__tests__/cta-props.social-icon.test.ts",
-  "purpose": "Check floatingCtaIcon and buildFloatingCtaProps' icon: the switch, the link, main-CTA inheritance, the sub-page override and the network-name label.",
+  "purpose": "Check buildFloatingCtaProps' icon: the switch, the link, main-CTA inheritance, the sub-page override and the network-name label fallback.",
   "confidence": "verified",
   "symbols": {},
   "edges_extra": [],
