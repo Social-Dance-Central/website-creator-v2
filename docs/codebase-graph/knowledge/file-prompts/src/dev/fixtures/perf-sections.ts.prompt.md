@@ -6,7 +6,7 @@
   "path": "src/dev/fixtures/perf-sections.ts",
   "purpose": "URL-param perf sections for the dev editor harness: a large enhanced gallery (`?gallery=n`) and a below-the-fold TicketTailor embed (`?tickettailor=1`).",
   "confidence": "heuristic",
-  "reviewed_hash": "dbe6d61b95d9",
+  "reviewed_hash": "10e63e8f87b5",
   "symbols": {
     "buildGallerySection": {
       "purpose": "Big enhanced_gallery section, or null without ?gallery.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/dev/fixtures/perf-sections.ts" language="ts" blast_radius="medium" current_hash="dbe6d61b95d9" review_status="verified">
+<file_context path="src/dev/fixtures/perf-sections.ts" language="ts" blast_radius="medium" current_hash="10e63e8f87b5" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -34,6 +34,7 @@
 <!-- AUTO:BEGIN owns -->
 - [fn] buildGallerySection (exported) — Big enhanced_gallery section, or null without ?gallery. [verified]
 - [fn] buildTicketTailorSection (exported) — ticket_tailor section below the fold, or null without ?tickettailor. [verified]
+- [fn] buildCarouselSection (exported) — Harness: append `?carousel=5` to inject an Image carousel of that many photos (mixed poster shapes) right under the hero. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 

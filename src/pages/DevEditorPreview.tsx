@@ -5,7 +5,7 @@
  * redesigned toolbar / sidebar / panels / preview / status bar can be inspected
  * locally. The route is gated behind `import.meta.env.DEV` in App.tsx and is
  * never reachable in production. Not part of the product. The fixtures (sample
- * page, `?app=1` / `?pagemenu=` / `?gallery=` / `?tickettailor=` / `?store=` / `?tickets=` builders, `?stats=1`
+ * page, `?app=1` / `?pagemenu=` / `?gallery=` / `?carousel=` / `?tickettailor=` / `?store=` / `?tickets=` builders, `?stats=1`
  * visitor numbers) and the
  * fake festival backend live in `src/dev/`; this file only wires the URL params to
  * the editor store. The fake backend patches window.fetch only while this page is
@@ -19,7 +19,7 @@ import { EditorLayout } from "@/components/editor/EditorLayout";
 import type { Page, Section } from "@/types";
 import { installFakeFestivalBackend } from "@/dev/fake-festival-backend";
 import { SAMPLE_PAGE } from "@/dev/fixtures/sample-page";
-import { buildGallerySection, buildTicketTailorSection } from "@/dev/fixtures/perf-sections";
+import { buildCarouselSection, buildGallerySection, buildTicketTailorSection } from "@/dev/fixtures/perf-sections";
 import { buildPageMenuDemo } from "@/dev/fixtures/page-menu-demo";
 import { applyAppHarness } from "@/dev/fixtures/app-harness";
 import { buildStoreSection, installFakeStoreImport, storeDemoEnabled } from "@/dev/fixtures/store-demo";
@@ -62,6 +62,7 @@ export default function DevEditorPreview() {
     const pageMenuDemo = buildPageMenuDemo();
     const extraSections = [
       buildGallerySection(),
+      buildCarouselSection(),
       buildTicketTailorSection(),
       buildStoreSection(),
       buildTicketStoreSection(),
