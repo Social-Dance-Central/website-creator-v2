@@ -121,6 +121,7 @@
 - src/components/editor/panels/__tests__/LanguageEditor.test.tsx
 - src/components/editor/panels/__tests__/PagesPanel.delete.test.tsx
 - src/components/editor/panels/__tests__/PagesPanel.hide.test.tsx
+- src/components/editor/panels/__tests__/PagesPanel.lists.test.tsx
 - src/components/editor/panels/__tests__/SEOPanel.a11y.test.tsx
 - src/components/editor/panels/__tests__/SEOPanel.coverage.test.tsx
 - src/components/editor/panels/__tests__/SEOPanel.test.tsx

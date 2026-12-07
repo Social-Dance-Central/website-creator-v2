@@ -11,14 +11,20 @@
  * show black and jump while dragging. This component always feeds the swatch a
  * sanitized hex and buffers the text box locally so partial typing never
  * corrupts the swatch or the store.
+ *
+ * Undo: choosing a colour is ONE undo step. The native picker reports a change per
+ * pointer move and each one is written (the preview follows the pointer), so one
+ * visit to the picker runs in one undo gesture (`use-undo-gesture`). The hex box
+ * writes once, and only a colour that was typed and differs from the current one.
  */
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { sanitizeHex } from "@/lib/colors";
+import { useInputUndoGesture } from "@/hooks/editor/use-undo-gesture";
 import { fieldLabelClass } from "./FieldRow";
 
 interface ColorFieldProps {
@@ -66,6 +72,12 @@ export function ColorField({
   // or the store an invalid value (the "jumpy" bug).
   const [text, setText] = useState(resolvedText);
   const [focused, setFocused] = useState(false);
+  // True from the first keystroke in the hex box until it is committed: focusing the
+  // box and leaving it (or Enter followed by blur) must not write the colour again.
+  const typed = useRef(false);
+
+  // One visit to the native picker is one undo step.
+  const { gesture, inputRef: swatchRef } = useInputUndoGesture();
 
   // While dragging the native color panel, echo the in-progress color locally so
   // the swatch tracks the pointer instantly. Otherwise its `value` depends on the
@@ -94,12 +106,15 @@ export function ColorField({
   const swatchClass = size === "sm" ? "w-10" : "w-12";
 
   const commitText = () => {
+    if (!typed.current) return;
+    typed.current = false;
     const clean = sanitizeHex(text);
     if (clean) {
-      onChange(clean);
+      // Retyping the current colour changes nothing, so it writes nothing (no empty undo step).
+      if (clean !== sanitizeHex(value)) onChange(clean);
       setText(clean);
     } else if (text.trim() === "" && allowUnset) {
-      onChange("");
+      if (value) onChange("");
     } else {
       // Invalid/partial input — revert to whatever is currently effective.
       setText(resolvedText);
@@ -120,11 +135,13 @@ export function ColorField({
         <Input
           id={id}
           type="color"
+          ref={swatchRef}
           value={swatchValue}
           onChange={(e) => {
-            setSwatchDraft(e.target.value);
-            setText(e.target.value);
-            onChange(e.target.value);
+            const next = e.target.value;
+            setSwatchDraft(next);
+            setText(next);
+            gesture.run(() => { onChange(next); });
           }}
           onBlur={() => { setSwatchDraft(null); }}
           className={cn(
@@ -136,7 +153,10 @@ export function ColorField({
         <Input
           type="text"
           value={text}
-          onChange={(e) => { setText(e.target.value); }}
+          onChange={(e) => {
+            typed.current = true;
+            setText(e.target.value);
+          }}
           onFocus={() => { setFocused(true); }}
           onBlur={() => {
             setFocused(false);

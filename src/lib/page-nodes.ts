@@ -329,6 +329,67 @@ export function planPageKindChange(
   };
 }
 
+/** One of the Pages tab's two lists: the menu tree, or the flat list of hidden pages. */
+export type PageList = "tree" | "hidden";
+
+/** The list a page node is shown in. */
+export function pageListOf(node: Section): PageList {
+  return pageNodeKind(node) === "hidden" ? "hidden" : "tree";
+}
+
+export interface PageListDrop {
+  /** The kind the node takes in its new list: a sub-page in the tree, a hidden page otherwise. */
+  kind: "page" | "hidden";
+  /** Its parent in the tree (a hidden page has none). */
+  parentId?: string;
+  /** The section it follows in the full section order, or null when it becomes the first. */
+  after: string | null;
+  /** Ids of the pages nested under the node that move up one level. */
+  movedUpIds: string[];
+}
+
+/**
+ * Plan dropping a page node on the Pages tab's OTHER list (`sections` in display
+ * order). In the tree it becomes a sub-page — the kind that keeps its URL and its
+ * sections — beside the row `over.id` it lands on: the same level, just before it or
+ * `after` it. In the hidden list it becomes a hidden page. With no `over` (the list's
+ * title) it goes first.
+ *
+ * `over.parentId` is the row's parent AS DISPLAYED, not as stored: a list shows a row
+ * at the top level when its parent is filtered out or is a hidden page, and the node
+ * must land where the user sees it land, not under a parent that isn't on screen.
+ *
+ * Null when the node is already in `list`, `over.id` is not a row of `list`, the kind
+ * can't change ({@link planPageKindChange}), or the node can't sit beside that row: the
+ * row is one of its own nested pages (once the node is in the tree they are drawn
+ * under it, wherever it was dropped), or its subtree would pass the depth cap. It
+ * never lands somewhere other than where it is shown to land.
+ */
+export function planPageListDrop(
+  node: Section,
+  list: PageList,
+  sections: readonly Section[],
+  over?: { id: string; after?: boolean; parentId?: string | null },
+): PageListDrop | null {
+  if (pageListOf(node) === list) return null;
+  const kind = list === "hidden" ? "hidden" : "page";
+  const change = planPageKindChange(node, kind, sections);
+  const inList = (s: Section) => s.id !== node.id && isPageNodeSection(s) && pageListOf(s) === list;
+  const row = over ? sections.find((s) => s.id === over.id) : sections.find(inList);
+  if (!change || (over && !(row && inList(row)))) return null;
+
+  // Beside the row it lands on: under the parent that row is shown under.
+  const parentId = list === "tree" ? (over?.parentId ?? undefined) : undefined;
+  if (list === "tree" && over && row) {
+    const all = [...sections];
+    const level = parentId ? countAncestors(parentId, new Map(all.map((s) => [s.id, s]))) + 2 : 1;
+    if (getDescendantIds(node.id, all).has(row.id) || level + getSubtreeHeight(node.id, all) > MAX_PAGE_DEPTH) return null;
+  }
+  const ids = sections.map((s) => s.id).filter((id) => id !== node.id);
+  const at = row ? ids.indexOf(row.id) + (over?.after ? 1 : 0) : ids.length;
+  return { kind, parentId, after: ids[at - 1] ?? null, movedUpIds: change.movedUpIds };
+}
+
 // ── Assignment / grouping ──────────────────────────────────────────────────────
 
 export interface SectionAssignment {

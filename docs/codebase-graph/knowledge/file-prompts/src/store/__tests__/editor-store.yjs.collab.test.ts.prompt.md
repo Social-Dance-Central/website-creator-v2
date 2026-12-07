@@ -17,6 +17,7 @@
 
 <covers>
 <!-- AUTO:BEGIN covers -->
+- src/lib/editor/undo-gesture.ts
 - src/lib/editor/yjs/offline-update-store.ts
 - src/lib/editor/yjs/page-ydoc.ts
 - src/store/editor-store.yjs.ts

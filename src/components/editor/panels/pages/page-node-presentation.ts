@@ -4,6 +4,7 @@
  * metadata table used across the Pages tab's row, detail and add-dialog views.
  */
 import { FileText, ChevronRight, EyeOff, ExternalLink } from "lucide-react";
+import { toast } from "sonner";
 import { i18nextEditor } from "@/i18n/i18n";
 import { pluralize } from "@/lib/editor/format";
 import { pageNodeKind, type PageNodeKind } from "@/lib/page-nodes";
@@ -35,6 +36,20 @@ export function pageKindDescription(kind: PageNodeKind): string {
     case "hidden":
       return i18nextEditor.t("Reachable only by its own direct URL, not shown in the nav");
   }
+}
+
+/**
+ * Tell the user which nested pages a type change moved up one level (a hidden page
+ * and an external link hold none): the Page type picker and a drop on the other list.
+ */
+export function notifyPagesMovedUp(sections: readonly Section[], movedUpIds: readonly string[]): void {
+  if (movedUpIds.length === 0) return;
+  const names = sections
+    .filter((s) => movedUpIds.includes(s.id))
+    .map((s) => s.label || i18nextEditor.t("Untitled"));
+  toast.message(i18nextEditor.t("Moved up one level: {{pages}}", { pages: names.join(", ") }), {
+    description: i18nextEditor.t("Nothing can be nested under this page type. You can undo with Ctrl+Z."),
+  });
 }
 
 // Per-level tile colour (L1…L5) — the "depth ramp" defined in src/chrome.css. Fills

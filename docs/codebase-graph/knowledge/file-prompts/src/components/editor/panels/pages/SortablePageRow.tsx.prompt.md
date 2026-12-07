@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/pages/SortablePageRow.tsx",
   "purpose": "Sortable page-node row (useSortable + ObjectRow) for the Pages tab list.",
   "confidence": "verified",
-  "reviewed_hash": "893063a31dc7",
+  "reviewed_hash": "d4cf64532ff0",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/pages/SortablePageRow.tsx" language="tsx" blast_radius="medium" current_hash="893063a31dc7" review_status="verified">
+<file_context path="src/components/editor/panels/pages/SortablePageRow.tsx" language="tsx" blast_radius="medium" current_hash="d4cf64532ff0" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -62,6 +62,7 @@
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - The kebab Hide/Show toggles the node's `show` (same words as the Sections tab); `off` draws the OFF badge for a hidden page or one nested under a hidden page.
+- `dropEdge` draws the insertion line for a row dragged from the other list as a box-shadow on the outer wrapper, so it changes no layout and never moves the box dnd-kit measures.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
