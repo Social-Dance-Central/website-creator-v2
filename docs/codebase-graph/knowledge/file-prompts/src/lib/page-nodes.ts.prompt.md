@@ -6,7 +6,7 @@
   "path": "src/lib/page-nodes.ts",
   "purpose": "Shared model for the Pages tab: derives page nodes (sub-page/submenu/hidden) and their kind from a section's existing navigation fields (never from type alone, so legacy anchors auto-adopt), and builds the field patches that create a node, switch its kind in place or attach content to a page — all without changing the Postgres shape.",
   "confidence": "heuristic",
-  "reviewed_hash": "10127b822aed",
+  "reviewed_hash": "85cd762c9b22",
   "symbols": {
     "countAncestors": {
       "purpose": "Cycle-safe parent-hop counter over a prebuilt id map; used by the O(n) depth cap in getParentCandidates.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/page-nodes.ts" language="ts" blast_radius="high" current_hash="10127b822aed" review_status="verified">
+<file_context path="src/lib/page-nodes.ts" language="ts" blast_radius="high" current_hash="85cd762c9b22" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -48,6 +48,8 @@
 - [fn] pageKindOwnsUrl (exported) — True for the kinds that are a page of their own: a URL plus the sections placed on it. [docstring]
 - [fn] pageKindChoices (exported) — The kinds a page node can be (its own included), in the Add page order. [docstring]
 - [fn] planPageKindChange (exported) — Plan switching a page node to another kind in place. [docstring]
+- [fn] pageListOf (exported) — The list a page node is shown in. [docstring]
+- [fn] planPageListDrop (exported) — Plan dropping a page node on the Pages tab's OTHER list (`sections` in display order). [docstring]
 - [fn] getSectionAssignment (exported) — Where a CONTENT section currently lives (which page it renders on). [docstring]
 - [fn] groupContentByPage (exported) — Split content sections (excludes page nodes) by the page they render on. [docstring]
 <!-- AUTO:END owns -->
@@ -68,7 +70,9 @@
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/pages/page-node-presentation.ts::pageRowPresentation (calls, medium)
 - <- src/components/editor/panels/pages/PageDetail.tsx::PageDetail (calls, medium)
+- <- src/components/editor/panels/pages/PageTreeList.tsx::PageTreeList (calls, medium)
 - <- src/components/editor/panels/pages/use-page-actions.ts::usePageActions (calls, medium)
+- <- src/components/editor/panels/pages/use-page-dnd.ts::usePageDnd (calls, medium)
 - <- src/components/editor/panels/pages/use-page-tree.ts::usePageTree (calls, medium)
 - <- src/components/editor/panels/schedule/SchedulePanel.tsx::createSchedulePage (calls, medium)
 - <- src/components/editor/panels/sections/NavigationAssign.tsx::NavigationAssign (calls, medium)
@@ -90,6 +94,7 @@
 - <- src/components/editor/panels/pages/PageDetail.tsx (imports, medium)
 - <- src/components/editor/panels/pages/PageTreeList.tsx (imports, medium)
 - <- src/components/editor/panels/pages/use-page-actions.ts (imports, medium)
+- <- src/components/editor/panels/pages/use-page-dnd.ts (imports, medium)
 - <- src/components/editor/panels/pages/use-page-tree.ts (imports, medium)
 - <- src/components/editor/panels/schedule/SchedulePanel.tsx (imports, medium)
 - <- src/components/editor/panels/sections/NavigationAssign.tsx (imports, medium)
@@ -131,6 +136,7 @@
   all agree on which sections can be internal-page link targets. Changing its rule silently
   changes what appears in every button/footer link dropdown and where those links resolve.
 - `planPageKindChange` is the one rule for switching a node's kind in place (the store's `changePageNodeKind` and the Page type picker both read it). It never moves or deletes a content section: a kind with no page of its own (submenu, external link) is refused while sections are placed on the node. A kind without a URL drops the slug; a hidden page or an external link sends the pages nested under the node up to its own parent. A legacy anchor only moves between the two kinds that own a URL (`pageKindChoices`).
+- `planPageListDrop` is `planPageKindChange` plus a position, for a row dropped on the Pages tab's other list (`pageListOf`: the menu tree, or the flat hidden list). In the tree the node becomes a sub-page beside the row it lands on (same parent), unless that would nest it in its own subtree or pass the depth cap; then it stays at the top level. With no row (the list's title) it goes first.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

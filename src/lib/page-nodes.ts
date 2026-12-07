@@ -329,6 +329,65 @@ export function planPageKindChange(
   };
 }
 
+/** One of the Pages tab's two lists: the menu tree, or the flat list of hidden pages. */
+export type PageList = "tree" | "hidden";
+
+/** The list a page node is shown in. */
+export function pageListOf(node: Section): PageList {
+  return pageNodeKind(node) === "hidden" ? "hidden" : "tree";
+}
+
+export interface PageListDrop {
+  /** The kind the node takes in its new list: a sub-page in the tree, a hidden page otherwise. */
+  kind: "page" | "hidden";
+  /** Its parent in the tree (a hidden page has none). */
+  parentId?: string;
+  /** Every section id, in the new order. */
+  order: string[];
+  /** Ids of the pages nested under the node that move up one level. */
+  movedUpIds: string[];
+}
+
+/**
+ * Plan dropping a page node on the Pages tab's OTHER list (`sections` in display
+ * order). In the tree it becomes a sub-page — the kind that keeps its URL and its
+ * sections — beside the row `overId` it lands on: the same level, just before it or
+ * `after` it. In the hidden list it becomes a hidden page. With no `overId` (the
+ * list's title) it goes first.
+ *
+ * Null when the node is already in `list`, `overId` is not a row of `list`, or the
+ * kind can't change ({@link planPageKindChange}).
+ */
+export function planPageListDrop(
+  node: Section,
+  list: PageList,
+  sections: readonly Section[],
+  overId?: string,
+  after = false,
+): PageListDrop | null {
+  if (pageListOf(node) === list) return null;
+  const kind = list === "hidden" ? "hidden" : "page";
+  const change = planPageKindChange(node, kind, sections);
+  const inList = (s: Section) => s.id !== node.id && isPageNodeSection(s) && pageListOf(s) === list;
+  const over = overId === undefined ? sections.find(inList) : sections.find((s) => s.id === overId);
+  if (!change || (overId !== undefined && !(over && inList(over)))) return null;
+
+  const order = sections.map((s) => s.id).filter((id) => id !== node.id);
+  if (over) order.splice(order.indexOf(over.id) + (overId !== undefined && after ? 1 : 0), 0, node.id);
+  else order.push(node.id);
+
+  // Beside the row it lands on: the same parent, unless that would nest the node in
+  // its own subtree or push the subtree past the depth cap.
+  let parentId: string | undefined;
+  const beside = list === "tree" && overId !== undefined ? over?.parent_section_id : undefined;
+  if (over && beside && beside !== node.id) {
+    const all = [...sections];
+    const levels = countAncestors(over.id, new Map(all.map((s) => [s.id, s]))) + 1 + getSubtreeHeight(node.id, all);
+    if (levels <= MAX_PAGE_DEPTH && !getDescendantIds(node.id, all).has(beside)) parentId = beside;
+  }
+  return { kind, parentId, order, movedUpIds: change.movedUpIds };
+}
+
 // ── Assignment / grouping ──────────────────────────────────────────────────────
 
 export interface SectionAssignment {

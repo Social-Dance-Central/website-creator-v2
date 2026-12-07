@@ -805,6 +805,34 @@ describe("editor-store.yjs", () => {
       expect(store.getState().page!.sections).toEqual(before.sections);
       expect(store.temporal.getState().pastStates).toHaveLength(0);
     });
+
+    it("places the node in the same edit: its parent in the tree and the new section order", () => {
+      const store = createEditorStore();
+      const before = siteWithPages();
+      store.getState().setPage(before);
+      store.getState().changePageNodeKind("promo", "page", {
+        parentId: "menu",
+        order: ["promo-text", "menu", "promo", "info", "venue"],
+      });
+
+      expect(byId(store, "promo")).toMatchObject({ navigation_mode: "page", parent_section_id: "menu" });
+      expect(store.getState().page!.sections!.map((s) => s.id)).toEqual(["promo-text", "menu", "promo", "info", "venue"]);
+      expect(store.temporal.getState().pastStates).toHaveLength(1);
+      store.temporal.getState().undo();
+      expect(store.getState().page!.sections).toEqual(before.sections);
+    });
+
+    it("gives a hidden page no parent, whatever the placement says", () => {
+      const store = createEditorStore();
+      store.getState().setPage(siteWithPages());
+      store.getState().changePageNodeKind("venue", "hidden", {
+        parentId: "menu",
+        order: ["promo", "promo-text", "venue", "menu", "info"],
+      });
+      expect(byId(store, "venue")).toMatchObject({ navigation_mode: "hidden", hidden_location: "page" });
+      expect(byId(store, "venue").parent_section_id).toBeUndefined();
+      expect(store.getState().page!.sections!.map((s) => s.id)).toEqual(["promo", "promo-text", "venue", "menu", "info"]);
+    });
   });
 
   describe("history equality", () => {

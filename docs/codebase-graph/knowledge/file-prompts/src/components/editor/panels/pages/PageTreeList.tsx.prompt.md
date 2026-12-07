@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/components/editor/panels/pages/PageTreeList.tsx",
-  "purpose": "The DndContext-wrapped page-node tree list + drag overlay for PagesPanel.",
+  "purpose": "The DndContext-wrapped page-node tree list + drag overlay for PagesPanel; each list's title is a drop target for rows of the other list.",
   "confidence": "verified",
-  "reviewed_hash": "e697904b0da2",
+  "reviewed_hash": "03bdc48a35ce",
   "symbols": {
     "PageTreeList": {
-      "purpose": "The DndContext-wrapped page-node tree list (nav-visible + hidden) plus the drag overlay clone.",
+      "purpose": "The DndContext-wrapped page-node tree list (nav-visible + hidden) plus the drag overlay clone, with drop targets for a row of the other list.",
       "confidence": "verified"
     }
   },
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/pages/PageTreeList.tsx" language="tsx" blast_radius="medium" current_hash="e697904b0da2" review_status="verified">
+<file_context path="src/components/editor/panels/pages/PageTreeList.tsx" language="tsx" blast_radius="medium" current_hash="03bdc48a35ce" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,7 +28,8 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] PageTreeList (exported) — The DndContext-wrapped page-node tree list (nav-visible + hidden) plus the drag overlay clone. [verified]
+- [fn] ListTitle — A list's title. [docstring]
+- [fn] PageTreeList (exported) — The DndContext-wrapped page-node tree list (nav-visible + hidden) plus the drag overlay clone, with drop targets for a row of the other list. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -42,6 +43,8 @@
 - -> src/components/editor/shared/PanelNote.tsx::PanelNote (calls, medium)
 - -> src/lib/editor/page-tree.ts::getIndentTargetId (calls, medium)
 - -> src/lib/editor/page-tree.ts::getOutdentTarget (calls, medium)
+- -> src/lib/page-nodes.ts::pageListOf (calls, medium)
+- -> src/lib/utils.ts::cn (calls, medium)
 - -> server/shared/page-visibility.ts (imports, medium)
 - -> src/components/editor/panels/pages/page-node-presentation.ts (imports, medium)
 - -> src/components/editor/panels/pages/SortablePageRow.tsx (imports, medium)
@@ -50,6 +53,7 @@
 - -> src/components/editor/shared/PanelNote.tsx (imports, medium)
 - -> src/lib/editor/page-tree.ts (imports, medium)
 - -> src/lib/page-nodes.ts (imports, medium)
+- -> src/lib/utils.ts (imports, medium)
 - -> src/store/index.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -72,6 +76,7 @@
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - offIds = hiddenPageSectionIds(pageNodes): rows (and the drag overlay) show OFF when the page is hidden or nested under a hidden page.
+- A row can be dropped on the OTHER list. `dnd.listDrop` drives the feedback: the row it would land beside gets `dropEdge` (an insertion line), a list title it is over is highlighted, and the overlay clone shows the kind and level it would take. Each `ListTitle` is a droppable only while a row of the other list is dragged, so a drag inside one list never lands on a title. The tree's title stays when the site has no tree rows; the hidden list's title appears during the drag only, because it is last and moves no row.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

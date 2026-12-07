@@ -304,6 +304,25 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
       const max = ordered.at(-1)?.order ?? -1;
       return Array.from({ length: count }, (_, index) => max + index + 1);
     };
+    /**
+     * Write `sectionIds` as the section order; sections it leaves out follow in their
+     * current order. Call it inside a transaction.
+     */
+    const writeSectionOrder = (sectionIds: string[]): void => {
+      const current = ysections.toArray();
+      const sectionMap = new Map(current.map((sy) => [String(sy.get("id")), sy]));
+      const reordered: Y.Map<unknown>[] = [];
+      for (const id of sectionIds) {
+        const section = sectionMap.get(id);
+        if (section) reordered.push(section);
+      }
+      for (const sy of current) {
+        if (!sectionIds.includes(String(sy.get("id")))) reordered.push(sy);
+      }
+      // Preserve every integrated Y.Map. Ordering is represented by the
+      // per-section sort_order register and materialized deterministically.
+      reordered.forEach((sy, i) => { sy.set("sort_order", i); });
+    };
     /** After a local edit: split the undo item, cap history, sync façade. */
     const commitLocalEdit = (): void => {
       undoManager.stopCapturing();
@@ -472,21 +491,7 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
 
       reorderSections: (sectionIds) => {
         if (!get().page) return;
-        doc.transact(() => {
-          const current = ysections.toArray();
-          const sectionMap = new Map(current.map((sy) => [String(sy.get("id")), sy]));
-          const reordered: Y.Map<unknown>[] = [];
-          for (const id of sectionIds) {
-            const section = sectionMap.get(id);
-            if (section) reordered.push(section);
-          }
-          for (const sy of current) {
-            if (!sectionIds.includes(String(sy.get("id")))) reordered.push(sy);
-          }
-          // Preserve every integrated Y.Map. Ordering is represented by the
-          // per-section sort_order register and materialized deterministically.
-          reordered.forEach((sy, i) => { sy.set("sort_order", i); });
-        }, LOCAL_ORIGIN);
+        doc.transact(() => { writeSectionOrder(sectionIds); }, LOCAL_ORIGIN);
         commitLocalEdit();
       },
 
@@ -594,7 +599,7 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
         return newNodeId;
       },
 
-      changePageNodeKind: (nodeId, kind) => {
+      changePageNodeKind: (nodeId, kind, placement) => {
         if (!get().page) return;
         const maps = ysections.toArray();
         const sections = maps.map((sy) => yMapToSection(sy));
@@ -602,10 +607,16 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
         const plan = node && isPageNodeSection(node) ? planPageKindChange(node, kind, sections) : null;
         if (!plan) return;
         doc.transact(() => {
+          const mapOf = (id: string) => maps[sections.findIndex((s) => s.id === id)];
           for (const { id, patch } of plan.patches) {
-            const sy = maps[sections.findIndex((s) => s.id === id)];
+            const sy = mapOf(id);
             if (sy) applyPatchToYMap(sy, patch as Record<string, unknown>);
           }
+          if (!placement) return;
+          // A hidden page has no parent: the plan already cleared it.
+          const sy = mapOf(nodeId);
+          if (sy && kind !== "hidden") applyPatchToYMap(sy, { parent_section_id: placement.parentId });
+          writeSectionOrder(placement.order);
         }, LOCAL_ORIGIN);
         commitLocalEdit();
       },

@@ -1,25 +1,34 @@
 /**
  * usePageDnd: the drag state machine behind the PagesPanel tree. Drives the hook's handlers with
  * synthetic dnd-kit events against a real editor store and asserts the resulting parent/ordering
- * in the store (re-nesting, adoption, invalid drops, flat hidden-page reorder).
+ * in the store (re-nesting, adoption, invalid drops, flat hidden-page reorder, and a drop on
+ * the other list, which changes the row's kind).
  */
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, renderHook } from "@testing-library/react";
 import type { DragEndEvent, DragMoveEvent, DragOverEvent, DragStartEvent } from "@dnd-kit/core";
 import { createEditorStore } from "@/store/editor-store";
 import { INDENT_WIDTH, type FlatItem } from "@/lib/editor/page-tree";
 import type { Page, Section } from "@/types";
-import { usePageDnd } from "../use-page-dnd";
+import { toast } from "sonner";
+import { PAGE_LIST_DROP_ID, usePageDnd } from "../use-page-dnd";
+
+vi.mock("sonner", () => ({ toast: { message: vi.fn() } }));
 
 function node(id: string, parent?: string): Section {
   return { id, type: "metadata", label: id, show: true, sort_order: 0, layout: "card", content: {}, navigation_mode: "page", page_slug: id, parent_section_id: parent } as Section;
 }
 
-function setup(sections: Section[], flatVisible: FlatItem[], leaf: string[] = []) {
+/** A hidden page: it shows in the flat "Hidden pages" list, not in the tree. */
+function hiddenNode(id: string): Section {
+  return { ...node(id), navigation_mode: "hidden", hidden_location: "page" } as Section;
+}
+
+function setup(sections: Section[], flatVisible: FlatItem[], leaf: string[] = [], hiddenIds: string[] = []) {
   const store = createEditorStore();
   store.getState().setPage({ id: "p", owner_id: "o", title: "T", sections } as Page);
   const visibleIds = flatVisible.map((f) => f.id);
-  const hook = renderHook(() => usePageDnd({ storeApi: store, visibleIds, flatVisible, leafIds: new Set(leaf) }));
+  const hook = renderHook(() => usePageDnd({ storeApi: store, visibleIds, hiddenIds, flatVisible, leafIds: new Set(leaf) }));
   const parentOf = (id: string) => store.getState().page?.sections?.find((s) => s.id === id)?.parent_section_id ?? null;
   const order = () => (store.getState().page?.sections ?? []).map((s) => s.id);
   return { store, hook, parentOf, order };
@@ -66,8 +75,8 @@ describe("usePageDnd: live drag state", () => {
 
   it("does not project for a hidden (non-visible) row", () => {
     const store = createEditorStore();
-    store.getState().setPage({ id: "p", owner_id: "o", title: "T", sections: [...SECTIONS, node("hidden")] } as Page);
-    const { result } = renderHook(() => usePageDnd({ storeApi: store, visibleIds: ["a", "b", "c"], flatVisible: FLAT, leafIds: new Set() }));
+    store.getState().setPage({ id: "p", owner_id: "o", title: "T", sections: [...SECTIONS, hiddenNode("hidden")] } as Page);
+    const { result } = renderHook(() => usePageDnd({ storeApi: store, visibleIds: ["a", "b", "c"], hiddenIds: ["hidden"], flatVisible: FLAT, leafIds: new Set() }));
     act(() => { result.current.handleDragStart(start("hidden")); });
     act(() => { result.current.handleDragOver(over("a")); });
     expect(result.current.projected).toBeNull();
@@ -145,8 +154,8 @@ describe("usePageDnd: drop on the nav-visible tree", () => {
 describe("usePageDnd: drop on the hidden-pages flat list", () => {
   function hidden() {
     const store = createEditorStore();
-    store.getState().setPage({ id: "p", owner_id: "o", title: "T", sections: [node("v"), node("h1"), node("h2"), node("h3")] } as Page);
-    const hook = renderHook(() => usePageDnd({ storeApi: store, visibleIds: ["v"], flatVisible: [{ id: "v", depth: 0, parentId: null }], leafIds: new Set() }));
+    store.getState().setPage({ id: "p", owner_id: "o", title: "T", sections: [node("v"), hiddenNode("h1"), hiddenNode("h2"), hiddenNode("h3")] } as Page);
+    const hook = renderHook(() => usePageDnd({ storeApi: store, visibleIds: ["v"], hiddenIds: ["h1", "h2", "h3"], flatVisible: [{ id: "v", depth: 0, parentId: null }], leafIds: new Set() }));
     const order = () => (store.getState().page?.sections ?? []).map((s) => s.id);
     return { hook, order };
   }
@@ -162,5 +171,124 @@ describe("usePageDnd: drop on the hidden-pages flat list", () => {
     act(() => { hook.result.current.handleDragEnd(end("h1", "h1")); });
     act(() => { hook.result.current.handleDragEnd(end("h1", "ghost")); });
     expect(order()).toEqual(["v", "h1", "h2", "h3"]);
+  });
+});
+
+describe("usePageDnd: drop on the other list changes the row's kind", () => {
+  beforeEach(() => { vi.mocked(toast.message).mockClear(); });
+
+  // Rows are 40px tall. `draggedTop` is where the dragged row's top is when released over a row at `overTop`.
+  const rect = (top: number) => ({ top, height: 40 });
+  const endAt = (active: string, overId: string, draggedTop = 0, overTop = 100) =>
+    ({ active: { id: active, rect: { current: { translated: rect(draggedTop) } } }, over: { id: overId, rect: rect(overTop) } }) as unknown as DragEndEvent;
+  const moveAt = (active: string, overId: string, draggedTop: number, overTop: number) =>
+    ({ delta: { x: 0, y: 0 }, active: { id: active, rect: { current: { translated: rect(draggedTop) } } }, over: { id: overId, rect: rect(overTop) } }) as unknown as DragMoveEvent;
+
+  /** Info with Venue nested under it, plus one hidden page with a section placed on it. */
+  function site() {
+    const sections = [
+      node("info"),
+      node("venue", "info"),
+      hiddenNode("promo"),
+      { ...node("promo-text"), type: "about", navigation_mode: "hidden", hidden_location: "parent", hidden_parent_id: "promo", page_slug: undefined } as Section,
+    ];
+    const flat: FlatItem[] = [
+      { id: "info", depth: 0, parentId: null },
+      { id: "venue", depth: 1, parentId: "info" },
+    ];
+    const ctx = setup(sections, flat, [], ["promo"]);
+    const get = (id: string) => ctx.store.getState().page?.sections?.find((s) => s.id === id);
+    return { ...ctx, get };
+  }
+
+  it("lists a hidden page in the menu beside the row it is dropped above: a sub-page with the same parent", () => {
+    const { hook, store, order, get } = site();
+    const before = store.getState().page?.sections;
+    act(() => { hook.result.current.handleDragStart(start("promo")); });
+    act(() => { hook.result.current.handleDragEnd(endAt("promo", "venue", 0, 100)); });
+
+    expect(get("promo")).toMatchObject({ navigation_mode: "page", page_slug: "promo", parent_section_id: "info" });
+    expect(get("promo")?.hidden_location).toBeUndefined();
+    expect(order()).toEqual(["info", "promo", "venue", "promo-text"]);
+    // Its section stays placed on it.
+    expect(get("promo-text")?.hidden_parent_id).toBe("promo");
+    expect(hook.result.current.activeDragId).toBeNull();
+
+    // Kind, parent and position are one edit.
+    expect(store.temporal.getState().pastStates).toHaveLength(1);
+    act(() => { store.temporal.getState().undo(); });
+    expect(store.getState().page?.sections).toEqual(before);
+  });
+
+  it("lands below the row when released under its middle", () => {
+    const { hook, order, get } = site();
+    act(() => { hook.result.current.handleDragEnd(endAt("promo", "info", 100, 90)); });
+    expect(order()).toEqual(["info", "promo", "venue", "promo-text"]);
+    // Beside Info, so at the top level (Venue stays under Info).
+    expect(get("promo")?.parent_section_id).toBeUndefined();
+    expect(get("venue")?.parent_section_id).toBe("info");
+  });
+
+  it("hides a page dropped on the hidden list, moves its nested pages up and names them", () => {
+    const { hook, order, get } = site();
+    act(() => { hook.result.current.handleDragEnd(endAt("info", "promo", 100, 90)); });
+
+    expect(get("info")).toMatchObject({ navigation_mode: "hidden", hidden_location: "page", page_slug: "info" });
+    expect(get("info")?.parent_section_id).toBeUndefined();
+    expect(get("venue")?.parent_section_id).toBeUndefined();
+    expect(order()).toEqual(["venue", "promo", "info", "promo-text"]);
+    expect(toast.message).toHaveBeenCalledWith("Moved up one level: venue", expect.anything());
+  });
+
+  it("puts a row dropped on a list's title first in that list", () => {
+    const { hook, order, get } = site();
+    act(() => { hook.result.current.handleDragEnd(endAt("promo", PAGE_LIST_DROP_ID.tree)); });
+    expect(get("promo")).toMatchObject({ navigation_mode: "page" });
+    expect(get("promo")?.parent_section_id).toBeUndefined();
+    expect(order()).toEqual(["promo", "info", "venue", "promo-text"]);
+
+    act(() => { hook.result.current.handleDragEnd(endAt("venue", PAGE_LIST_DROP_ID.hidden)); });
+    expect(get("venue")).toMatchObject({ navigation_mode: "hidden", hidden_location: "page" });
+    expect(toast.message).not.toHaveBeenCalled();
+  });
+
+  it("says what a drop would do while the row is over the other list", () => {
+    const { hook } = site();
+    act(() => { hook.result.current.handleDragStart(start("promo")); });
+    expect(hook.result.current.listDrop).toBeNull();
+
+    act(() => { hook.result.current.handleDragOver(over("venue")); });
+    act(() => { hook.result.current.handleDragMove(moveAt("promo", "venue", 0, 100)); });
+    expect(hook.result.current.listDrop).toEqual({ list: "tree", overId: "venue", after: false, kind: "page" });
+    act(() => { hook.result.current.handleDragMove(moveAt("promo", "venue", 120, 100)); });
+    expect(hook.result.current.listDrop).toMatchObject({ overId: "venue", after: true });
+
+    act(() => { hook.result.current.handleDragOver(over(PAGE_LIST_DROP_ID.tree)); });
+    expect(hook.result.current.listDrop).toMatchObject({ list: "tree", overId: undefined, kind: "page" });
+
+    // A row of the tree over its own list is a plain re-nest, not a kind change.
+    act(() => { hook.result.current.resetDrag(); });
+    act(() => { hook.result.current.handleDragStart(start("venue")); });
+    act(() => { hook.result.current.handleDragOver(over("info")); });
+    expect(hook.result.current.listDrop).toBeNull();
+  });
+
+  it("leaves a row that can't change kind (a legacy submenu) where it is", () => {
+    const legacy = { ...node("salsa", "info"), type: "about", navigation_mode: "submenu", page_slug: undefined } as Section;
+    const sections = [node("info"), legacy, hiddenNode("promo")];
+    const flat: FlatItem[] = [
+      { id: "info", depth: 0, parentId: null },
+      { id: "salsa", depth: 1, parentId: "info" },
+    ];
+    const { hook, store } = setup(sections, flat, [], ["promo"]);
+    const before = store.getState().page?.sections;
+
+    act(() => { hook.result.current.handleDragStart(start("salsa")); });
+    act(() => { hook.result.current.handleDragOver(over("promo")); });
+    expect(hook.result.current.listDrop).toBeNull();
+    act(() => { hook.result.current.handleDragEnd(endAt("salsa", "promo")); });
+
+    expect(store.getState().page?.sections).toEqual(before);
+    expect(store.temporal.getState().pastStates).toHaveLength(0);
   });
 });

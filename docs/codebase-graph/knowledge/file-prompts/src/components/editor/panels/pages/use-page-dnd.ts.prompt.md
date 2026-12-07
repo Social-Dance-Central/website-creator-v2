@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/components/editor/panels/pages/use-page-dnd.ts",
-  "purpose": "Drag-and-drop state + handlers for PagesPanel's page-node tree.",
+  "purpose": "Drag-and-drop state + handlers for PagesPanel's page-node tree, including a drop on the other list that changes the row's kind.",
   "confidence": "verified",
-  "reviewed_hash": "3bb8502fbf97",
+  "reviewed_hash": "63ccb1d3a342",
   "symbols": {
     "usePageDnd": {
-      "purpose": "Hook: drag-and-drop state + handlers (re-parent/reorder-on-drop) for PagesPanel's page-node tree.",
+      "purpose": "Hook: drag-and-drop state + handlers for PagesPanel's page-node tree: re-parent/reorder on drop, and a kind change when a row is dropped on the other list.",
       "confidence": "verified"
     }
   },
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/pages/use-page-dnd.ts" language="ts" blast_radius="medium" current_hash="3bb8502fbf97" review_status="verified">
+<file_context path="src/components/editor/panels/pages/use-page-dnd.ts" language="ts" blast_radius="medium" current_hash="63ccb1d3a342" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,16 +28,21 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] usePageDnd (exported) — Hook: drag-and-drop state + handlers (re-parent/reorder-on-drop) for PagesPanel's page-node tree. [verified]
+- [fn] isBelowOverRow — True when the dragged row's middle is below the middle of the row it is over. [docstring]
+- [fn] usePageDnd (exported) — Hook: drag-and-drop state + handlers for PagesPanel's page-node tree: re-parent/reorder on drop, and a kind change when a row is dropped on the other list. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/editor/panels/pages/page-node-presentation.ts::notifyPagesMovedUp (calls, medium)
 - -> src/lib/editor/page-tree.ts::computeDropOrder (calls, medium)
 - -> src/lib/editor/page-tree.ts::getProjection (calls, medium)
+- -> src/lib/page-nodes.ts::planPageListDrop (calls, medium)
 - -> src/store/editor-store.shared.ts (calls, medium)
+- -> src/components/editor/panels/pages/page-node-presentation.ts (imports, medium)
 - -> src/lib/editor/page-tree.ts (imports, medium)
+- -> src/lib/page-nodes.ts (imports, medium)
 - -> src/store/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

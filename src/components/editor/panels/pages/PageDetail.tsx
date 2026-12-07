@@ -10,7 +10,6 @@
  */
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { toast } from "sonner";
 import { ArrowLeft, Copy, ExternalLink } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { PanelList } from "@/components/editor/shared/PanelList";
@@ -30,7 +29,7 @@ import {
 import { isAdvancedSeoEnabled } from "@/lib/public/subpage-head";
 import type { EditorStoreApi } from "@/store";
 import type { Page, Section } from "@/types";
-import { KIND_META } from "./page-node-presentation";
+import { KIND_META, notifyPagesMovedUp } from "./page-node-presentation";
 import { PageDeleteDialog } from "./PageDeleteDialog";
 import { buildPageSettingsGroup } from "./page-settings-group";
 import { buildAdvancedSeoGroup } from "./advanced-seo-group";
@@ -140,14 +139,8 @@ export function PageDetail({
     if (!pageKindOwnsUrl(next) && node.page_slug && ui.previewSlug === node.page_slug) {
       ui.setPreviewSlug(null);
     }
-    if (plan.movedUpIds.length === 0) return;
     // The pages nested under this one changed place too: say which.
-    const moved = allSections
-      .filter((s) => plan.movedUpIds.includes(s.id))
-      .map((s) => s.label || t("Untitled"));
-    toast.message(t("Moved up one level: {{pages}}", { pages: moved.join(", ") }), {
-      description: t("Nothing can be nested under this page type. You can undo with Ctrl+Z."),
-    });
+    notifyPagesMovedUp(allSections, plan.movedUpIds);
   };
 
   return (
