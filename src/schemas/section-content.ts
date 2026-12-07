@@ -653,6 +653,8 @@ export const metadataContentSchema = z.object({
   floating_cta_target: z.string().optional(),
   /** Overridden visual style (solid/outline/secondary/gradient). Unset → site default. */
   floating_cta_style: z.string().optional(),
+  /** Overridden "show as a social network icon" switch. Unset → site default. */
+  floating_cta_social_icon: z.boolean().optional(),
 }).loose();
 
 /** @internal the per-type content schema registry; tests iterate it (every type is covered, strict clone, malformed-content render). */

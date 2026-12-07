@@ -203,7 +203,7 @@ export const SETTINGS_JSONB_FIELDS = [
   "bottom_cta_bg_color", "bottom_cta_bg_gradient_start", "bottom_cta_bg_gradient_end",
   "bottom_cta_bg_image", "bottom_cta_bg_focal", "bottom_cta_all_pages",
   "show_floating_cta", "floating_cta_label", "floating_cta_target",
-  "floating_cta_type", "floating_cta_style", "floating_cta_all_pages",
+  "floating_cta_type", "floating_cta_style", "floating_cta_all_pages", "floating_cta_social_icon",
   "business_name", "business_tagline", "business_description", "business_email",
   "business_phone", "business_address", "business_website", "show_footer_branding",
   "color_footer_text",

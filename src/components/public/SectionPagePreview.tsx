@@ -255,6 +255,7 @@ export function SectionPagePreview({
           type: floatingOverride.floating_cta_type,
           target: floatingOverride.floating_cta_target,
           style: floatingOverride.floating_cta_style,
+          socialIcon: floatingOverride.floating_cta_social_icon,
         }
       : undefined,
   );

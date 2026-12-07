@@ -528,6 +528,11 @@ describe("Static page templates", () => {
     expect(BLOG_PAGE).toContain("BlogIndexContent");
   });
 
+  it("BLOG_POST_PAGE shows the floating button as its network icon like every other page", () => {
+    expect(BLOG_POST_PAGE).toContain('import { floatingCtaIcon } from "@/lib/public/cta-props";');
+    expect(BLOG_POST_PAGE).toContain("icon={floatingCtaIcon(pageData as any)}");
+  });
+
   it("BLOG_POST_PAGE imports BlogPostContent", () => {
     expect(BLOG_POST_PAGE).toContain("BlogPostContent");
   });

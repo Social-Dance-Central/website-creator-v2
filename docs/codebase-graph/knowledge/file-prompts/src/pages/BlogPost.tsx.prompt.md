@@ -6,7 +6,7 @@
   "path": "src/pages/BlogPost.tsx",
   "purpose": "Render a public blog-post detail page, fetching the post and page styling from Supabase and composing nav, CTAs, and cookie consent.",
   "confidence": "verified",
-  "reviewed_hash": "8f07c5242293",
+  "reviewed_hash": "ce5e5ef9e772",
   "symbols": {
     "BlogPost": {
       "purpose": "default export page component",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/BlogPost.tsx" language="tsx" blast_radius="medium" current_hash="8f07c5242293" review_status="verified">
+<file_context path="src/pages/BlogPost.tsx" language="tsx" blast_radius="medium" current_hash="ce5e5ef9e772" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -50,6 +50,7 @@
 - -> src/lib/public/blog-posts.ts::formatBlogDate (calls, medium)
 - -> src/lib/public/branding-defaults.ts::hslToCSS (calls, medium)
 - -> src/lib/public/cta-link.ts::resolveInheritedCta (calls, medium)
+- -> src/lib/public/cta-props.ts::floatingCtaIcon (calls, medium)
 - -> src/lib/public/navbar-config.ts::buildNavbarProps (calls, medium)
 - -> src/lib/supabase/client.ts::getSupabaseClient (calls, medium)
 - -> src/schemas/button.ts::normalizeButtonStyle (calls, medium)
@@ -69,10 +70,11 @@
 - -> src/lib/public/blog-posts.ts (imports, medium)
 - -> src/lib/public/branding-defaults.ts (imports, medium)
 - -> src/lib/public/cta-link.ts (imports, medium)
+- -> src/lib/public/cta-props.ts (imports, medium)
 - -> src/lib/public/navbar-config.ts (imports, medium)
 - -> src/lib/supabase/client.ts (imports, medium)
 - -> src/schemas/button.ts (imports, medium)
-- -> src/types/index.ts (imports, medium)
+- …and 1 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -96,6 +98,7 @@
 - When no `pageProp`, the component fetches ANY first page (`limit(1)`) purely for color/style tokens — not a specific page match; this is intentional but fragile for multi-page tenants.
 - `isPreview=false` filters `blog_posts` to `published=true`; preview mode bypasses that filter and shows drafts. Passes `page` to BlogPostContent so the optional end-of-article CTA renders.
 - Bottom CTA shows only when `show_bottom_cta !== false && bottom_cta_all_pages` AND a label exists; FloatingCTA likewise requires `show_floating_cta && floating_cta_all_pages`.
+- FloatingCTA gets `icon={floatingCtaIcon(page)}` (src/lib/public/cta-props.ts), so the floating button shows as its network icon here as on every other page. The rest of its props are still hand-built in this file.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

@@ -147,6 +147,57 @@ describe("SectionPagePreview — per-sub-page floating button override", () => {
     expect(floatingProps[0]?.ctaTarget).toBe("https://example.com/unique");
   });
 
+  describe("social icon", () => {
+    /** The site button chats on WhatsApp and shows as an icon. */
+    function iconSite(anchorContent: Record<string, unknown>): Page {
+      const page = makePage(anchorContent) as unknown as Record<string, unknown>;
+      page.floating_cta_type = "whatsapp";
+      page.floating_cta_target = "+34 600 000 000";
+      page.floating_cta_social_icon = true;
+      return page as unknown as Page;
+    }
+
+    it("inherits the site switch when the override does not set its own", () => {
+      renderSubPage(iconSite({ floating_cta_override: true, floating_cta_label: "Unique Sub Float" }));
+      expect(floatingProps).toHaveLength(1);
+      expect(floatingProps[0]?.icon).toBe("whatsapp");
+      expect(floatingProps[0]?.label).toBe("Unique Sub Float");
+    });
+
+    it("shows the network of the override's own link", () => {
+      renderSubPage(
+        iconSite({
+          floating_cta_override: true,
+          floating_cta_type: "url",
+          floating_cta_target: "https://instagram.com/aurorafest",
+        }),
+      );
+      expect(floatingProps[0]?.icon).toBe("instagram");
+    });
+
+    it("lets the override turn the icon off, or on over a site that has it off", () => {
+      renderSubPage(iconSite({ floating_cta_override: true, floating_cta_social_icon: false }));
+      expect(floatingProps[0]?.icon).toBeUndefined();
+
+      floatingProps.length = 0;
+      const siteOff = iconSite({ floating_cta_override: true, floating_cta_social_icon: true });
+      (siteOff as unknown as Record<string, unknown>).floating_cta_social_icon = false;
+      renderSubPage(siteOff);
+      expect(floatingProps[0]?.icon).toBe("whatsapp");
+    });
+
+    it("keeps the label when the override's link is not a network", () => {
+      renderSubPage(
+        iconSite({
+          floating_cta_override: true,
+          floating_cta_type: "url",
+          floating_cta_target: "https://example.com/unique",
+        }),
+      );
+      expect(floatingProps[0]?.icon).toBeUndefined();
+    });
+  });
+
   it("still honours the site gate (shows the site button) when 'all pages' is on and no override", () => {
     const page = makePage({});
     (page as unknown as Record<string, unknown>).floating_cta_all_pages = true;

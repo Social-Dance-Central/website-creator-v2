@@ -1,15 +1,18 @@
 /**
  * @file FloatingCTA.tsx
- * @description Fixed floating call-to-action button at the bottom-right corner.
+ * @description Fixed floating call-to-action button at the bottom-right corner: a
+ * labelled button, or a round button showing the logo of the network it links to.
  */
 
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { RichButtonLabel } from "@/components/shared/RichButtonLabel";
 import { useCtaAnchorProps } from "@/lib/public/cta-link";
+import { toPlainText } from "@/lib/public/rich-text";
 import { getGradientCss } from "@/hooks/public/use-public-styles";
 import type { Section } from "@/types";
 import { APP_Z } from "@/components/public/app-layers";
+import { getSocialLogo } from "@/components/public/social-icons";
 
 interface FloatingCTAProps {
   label: string;
@@ -28,6 +31,12 @@ interface FloatingCTAProps {
   gradientEnd?: string;
   /** Page gradient_direction setting (diagonal/horizontal/vertical/radial). */
   gradientDirection?: string;
+  /**
+   * A network id ("whatsapp", "instagram", …): the button becomes a round icon button
+   * showing that network's logo, and `label` names it for screen readers. Unset, or an
+   * id with no logo, keeps the labelled button.
+   */
+  icon?: string;
   onCTAClick?: () => void;
 }
 
@@ -101,6 +110,7 @@ export function FloatingCTA({
   gradientStart,
   gradientEnd,
   gradientDirection,
+  icon,
   onCTAClick,
 }: FloatingCTAProps) {
   const btnStyle = getButtonStyle(buttonStyle, primaryColor, buttonTextColor, gradientStart, gradientEnd, gradientDirection);
@@ -112,30 +122,39 @@ export function FloatingCTA({
   // editor preview intercepts the click. Falls back to an inert button when the
   // target is empty/unsafe.
   const anchor = useCtaAnchorProps(ctaType, ctaTarget, sections);
+  // Icon form: a 56px round button with the network's logo. The logo carries a
+  // `size-*` class because the shared Button forces 16px on any svg without one.
+  const logo = icon ? getSocialLogo(icon, "size-7") : null;
+  // The label is not drawn in the icon form, so it becomes the accessible name and the
+  // hover tooltip; inline emphasis (**bold**) is markup there, hence plain text.
+  const name = logo ? toPlainText(label) || label : undefined;
+  // Both the anchor and the plain-button form take the same look.
+  const look = {
+    size: logo ? ("icon-lg" as const) : ("lg" as const),
+    variant,
+    className: logo
+      ? `shadow-2xl size-14 rounded-full ${animClass}`
+      : `shadow-2xl gap-2 text-sm md:text-base max-w-[calc(100vw-2rem)] whitespace-normal ${animClass}`,
+    style: btnStyle,
+    "aria-label": name,
+    title: name,
+  };
+  const content = logo ?? (
+    <>
+      <RichButtonLabel label={label} />
+      <ArrowRight className="h-4 w-4 md:h-5 md:w-5" />
+    </>
+  );
 
   return (
     <div className={`fixed bottom-4 right-4 md:bottom-6 md:right-6 ${APP_Z.floating}`}>
       {anchor ? (
-        <Button
-          size="lg"
-          variant={variant}
-          className={`shadow-2xl gap-2 text-sm md:text-base max-w-[calc(100vw-2rem)] whitespace-normal ${animClass}`}
-          style={btnStyle}
-          render={<a {...anchor} />}
-        >
-          <RichButtonLabel label={label} />
-          <ArrowRight className="h-4 w-4 md:h-5 md:w-5" />
+        <Button {...look} render={<a {...anchor} />}>
+          {content}
         </Button>
       ) : (
-        <Button
-          size="lg"
-          variant={variant}
-          onClick={onCTAClick}
-          className={`shadow-2xl gap-2 text-sm md:text-base max-w-[calc(100vw-2rem)] whitespace-normal ${animClass}`}
-          style={btnStyle}
-        >
-          <RichButtonLabel label={label} />
-          <ArrowRight className="h-4 w-4 md:h-5 md:w-5" />
+        <Button {...look} onClick={onCTAClick}>
+          {content}
         </Button>
       )}
     </div>

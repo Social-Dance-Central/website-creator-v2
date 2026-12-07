@@ -15,6 +15,7 @@ import { BottomCTA } from "@/components/public/BottomCTA";
 import { FloatingCTA } from "@/components/public/FloatingCTA";
 import { useCTAHandlers } from "@/hooks/public/use-cta-handlers";
 import { resolveInheritedCta } from "@/lib/public/cta-link";
+import { floatingCtaIcon } from "@/lib/public/cta-props";
 import { BlogPostContent } from "@/components/public/blog/BlogPostContent";
 import { CookieConsent } from "@/components/public/CookieConsent";
 import { CookieBanner } from "@/components/public/CookieBanner";
@@ -218,6 +219,7 @@ const BlogPost = ({
           buttonTextColor={ctaColors.buttonText}
           animationType={styleSettings.ctaAnimationType}
           buttonStyle={normalizeButtonStyle(page.floating_cta_style) ?? styleSettings.buttonStyle}
+          icon={floatingCtaIcon(page)}
           gradientStart={toCSS(page.button_gradient_start ?? ctaColors.gradientStart)}
           gradientEnd={toCSS(page.button_gradient_end ?? ctaColors.gradientEnd)}
           gradientDirection={styleSettings.gradientDirection}

@@ -6,10 +6,10 @@
   "path": "src/components/editor/panels/pages/floating-cta-group.tsx",
   "purpose": "Builds PageDetail's 'Floating button' PanelGroup — a per-sub-page override for the site-wide floating CTA, stored in the page-node section's content bag.",
   "confidence": "verified",
-  "reviewed_hash": "bf0b05de72b6",
+  "reviewed_hash": "7645ea100896",
   "symbols": {
     "buildFloatingCtaGroup": {
-      "purpose": "Returns a <PanelGroup> whose master toggle writes floating_cta_override and whose body (visibility switch + ButtonConfigEditor) writes the floating_cta_* override fields into the page-node content.",
+      "purpose": "Returns a <PanelGroup> whose master toggle writes floating_cta_override and whose body (visibility switch, ButtonConfigEditor, icon switch) writes the floating_cta_* override fields into the page-node content.",
       "confidence": "verified"
     }
   },
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/pages/floating-cta-group.tsx" language="tsx" blast_radius="medium" current_hash="bf0b05de72b6" review_status="verified">
+<file_context path="src/components/editor/panels/pages/floating-cta-group.tsx" language="tsx" blast_radius="medium" current_hash="7645ea100896" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -33,18 +33,20 @@ content keys. The render side (SectionPagePreview) reads these back.
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] buildFloatingCtaGroup (exported) — Returns a <PanelGroup> whose master toggle writes floating_cta_override and whose body (visibility switch + ButtonConfigEditor) writes the floating_cta_* override fields into the page-node content. [verified]
+- [fn] buildFloatingCtaGroup (exported) — Returns a <PanelGroup> whose master toggle writes floating_cta_override and whose body (visibility switch, ButtonConfigEditor, icon switch) writes the floating_cta_* override fields into the page-node content. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/editor/panels/FloatingCtaIconSwitch.tsx::FloatingCtaIconSwitch (calls, medium)
 - -> src/components/editor/shared/ButtonConfigEditor.tsx::ButtonConfigEditor (calls, medium)
 - -> src/components/editor/shared/ChromeSwitchRow.tsx::ChromeSwitchRow (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
 - -> src/lib/editor/panel-summaries.ts::floatingCtaOverrideSummary (calls, medium)
 - -> src/schemas/button.ts::normalizeActionType (calls, medium)
 - -> src/schemas/button.ts::normalizeButtonStyle (calls, medium)
+- -> src/components/editor/panels/FloatingCtaIconSwitch.tsx (imports, medium)
 - -> src/components/editor/shared/ButtonConfigEditor.tsx (imports, medium)
 - -> src/components/editor/shared/ChromeSwitchRow.tsx (imports, medium)
 - -> src/components/editor/shared/LinkTargetField.tsx (imports, medium)
@@ -77,6 +79,7 @@ content keys. The render side (SectionPagePreview) reads these back.
 - Content keys here MUST match the `floating_cta_*` names read in SectionPagePreview
   and defined on metadataContentSchema — they are the same override contract.
 - Only rendered for page nodes that own a URL (`hasUrl`); PageDetail gates this.
+- The icon switch (`FloatingCtaIconSwitch`) writes `floating_cta_social_icon` (page-node-only, `updateContent`). Until the page sets its own value it shows the site-wide switch (`siteSocialIcon`), which is what the render side does too (`override.socialIcon ?? page.floating_cta_social_icon` in `buildFloatingCtaProps`). `action` is the effective link PageDetail resolves: the page's own, else the site floating button's, else the main CTA's.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

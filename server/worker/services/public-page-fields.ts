@@ -47,7 +47,7 @@ const READ_BY_EXPORTED_SITE = [
   "bottom_cta_description", "bottom_cta_bg_type", "bottom_cta_bg_color", "bottom_cta_bg_gradient_start",
   "bottom_cta_bg_gradient_end", "bottom_cta_bg_image", "bottom_cta_bg_focal", "bottom_cta_all_pages",
   "show_floating_cta", "floating_cta_label", "floating_cta_target", "floating_cta_type",
-  "floating_cta_style", "floating_cta_all_pages", "business_name", "business_tagline",
+  "floating_cta_style", "floating_cta_all_pages", "floating_cta_social_icon", "business_name", "business_tagline",
   "business_description", "business_email", "business_phone", "business_address", "business_website",
   "business_type", "business_locality", "business_region", "business_postal_code", "business_country",
   "business_latitude", "business_longitude", "business_opening_hours", "show_footer_branding",

@@ -6,7 +6,7 @@
   "path": "src/components/public/SectionPagePreview.tsx",
   "purpose": "Render a single page-mode section (navigation_mode='page') and its child sections as a full page layout with NavigationHeader, content, optional CTAs, footer, and cookie consent.",
   "confidence": "verified",
-  "reviewed_hash": "6394f607a833",
+  "reviewed_hash": "8e96b291ece0",
   "symbols": {
     "SectionPagePreview": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/SectionPagePreview.tsx" language="tsx" blast_radius="medium" current_hash="6394f607a833" review_status="verified">
+<file_context path="src/components/public/SectionPagePreview.tsx" language="tsx" blast_radius="medium" current_hash="8e96b291ece0" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -114,6 +114,7 @@ The ONE sub-page renderer: it backs the editor preview, the hosted `/:slug` rout
 - Per-page `hide_nav` / `hide_footer` (campaign landings) come from the `metadata` anchor's `content` bag, honored only when the anchor is a metadata node; they gate the `<NavigationHeader>` / `<FooterSection>` render. PublicLanding is exempt (Main is a virtual node with no metadata section).
 - First block under the navbar: passes `collapseFirstTop: true` + `flushFirstToNav: false`; buildSectionBlocks then gives a full-width first section `pt-0` and a card / card-grid first block a compact top inset (never `pt-0`, which glued the card to the navbar).
 - The anchor lookup passes `includeHidden: isPreview`: the editor preview renders a hidden page; the published site and the hosted /:slug route never do.
+- A floating-button override passes `socialIcon: floating_cta_social_icon` with the other `floating_cta_*` override fields. Unset, the sub-page inherits the site-wide switch (decided in `buildFloatingCtaProps`).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

@@ -55,12 +55,14 @@ Used by cta-link.ts (resolveCtaLink, buildCtaAnchorProps), PublicLanding, and At
 - <- src/components/public/sections/AttributesSection.tsx::AttributesSection (calls, medium)
 - <- src/hooks/public/use-cta-handlers.ts::useCTAHandlers (calls, medium)
 - <- src/lib/public/cta-link.ts::resolveCtaLink (calls, medium)
+- <- src/lib/public/social-platform.ts::socialPlatformOfLink (calls, medium)
 - <- src/components/editor/panels/pages/advanced-seo-group.tsx (imports, medium)
 - <- src/components/editor/panels/pages/page-settings-group.tsx (imports, medium)
 - <- src/components/editor/panels/SEOPanel.tsx (imports, medium)
 - <- src/components/public/sections/AttributesSection.tsx (imports, medium)
 - <- src/hooks/public/use-cta-handlers.ts (imports, medium)
 - <- src/lib/public/cta-link.ts (imports, medium)
+- <- src/lib/public/social-platform.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

@@ -23,6 +23,8 @@ import {
 } from "@/components/ui/select";
 import { PanelEyebrow } from "@/components/editor/shared/PanelGroup";
 import { ButtonConfigEditor } from "@/components/editor/shared/ButtonConfigEditor";
+import { FloatingCtaIconSwitch } from "@/components/editor/panels/FloatingCtaIconSwitch";
+import { resolveInheritedCta } from "@/lib/public/cta-link";
 import { normalizeActionType, normalizeButtonStyle } from "@/schemas/button";
 import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
 import { useTranslation } from "react-i18next";
@@ -79,6 +81,12 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
   };
 
   const visibleSections = (page.sections ?? []).filter((s: Section) => s.show);
+
+  // The link the floating button ends up with (its own, else the main button's) in the
+  // language being edited: the icon switch says which network it leads to.
+  const floatingAction = resolveInheritedCta(
+    page.floating_cta_type, tv("floating_cta_target"), page.main_cta_type, tv("main_cta_target"),
+  );
 
   const isSlotPresent = (s: ExtraCtaSlot) =>
     page[s.label] !== undefined || page[s.type] !== undefined || page[s.target] !== undefined;
@@ -352,6 +360,13 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
               sections={visibleSections}
               showSubtitle={false}
               idPrefix="cta-floating_cta"
+            />
+
+            <FloatingCtaIconSwitch
+              checked={page.floating_cta_social_icon ?? false}
+              onChange={(v) => { up({ floating_cta_social_icon: v }); }}
+              type={floatingAction.type}
+              target={floatingAction.target}
             />
           </div>
         )}

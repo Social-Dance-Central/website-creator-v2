@@ -2036,6 +2036,7 @@ import { useStyleSettings } from "@/hooks/public/use-style-settings";
 import { useDocumentHead } from "@/hooks/public/use-document-head";
 import { getSiteBaseUrl } from "@/lib/site-config";
 import { toCSS } from "@/lib/colors";
+import { floatingCtaIcon } from "@/lib/public/cta-props";
 import { buildBlogPostTitle } from "@/lib/public/blog-post-title";
 import { buildBlogPostSchema } from "@/lib/public/blog-post-schema";
 import NotFound from "./NotFound";
@@ -2132,6 +2133,7 @@ export default function BlogPost() {
       {(pageData as any).show_floating_cta && (pageData as any).floating_cta_all_pages && ((pageData as any).floating_cta_label || (pageData as any).main_cta_label) && (
         <FloatingCTA
           label={(pageData as any).floating_cta_label || (pageData as any).main_cta_label || ""}
+          icon={floatingCtaIcon(pageData as any)}
           onCTAClick={handleFloatingCTA}
           primaryColor={toCSS(colors.accent)}
           buttonTextColor={colors.buttonText}
