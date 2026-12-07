@@ -342,8 +342,8 @@ export interface PageListDrop {
   kind: "page" | "hidden";
   /** Its parent in the tree (a hidden page has none). */
   parentId?: string;
-  /** Every section id, in the new order. */
-  order: string[];
+  /** The section it follows in the full section order, or null when it becomes the first. */
+  after: string | null;
   /** Ids of the pages nested under the node that move up one level. */
   movedUpIds: string[];
 }
@@ -359,8 +359,10 @@ export interface PageListDrop {
  * at the top level when its parent is filtered out or is a hidden page, and the node
  * must land where the user sees it land, not under a parent that isn't on screen.
  *
- * Null when the node is already in `list`, `over.id` is not a row of `list`, or the
- * kind can't change ({@link planPageKindChange}).
+ * Null when the node is already in `list`, `over.id` is not a row of `list`, the kind
+ * can't change ({@link planPageKindChange}), or the node can't sit beside that row: it
+ * would be nested in its own subtree, or its subtree would pass the depth cap. It
+ * never lands somewhere other than where it is shown to land.
  */
 export function planPageListDrop(
   node: Section,
@@ -375,20 +377,16 @@ export function planPageListDrop(
   const row = over ? sections.find((s) => s.id === over.id) : sections.find(inList);
   if (!change || (over && !(row && inList(row)))) return null;
 
-  const order = sections.map((s) => s.id).filter((id) => id !== node.id);
-  if (row) order.splice(order.indexOf(row.id) + (over?.after ? 1 : 0), 0, node.id);
-  else order.push(node.id);
-
-  // Beside the row it lands on: the parent that row is shown under, unless that would
-  // nest the node in its own subtree or push the subtree past the depth cap.
-  let parentId: string | undefined;
-  const beside = list === "tree" ? over?.parentId : undefined;
-  if (beside && beside !== node.id) {
+  // Beside the row it lands on: under the parent that row is shown under.
+  const parentId = list === "tree" ? (over?.parentId ?? undefined) : undefined;
+  if (parentId) {
     const all = [...sections];
-    const levels = countAncestors(beside, new Map(all.map((s) => [s.id, s]))) + 2 + getSubtreeHeight(node.id, all);
-    if (levels <= MAX_PAGE_DEPTH && !getDescendantIds(node.id, all).has(beside)) parentId = beside;
+    const levels = countAncestors(parentId, new Map(all.map((s) => [s.id, s]))) + 2 + getSubtreeHeight(node.id, all);
+    if (parentId === node.id || levels > MAX_PAGE_DEPTH || getDescendantIds(node.id, all).has(parentId)) return null;
   }
-  return { kind, parentId, order, movedUpIds: change.movedUpIds };
+  const ids = sections.map((s) => s.id).filter((id) => id !== node.id);
+  const at = row ? ids.indexOf(row.id) + (over?.after ? 1 : 0) : ids.length;
+  return { kind, parentId, after: ids[at - 1] ?? null, movedUpIds: change.movedUpIds };
 }
 
 // ── Assignment / grouping ──────────────────────────────────────────────────────

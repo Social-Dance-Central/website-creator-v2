@@ -320,19 +320,47 @@ describe("usePageDnd: a row dropped beside a row lands where that row is shown",
 });
 
 describe("usePageDnd: which row a drag is over", () => {
-  // The tree (Info, Venue) sits above the hidden list (its title, a 6px gap, then Promo). Rows are 40px tall and 300px wide.
-  const rects = new Map<string, { top: number; bottom: number; left: number; right: number; width: number; height: number }>();
-  const place = (id: string, top: number) => rects.set(id, { top, bottom: top + 40, left: 0, right: 300, width: 300, height: 40 });
-  place("info", 0);
-  place("venue", 42);
+  // The tree (Info, Venue) sits above the hidden list (its title, a 6px gap, then two rows 2px apart).
+  // Rows are 40px tall and 300px wide. `onScreen` is what the browser has under a point: the rows'
+  // rectangles, except where the sidebar's scrolling has clipped them away.
+  type Box = { top: number; bottom: number; left: number; right: number; width: number; height: number };
+  const rects = new Map<string, Box>();
+  const nodes = new Map<string, HTMLElement>();
+  const treeRows = document.createElement("div");
+  const hiddenRows = document.createElement("div");
+  const place = (id: string, top: number, parent?: HTMLElement) => {
+    rects.set(id, { top, bottom: top + 40, left: 0, right: 300, width: 300, height: 40 });
+    const element = document.createElement("div");
+    parent?.append(element);
+    nodes.set(id, element);
+  };
+  place("info", 0, treeRows);
+  place("venue", 42, treeRows);
   place(PAGE_LIST_DROP_ID.hidden, 100);
-  place("promo", 146);
-  const containers = [...rects.keys()].map((id) => ({ id }));
+  place("promo", 146, hiddenRows);
+  place("old", 188, hiddenRows);
+  const containers = [...rects.keys()].map((id) => ({ id, node: { current: nodes.get(id) } }));
+  const inside = (box: Box, x: number, y: number) => x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
+  const boxOfRows = (ids: string[]): Box => {
+    const first = rects.get(ids[0]!)!;
+    const last = rects.get(ids.at(-1)!)!;
+    return { ...first, bottom: last.bottom, height: last.bottom - first.top };
+  };
 
-  function overWhen(activeId: string, pointer: { x: number; y: number } | null) {
-    const sections = [node("info"), node("venue"), hiddenNode("promo")];
+  /** The row (or title) the drag of `activeId` is over. `clipped` rows are scrolled out of the sidebar. */
+  function overWhen(activeId: string, pointer: { x: number; y: number } | null, clipped: string[] = []) {
+    const sections = [node("info"), node("venue"), hiddenNode("promo"), hiddenNode("old")];
     const flat: FlatItem[] = [{ id: "info", depth: 0, parentId: null }, { id: "venue", depth: 0, parentId: null }];
-    const { hook } = setup(sections, flat, [], ["promo"]);
+    const { hook } = setup(sections, flat, [], ["promo", "old"]);
+    const onScreen = (x: number, y: number) => {
+      const found: Element[] = [];
+      for (const [id, box] of rects) if (!clipped.includes(id) && inside(box, x, y)) found.push(nodes.get(id)!);
+      if (clipped.length === 0 && inside(boxOfRows(["info", "venue"]), x, y)) found.push(treeRows);
+      if (inside(boxOfRows(["promo", "old"]), x, y)) found.push(hiddenRows);
+      return found;
+    };
+    // jsdom does no layout, so it has no elementsFromPoint of its own.
+    Object.defineProperty(document, "elementsFromPoint", { configurable: true, value: onScreen });
     // The dragged row is drawn around the pointer (or at the top with no pointer).
     const top = (pointer?.y ?? 20) - 20;
     const args = {
@@ -348,8 +376,8 @@ describe("usePageDnd: which row a drag is over", () => {
   it("takes a row of the other list only while the pointer is on it", () => {
     expect(overWhen("venue", { x: 150, y: 160 })).toBe("promo");
     expect(overWhen("venue", { x: 150, y: 120 })).toBe(PAGE_LIST_DROP_ID.hidden);
-    // The gap between two of its targets still counts, so the line does not flicker there.
-    expect(overWhen("venue", { x: 150, y: 144 })).toBe("promo");
+    // The gap between two of its rows still counts, so the line does not flicker there.
+    expect(overWhen("venue", { x: 150, y: 187 })).toBe("promo");
     // And the other way: a hidden page held over a row of the tree.
     expect(overWhen("promo", { x: 150, y: 60 })).toBe("venue");
   });
@@ -357,12 +385,19 @@ describe("usePageDnd: which row a drag is over", () => {
   it("falls back to the row's own list when it is let go beside, above or below the other list", () => {
     // Level with Promo but out over the preview: nothing of the other list is under the pointer.
     expect(overWhen("venue", { x: 700, y: 160 })).toBe("venue");
-    // A few pixels under its last row, or over its first one, is outside it: no tolerance at the edges.
-    expect(overWhen("venue", { x: 150, y: 189 })).toBe("venue");
+    // A few pixels under its last row, or over its title, is outside it: no tolerance at the edges.
+    expect(overWhen("venue", { x: 150, y: 231 })).toBe("venue");
     expect(overWhen("venue", { x: 150, y: 97 })).toBe("venue");
     expect(overWhen("venue", { x: 150, y: 400 })).toBe("venue");
     // No pointer (a keyboard drag): never the other list.
     expect(overWhen("venue", null)).toBe("info");
+  });
+
+  it("ignores a row of the other list that is scrolled out of the sidebar, even under the pointer", () => {
+    // The tree has scrolled up behind the tabs: its rows keep their rectangles, but the browser
+    // has the tabs there. A hidden page let go over them stays a hidden page.
+    expect(overWhen("promo", { x: 150, y: 60 }, ["info", "venue"])).toBe("promo");
+    expect(overWhen("promo", { x: 150, y: 41 }, ["info", "venue"])).toBe("promo");
   });
 
   it("still sorts inside its own list by nearness", () => {

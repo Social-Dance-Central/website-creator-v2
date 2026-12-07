@@ -78,13 +78,14 @@ export interface EditorActions {
   /**
    * Switch a page node to another kind in place (see `planPageKindChange`): one edit,
    * so one undo step. `placement` moves it in the same edit (a drop on the Pages tab's
-   * other list): its parent in the menu tree and the new order of every section. Does
-   * nothing when the kind can't change.
+   * other list): its parent in the menu tree, and the section it follows in the section
+   * order (null = first). Only the moved node gets a new rank. Does nothing when the
+   * kind can't change.
    */
   changePageNodeKind: (
     nodeId: string,
     kind: PageNodeKind,
-    placement?: { parentId?: string; order: string[] },
+    placement?: { parentId?: string; after: string | null },
   ) => void;
 
   // Page updates

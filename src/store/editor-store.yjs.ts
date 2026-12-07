@@ -305,23 +305,30 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
       return Array.from({ length: count }, (_, index) => max + index + 1);
     };
     /**
-     * Write `sectionIds` as the section order; sections it leaves out follow in their
-     * current order. Call it inside a transaction.
+     * Move one section to right after `afterId` in the section order (null = first).
+     * Only that section gets a new rank, between its new neighbours: writing every
+     * section's rank would race a peer's reorder. Neighbours that leave no room (equal
+     * ranks, or the precision is used up) are re-spaced once. Call it inside a
+     * transaction.
      */
-    const writeSectionOrder = (sectionIds: string[]): void => {
-      const current = ysections.toArray();
-      const sectionMap = new Map(current.map((sy) => [String(sy.get("id")), sy]));
-      const reordered: Y.Map<unknown>[] = [];
-      for (const id of sectionIds) {
-        const section = sectionMap.get(id);
-        if (section) reordered.push(section);
+    const moveSectionAfter = (sectionId: string, afterId: string | null): void => {
+      const ordered = ysections
+        .toArray()
+        .map((sy, physicalIndex) => ({ id: String(sy.get("id")), order: toOrder(sy.get("sort_order"), physicalIndex), physicalIndex, sy }))
+        .sort((left, right) => left.order - right.order || left.physicalIndex - right.physicalIndex);
+      const moved = ordered.find((entry) => entry.id === sectionId);
+      const rest = ordered.filter((entry) => entry.id !== sectionId);
+      const at = afterId === null ? 0 : rest.findIndex((entry) => entry.id === afterId) + 1;
+      if (!moved || rest.length === 0 || (afterId !== null && at === 0)) return;
+      const lower = rest[at - 1]?.order ?? -Infinity;
+      const upper = rest[at]?.order ?? Infinity;
+      const rank = lower === -Infinity ? upper - 1 : upper === Infinity ? lower + 1 : lower + (upper - lower) / 2;
+      if (rank > lower && rank < upper) {
+        moved.sy.set("sort_order", rank);
+        return;
       }
-      for (const sy of current) {
-        if (!sectionIds.includes(String(sy.get("id")))) reordered.push(sy);
-      }
-      // Preserve every integrated Y.Map. Ordering is represented by the
-      // per-section sort_order register and materialized deterministically.
-      reordered.forEach((sy, i) => { sy.set("sort_order", i); });
+      rest.splice(at, 0, moved);
+      rest.forEach(({ sy }, index) => { sy.set("sort_order", index * SECTION_ORDER_REBALANCE_SPACING); });
     };
     /** After a local edit: split the undo item, cap history, sync façade. */
     const commitLocalEdit = (): void => {
@@ -491,7 +498,21 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
 
       reorderSections: (sectionIds) => {
         if (!get().page) return;
-        doc.transact(() => { writeSectionOrder(sectionIds); }, LOCAL_ORIGIN);
+        doc.transact(() => {
+          const current = ysections.toArray();
+          const sectionMap = new Map(current.map((sy) => [String(sy.get("id")), sy]));
+          const reordered: Y.Map<unknown>[] = [];
+          for (const id of sectionIds) {
+            const section = sectionMap.get(id);
+            if (section) reordered.push(section);
+          }
+          for (const sy of current) {
+            if (!sectionIds.includes(String(sy.get("id")))) reordered.push(sy);
+          }
+          // Preserve every integrated Y.Map. Ordering is represented by the
+          // per-section sort_order register and materialized deterministically.
+          reordered.forEach((sy, i) => { sy.set("sort_order", i); });
+        }, LOCAL_ORIGIN);
         commitLocalEdit();
       },
 
@@ -612,11 +633,11 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
             const sy = mapOf(id);
             if (sy) applyPatchToYMap(sy, patch as Record<string, unknown>);
           }
-          if (!placement) return;
-          // A hidden page has no parent: the plan already cleared it.
           const sy = mapOf(nodeId);
-          if (sy && kind !== "hidden") applyPatchToYMap(sy, { parent_section_id: placement.parentId });
-          writeSectionOrder(placement.order);
+          if (!placement || !sy) return;
+          // A hidden page has no parent: the plan already cleared it.
+          if (kind !== "hidden") applyPatchToYMap(sy, { parent_section_id: placement.parentId });
+          moveSectionAfter(nodeId, placement.after);
         }, LOCAL_ORIGIN);
         commitLocalEdit();
       },

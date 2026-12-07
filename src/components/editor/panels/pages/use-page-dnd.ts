@@ -75,32 +75,34 @@ export function usePageDnd({
 
   // A row sorts by proximity inside its own list, as it always did. The OTHER list
   // only counts while the pointer is on it: on one of its rows or its title, or in the
-  // gap between two of them, never past its first or last one. A drop there changes
-  // the page's kind, so it has to be aimed at, not just the nearest thing to wherever
-  // the row was let go.
+  // gap between two of its rows. A drop there changes the page's kind, so it has to be
+  // aimed at, not just the nearest thing to wherever the row was let go. "On it" is
+  // what the browser has under the pointer, not the row's rectangle: a row scrolled
+  // out of the sidebar keeps its rectangle (over the tabs, say) but is not there.
   const collisionDetection: CollisionDetection = (args) => {
     const from = listOf(String(args.active.id));
     if (!from) return closestCenter(args);
     const pointer = args.pointerCoordinates;
+    const hit = pointer ? document.elementsFromPoint(pointer.x, pointer.y) : [];
     const own: typeof args.droppableContainers = [];
-    const other: typeof args.droppableContainers = [];
+    const otherRows: typeof args.droppableContainers = [];
     const under: typeof args.droppableContainers = [];
-    let top = Infinity;
-    let bottom = -Infinity;
+    let inGap = false;
     for (const container of args.droppableContainers) {
       const id = String(container.id);
-      const list = titleOf(id) ?? listOf(id);
-      const rect = args.droppableRects.get(container.id);
-      if (list === from) own.push(container);
-      else if (list && rect && pointer && pointer.x >= rect.left && pointer.x <= rect.right) {
-        other.push(container);
-        top = Math.min(top, rect.top);
-        bottom = Math.max(bottom, rect.bottom);
-        if (pointer.y >= rect.top && pointer.y <= rect.bottom) under.push(container);
+      const title = titleOf(id);
+      const list = title ?? listOf(id);
+      const node = container.node.current;
+      // A row never sorts onto a title: its own list's title is no target at all.
+      if (list === from) { if (!title) own.push(container); }
+      else if (list && node) {
+        if (!title) otherRows.push(container);
+        if (hit.some((element) => node.contains(element))) under.push(container);
+        // Between two rows the pointer is on the element that holds them.
+        else if (!title && node.parentElement && hit.includes(node.parentElement)) inGap = true;
       }
     }
-    const inOther = !!pointer && pointer.y >= top && pointer.y <= bottom;
-    return closestCenter({ ...args, droppableContainers: under.length > 0 ? under : inOther ? other : own });
+    return closestCenter({ ...args, droppableContainers: under.length > 0 ? under : inGap ? otherRows : own });
   };
 
   // The OTHER list's row (or title) a drag is over, and what dropping there does.
@@ -175,7 +177,7 @@ export function usePageDnd({
       resetDrag();
       if (!planned) return; // this row can't change kind (a legacy submenu)
       const { sections, drop } = planned;
-      storeApi.getState().changePageNodeKind(activeId, drop.kind, { parentId: drop.parentId, order: drop.order });
+      storeApi.getState().changePageNodeKind(activeId, drop.kind, { parentId: drop.parentId, after: drop.after });
       notifyPagesMovedUp(sections, drop.movedUpIds);
       return;
     }

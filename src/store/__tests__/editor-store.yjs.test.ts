@@ -806,14 +806,12 @@ describe("editor-store.yjs", () => {
       expect(store.temporal.getState().pastStates).toHaveLength(0);
     });
 
-    it("places the node in the same edit: its parent in the tree and the new section order", () => {
+    it("places the node in the same edit: its parent in the tree and its place in the section order", () => {
       const store = createEditorStore();
       const before = siteWithPages();
       store.getState().setPage(before);
-      store.getState().changePageNodeKind("promo", "page", {
-        parentId: "menu",
-        order: ["promo-text", "menu", "promo", "info", "venue"],
-      });
+
+      store.getState().changePageNodeKind("promo", "page", { parentId: "menu", after: "menu" });
 
       expect(byId(store, "promo")).toMatchObject({ navigation_mode: "page", parent_section_id: "menu" });
       expect(store.getState().page!.sections!.map((s) => s.id)).toEqual(["promo-text", "menu", "promo", "info", "venue"]);
@@ -822,13 +820,46 @@ describe("editor-store.yjs", () => {
       expect(store.getState().page!.sections).toEqual(before.sections);
     });
 
+    it("re-spaces the ranks when its new neighbours leave no room between them", () => {
+      const store = createEditorStore();
+      const page = siteWithPages();
+      // Legacy data: every section carries the same rank, so their order is the stored one.
+      page.sections = page.sections!.map((s) => ({ ...s, sort_order: 0 })) as Page["sections"];
+      store.getState().setPage(page);
+
+      store.getState().changePageNodeKind("promo", "page", { after: "menu" });
+
+      const sections = store.getState().page!.sections!;
+      expect(sections.map((s) => s.id)).toEqual(["promo-text", "menu", "promo", "info", "venue"]);
+      expect(new Set(sections.map((s) => s.sort_order)).size).toBe(sections.length);
+    });
+
+    it("keeps landing right after its target however often two pages swap into the same gap", () => {
+      // The moved node takes a rank between its neighbours; when the gap runs out of
+      // room the ranks are re-spaced, and the order must still come out right.
+      const store = createEditorStore();
+      store.getState().setPage(siteWithPages());
+      const order = () => store.getState().page!.sections!.map((s) => s.id);
+      for (let round = 0; round < 60; round += 1) {
+        store.getState().changePageNodeKind("promo", round % 2 === 0 ? "page" : "hidden", { after: "menu" });
+        expect(order().slice(order().indexOf("menu"), order().indexOf("menu") + 2)).toEqual(["menu", "promo"]);
+        store.getState().changePageNodeKind("info", round % 2 === 0 ? "hidden" : "page", { after: "menu" });
+        expect(order().slice(order().indexOf("menu"), order().indexOf("menu") + 2)).toEqual(["menu", "info"]);
+      }
+      expect(order()).toHaveLength(5);
+    });
+
+    it("can make the node the first section", () => {
+      const store = createEditorStore();
+      store.getState().setPage(siteWithPages());
+      store.getState().changePageNodeKind("venue", "hidden", { after: null });
+      expect(store.getState().page!.sections!.map((s) => s.id)).toEqual(["venue", "promo", "promo-text", "menu", "info"]);
+    });
+
     it("gives a hidden page no parent, whatever the placement says", () => {
       const store = createEditorStore();
       store.getState().setPage(siteWithPages());
-      store.getState().changePageNodeKind("venue", "hidden", {
-        parentId: "menu",
-        order: ["promo", "promo-text", "venue", "menu", "info"],
-      });
+      store.getState().changePageNodeKind("venue", "hidden", { parentId: "menu", after: "promo-text" });
       expect(byId(store, "venue")).toMatchObject({ navigation_mode: "hidden", hidden_location: "page" });
       expect(byId(store, "venue").parent_section_id).toBeUndefined();
       expect(store.getState().page!.sections!.map((s) => s.id)).toEqual(["promo", "promo-text", "venue", "menu", "info"]);
