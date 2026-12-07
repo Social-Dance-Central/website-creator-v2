@@ -68,7 +68,12 @@ One function decides what a switch does, `planPageKindChange` in `src/lib/page-n
 - **A hidden page and an external link hold no nested pages.** The pages nested under the node move up to its own parent, as when a page is deleted, and the editor names them in a toast. A hidden page also leaves its own parent.
 - **A legacy anchor** (a content section that renders itself on its own URL) only moves between sub-page and hidden page. A legacy content section in submenu mode keeps its type.
 
-Dragging a row from one of the Pages tab's two lists to the other is the same switch plus a position (`planPageListDrop`, applied by `changePageNodeKind` with a `placement`, still one undo step). A hidden page dropped on "Pages & submenus" becomes a sub-page beside the row it lands on: the same level, just above or below it. A row dropped on "Hidden pages" becomes a hidden page. Dropped on a list's title, it goes first in that list; that is also how a row reaches a list with no rows. A row that cannot change type (a legacy submenu) stays where it is.
+Dragging a row from one of the Pages tab's two lists to the other is the same switch plus a position (`planPageListDrop`, applied by `changePageNodeKind` with a `placement`, still one undo step). A hidden page dropped on "Pages & submenus" becomes a sub-page beside the row it lands on: the same level, just above or below it. A row dropped on "Hidden pages" becomes a hidden page. Dropped on a list's title, it goes first in that list; that is also how a row reaches a list with no rows. A row that cannot change type (a legacy submenu) stays where it is, and the other list offers it no drop zone.
+
+Two guards keep such a drop from doing something the owner did not aim at:
+
+- **The other list counts only while the pointer is on it** (one of its rows, or its title). Inside its own list a row still goes to the nearest row, wherever it is let go; a release beside or below the other list never changes a type (`collisionDetection` in `use-page-dnd.ts`).
+- **The row lands where the row it is dropped on is shown,** not where that row is stored. A filtered list, or a row whose parent is a hidden page, shows the row at the top level, so the dropped page is top level too and is never nested under a parent that is not on screen.
 
 ## Changing the rules
 

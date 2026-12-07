@@ -6,7 +6,7 @@
   "path": "src/lib/page-nodes.ts",
   "purpose": "Shared model for the Pages tab: derives page nodes (sub-page/submenu/hidden) and their kind from a section's existing navigation fields (never from type alone, so legacy anchors auto-adopt), and builds the field patches that create a node, switch its kind in place or attach content to a page — all without changing the Postgres shape.",
   "confidence": "heuristic",
-  "reviewed_hash": "85cd762c9b22",
+  "reviewed_hash": "28f07a813f55",
   "symbols": {
     "countAncestors": {
       "purpose": "Cycle-safe parent-hop counter over a prebuilt id map; used by the O(n) depth cap in getParentCandidates.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/page-nodes.ts" language="ts" blast_radius="high" current_hash="85cd762c9b22" review_status="verified">
+<file_context path="src/lib/page-nodes.ts" language="ts" blast_radius="high" current_hash="28f07a813f55" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -136,7 +136,7 @@
   all agree on which sections can be internal-page link targets. Changing its rule silently
   changes what appears in every button/footer link dropdown and where those links resolve.
 - `planPageKindChange` is the one rule for switching a node's kind in place (the store's `changePageNodeKind` and the Page type picker both read it). It never moves or deletes a content section: a kind with no page of its own (submenu, external link) is refused while sections are placed on the node. A kind without a URL drops the slug; a hidden page or an external link sends the pages nested under the node up to its own parent. A legacy anchor only moves between the two kinds that own a URL (`pageKindChoices`).
-- `planPageListDrop` is `planPageKindChange` plus a position, for a row dropped on the Pages tab's other list (`pageListOf`: the menu tree, or the flat hidden list). In the tree the node becomes a sub-page beside the row it lands on (same parent), unless that would nest it in its own subtree or pass the depth cap; then it stays at the top level. With no row (the list's title) it goes first.
+- `planPageListDrop` is `planPageKindChange` plus a position, for a row dropped on the Pages tab's other list (`pageListOf`: the menu tree, or the flat hidden list). In the tree the node becomes a sub-page beside the row it lands on, under the parent that row is SHOWN under (`over.parentId`, from the displayed tree, never the row's stored `parent_section_id`: a filtered-out or hidden parent shows the row at the top level), unless that would nest it in its own subtree or pass the depth cap; then it stays at the top level. With no row (the list's title) it goes first.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -149,6 +149,7 @@
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/editor/panels/pages/__tests__/PageDetail.page-type.test.tsx
+- src/components/editor/panels/pages/__tests__/PageTreeList.drop-zones.test.tsx
 - src/components/editor/panels/sections/__tests__/use-sections-dnd.test.tsx
 - src/lib/__tests__/page-nodes.test.ts
 <!-- AUTO:END test-files -->

@@ -431,21 +431,32 @@ describe("planPageListDrop", () => {
 
   it("makes a hidden page a sub-page beside the row it is dropped on", () => {
     const all = [page("info"), page("venue", "info"), page("faq", "info"), hidden("promo")];
-    expect(planPageListDrop(all[3]!, "tree", all, "faq")).toEqual({
+    expect(planPageListDrop(all[3]!, "tree", all, { id: "faq", parentId: "info" })).toEqual({
       kind: "page", parentId: "info", order: ["info", "venue", "promo", "faq"], movedUpIds: [],
     });
-    expect(planPageListDrop(all[3]!, "tree", all, "faq", true)).toMatchObject({
+    expect(planPageListDrop(all[3]!, "tree", all, { id: "faq", parentId: "info", after: true })).toMatchObject({
       parentId: "info", order: ["info", "venue", "faq", "promo"],
     });
     // Beside a top-level row it is top level too.
-    expect(planPageListDrop(all[3]!, "tree", all, "info")?.parentId).toBeUndefined();
+    expect(planPageListDrop(all[3]!, "tree", all, { id: "info", parentId: null })?.parentId).toBeUndefined();
+  });
+
+  it("lands where the row is SHOWN, not under a parent the list does not show", () => {
+    // A search shows only Venue, at the top level: Info, its stored parent, is filtered
+    // out (and unpublished, so nesting the page under it would take it off the site).
+    const all = [mk({ ...page("info"), show: false }), page("venue", "info"), hidden("promo")];
+    const drop = planPageListDrop(all[2]!, "tree", all, { id: "venue", parentId: null });
+    expect(drop?.parentId).toBeUndefined();
+    expect(drop?.order).toEqual(["info", "promo", "venue"]);
   });
 
   it("makes a row of the tree a hidden page and reports the nested pages that move up", () => {
     const all = [page("info"), page("venue", "info"), hidden("promo")];
-    expect(planPageListDrop(all[0]!, "hidden", all, "promo", true)).toEqual({
+    expect(planPageListDrop(all[0]!, "hidden", all, { id: "promo", after: true })).toEqual({
       kind: "hidden", parentId: undefined, order: ["venue", "promo", "info"], movedUpIds: ["venue"],
     });
+    // A hidden page never takes a parent, whatever the row says.
+    expect(planPageListDrop(all[1]!, "hidden", all, { id: "promo", parentId: "info" })?.parentId).toBeUndefined();
   });
 
   it("puts the node first in the list when no row is given, or last when the list is empty", () => {
@@ -460,13 +471,13 @@ describe("planPageListDrop", () => {
     const content = mk({ id: "about" });
     const legacySubmenu = mk({ id: "salsa", type: "about", navigation_mode: "submenu", parent_section_id: "info" });
     const all = [content, page("info"), page("venue"), legacySubmenu, hidden("promo")];
-    expect(planPageListDrop(all[1]!, "tree", all, "venue")).toBeNull();
+    expect(planPageListDrop(all[1]!, "tree", all, { id: "venue" })).toBeNull();
     expect(planPageListDrop(all[4]!, "hidden", all)).toBeNull();
     // A content section and a row of the node's own list are not rows of the target list.
-    expect(planPageListDrop(all[4]!, "tree", all, "about")).toBeNull();
-    expect(planPageListDrop(all[1]!, "hidden", all, "venue")).toBeNull();
-    expect(planPageListDrop(all[1]!, "hidden", all, "missing")).toBeNull();
-    expect(planPageListDrop(legacySubmenu, "hidden", all, "promo")).toBeNull();
+    expect(planPageListDrop(all[4]!, "tree", all, { id: "about" })).toBeNull();
+    expect(planPageListDrop(all[1]!, "hidden", all, { id: "venue" })).toBeNull();
+    expect(planPageListDrop(all[1]!, "hidden", all, { id: "missing" })).toBeNull();
+    expect(planPageListDrop(legacySubmenu, "hidden", all, { id: "promo" })).toBeNull();
   });
 
   it("stays at the top level when the row's parent would push its subtree past five levels", () => {
@@ -474,14 +485,13 @@ describe("planPageListDrop", () => {
     // A hidden page with a page nested under it carries a two-level subtree.
     const all = [...chain, hidden("promo"), page("kid", "promo")];
     const promo = all[5]!;
-    expect(planPageListDrop(promo, "tree", all, "l4")?.parentId).toBe("l3");
-    expect(planPageListDrop(promo, "tree", all, "l5")?.parentId).toBeUndefined();
+    expect(planPageListDrop(promo, "tree", all, { id: "l4", parentId: "l3" })?.parentId).toBe("l3");
+    expect(planPageListDrop(promo, "tree", all, { id: "l5", parentId: "l4" })?.parentId).toBeUndefined();
   });
 
   it("never nests the node in its own subtree", () => {
-    // Pages nested under a hidden page show as rows of the tree.
     const all = [hidden("promo"), page("kid", "promo"), page("grandkid", "kid")];
-    expect(planPageListDrop(all[0]!, "tree", all, "kid")?.parentId).toBeUndefined();
-    expect(planPageListDrop(all[0]!, "tree", all, "grandkid")?.parentId).toBeUndefined();
+    expect(planPageListDrop(all[0]!, "tree", all, { id: "kid", parentId: "promo" })?.parentId).toBeUndefined();
+    expect(planPageListDrop(all[0]!, "tree", all, { id: "grandkid", parentId: "kid" })?.parentId).toBeUndefined();
   });
 });

@@ -13,7 +13,6 @@ import { hiddenPageSectionIds } from "@shared/page-visibility";
 import {
   DndContext,
   DragOverlay,
-  closestCenter,
   useDroppable,
 } from "@dnd-kit/core";
 import {
@@ -24,7 +23,7 @@ import { ObjectRow } from "@/components/editor/shared/ObjectRow";
 import { PanelNote } from "@/components/editor/shared/PanelNote";
 import { cn } from "@/lib/utils";
 import { getIndentTargetId, getOutdentTarget, type FlatItem } from "@/lib/editor/page-tree";
-import { pageListOf, type GroupedContent, type PageList } from "@/lib/page-nodes";
+import { pageKindChoices, pageListOf, type GroupedContent, type PageList } from "@/lib/page-nodes";
 import type { EditorStoreApi } from "@/store";
 import type { Section } from "@/types";
 import { levelTileFor, pageRowPresentation } from "./page-node-presentation";
@@ -97,14 +96,17 @@ export function PageTreeList({
   onDuplicate: (id: string) => void;
 }) {
   const { t } = useTranslation("editor");
-  const { activeDragId, projected, listDrop, sensors, resetDrag, handleDragStart, handleDragMove, handleDragOver, handleDragEnd } = dnd;
+  const { activeDragId, projected, listDrop, sensors, collisionDetection, resetDrag, handleDragStart, handleDragMove, handleDragOver, handleDragEnd } = dnd;
   // Pages left out of the published site: hidden, or nested under a hidden page.
   const offIds = useMemo(() => hiddenPageSectionIds(pageNodes), [pageNodes]);
   const active = activeDragId ? pageNodes.find((n) => n.id === activeDragId) : undefined;
-  const draggedFrom = active ? pageListOf(active) : null;
+  // Whether the row in hand can be dropped on `list`: it is in the other one and can
+  // take that list's kind (a legacy submenu can't become a hidden page).
+  const canJoin = (list: PageList) =>
+    !!active && pageListOf(active) !== list && pageKindChoices(active).includes(list === "hidden" ? "hidden" : "page");
   // A list with no rows keeps its title so a row of the other list can be dropped on
-  // it: the tree's whenever the site has none, the hidden list's only during the drag
-  // (it is last, so it can appear without moving any row).
+  // it: the tree's whenever the site has none, the hidden list's only during a drag
+  // that can land there (it is last, so it can appear without moving any row).
   const treeIsEmpty = !pageNodes.some((n) => pageListOf(n) === "tree");
   const edgeFor = (id: string) =>
     listDrop?.overId === id ? (listDrop.after ? ("after" as const) : ("before" as const)) : undefined;
@@ -113,7 +115,7 @@ export function PageTreeList({
     <>
       <DndContext
         sensors={sensors}
-        collisionDetection={closestCenter}
+        collisionDetection={collisionDetection}
         onDragStart={handleDragStart}
         onDragMove={handleDragMove}
         onDragOver={handleDragOver}
@@ -126,7 +128,7 @@ export function PageTreeList({
               list="tree"
               title={t("Pages & submenus")}
               hint={treeIsEmpty ? t("Drag a hidden page here to list it in the menu.") : undefined}
-              accepts={draggedFrom === "hidden"}
+              accepts={canJoin("tree")}
               over={listDrop?.list === "tree" && listDrop.overId === undefined}
             />
             <SortableContext items={visibleIds} strategy={verticalListSortingStrategy}>
@@ -154,13 +156,13 @@ export function PageTreeList({
             </SortableContext>
           </>
         )}
-        {(hiddenNodes.length > 0 || draggedFrom === "tree") && (
+        {(hiddenNodes.length > 0 || canJoin("hidden")) && (
           <>
             <ListTitle
               list="hidden"
               title={t("Hidden pages")}
               hint={hiddenNodes.length === 0 ? t("Drop here to hide it from the menu") : undefined}
-              accepts={draggedFrom === "tree"}
+              accepts={canJoin("hidden")}
               over={listDrop?.list === "hidden" && listDrop.overId === undefined}
             />
             <SortableContext items={hiddenIds} strategy={verticalListSortingStrategy}>
@@ -192,8 +194,9 @@ export function PageTreeList({
           {(() => {
             if (!active) return null;
             const depthOf = (id?: string) => flatVisible.find((f) => f.id === id)?.depth;
+            // Over the other list: the level it will really take (the planner may keep it at the top).
             const overlayDepth = listDrop
-              ? (depthOf(listDrop.overId) ?? 0)
+              ? (listDrop.parentId ? (depthOf(listDrop.parentId) ?? -1) + 1 : 0)
               : visibleIds.includes(active.id)
                 ? (projected?.depth ?? depthOf(active.id) ?? 0)
                 : 0;

@@ -5,13 +5,16 @@
  * re-parents + re-slots the nav-visible tree (or positionally reorders the flat
  * hidden-pages list). A row dropped on the OTHER list changes kind in the same
  * edit: a hidden page joins the menu as a sub-page, a row of the tree becomes a
- * hidden page (`planPageListDrop`).
+ * hidden page (`planPageListDrop`). The other list only counts as a target while
+ * the pointer is on it (`collisionDetection`).
  */
 import { useState } from "react";
 import {
   PointerSensor,
+  closestCenter,
   useSensor,
   useSensors,
+  type CollisionDetection,
   type DragEndEvent,
   type DragStartEvent,
   type DragMoveEvent,
@@ -31,6 +34,9 @@ export const PAGE_LIST_DROP_ID: Record<PageList, string> = {
   tree: "__page-list-tree__",
   hidden: "__page-list-hidden__",
 };
+
+/** The pointer still counts as on a row of the other list this far (px) above or below it: the gap between two rows. */
+const OTHER_LIST_SLACK = 6;
 
 /** True when the dragged row's middle is below the middle of the row it is over. */
 function isBelowOverRow(event: DragMoveEvent | DragEndEvent): boolean {
@@ -64,26 +70,61 @@ export function usePageDnd({
       ? getProjection(flatVisible, activeDragId, overDragId, dragOffsetX, leafIds)
       : null;
 
-  // The OTHER list's row (or title) a drag is over, and what dropping there does.
+  // The list a row id, or a list title's droppable id, belongs to.
   const listOf = (id: string): PageList | null =>
     visibleIds.includes(id) ? "tree" : hiddenIds.includes(id) ? "hidden" : null;
+  const titleOf = (id: string) =>
+    (Object.keys(PAGE_LIST_DROP_ID) as PageList[]).find((list) => PAGE_LIST_DROP_ID[list] === id);
+
+  // A row sorts by proximity inside its own list, as it always did. The OTHER list
+  // only counts while the pointer is on one of its rows or its title: a drop there
+  // changes the page's kind, so it has to be aimed at, never just the nearest thing
+  // to wherever the row was let go.
+  const collisionDetection: CollisionDetection = (args) => {
+    const from = listOf(String(args.active.id));
+    if (!from) return closestCenter(args);
+    const pointer = args.pointerCoordinates;
+    const own: typeof args.droppableContainers = [];
+    const aimedAt: typeof args.droppableContainers = [];
+    for (const container of args.droppableContainers) {
+      const id = String(container.id);
+      const list = titleOf(id) ?? listOf(id);
+      const rect = args.droppableRects.get(container.id);
+      if (list === from) own.push(container);
+      else if (
+        list && rect && pointer &&
+        pointer.x >= rect.left && pointer.x <= rect.right &&
+        pointer.y >= rect.top - OTHER_LIST_SLACK && pointer.y <= rect.bottom + OTHER_LIST_SLACK
+      ) aimedAt.push(container);
+    }
+    return closestCenter({ ...args, droppableContainers: aimedAt.length > 0 ? aimedAt : own });
+  };
+
+  // The OTHER list's row (or title) a drag is over, and what dropping there does.
   const otherListTarget = (activeId: string | null, overId: string | null | undefined) => {
     const from = activeId ? listOf(activeId) : null;
     if (!from || !overId) return null;
-    const title = (Object.keys(PAGE_LIST_DROP_ID) as PageList[]).find((list) => PAGE_LIST_DROP_ID[list] === overId);
+    const title = titleOf(overId);
     const list = title ?? listOf(overId);
     return list && list !== from ? { list, overId: title ? undefined : overId } : null;
   };
   const planListDrop = (activeId: string, target: { list: PageList; overId?: string }, after: boolean) => {
     const sections = storeApi.getState().page?.sections ?? [];
     const node = sections.find((s) => s.id === activeId);
-    const drop = node ? planPageListDrop(node, target.list, sections, target.overId, after) : null;
+    // The row's parent as the tree shows it: a filtered-out or hidden parent leaves it at the top level.
+    const over = target.overId
+      ? { id: target.overId, after, parentId: flatVisible.find((f) => f.id === target.overId)?.parentId }
+      : undefined;
+    const drop = node ? planPageListDrop(node, target.list, sections, over) : null;
     return drop ? { sections, drop } : null;
   };
   const listTarget = otherListTarget(activeDragId, overDragId);
   const listPlan = activeDragId && listTarget ? planListDrop(activeDragId, listTarget, dropAfter) : null;
   /** What releasing the row does while it is over the other list; null when it can't change kind. */
-  const listDrop = listTarget && listPlan ? { ...listTarget, after: dropAfter, kind: listPlan.drop.kind } : null;
+  const listDrop =
+    listTarget && listPlan
+      ? { ...listTarget, after: dropAfter, kind: listPlan.drop.kind, parentId: listPlan.drop.parentId }
+      : null;
 
   const sensors = useSensors(useSensor(PointerSensor, POINTER_SENSOR_OPTIONS));
 
@@ -182,6 +223,7 @@ export function usePageDnd({
     projected,
     listDrop,
     sensors,
+    collisionDetection,
     resetDrag,
     handleDragStart,
     handleDragMove,
