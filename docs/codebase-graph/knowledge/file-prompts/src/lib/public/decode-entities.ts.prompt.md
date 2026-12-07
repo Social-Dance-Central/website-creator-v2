@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/decode-entities.ts" language="ts" blast_radius="medium" current_hash="b1a6a16c146e" review_status="verified">
+<file_context path="src/lib/public/decode-entities.ts" language="ts" blast_radius="high" current_hash="b1a6a16c146e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -41,6 +41,7 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/public/GalleryLightbox.tsx (imports, medium)
 - <- src/components/public/sections/EnhancedGallerySection.tsx (imports, medium)
 - <- src/components/public/sections/ImageSection.tsx (imports, medium)
 - <- src/components/public/sections/VideoSection.tsx (imports, medium)
