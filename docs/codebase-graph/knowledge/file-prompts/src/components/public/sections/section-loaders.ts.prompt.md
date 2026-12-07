@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/section-loaders.ts",
   "purpose": "Register every renderable section's typed lazy import and prefetch all public section chunks during browser idle time.",
   "confidence": "verified",
-  "reviewed_hash": "860e5beb94a3",
+  "reviewed_hash": "0a283986d450",
   "symbols": {
     "warmSectionChunks": {
       "purpose": "Prefetch every registered public section chunk once during browser idle time.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/section-loaders.ts" language="ts" blast_radius="medium" current_hash="860e5beb94a3" review_status="verified">
+<file_context path="src/components/public/sections/section-loaders.ts" language="ts" blast_radius="medium" current_hash="0a283986d450" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -48,6 +48,7 @@
 - -> src/components/public/sections/HeroBlockSection.tsx (imports, medium)
 - -> src/components/public/sections/HighlightsSection.tsx (imports, medium)
 - -> src/components/public/sections/HtmlBlockSection.tsx (imports, medium)
+- -> src/components/public/sections/ImageCarouselSection.tsx (imports, medium)
 - -> src/components/public/sections/ImageSection.tsx (imports, medium)
 - -> src/components/public/sections/InfoSection.tsx (imports, medium)
 - -> src/components/public/sections/LinksSection.tsx (imports, medium)

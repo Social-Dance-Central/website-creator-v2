@@ -41,6 +41,7 @@ import {
   Music,
   Vote,
   ClipboardList,
+  GalleryHorizontal,
   // section-scaffold:icon-import
   Files,
   type LucideIcon,
@@ -83,6 +84,7 @@ const ICON_MAP = {
   Music,
   Vote,
   ClipboardList,
+  GalleryHorizontal,
   // section-scaffold:icon-entry
 } satisfies Record<SectionIconName, LucideIcon>;
 

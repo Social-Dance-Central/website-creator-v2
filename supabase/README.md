@@ -15,7 +15,7 @@ migration runs against the environment automatically. A handful of older migrati
 "APPLY MANUALLY"; that wording is stale — ignore it. See [`AGENTS.md`](../AGENTS.md#change-the-database)
 for the full mechanics, including the silent-skip hazard on duplicate version prefixes.
 
-Current as of migration `20261202140000_add_ticket_store_section_type.sql` (75 migrations).
+Current as of migration `20261207120000_add_image_carousel_section_type.sql` (76 migrations).
 `scripts/__tests__/supabase-readme-current.test.ts` fails when this line does not name the newest file in
 `supabase/migrations/`, so extend this index in the same PR that adds a migration.
 
@@ -84,6 +84,7 @@ precedence over its function and RLS rows:
 | `20261202120000_app_tickets_admin_only.sql` | Owned `protect_page_settings_admin_fields` and `clone_page` until `20261202130000`. Adds `app_tickets` (the Ticket store plugin switch, websites and apps) and `ticket_db_url` (the site's own Turso database, created by the editor through Turso's Platform API) to the admin-only keys; `clone_page` also strips `ticket_db_url` (a clone never shares the source's orders and tickets) and keeps the plugin switch. |
 | `20261202130000_ticket_payments_admin_only.sql` | **Owns `protect_page_settings_admin_fields` and `clone_page` at head.** Adds the Ticket store payment settings (`ticket_stripe_mode`, `ticket_stripe_publishable_key`, `ticket_stripe_account`, `ticket_fee_percent`, `ticket_fee_fixed`: who takes the ticket money) to the admin-only keys and to the keys `clone_page` strips. |
 | `20261202140000_add_ticket_store_section_type.sql` | Adds `ticket_store` to `section_type_v2` (the Ticket store section: passes sold with Stripe's embedded checkout; orders and tickets in the site's own Turso database). |
+| `20261207120000_add_image_carousel_section_type.sql` | Adds `image_carousel` to `section_type_v2` (the Image carousel section: a strip of photos or posters that moves sideways, one photo at a time or as a constant glide, with an optional link per photo). |
 
 See [Recovery and release operations](../docs/recovery-and-release.md) for migration ordering,
 local history reconciliation and compatibility requirements.

@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/SectionEditorRegistry.tsx",
   "purpose": "Resolve every editable section type through an exhaustive typed lazy-editor registry and render unknown or structural fallbacks.",
   "confidence": "verified",
-  "reviewed_hash": "ff88c17d184f",
+  "reviewed_hash": "a7a096fb29e9",
   "symbols": {
     "EditorFallback": {
       "purpose": "Pulse skeleton shown while a lazy editor chunk loads.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/SectionEditorRegistry.tsx" language="tsx" blast_radius="medium" current_hash="ff88c17d184f" review_status="verified">
+<file_context path="src/components/editor/section-editors/SectionEditorRegistry.tsx" language="tsx" blast_radius="medium" current_hash="a7a096fb29e9" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -65,6 +65,7 @@ SECTION_EDITORS is the single source of truth for editable section UI. Its `sati
 - -> src/components/editor/section-editors/HeroSectionEditor.tsx (imports, medium)
 - -> src/components/editor/section-editors/HighlightsEditor.tsx (imports, medium)
 - -> src/components/editor/section-editors/HtmlBlockEditor.tsx (imports, medium)
+- -> src/components/editor/section-editors/ImageCarouselEditor.tsx (imports, medium)
 - -> src/components/editor/section-editors/ImageSectionEditor.tsx (imports, medium)
 - -> src/components/editor/section-editors/InfoEditor.tsx (imports, medium)
 - -> src/components/editor/section-editors/LinksEditor.tsx (imports, medium)

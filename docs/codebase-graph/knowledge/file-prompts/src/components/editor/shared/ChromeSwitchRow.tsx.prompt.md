@@ -72,6 +72,7 @@
 - <- src/components/editor/section-editors/FormEditor.tsx::FormEditor (calls, medium)
 - <- src/components/editor/section-editors/FormEditor.tsx::SortableField (calls, medium)
 - <- src/components/editor/section-editors/HeroSectionEditor.tsx::HeroSectionEditor (calls, medium)
+- <- src/components/editor/section-editors/ImageCarouselEditor.tsx::ImageCarouselEditor (calls, medium)
 - <- src/components/editor/section-editors/ImageSectionEditor.tsx::ImageSectionEditor (calls, medium)
 - <- src/components/editor/section-editors/InfoEditor.tsx::InfoEditor (calls, medium)
 - <- src/components/editor/section-editors/PricingEditor.tsx::PricingEditor (calls, medium)
@@ -83,8 +84,7 @@
 - <- src/components/editor/panels/advanced/app-mode-group.tsx (imports, medium)
 - <- src/components/editor/panels/advanced/plugins-group.tsx (imports, medium)
 - <- src/components/editor/panels/advanced/tracking-settings-groups.tsx (imports, medium)
-- <- src/components/editor/panels/ButtonEffectsEditor.tsx (imports, medium)
-- …and 30 more — query the graph parts for the full list
+- …and 32 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

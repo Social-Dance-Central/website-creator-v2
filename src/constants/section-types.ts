@@ -41,6 +41,7 @@ export const SECTION_TYPE = {
   POLL: "poll",
   SURVEY: "survey",
   TICKET_STORE: "ticket_store",
+  IMAGE_CAROUSEL: "image_carousel",
   // section-scaffold:type-constant
   EMPTY: "empty",
   // Page node. Structural-only "section" that carries the navigation fields for a
@@ -131,6 +132,7 @@ export const SECTION_TYPES = [
   { value: "poll", label: "Points pool", icon: "Vote", description: "Signed-in attendees answer and earn points", category: "content", appModeOnly: true },
   { value: "survey", label: "Survey", icon: "ClipboardList", description: "Step-by-step questionnaire; each submission earns its team points", category: "content", appModeOnly: true },
   { value: "ticket_store", label: "Ticket store", icon: "Ticket", description: "Sell your own tickets, paid with Stripe on the page", category: "commerce", plugin: "tickets" },
+  { value: "image_carousel", label: "Image carousel", icon: "GalleryHorizontal", description: "Moving strip of photos or posters", category: "media" },
   // section-scaffold:type-config
 ] as const satisfies readonly SectionTypeConfig[];
 

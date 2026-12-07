@@ -45,6 +45,7 @@ export const SECTION_LOADERS = {
   [SECTION_TYPE.POLL]: () => import("./PollSection"),
   [SECTION_TYPE.SURVEY]: () => import("./SurveySection"),
   [SECTION_TYPE.TICKET_STORE]: () => import("./TicketStoreSection"),
+  [SECTION_TYPE.IMAGE_CAROUSEL]: () => import("./ImageCarouselSection"),
   // section-scaffold:public-loader
 } satisfies Record<RenderedSectionType, () => Promise<unknown>>;
 
@@ -80,6 +81,7 @@ export const SpotifySection = lazyWithReload(SECTION_LOADERS[SECTION_TYPE.SPOTIF
 export const PollSection = lazyWithReload(SECTION_LOADERS[SECTION_TYPE.POLL]);
 export const SurveySection = lazyWithReload(SECTION_LOADERS[SECTION_TYPE.SURVEY]);
 export const TicketStoreSection = lazyWithReload(SECTION_LOADERS[SECTION_TYPE.TICKET_STORE]);
+export const ImageCarouselSection = lazyWithReload(SECTION_LOADERS[SECTION_TYPE.IMAGE_CAROUSEL]);
 // section-scaffold:public-component
 
 let sectionChunksWarmed = false;
