@@ -153,7 +153,7 @@ components should follow this split.
 | Member role marker (owner/admin/editor/viewer) | **`RoleBadge`** | ad-hoc coloured role pills |
 | Repeatable add/remove/reorder list | **`ChromeItemList`** (§3.5, board 18c) | "eight boxes + red trash + floating Add" |
 | Small on/off chip | **`ToggleChip`** | bespoke on/off pill buttons |
-| Any inline color control | **`ColorField`** | raw `<input type="color">` (renders black on bad hex) |
+| Any inline color control | **`ColorField`** | raw `<input type="color">` (renders black on bad hex, and one undo step per pointer move: see "Undo steps" below) |
 | Color picker popover (presets + hex) | **`ColorPickerPopover`** | duplicated title/rich-text color popovers |
 | Date / date range | **`DateBox`** / **`DatePair`** (§9.3) | raw `<input type="date">` (browser mm/dd/yyyy mask) |
 | Section-divider picker | **`DividerSelector`** | — |
@@ -162,6 +162,13 @@ components should follow this split.
 | Section / card background editor | **`SectionBackgroundEditor`** / **`CardBackgroundEditor`** | — |
 | Rich text | **`RichTextEditor`** | — |
 | Search/filter input for a master list | **`ChromeSearchField`** | ad-hoc search inputs |
+
+**Undo steps.** One edit is one undo step, and the history keeps 30. A colour picker writes a change
+for every pointer move, so `ColorField` and `ColorPickerPopover` run one visit to the picker in one
+undo gesture and the whole visit is a single step. A new control that writes on every change of a
+native input does the same: take `useInputUndoGesture()` (`src/hooks/editor/use-undo-gesture.ts`), pass
+its `inputRef` to the input and wrap the write in `gesture.run(...)`. The write has to happen
+synchronously inside `run`; a debounced or effect-driven write is its own step.
 
 ### Disclosure & structure (panel system §1–§8)
 

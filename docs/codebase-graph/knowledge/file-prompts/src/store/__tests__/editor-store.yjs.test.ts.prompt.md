@@ -18,6 +18,7 @@
 <covers>
 <!-- AUTO:BEGIN covers -->
 - src/constants/defaults.ts
+- src/lib/editor/undo-gesture.ts
 - src/lib/supabase/adapters.ts
 - src/store/editor-store.yjs.ts
 - src/types/index.ts

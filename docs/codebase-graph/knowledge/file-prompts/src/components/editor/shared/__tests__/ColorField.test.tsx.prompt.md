@@ -18,6 +18,8 @@
 <covers>
 <!-- AUTO:BEGIN covers -->
 - src/components/editor/shared/ColorField.tsx
+- src/store/editor-store.ts
+- src/types/index.ts
 <!-- AUTO:END covers -->
 </covers>
 
