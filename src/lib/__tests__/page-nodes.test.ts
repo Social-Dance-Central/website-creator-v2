@@ -496,11 +496,15 @@ describe("planPageListDrop", () => {
     expect(planPageListDrop(promo, "tree", all, { id: "l5", parentId: "l4" })).toBeNull();
   });
 
-  it("refuses a row shown inside the node's own subtree", () => {
-    const all = [hidden("promo"), page("kid", "promo"), page("grandkid", "kid")];
-    expect(planPageListDrop(all[0]!, "tree", all, { id: "kid", parentId: "promo" })).toBeNull();
+  it("refuses a row that is one of the node's own nested pages", () => {
+    // Kid is nested under the hidden page, so the tree shows it at the top level. Once
+    // Promo is in the tree, Kid is drawn under it: Promo can't land below Kid.
+    const all = [hidden("promo"), page("kid", "promo"), page("grandkid", "kid"), page("info")];
+    expect(planPageListDrop(all[0]!, "tree", all, { id: "kid", parentId: null })).toBeNull();
+    expect(planPageListDrop(all[0]!, "tree", all, { id: "kid", parentId: null, after: true })).toBeNull();
     expect(planPageListDrop(all[0]!, "tree", all, { id: "grandkid", parentId: "kid" })).toBeNull();
-    // Kid is shown at the top level (its parent is the hidden page): beside it is fine.
-    expect(planPageListDrop(all[0]!, "tree", all, { id: "kid", parentId: null })).toMatchObject({ after: null });
+    // Any other row, or the list's title, takes it with its nested pages.
+    expect(planPageListDrop(all[0]!, "tree", all, { id: "info", parentId: null })).toMatchObject({ kind: "page", after: "grandkid" });
+    expect(planPageListDrop(all[0]!, "tree", all)).toMatchObject({ kind: "page" });
   });
 });

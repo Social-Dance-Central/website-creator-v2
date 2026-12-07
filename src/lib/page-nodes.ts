@@ -360,8 +360,9 @@ export interface PageListDrop {
  * must land where the user sees it land, not under a parent that isn't on screen.
  *
  * Null when the node is already in `list`, `over.id` is not a row of `list`, the kind
- * can't change ({@link planPageKindChange}), or the node can't sit beside that row: it
- * would be nested in its own subtree, or its subtree would pass the depth cap. It
+ * can't change ({@link planPageKindChange}), or the node can't sit beside that row: the
+ * row is one of its own nested pages (once the node is in the tree they are drawn
+ * under it, wherever it was dropped), or its subtree would pass the depth cap. It
  * never lands somewhere other than where it is shown to land.
  */
 export function planPageListDrop(
@@ -379,10 +380,10 @@ export function planPageListDrop(
 
   // Beside the row it lands on: under the parent that row is shown under.
   const parentId = list === "tree" ? (over?.parentId ?? undefined) : undefined;
-  if (parentId) {
+  if (list === "tree" && over && row) {
     const all = [...sections];
-    const levels = countAncestors(parentId, new Map(all.map((s) => [s.id, s]))) + 2 + getSubtreeHeight(node.id, all);
-    if (parentId === node.id || levels > MAX_PAGE_DEPTH || getDescendantIds(node.id, all).has(parentId)) return null;
+    const level = parentId ? countAncestors(parentId, new Map(all.map((s) => [s.id, s]))) + 2 : 1;
+    if (getDescendantIds(node.id, all).has(row.id) || level + getSubtreeHeight(node.id, all) > MAX_PAGE_DEPTH) return null;
   }
   const ids = sections.map((s) => s.id).filter((id) => id !== node.id);
   const at = row ? ids.indexOf(row.id) + (over?.after ? 1 : 0) : ids.length;

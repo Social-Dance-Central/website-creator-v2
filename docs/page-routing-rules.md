@@ -74,7 +74,7 @@ Three guards keep such a drop from doing something the owner did not aim at:
 
 - **The other list counts only while the pointer is on it:** on one of its rows or its title, or in the gap between two of its rows. "On it" is what the browser has under the pointer (`document.elementsFromPoint`), not the row's rectangle: a row scrolled out of the sidebar keeps its rectangle, over the tabs for instance, but is not a target. Inside its own list a row still goes to the nearest row, wherever it is let go; a release beside, above or below the other list never changes a type (`collisionDetection` in `use-page-dnd.ts`).
 - **The row lands where the row it is dropped on is shown,** not where that row is stored. A filtered list, or a row whose parent is a hidden page, shows the row at the top level, so the dropped page is top level too and is never nested under a parent that is not on screen. The insertion line is drawn where the page will be rendered: dropped below a row that has nested rows, it lands beside that row, so the line goes under the last nested row.
-- **A row that cannot sit beside the row it is dropped on is not dropped at all.** That is the case when it would be nested in its own subtree, or when its nested pages would pass the depth cap. It never lands somewhere other than where the line shows.
+- **A row that cannot sit beside the row it is dropped on is not dropped at all.** That is the case when that row is one of its own nested pages (once it is in the menu they are drawn under it, wherever it was dropped), or when its nested pages would pass the depth cap. It never lands somewhere other than where the line shows.
 
 ## Changing the rules
 
