@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/public/gallery.ts",
-  "purpose": "Normalize gallery image strings and partial objects for public rendering, including the generated alt-text default in the page language (ui-strings chromeGalleryImage), and split images into balanced masonry columns.",
-  "confidence": "inferred",
-  "reviewed_hash": "1c82c112ef74",
+  "purpose": "Normalize gallery images for public rendering (alt default in the page language), preload an image ahead of display, and balance masonry columns.",
+  "confidence": "verified",
+  "reviewed_hash": "aff1442dbcde",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/gallery.ts" language="ts" blast_radius="medium" current_hash="1c82c112ef74" review_status="verified">
+<file_context path="src/lib/public/gallery.ts" language="ts" blast_radius="medium" current_hash="aff1442dbcde" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -24,6 +24,7 @@
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] normalizeGalleryImages (exported) — Coerce a loose images array (strings or partial objects) into `GalleryImage[]`. [docstring]
+- [fn] preloadGalleryImage (exported) — Start downloading an image ahead of its display (a thumbnail about to be opened, the lightbox's neighbours). [docstring]
 - [fn] distributeMasonryColumns (exported) — Split gallery images into `columns` masonry columns, returning each column's indices into `images`. [docstring]
 <!-- AUTO:END owns -->
 </owns>
@@ -39,7 +40,9 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/public/GalleryLightbox.tsx::GalleryLightbox (calls, medium)
 - <- src/components/public/sections/EnhancedGallerySection.tsx::EnhancedGallerySection (calls, medium)
+- <- src/components/public/GalleryLightbox.tsx (imports, medium)
 - <- src/components/public/sections/EnhancedGallerySection.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
