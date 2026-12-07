@@ -167,6 +167,8 @@
 - src/components/editor/panels/settings/__tests__/ScoreboardHideField.test.tsx
 - src/components/editor/panels/settings/__tests__/app-settings-groups.test.tsx
 - src/components/editor/section-editors/__tests__/GalleryUploadTile.test.tsx
+- src/components/editor/shared/__tests__/ColorField.test.tsx
+- src/components/editor/shared/__tests__/ColorPickerPopover.test.tsx
 - src/components/public/__tests__/AppConfigContext.test.tsx
 - src/components/public/__tests__/AppFooter.chrome.test.tsx
 - src/components/public/__tests__/AppFooter.links.test.tsx

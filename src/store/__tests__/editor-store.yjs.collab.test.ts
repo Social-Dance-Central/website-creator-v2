@@ -95,6 +95,7 @@ import {
   saveOfflineUpdate,
 } from "@/lib/editor/yjs/offline-update-store";
 import { COLLAB_YDOC_SCHEMA_VERSION, pageToYDoc } from "@/lib/editor/yjs/page-ydoc";
+import { createUndoGesture } from "@/lib/editor/undo-gesture";
 import type { Page } from "@/types";
 
 function pageWith(id: string, sectionIds: string[]): Page {
@@ -174,6 +175,33 @@ describe("collab slice — per-page doc rebuild (cross-room leakage / revisit-de
     void collab.getState().connect({ pageId: "page-A", token: "t" });
 
     expect(store.getState().page?.sections?.map((s) => s.id)).toEqual(["a1", "a2"]);
+  });
+
+  it("keeps one undo step per edit, and one per undo gesture, on the doc rebuilt for another page", async () => {
+    const store = createYjsEditorStore();
+    const collab = store.collab;
+    const steps = () => store.temporal.getState().pastStates.length;
+
+    void collab.getState().connect({ pageId: "page-A", token: "t" });
+    await waitForProviderCount(1);
+    store.getState().setPage(pageWith("page-A", ["a1"]));
+    void collab.getState().connect({ pageId: "page-B", token: "t" });
+    await waitForProviderCount(2);
+    store.getState().setPage(pageWith("page-B", ["b1"]));
+
+    // Where a step ends is decided by a listener on the doc, so the rebuilt doc needs it too.
+    store.getState().updatePage({ title: "One" });
+    store.getState().updatePage({ title: "Two" });
+    expect(steps()).toBe(2);
+
+    const gesture = createUndoGesture();
+    for (const color of ["#111111", "#222222", "#333333"]) {
+      gesture.run(() => { store.getState().updateSection("b1", { background_color: color }); });
+    }
+    expect(steps()).toBe(3);
+    store.temporal.getState().undo();
+    expect(store.getState().page?.sections?.[0]?.background_color).toBeUndefined();
+    expect(store.getState().page?.title).toBe("Two");
   });
 
   it("rebuilds the doc before joining a newer generation of the same page", async () => {

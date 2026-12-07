@@ -64,6 +64,7 @@
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/editor/panels/__tests__/DesignPanel.test.tsx
+- src/components/editor/shared/__tests__/ColorPickerPopover.test.tsx
 - src/lib/editor/__tests__/panel-summaries.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

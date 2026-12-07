@@ -6,7 +6,7 @@
   "path": "src/store/editor-store.yjs.ts",
   "purpose": "Y.Doc-backed editor store with stable CRDT mutations, lifecycle-safe provider generations, durable offline recovery, undo, sync health, and presence.",
   "confidence": "verified",
-  "reviewed_hash": "1dddb44d31b4",
+  "reviewed_hash": "7fe01b4a0833",
   "symbols": {
     "authorityEpoch": {
       "purpose": "Read and validate the current collaboration authority generation carried inside a Y.Doc.",
@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/editor-store.yjs.ts" language="ts" blast_radius="medium" current_hash="1dddb44d31b4" review_status="verified">
+<file_context path="src/store/editor-store.yjs.ts" language="ts" blast_radius="medium" current_hash="7fe01b4a0833" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -69,6 +69,7 @@ The editor's only store. A Y.Doc is authoritative for the edited page; a plain Z
 - -> server/shared/page-ydoc.ts::syncStructuredMap (calls, medium)
 - -> server/shared/record.ts::isRecord (calls, medium)
 - -> src/lib/editor/section-backend-ids.ts::withUniqueBackendIds (calls, medium)
+- -> src/lib/editor/undo-gesture.ts::activeUndoGesture (calls, medium)
 - -> src/lib/editor/yjs/collab-provider.ts (calls, medium)
 - -> src/lib/editor/yjs/collab-provider.ts::createCollabProvider (calls, medium)
 - -> src/lib/editor/yjs/collab-provider.ts::fetchCollabSession (calls, medium)
@@ -101,10 +102,9 @@ The editor's only store. A Y.Doc is authoritative for the edited page; a plain Z
 - -> src/constants/limits.ts (imports, medium)
 - -> src/constants/section-types.ts (imports, medium)
 - -> src/lib/editor/section-backend-ids.ts (imports, medium)
+- -> src/lib/editor/undo-gesture.ts (imports, medium)
 - -> src/lib/editor/yjs/collab-provider.ts (imports, medium)
-- -> src/lib/editor/yjs/materialize.ts (imports, medium)
-- -> src/lib/editor/yjs/offline-update-store.ts (imports, medium)
-- …and 8 more — query the graph parts for the full list
+- …and 10 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -126,7 +126,8 @@ The editor's only store. A Y.Doc is authoritative for the edited page; a plain Z
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - Every mutating action wraps its Y.Doc mutations in exactly ONE `doc.transact(..., LOCAL_ORIGIN)`; non-doc fields (`loadDiagnostics`) are plain `set()` writes, out of undo scope.
-- `setPage` hydrates under `HYDRATE_ORIGIN`, which the `Y.UndoManager` does not track, so loading a page is never itself an undo step (`setPage` also clears the manager's stacks). `commitLocalEdit` (called after every LOCAL edit) stops undo capturing, caps `undoManager.undoStack` at `MAX_HISTORY`, and resyncs the `.temporal` façade.
+- `setPage` hydrates under `HYDRATE_ORIGIN`, which the `Y.UndoManager` does not track, so loading a page is never itself an undo step (`setPage` also clears the manager's stacks). `commitLocalEdit` (called after every LOCAL edit) closes the undo step of an edit made outside a gesture, caps `undoManager.undoStack` at `MAX_HISTORY`, and resyncs the `.temporal` façade.
+- One local edit is one undo step, except that consecutive edits of one undo gesture (`src/lib/editor/undo-gesture.ts`: one visit to a colour picker, which writes a change per pointer move) share ONE step. The store decides the boundary, never the clock: the `Y.UndoManager` has an infinite `captureTimeout` and `handleBeforeTransaction` (a `beforeTransaction` listener on the doc, so no local edit or offline replay can skip it) calls `stopCapturing()` before every LOCAL transaction unless `activeUndoGesture()` is the gesture of the previous local edit (`openGesture`). Undo, redo, clear and `setPage` end the open step too.
 - `setPage` runs the same dependency-free `normalizePageForYDoc` (via the typed wrapper src/lib/editor/yjs/page-normalization.ts) that the server's first hydration runs before writing into the document; legacy anchors, item IDs, and quarantine therefore have one shared implementation.
 - The incremental materializer (`materialize.ts`) keeps `page` reference-stable across doc mutations that didn't touch the changed section; memoized selectors and React memoization rely on that identity (publish does not: it revalidates page id and the collab sync predicates).
 - `.temporal` is a hand-rolled façade over the `Y.UndoManager` stacks; `pastStates`/`futureStates` are length-only placeholder arrays (see `lenArray`'s docstring) — every WIRED consumer reads only `.length`. Do not add a consumer that reads per-entry content off them (a future History popover would need real snapshots, e.g. Y.UndoManager stack-item metadata, as `lenArray`'s docstring says).
@@ -147,6 +148,8 @@ The editor's only store. A Y.Doc is authoritative for the edited page; a plain Z
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
 - Never mutate `ysections`/`ymeta` outside a `doc.transact` call — an out-of-transaction write still applies but is not batched into one `Y.UndoManager` history entry, breaking the "one local edit = one undo step" contract `commitLocalEdit` assumes.
+- `recreateDoc` must register `handleBeforeTransaction` on the new doc and reset `openGesture`. Without the listener a gesture is never recognised (every colour change is its own undo step again); `commitLocalEdit` still splits ordinary edits, so do not remove its `stopCapturing()` either: with the infinite `captureTimeout` that call is what keeps unrelated edits apart if the listener is ever missing.
+- Do not give the `Y.UndoManager` a finite `captureTimeout` again: it would split one colour drag into several undo steps wherever the pointer rests longer than the timeout.
 - Do not densify section order registers after a structural edit: writing every survivor races a peer's concurrent reorder and can converge after silently losing that reorder.
 - In the `observeDeep` handler (`handleChange`), always call `materializer.invalidate(events)` BEFORE `materializer.materialize()` — reversing the order re-materializes from a stale cache.
 - Never destroy a provider with pending edits before awaiting the IndexedDB snapshot. Route/page teardown may be the only chance to preserve an offline update.

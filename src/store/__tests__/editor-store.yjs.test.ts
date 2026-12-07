@@ -11,6 +11,7 @@
  */
 
 import { createYjsEditorStore } from "@/store/editor-store.yjs";
+import { createUndoGesture, type UndoGesture } from "@/lib/editor/undo-gesture";
 import { appPageToDbWrites } from "@/lib/supabase/adapters";
 import { DEFAULT_SECTION_LABELS } from "@/constants/defaults";
 import type { Page } from "@/types";
@@ -597,6 +598,169 @@ describe("editor-store.yjs", () => {
       expect(title).toBe("Title 4");
     });
 
+  });
+
+  // A continuous control (a colour picker fires a change per pointer move) runs every edit of
+  // one interaction in one undo gesture: the whole interaction is ONE undo step.
+  describe("undo gestures", () => {
+    const past = (store: ReturnType<typeof createEditorStore>) =>
+      store.temporal.getState().pastStates.length;
+
+    function loaded() {
+      const store = createEditorStore();
+      store.getState().setPage({ ...createTestPage(2), color_primary: "#111111" } as Page);
+      return store;
+    }
+
+    /** One colour-picker drag: `count` changes of `color_primary`, all in `gesture`. */
+    function drag(store: ReturnType<typeof createEditorStore>, gesture: UndoGesture, count: number, prefix = "a") {
+      for (let i = 0; i < count; i++) {
+        const color = `#${prefix}${String(i).padStart(5, "0")}`;
+        gesture.run(() => { store.getState().updatePage({ color_primary: color }); });
+      }
+    }
+
+    it("keeps every edit of one gesture in a single undo step", () => {
+      const store = loaded();
+      drag(store, createUndoGesture(), 200);
+      expect(store.getState().page!.color_primary).toBe("#a00199");
+      expect(past(store)).toBe(1);
+
+      store.temporal.getState().undo();
+      expect(store.getState().page!.color_primary).toBe("#111111");
+      expect(past(store)).toBe(0);
+
+      store.temporal.getState().redo();
+      expect(store.getState().page!.color_primary).toBe("#a00199");
+      expect(past(store)).toBe(1);
+    });
+
+    it("does not push earlier steps out of the history", () => {
+      const store = loaded();
+      for (let i = 0; i < 5; i++) store.getState().updatePage({ title: `Title ${String(i)}` });
+      drag(store, createUndoGesture(), 200);
+      expect(past(store)).toBe(6);
+
+      store.temporal.getState().undo();
+      expect(store.getState().page!.color_primary).toBe("#111111");
+      expect(store.getState().page!.title).toBe("Title 4");
+      store.temporal.getState().undo(5);
+      expect(store.getState().page!.title).toBe("Test Page");
+      expect(past(store)).toBe(0);
+    });
+
+    it("keeps one step however long the pointer rests between two changes", () => {
+      vi.useFakeTimers();
+      try {
+        const store = loaded();
+        const gesture = createUndoGesture();
+        gesture.run(() => { store.getState().updatePage({ color_primary: "#222222" }); });
+        vi.advanceTimersByTime(60_000);
+        gesture.run(() => { store.getState().updatePage({ color_primary: "#333333" }); });
+        expect(past(store)).toBe(1);
+        store.temporal.getState().undo();
+        expect(store.getState().page!.color_primary).toBe("#111111");
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it("starts a new step once the gesture has ended", () => {
+      const store = loaded();
+      const gesture = createUndoGesture();
+      drag(store, gesture, 10, "a");
+      gesture.end();
+      drag(store, gesture, 10, "b");
+      expect(past(store)).toBe(2);
+
+      store.temporal.getState().undo();
+      expect(store.getState().page!.color_primary).toBe("#a00009");
+      store.temporal.getState().undo();
+      expect(store.getState().page!.color_primary).toBe("#111111");
+    });
+
+    it("never merges an edit made outside the gesture, nor another control's gesture", () => {
+      const store = loaded();
+      const picker = createUndoGesture();
+      const otherPicker = createUndoGesture();
+      drag(store, picker, 5, "a");
+      store.getState().updatePage({ title: "Typed" });
+      drag(store, picker, 5, "b");
+      otherPicker.run(() => { store.getState().updatePage({ color_secondary: "#444444" }); });
+      drag(store, picker, 5, "c");
+      expect(past(store)).toBe(5);
+
+      // Each undo takes back exactly one of the five.
+      store.temporal.getState().undo();
+      expect(store.getState().page!.color_primary).toBe("#b00004");
+      expect(store.getState().page!.color_secondary).toBe("#444444");
+      store.temporal.getState().undo();
+      expect(store.getState().page!.color_secondary).toBeUndefined();
+      store.temporal.getState().undo();
+      expect(store.getState().page!.color_primary).toBe("#a00004");
+      expect(store.getState().page!.title).toBe("Typed");
+      store.temporal.getState().undo();
+      expect(store.getState().page!.title).toBe("Test Page");
+      store.temporal.getState().undo();
+      expect(store.getState().page!.color_primary).toBe("#111111");
+    });
+
+    it("starts a new step after an undo in the middle of a gesture", () => {
+      const store = loaded();
+      const gesture = createUndoGesture();
+      drag(store, gesture, 5, "a");
+      store.temporal.getState().undo();
+      expect(store.getState().page!.color_primary).toBe("#111111");
+      drag(store, gesture, 5, "b");
+      expect(past(store)).toBe(1);
+      store.temporal.getState().undo();
+      expect(store.getState().page!.color_primary).toBe("#111111");
+    });
+
+    it("keeps the edits before an undo + redo and the ones after it in separate steps", () => {
+      const store = loaded();
+      const gesture = createUndoGesture();
+      drag(store, gesture, 5, "a");
+      store.temporal.getState().undo();
+      store.temporal.getState().redo();
+      drag(store, gesture, 5, "b");
+      expect(past(store)).toBe(2);
+      store.temporal.getState().undo();
+      expect(store.getState().page!.color_primary).toBe("#a00004");
+    });
+
+    it("groups section edits and several actions per change the same way", () => {
+      const store = loaded();
+      const gesture = createUndoGesture();
+      for (let i = 0; i < 20; i++) {
+        gesture.run(() => {
+          store.getState().updateSection("section-0", { background_color: `#0000${String(i).padStart(2, "0")}` });
+          store.getState().updateSectionContent("section-1", { glow: `#1111${String(i).padStart(2, "0")}` });
+        });
+      }
+      expect(past(store)).toBe(1);
+      store.temporal.getState().undo();
+      const [first, second] = store.getState().page!.sections!;
+      expect(first!.background_color).toBeUndefined();
+      expect((second!.content as Record<string, unknown>).glow).toBeUndefined();
+    });
+
+    it("leaves a gesture that wrote nothing without a step", () => {
+      const store = loaded();
+      const gesture = createUndoGesture();
+      gesture.run(() => { store.getState().updateSection("missing", { background_color: "#000000" }); });
+      expect(past(store)).toBe(0);
+    });
+
+    it("counts a long gesture as one step against the history limit", () => {
+      const store = loaded();
+      for (let i = 0; i < 29; i++) store.getState().updatePage({ title: `Title ${String(i)}` });
+      drag(store, createUndoGesture(), 100);
+      expect(past(store)).toBe(30);
+      store.temporal.getState().undo(30);
+      expect(store.getState().page!.title).toBe("Test Page");
+      expect(store.getState().page!.color_primary).toBe("#111111");
+    });
   });
 
   describe("assignSectionToPage", () => {
