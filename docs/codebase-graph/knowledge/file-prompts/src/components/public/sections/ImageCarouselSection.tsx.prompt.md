@@ -123,7 +123,7 @@ The Tailwind classes that use `var(--ic-...)` must stay literal strings (Tailwin
 - src/components/public/sections/__tests__/ImageCarouselSection.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-`npx vitest run src/components/public/sections/__tests__/ImageCarouselSection.test.tsx src/components/public/sections/__tests__/ImageCarouselSection.prerender.test.tsx`.
+`npx vitest run src/components/public/sections/__tests__/ImageCarouselSection.test.tsx src/components/public/sections/__tests__/ImageCarouselSection.prerender.test.tsx`. Dev harness: `/dev/editor?carousel=5` (see docs/dev-harness.md).
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

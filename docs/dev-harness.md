@@ -34,7 +34,11 @@ data. The parameters are parsed in
   - `?stats=1` (e.g. `?tab=analytics&stats=1&open=analytics:visitors`) fills Analytics → Visitors
     with made-up visitor statistics for each range.
   - Perf and embed knobs: `?gallery=N` injects a large enhanced-gallery section
-    (`&layout=masonry|grid|justified|strip`, `&fit=contain|cover`), `?tickettailor=1` a below-the-fold
+    (`&layout=masonry|grid|justified|strip`, `&fit=contain|cover`), `?carousel=N` an Image carousel
+    of N mixed-shape posters under the hero (`&movement=steps|continuous`, `&fit=whole|tiles`,
+    `&shape=portrait|square|landscape`, `&direction=left|right`, `&interval=<seconds>`,
+    `&carousel_layout=full-width|card|card-half`, `&carousel_links=1` for a link on every other
+    photo, `&carousel_sizes=0` for photos stored without a pixel size), `?tickettailor=1` a below-the-fold
     TicketTailor section (`&tt_url=<TicketTailor URL>`), `?store=1` a Store section of seven real
     shop products with the Store plugin on and an offline fake of the Store import (picker, Refresh). `?tickets=1` adds a Ticket store
     section (three passes, one sold out) with the Ticket store plugin on and a made-up publishable key

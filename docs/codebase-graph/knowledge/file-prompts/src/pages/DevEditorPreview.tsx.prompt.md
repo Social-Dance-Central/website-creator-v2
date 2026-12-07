@@ -6,7 +6,7 @@
   "path": "src/pages/DevEditorPreview.tsx",
   "purpose": "Mount EditorLayout with an in-memory sample page for DEV-only visual inspection of editor chrome without Supabase auth.",
   "confidence": "verified",
-  "reviewed_hash": "d660a9ec36df",
+  "reviewed_hash": "49ff632cc616",
   "symbols": {
     "DevEditorPreview": {
       "purpose": "default export dev harness component",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/DevEditorPreview.tsx" language="tsx" blast_radius="low" current_hash="d660a9ec36df" review_status="verified">
+<file_context path="src/pages/DevEditorPreview.tsx" language="tsx" blast_radius="low" current_hash="49ff632cc616" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -41,6 +41,7 @@
 - -> src/dev/fake-festival-backend.ts::installFakeFestivalBackend (calls, medium)
 - -> src/dev/fixtures/app-harness.ts::applyAppHarness (calls, medium)
 - -> src/dev/fixtures/page-menu-demo.ts::buildPageMenuDemo (calls, medium)
+- -> src/dev/fixtures/perf-sections.ts::buildCarouselSection (calls, medium)
 - -> src/dev/fixtures/perf-sections.ts::buildGallerySection (calls, medium)
 - -> src/dev/fixtures/perf-sections.ts::buildTicketTailorSection (calls, medium)
 - -> src/dev/fixtures/store-demo.ts::buildStoreSection (calls, medium)
