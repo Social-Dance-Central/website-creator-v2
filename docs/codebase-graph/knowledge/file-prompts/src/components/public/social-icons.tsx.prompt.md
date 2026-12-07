@@ -4,12 +4,16 @@
 ```json
 {
   "path": "src/components/public/social-icons.tsx",
-  "purpose": "Social platform icons and link attributes (mailto for the email platform) shared by the full footer (FooterSection) and the compact app-mode footer (AppFooter).",
+  "purpose": "Social platform icons, logos and link attributes shared by the footers (FooterSection, AppFooter) and the floating button's icon form (FloatingCTA).",
   "confidence": "verified",
-  "reviewed_hash": "f83c5bfd3f98",
+  "reviewed_hash": "40070fd4f4d1",
   "symbols": {
     "getSocialIcon": {
-      "purpose": "verified",
+      "purpose": "The footers' icon for a platform id (inline SVG or a lucide stand-in), sized by className (default h-5 w-5); null for an unknown id.",
+      "confidence": "verified"
+    },
+    "getSocialLogo": {
+      "purpose": "A network's own logo for an icon that stands alone: a Simple Icons path where getSocialIcon has a stand-in, else the getSocialIcon glyph; null for an unknown id.",
       "confidence": "verified"
     },
     "isWhatsAppGroupLink": {
@@ -31,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/social-icons.tsx" language="tsx" blast_radius="high" current_hash="f83c5bfd3f98" review_status="verified">
+<file_context path="src/components/public/social-icons.tsx" language="tsx" blast_radius="high" current_hash="40070fd4f4d1" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -44,13 +48,16 @@
 - [fn] socialPlatformLabel (exported) — Human accessible name of a social link (brand name, the translated 'Email', or the translated 'WhatsApp group' for a group-invite URL), instead of the stored platform id. [verified]
 - [fn] isWhatsAppGroupLink (exported) — True for a WhatsApp group invite (URL host chat.whatsapp.com), false for a wa.me chat or an unparsable URL. [verified]
 - [fn] socialLinkAnchor (exported) — href/target/rel for a social link: mailto: (same tab) for email, else https URL in a new tab. [verified]
-- [fn] getSocialIcon (exported) — verified [verified]
+- [fn] getSocialIcon (exported) — The footers' icon for a platform id (inline SVG or a lucide stand-in), sized by className (default h-5 w-5); null for an unknown id. [verified]
+- [fn] getSocialLogo (exported) — A network's own logo for an icon that stands alone: a Simple Icons path where getSocialIcon has a stand-in, else the getSocialIcon glyph; null for an unknown id. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/lib/public/social-platform.ts::socialPlatformName (calls, medium)
 - -> src/lib/public/ui-strings.ts::t (calls, medium)
+- -> src/lib/public/social-platform.ts (imports, medium)
 - -> src/lib/public/ui-strings.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -63,12 +70,14 @@
 - <- src/components/public/AppFooter.tsx::AppFooter (calls, medium)
 - <- src/components/public/AppFooter.tsx::FoldedLinksButton (calls, medium)
 - <- src/components/public/AppFooterLinksSheet.tsx::AppFooterLinksSheet (calls, medium)
+- <- src/components/public/FloatingCTA.tsx::FloatingCTA (calls, medium)
 - <- src/components/public/FooterSection.tsx::FooterSection (calls, medium)
 - <- src/components/public/sections/schedule/ScheduleSection.tsx::ScheduleSection (calls, medium)
 - <- src/components/public/sections/schedule/ScheduleTutorial.tsx::ScheduleTutorial (calls, medium)
 - <- src/components/public/account/PublicProfileCard.tsx (imports, medium)
 - <- src/components/public/AppFooter.tsx (imports, medium)
 - <- src/components/public/AppFooterLinksSheet.tsx (imports, medium)
+- <- src/components/public/FloatingCTA.tsx (imports, medium)
 - <- src/components/public/FooterSection.tsx (imports, medium)
 - <- src/components/public/sections/schedule/ScheduleSection.tsx (imports, medium)
 - <- src/components/public/sections/schedule/ScheduleTutorial.tsx (imports, medium)
@@ -85,12 +94,16 @@
 <!-- SEMANTIC:BEGIN invariants -->
 - Returns null for unknown platforms; callers skip those links.
 - Export-safe (lucide + inline SVG only).
+- `getSocialIcon` output is unchanged for the footers (default `h-5 w-5`); its `className` parameter only sizes the glyph.
+- `getSocialLogo` is for an icon with no label beside it (the floating button). It draws a one-path Simple Icons logo (CC0) for the networks whose `getSocialIcon` glyph is a generic lucide stand-in (WhatsApp, TikTok, Threads, Pinterest), for Telegram (which has no footer icon) and for YouTube, and returns the `getSocialIcon` glyph for the rest. Every logo paints in `currentColor` only.
+- Names come from `SOCIAL_PLATFORM_NAMES` (src/lib/public/social-platform.ts) through `socialPlatformName`.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Adding a platform means a new case here; both footers pick it up.
+- Adding a platform means a new case in `getSocialIcon`; both footers pick it up. A network the floating button should show also needs its entry in `src/lib/public/social-platform.ts` and, when the footer glyph is a stand-in, a path in `LOGO_PATHS`.
+- The footer YouTube icon paints its play triangle white, which vanishes on a white-on-colour button. That is why YouTube has its own `LOGO_PATHS` entry; do not point `getSocialLogo` back at the footer icon.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -101,6 +114,7 @@
 - src/components/public/__tests__/social-icons.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+`npx vitest run src/components/public/__tests__/social-icons.test.tsx` (names, link attributes, the icon set, the logo set and its colours).
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/seo/VisibilityCheckPanel.tsx",
   "purpose": "Render Analytics → Search & AI visibility: the editor's findings, the search list and its cost, Send to Claude (connector) or copy/paste, the computed result, and applicable proposed changes. Loaded as its own chunk by SEOPanel.",
   "confidence": "verified",
-  "reviewed_hash": "d93b8eb63a96",
+  "reviewed_hash": "d85018d7f464",
   "symbols": {
     "ChangeRow": {
       "purpose": "One proposed change: current text struck through, proposed text, reason, and Apply / Applied / by-hand state.",
@@ -29,7 +29,7 @@
       "confidence": "verified"
     },
     "VisibilityCheckPanel": {
-      "purpose": "The group body: owns the stored answer (useVisibilityReport), the edited search list and the pasted answer, sends the check through useVisibilityConnector and adopts its answer, reports the answer's date to the tab through onChecked for the group's summary; applying a change calls updatePage or updateSection.",
+      "purpose": "The group body: owns the stored answer (useVisibilityReport), the edited search list and the pasted answer, sends the check through useVisibilityConnector and adopts its answer, reports the answer's date to the tab through onChecked for the group's summary; applying a change calls updatePage or updateSection. Offers Send to Claude (and the connector address note) only once isConnectorAvailable says the editor serves the connector; otherwise copy and paste only.",
       "confidence": "verified"
     },
     "VisibilityResult": {
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/seo/VisibilityCheckPanel.tsx" language="tsx" blast_radius="medium" current_hash="d93b8eb63a96" review_status="verified">
+<file_context path="src/components/editor/panels/seo/VisibilityCheckPanel.tsx" language="tsx" blast_radius="medium" current_hash="d85018d7f464" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -59,7 +59,7 @@
 - [fn] changeTitle — Title of a change row: the field label, the section's heading/subtitle, the manual step, or the raw target when invalid. [verified]
 - [fn] ChangeRow — One proposed change: current text struck through, proposed text, reason, and Apply / Applied / by-hand state. [verified]
 - [fn] VisibilityResult — The result block: score with parts, notices (no page in the index, home page could not be loaded, blocked crawlers), per-search rank, competing hosts, missing facts and the change list. [verified]
-- [fn] VisibilityCheckPanel (exported) — The group body: owns the stored answer (useVisibilityReport), the edited search list and the pasted answer, sends the check through useVisibilityConnector and adopts its answer, reports the answer's date to the tab through onChecked for the group's summary; applying a change calls updatePage or updateSection. [verified]
+- [fn] VisibilityCheckPanel (exported) — The group body: owns the stored answer (useVisibilityReport), the edited search list and the pasted answer, sends the check through useVisibilityConnector and adopts its answer, reports the answer's date to the tab through onChecked for the group's summary; applying a change calls updatePage or updateSection. Offers Send to Claude (and the connector address note) only once isConnectorAvailable says the editor serves the connector; otherwise copy and paste only. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -82,6 +82,7 @@
 - -> src/lib/editor/seo/visibility-apply.ts::isApplied (calls, medium)
 - -> src/lib/editor/seo/visibility-apply.ts::resolveChange (calls, medium)
 - -> src/lib/editor/seo/visibility-connector.ts::connectorUrl (calls, medium)
+- -> src/lib/editor/seo/visibility-connector.ts::isConnectorAvailable (calls, medium)
 - -> src/lib/editor/seo/visibility-prompt.ts::buildVisibilityPrompt (calls, medium)
 - -> src/lib/editor/seo/visibility-prompt.ts::canBuildPrompt (calls, medium)
 - -> src/lib/editor/seo/visibility-queries.ts::estimateCost (calls, medium)
@@ -104,8 +105,7 @@
 - -> src/hooks/editor/use-visibility-report.ts (imports, medium)
 - -> src/lib/editor/seo/on-page-checks.ts (imports, medium)
 - -> src/lib/editor/seo/site-facts.ts (imports, medium)
-- -> src/lib/editor/seo/visibility-apply.ts (imports, medium)
-- …and 8 more — query the graph parts for the full list
+- …and 9 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 

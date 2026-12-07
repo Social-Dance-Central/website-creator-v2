@@ -16,6 +16,7 @@
 
 import { toCSS } from "@/lib/colors";
 import { ctaResolutionSections, resolveInheritedCta } from "@/lib/public/cta-link";
+import { SOCIAL_PLATFORM_NAMES, socialPlatformOfLink, type SocialPlatform } from "@/lib/public/social-platform";
 import { normalizeButtonStyle } from "@/schemas/button";
 import type { EffectiveColors, Page, Section, StyleSettings } from "@/types";
 
@@ -46,7 +47,15 @@ export interface BottomCtaProps extends SharedCtaProps {
   bgFocal: unknown;
 }
 
-export type FloatingCtaProps = SharedCtaProps;
+/** FloatingCTA display props (adds the icon form). */
+export interface FloatingCtaProps extends SharedCtaProps {
+  /**
+   * The network whose logo the button shows in place of its label: set when "show as a
+   * social network icon" is on and the button links to a network; undefined = the
+   * labelled button.
+   */
+  icon: SocialPlatform | undefined;
+}
 
 /**
  * Per-sub-page floating-button override, read off the page-node section's content
@@ -59,6 +68,8 @@ export interface FloatingCtaOverride {
   type?: string;
   target?: string;
   style?: string;
+  /** Show the link's network logo instead of the label. Unset = the site-wide switch. */
+  socialIcon?: boolean;
 }
 
 /** The button look shared by both CTAs (colors, style, gradient, animation). */
@@ -115,6 +126,28 @@ export function buildBottomCtaProps(
   };
 }
 
+/** The floating button's action: its own (or the sub-page override's), else the main CTA's. */
+function floatingCtaAction(page: Page, override?: FloatingCtaOverride) {
+  return resolveInheritedCta(
+    override?.type || page.floating_cta_type,
+    override?.target || page.floating_cta_target,
+    page.main_cta_type,
+    page.main_cta_target,
+  );
+}
+
+/**
+ * The network whose logo the floating button shows in place of its label, when "show as a
+ * social network icon" is on (`floating_cta_social_icon`, or the sub-page override's own
+ * switch) and the button links to a network. A link to anything else returns undefined:
+ * the button keeps its label, since no logo would say where it leads.
+ */
+function floatingCtaIcon(page: Page, override?: FloatingCtaOverride): SocialPlatform | undefined {
+  if (!(override?.socialIcon ?? page.floating_cta_social_icon)) return undefined;
+  const action = floatingCtaAction(page, override);
+  return socialPlatformOfLink(action.type, action.target) ?? undefined;
+}
+
 /**
  * Display props for the floating CTA button (same rules as the bottom CTA).
  *
@@ -129,13 +162,15 @@ export function buildFloatingCtaProps(
   styleSettings: StyleSettings,
   override?: FloatingCtaOverride,
 ): FloatingCtaProps {
-  const type = override?.type || page.floating_cta_type;
-  const target = override?.target || page.floating_cta_target;
-  const cta = resolveInheritedCta(
-    type, target, page.main_cta_type, page.main_cta_target,
-  );
+  const cta = floatingCtaAction(page, override);
+  const icon = floatingCtaIcon(page, override);
   return {
-    label: override?.label || page.floating_cta_label || page.main_cta_label || "",
+    // The label names the icon for screen readers, so an icon nobody labelled is
+    // named after its network instead of being left out by the callers' label gate.
+    label:
+      override?.label || page.floating_cta_label || page.main_cta_label ||
+      (icon ? SOCIAL_PLATFORM_NAMES[icon] : ""),
+    icon,
     ctaType: cta.type,
     ctaTarget: cta.target,
     sections: ctaResolutionSections(page),

@@ -18,6 +18,7 @@
 <covers>
 <!-- AUTO:BEGIN covers -->
 - src/components/public/social-icons.tsx
+- src/lib/public/social-platform.ts
 - src/types/index.ts
 <!-- AUTO:END covers -->
 </covers>

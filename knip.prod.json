@@ -38,6 +38,7 @@
     "src/lib/public/blog-post-schema.ts!",
     "src/lib/public/blog-post-title.ts!",
     "src/lib/public/blog-posts.ts!",
+    "src/lib/public/cta-props.ts!",
     "src/lib/public/head-serialize.ts!",
     "src/lib/public/navbar-config.ts!",
     "src/lib/public/released-blog-posts.ts!",

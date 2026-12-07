@@ -89,10 +89,10 @@ function makePage(anchorContent: Record<string, unknown>): Page {
   } as unknown as Page;
 }
 
-function renderSubPage(page: Page) {
+function renderSubPage(page: Page, previewLanguage?: string) {
   render(
     <MemoryRouter initialEntries={["/programme"]}>
-      <SectionPagePreview page={page} slug="programme" />
+      <SectionPagePreview page={page} slug="programme" previewLanguage={previewLanguage} />
     </MemoryRouter>,
   );
 }
@@ -145,6 +145,73 @@ describe("SectionPagePreview — per-sub-page floating button override", () => {
     // Blank override label → site floating label (then main CTA) per the fallback chain.
     expect(floatingProps[0]?.label).toBe("Site Float");
     expect(floatingProps[0]?.ctaTarget).toBe("https://example.com/unique");
+  });
+
+  describe("social icon", () => {
+    /** The site button chats on WhatsApp and shows as an icon. */
+    function iconSite(anchorContent: Record<string, unknown>): Page {
+      const page = makePage(anchorContent) as unknown as Record<string, unknown>;
+      page.floating_cta_type = "whatsapp";
+      page.floating_cta_target = "+34 600 000 000";
+      page.floating_cta_social_icon = true;
+      return page as unknown as Page;
+    }
+
+    it("inherits the site switch when the override does not set its own", () => {
+      renderSubPage(iconSite({ floating_cta_override: true, floating_cta_label: "Unique Sub Float" }));
+      expect(floatingProps).toHaveLength(1);
+      expect(floatingProps[0]?.icon).toBe("whatsapp");
+      expect(floatingProps[0]?.label).toBe("Unique Sub Float");
+    });
+
+    it("shows the network of the override's own link", () => {
+      renderSubPage(
+        iconSite({
+          floating_cta_override: true,
+          floating_cta_type: "url",
+          floating_cta_target: "https://instagram.com/aurorafest",
+        }),
+      );
+      expect(floatingProps[0]?.icon).toBe("instagram");
+    });
+
+    it("lets the override turn the icon off, or on over a site that has it off", () => {
+      renderSubPage(iconSite({ floating_cta_override: true, floating_cta_social_icon: false }));
+      expect(floatingProps[0]?.icon).toBeUndefined();
+
+      floatingProps.length = 0;
+      const siteOff = iconSite({ floating_cta_override: true, floating_cta_social_icon: true });
+      (siteOff as unknown as Record<string, unknown>).floating_cta_social_icon = false;
+      renderSubPage(siteOff);
+      expect(floatingProps[0]?.icon).toBe("whatsapp");
+    });
+
+    it("follows the page node's switch in a translated language, not a stale translated copy", () => {
+      // "Copy from default" stores the node's whole content bag in the translation. The
+      // switch was off then; the editor turned it on later, which writes the node itself.
+      const page = iconSite({ floating_cta_override: true, floating_cta_social_icon: true, floating_cta_label: "Chat" }) as unknown as Record<string, unknown>;
+      page.default_language = "en";
+      page.enabled_languages = ["en", "es"];
+      page.translations = {
+        es: { sections: { anchor: { content: { floating_cta_override: true, floating_cta_social_icon: false, floating_cta_label: "Chatea" } } } },
+      };
+      renderSubPage(page as unknown as Page, "es");
+      expect(floatingProps).toHaveLength(1);
+      // The translated label still applies; the switch is the node's.
+      expect(floatingProps[0]?.label).toBe("Chatea");
+      expect(floatingProps[0]?.icon).toBe("whatsapp");
+    });
+
+    it("keeps the label when the override's link is not a network", () => {
+      renderSubPage(
+        iconSite({
+          floating_cta_override: true,
+          floating_cta_type: "url",
+          floating_cta_target: "https://example.com/unique",
+        }),
+      );
+      expect(floatingProps[0]?.icon).toBeUndefined();
+    });
   });
 
   it("still honours the site gate (shows the site button) when 'all pages' is on and no override", () => {

@@ -6,10 +6,14 @@
   "path": "src/lib/editor/seo/visibility-connector.ts",
   "purpose": "Store a visibility check for Claude to pick up and read its answer back from page_visibility_checks (row-level security; database clocks); shapeStoredCheck is the pure part and reports `waiting` only for a check the signed-in person asked for.",
   "confidence": "verified",
-  "reviewed_hash": "b28d92141aba",
+  "reviewed_hash": "85a2d62ecd37",
   "symbols": {
     "fetchVisibilityCheck": {
       "purpose": "Read the page's row together with the session's user id and shape it; throws on a query error.",
+      "confidence": "verified"
+    },
+    "isConnectorAvailable": {
+      "purpose": "GET the editor's own /.well-known/oauth-protected-resource/mcp; true only on 200, false on any other status or network error (connector off in production until CLAUDE_CONNECTOR=on).",
       "confidence": "verified"
     },
     "shapeStoredCheck": {
@@ -23,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/seo/visibility-connector.ts" language="ts" blast_radius="medium" current_hash="b28d92141aba" review_status="verified">
+<file_context path="src/lib/editor/seo/visibility-connector.ts" language="ts" blast_radius="medium" current_hash="85a2d62ecd37" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -33,6 +37,7 @@
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] connectorUrl (exported) — The address a person gives Claude to add this editor as a custom connector. [docstring]
+- [fn] isConnectorAvailable (exported) — GET the editor's own /.well-known/oauth-protected-resource/mcp; true only on 200, false on any other status or network error (connector off in production until CLAUDE_CONNECTOR=on). [verified]
 - [fn] shapeStoredCheck (exported) — Shape a row for the panel: the last valid answer for every editor, `waiting` only when requested_by is the given user id and no newer answer exists. [verified]
 - [fn] requestVisibilityCheck (exported) — Store the check for Claude to pick up (replaces the page's previous one; its last answer stays until a new one arrives). [docstring]
 - [fn] fetchVisibilityCheck (exported) — Read the page's row together with the session's user id and shape it; throws on a query error. [verified]

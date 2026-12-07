@@ -528,6 +528,16 @@ describe("Static page templates", () => {
     expect(BLOG_PAGE).toContain("BlogIndexContent");
   });
 
+  it("BLOG_POST_PAGE builds its floating button with the shared builder, like every other page", () => {
+    expect(BLOG_POST_PAGE).toContain('import { buildFloatingCtaProps } from "@/lib/public/cta-props";');
+    expect(BLOG_POST_PAGE).toContain("const floatingCtaProps = buildFloatingCtaProps(pageData as any, colors, styles);");
+    // The label gate is the builder's label (an unlabelled social icon is named after its
+    // network), and no prop is hand-built: a local copy is how the shells drifted apart.
+    expect(BLOG_POST_PAGE).toContain("(pageData as any).floating_cta_all_pages && floatingCtaProps.label && (");
+    expect(BLOG_POST_PAGE).toContain("<FloatingCTA {...floatingCtaProps} onCTAClick={handleFloatingCTA} />");
+    expect(BLOG_POST_PAGE).not.toContain("(pageData as any).floating_cta_label");
+  });
+
   it("BLOG_POST_PAGE imports BlogPostContent", () => {
     expect(BLOG_POST_PAGE).toContain("BlogPostContent");
   });

@@ -96,6 +96,8 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/editor/panels/CTAPanel.tsx::CTAPanel (calls, medium)
+- <- src/components/editor/panels/pages/PageDetail.tsx::PageDetail (calls, medium)
 - <- src/components/public/AppHighlight.tsx::HighlightLink (calls, medium)
 - <- src/components/public/blog/BlogPostCta.tsx::BlogPostCta (calls, medium)
 - <- src/components/public/BottomCTA.tsx::BottomCTA (calls, medium)
@@ -112,7 +114,10 @@
 - <- src/hooks/public/use-cta-handlers.ts::useCTAHandlers (calls, medium)
 - <- src/lib/public/cta-props.ts::buildBottomCtaProps (calls, medium)
 - <- src/lib/public/cta-props.ts::buildFloatingCtaProps (calls, medium)
+- <- src/lib/public/cta-props.ts::floatingCtaAction (calls, medium)
 - <- src/pages/BlogPost.tsx::BlogPost (calls, medium)
+- <- src/components/editor/panels/CTAPanel.tsx (imports, medium)
+- <- src/components/editor/panels/pages/PageDetail.tsx (imports, medium)
 - <- src/components/public/AppHighlight.tsx (imports, medium)
 - <- src/components/public/blog/BlogPostCta.tsx (imports, medium)
 - <- src/components/public/BottomCTA.tsx (imports, medium)

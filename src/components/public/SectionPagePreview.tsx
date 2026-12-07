@@ -243,6 +243,13 @@ export function SectionPagePreview({
   // below then uses floating_cta_show instead of the site gate.
   const floatingOverride =
     nodeContent?.floating_cta_override === true ? nodeContent : undefined;
+  // The override's icon switch is not translatable: the editor writes it on the page node
+  // itself, in every language. Read it from the untranslated node, because a translation
+  // copied from the default language holds its own copy of the whole content bag, and that
+  // copy would keep an old value over a later change.
+  const untranslatedNode = rawPage?.sections?.find((s) => s.id === mainSection.id);
+  const overrideSocialIcon =
+    untranslatedNode?.type === "metadata" ? untranslatedNode.content.floating_cta_social_icon : undefined;
   // Shared CTA display props — identical on the home page and every sub-page
   // (see src/lib/public/cta-props.ts); only the visibility gate differs, except when
   // a sub-page overrides the floating button (floatingOverride) with its own props.
@@ -255,6 +262,7 @@ export function SectionPagePreview({
           type: floatingOverride.floating_cta_type,
           target: floatingOverride.floating_cta_target,
           style: floatingOverride.floating_cta_style,
+          socialIcon: overrideSocialIcon,
         }
       : undefined,
   );
