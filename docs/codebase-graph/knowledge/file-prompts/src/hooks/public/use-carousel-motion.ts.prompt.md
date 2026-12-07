@@ -6,7 +6,7 @@
   "path": "src/hooks/public/use-carousel-motion.ts",
   "purpose": "Move the Image carousel's strip: autoplay (steps or glide), arrows, drag and swipe, measuring the strip, and every reason to hold still.",
   "confidence": "verified",
-  "reviewed_hash": "e842427470a6",
+  "reviewed_hash": "dca9cce5e767",
   "symbols": {
     "sameGeometry": {
       "purpose": "True when two measured geometries are identical, so a re-measure that changed nothing is ignored.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-carousel-motion.ts" language="ts" blast_radius="medium" current_hash="e842427470a6" review_status="verified">
+<file_context path="src/hooks/public/use-carousel-motion.ts" language="ts" blast_radius="medium" current_hash="dca9cce5e767" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -32,6 +32,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
+- [fn] centreAgain — The usual target: the same photo centred again, as long as the strip still has it. [docstring]
 - [fn] sameGeometry — True when two measured geometries are identical, so a re-measure that changed nothing is ignored. [verified]
 - [fn] useCarouselMotion (exported) — Hook: owns the strip's position, writes it to the track's transform, runs the step timer / glide loop, and returns refs, handlers, next/previous and the clone count. [verified]
 <!-- AUTO:END owns -->
@@ -80,9 +81,15 @@ It holds still when: the tab is hidden, the strip is off screen (IntersectionObs
 
 Everything DOM-related uses the element's own window (`ownerDocument.defaultView`): in the editor the strip lives in the preview iframe.
 
-Measuring reads offsetLeft / offsetWidth / clientWidth, not getBoundingClientRect (an entrance animation that scales the section would scale the rects). A strip with no size is not laid out yet (`EMPTY_GEOMETRY`). On a re-measure the visitor's place is kept (`remapPosition`); in steps mode the centred photo is centred again.
+Measuring reads offsetLeft / offsetWidth / clientWidth, not getBoundingClientRect (an entrance animation that scales the section would scale the rects). A strip with no size is not laid out yet (`EMPTY_GEOMETRY`). On a re-measure the visitor's place is kept (`remapPosition`), and a strip resting on a photo keeps that photo centred.
+
+A slide in flight carries a `retarget` rule: when the strip is re-measured before it lands (a resize, a photo removed), the slide ends at once at its target worked out again for the new layout. Never assume that target is a centred photo: a focused first photo is shown from the start of the strip (target index -1), and the photo may no longer exist. With no valid target the strip keeps its remapped place.
 
 The real photos are the first `count` `[data-carousel-index]` children of the track and the copies follow them. Nothing else may be rendered before them inside the track.
+
+A drag belongs to the pointer that started it: `onPointerDown` ignores other pointers while a drag is active. A second finger that took the drag over would leave `dragging` true for good (its own lift ends nothing), and the automatic movement would never come back. `onLostPointerCapture` ends the drag as well.
+
+`focused` is decided again on EVERY focus event inside the strip, not only set on keyboard focus: a mouse click that moves focus from a tabbed-to photo to an arrow never blurs out of the strip, so only the new focus event can lift the hold.
 
 Drag: a press becomes a drag after 8 px of mostly horizontal travel and then follows the pointer exactly; the click that ends a drag is swallowed in the capture phase for 400 ms of event time. `touch-action: pan-y` on the viewport (set by the section) keeps vertical page scrolling native.
 

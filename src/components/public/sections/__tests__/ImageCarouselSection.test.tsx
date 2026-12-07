@@ -8,6 +8,8 @@ const GAP = 20;
 const VIEWPORT = 500;
 const PITCH = SLIDE + GAP;
 const CYCLE = 4 * PITCH;
+/** The strip's width as the fake layout reports it; a test may change it (a resize). */
+let stripWidth = VIEWPORT;
 /** Where the strip rests with photo `i` in the middle. */
 const centred = (i: number) => i * PITCH + SLIDE / 2 - VIEWPORT / 2;
 
@@ -64,6 +66,7 @@ const copies = () =>
   [...screen.getByTestId("image-carousel-track").children].filter((el) => el.getAttribute("data-carousel-clone") === "true");
 
 beforeEach(() => {
+  stripWidth = VIEWPORT;
   vi.useFakeTimers();
   setReducedMotion(false);
   setTabHidden(false);
@@ -75,7 +78,7 @@ beforeEach(() => {
     return Array.from(this.parentElement?.children ?? []).indexOf(this) * PITCH;
   });
   vi.spyOn(Element.prototype, "clientWidth", "get").mockImplementation(function (this: Element) {
-    return this.getAttribute("data-testid") === "image-carousel-viewport" ? VIEWPORT : 0;
+    return this.getAttribute("data-testid") === "image-carousel-viewport" ? stripWidth : 0;
   });
 });
 
@@ -149,6 +152,13 @@ describe("ImageCarouselSection: the strip", () => {
     expect(viewport().className).toContain("md:h-[var(--ic-h)]");
     expect(screen.getByTestId("image-carousel-track").style.gap).toBe("12px");
     expect(photos()[0]?.style.borderRadius).toBe("12px");
+  });
+
+  it("leaves the screen-width fallback while the strip has no width (a hidden container)", () => {
+    stripWidth = 0;
+    render(<ImageCarouselSection images={IMAGES} gap={GAP} />);
+    // "0px" here would clamp every photo to nothing until something measured again.
+    expect(viewport().style.getPropertyValue("--ic-vw")).toBe("");
   });
 
   it("keeps a photo no wider than the strip", () => {
@@ -384,6 +394,27 @@ describe("ImageCarouselSection: controls", () => {
     expect(travelled()).toBe(0);
   });
 
+  it("moves on again when a mouse click takes focus from a tabbed-to photo to an arrow", () => {
+    render(<ImageCarouselSection images={IMAGES} gap={GAP} />);
+    const third = photos()[2]?.querySelector("button");
+    if (!third) throw new Error("no photo button");
+    vi.spyOn(third, "matches").mockImplementation((selector: string) => selector === ":focus-visible");
+    fireEvent.focus(third);
+    wait(1000);
+    expect(travelled()).toBe(centred(2));
+
+    // The click moves focus inside the strip: no blur out of it ever happens.
+    const next = screen.getByRole("button", { name: "Next image" });
+    vi.spyOn(next, "matches").mockReturnValue(false);
+    fireEvent.blur(third, { relatedTarget: next });
+    fireEvent.focus(next, { relatedTarget: third });
+    fireEvent.click(next);
+    wait(1000);
+    expect(travelled()).toBe(centred(3));
+    wait(4000);
+    expect(travelled()).toBe(centred(0) + CYCLE);
+  });
+
   it("does not stop for a mouse click's focus", () => {
     render(<ImageCarouselSection images={IMAGES} gap={GAP} />);
     const next = screen.getByRole("button", { name: "Next image" });
@@ -400,6 +431,38 @@ describe("ImageCarouselSection: controls", () => {
     expect(control?.className).toContain("focus-visible:after:shadow-");
     expect(control?.className).toContain("after:absolute");
     expect(control?.className).not.toContain("focus-visible:ring-inset");
+  });
+
+  it("keeps a focused first photo in view when the strip is re-measured mid-slide", () => {
+    const { rerender } = render(<ImageCarouselSection images={IMAGES} gap={GAP} />);
+    wait(9000);
+    expect(travelled()).toBe(centred(2));
+    const first = photos()[0]?.querySelector("button");
+    if (!first) throw new Error("no photo button");
+    vi.spyOn(first, "matches").mockImplementation((selector: string) => selector === ":focus-visible");
+    fireEvent.focus(first);
+    wait(100);
+    // Mid-slide the window is resized. This slide is not heading for a centred photo:
+    // the first photo is shown from the start of the strip.
+    stripWidth = 600;
+    rerender(<ImageCarouselSection images={IMAGES} gap={GAP} height={500} />);
+    wait(1000);
+    expect(travelled()).toBe(0);
+  });
+
+  it("keeps its place when the photo it is sliding to is removed", () => {
+    const { rerender } = render(<ImageCarouselSection images={IMAGES} gap={GAP} autoplay={false} />);
+    const next = screen.getByRole("button", { name: "Next image" });
+    fireEvent.click(next);
+    wait(1000);
+    fireEvent.click(next);
+    wait(1000);
+    fireEvent.click(next);
+    wait(100);
+    // Sliding to the fourth photo, which now goes away with the third.
+    rerender(<ImageCarouselSection images={IMAGES.slice(0, 2)} gap={GAP} autoplay={false} />);
+    wait(1000);
+    expect(travelled()).toBe(0);
   });
 
   it("undoes the browser's own scroll of the clipped strip", () => {
@@ -533,6 +596,32 @@ describe("ImageCarouselSection: drag and swipe", () => {
     // gesture is not a swipe, and its own coordinates mean nothing.
     fireEvent.pointerCancel(viewport(), { pointerId: 1, pointerType: "touch", clientX: 0, clientY: 0 });
     wait(1000);
+    expect(travelled()).toBe(centred(1));
+  });
+
+  it("carries on after a second finger touched the strip during a drag", () => {
+    render(<ImageCarouselSection images={IMAGES} gap={GAP} />);
+    press(400);
+    moveTo(340);
+    expect(travelled()).toBe(60);
+    // A second finger lands and lifts without dragging; the first one then lifts.
+    fireEvent.pointerDown(viewport(), { pointerId: 2, pointerType: "touch", button: 0, clientX: 200, clientY: 100 });
+    fireEvent.pointerUp(viewport(), { pointerId: 2, pointerType: "touch", clientX: 200, clientY: 100 });
+    release(340);
+    wait(1000);
+    // The drag ended with its own finger: it settled on the next photo…
+    expect(travelled()).toBe(centred(1));
+    // …and the automatic movement is not held any more.
+    wait(4000);
+    expect(travelled()).toBe(centred(2));
+  });
+
+  it("ends a drag whose pointer capture was lost", () => {
+    render(<ImageCarouselSection images={IMAGES} gap={GAP} />);
+    press(400);
+    moveTo(340);
+    fireEvent.lostPointerCapture(viewport(), { pointerId: 1, pointerType: "touch" });
+    wait(5000);
     expect(travelled()).toBe(centred(1));
   });
 

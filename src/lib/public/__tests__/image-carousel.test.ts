@@ -233,6 +233,11 @@ describe("revealPosition", () => {
     expect(target).toEqual({ position: 0, index: -1 });
   });
 
+  it("has no answer for a photo the strip does not have", () => {
+    expect(revealPosition(STRIP, -1, 0)).toBeUndefined();
+    expect(revealPosition(STRIP, 5, 0)).toBeUndefined();
+  });
+
   it("stays in the turn of the loop the strip is on", () => {
     const target = revealPosition(STRIP, 0, 3 * CYCLE + 40);
     expect(target?.position).toBe(3 * CYCLE);

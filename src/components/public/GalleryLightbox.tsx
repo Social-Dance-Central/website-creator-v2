@@ -15,7 +15,7 @@
  * "Save image as" give the full-resolution file.
  */
 
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, type Dispatch, type SetStateAction } from "react";
 import { Dialog } from "@base-ui/react/dialog";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -31,8 +31,11 @@ interface GalleryLightboxProps {
   images: GalleryImage[];
   /** Index (into `images`) of the open image; `null` = closed. */
   index: number | null;
-  /** Called with the next index to show, or `null` to close. */
-  onIndexChange: (index: number | null) => void;
+  /**
+   * The owner's state setter for the open index: called with `null` to close, and with an
+   * UPDATER to step, so a step always starts from the latest index (see `step`).
+   */
+  onIndexChange: Dispatch<SetStateAction<number | null>>;
 }
 
 export function GalleryLightbox({ images, index, onIndexChange }: GalleryLightboxProps) {
@@ -42,12 +45,15 @@ export function GalleryLightbox({ images, index, onIndexChange }: GalleryLightbo
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const count = images.length;
 
+  // A step is relative to the index React holds NOW, not to the one this render saw: two
+  // arrow keys handled before the next render must move two images, and a step that
+  // arrives after a close must not reopen the viewer.
   const step = useCallback(
     (offset: number) => {
-      if (index === null || count === 0) return;
-      onIndexChange((index + offset + count) % count);
+      if (count === 0) return;
+      onIndexChange((open) => (open === null ? null : (open + offset + count) % count));
     },
-    [index, count, onIndexChange],
+    [count, onIndexChange],
   );
 
   // Warm the neighbours so previous / next show at once.

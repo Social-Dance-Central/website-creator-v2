@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/ImageCarouselSection.tsx",
   "purpose": "Render the Image carousel section: a looping strip of photos that steps or glides sideways; each photo is a link or opens the full-screen viewer.",
   "confidence": "verified",
-  "reviewed_hash": "452ab9985b2e",
+  "reviewed_hash": "9fa8e9b16746",
   "symbols": {
     "CarouselSlide": {
       "purpose": "One photo of the strip (real or copy): a link when the photo has one, else a button that opens the viewer.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/ImageCarouselSection.tsx" language="tsx" blast_radius="medium" current_hash="452ab9985b2e" review_status="verified">
+<file_context path="src/components/public/sections/ImageCarouselSection.tsx" language="tsx" blast_radius="medium" current_hash="9fa8e9b16746" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -87,7 +87,7 @@ Content keys (all optional, prefix `carousel`): `carouselImages` (a gallery imag
 
 Prerender-safe: the first render is the photos flush left with `initialCloneCount` copies and no transform. Measuring, the `--ic-vw` width and the loaded-shape reads all happen in effects. The prerender test hydrates the prerendered markup and fails on a mismatch.
 
-Heights are CSS variables (`--ic-h` from the md breakpoint, `--ic-h-m` on phones) capped by `max-height: calc(100svh - var(--nav-offset))`, so a poster is never taller than the screen under the navbar. A photo is never wider than the strip (`max-width: var(--ic-vw, 100vw)`); a whole-fit photo that hits that cap is letterboxed by `object-contain`.
+Heights are CSS variables (`--ic-h` from the md breakpoint, `--ic-h-m` on phones) capped by `max-height: calc(100svh - var(--nav-offset))`, so a poster is never taller than the screen under the navbar. A photo is never wider than the strip (`max-width: var(--ic-vw, 100vw)`); a whole-fit photo that hits that cap is letterboxed by `object-contain`. `--ic-vw` is only set while the strip has a width: at 0 (a hidden container) it is removed, so the `100vw` fallback applies instead of clamping every photo to nothing.
 
 Whole fit reserves each photo's shape from its stored `width` / `height`. A photo without them starts at `CAROUSEL_FALLBACK_RATIO` and takes its real shape once loaded: through `onLoad`, and through a scan of already-complete images after mount, because an image that finished loading before hydration never fires `onLoad`.
 

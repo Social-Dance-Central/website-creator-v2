@@ -6,7 +6,7 @@
   "path": "src/lib/public/image-carousel.ts",
   "purpose": "Hold the Image carousel's pure half: settings defaults, limits and validation, the photo list, and the strip geometry the motion hook steps over.",
   "confidence": "verified",
-  "reviewed_hash": "08352777039a",
+  "reviewed_hash": "05e0b8772af8",
   "symbols": {
     "clampNumber": {
       "purpose": "Clamp a stored number to a slider range; anything that is not a finite number falls back to the default.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/image-carousel.ts" language="ts" blast_radius="medium" current_hash="08352777039a" review_status="verified">
+<file_context path="src/lib/public/image-carousel.ts" language="ts" blast_radius="medium" current_hash="05e0b8772af8" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -70,6 +70,7 @@
 - <- src/components/public/sections/ImageCarouselSection.tsx::CarouselSlide (calls, medium)
 - <- src/components/public/sections/ImageCarouselSection.tsx::CarouselStrip (calls, medium)
 - <- src/components/public/sections/ImageCarouselSection.tsx::ImageCarouselSection (calls, medium)
+- <- src/hooks/public/use-carousel-motion.ts::centreAgain (calls, medium)
 - <- src/hooks/public/use-carousel-motion.ts::useCarouselMotion (calls, medium)
 - <- src/components/editor/section-editors/ImageCarouselEditor.tsx (imports, medium)
 - <- src/components/public/sections/ImageCarouselSection.tsx (imports, medium)

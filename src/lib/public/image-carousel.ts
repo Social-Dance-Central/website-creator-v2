@@ -280,7 +280,7 @@ export function nearestTarget(geometry: CarouselGeometry, position: number): Car
  * shown without being centred.
  */
 export function revealPosition(geometry: CarouselGeometry, index: number, near: number): CarouselTarget | undefined {
-  if (!hasGeometry(geometry)) return undefined;
+  if (!hasGeometry(geometry) || index < 0 || index >= geometry.offsets.length) return undefined;
   const centred = centredBase(geometry, index);
   const base = Math.max(0, centred);
   return {

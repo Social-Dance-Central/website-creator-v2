@@ -89,11 +89,25 @@ interface Engine {
   geometry: CarouselGeometry;
   /** Photo the last step centred; -1 while the strip is not on a centred photo. */
   centred: number;
-  /** The step in flight: its animation frame, the photo it centres and where it is heading. */
-  tween: { raf: number; index: number; to: number } | null;
+  /**
+   * The slide in flight: its animation frame, the photo it centres (-1 = none), where it
+   * is heading, and how to work that target out again if the strip is re-measured meanwhile.
+   */
+  tween: { raf: number; index: number; to: number; retarget: Retarget } | null;
   drag: DragState | null;
   /** Event time until which clicks are swallowed. */
   ignoreClicksUntil: number;
+}
+
+/** A slide's target in a re-measured strip; `undefined` when it no longer exists there. */
+type Retarget = (geometry: CarouselGeometry, near: number) => CarouselTarget | undefined;
+
+/** The usual target: the same photo centred again, as long as the strip still has it. */
+function centreAgain(index: number): Retarget {
+  return (geometry, near) =>
+    index >= 0 && index < geometry.offsets.length
+      ? { position: centredPosition(geometry, index, near), index }
+      : undefined;
 }
 
 function sameGeometry(a: CarouselGeometry, b: CarouselGeometry): boolean {
@@ -125,10 +139,10 @@ export function useCarouselMotion({
     ignoreClicksUntil: 0,
   });
   // Read by the measuring / pointer code, which must not be re-created on every setting change.
-  const liveRef = useRef({ count, movement, gap });
+  const liveRef = useRef({ count, gap });
   useLayoutEffect(() => {
-    liveRef.current = { count, movement, gap };
-  }, [count, movement, gap]);
+    liveRef.current = { count, gap };
+  }, [count, gap]);
 
   const [cloneCount, setCloneCount] = useState(() => initialCloneCount(count));
   const [hovered, setHovered] = useState(false);
@@ -162,8 +176,12 @@ export function useCarouselMotion({
     engine.tween = null;
   }, [viewOf]);
 
-  /** Slide to `target` over `duration` ms (at once with reduced motion). */
-  const tweenTo = useCallback((target: CarouselTarget | undefined, duration: number) => {
+  /**
+   * Slide to `target` over `duration` ms (at once with reduced motion). `retarget` says
+   * where the slide should end if the strip is re-measured before it gets there (default:
+   * the same photo, centred).
+   */
+  const tweenTo = useCallback((target: CarouselTarget | undefined, duration: number, retarget?: Retarget) => {
     if (!target) return;
     const engine = engineRef.current;
     const view = viewOf();
@@ -181,7 +199,7 @@ export function useCarouselMotion({
       return;
     }
     let start = 0;
-    const tween = { raf: 0, index: target.index, to };
+    const tween = { raf: 0, index: target.index, to, retarget: retarget ?? centreAgain(target.index) };
     const frame = (now: number) => {
       // Stopped (a drag began, the section unmounted) between two frames.
       if (engine.tween !== tween) return;
@@ -227,15 +245,19 @@ export function useCarouselMotion({
 
     const kept = remapPosition(previous, next, engine.position);
     if (engine.tween) {
-      // A step in flight lands on its photo at once, in the new layout.
-      const index = engine.tween.index;
+      // A slide in flight lands at once where it was heading, worked out again for the
+      // new layout. Its target may be gone (the photo was removed) or may not be a
+      // centred photo at all (a focused first photo is shown from the start of the
+      // strip): then the strip just keeps its place.
+      const landing = engine.tween.retarget(next, kept);
       stopTween();
-      engine.position = centredPosition(next, index, kept);
-      engine.centred = index;
+      engine.position = landing ? landing.position : kept;
+      engine.centred = landing ? landing.index : -1;
     } else if (engine.drag?.active) {
       engine.drag.startPosition += kept - engine.position;
       engine.position = kept;
-    } else if (live.movement === "steps" && engine.centred >= 0 && engine.centred < next.offsets.length) {
+    } else if (engine.centred >= 0 && engine.centred < next.offsets.length) {
+      // Resting on a photo (after a step, an arrow, a focus): keep that photo centred.
       engine.position = centredPosition(next, engine.centred, kept);
     } else {
       engine.position = kept;
@@ -351,6 +373,10 @@ export function useCarouselMotion({
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
     if (count < 2) return;
     if (e.pointerType === "mouse" && e.button !== 0) return;
+    // A drag in progress belongs to its own pointer. A second finger must not take it
+    // over: the first finger's lift would then end nothing, and the strip would stay
+    // "dragging" (autoplay held) for good.
+    if (engineRef.current.drag?.active) return;
     engineRef.current.drag = {
       pointerId: e.pointerId,
       startX: e.clientX,
@@ -417,6 +443,8 @@ export function useCarouselMotion({
   };
   const onPointerUp = (e: PointerEvent<HTMLDivElement>) => { endDrag(e, false); };
   const onPointerCancel = (e: PointerEvent<HTMLDivElement>) => { endDrag(e, true); };
+  /** The capture went away without an up or a cancel: the drag is over all the same. */
+  const onLostPointerCapture = (e: PointerEvent<HTMLDivElement>) => { endDrag(e, true); };
 
   /** The click that ends a drag must not open a photo or follow its link. */
   const onClickCapture = (e: MouseEvent<HTMLDivElement>) => {
@@ -450,15 +478,22 @@ export function useCarouselMotion({
   };
 
   const onFocus = (e: FocusEvent<HTMLDivElement>) => {
-    if (!isKeyboardFocus(e.target)) return;
-    setFocused(true);
+    // Every focus change inside decides the hold again: focus that a mouse click moved
+    // (from a tabbed-to photo to an arrow) must lift the hold the keyboard focus set.
+    const keyboard = isKeyboardFocus(e.target);
+    setFocused(keyboard);
+    if (!keyboard) return;
     // Tabbed onto a photo: bring that photo (the real one, not a copy) into view.
     const slide = e.target.closest<HTMLElement>("[data-carousel-index]");
     if (!slide || slide.dataset.carouselClone === "true") return;
     const index = Number(slide.dataset.carouselIndex);
     const engine = engineRef.current;
     if (!Number.isInteger(index) || index < 0 || index >= engine.geometry.offsets.length) return;
-    tweenTo(revealPosition(engine.geometry, index, engine.position), stepMs * 0.5);
+    tweenTo(
+      revealPosition(engine.geometry, index, engine.position),
+      stepMs * 0.5,
+      (geometry, near) => revealPosition(geometry, index, near),
+    );
   };
   const onBlur = (e: FocusEvent<HTMLDivElement>) => {
     if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false);
@@ -479,6 +514,7 @@ export function useCarouselMotion({
       onPointerMove,
       onPointerUp,
       onPointerCancel,
+      onLostPointerCapture,
       onClickCapture,
       onScroll,
       onDragStart,

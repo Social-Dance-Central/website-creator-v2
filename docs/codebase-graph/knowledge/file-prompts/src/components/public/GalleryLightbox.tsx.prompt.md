@@ -6,10 +6,10 @@
   "path": "src/components/public/GalleryLightbox.tsx",
   "purpose": "Show one gallery image full screen in a modal dialog with previous / next, a counter, caption and description; shared by Gallery and Image carousel.",
   "confidence": "verified",
-  "reviewed_hash": "ea810f05bbc3",
+  "reviewed_hash": "0b2ad21af835",
   "symbols": {
     "GalleryLightbox": {
-      "purpose": "Controlled viewer: `index` (null = closed) into `images`, `onIndexChange` to move or close; keys, swipe and neighbour preloading inside.",
+      "purpose": "Controlled viewer: `index` (null = closed) into `images`; `onIndexChange` is the owner's state setter (null closes, an updater steps); keys, swipe and neighbour preloading inside.",
       "confidence": "verified"
     }
   },
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/GalleryLightbox.tsx" language="tsx" blast_radius="medium" current_hash="ea810f05bbc3" review_status="verified">
+<file_context path="src/components/public/GalleryLightbox.tsx" language="tsx" blast_radius="medium" current_hash="0b2ad21af835" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,7 +28,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] GalleryLightbox (exported) — Controlled viewer: `index` (null = closed) into `images`, `onIndexChange` to move or close; keys, swipe and neighbour preloading inside. [verified]
+- [fn] GalleryLightbox (exported) — Controlled viewer: `index` (null = closed) into `images`; `onIndexChange` is the owner's state setter (null closes, an updater steps); keys, swipe and neighbour preloading inside. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -85,16 +85,18 @@ The counter comes from ui-strings `chromeGalleryCounter`; a missing alt falls ba
 <!-- SEMANTIC:BEGIN danger-zones -->
 Controlled: the parent owns the open index, so two viewers never fight over one state.
 
+A step must go through an UPDATER (`onIndexChange((open) => ...)`), never be computed from the `index` this render saw: two arrow keys handled before React re-renders would then move one image instead of two, and a step that arrives after a close would reopen the viewer. That is why `onIndexChange` is typed as a state setter. `GalleryLightbox.test.tsx` covers both cases.
+
 `data-gallery-lightbox` and the aria-labels are what the gallery's viewer tests query.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-No direct test imports detected; transitive coverage is not measured here.
+- src/components/public/__tests__/GalleryLightbox.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-Exercised through both sections: `npx vitest run src/components/public/sections/__tests__/EnhancedGallerySection.lightbox-dialog.test.tsx src/components/public/sections/__tests__/ImageCarouselSection.test.tsx`.
+`npx vitest run src/components/public/__tests__/GalleryLightbox.test.tsx`; also exercised through both sections (`src/components/public/sections/__tests__/EnhancedGallerySection.lightbox-dialog.test.tsx`, `src/components/public/sections/__tests__/ImageCarouselSection.test.tsx`).
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

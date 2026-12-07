@@ -291,7 +291,11 @@ function CarouselStrip({ images, settings, lang, sections, bleed }: CarouselStri
     if (!viewport) return;
     const view = (viewport.ownerDocument.defaultView ?? window) as Window & { ResizeObserver?: typeof ResizeObserver };
     const update = () => {
-      viewport.style.setProperty("--ic-vw", `${String(viewport.clientWidth)}px`);
+      const width = viewport.clientWidth;
+      // No width yet (the section sits in a hidden container): leave the screen-width
+      // fallback in place rather than clamping every photo to 0 px.
+      if (width > 0) viewport.style.setProperty("--ic-vw", `${String(width)}px`);
+      else viewport.style.removeProperty("--ic-vw");
     };
     update();
     if (typeof view.ResizeObserver !== "function") return;
