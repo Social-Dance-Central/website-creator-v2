@@ -82,7 +82,7 @@
 - <- src/components/editor/section-editors/AboutEditor.tsx::AboutEditor (calls, medium)
 - <- src/components/editor/section-editors/AppHighlightEditor.tsx::AppHighlightEditor (calls, medium)
 - <- src/components/editor/section-editors/AttributesEditor.tsx::AttributesEditor (calls, medium)
-- …and 113 more — query the graph parts for the full list
+- …and 115 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

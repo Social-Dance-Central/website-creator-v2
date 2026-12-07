@@ -116,6 +116,7 @@ Successful uploads must not be repeated during failed-file retry. A 200-item API
 <!-- AUTO:BEGIN test-files -->
 - src/components/editor/section-editors/__tests__/DownloadsEditor.test.tsx
 - src/components/editor/section-editors/__tests__/GalleryUploadTile.test.tsx
+- src/components/editor/section-editors/__tests__/ImageCarouselEditor.test.tsx
 - src/components/editor/shared/__tests__/ImageUpload.test.tsx
 - src/components/editor/shared/__tests__/RichTextEditor.test.tsx
 - src/components/editor/shared/__tests__/VideoUpload.test.tsx

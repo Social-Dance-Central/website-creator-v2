@@ -16,6 +16,7 @@ exports[`SSG prerender: full kitchen-sink page + child page > renders a stable s
   "sec-highlights",
   "sec-html_block",
   "sec-image",
+  "sec-image_carousel",
   "sec-info",
   "sec-links",
   "sec-location",

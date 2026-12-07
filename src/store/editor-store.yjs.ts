@@ -28,7 +28,7 @@ import type { StoreApi } from "zustand/vanilla";
 
 import type { Section, SectionType } from "@/types";
 import { MAX_HISTORY } from "@/constants/limits";
-import { DEFAULT_SECTION_LABELS, DEFAULT_SECTION_LAYOUT } from "@/constants/defaults";
+import { DEFAULT_SECTION_LABELS, DEFAULT_SECTION_LAYOUT, NEW_IMAGE_CAROUSEL_ENVELOPE } from "@/constants/defaults";
 import { SECTION_TYPE } from "@/constants/section-types";
 import { initialHighlightContent } from "@/lib/public/app-highlight";
 import { isLayoutAllowed, getDefaultLayout } from "@/lib/section-layout-matrix";
@@ -369,9 +369,13 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
         const page = get().page;
         if (!page) return;
         // A new Highlight section takes over the logo Schedule → Teams set under the points.
+        // A new Image carousel starts edge to edge with its title hidden, unless the
+        // caller chose a layout.
         const initial = type === SECTION_TYPE.APP_HIGHLIGHT && !overrides?.content
           ? { ...overrides, content: initialHighlightContent(page.sections ?? []) }
-          : overrides;
+          : type === SECTION_TYPE.IMAGE_CAROUSEL && overrides?.layout === undefined
+            ? { ...NEW_IMAGE_CAROUSEL_ENVELOPE, ...overrides }
+            : overrides;
         doc.transact(() => {
           // Placement is LOGICAL via sort_order (physical position is irrelevant
           // — the materializer orders by sort_order). Slot right after the target.

@@ -38,7 +38,9 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/hero/HeroCarousel.tsx::HeroCarousel (calls, medium)
+- <- src/hooks/public/use-carousel-motion.ts::useCarouselMotion (calls, medium)
 - <- src/components/public/hero/HeroCarousel.tsx (imports, medium)
+- <- src/hooks/public/use-carousel-motion.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -62,7 +64,7 @@ Browser-only reads: call both from effects and event handlers, never during rend
 <!-- SEMANTIC:BEGIN danger-zones -->
 A browser without `:focus-visible` makes `matches` throw: the catch returns `true` on purpose (stop moving rather than keep moving under a keyboard user).
 
-Used by the hero carousel: changing either answer changes when it pauses.
+Used by the hero carousel and by the Image carousel's motion hook: changing either answer changes when both carousels pause.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

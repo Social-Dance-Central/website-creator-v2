@@ -152,14 +152,17 @@ export function sectionTypeSummary(section: Section): string {
  * Collapsed-state summary for a section's Content group. Reports the first
  * populated collection in the section's `content` bag (e.g. "6 images",
  * "3 cards"), falling back to the section's type label when there's no array to
- * count. Pure: derived only from `section.content`, never stored.
+ * count. The collection's key is shown as words: `pricing_tiers` → "pricing tiers",
+ * `carouselImages` → "carousel images". Pure: derived only from `section.content`,
+ * never stored.
  */
 export function sectionContentSummary(section: Section): string {
   const content = section.content as Record<string, unknown> | null | undefined;
   if (content && typeof content === "object") {
     for (const [key, value] of Object.entries(content)) {
       if (Array.isArray(value) && value.length > 0) {
-        return `${value.length.toString()} ${key.replace(/_/g, " ")}`;
+        const words = key.replace(/_/g, " ").replace(/([a-z0-9])([A-Z])/g, "$1 $2").toLowerCase();
+        return `${value.length.toString()} ${words}`;
       }
     }
   }

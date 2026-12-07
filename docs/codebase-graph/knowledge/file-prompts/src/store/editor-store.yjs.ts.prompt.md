@@ -6,7 +6,7 @@
   "path": "src/store/editor-store.yjs.ts",
   "purpose": "Y.Doc-backed editor store with stable CRDT mutations, lifecycle-safe provider generations, durable offline recovery, undo, sync health, and presence.",
   "confidence": "verified",
-  "reviewed_hash": "1dddb44d31b4",
+  "reviewed_hash": "3ccfa5e76176",
   "symbols": {
     "authorityEpoch": {
       "purpose": "Read and validate the current collaboration authority generation carried inside a Y.Doc.",
@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/editor-store.yjs.ts" language="ts" blast_radius="medium" current_hash="1dddb44d31b4" review_status="verified">
+<file_context path="src/store/editor-store.yjs.ts" language="ts" blast_radius="medium" current_hash="3ccfa5e76176" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -125,6 +125,7 @@ The editor's only store. A Y.Doc is authoritative for the edited page; a plain Z
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- `addSection` seeds two section types: a new Highlight takes the schedule's competition logo (`initialHighlightContent`), and a new Image carousel starts with `NEW_IMAGE_CAROUSEL_ENVELOPE` (full width, no inset, title hidden) unless the caller's overrides already choose a layout.
 - Every mutating action wraps its Y.Doc mutations in exactly ONE `doc.transact(..., LOCAL_ORIGIN)`; non-doc fields (`loadDiagnostics`) are plain `set()` writes, out of undo scope.
 - `setPage` hydrates under `HYDRATE_ORIGIN`, which the `Y.UndoManager` does not track, so loading a page is never itself an undo step (`setPage` also clears the manager's stacks). `commitLocalEdit` (called after every LOCAL edit) stops undo capturing, caps `undoManager.undoStack` at `MAX_HISTORY`, and resyncs the `.temporal` façade.
 - `setPage` runs the same dependency-free `normalizePageForYDoc` (via the typed wrapper src/lib/editor/yjs/page-normalization.ts) that the server's first hydration runs before writing into the document; legacy anchors, item IDs, and quarantine therefore have one shared implementation.

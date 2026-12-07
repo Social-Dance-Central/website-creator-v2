@@ -576,6 +576,41 @@ export const ticketStoreContentSchema = z.object({
   ticket_email_banner_image: z.string().optional(),
 }).loose();
 
+/** One photo of an Image carousel: a gallery image plus an optional link (as on the Image section). */
+export const carouselImageSchema = galleryImageSchema.extend({
+  /** "url" | "whatsapp" | "scroll-to-section"; unset = no link (the photo opens larger). */
+  linkType: z.string().optional(),
+  linkTarget: z.string().optional(),
+}).loose();
+
+/**
+ * Image carousel: a strip of photos that moves sideways. Every setting is optional; an
+ * absent one renders with `CAROUSEL_DEFAULTS` (`src/lib/public/image-carousel.ts`), and
+ * the numbers are clamped to `CAROUSEL_LIMITS` when read.
+ */
+export const imageCarouselContentSchema = z.object({
+  carouselImages: z.array(carouselImageSchema).optional(),
+  /** "steps" = one photo at a time; "continuous" = a constant glide. */
+  carouselMovement: z.enum(["steps", "continuous"]).optional(),
+  /** "whole" = each photo whole at one shared height; "tiles" = equal cropped tiles. */
+  carouselImageFit: z.enum(["whole", "tiles"]).optional(),
+  /** Tile shape when `carouselImageFit` is "tiles". */
+  carouselTileShape: z.enum(["portrait", "square", "landscape"]).optional(),
+  /** Seconds per photo. */
+  carouselInterval: z.number().optional(),
+  /** Which way the photos travel. */
+  carouselDirection: z.enum(["left", "right"]).optional(),
+  /** Strip height in px on desktop / on phones. */
+  carouselHeight: z.number().optional(),
+  carouselHeightMobile: z.number().optional(),
+  /** Space between photos in px. */
+  carouselGap: z.number().optional(),
+  carouselRoundness: z.enum(["none", "sm", "md", "lg"]).optional(),
+  carouselShowArrows: z.boolean().optional(),
+  carouselAutoplay: z.boolean().optional(),
+  carouselPauseOnHover: z.boolean().optional(),
+}).loose();
+
 // section-scaffold:content-schema
 /**
  * "empty" = the deliberate blank/spacer section type (see EMPTY in
@@ -689,6 +724,7 @@ export const sectionContentSchemaMap: Record<SectionTypeValue, z.ZodType> = {
   poll: pollContentSchema,
   survey: surveyContentSchema,
   ticket_store: ticketStoreContentSchema,
+  image_carousel: imageCarouselContentSchema,
   // section-scaffold:content-map
   empty: emptyContentSchema,
   metadata: metadataContentSchema,

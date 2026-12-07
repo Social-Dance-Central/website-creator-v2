@@ -1,8 +1,8 @@
 /**
  * @file GalleryLightbox.tsx
- * @description The Gallery section's full-screen image viewer, in its own component so
- * that other sections can open the same one: one image at a time with previous / next, a
- * counter, the caption and the optional description.
+ * @description The full-screen image viewer shared by the Gallery and Image carousel
+ * sections: one image at a time with previous / next, a counter, the caption and the
+ * optional description.
  *
  * It is a modal Base UI dialog (focus moved in, trapped and restored, the page behind
  * inert) on the app layer scale, portalled into the page's themed root in the preview

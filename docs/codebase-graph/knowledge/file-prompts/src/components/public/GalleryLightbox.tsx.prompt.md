@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/components/public/GalleryLightbox.tsx",
-  "purpose": "Show one gallery image full screen in a modal dialog with previous / next, a counter, caption and description; its own component so sections can share it.",
+  "purpose": "Show one gallery image full screen in a modal dialog with previous / next, a counter, caption and description; shared by Gallery and Image carousel.",
   "confidence": "verified",
   "reviewed_hash": "ea810f05bbc3",
   "symbols": {
@@ -56,7 +56,9 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/sections/EnhancedGallerySection.tsx::EnhancedGallerySection (calls, medium)
+- <- src/components/public/sections/ImageCarouselSection.tsx::CarouselStrip (calls, medium)
 - <- src/components/public/sections/EnhancedGallerySection.tsx (imports, medium)
+- <- src/components/public/sections/ImageCarouselSection.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -92,7 +94,7 @@ Controlled: the parent owns the open index, so two viewers never fight over one 
 No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-Exercised through the Gallery section: `npx vitest run src/components/public/sections/__tests__/EnhancedGallerySection.lightbox-dialog.test.tsx src/components/public/sections/__tests__/EnhancedGallerySection.test.tsx`.
+Exercised through both sections: `npx vitest run src/components/public/sections/__tests__/EnhancedGallerySection.lightbox-dialog.test.tsx src/components/public/sections/__tests__/ImageCarouselSection.test.tsx`.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

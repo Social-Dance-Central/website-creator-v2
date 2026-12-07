@@ -42,8 +42,10 @@
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/GalleryLightbox.tsx::GalleryLightbox (calls, medium)
 - <- src/components/public/sections/EnhancedGallerySection.tsx::EnhancedGallerySection (calls, medium)
+- <- src/lib/public/image-carousel.ts::toCarouselImages (calls, medium)
 - <- src/components/public/GalleryLightbox.tsx (imports, medium)
 - <- src/components/public/sections/EnhancedGallerySection.tsx (imports, medium)
+- <- src/lib/public/image-carousel.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

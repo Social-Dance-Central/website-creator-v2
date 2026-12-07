@@ -1,9 +1,9 @@
 /**
  * @file motion.ts
- * @description Two small checks every auto-moving public component needs (today the hero
- * carousel): does the visitor ask for less motion, and did focus arrive from the keyboard.
- * Browser-only reads, so call them from effects and event handlers, never during render
- * (the prerender has no `window`).
+ * @description Two small checks every auto-moving public component needs (the hero
+ * carousel, the Image carousel section): does the visitor ask for less motion, and did
+ * focus arrive from the keyboard. Browser-only reads, so call them from effects and
+ * event handlers, never during render (the prerender has no `window`).
  */
 
 /** True when the visitor's system asks for reduced motion. `view` = the window to ask (the preview iframe's in the editor). */

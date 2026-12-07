@@ -84,6 +84,24 @@ describe("editor-store.yjs", () => {
       expect((sched?.content as Record<string, unknown>).competition_logo).toBe("https://cdn.test/cup.png");
     });
 
+    it("starts a new Image carousel edge to edge with its title hidden", () => {
+      const store = createEditorStore();
+      store.getState().setPage(createTestPage(1));
+      store.getState().addSection("image_carousel");
+      const added = store.getState().page!.sections!.find((s) => s.type === "image_carousel");
+      expect(added).toMatchObject({ layout: "full-width", full_width_inset: "none", show_title: false, label: "Image carousel" });
+    });
+
+    it("keeps the layout the caller chose for a new Image carousel", () => {
+      const store = createEditorStore();
+      store.getState().setPage(createTestPage(1));
+      store.getState().addSection("image_carousel", undefined, { layout: "card" });
+      const added = store.getState().page!.sections!.find((s) => s.type === "image_carousel");
+      expect(added?.layout).toBe("card");
+      expect(added?.full_width_inset).toBeUndefined();
+      expect(added?.show_title).toBeUndefined();
+    });
+
     it("inserts section after a specific section", () => {
       const store = createEditorStore();
       store.getState().setPage(createTestPage(3));
