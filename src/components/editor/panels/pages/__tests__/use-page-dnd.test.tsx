@@ -19,6 +19,19 @@ function node(id: string, parent?: string): Section {
   return { id, type: "metadata", label: id, show: true, sort_order: 0, layout: "card", content: {}, navigation_mode: "page", page_slug: id, parent_section_id: parent } as Section;
 }
 
+/**
+ * What dnd-kit reports while the pointer is ON row `overId` of the other list: the collision is
+ * marked aimed (see `collisionDetection`) and carries that row's position.
+ */
+function aimedAt(active: string, overId: string, draggedTop = 0, overTop = 100) {
+  const rect = (top: number) => ({ top, height: 40 });
+  return {
+    active: { id: active, rect: { current: { translated: rect(draggedTop) } } },
+    over: { id: overId, rect: rect(overTop) },
+    collisions: [{ id: overId, data: { aimed: true, droppableContainer: { rect: { current: rect(overTop) } } } }],
+  };
+}
+
 /** A hidden page: it shows in the flat "Hidden pages" list, not in the tree. */
 function hiddenNode(id: string): Section {
   return { ...node(id), navigation_mode: "hidden", hidden_location: "page" } as Section;
@@ -78,7 +91,7 @@ describe("usePageDnd: live drag state", () => {
     store.getState().setPage({ id: "p", owner_id: "o", title: "T", sections: [...SECTIONS, hiddenNode("hidden")] } as Page);
     const { result } = renderHook(() => usePageDnd({ storeApi: store, visibleIds: ["a", "b", "c"], hiddenIds: ["hidden"], flatVisible: FLAT, leafIds: new Set() }));
     act(() => { result.current.handleDragStart(start("hidden")); });
-    act(() => { result.current.handleDragOver({ active: { id: "hidden", rect: { current: { translated: { top: 0, height: 40 } } } }, over: { id: "a", rect: { top: 100, height: 40 } } } as unknown as DragOverEvent); });
+    act(() => { result.current.handleDragOver(aimedAt("hidden", "a") as unknown as DragOverEvent); });
     expect(result.current.projected).toBeNull();
   });
 });
@@ -177,15 +190,14 @@ describe("usePageDnd: drop on the hidden-pages flat list", () => {
 describe("usePageDnd: drop on the other list changes the row's kind", () => {
   beforeEach(() => { vi.mocked(toast.message).mockClear(); });
 
-  // Rows are 40px tall. `draggedTop` is where the dragged row's top is when released over a row at `overTop`.
-  const rect = (top: number) => ({ top, height: 40 });
+  // Rows are 40px tall. The pointer is ON the row `overId` (an aimed collision); `draggedTop` is
+  // where the dragged row's top is while that row sits at `overTop`.
   const endAt = (active: string, overId: string, draggedTop = 0, overTop = 100) =>
-    ({ active: { id: active, rect: { current: { translated: rect(draggedTop) } } }, over: { id: overId, rect: rect(overTop) } }) as unknown as DragEndEvent;
+    aimedAt(active, overId, draggedTop, overTop) as unknown as DragEndEvent;
   const moveAt = (active: string, overId: string, draggedTop: number, overTop: number) =>
-    ({ delta: { x: 0, y: 0 }, active: { id: active, rect: { current: { translated: rect(draggedTop) } } }, over: { id: overId, rect: rect(overTop) } }) as unknown as DragMoveEvent;
-  /** The dragged row comes over `overId` (as dnd-kit reports it: with both rows' positions). */
+    ({ delta: { x: 0, y: 0 }, ...aimedAt(active, overId, draggedTop, overTop) }) as unknown as DragMoveEvent;
   const overAt = (active: string, overId: string, draggedTop = 0, overTop = 100) =>
-    ({ active: { id: active, rect: { current: { translated: rect(draggedTop) } } }, over: { id: overId, rect: rect(overTop) } }) as unknown as DragOverEvent;
+    aimedAt(active, overId, draggedTop, overTop) as unknown as DragOverEvent;
 
   /** Info with Venue nested under it, plus one hidden page with a section placed on it. */
   function site() {
@@ -266,12 +278,17 @@ describe("usePageDnd: drop on the other list changes the row's kind", () => {
     act(() => { hook.result.current.handleDragMove(moveAt("promo", "venue", 120, 100)); });
     expect(hook.result.current.listDrop).toMatchObject({ overId: "venue", after: true });
 
-    // Coming onto the next row and stopping there: the side is taken against that row at
-    // once, not kept from the row before (a move event still names the previous row).
-    act(() => { hook.result.current.handleDragOver(overAt("promo", "info", 90, 60)); });
+    // The row and the side come from the collision itself, so a move event that still
+    // names the previous row as `over` cannot leave the side of that previous row behind.
+    const stale = { ...moveAt("promo", "info", 90, 60), over: { id: "venue", rect: { top: 100, height: 40 } } } as unknown as DragMoveEvent;
+    act(() => { hook.result.current.handleDragMove(stale); });
     expect(hook.result.current.listDrop).toMatchObject({ overId: "info", after: true });
     act(() => { hook.result.current.handleDragOver(overAt("promo", "venue", 90, 100)); });
     expect(hook.result.current.listDrop).toMatchObject({ overId: "venue", after: false });
+
+    // The pointer leaves the other list: no kind change is on offer any more.
+    act(() => { hook.result.current.handleDragMove({ delta: { x: 0, y: 0 }, active: { id: "promo" }, over: { id: "venue" }, collisions: [{ id: "venue" }] } as unknown as DragMoveEvent); });
+    expect(hook.result.current.listDrop).toBeNull();
 
     act(() => { hook.result.current.handleDragOver(overAt("promo", PAGE_LIST_DROP_ID.tree)); });
     expect(hook.result.current.listDrop).toMatchObject({ list: "tree", overId: undefined, kind: "page" });
@@ -297,9 +314,27 @@ describe("usePageDnd: drop on the other list changes the row's kind", () => {
     act(() => { hook.result.current.handleDragOver(overAt("salsa", "promo")); });
     expect(hook.result.current.listDrop).toBeNull();
     act(() => { hook.result.current.handleDragEnd(endAt("salsa", "promo")); });
+    // On the list's title too: the drop is refused, not taken for a move inside the menu.
+    act(() => { hook.result.current.handleDragEnd(endAt("salsa", PAGE_LIST_DROP_ID.hidden)); });
 
     expect(store.getState().page?.sections).toEqual(before);
     expect(store.temporal.getState().pastStates).toHaveLength(0);
+  });
+
+  it("does nothing when the nearest row is in the other list but the pointer is not on it", () => {
+    const { hook, store } = site();
+    const before = store.getState().page?.sections;
+    // Let go below the lists, or out over the preview: dnd-kit still names the nearest row.
+    act(() => { hook.result.current.handleDragStart(start("info")); });
+    act(() => { hook.result.current.handleDragEnd(end("info", "promo")); });
+    act(() => { hook.result.current.handleDragStart(start("promo")); });
+    act(() => { hook.result.current.handleDragOver(over("venue")); });
+    expect(hook.result.current.listDrop).toBeNull();
+    act(() => { hook.result.current.handleDragEnd(end("promo", "venue")); });
+
+    expect(store.getState().page?.sections).toEqual(before);
+    expect(store.temporal.getState().pastStates).toHaveLength(0);
+    expect(hook.result.current.activeDragId).toBeNull();
   });
 });
 
@@ -309,7 +344,7 @@ describe("usePageDnd: a row dropped beside a row lands where that row is shown",
     const sections = [node("info"), node("venue", "info"), hiddenNode("promo")];
     const flat: FlatItem[] = [{ id: "venue", depth: 0, parentId: null }];
     const { hook, parentOf } = setup(sections, flat, [], ["promo"]);
-    const dropOn = { active: { id: "promo", rect: { current: { translated: { top: 0, height: 40 } } } }, over: { id: "venue", rect: { top: 100, height: 40 } } } as unknown as DragEndEvent;
+    const dropOn = aimedAt("promo", "venue") as unknown as DragEndEvent;
 
     act(() => { hook.result.current.handleDragStart(start("promo")); });
     act(() => { hook.result.current.handleDragOver(dropOn as unknown as DragOverEvent); });
@@ -347,7 +382,10 @@ describe("usePageDnd: which row a drag is over", () => {
     return { ...first, bottom: last.bottom, height: last.bottom - first.top };
   };
 
-  /** The row (or title) the drag of `activeId` is over. `clipped` rows are scrolled out of the sidebar. */
+  /**
+   * The row (or title) the drag of `activeId` is over, and whether the pointer is on it (`aimed`):
+   * only then may the drop change the page's kind. `clipped` rows are scrolled out of the sidebar.
+   */
   function overWhen(activeId: string, pointer: { x: number; y: number } | null, clipped: string[] = []) {
     const sections = [node("info"), node("venue"), hiddenNode("promo"), hiddenNode("old")];
     const flat: FlatItem[] = [{ id: "info", depth: 0, parentId: null }, { id: "venue", depth: 0, parentId: null }];
@@ -365,43 +403,44 @@ describe("usePageDnd: which row a drag is over", () => {
     const top = (pointer?.y ?? 20) - 20;
     const args = {
       active: { id: activeId },
-      collisionRect: { top, bottom: top + 40, left: (pointer?.x ?? 0), right: (pointer?.x ?? 0) + 300, width: 300, height: 40 },
+      collisionRect: { top, bottom: top + 40, left: 0, right: 300, width: 300, height: 40 },
       droppableRects: rects,
       droppableContainers: containers,
       pointerCoordinates: pointer,
     } as unknown as Parameters<CollisionDetection>[0];
-    return hook.result.current.collisionDetection(args)[0]?.id;
+    const first = hook.result.current.collisionDetection(args)[0];
+    return { id: first?.id, aimed: first?.data?.aimed === true };
   }
 
-  it("takes a row of the other list only while the pointer is on it", () => {
-    expect(overWhen("venue", { x: 150, y: 160 })).toBe("promo");
-    expect(overWhen("venue", { x: 150, y: 120 })).toBe(PAGE_LIST_DROP_ID.hidden);
+  it("marks a row of the other list as aimed only while the pointer is on it", () => {
+    expect(overWhen("venue", { x: 150, y: 160 })).toEqual({ id: "promo", aimed: true });
+    expect(overWhen("venue", { x: 150, y: 120 })).toEqual({ id: PAGE_LIST_DROP_ID.hidden, aimed: true });
     // The gap between two of its rows still counts, so the line does not flicker there.
-    expect(overWhen("venue", { x: 150, y: 187 })).toBe("promo");
+    expect(overWhen("venue", { x: 150, y: 187 })).toMatchObject({ aimed: true });
     // And the other way: a hidden page held over a row of the tree.
-    expect(overWhen("promo", { x: 150, y: 60 })).toBe("venue");
+    expect(overWhen("promo", { x: 150, y: 60 })).toEqual({ id: "venue", aimed: true });
   });
 
-  it("falls back to the row's own list when it is let go beside, above or below the other list", () => {
-    // Level with Promo but out over the preview: nothing of the other list is under the pointer.
-    expect(overWhen("venue", { x: 700, y: 160 })).toBe("venue");
-    // A few pixels under its last row, or over its title, is outside it: no tolerance at the edges.
-    expect(overWhen("venue", { x: 150, y: 231 })).toBe("venue");
-    expect(overWhen("venue", { x: 150, y: 97 })).toBe("venue");
-    expect(overWhen("venue", { x: 150, y: 400 })).toBe("venue");
-    // No pointer (a keyboard drag): never the other list.
-    expect(overWhen("venue", null)).toBe("info");
+  it("does not aim at the other list from beside, above or below it, however near", () => {
+    // Level with Promo but out over the preview: the nearest row is Promo, and that is all it is.
+    expect(overWhen("venue", { x: 700, y: 160 })).toEqual({ id: "promo", aimed: false });
+    // A few pixels under its last row, or over its title: no tolerance at the edges.
+    expect(overWhen("venue", { x: 150, y: 231 })).toEqual({ id: "old", aimed: false });
+    expect(overWhen("venue", { x: 150, y: 97 })).toMatchObject({ aimed: false });
+    expect(overWhen("venue", { x: 150, y: 400 })).toMatchObject({ aimed: false });
+    // No pointer (a keyboard drag): never aimed.
+    expect(overWhen("venue", null)).toMatchObject({ aimed: false });
   });
 
-  it("ignores a row of the other list that is scrolled out of the sidebar, even under the pointer", () => {
+  it("does not aim at a row that is scrolled out of the sidebar, even under the pointer", () => {
     // The tree has scrolled up behind the tabs: its rows keep their rectangles, but the browser
     // has the tabs there. A hidden page let go over them stays a hidden page.
-    expect(overWhen("promo", { x: 150, y: 60 }, ["info", "venue"])).toBe("promo");
-    expect(overWhen("promo", { x: 150, y: 41 }, ["info", "venue"])).toBe("promo");
+    expect(overWhen("promo", { x: 150, y: 60 }, ["info", "venue"])).toMatchObject({ aimed: false });
+    expect(overWhen("promo", { x: 150, y: 41 }, ["info", "venue"])).toMatchObject({ aimed: false });
   });
 
   it("still sorts inside its own list by nearness", () => {
-    expect(overWhen("venue", { x: 150, y: 10 })).toBe("info");
-    expect(overWhen("info", { x: 150, y: 70 })).toBe("venue");
+    expect(overWhen("venue", { x: 150, y: 10 })).toEqual({ id: "info", aimed: false });
+    expect(overWhen("info", { x: 150, y: 70 })).toEqual({ id: "venue", aimed: false });
   });
 });

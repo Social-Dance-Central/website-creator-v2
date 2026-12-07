@@ -5,8 +5,8 @@
  * re-parents + re-slots the nav-visible tree (or positionally reorders the flat
  * hidden-pages list). A row dropped on the OTHER list changes kind in the same
  * edit: a hidden page joins the menu as a sub-page, a row of the tree becomes a
- * hidden page (`planPageListDrop`). The other list only counts as a target while
- * the pointer is on it (`collisionDetection`).
+ * hidden page (`planPageListDrop`). That only happens when the pointer is on the
+ * other list (an "aimed" collision, see `collisionDetection`).
  */
 import { useState } from "react";
 import {
@@ -19,6 +19,7 @@ import {
   type DragStartEvent,
   type DragMoveEvent,
   type DragOverEvent,
+  type DroppableContainer,
 } from "@dnd-kit/core";
 import { computeDropOrder, getProjection, type FlatItem } from "@/lib/editor/page-tree";
 import { planPageListDrop, type PageList } from "@/lib/page-nodes";
@@ -35,11 +36,21 @@ export const PAGE_LIST_DROP_ID: Record<PageList, string> = {
   hidden: "__page-list-hidden__",
 };
 
-/** True when the dragged row's middle is below the middle of the row it is over. */
-function isBelowOverRow(event: DragMoveEvent | DragOverEvent | DragEndEvent): boolean {
+/** The row or title of the other list the pointer is on, and the side of it the dragged row is. */
+interface Aim {
+  id: string;
+  /** The dragged row's middle is below the middle of that row. */
+  below: boolean;
+}
+
+/** The aimed collision of a drag event (see `collisionDetection`), or null. */
+function aimOf(event: DragMoveEvent | DragOverEvent | DragEndEvent): Aim | null {
+  const collision = event.collisions?.[0];
+  if (collision?.data?.aimed !== true) return null;
   const dragged = event.active.rect.current.translated;
-  const over = event.over?.rect;
-  return !!dragged && !!over && dragged.top + dragged.height / 2 > over.top + over.height / 2;
+  const target = (collision.data.droppableContainer as DroppableContainer | undefined)?.rect.current;
+  const below = !!dragged && !!target && dragged.top + dragged.height / 2 > target.top + target.height / 2;
+  return { id: String(collision.id), below };
 }
 
 export function usePageDnd({
@@ -60,8 +71,8 @@ export function usePageDnd({
   const [activeDragId, setActiveDragId] = useState<string | null>(null);
   const [overDragId, setOverDragId] = useState<string | null>(null);
   const [dragOffsetX, setDragOffsetX] = useState(0);
-  // Over a row of the other list: whether the dragged row sits below its middle.
-  const [dropAfter, setDropAfter] = useState(false);
+  // The row or title of the other list the pointer is on, if any.
+  const [aim, setAim] = useState<Aim | null>(null);
   const projected =
     activeDragId && overDragId && visibleIds.includes(activeDragId)
       ? getProjection(flatVisible, activeDragId, overDragId, dragOffsetX, leafIds)
@@ -73,39 +84,42 @@ export function usePageDnd({
   const titleOf = (id: string) =>
     (Object.keys(PAGE_LIST_DROP_ID) as PageList[]).find((list) => PAGE_LIST_DROP_ID[list] === id);
 
-  // A row sorts by proximity inside its own list, as it always did. The OTHER list
-  // only counts while the pointer is on it: on one of its rows or its title, or in the
-  // gap between two of its rows. A drop there changes the page's kind, so it has to be
-  // aimed at, not just the nearest thing to wherever the row was let go. "On it" is
-  // what the browser has under the pointer, not the row's rectangle: a row scrolled
-  // out of the sidebar keeps its rectangle (over the tabs, say) but is not there.
+  // The nearest row wins, as it always did, with one addition: a collision is marked
+  // `aimed` when the pointer is ON the other list (one of its rows or its title, or
+  // the gap between two of its rows). Only an aimed collision may change a page's
+  // kind; a row of the other list that is merely the nearest thing to wherever the
+  // row was let go does nothing. "On it" is what the browser has under the pointer,
+  // not the row's rectangle: a row scrolled out of the sidebar keeps its rectangle
+  // (over the tabs, say) but is not there.
   const collisionDetection: CollisionDetection = (args) => {
     const from = listOf(String(args.active.id));
-    if (!from) return closestCenter(args);
     const pointer = args.pointerCoordinates;
-    const hit = pointer ? document.elementsFromPoint(pointer.x, pointer.y) : [];
-    const own: typeof args.droppableContainers = [];
-    const otherRows: typeof args.droppableContainers = [];
-    const under: typeof args.droppableContainers = [];
-    let inGap = false;
-    for (const container of args.droppableContainers) {
-      const id = String(container.id);
-      const title = titleOf(id);
-      const list = title ?? listOf(id);
-      const node = container.node.current;
-      // A row never sorts onto a title: its own list's title is no target at all.
-      if (list === from) { if (!title) own.push(container); }
-      else if (list && node) {
+    if (from && pointer) {
+      const hit = document.elementsFromPoint(pointer.x, pointer.y);
+      const otherRows: typeof args.droppableContainers = [];
+      const under: typeof args.droppableContainers = [];
+      let inGap = false;
+      for (const container of args.droppableContainers) {
+        const id = String(container.id);
+        const title = titleOf(id);
+        const list = title ?? listOf(id);
+        const node = container.node.current;
+        if (!list || list === from || !node) continue;
         if (!title) otherRows.push(container);
         if (hit.some((element) => node.contains(element))) under.push(container);
         // Between two rows the pointer is on the element that holds them.
         else if (!title && node.parentElement && hit.includes(node.parentElement)) inGap = true;
       }
+      const aimedAt = under.length > 0 ? under : inGap ? otherRows : [];
+      if (aimedAt.length > 0) {
+        return closestCenter({ ...args, droppableContainers: aimedAt })
+          .map((collision) => ({ ...collision, data: { ...collision.data, aimed: true } }));
+      }
     }
-    return closestCenter({ ...args, droppableContainers: under.length > 0 ? under : inGap ? otherRows : own });
+    return closestCenter(args);
   };
 
-  // The OTHER list's row (or title) a drag is over, and what dropping there does.
+  // The OTHER list's row (or title) with id `overId`, for the row `activeId`.
   const otherListTarget = (activeId: string | null, overId: string | null | undefined) => {
     const from = activeId ? listOf(activeId) : null;
     if (!from || !overId) return null;
@@ -123,21 +137,26 @@ export function usePageDnd({
     const drop = node ? planPageListDrop(node, target.list, sections, over) : null;
     return drop ? { sections, drop } : null;
   };
-  const listTarget = otherListTarget(activeDragId, overDragId);
-  const listPlan = activeDragId && listTarget ? planListDrop(activeDragId, listTarget, dropAfter) : null;
-  /** What releasing the row does while it is over the other list; null when it can't change kind. */
+  const listTarget = aim ? otherListTarget(activeDragId, aim.id) : null;
+  const listPlan = activeDragId && aim && listTarget ? planListDrop(activeDragId, listTarget, aim.below) : null;
+  /** What releasing the row does while the pointer is on the other list; null when it can't change kind. */
   const listDrop =
-    listTarget && listPlan
-      ? { ...listTarget, after: dropAfter, kind: listPlan.drop.kind, parentId: listPlan.drop.parentId }
+    aim && listTarget && listPlan
+      ? { ...listTarget, after: aim.below, kind: listPlan.drop.kind, parentId: listPlan.drop.parentId }
       : null;
 
   const sensors = useSensors(useSensor(PointerSensor, POINTER_SENSOR_OPTIONS));
 
+  // Keep the same object while nothing changed, so a pointer move alone re-renders nothing more.
+  const trackAim = (event: DragMoveEvent | DragOverEvent) => {
+    const next = aimOf(event);
+    setAim((current) => (current?.id === next?.id && current?.below === next?.below ? current : next));
+  };
   const resetDrag = () => {
     setActiveDragId(null);
     setOverDragId(null);
     setDragOffsetX(0);
-    setDropAfter(false);
+    setAim(null);
   };
   const handleDragStart = (event: DragStartEvent) => {
     setActiveDragId(event.active.id as string);
@@ -146,39 +165,39 @@ export function usePageDnd({
   };
   const handleDragMove = (event: DragMoveEvent) => {
     setDragOffsetX(event.delta.x);
-    if (otherListTarget(activeDragId, event.over?.id as string | undefined)) {
-      setDropAfter(isBelowOverRow(event));
-    }
+    trackAim(event);
   };
   const handleDragOver = (event: DragOverEvent) => {
+    trackAim(event);
     // Keep the last row we were over when the pointer strays into empty space (e.g.
     // dragging far right to nest) so the projected-depth preview doesn't reset.
     const id = event.over?.id as string | undefined;
-    if (!id) return;
-    setOverDragId(id);
-    // The side is measured against THIS row. A move event still names the row before
-    // it, so without this a pointer that stops right after crossing onto a row would
-    // keep the side it had on the previous one.
-    if (otherListTarget(activeDragId, id)) setDropAfter(isBelowOverRow(event));
+    if (id) setOverDragId(id);
   };
 
   // On drop: for the nav-visible tree, resolve the whole new tree (position + depth +
   // adoption) via computeDropOrder, then re-parent changed rows and re-slot the visible
   // ids into their new order (content + hidden rows keep their positions). Hidden pages
-  // are a flat list — positional reorder only. A drop on the other list changes the
-  // row's kind and places it there, as one edit.
+  // are a flat list — positional reorder only. A drop aimed at the other list changes
+  // the row's kind and places it there, as one edit.
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
     const activeId = active.id as string;
     const overId = over?.id as string | undefined;
-    const target = otherListTarget(activeId, overId);
-    if (target) {
-      const planned = planListDrop(activeId, target, isBelowOverRow(event));
+    const aimed = aimOf(event);
+    const target = aimed ? otherListTarget(activeId, aimed.id) : null;
+    if (aimed && target) {
+      const planned = planListDrop(activeId, target, aimed.below);
       resetDrag();
-      if (!planned) return; // this row can't change kind (a legacy submenu)
+      if (!planned) return; // this row can't change kind there (a legacy submenu, say)
       const { sections, drop } = planned;
       storeApi.getState().changePageNodeKind(activeId, drop.kind, { parentId: drop.parentId, after: drop.after });
       notifyPagesMovedUp(sections, drop.movedUpIds);
+      return;
+    }
+    // The nearest row is in the other list, but the pointer was not on it: nothing happens.
+    if (otherListTarget(activeId, overId)) {
+      resetDrag();
       return;
     }
     const isVisible = visibleIds.includes(activeId);

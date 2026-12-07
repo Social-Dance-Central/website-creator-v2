@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/pages/use-page-dnd.ts",
   "purpose": "Drag-and-drop state + handlers for PagesPanel's page-node tree, including a drop on the other list that changes the row's kind.",
   "confidence": "verified",
-  "reviewed_hash": "3bbcd6881b14",
+  "reviewed_hash": "7419ed4d12b1",
   "symbols": {
     "usePageDnd": {
       "purpose": "Hook: drag-and-drop state + handlers for PagesPanel's page-node tree: re-parent/reorder on drop, and a kind change when a row is dropped on the other list.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/pages/use-page-dnd.ts" language="ts" blast_radius="medium" current_hash="3bbcd6881b14" review_status="verified">
+<file_context path="src/components/editor/panels/pages/use-page-dnd.ts" language="ts" blast_radius="medium" current_hash="7419ed4d12b1" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,7 +28,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] isBelowOverRow — True when the dragged row's middle is below the middle of the row it is over. [docstring]
+- [fn] aimOf — The aimed collision of a drag event (see `collisionDetection`), or null. [docstring]
 - [fn] usePageDnd (exported) — Hook: drag-and-drop state + handlers for PagesPanel's page-node tree: re-parent/reorder on drop, and a kind change when a row is dropped on the other list. [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -64,7 +64,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- `collisionDetection` sorts a row by nearness inside its OWN list only. A row or title of the other list is a target only while the pointer is on it, or in the gap between two of that list's rows. "On it" is `document.elementsFromPoint`, not the droppable's rectangle: a row scrolled out of the sidebar keeps its rectangle (over the tabs, say) but is not on screen there, because a drop there changes the page's kind: a release beside, above or below the other list must never do that. The side (`dropAfter`) is measured in `handleDragOver` as well as `handleDragMove`: a move event still names the previous row, so a pointer that stops right after crossing onto a row would otherwise keep the side it had on the row before. `planListDrop` gives the planner the row's parent from `flatVisible` (as displayed), and `listDrop.parentId` is the parent the planner resolved, for the overlay.
+- `collisionDetection` is `closestCenter` over both lists, as before, plus a mark: a collision is `aimed` when the pointer is ON the other list (`document.elementsFromPoint` returns one of its rows or its title, or the element holding its rows for the gap between two), never from a droppable's rectangle, since a row scrolled out of the sidebar keeps its rectangle. Only an aimed collision changes a page's kind (`aimOf`, which also reads the side from the collision's own container, not from `event.over`, which lags a move by one render). A release whose nearest row is in the other list but is not aimed does nothing at all: it must not fall back to a move inside the row's own list. `planListDrop` gives the planner the row's parent from `flatVisible` (as displayed), and `listDrop.parentId` is the parent the planner resolved, for the overlay.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

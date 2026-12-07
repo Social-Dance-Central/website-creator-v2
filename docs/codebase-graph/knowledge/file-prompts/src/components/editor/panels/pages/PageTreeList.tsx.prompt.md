@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/pages/PageTreeList.tsx",
   "purpose": "The DndContext-wrapped page-node tree list + drag overlay for PagesPanel; each list's title is a drop target for rows of the other list.",
   "confidence": "verified",
-  "reviewed_hash": "12871b61f85f",
+  "reviewed_hash": "5f288e9d4cd2",
   "symbols": {
     "PageTreeList": {
       "purpose": "The DndContext-wrapped page-node tree list (nav-visible + hidden) plus the drag overlay clone, with drop targets for a row of the other list.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/pages/PageTreeList.tsx" language="tsx" blast_radius="medium" current_hash="12871b61f85f" review_status="verified">
+<file_context path="src/components/editor/panels/pages/PageTreeList.tsx" language="tsx" blast_radius="medium" current_hash="5f288e9d4cd2" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -77,7 +77,7 @@
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - offIds = hiddenPageSectionIds(pageNodes): rows (and the drag overlay) show OFF when the page is hidden or nested under a hidden page.
-- A row can be dropped on the OTHER list. `dnd.listDrop` drives the feedback: the row it would land beside gets `dropEdge` (an insertion line), a list title it is over is highlighted, and the overlay clone shows the kind and level it would take. Each `ListTitle` is a droppable only while a row of the other list that can take this list's kind is dragged (`canJoin`: a legacy submenu gets no Hidden pages zone), so a drag inside one list never lands on a title. The overlay's level comes from the parent the planner resolved (`listDrop.parentId`), not from the hovered row. The insertion line goes where the row will be rendered (`lineRowId`): dropped below a row with nested rows it lands beside that row, so the line is under the last nested row, not under the hovered row. The tree's title stays when the site has no tree rows; the hidden list's title appears during the drag only, because it is last and moves no row.
+- A row can be dropped on the OTHER list. `dnd.listDrop` drives the feedback: the row it would land beside gets `dropEdge` (an insertion line), a list title it is over is highlighted, and the overlay clone shows the kind and level it would take. Each `ListTitle` is a droppable only while a row of the other list is dragged (`fromOther`), so a drag inside one list never lands on a title. It stays a droppable for a row that can't take this list's kind, so that such a release is refused by the planner instead of being taken for a move inside the row's own list; only the invitation depends on `canJoin` (the hint, and showing an empty Hidden pages list at all: a legacy submenu gets none). The overlay's level comes from the parent the planner resolved (`listDrop.parentId`), not from the hovered row. The insertion line goes where the row will be rendered (`lineRowId`): dropped below a row with nested rows it lands beside that row, so the line is under the last nested row, not under the hovered row. The tree's title stays when the site has no tree rows; the hidden list's title appears during the drag only, because it is last and moves no row.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

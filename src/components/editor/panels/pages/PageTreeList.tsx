@@ -32,8 +32,10 @@ import { PAGE_LIST_DROP_ID, type usePageDnd } from "./use-page-dnd";
 
 /**
  * A list's title. While a row of the OTHER list is dragged (`accepts`) it is a drop
- * target: the row dropped on it joins this list as its first row. `hint` says so for
- * a list with no rows, which has nothing else to drop on.
+ * target: the row dropped on it joins this list as its first row. It stays a target
+ * for a row that can't join (the drop is then refused), so that such a release is
+ * never taken for a move inside the row's own list. `hint` invites the drop on a list
+ * with no rows, which has nothing else to drop on.
  */
 function ListTitle({
   list,
@@ -100,10 +102,11 @@ export function PageTreeList({
   // Pages left out of the published site: hidden, or nested under a hidden page.
   const offIds = useMemo(() => hiddenPageSectionIds(pageNodes), [pageNodes]);
   const active = activeDragId ? pageNodes.find((n) => n.id === activeDragId) : undefined;
-  // Whether the row in hand can be dropped on `list`: it is in the other one and can
-  // take that list's kind (a legacy submenu can't become a hidden page).
+  // The row in hand comes from the other list, and can take `list`'s kind (a legacy
+  // submenu can't become a hidden page).
+  const fromOther = (list: PageList) => !!active && pageListOf(active) !== list;
   const canJoin = (list: PageList) =>
-    !!active && pageListOf(active) !== list && pageKindChoices(active).includes(list === "hidden" ? "hidden" : "page");
+    !!active && fromOther(list) && pageKindChoices(active).includes(list === "hidden" ? "hidden" : "page");
   // A list with no rows keeps its title so a row of the other list can be dropped on
   // it: the tree's whenever the site has none, the hidden list's only during a drag
   // that can land there (it is last, so it can appear without moving any row).
@@ -138,7 +141,7 @@ export function PageTreeList({
               list="tree"
               title={t("Pages & submenus")}
               hint={treeIsEmpty ? t("Drag a hidden page here to list it in the menu.") : undefined}
-              accepts={canJoin("tree")}
+              accepts={fromOther("tree")}
               over={listDrop?.list === "tree" && listDrop.overId === undefined}
             />
             <SortableContext items={visibleIds} strategy={verticalListSortingStrategy}>
@@ -172,7 +175,7 @@ export function PageTreeList({
               list="hidden"
               title={t("Hidden pages")}
               hint={hiddenNodes.length === 0 ? t("Drop here to hide it from the menu") : undefined}
-              accepts={canJoin("hidden")}
+              accepts={fromOther("hidden")}
               over={listDrop?.list === "hidden" && listDrop.overId === undefined}
             />
             <SortableContext items={hiddenIds} strategy={verticalListSortingStrategy}>
