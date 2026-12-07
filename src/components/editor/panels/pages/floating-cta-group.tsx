@@ -7,14 +7,16 @@
  *
  * The override lives in the page-node section's `content` bag (metadataContentSchema):
  * the master toggle → `floating_cta_override`, visibility → `floating_cta_show`, and
- * label / type / target / style → the `floating_cta_*` content keys. Label + target
- * are translatable (written via `setContentField`); type + style are page-node-only
- * (`updateContent`). At render, SectionPagePreview reads these and threads them into
- * buildFloatingCtaProps. Mirrors the site-level control in editor/panels/CTAPanel.tsx.
+ * label / type / target / style / social icon → the `floating_cta_*` content keys. Label
+ * + target are translatable (written via `setContentField`); type, style and the icon
+ * switch are page-node-only (`updateContent`). At render, SectionPagePreview reads these
+ * and threads them into buildFloatingCtaProps. Mirrors the site-level control in
+ * editor/panels/CTAPanel.tsx.
  */
 import { PanelGroup } from "@/components/editor/shared/PanelGroup";
 import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
 import { ButtonConfigEditor } from "@/components/editor/shared/ButtonConfigEditor";
+import { FloatingCtaIconSwitch } from "@/components/editor/panels/FloatingCtaIconSwitch";
 import { normalizeActionType, normalizeButtonStyle } from "@/schemas/button";
 import { floatingCtaOverrideSummary } from "@/lib/editor/panel-summaries";
 import { i18nextEditor } from "@/i18n/i18n";
@@ -28,6 +30,8 @@ export function buildFloatingCtaGroup({
   target,
   setContentField,
   sections,
+  siteSocialIcon,
+  action,
 }: {
   enabled: boolean;
   updateContent: (patch: Record<string, unknown>) => void;
@@ -39,6 +43,10 @@ export function buildFloatingCtaGroup({
   setContentField: (field: "floating_cta_label" | "floating_cta_target", value: string) => void;
   /** Visible sections, for the target picker's "scroll to section" options. */
   sections: LinkTargetOption[];
+  /** The site-wide "show as a social network icon" switch: this page's default until it sets its own. */
+  siteSocialIcon: boolean;
+  /** The link this page's button ends up with: its own, else the site button's, else the main button's. */
+  action: { type: string | undefined; target: string | undefined };
 }) {
   return (
     <PanelGroup id="floating-cta-group"
@@ -79,6 +87,13 @@ export function buildFloatingCtaGroup({
         sections={sections}
         showSubtitle={false}
         idPrefix="page-floating_cta"
+      />
+
+      <FloatingCtaIconSwitch
+        checked={typeof content.floating_cta_social_icon === "boolean" ? content.floating_cta_social_icon : siteSocialIcon}
+        onChange={(v) => { updateContent({ floating_cta_social_icon: v }); }}
+        type={action.type}
+        target={action.target}
       />
     </PanelGroup>
   );

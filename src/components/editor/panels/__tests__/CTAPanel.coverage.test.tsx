@@ -272,6 +272,68 @@ describe("CTAPanel coverage gaps", () => {
     });
   });
 
+  describe("floating CTA — 'Show as a social network icon'", () => {
+    const SWITCH = "Show as a social network icon";
+
+    it("is hidden while the floating CTA is off", () => {
+      renderPanel(makePage({ show_floating_cta: false }));
+      const block = screen.getByTestId("cta-floating");
+      expect(within(block).queryByRole("switch", { name: SWITCH })).not.toBeInTheDocument();
+    });
+
+    it("is off by default and writes floating_cta_social_icon when turned on", async () => {
+      const user = userEvent.setup();
+      const { updatePage } = renderPanel(
+        makePage({ show_floating_cta: true, floating_cta_type: "whatsapp", floating_cta_target: "+34 600 000 000" }),
+      );
+      const toggle = within(screen.getByTestId("cta-floating")).getByRole("switch", { name: SWITCH });
+      expect(toggle).not.toBeChecked();
+      await user.click(toggle);
+      expect(updatePage).toHaveBeenCalledWith({ floating_cta_social_icon: true });
+    });
+
+    it("names the network of the floating button's own link", () => {
+      renderPanel(
+        makePage({
+          show_floating_cta: true,
+          floating_cta_social_icon: true,
+          floating_cta_type: "whatsapp",
+          floating_cta_target: "+34 600 000 000",
+          main_cta_target: "https://example.com/tickets",
+        }),
+      );
+      const toggle = within(screen.getByTestId("cta-floating")).getByRole("switch", { name: SWITCH });
+      expect(toggle).toBeChecked();
+      expect(toggle).toHaveAccessibleDescription(/Shows the WhatsApp icon/);
+    });
+
+    it("follows the main button's link when the floating button has none of its own", () => {
+      renderPanel(
+        makePage({
+          show_floating_cta: true,
+          floating_cta_social_icon: true,
+          main_cta_type: "url",
+          main_cta_target: "https://instagram.com/aurorafest",
+        }),
+      );
+      const toggle = within(screen.getByTestId("cta-floating")).getByRole("switch", { name: SWITCH });
+      expect(toggle).toHaveAccessibleDescription(/Shows the Instagram icon/);
+    });
+
+    it("says the button keeps its label when the link is not a network", () => {
+      renderPanel(
+        makePage({
+          show_floating_cta: true,
+          floating_cta_social_icon: true,
+          floating_cta_type: "url",
+          floating_cta_target: "https://example.com/tickets",
+        }),
+      );
+      const toggle = within(screen.getByTestId("cta-floating")).getByRole("switch", { name: SWITCH });
+      expect(toggle).toHaveAccessibleDescription(/so the button keeps its label/);
+    });
+  });
+
   describe("floating CTA — whatsapp phone placeholder", () => {
     it("shows phone number input placeholder when floating_cta_type is whatsapp", async () => {
       const user = userEvent.setup();

@@ -27,6 +27,7 @@ import {
   type PageNodeKind,
 } from "@/lib/page-nodes";
 import { isAdvancedSeoEnabled } from "@/lib/public/subpage-head";
+import { resolveInheritedCta } from "@/lib/public/cta-link";
 import type { EditorStoreApi } from "@/store";
 import type { Page, Section } from "@/types";
 import { KIND_META, notifyPagesMovedUp } from "./page-node-presentation";
@@ -57,7 +58,7 @@ export function PageDetail({
 }) {
   const { t } = useTranslation("editor");
   const kind = pageNodeKind(node);
-  const { isDefaultLanguage, getTranslatedSectionContent, updateSectionTranslation } =
+  const { isDefaultLanguage, getTranslatedValue, getTranslatedSectionContent, updateSectionTranslation } =
     useEditorLanguage();
   const { label: kindLabel, icon: KindIcon } = KIND_META[kind];
   // Sub-pages and hidden pages both own a direct URL (a hidden page is only ever
@@ -111,6 +112,17 @@ export function PageDetail({
   const floatingTarget = page
     ? ((getTranslatedSectionContent(page, node.id, "floating_cta_target") as string | undefined) ?? "")
     : "";
+  // The link this page's floating button ends up with, in the language being edited: its
+  // own, else the site-wide floating button's, else the main button's (the chain
+  // buildFloatingCtaProps follows). The icon switch says which network it leads to.
+  const siteTarget = (field: "floating_cta_target" | "main_cta_target") =>
+    page ? (getTranslatedValue(page, field) as string | undefined) : undefined;
+  const floatingAction = resolveInheritedCta(
+    (typeof content.floating_cta_type === "string" && content.floating_cta_type) || page?.floating_cta_type,
+    floatingTarget || siteTarget("floating_cta_target"),
+    page?.main_cta_type,
+    siteTarget("main_cta_target"),
+  );
   // The page-title subtitle is translatable like the SEO fields above.
   const pageSubtitle = page
     ? ((getTranslatedSectionContent(page, node.id, "page_subtitle") as string | undefined) ?? "")
@@ -252,6 +264,8 @@ export function PageDetail({
               target: floatingTarget,
               setContentField,
               sections: visibleSections,
+              siteSocialIcon: page?.floating_cta_social_icon ?? false,
+              action: floatingAction,
             })}
 
           {kind !== "external" && buildSectionsOnPageGroup(attachedContent)}

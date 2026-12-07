@@ -6,7 +6,7 @@
   "path": "src/lib/public/cta-props.ts",
   "purpose": "Build the shared bottom/floating CTA display props so every public shell renders the same CTA for a page.",
   "confidence": "verified",
-  "reviewed_hash": "a42f482f629c",
+  "reviewed_hash": "5f30cb802484",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/cta-props.ts" language="ts" blast_radius="medium" current_hash="a42f482f629c" review_status="verified">
+<file_context path="src/lib/public/cta-props.ts" language="ts" blast_radius="medium" current_hash="5f30cb802484" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -26,6 +26,8 @@ Single source of truth for the CTA prop bags that PublicLanding (home), SectionP
 <!-- AUTO:BEGIN owns -->
 - [fn] buttonProps — The button look shared by both CTAs (colors, style, gradient, animation). [docstring]
 - [fn] buildBottomCtaProps (exported) — Display props for the bottom CTA band. [docstring]
+- [fn] floatingCtaAction — The floating button's action: its own (or the sub-page override's), else the main CTA's. [docstring]
+- [fn] floatingCtaIcon — The network whose logo the floating button shows in place of its label, when "show as a social network icon" is on (`floating_cta_social_icon`, or the sub-page override's own switch) and the button links to a network. [docstring]
 - [fn] buildFloatingCtaProps (exported) — Display props for the floating CTA button (same rules as the bottom CTA). [docstring]
 <!-- AUTO:END owns -->
 </owns>
@@ -35,9 +37,11 @@ Single source of truth for the CTA prop bags that PublicLanding (home), SectionP
 - -> src/lib/colors.ts::toCSS (calls, medium)
 - -> src/lib/public/cta-link.ts::ctaResolutionSections (calls, medium)
 - -> src/lib/public/cta-link.ts::resolveInheritedCta (calls, medium)
+- -> src/lib/public/social-platform.ts::socialPlatformOfLink (calls, medium)
 - -> src/schemas/button.ts::normalizeButtonStyle (calls, medium)
 - -> src/lib/colors.ts (imports, medium)
 - -> src/lib/public/cta-link.ts (imports, medium)
+- -> src/lib/public/social-platform.ts (imports, medium)
 - -> src/schemas/button.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -48,8 +52,10 @@ Single source of truth for the CTA prop bags that PublicLanding (home), SectionP
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/PublicLanding.tsx::PublicLanding (calls, medium)
 - <- src/components/public/SectionPagePreview.tsx::SectionPagePreview (calls, medium)
+- <- src/pages/BlogPost.tsx::BlogPost (calls, medium)
 - <- src/components/public/PublicLanding.tsx (imports, medium)
 - <- src/components/public/SectionPagePreview.tsx (imports, medium)
+- <- src/pages/BlogPost.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -68,6 +74,9 @@ Single source of truth for the CTA prop bags that PublicLanding (home), SectionP
 - Visibility is NOT decided here: sub-pages additionally require `bottom_cta_all_pages` / `floating_cta_all_pages` (or a per-sub-page floating override, see below), and the home page does not. `onCTAClick` also stays with the caller (it comes from `useCTAHandlers`).
 - `buildFloatingCtaProps` takes an optional `FloatingCtaOverride` (a sub-page's own floating-button config from its page-node content). Its label/type/target/style win over the site `floating_cta_*`; each blank override value still falls back through the site floating → main CTA chain. Omitting it is byte-identical to the old behaviour.
 - The returned shape must stay assignable to `BottomCTA` / `FloatingCTA` props; TypeScript catches drift at the spread site.
+- `buildFloatingCtaProps` also returns `icon`: the network the button links to (`socialPlatformOfLink` over the resolved action) when "show as a social network icon" is on. The switch is `page.floating_cta_social_icon`; a sub-page override's `socialIcon` wins when set and inherits the site switch when unset. Anything else is `undefined`, the labelled button.
+- With an `icon`, a label typed nowhere falls back to the network's name (`SOCIAL_PLATFORM_NAMES`): the label is the icon's accessible name, and the callers' truthy-label gate must still show the button.
+- Every shell that draws the floating button spreads `buildFloatingCtaProps` and gates on its `label`: PublicLanding, SectionPagePreview, the hosted blog post (`src/pages/BlogPost.tsx`) and the exported `BLOG_POST_PAGE` template (`server/worker/templates/scaffold.ts`). A shell that hand-builds the label or the gate loses the network-name fallback, and an unlabelled icon then shows on some pages and not on others. The two blog shells still hand-build their BOTTOM CTA props.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -81,8 +90,10 @@ Single source of truth for the CTA prop bags that PublicLanding (home), SectionP
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/public/__tests__/cta-hero-parity.test.tsx
+- src/lib/public/__tests__/cta-props.social-icon.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+`npx vitest run src/lib/public/__tests__/cta-props.social-icon.test.ts src/components/public/__tests__/cta-parity.test.tsx` (the icon rules; the same props on every shell).
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

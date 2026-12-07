@@ -15,6 +15,7 @@ import { BottomCTA } from "@/components/public/BottomCTA";
 import { FloatingCTA } from "@/components/public/FloatingCTA";
 import { useCTAHandlers } from "@/hooks/public/use-cta-handlers";
 import { resolveInheritedCta } from "@/lib/public/cta-link";
+import { buildFloatingCtaProps } from "@/lib/public/cta-props";
 import { BlogPostContent } from "@/components/public/blog/BlogPostContent";
 import { CookieConsent } from "@/components/public/CookieConsent";
 import { CookieBanner } from "@/components/public/CookieBanner";
@@ -122,13 +123,13 @@ const BlogPost = ({
     isPreview,
   });
 
-  // Bottom / floating CTAs inherit the main CTA when their own target is blank.
+  // The bottom CTA inherits the main CTA when its own target is blank.
   const bottomCta = resolveInheritedCta(
     page?.bottom_cta_type, page?.bottom_cta_target, page?.main_cta_type, page?.main_cta_target,
   );
-  const floatingCta = resolveInheritedCta(
-    page?.floating_cta_type, page?.floating_cta_target, page?.main_cta_type, page?.main_cta_target,
-  );
+  // The floating button is the one every other page shows (label, inherited link, style,
+  // animation, icon): its display props come from the shared builder, never a local copy.
+  const floatingCtaProps = page ? buildFloatingCtaProps(page, ctaColors, styleSettings) : null;
 
   if (loading) {
     return (
@@ -207,21 +208,8 @@ const BlogPost = ({
         />
       )}
 
-      {page != null && page.show_floating_cta && page.floating_cta_all_pages && (page.floating_cta_label ?? page.main_cta_label) && (
-        <FloatingCTA
-          label={page.floating_cta_label || page.main_cta_label || ""}
-          ctaType={floatingCta.type}
-          ctaTarget={floatingCta.target}
-          sections={page.sections ?? []}
-          onCTAClick={handleFloatingCTA}
-          primaryColor={toCSS(ctaColors.accent)}
-          buttonTextColor={ctaColors.buttonText}
-          animationType={styleSettings.ctaAnimationType}
-          buttonStyle={normalizeButtonStyle(page.floating_cta_style) ?? styleSettings.buttonStyle}
-          gradientStart={toCSS(page.button_gradient_start ?? ctaColors.gradientStart)}
-          gradientEnd={toCSS(page.button_gradient_end ?? ctaColors.gradientEnd)}
-          gradientDirection={styleSettings.gradientDirection}
-        />
+      {page != null && floatingCtaProps != null && page.show_floating_cta && page.floating_cta_all_pages && floatingCtaProps.label && (
+        <FloatingCTA {...floatingCtaProps} onCTAClick={handleFloatingCTA} />
       )}
 
       {page?.cookie_consent_enabled !== false && (

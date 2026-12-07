@@ -4,20 +4,20 @@
 ```json
 {
   "path": "src/components/public/FloatingCTA.tsx",
-  "purpose": "Render a fixed bottom-right floating call-to-action button with configurable animation, button style (solid/outline/gradient), and anchor or click-handler CTA routing.",
+  "purpose": "Render the fixed bottom-right floating CTA: a labelled button, or a round button showing its link's network logo, with configurable animation and style.",
   "confidence": "verified",
-  "reviewed_hash": "0f657def93da",
+  "reviewed_hash": "1147c1a35a4c",
   "symbols": {
     "FloatingCTA": {
-      "purpose": "verified",
+      "purpose": "The floating button: an anchor when its target resolves, else a plain button; the icon form when `icon` has a logo.",
       "confidence": "verified"
     },
     "getAnimationClass": {
-      "purpose": "verified",
+      "purpose": "Map the page's CTA animation type to its Tailwind animation class (pulse-glow by default).",
       "confidence": "verified"
     },
     "getButtonStyle": {
-      "purpose": "verified",
+      "purpose": "Inline colours of a button style (solid, outline, gradient; secondary uses the Button variant) plus the --cta-glow variable.",
       "confidence": "verified"
     }
   },
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/FloatingCTA.tsx" language="tsx" blast_radius="medium" current_hash="0f657def93da" review_status="verified">
+<file_context path="src/components/public/FloatingCTA.tsx" language="tsx" blast_radius="medium" current_hash="1147c1a35a4c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -36,23 +36,27 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getAnimationClass — verified [verified]
-- [fn] getButtonStyle — verified [verified]
-- [fn] FloatingCTA (exported) — verified [verified]
+- [fn] getAnimationClass — Map the page's CTA animation type to its Tailwind animation class (pulse-glow by default). [verified]
+- [fn] getButtonStyle — Inline colours of a button style (solid, outline, gradient; secondary uses the Button variant) plus the --cta-glow variable. [verified]
+- [fn] FloatingCTA (exported) — The floating button: an anchor when its target resolves, else a plain button; the icon form when `icon` has a logo. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/plain-text.ts::toPlainText (calls, medium)
+- -> src/components/public/social-icons.tsx::getSocialLogo (calls, medium)
 - -> src/components/shared/RichButtonLabel.tsx::RichButtonLabel (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/hooks/public/use-public-styles.ts::getGradientCss (calls, medium)
 - -> src/lib/public/cta-link.ts::useCtaAnchorProps (calls, medium)
 - -> src/components/public/app-layers.ts (imports, medium)
+- -> src/components/public/social-icons.tsx (imports, medium)
 - -> src/components/shared/RichButtonLabel.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/hooks/public/use-public-styles.ts (imports, medium)
 - -> src/lib/public/cta-link.ts (imports, medium)
+- -> src/lib/public/rich-text.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -81,24 +85,28 @@
 - `--cta-glow` CSS variable must always be set on the button's inline `style` (all three style branches: solid, outline, gradient). The `pulseGlow` keyframe in `index.css` reads this variable; omitting it makes the glow animate with the wrong colour.
 - `getButtonStyle` mirrors `usePublicStyles.getButtonStyle` — any new button style variant added here must be added in both places to avoid visual divergence between the floating CTA and other CTA buttons.
 - The `buttonTextColor` default is `"#FFFFFF"` at the component boundary; callers that pass `colors.buttonText` (a resolved string) must ensure it is not an empty string or the button text may become invisible.
+- Icon form: when `icon` (a network id from `buildFloatingCtaProps`) has a logo in `getSocialLogo`, the button is a 56px round button (`size-14 rounded-full`) whose only child is that logo. The label is not drawn: it becomes `aria-label` and `title`, in plain text (`toPlainText`). An id with no logo keeps the labelled button. With `icon` unset the rendered DOM is exactly what it was before the icon form existed.
+- The logo carries a `size-*` class on purpose: the shared Button forces 16px on any svg without one (`[&_svg:not([class*='size-'])]:size-4`).
+- The icon form wears the same `getButtonStyle` colours, Button variant and animation class as the labelled form. It has no palette of its own (no brand colours).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Lines 42–74 (`getButtonStyle`): the `backgroundClip`/`backgroundOrigin: "border-box"` pair on the gradient branch is intentional to prevent gradient clamping showing through the shared Button's 1 px transparent border. Do not remove without testing the gradient style visually.
-- Lines 96–120 (render): the dual-branch (anchor vs. onClick) pattern means adding a new prop that should apply to both branches requires updating both `<Button>` JSX nodes.
+- `getButtonStyle`: the `backgroundClip`/`backgroundOrigin: "border-box"` pair on the gradient branch is intentional to prevent gradient clamping showing through the shared Button's 1 px transparent border. Do not remove without testing the gradient style visually.
+- Render: the anchor branch and the plain-button branch spread one shared `look` object (size, variant, classes, style, accessible name). A prop that must apply to both goes there, not on one branch.
+- The icon form has no visible text: never drop its `aria-label`.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/public/__tests__/FloatingCTA.test.tsx
 - src/components/public/__tests__/cta-hero-parity.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-- No dedicated test file exists. This component is exercised indirectly via PublicLanding tests.
-- Run: `npx vitest run src/components/public/__tests__/PublicLanding.test.tsx`
-- Manual checks: verify pulse-glow animation colour matches the button background for all three button styles; confirm anchor rendering with scroll-to-section target and external URL target.
+- `npx vitest run src/components/public/__tests__/FloatingCTA.test.tsx` (published render: the labelled form and the icon form). The props every shell passes: `src/components/public/__tests__/cta-parity.test.tsx`.
+- Manual checks: the pulse-glow colour matches the button for every style; the icon form on `/dev/editor` with a WhatsApp link (a page JSON loaded with `page_url`, see docs/dev-harness.md).
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/CTAPanel.tsx",
   "purpose": "Renders accordion editors for Main CTA, Bottom CTA, and Floating CTA buttons with type/target/label controls and background style options, supporting i18n.",
   "confidence": "verified",
-  "reviewed_hash": "002bdb1824e9",
+  "reviewed_hash": "03e4943aa948",
   "symbols": {
     "CTAPanel": {
       "purpose": "Editor panel managing all three CTA variants (hero main + up to 3 extra buttons, bottom section, floating button) with translatable labels and targets via EditorLanguageContext.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/CTAPanel.tsx" language="tsx" blast_radius="medium" current_hash="002bdb1824e9" review_status="verified">
+<file_context path="src/components/editor/panels/CTAPanel.tsx" language="tsx" blast_radius="medium" current_hash="03e4943aa948" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -35,6 +35,7 @@ Three CTA variants are managed: (1) Main CTA plus up to 3 optional additional he
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/editor/panels/FloatingCtaIconSwitch.tsx::FloatingCtaIconSwitch (calls, medium)
 - -> src/components/editor/shared/ButtonConfigEditor.tsx::ButtonConfigEditor (calls, medium)
 - -> src/components/editor/shared/ChromeItemList.tsx::ChromeItemList (calls, medium)
 - -> src/components/editor/shared/ChromeSwitchRow.tsx::ChromeSwitchRow (calls, medium)
@@ -51,9 +52,11 @@ Three CTA variants are managed: (1) Main CTA plus up to 3 optional additional he
 - -> src/components/ui/select.tsx::SelectValue (calls, medium)
 - -> src/components/ui/textarea.tsx::Textarea (calls, medium)
 - -> src/contexts/EditorLanguageContext.tsx::useEditorLanguage (calls, medium)
+- -> src/lib/public/cta-link.ts::resolveInheritedCta (calls, medium)
 - -> src/schemas/button.ts::normalizeActionType (calls, medium)
 - -> src/schemas/button.ts::normalizeButtonStyle (calls, medium)
 - -> src/store/editor-store.shared.ts (calls, medium)
+- -> src/components/editor/panels/FloatingCtaIconSwitch.tsx (imports, medium)
 - -> src/components/editor/shared/ButtonConfigEditor.tsx (imports, medium)
 - -> src/components/editor/shared/ChromeItemList.tsx (imports, medium)
 - -> src/components/editor/shared/ChromeSwitchRow.tsx (imports, medium)
@@ -66,6 +69,7 @@ Three CTA variants are managed: (1) Main CTA plus up to 3 optional additional he
 - -> src/components/ui/select.tsx (imports, medium)
 - -> src/components/ui/textarea.tsx (imports, medium)
 - -> src/contexts/EditorLanguageContext.tsx (imports, medium)
+- -> src/lib/public/cta-link.ts (imports, medium)
 - -> src/lib/public/focal-point.ts (imports, medium)
 - -> src/schemas/button.ts (imports, medium)
 - -> src/store/index.ts (imports, medium)
@@ -90,6 +94,7 @@ Three CTA variants are managed: (1) Main CTA plus up to 3 optional additional he
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 Translatable page fields written (via `setT`): `main_cta_label`, `main_cta_target`, the extra-slot labels/targets (`secondary_cta_label`/`secondary_cta_target`, `cta3_label`/`cta3_target`, `cta4_label`/`cta4_target`), `bottom_cta_heading`, `bottom_cta_description`, `bottom_cta_label`, `bottom_cta_target`, `floating_cta_label`, `floating_cta_target`. Non-translatable page fields written (via `up`): `show_hero_buttons`, `main_cta_type`, each extra slot's `*_type`, and (on add/remove of a slot) its `*_label`/`*_target`/`*_type` seeded to `""`/`"url"` or cleared to `undefined`, `show_bottom_cta`, `bottom_cta_all_pages`, `bottom_cta_type`, `bottom_cta_bg_type`, `bottom_cta_bg_color`, `bottom_cta_bg_gradient_start`, `bottom_cta_bg_gradient_end`, `bottom_cta_bg_image`, `show_floating_cta`, `floating_cta_all_pages`, `floating_cta_type`. The `bottom_cta_bg_color` field written by the solid-background ColorField is NOT a `color_*` token — it is a section-specific background override read directly by the bottom CTA renderer, not by `useEffectiveColors`.
+The floating block also writes `floating_cta_social_icon` (non-translatable, via `up`) through `FloatingCtaIconSwitch`. The switch is handed the floating button's effective action (`resolveInheritedCta` over its own translated target and the main CTA's), so its helper names the network the public site will draw.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -107,6 +112,7 @@ Extra-hero-CTA slot presence is computed by checking whether any of a slot's thr
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 `npx vitest run src/components/editor/panels/__tests__/CTAPanel.a11y.test.tsx src/components/editor/panels/__tests__/CTAPanel.behavior.test.tsx`
+The floating block's icon switch: `npx vitest run src/components/editor/panels/__tests__/CTAPanel.coverage.test.tsx`.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

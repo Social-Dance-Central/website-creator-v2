@@ -100,6 +100,8 @@ const PAGE = {
   floating_cta_label: "Float",
   floating_cta_type: "whatsapp",
   floating_cta_target: "+34600000000",
+  // Shown as the WhatsApp logo: every shell must agree on the icon too.
+  floating_cta_social_icon: true,
   sections: [SUB_PAGE_SECTION],
 } as unknown as Page;
 
@@ -141,6 +143,7 @@ describe("bottom/floating CTA parity across the three public shells", () => {
     expect(displayProps(bottomProps[2])).toEqual(displayProps(bottomProps[0]));
     expect(displayProps(floatingProps[1])).toEqual(displayProps(floatingProps[0]));
     expect(displayProps(floatingProps[2])).toEqual(displayProps(floatingProps[0]));
+    expect(floatingProps.map((props) => props.icon)).toEqual(["whatsapp", "whatsapp", "whatsapp"]);
   });
 
   it("honours 'animations off' and the theme gradient tokens on every shell", () => {

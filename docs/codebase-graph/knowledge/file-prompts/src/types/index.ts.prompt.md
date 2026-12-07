@@ -253,6 +253,7 @@
 - src/lib/public/__tests__/app-identity-parity.test.ts
 - src/lib/public/__tests__/blog-post-schema.test.ts
 - src/lib/public/__tests__/cta-link.test.ts
+- src/lib/public/__tests__/cta-props.social-icon.test.ts
 - src/lib/public/__tests__/head-serialize.test.ts
 - src/lib/public/__tests__/hero-visibility.test.ts
 - src/lib/public/__tests__/install-banner.parity.test.ts

@@ -29,12 +29,13 @@ function pageNode(content: Record<string, unknown> = {}): Section {
   } as unknown as Section;
 }
 
-function makePage(node: Section): Page {
+function makePage(node: Section, site: Record<string, unknown> = {}): Page {
   return {
     id: "page-1",
     owner_id: "owner-1",
     title: "Aurora",
     sections: [node],
+    ...site,
   } as unknown as Page;
 }
 
@@ -50,8 +51,8 @@ function makeStore(fns: Partial<Record<string, unknown>> = {}): EditorStoreApi {
   } as unknown as EditorStoreApi;
 }
 
-function renderDetail(node: Section, store: EditorStoreApi) {
-  const page = makePage(node);
+function renderDetail(node: Section, store: EditorStoreApi, site: Record<string, unknown> = {}) {
+  const page = makePage(node, site);
   render(
     <EditorLanguageProvider>
       <PageDetail
@@ -102,5 +103,63 @@ describe("PageDetail — floating button override group", () => {
         content: expect.objectContaining({ floating_cta_override: true }),
       }),
     );
+  });
+
+  describe("'Show as a social network icon'", () => {
+    /** The site-wide floating button chats on WhatsApp. */
+    const SITE = { floating_cta_type: "whatsapp", floating_cta_target: "+34 600 000 000" };
+
+    /** Panel groups start collapsed: open "Floating button" and return its icon switch. */
+    async function openIconSwitch() {
+      await userEvent.click(screen.getByText("Floating button"));
+      return screen.findByRole("switch", { name: "Show as a social network icon" });
+    }
+
+    it("starts from the site-wide switch until this page sets its own", async () => {
+      renderDetail(pageNode({ floating_cta_override: true }), makeStore(), { ...SITE, floating_cta_social_icon: true });
+      expect(await openIconSwitch()).toBeChecked();
+    });
+
+    it("shows this page's own choice over the site-wide switch", async () => {
+      renderDetail(
+        pageNode({ floating_cta_override: true, floating_cta_social_icon: false }),
+        makeStore(),
+        { ...SITE, floating_cta_social_icon: true },
+      );
+      expect(await openIconSwitch()).not.toBeChecked();
+    });
+
+    it("writes floating_cta_social_icon into the page-node content", async () => {
+      const updateSection = vi.fn();
+      renderDetail(pageNode({ floating_cta_override: true }), makeStore({ updateSection }), SITE);
+
+      await userEvent.click(await openIconSwitch());
+
+      expect(updateSection).toHaveBeenCalledWith(
+        "anchor",
+        expect.objectContaining({
+          content: expect.objectContaining({ floating_cta_override: true, floating_cta_social_icon: true }),
+        }),
+      );
+    });
+
+    it("names the network of the link the page inherits from the site-wide button", async () => {
+      renderDetail(pageNode({ floating_cta_override: true, floating_cta_social_icon: true }), makeStore(), SITE);
+      expect(await openIconSwitch()).toHaveAccessibleDescription(/Shows the WhatsApp icon/);
+    });
+
+    it("names the network of the page's own link over the site-wide one", async () => {
+      renderDetail(
+        pageNode({
+          floating_cta_override: true,
+          floating_cta_social_icon: true,
+          floating_cta_type: "url",
+          floating_cta_target: "https://instagram.com/aurorafest",
+        }),
+        makeStore(),
+        SITE,
+      );
+      expect(await openIconSwitch()).toHaveAccessibleDescription(/Shows the Instagram icon/);
+    });
   });
 });
