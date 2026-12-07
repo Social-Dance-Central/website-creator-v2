@@ -72,8 +72,8 @@ Dragging a row from one of the Pages tab's two lists to the other is the same sw
 
 Two guards keep such a drop from doing something the owner did not aim at:
 
-- **The other list counts only while the pointer is on it** (one of its rows, or its title). Inside its own list a row still goes to the nearest row, wherever it is let go; a release beside or below the other list never changes a type (`collisionDetection` in `use-page-dnd.ts`).
-- **The row lands where the row it is dropped on is shown,** not where that row is stored. A filtered list, or a row whose parent is a hidden page, shows the row at the top level, so the dropped page is top level too and is never nested under a parent that is not on screen.
+- **The other list counts only while the pointer is on it:** on one of its rows or its title, or in the gap between two of them, never past its first or last one. Inside its own list a row still goes to the nearest row, wherever it is let go; a release beside, above or below the other list never changes a type (`collisionDetection` in `use-page-dnd.ts`).
+- **The row lands where the row it is dropped on is shown,** not where that row is stored. A filtered list, or a row whose parent is a hidden page, shows the row at the top level, so the dropped page is top level too and is never nested under a parent that is not on screen. The insertion line is drawn where the page will be rendered: dropped below a row that has nested rows, it lands beside that row, so the line goes under the last nested row.
 
 ## Changing the rules
 

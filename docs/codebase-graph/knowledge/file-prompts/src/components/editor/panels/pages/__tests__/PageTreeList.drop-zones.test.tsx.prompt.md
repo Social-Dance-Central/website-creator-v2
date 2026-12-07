@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/components/editor/panels/pages/__tests__/PageTreeList.drop-zones.test.tsx",
-  "purpose": "Pin the drop zone a Pages list offers a row of the other list: shown for a row that can take its kind, never for a legacy submenu.",
+  "purpose": "Pin what a Pages list shows a row of the other list: a drop zone only for a row that can take its kind, and the insertion line where it lands.",
   "confidence": "heuristic",
   "symbols": {},
   "edges_extra": [],

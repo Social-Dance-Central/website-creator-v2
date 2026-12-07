@@ -108,8 +108,18 @@ export function PageTreeList({
   // it: the tree's whenever the site has none, the hidden list's only during a drag
   // that can land there (it is last, so it can appear without moving any row).
   const treeIsEmpty = !pageNodes.some((n) => pageListOf(n) === "tree");
+  // The row that carries the insertion line. Dropped below a row of the tree, the
+  // page lands after that row's nested rows, so the line goes under the last of them.
+  const lineRowId = (() => {
+    if (!listDrop?.overId || !listDrop.after || listDrop.list !== "tree") return listDrop?.overId;
+    const at = visibleTree.findIndex((t) => t.node.id === listDrop.overId);
+    const depth = visibleTree[at]?.depth ?? 0;
+    let last = at;
+    while ((visibleTree[last + 1]?.depth ?? -1) > depth) last++;
+    return visibleTree[last]?.node.id;
+  })();
   const edgeFor = (id: string) =>
-    listDrop?.overId === id ? (listDrop.after ? ("after" as const) : ("before" as const)) : undefined;
+    lineRowId === id ? (listDrop?.after ? ("after" as const) : ("before" as const)) : undefined;
 
   return (
     <>

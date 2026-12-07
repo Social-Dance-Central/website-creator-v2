@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/pages/use-page-dnd.ts",
   "purpose": "Drag-and-drop state + handlers for PagesPanel's page-node tree, including a drop on the other list that changes the row's kind.",
   "confidence": "verified",
-  "reviewed_hash": "9e6f703f2f81",
+  "reviewed_hash": "3eb0d988c3c5",
   "symbols": {
     "usePageDnd": {
       "purpose": "Hook: drag-and-drop state + handlers for PagesPanel's page-node tree: re-parent/reorder on drop, and a kind change when a row is dropped on the other list.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/pages/use-page-dnd.ts" language="ts" blast_radius="medium" current_hash="9e6f703f2f81" review_status="verified">
+<file_context path="src/components/editor/panels/pages/use-page-dnd.ts" language="ts" blast_radius="medium" current_hash="3eb0d988c3c5" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -64,7 +64,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- `collisionDetection` sorts a row by nearness inside its OWN list only. A row or title of the other list is a target only while the pointer is on it (plus the few pixels between two rows), because a drop there changes the page's kind: a release beside or below the other list must never do that. `planListDrop` gives the planner the row's parent from `flatVisible` (as displayed), and `listDrop.parentId` is the parent the planner resolved, for the overlay.
+- `collisionDetection` sorts a row by nearness inside its OWN list only. A row or title of the other list is a target only while the pointer is on it, or in the gap between two of that list's targets, and never past its first or last one, because a drop there changes the page's kind: a release beside, above or below the other list must never do that. The side (`dropAfter`) is measured in `handleDragOver` as well as `handleDragMove`: a move event still names the previous row, so a pointer that stops right after crossing onto a row would otherwise keep the side it had on the row before. `planListDrop` gives the planner the row's parent from `flatVisible` (as displayed), and `listDrop.parentId` is the parent the planner resolved, for the overlay.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

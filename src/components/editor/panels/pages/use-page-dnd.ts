@@ -35,11 +35,8 @@ export const PAGE_LIST_DROP_ID: Record<PageList, string> = {
   hidden: "__page-list-hidden__",
 };
 
-/** The pointer still counts as on a row of the other list this far (px) above or below it: the gap between two rows. */
-const OTHER_LIST_SLACK = 6;
-
 /** True when the dragged row's middle is below the middle of the row it is over. */
-function isBelowOverRow(event: DragMoveEvent | DragEndEvent): boolean {
+function isBelowOverRow(event: DragMoveEvent | DragOverEvent | DragEndEvent): boolean {
   const dragged = event.active.rect.current.translated;
   const over = event.over?.rect;
   return !!dragged && !!over && dragged.top + dragged.height / 2 > over.top + over.height / 2;
@@ -77,27 +74,33 @@ export function usePageDnd({
     (Object.keys(PAGE_LIST_DROP_ID) as PageList[]).find((list) => PAGE_LIST_DROP_ID[list] === id);
 
   // A row sorts by proximity inside its own list, as it always did. The OTHER list
-  // only counts while the pointer is on one of its rows or its title: a drop there
-  // changes the page's kind, so it has to be aimed at, never just the nearest thing
-  // to wherever the row was let go.
+  // only counts while the pointer is on it: on one of its rows or its title, or in the
+  // gap between two of them, never past its first or last one. A drop there changes
+  // the page's kind, so it has to be aimed at, not just the nearest thing to wherever
+  // the row was let go.
   const collisionDetection: CollisionDetection = (args) => {
     const from = listOf(String(args.active.id));
     if (!from) return closestCenter(args);
     const pointer = args.pointerCoordinates;
     const own: typeof args.droppableContainers = [];
-    const aimedAt: typeof args.droppableContainers = [];
+    const other: typeof args.droppableContainers = [];
+    const under: typeof args.droppableContainers = [];
+    let top = Infinity;
+    let bottom = -Infinity;
     for (const container of args.droppableContainers) {
       const id = String(container.id);
       const list = titleOf(id) ?? listOf(id);
       const rect = args.droppableRects.get(container.id);
       if (list === from) own.push(container);
-      else if (
-        list && rect && pointer &&
-        pointer.x >= rect.left && pointer.x <= rect.right &&
-        pointer.y >= rect.top - OTHER_LIST_SLACK && pointer.y <= rect.bottom + OTHER_LIST_SLACK
-      ) aimedAt.push(container);
+      else if (list && rect && pointer && pointer.x >= rect.left && pointer.x <= rect.right) {
+        other.push(container);
+        top = Math.min(top, rect.top);
+        bottom = Math.max(bottom, rect.bottom);
+        if (pointer.y >= rect.top && pointer.y <= rect.bottom) under.push(container);
+      }
     }
-    return closestCenter({ ...args, droppableContainers: aimedAt.length > 0 ? aimedAt : own });
+    const inOther = !!pointer && pointer.y >= top && pointer.y <= bottom;
+    return closestCenter({ ...args, droppableContainers: under.length > 0 ? under : inOther ? other : own });
   };
 
   // The OTHER list's row (or title) a drag is over, and what dropping there does.
@@ -149,7 +152,12 @@ export function usePageDnd({
     // Keep the last row we were over when the pointer strays into empty space (e.g.
     // dragging far right to nest) so the projected-depth preview doesn't reset.
     const id = event.over?.id as string | undefined;
-    if (id) setOverDragId(id);
+    if (!id) return;
+    setOverDragId(id);
+    // The side is measured against THIS row. A move event still names the row before
+    // it, so without this a pointer that stops right after crossing onto a row would
+    // keep the side it had on the previous one.
+    if (otherListTarget(activeDragId, id)) setDropAfter(isBelowOverRow(event));
   };
 
   // On drop: for the nav-visible tree, resolve the whole new tree (position + depth +

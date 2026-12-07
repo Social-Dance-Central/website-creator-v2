@@ -78,7 +78,7 @@ describe("usePageDnd: live drag state", () => {
     store.getState().setPage({ id: "p", owner_id: "o", title: "T", sections: [...SECTIONS, hiddenNode("hidden")] } as Page);
     const { result } = renderHook(() => usePageDnd({ storeApi: store, visibleIds: ["a", "b", "c"], hiddenIds: ["hidden"], flatVisible: FLAT, leafIds: new Set() }));
     act(() => { result.current.handleDragStart(start("hidden")); });
-    act(() => { result.current.handleDragOver(over("a")); });
+    act(() => { result.current.handleDragOver({ active: { id: "hidden", rect: { current: { translated: { top: 0, height: 40 } } } }, over: { id: "a", rect: { top: 100, height: 40 } } } as unknown as DragOverEvent); });
     expect(result.current.projected).toBeNull();
   });
 });
@@ -183,6 +183,9 @@ describe("usePageDnd: drop on the other list changes the row's kind", () => {
     ({ active: { id: active, rect: { current: { translated: rect(draggedTop) } } }, over: { id: overId, rect: rect(overTop) } }) as unknown as DragEndEvent;
   const moveAt = (active: string, overId: string, draggedTop: number, overTop: number) =>
     ({ delta: { x: 0, y: 0 }, active: { id: active, rect: { current: { translated: rect(draggedTop) } } }, over: { id: overId, rect: rect(overTop) } }) as unknown as DragMoveEvent;
+  /** The dragged row comes over `overId` (as dnd-kit reports it: with both rows' positions). */
+  const overAt = (active: string, overId: string, draggedTop = 0, overTop = 100) =>
+    ({ active: { id: active, rect: { current: { translated: rect(draggedTop) } } }, over: { id: overId, rect: rect(overTop) } }) as unknown as DragOverEvent;
 
   /** Info with Venue nested under it, plus one hidden page with a section placed on it. */
   function site() {
@@ -257,14 +260,20 @@ describe("usePageDnd: drop on the other list changes the row's kind", () => {
     act(() => { hook.result.current.handleDragStart(start("promo")); });
     expect(hook.result.current.listDrop).toBeNull();
 
-    act(() => { hook.result.current.handleDragOver(over("venue")); });
-    act(() => { hook.result.current.handleDragMove(moveAt("promo", "venue", 0, 100)); });
+    act(() => { hook.result.current.handleDragOver(overAt("promo", "venue", 0, 100)); });
     // Venue is shown under Info, so that is where the row would land.
     expect(hook.result.current.listDrop).toEqual({ list: "tree", overId: "venue", after: false, kind: "page", parentId: "info" });
     act(() => { hook.result.current.handleDragMove(moveAt("promo", "venue", 120, 100)); });
     expect(hook.result.current.listDrop).toMatchObject({ overId: "venue", after: true });
 
-    act(() => { hook.result.current.handleDragOver(over(PAGE_LIST_DROP_ID.tree)); });
+    // Coming onto the next row and stopping there: the side is taken against that row at
+    // once, not kept from the row before (a move event still names the previous row).
+    act(() => { hook.result.current.handleDragOver(overAt("promo", "info", 90, 60)); });
+    expect(hook.result.current.listDrop).toMatchObject({ overId: "info", after: true });
+    act(() => { hook.result.current.handleDragOver(overAt("promo", "venue", 90, 100)); });
+    expect(hook.result.current.listDrop).toMatchObject({ overId: "venue", after: false });
+
+    act(() => { hook.result.current.handleDragOver(overAt("promo", PAGE_LIST_DROP_ID.tree)); });
     expect(hook.result.current.listDrop).toMatchObject({ list: "tree", overId: undefined, kind: "page" });
 
     // A row of the tree over its own list is a plain re-nest, not a kind change.
@@ -285,7 +294,7 @@ describe("usePageDnd: drop on the other list changes the row's kind", () => {
     const before = store.getState().page?.sections;
 
     act(() => { hook.result.current.handleDragStart(start("salsa")); });
-    act(() => { hook.result.current.handleDragOver(over("promo")); });
+    act(() => { hook.result.current.handleDragOver(overAt("salsa", "promo")); });
     expect(hook.result.current.listDrop).toBeNull();
     act(() => { hook.result.current.handleDragEnd(endAt("salsa", "promo")); });
 
@@ -303,7 +312,7 @@ describe("usePageDnd: a row dropped beside a row lands where that row is shown",
     const dropOn = { active: { id: "promo", rect: { current: { translated: { top: 0, height: 40 } } } }, over: { id: "venue", rect: { top: 100, height: 40 } } } as unknown as DragEndEvent;
 
     act(() => { hook.result.current.handleDragStart(start("promo")); });
-    act(() => { hook.result.current.handleDragOver(over("venue")); });
+    act(() => { hook.result.current.handleDragOver(dropOn as unknown as DragOverEvent); });
     expect(hook.result.current.listDrop).toMatchObject({ overId: "venue", parentId: undefined });
     act(() => { hook.result.current.handleDragEnd(dropOn); });
     expect(parentOf("promo")).toBeNull();
@@ -311,13 +320,13 @@ describe("usePageDnd: a row dropped beside a row lands where that row is shown",
 });
 
 describe("usePageDnd: which row a drag is over", () => {
-  // The tree (Info, Venue) sits above the hidden list (its title, then Promo). Rows are 40px tall and 300px wide.
+  // The tree (Info, Venue) sits above the hidden list (its title, a 6px gap, then Promo). Rows are 40px tall and 300px wide.
   const rects = new Map<string, { top: number; bottom: number; left: number; right: number; width: number; height: number }>();
   const place = (id: string, top: number) => rects.set(id, { top, bottom: top + 40, left: 0, right: 300, width: 300, height: 40 });
   place("info", 0);
   place("venue", 42);
   place(PAGE_LIST_DROP_ID.hidden, 100);
-  place("promo", 142);
+  place("promo", 146);
   const containers = [...rects.keys()].map((id) => ({ id }));
 
   function overWhen(activeId: string, pointer: { x: number; y: number } | null) {
@@ -339,15 +348,18 @@ describe("usePageDnd: which row a drag is over", () => {
   it("takes a row of the other list only while the pointer is on it", () => {
     expect(overWhen("venue", { x: 150, y: 160 })).toBe("promo");
     expect(overWhen("venue", { x: 150, y: 120 })).toBe(PAGE_LIST_DROP_ID.hidden);
-    // The few pixels between two rows still count.
-    expect(overWhen("venue", { x: 150, y: 185 })).toBe("promo");
+    // The gap between two of its targets still counts, so the line does not flicker there.
+    expect(overWhen("venue", { x: 150, y: 144 })).toBe("promo");
     // And the other way: a hidden page held over a row of the tree.
     expect(overWhen("promo", { x: 150, y: 60 })).toBe("venue");
   });
 
-  it("falls back to the row's own list when it is let go beside or below the other list", () => {
+  it("falls back to the row's own list when it is let go beside, above or below the other list", () => {
     // Level with Promo but out over the preview: nothing of the other list is under the pointer.
     expect(overWhen("venue", { x: 700, y: 160 })).toBe("venue");
+    // A few pixels under its last row, or over its first one, is outside it: no tolerance at the edges.
+    expect(overWhen("venue", { x: 150, y: 189 })).toBe("venue");
+    expect(overWhen("venue", { x: 150, y: 97 })).toBe("venue");
     expect(overWhen("venue", { x: 150, y: 400 })).toBe("venue");
     // No pointer (a keyboard drag): never the other list.
     expect(overWhen("venue", null)).toBe("info");
