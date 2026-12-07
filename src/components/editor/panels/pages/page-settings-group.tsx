@@ -1,6 +1,6 @@
 /**
  * @file page-settings-group.tsx
- * @description Builds PageDetail's "Page settings" PanelGroup (publish switch, slug,
+ * @description Builds PageDetail's "Page settings" PanelGroup (publish switch, page type, slug,
  * blog-homepage hint, parent select, hide-nav/footer toggles). Returned as a plain `<PanelGroup>`
  * element — NOT wrapped in another component — because <PanelList> shallowly
  * inspects each direct child's `props.title`/`props.summary` for its search index
@@ -10,6 +10,7 @@
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { AlertCircle } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { i18nextEditor } from "@/i18n/i18n";
 import { PanelGroup, PanelFieldLabel } from "@/components/editor/shared/PanelGroup";
 import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
@@ -18,6 +19,7 @@ import { isValidCanonicalUrl } from "@/lib/public/url-utils";
 import type { PageNodeKind } from "@/lib/page-nodes";
 import type { Section } from "@/types";
 import { NodeSlugInput } from "./NodeSlugInput";
+import { KIND_META, pageKindDescription } from "./page-node-presentation";
 import { PanelNote } from "@/components/editor/shared/PanelNote";
 
 export function buildPageSettingsGroup({
@@ -30,9 +32,14 @@ export function buildPageSettingsGroup({
   content,
   update,
   updateContent,
+  kindOptions,
+  onKindChange,
 }: {
   node: Section;
   kind: PageNodeKind;
+  /** The kinds this page can be; `blocked` ones are listed but can't be picked yet. */
+  kindOptions: { kind: PageNodeKind; blocked: boolean }[];
+  onKindChange: (kind: PageNodeKind) => void;
   hasUrl: boolean;
   /** The hidden page this one is nested under (it is left out of the site with it). */
   hiddenParent?: Section;
@@ -59,6 +66,54 @@ export function buildPageSettingsGroup({
         </PanelNote>
       )}
       <div className="h-px bg-chrome-line" />
+
+      {/* Switch the page's kind in place. A kind with no page of its own stays off
+          while sections are placed on the page (planPageKindChange). */}
+      {kindOptions.length > 1 && (
+        <div>
+          <PanelFieldLabel>{t("Page type")}</PanelFieldLabel>
+          <Select
+            value={kind}
+            onValueChange={(value) => { if (value && value !== kind) onKindChange(value); }}
+          >
+            <SelectTrigger className="h-9" aria-label={t("Page type")}>
+              <SelectValue>
+                {(value: PageNodeKind) => {
+                  const { label, icon: Icon } = KIND_META[value];
+                  return (
+                    <>
+                      <Icon className="size-3.5 text-chrome-ink-3" />
+                      {t(label)}
+                    </>
+                  );
+                }}
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              {kindOptions.map(({ kind: option, blocked }) => {
+                const { label, icon: Icon } = KIND_META[option];
+                // A blocked type dims its name only: the reason under it has to stay readable.
+                const dim = blocked && "opacity-50";
+                return (
+                  <SelectItem key={option} value={option} disabled={blocked} className="data-disabled:opacity-100">
+                    <Icon className={cn("mt-0.5 size-3.5 self-start text-chrome-ink-3", dim)} />
+                    <span className="flex min-w-0 flex-col whitespace-normal">
+                      <span className={cn(dim)}>{t(label)}</span>
+                      {/* Not a PanelNote: the list is portalled outside [data-editor], where
+                          its --chrome-help-size token does not resolve. */}
+                      <span className="text-xs text-chrome-ink-3">
+                        {blocked
+                          ? t("Move this page’s sections to another page first")
+                          : pageKindDescription(option)}
+                      </span>
+                    </span>
+                  </SelectItem>
+                );
+              })}
+            </SelectContent>
+          </Select>
+        </div>
+      )}
 
       {kind === "hidden" && (
         <PanelNote className="rounded-chrome-sm bg-chrome-surface-3 px-2.5 py-2">

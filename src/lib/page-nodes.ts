@@ -259,6 +259,76 @@ export function assignToPageNodePatch(nodeId: string): Partial<Omit<Section, "ty
   };
 }
 
+// ── Changing a page's kind ─────────────────────────────────────────────────────
+
+/** True for the kinds that are a page of their own: a URL plus the sections placed on it. */
+export function pageKindOwnsUrl(kind: PageNodeKind): boolean {
+  return kind === "page" || kind === "hidden";
+}
+
+/**
+ * The kinds a page node can be (its own included), in the Add page order. A `metadata`
+ * node can be any of them. A legacy anchor is a content section that renders itself on
+ * its page, so it only moves between the two kinds that own a URL; a legacy submenu
+ * (content on the home page) keeps its kind.
+ */
+export function pageKindChoices(node: Section): PageNodeKind[] {
+  if (node.type === "metadata") return ["page", "submenu", "external", "hidden"];
+  const kind = pageNodeKind(node);
+  return pageKindOwnsUrl(kind) ? ["page", "hidden"] : [kind];
+}
+
+export interface PageKindChange {
+  /** Field patches to apply together: the node's own, then one per nested page that moves up. */
+  patches: { id: string; patch: Partial<Omit<Section, "type" | "id">> }[];
+  /** Ids of the pages nested under the node that move up one level. */
+  movedUpIds: string[];
+}
+
+/**
+ * Plan switching a page node to another kind in place. The node keeps its id (so links
+ * to it and to its sections hold), its label, its settings and the sections placed on
+ * it. Returns null when the change can't be made: the same kind, a kind outside
+ * {@link pageKindChoices}, or a kind with no page of its own (submenu, external link)
+ * while content sections are still placed on the node — a kind change never moves or
+ * deletes a section, and there they would render nowhere.
+ *
+ * A kind without a URL drops the slug, so no stale slug can collide with a page that
+ * takes it later. A hidden page sits outside the menu tree and an external link is a
+ * leaf: the pages nested under the node then move up to its own parent, as when a
+ * page is deleted.
+ */
+export function planPageKindChange(
+  node: Section,
+  kind: PageNodeKind,
+  sections: readonly Section[],
+): PageKindChange | null {
+  if (kind === pageNodeKind(node) || !pageKindChoices(node).includes(kind)) return null;
+  const ownsUrl = pageKindOwnsUrl(kind);
+  if (!ownsUrl && sections.some((s) => getSectionAssignment(s).target === node.id)) return null;
+
+  const movedUpIds =
+    kind === "hidden" || kind === "external"
+      ? sections.filter((s) => s.parent_section_id === node.id).map((s) => s.id)
+      : [];
+  return {
+    patches: [
+      {
+        id: node.id,
+        patch: {
+          navigation_mode: kind,
+          hidden_location: kind === "hidden" ? "page" : undefined,
+          hidden_parent_id: undefined,
+          ...(ownsUrl ? {} : { page_slug: undefined }),
+          ...(kind === "hidden" ? { parent_section_id: undefined } : {}),
+        },
+      },
+      ...movedUpIds.map((id) => ({ id, patch: { parent_section_id: node.parent_section_id } })),
+    ],
+    movedUpIds,
+  };
+}
+
 // ── Assignment / grouping ──────────────────────────────────────────────────────
 
 export interface SectionAssignment {

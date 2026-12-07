@@ -11,6 +11,7 @@
 
 import type { StoreApi } from "zustand/vanilla";
 import type { Page, Section, BlogPost, SectionType } from "@/types";
+import type { PageNodeKind } from "@/lib/page-nodes";
 import type { CollabToken } from "@/lib/editor/yjs/collab-provider";
 import type { PresenceUser } from "@/lib/editor/yjs/presence";
 
@@ -74,6 +75,11 @@ export interface EditorActions {
    * nodes are not deep-copied. Returns the new node's id (or null if not found).
    */
   duplicatePageNode: (nodeId: string) => string | null;
+  /**
+   * Switch a page node to another kind in place (see `planPageKindChange`): one edit,
+   * so one undo step. Does nothing when the change can't be made.
+   */
+  changePageNodeKind: (nodeId: string, kind: PageNodeKind) => void;
 
   // Page updates
   /**

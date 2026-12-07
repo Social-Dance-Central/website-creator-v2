@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/panels/pages/page-node-presentation.ts",
-  "purpose": "Shared page-node presentation helpers (KIND_META, levelTileFor, pageRowPresentation, moveTo) for the Pages tab.",
+  "purpose": "Shared page-node presentation helpers (KIND_META, pageKindDescription, levelTileFor, pageRowPresentation, moveTo) for the Pages tab.",
   "confidence": "verified",
-  "reviewed_hash": "e2188230f7bb",
+  "reviewed_hash": "7bda8d79ad68",
   "symbols": {
     "levelTileFor": {
       "purpose": "Resolve depth-clamped chrome background/ink variables for a page-tree icon tile.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/pages/page-node-presentation.ts" language="ts" blast_radius="medium" current_hash="e2188230f7bb" review_status="verified">
+<file_context path="src/components/editor/panels/pages/page-node-presentation.ts" language="ts" blast_radius="high" current_hash="7bda8d79ad68" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -32,6 +32,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
+- [fn] pageKindDescription (exported) — One line saying what a page-node kind is: the Add page dialog and the Page type picker. [docstring]
 - [fn] levelTileFor (exported) — Resolve depth-clamped chrome background/ink variables for a page-tree icon tile. [verified]
 - [fn] pageRowPresentation (exported) — Title / meta / icon for a page-node row — shared by the list row and the drag overlay clone so both render identically. [docstring]
 - [fn] moveTo (exported) — Move a page node to the top or bottom of the full section array (= nav order). [verified]
@@ -55,9 +56,12 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/editor/panels/pages/AddPageDialog.tsx::AddPageDialog (calls, medium)
+- <- src/components/editor/panels/pages/page-settings-group.tsx::buildPageSettingsGroup (calls, medium)
 - <- src/components/editor/panels/pages/PageTreeList.tsx::PageTreeList (calls, medium)
 - <- src/components/editor/panels/pages/SortablePageRow.tsx (calls, medium)
 - <- src/components/editor/panels/pages/AddPageDialog.tsx (imports, medium)
+- <- src/components/editor/panels/pages/page-settings-group.tsx (imports, medium)
 - <- src/components/editor/panels/pages/PageDetail.tsx (imports, medium)
 - <- src/components/editor/panels/pages/PageTreeList.tsx (imports, medium)
 - <- src/components/editor/panels/pages/SortablePageRow.tsx (imports, medium)

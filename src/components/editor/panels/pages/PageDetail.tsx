@@ -1,7 +1,7 @@
 /**
  * @file PageDetail.tsx
- * @description Edit a page node's navigation, translated SEO and display
- * overrides, with duplicate and confirmed-delete actions.
+ * @description Edit a page node's navigation, kind (page type), translated SEO and
+ * display overrides, with duplicate and confirmed-delete actions.
  *
  * The PanelGroup bodies (Page settings / Advanced SEO / Sections on this page)
  * are built by `./page-settings-group.tsx`, `./advanced-seo-group.tsx` and
@@ -10,13 +10,23 @@
  */
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { toast } from "sonner";
 import { ArrowLeft, Copy, ExternalLink } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { PanelList } from "@/components/editor/shared/PanelList";
 import { EditorLanguageChip } from "@/components/editor/shared/EditorLanguageChip";
 import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
 import { useUIStore } from "@/store";
-import { pageNodeKind, getParentCandidates, hiddenAncestor, routeSlugsOf } from "@/lib/page-nodes";
+import {
+  pageNodeKind,
+  getParentCandidates,
+  hiddenAncestor,
+  routeSlugsOf,
+  pageKindChoices,
+  pageKindOwnsUrl,
+  planPageKindChange,
+  type PageNodeKind,
+} from "@/lib/page-nodes";
 import { isAdvancedSeoEnabled } from "@/lib/public/subpage-head";
 import type { EditorStoreApi } from "@/store";
 import type { Page, Section } from "@/types";
@@ -53,7 +63,7 @@ export function PageDetail({
   const { label: kindLabel, icon: KindIcon } = KIND_META[kind];
   // Sub-pages and hidden pages both own a direct URL (a hidden page is only ever
   // reachable by its own link — never "on the main page").
-  const hasUrl = kind === "page" || kind === "hidden";
+  const hasUrl = pageKindOwnsUrl(kind);
 
   const update = (updates: Partial<Omit<Section, "type" | "id">>) => {
     storeApi.getState().updateSection(node.id, updates);
@@ -113,6 +123,32 @@ export function PageDetail({
   const otherSlugs = routeSlugsOf(allNodes, node.id);
   const parentCandidates = getParentCandidates(node, allNodes);
   const [deleteOpen, setDeleteOpen] = useState(false);
+
+  // The kinds this page can be switched to. One that can't hold the sections placed
+  // on the page is listed but off (planPageKindChange returns null for it).
+  const allSections = page?.sections ?? allNodes;
+  const kindOptions = pageKindChoices(node).map((option) => ({
+    kind: option,
+    blocked: option !== kind && planPageKindChange(node, option, allSections) === null,
+  }));
+  const changeKind = (next: PageNodeKind) => {
+    const plan = planPageKindChange(node, next, allSections);
+    if (!plan) return;
+    storeApi.getState().changePageNodeKind(node.id, next);
+    // A type without a URL takes the page out of the preview: show the main page again.
+    const ui = useUIStore.getState();
+    if (!pageKindOwnsUrl(next) && node.page_slug && ui.previewSlug === node.page_slug) {
+      ui.setPreviewSlug(null);
+    }
+    if (plan.movedUpIds.length === 0) return;
+    // The pages nested under this one changed place too: say which.
+    const moved = allSections
+      .filter((s) => plan.movedUpIds.includes(s.id))
+      .map((s) => s.label || t("Untitled"));
+    toast.message(t("Moved up one level: {{pages}}", { pages: moved.join(", ") }), {
+      description: t("Nothing can be nested under this page type. You can undo with Ctrl+Z."),
+    });
+  };
 
   return (
     <div className="flex flex-col">
@@ -181,6 +217,8 @@ export function PageDetail({
           {buildPageSettingsGroup({
             node,
             kind,
+            kindOptions,
+            onKindChange: changeKind,
             hasUrl,
             hiddenParent: hiddenAncestor(node, allNodes),
             otherSlugs,

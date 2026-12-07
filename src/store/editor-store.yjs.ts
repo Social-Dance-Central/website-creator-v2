@@ -38,6 +38,7 @@ import {
   assignToPageNodePatch,
   isPageNodeSection,
   makeUniquePageSlug,
+  planPageKindChange,
 } from "@/lib/page-nodes";
 import { isQuarantinedSection } from "@/schemas/section";
 import { isRecord } from "@shared/record";
@@ -591,6 +592,22 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
         }, LOCAL_ORIGIN);
         commitLocalEdit();
         return newNodeId;
+      },
+
+      changePageNodeKind: (nodeId, kind) => {
+        if (!get().page) return;
+        const maps = ysections.toArray();
+        const sections = maps.map((sy) => yMapToSection(sy));
+        const node = sections.find((s) => s.id === nodeId);
+        const plan = node && isPageNodeSection(node) ? planPageKindChange(node, kind, sections) : null;
+        if (!plan) return;
+        doc.transact(() => {
+          for (const { id, patch } of plan.patches) {
+            const sy = maps[sections.findIndex((s) => s.id === id)];
+            if (sy) applyPatchToYMap(sy, patch as Record<string, unknown>);
+          }
+        }, LOCAL_ORIGIN);
+        commitLocalEdit();
       },
 
       updatePage: (updates) => {

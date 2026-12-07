@@ -6,7 +6,7 @@
   "path": "src/store/editor-store.yjs.ts",
   "purpose": "Y.Doc-backed editor store with stable CRDT mutations, lifecycle-safe provider generations, durable offline recovery, undo, sync health, and presence.",
   "confidence": "verified",
-  "reviewed_hash": "e334f24b382a",
+  "reviewed_hash": "1dddb44d31b4",
   "symbols": {
     "authorityEpoch": {
       "purpose": "Read and validate the current collaboration authority generation carried inside a Y.Doc.",
@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/editor-store.yjs.ts" language="ts" blast_radius="medium" current_hash="e334f24b382a" review_status="verified">
+<file_context path="src/store/editor-store.yjs.ts" language="ts" blast_radius="medium" current_hash="1dddb44d31b4" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -91,6 +91,7 @@ The editor's only store. A Y.Doc is authoritative for the edited page; a plain Z
 - -> src/lib/page-nodes.ts::assignToPageNodePatch (calls, medium)
 - -> src/lib/page-nodes.ts::isPageNodeSection (calls, medium)
 - -> src/lib/page-nodes.ts::makeUniquePageSlug (calls, medium)
+- -> src/lib/page-nodes.ts::planPageKindChange (calls, medium)
 - -> src/lib/public/app-highlight.ts::initialHighlightContent (calls, medium)
 - -> src/lib/section-layout-matrix.ts::getDefaultLayout (calls, medium)
 - -> src/lib/section-layout-matrix.ts::isLayoutAllowed (calls, medium)
@@ -103,8 +104,7 @@ The editor's only store. A Y.Doc is authoritative for the edited page; a plain Z
 - -> src/lib/editor/yjs/collab-provider.ts (imports, medium)
 - -> src/lib/editor/yjs/materialize.ts (imports, medium)
 - -> src/lib/editor/yjs/offline-update-store.ts (imports, medium)
-- -> src/lib/editor/yjs/page-normalization.ts (imports, medium)
-- …and 7 more — query the graph parts for the full list
+- …and 8 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -140,6 +140,7 @@ The editor's only store. A Y.Doc is authoritative for the edited page; a plain Z
 - Nested array field updates preserve internal item-order registers; ordinary item edits must not emit competing reorder operations.
 - Presence (C4d) flows one-way: `createCollabProvider`'s `onPresenceChange` (derived from Yjs Awareness) writes straight into `collab.presence` via `setCollab` — this store never mutates Awareness state itself beyond the one-time identity write `createCollabProvider` makes from the `user` option.
 - `duplicateSection` and `duplicatePageNode` run their copies through `withUniqueBackendIds` (`src/lib/editor/section-backend-ids.ts`), so a copied poll/survey never shares the original's festival-backend id; the original keeps its id.
+- `changePageNodeKind` applies every patch of `planPageKindChange` (the node, plus the nested pages that move up) in one transaction, and does nothing when the plan is null.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

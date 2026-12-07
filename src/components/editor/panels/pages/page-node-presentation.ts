@@ -23,6 +23,20 @@ export const KIND_META: Record<PageNodeKind, { label: string; icon: typeof FileT
   external: { label: "External link", icon: ExternalLink },
 };
 
+/** One line saying what a page-node kind is: the Add page dialog and the Page type picker. */
+export function pageKindDescription(kind: PageNodeKind): string {
+  switch (kind) {
+    case "page":
+      return i18nextEditor.t("A page with its own URL, listed in the nav");
+    case "submenu":
+      return i18nextEditor.t("A dropdown item nested under a parent");
+    case "external":
+      return i18nextEditor.t("A link to another website, listed in the nav");
+    case "hidden":
+      return i18nextEditor.t("Reachable only by its own direct URL, not shown in the nav");
+  }
+}
+
 // Per-level tile colour (L1…L5) — the "depth ramp" defined in src/chrome.css. Fills
 // the 26px tile only (bg + glyph ink); the drag ghost + overlay pick up the PROJECTED
 // level's colour too. Level 6+ (can't happen — capped at MAX_DEPTH) clamps to L5.

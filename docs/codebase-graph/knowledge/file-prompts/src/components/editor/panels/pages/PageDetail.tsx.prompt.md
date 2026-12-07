@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/components/editor/panels/pages/PageDetail.tsx",
-  "purpose": "Page-node detail view: header + PanelList assembly of the Page settings/Advanced SEO/Sections groups.",
+  "purpose": "Page-node detail view: header + PanelList assembly of the Page settings/Advanced SEO/Sections groups; switches the node's kind (page type).",
   "confidence": "verified",
-  "reviewed_hash": "c157d556ac84",
+  "reviewed_hash": "78281ffa3032",
   "symbols": {
     "PageDetail": {
-      "purpose": "Page-node detail view: header + PanelList assembly of the Page settings/Advanced SEO/Sections groups.",
+      "purpose": "Page-node detail view: header + PanelList assembly of the Page settings/Advanced SEO/Sections groups; switches the node's kind (page type).",
       "confidence": "verified"
     }
   },
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/pages/PageDetail.tsx" language="tsx" blast_radius="medium" current_hash="c157d556ac84" review_status="verified">
+<file_context path="src/components/editor/panels/pages/PageDetail.tsx" language="tsx" blast_radius="medium" current_hash="78281ffa3032" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,7 +28,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] PageDetail (exported) — Page-node detail view: header + PanelList assembly of the Page settings/Advanced SEO/Sections groups. [verified]
+- [fn] PageDetail (exported) — Page-node detail view: header + PanelList assembly of the Page settings/Advanced SEO/Sections groups; switches the node's kind (page type). [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -46,7 +46,10 @@
 - -> src/contexts/EditorLanguageContext.tsx::useEditorLanguage (calls, medium)
 - -> src/lib/page-nodes.ts::getParentCandidates (calls, medium)
 - -> src/lib/page-nodes.ts::hiddenAncestor (calls, medium)
+- -> src/lib/page-nodes.ts::pageKindChoices (calls, medium)
+- -> src/lib/page-nodes.ts::pageKindOwnsUrl (calls, medium)
 - -> src/lib/page-nodes.ts::pageNodeKind (calls, medium)
+- -> src/lib/page-nodes.ts::planPageKindChange (calls, medium)
 - -> src/lib/page-nodes.ts::routeSlugsOf (calls, medium)
 - -> src/lib/public/subpage-head.ts::isAdvancedSeoEnabled (calls, medium)
 - -> src/store/editor-store.shared.ts (calls, medium)
@@ -87,6 +90,7 @@
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - Passes hiddenAncestor(node, allNodes) to the Page settings group so it can say the page is left out with a hidden parent.
+- `changeKind` plans the switch with `planPageKindChange` over `page.sections`, writes it through the store's `changePageNodeKind` (one undo step) and names the nested pages that moved up in a toast. A kind is offered as `blocked` when the plan is null for it. When the new kind owns no URL and the preview was showing this page, the preview goes back to the main page (`setPreviewSlug(null)`).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -99,6 +103,7 @@
 <!-- AUTO:BEGIN test-files -->
 - src/components/editor/panels/pages/__tests__/PageDetail.floating-cta.test.tsx
 - src/components/editor/panels/pages/__tests__/PageDetail.page-title.test.tsx
+- src/components/editor/panels/pages/__tests__/PageDetail.page-type.test.tsx
 - src/components/editor/panels/pages/__tests__/PageDetail.publish.test.tsx
 - src/components/editor/panels/pages/__tests__/PageDetail.share-image.test.tsx
 <!-- AUTO:END test-files -->
