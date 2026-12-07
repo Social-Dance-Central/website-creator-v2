@@ -6,10 +6,10 @@
   "path": "src/components/editor/shared/ColorField.tsx",
   "purpose": "Render a native color swatch + hex text box pair that sanitizes values through sanitizeHex so the swatch never shows black for invalid/partial inputs.",
   "confidence": "verified",
-  "reviewed_hash": "17f85a32e4ab",
+  "reviewed_hash": "a9e051c3bb64",
   "symbols": {
     "ColorField": {
-      "purpose": "Shared color picker component: swatch always receives a valid 6-digit hex via sanitizeHex; text box is buffered locally and committed only on blur or Enter; supports allowUnset to commit empty string for 'auto' semantics.",
+      "purpose": "Shared color picker component: swatch always receives a valid 6-digit hex via sanitizeHex; one visit to the native picker is one undo step; the hex box is buffered and writes a typed colour once (blur or Enter); allowUnset commits empty string for 'auto'.",
       "confidence": "verified"
     }
   },
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/ColorField.tsx" language="tsx" blast_radius="high" current_hash="17f85a32e4ab" review_status="verified">
+<file_context path="src/components/editor/shared/ColorField.tsx" language="tsx" blast_radius="high" current_hash="a9e051c3bb64" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,7 +28,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ColorField (exported) — Shared color picker component: swatch always receives a valid 6-digit hex via sanitizeHex; text box is buffered locally and committed only on blur or Enter; supports allowUnset to commit empty string for 'auto' semantics. [verified]
+- [fn] ColorField (exported) — Shared color picker component: swatch always receives a valid 6-digit hex via sanitizeHex; one visit to the native picker is one undo step; the hex box is buffered and writes a typed colour once (blur or Enter); allowUnset commits empty string for 'auto'. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -36,11 +36,14 @@
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/ui/input.tsx::Input (calls, medium)
 - -> src/components/ui/label.tsx::Label (calls, medium)
+- -> src/hooks/editor/use-undo-gesture.ts::useInputUndoGesture (calls, medium)
 - -> src/lib/colors.ts::sanitizeHex (calls, medium)
+- -> src/lib/editor/undo-gesture.ts (calls, medium)
 - -> src/lib/utils.ts::cn (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/label.tsx (imports, medium)
+- -> src/hooks/editor/use-undo-gesture.ts (imports, medium)
 - -> src/lib/colors.ts (imports, medium)
 - -> src/lib/utils.ts (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -86,8 +89,9 @@
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - The color swatch (`<input type="color">`) must always receive a value from `sanitizeHex` — never a raw `value` prop. Bypassing this causes black render for uppercase hex, empty, or partial values (the regression this file fixes).
-- The text box is buffered via local `text` state; `onChange` is only called from `commitText()` (on blur or Enter), never on each keystroke. Callers must not expect real-time updates from the text box.
-- When `allowUnset` is false and the text box is cleared/invalid, `commitText()` reverts to `resolvedText` — `onChange("")` is never called without `allowUnset: true`.
+- Choosing a colour is ONE undo step. The swatch writes on every change (the preview follows the pointer), so each write runs inside `gesture.run` from `useInputUndoGesture` (`src/hooks/editor/use-undo-gesture.ts`); the gesture ends when the native picker is dismissed or the swatch loses focus. Calling `onChange` from the swatch outside `gesture.run` brings back one undo step per pointer move.
+- The text box is buffered via local `text` state; `onChange` is only called from `commitText()` (on blur or Enter), never on each keystroke, and only when the text was typed since the last commit (`typed` ref) AND differs from the current value. Focusing the box and leaving it, or Enter followed by blur, writes nothing; an unset colour whose box shows the default is not saved by a visit.
+- When `allowUnset` is false and the text box is cleared/invalid, `commitText()` reverts to `resolvedText` — `onChange("")` is never called without `allowUnset: true`, and with it only when a value is set.
 - `swatchDraft` is cleared once `sanitizeHex(value) === swatchDraft` (store caught up); external value changes must flow through normally after that point.
 - `sanitizeHex` is the single normalization gate — do not add alternative hex paths that bypass it.
 <!-- SEMANTIC:END invariants -->
@@ -95,8 +99,10 @@
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Lines 71–85: `swatchDraft` / `swatchValue` local echo for drag. If the store is very slow (heavy re-renders), the `useEffect` clearing `swatchDraft` may not fire until after several frames, causing a brief disconnect between swatch and text box. Do not remove the `useEffect` cleanup or the drag will permanently latch.
-- Line 54: the `?? "#000000"` hard-coded fallback means a completely bad `defaultValue` silently shows black instead of throwing — callers should always pass a valid 6-digit hex as `defaultValue`.
+- `swatchDraft` / `swatchValue` local echo for drag. If the store is very slow (heavy re-renders), the `useEffect` clearing `swatchDraft` may not fire until after several frames, causing a brief disconnect between swatch and text box. Do not remove the `useEffect` cleanup or the drag will permanently latch.
+- The `?? "#000000"` hard-coded fallback means a completely bad `defaultValue` silently shows black instead of throwing — callers should always pass a valid 6-digit hex as `defaultValue`.
+- `commitText()` must stay gated on `typed`: an unconditional commit on blur writes the current colour again (an empty undo step on every visit for a section field, because `updateSection` writes whatever it is given), pins the default of an unset colour, and can overwrite a collaborator's newer colour with the stale text.
+- Chrome cancels its colour popup on Escape with one `input` event that restores the opening colour and no `change`: the cancelled visit still leaves one undo step that changes nothing (it merges into the next visit if the swatch kept focus).
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -108,7 +114,7 @@
 <!-- SEMANTIC:BEGIN testing-notes -->
 `npx vitest run src/components/editor/shared/__tests__/ColorField.test.tsx`
 
-Tests cover: swatch always gets valid hex (fallback, uppercase normalization), text box buffering (commit on blur/Enter, revert on invalid), allowUnset empty-string commit, drag no-jump regression (swatchDraft tracks pointer while store lags), and aria-label conventions.
+Tests cover: swatch always gets valid hex (fallback, uppercase normalization), text box buffering (commit on blur/Enter, revert on invalid), allowUnset empty-string commit, drag no-jump regression (swatchDraft tracks pointer while store lags), aria-label conventions, and the undo steps left in the real editor store (`undo steps (against the real editor store)`): one step per picker visit, a new step after dismissal or blur, no step for a visited or unchanged hex box. A picker drag is simulated with `fireEvent.input`; `fireEvent.change` on the swatch means "picker dismissed".
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

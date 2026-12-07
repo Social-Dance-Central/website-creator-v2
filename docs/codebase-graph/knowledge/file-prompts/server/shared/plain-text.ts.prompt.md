@@ -41,6 +41,7 @@
 - <- src/components/editor/section-editors/PageMenuEditor.tsx::PageMenuEditor (calls, medium)
 - <- src/components/public/FloatingCTA.tsx::FloatingCTA (calls, medium)
 - <- src/components/public/FooterSection.tsx::FooterSection (calls, medium)
+- <- src/components/public/GalleryLightbox.tsx::GalleryLightbox (calls, medium)
 - <- src/components/public/hero/HeroMediaCard.tsx::HeroMediaCard (calls, medium)
 - <- src/components/public/hero/HeroSection.tsx::HeroSection (calls, medium)
 - <- src/components/public/hero/layouts/StackedLayout.tsx::StackedLayout (calls, medium)

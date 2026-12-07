@@ -20,6 +20,8 @@
  * - Undo/redo is a `Y.UndoManager` over the two doc roots; `.temporal` is a thin
  *   Zustand store mirroring its stacks. Hydration uses a distinct origin excluded
  *   from the manager, so loading a page is never undoable.
+ * - One local edit is one undo step, except that consecutive edits of one undo gesture
+ *   (`@/lib/editor/undo-gesture`: one colour-picker drag) share a single step.
  */
 
 import * as Y from "yjs";
@@ -54,6 +56,7 @@ import {
 } from "@/lib/editor/yjs/page-ydoc";
 import { normalizePageForYDoc } from "@/lib/editor/yjs/page-normalization";
 import { withUniqueBackendIds } from "@/lib/editor/section-backend-ids";
+import { activeUndoGesture } from "@/lib/editor/undo-gesture";
 import { createMaterializer } from "@/lib/editor/yjs/materialize";
 import {
   createCollabProvider,
@@ -206,8 +209,14 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
   const LOCAL_ORIGIN = { local: true } as const;
   const HYDRATE_ORIGIN = { hydrate: true } as const;
 
+  // The store decides where an undo step ends (`handleBeforeTransaction`), never the clock: the
+  // manager merges two tracked transactions unless `stopCapturing()` ran between them or
+  // `captureTimeout` passed, and a finite timeout would split a colour drag wherever the pointer rests.
   const newUndoManager = (m: Y.Map<unknown>, s: Y.Array<Y.Map<unknown>>): Y.UndoManager =>
-    new Y.UndoManager([m, s], { captureTimeout: 250, trackedOrigins: new Set([LOCAL_ORIGIN]) });
+    new Y.UndoManager([m, s], {
+      captureTimeout: Number.POSITIVE_INFINITY,
+      trackedOrigins: new Set([LOCAL_ORIGIN]),
+    });
 
   // The doc + its bindings are REBUILT per page (see recreateDoc): a Y.Doc is a
   // UNION CRDT with one persistent clientID, so reusing ONE doc across collab
@@ -221,6 +230,30 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
   let ysections = doc.getArray<Y.Map<unknown>>(SECTIONS_KEY);
   let undoManager = newUndoManager(ymeta, ysections);
   let materializer = createMaterializer(doc);
+
+  // ── Undo steps ────────────────────────────────────────────────────────────
+  // One local edit is one undo step. The exception is an undo gesture
+  // (`@/lib/editor/undo-gesture`): a continuous control (a colour picker fires a change per
+  // pointer move) runs every edit of one interaction in the same gesture, and consecutive edits
+  // of one gesture share ONE step. `openGesture` is the gesture of the latest local edit, i.e.
+  // the one whose step the next edit may still join.
+  let openGesture: object | null = null;
+  /** End the current undo step: the next local edit starts a new one. */
+  const closeUndoStep = (): void => {
+    openGesture = null;
+    undoManager.stopCapturing();
+  };
+  /**
+   * Runs before EVERY transaction, so no local edit (store action or offline replay) can skip it:
+   * a local edit starts a new undo step unless it continues the gesture of the previous one.
+   */
+  const handleBeforeTransaction = (transaction: Y.Transaction): void => {
+    if (transaction.origin !== LOCAL_ORIGIN) return;
+    const gesture = activeUndoGesture();
+    if (gesture === null || gesture !== openGesture) closeUndoStep();
+    openGesture = gesture;
+  };
+  doc.on("beforeTransaction", handleBeforeTransaction);
 
   // ── The `.temporal` façade store ──────────────────────────────────────────
   const temporal = createStore<TemporalFacade>(() => ({
@@ -304,9 +337,37 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
       const max = ordered.at(-1)?.order ?? -1;
       return Array.from({ length: count }, (_, index) => max + index + 1);
     };
-    /** After a local edit: split the undo item, cap history, sync façade. */
+    /**
+     * Move one section to right after `afterId` in the section order (null = first).
+     * Only that section gets a new rank, between its new neighbours: writing every
+     * section's rank would race a peer's reorder. Neighbours that leave no room (equal
+     * ranks, or the precision is used up) are re-spaced once. Call it inside a
+     * transaction.
+     */
+    const moveSectionAfter = (sectionId: string, afterId: string | null): void => {
+      const ordered = ysections
+        .toArray()
+        .map((sy, physicalIndex) => ({ id: String(sy.get("id")), order: toOrder(sy.get("sort_order"), physicalIndex), physicalIndex, sy }))
+        .sort((left, right) => left.order - right.order || left.physicalIndex - right.physicalIndex);
+      const moved = ordered.find((entry) => entry.id === sectionId);
+      const rest = ordered.filter((entry) => entry.id !== sectionId);
+      const at = afterId === null ? 0 : rest.findIndex((entry) => entry.id === afterId) + 1;
+      if (!moved || rest.length === 0 || (afterId !== null && at === 0)) return;
+      const lower = rest[at - 1]?.order ?? -Infinity;
+      const upper = rest[at]?.order ?? Infinity;
+      const rank = lower === -Infinity ? upper - 1 : upper === Infinity ? lower + 1 : lower + (upper - lower) / 2;
+      if (rank > lower && rank < upper) {
+        moved.sy.set("sort_order", rank);
+        return;
+      }
+      rest.splice(at, 0, moved);
+      rest.forEach(({ sy }, index) => { sy.set("sort_order", index * SECTION_ORDER_REBALANCE_SPACING); });
+    };
+    /** After a local edit: split the undo item (unless a gesture keeps it open), cap history, sync façade. */
     const commitLocalEdit = (): void => {
-      undoManager.stopCapturing();
+      // `handleBeforeTransaction` already decides where a step starts. Closing the step of an
+      // edit made outside a gesture here as well means nothing can ever join it by accident.
+      if (openGesture === null) undoManager.stopCapturing();
       const overflow = undoManager.undoStack.length - MAX_HISTORY;
       if (overflow > 0) undoManager.undoStack.splice(0, overflow);
       syncTemporal();
@@ -350,8 +411,7 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
         // Hydrate under the HYDRATE origin so it is not undoable; observeDeep sets
         // `page` synchronously during the transact.
         doc.transact(() => { applyPageToYDoc(doc, migratedPage); }, HYDRATE_ORIGIN);
-        undoManager.clear();
-        syncTemporal();
+        doClear();
         set({
           loadDiagnostics:
             quarantinedSectionIds.length > 0 ? { quarantinedSectionIds } : null,
@@ -594,7 +654,7 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
         return newNodeId;
       },
 
-      changePageNodeKind: (nodeId, kind) => {
+      changePageNodeKind: (nodeId, kind, placement) => {
         if (!get().page) return;
         const maps = ysections.toArray();
         const sections = maps.map((sy) => yMapToSection(sy));
@@ -602,10 +662,16 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
         const plan = node && isPageNodeSection(node) ? planPageKindChange(node, kind, sections) : null;
         if (!plan) return;
         doc.transact(() => {
+          const mapOf = (id: string) => maps[sections.findIndex((s) => s.id === id)];
           for (const { id, patch } of plan.patches) {
-            const sy = maps[sections.findIndex((s) => s.id === id)];
+            const sy = mapOf(id);
             if (sy) applyPatchToYMap(sy, patch as Record<string, unknown>);
           }
+          const sy = mapOf(nodeId);
+          if (!placement || !sy) return;
+          // A hidden page has no parent: the plan already cleared it.
+          if (kind !== "hidden") applyPatchToYMap(sy, { parent_section_id: placement.parentId });
+          moveSectionAfter(nodeId, placement.after);
         }, LOCAL_ORIGIN);
         commitLocalEdit();
       },
@@ -764,6 +830,7 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
     ysections.unobserveDeep(handleChange);
     ymeta.unobserveDeep(handleChange);
     doc.off("update", handleDocUpdate);
+    doc.off("beforeTransaction", handleBeforeTransaction);
     undoManager.destroy();
     doc.destroy();
 
@@ -771,25 +838,31 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
     ymeta = doc.getMap<unknown>(META_KEY);
     ysections = doc.getArray<Y.Map<unknown>>(SECTIONS_KEY);
     undoManager = newUndoManager(ymeta, ysections);
+    openGesture = null;
     materializer = createMaterializer(doc);
     ysections.observeDeep(handleChange);
     ymeta.observeDeep(handleChange);
     doc.on("update", handleDocUpdate);
+    doc.on("beforeTransaction", handleBeforeTransaction);
 
     store.setState({ page: materializer.materialize() });
     syncTemporal();
   }
 
   // ── Undo/redo drivers (no new history) ────────
+  // Each one ends the open undo step: a gesture that goes on afterwards starts a new step.
   function doUndo(steps: number): void {
+    closeUndoStep();
     for (let i = 0; i < steps; i++) undoManager.undo();
     syncTemporal();
   }
   function doRedo(steps: number): void {
+    closeUndoStep();
     for (let i = 0; i < steps; i++) undoManager.redo();
     syncTemporal();
   }
   function doClear(): void {
+    closeUndoStep();
     undoManager.clear();
     syncTemporal();
   }

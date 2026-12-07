@@ -1,16 +1,14 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
-import { Dialog } from "@base-ui/react/dialog";
-import { X, ChevronLeft, ChevronRight, Play } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ChevronLeft, ChevronRight, Play } from "lucide-react";
 import { usePreviewDocument } from "@/components/public/PreviewDocumentContext";
 import { decodeEntities } from "@/lib/public/decode-entities";
 import { CdnPicture } from "@/components/public/CdnPicture";
+import { GalleryLightbox } from "@/components/public/GalleryLightbox";
 import { useProgressiveList } from "@/hooks/public/use-progressive-list";
 import type { GalleryImage } from "@/types";
-import { distributeMasonryColumns, normalizeGalleryImages } from "@/lib/public/gallery";
+import { distributeMasonryColumns, normalizeGalleryImages, preloadGalleryImage } from "@/lib/public/gallery";
 import { withAlpha } from "@/lib/colors";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
-import { APP_Z } from "@/components/public/app-layers";
 import { t, tf } from "@/lib/public/ui-strings";
 
 interface EnhancedGallerySectionProps {
@@ -103,10 +101,7 @@ export default function EnhancedGallerySection({
   const lastPointerTypeRef = useRef<string>("mouse");
   const preloadedRef = useRef(new Set<string>());
   const stripRef = useRef<HTMLDivElement>(null);
-  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
-  // The lightbox is a modal Base UI dialog (focus moved in, trapped and restored, the page
-  // behind inert) on the app layer scale, portalled into the page's themed root in the preview
-  // <iframe> document (keys and scroll lock bound there too) so it stays within the preview pane.
+  // The preview <iframe> document in the editor: masonry reads its viewport width.
   const previewDoc = usePreviewDocument();
 
   const normalizedImages = useMemo(() => normalizeGalleryImages(images, lang), [images, lang]);
@@ -117,89 +112,11 @@ export default function EnhancedGallerySection({
   const { visibleCount, sentinelRef } = useProgressiveList(normalizedImages.length);
   const masonryViewportCols = useMasonryViewportColumns(previewDoc.defaultView, layout === "masonry");
 
-  const preloadImage = useCallback((url: string) => {
-    if (!url || preloadedRef.current.has(url)) return;
-    preloadedRef.current.add(url);
-    const img = new Image();
-    img.src = url;
+  // A hovered thumbnail is about to be opened: start its full-size download now.
+  // (The lightbox itself warms the neighbours of the open image.)
+  const handleThumbnailHover = useCallback((url: string) => {
+    preloadGalleryImage(url, preloadedRef.current);
   }, []);
-
-  useEffect(() => {
-    if (lightboxIndex === null) return;
-    const offsets = [-1, 0, 1, 2];
-    for (const offset of offsets) {
-      const idx = (lightboxIndex + offset + normalizedImages.length) % normalizedImages.length;
-      const imgUrl = normalizedImages[idx]?.url;
-      if (imgUrl) preloadImage(imgUrl);
-    }
-  }, [lightboxIndex, normalizedImages, preloadImage]);
-
-  const handleThumbnailHover = useCallback(
-    (url: string) => { preloadImage(url); },
-    [preloadImage],
-  );
-
-  useEffect(() => {
-    if (lightboxIndex === null) return;
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setLightboxIndex(null);
-      } else if (e.key === "ArrowLeft") {
-        setLightboxIndex((prev) =>
-          prev === null ? null : (prev - 1 + normalizedImages.length) % normalizedImages.length,
-        );
-      } else if (e.key === "ArrowRight") {
-        setLightboxIndex((prev) =>
-          prev === null ? null : (prev + 1) % normalizedImages.length,
-        );
-      }
-    };
-
-    // Scroll locking is handled by the modal Dialog (Base UI) itself. We must
-    // not also write body.style.overflow here: two independent owners of the
-    // same style race on close and can leave the page stuck with overflow
-    // hidden (unscrollable) after the lightbox is dismissed.
-    const view = previewDoc.defaultView ?? window;
-    view.addEventListener("keydown", handleKeyDown);
-    return () => {
-      view.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [lightboxIndex, normalizedImages.length, previewDoc]);
-
-  const goToPrevious = useCallback(() => {
-    setLightboxIndex(prev =>
-      prev === null ? null : (prev - 1 + normalizedImages.length) % normalizedImages.length,
-    );
-  }, [normalizedImages.length]);
-
-  const goToNext = useCallback(() => {
-    setLightboxIndex(prev =>
-      prev === null ? null : (prev + 1) % normalizedImages.length,
-    );
-  }, [normalizedImages.length]);
-
-  const handleTouchStart = useCallback((e: React.TouchEvent) => {
-    const touch = e.touches[0];
-    if (!touch) return;
-    touchStartRef.current = { x: touch.clientX, y: touch.clientY };
-  }, []);
-
-  const handleTouchEnd = useCallback(
-    (e: React.TouchEvent) => {
-      if (!touchStartRef.current) return;
-      const touch = e.changedTouches[0];
-      if (!touch) return;
-      const dx = touch.clientX - touchStartRef.current.x;
-      const dy = touch.clientY - touchStartRef.current.y;
-      touchStartRef.current = null;
-      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
-        if (dx > 0) goToPrevious();
-        else goToNext();
-      }
-    },
-    [goToNext, goToPrevious],
-  );
 
   const scrollStrip = (direction: "left" | "right") => {
     if (!stripRef.current) return;
@@ -535,86 +452,6 @@ export default function EnhancedGallerySection({
     );
   };
 
-  const currentImage = lightboxIndex !== null ? normalizedImages[lightboxIndex] : null;
-
-  const counter = lightboxIndex !== null ? tf("chromeGalleryCounter", lang, { current: lightboxIndex + 1, total: normalizedImages.length }) : "";
-  const lightboxContent = lightboxIndex !== null && currentImage && (
-    <Dialog.Popup
-      data-gallery-lightbox=""
-      aria-label={currentImage.altText || counter}
-      className={`fixed inset-0 ${APP_Z.dialog} bg-black/95 flex items-center justify-center p-4 outline-none`}
-      onClick={() => { setLightboxIndex(null); }}
-      onTouchStart={handleTouchStart}
-      onTouchEnd={handleTouchEnd}
-    >
-      <button
-        className="absolute top-4 right-4 text-white hover:text-white/80 z-10 p-2"
-        onClick={() => { setLightboxIndex(null); }}
-        aria-label={t("chromeGalleryClose", lang)}
-      >
-        <X className="h-8 w-8" />
-      </button>
-
-      <div className="absolute top-4 left-4 text-white text-sm z-10 bg-black/50 px-3 py-1 rounded-full">
-        {counter}
-      </div>
-
-      {normalizedImages.length > 1 && (
-        <Button
-          variant="ghost"
-          size="icon"
-          className="absolute left-4 top-1/2 -translate-y-1/2 text-white hover:bg-white/10 z-10 h-12 w-12"
-          onClick={(e) => { e.stopPropagation(); goToPrevious(); }}
-          aria-label={t("chromeGalleryPrevious", lang)}
-        >
-          <ChevronLeft className="h-8 w-8" />
-        </Button>
-      )}
-
-      <figure className="flex flex-col items-center max-w-full max-h-[90dvh]">
-        <img
-          src={currentImage.url}
-          alt={currentImage.altText ?? tf("chromeGalleryImage", lang, { n: lightboxIndex + 1 })}
-          title={currentImage.altText}
-          className={`max-w-full ${currentImage.description ? "max-h-[50dvh]" : "max-h-[80dvh]"} object-contain rounded-lg`}
-          onClick={(e) => { e.stopPropagation(); }}
-        />
-        {(currentImage.caption || currentImage.description) && (
-          <figcaption
-            className="mt-4 text-white/90 text-center text-sm max-w-2xl px-4 overflow-y-auto"
-            onClick={(e) => { if (currentImage.description) e.stopPropagation(); }}
-          >
-            {currentImage.caption && (
-              <span
-                className={currentImage.description ? "block text-base font-bold uppercase tracking-[0.12em] text-white" : undefined}
-                style={currentImage.description ? { fontFamily: "var(--font-heading)" } : undefined}
-              >
-                {decodeEntities(currentImage.caption)}
-              </span>
-            )}
-            {currentImage.description && (
-              <span className="mt-2 block whitespace-pre-line text-left sm:text-center leading-relaxed">
-                {decodeEntities(currentImage.description)}
-              </span>
-            )}
-          </figcaption>
-        )}
-      </figure>
-
-      {normalizedImages.length > 1 && (
-        <Button
-          variant="ghost"
-          size="icon"
-          className="absolute right-4 top-1/2 -translate-y-1/2 text-white hover:bg-white/10 z-10 h-12 w-12"
-          onClick={(e) => { e.stopPropagation(); goToNext(); }}
-          aria-label={t("chromeGalleryNext", lang)}
-        >
-          <ChevronRight className="h-8 w-8" />
-        </Button>
-      )}
-    </Dialog.Popup>
-  );
-
   return (
     <>
       {layout === "strip" && renderStrip()}
@@ -626,11 +463,7 @@ export default function EnhancedGallerySection({
         <div ref={sentinelRef} aria-hidden="true" className="h-px w-full" />
       )}
 
-      <Dialog.Root open={lightboxIndex !== null} onOpenChange={(open) => { if (!open) setLightboxIndex(null); }}>
-        <Dialog.Portal container={lightboxIndex === null ? undefined : (previewDoc.querySelector<HTMLElement>("[data-theme-root]") ?? previewDoc.body)}>
-          {lightboxContent}
-        </Dialog.Portal>
-      </Dialog.Root>
+      <GalleryLightbox images={normalizedImages} index={lightboxIndex} onIndexChange={setLightboxIndex} />
     </>
   );
 }

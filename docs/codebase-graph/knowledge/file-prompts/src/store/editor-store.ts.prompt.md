@@ -73,6 +73,7 @@ Do not re-add a second implementation behind this name: `EditorStoreApi` require
 - src/components/editor/panels/__tests__/DesignPanel.test.tsx
 - src/components/editor/panels/__tests__/PagesPanel.delete.test.tsx
 - src/components/editor/panels/__tests__/PagesPanel.hide.test.tsx
+- src/components/editor/panels/__tests__/PagesPanel.lists.test.tsx
 - src/components/editor/panels/__tests__/SectionsPanel.test.tsx
 - src/components/editor/panels/advanced/__tests__/use-full-page-transfer.test.tsx
 - src/components/editor/panels/pages/__tests__/use-page-actions.test.tsx
@@ -82,6 +83,8 @@ Do not re-add a second implementation behind this name: `EditorStoreApi` require
 - src/components/editor/panels/sections/__tests__/use-section-detail-fields.test.tsx
 - src/components/editor/panels/sections/__tests__/use-section-list-actions.test.tsx
 - src/components/editor/panels/sections/__tests__/use-sections-dnd.test.tsx
+- src/components/editor/shared/__tests__/ColorField.test.tsx
+- src/components/editor/shared/__tests__/ColorPickerPopover.test.tsx
 - src/hooks/editor/__tests__/use-before-unload.test.ts
 - src/hooks/editor/__tests__/use-keyboard-shortcuts.test.ts
 - src/hooks/editor/__tests__/use-page-crud.test.ts

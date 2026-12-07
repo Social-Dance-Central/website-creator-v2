@@ -79,7 +79,7 @@
 - <- src/components/editor/panels/pages/sections-on-page-group.tsx (imports, medium)
 - <- src/components/editor/panels/pages/SortablePageRow.tsx (imports, medium)
 - <- src/components/editor/panels/pages/use-page-actions.ts (imports, medium)
-- …and 163 more — query the graph parts for the full list
+- …and 164 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -134,6 +134,7 @@
 - src/components/editor/panels/__tests__/NavbarFootbarEditors.test.tsx
 - src/components/editor/panels/__tests__/PagesPanel.delete.test.tsx
 - src/components/editor/panels/__tests__/PagesPanel.hide.test.tsx
+- src/components/editor/panels/__tests__/PagesPanel.lists.test.tsx
 - src/components/editor/panels/__tests__/PagesPanel.projection.test.ts
 - src/components/editor/panels/__tests__/SEOPanel.a11y.test.tsx
 - src/components/editor/panels/__tests__/SEOPanel.coverage.test.tsx
@@ -155,6 +156,7 @@
 - src/components/editor/panels/pages/__tests__/PageDetail.page-type.test.tsx
 - src/components/editor/panels/pages/__tests__/PageDetail.publish.test.tsx
 - src/components/editor/panels/pages/__tests__/PageDetail.share-image.test.tsx
+- src/components/editor/panels/pages/__tests__/PageTreeList.drop-zones.test.tsx
 - src/components/editor/panels/pages/__tests__/use-page-actions.test.tsx
 - src/components/editor/panels/pages/__tests__/use-page-dnd.test.tsx
 - src/components/editor/panels/schedule/__tests__/SchedulePanel.test.tsx
@@ -167,6 +169,8 @@
 - src/components/editor/panels/settings/__tests__/ScoreboardHideField.test.tsx
 - src/components/editor/panels/settings/__tests__/app-settings-groups.test.tsx
 - src/components/editor/section-editors/__tests__/GalleryUploadTile.test.tsx
+- src/components/editor/shared/__tests__/ColorField.test.tsx
+- src/components/editor/shared/__tests__/ColorPickerPopover.test.tsx
 - src/components/public/__tests__/AppConfigContext.test.tsx
 - src/components/public/__tests__/AppFooter.chrome.test.tsx
 - src/components/public/__tests__/AppFooter.links.test.tsx

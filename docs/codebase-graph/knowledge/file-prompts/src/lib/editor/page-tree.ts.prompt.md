@@ -88,6 +88,7 @@
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/editor/panels/__tests__/PagesPanel.projection.test.ts
+- src/components/editor/panels/pages/__tests__/PageTreeList.drop-zones.test.tsx
 - src/components/editor/panels/pages/__tests__/use-page-dnd.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

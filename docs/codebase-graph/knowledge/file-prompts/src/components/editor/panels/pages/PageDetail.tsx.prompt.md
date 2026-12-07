@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/pages/PageDetail.tsx",
   "purpose": "Page-node detail view: header + PanelList assembly of the Page settings/Advanced SEO/Sections groups; switches the node's kind (page type).",
   "confidence": "verified",
-  "reviewed_hash": "d9cdc37484b8",
+  "reviewed_hash": "a99181225698",
   "symbols": {
     "PageDetail": {
       "purpose": "Page-node detail view: header + PanelList assembly of the Page settings/Advanced SEO/Sections groups; switches the node's kind (page type).",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/pages/PageDetail.tsx" language="tsx" blast_radius="medium" current_hash="d9cdc37484b8" review_status="verified">
+<file_context path="src/components/editor/panels/pages/PageDetail.tsx" language="tsx" blast_radius="medium" current_hash="a99181225698" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -36,6 +36,7 @@
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/editor/panels/pages/advanced-seo-group.tsx::buildAdvancedSeoGroup (calls, medium)
 - -> src/components/editor/panels/pages/floating-cta-group.tsx::buildFloatingCtaGroup (calls, medium)
+- -> src/components/editor/panels/pages/page-node-presentation.ts::notifyPagesMovedUp (calls, medium)
 - -> src/components/editor/panels/pages/page-settings-group.tsx::buildPageSettingsGroup (calls, medium)
 - -> src/components/editor/panels/pages/page-title-group.tsx::buildPageTitleGroup (calls, medium)
 - -> src/components/editor/panels/pages/PageDeleteDialog.tsx::PageDeleteDialog (calls, medium)
@@ -92,7 +93,7 @@
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - Passes hiddenAncestor(node, allNodes) to the Page settings group so it can say the page is left out with a hidden parent.
-- `changeKind` plans the switch with `planPageKindChange` over `page.sections`, writes it through the store's `changePageNodeKind` (one undo step) and names the nested pages that moved up in a toast. A kind is offered as `blocked` when the plan is null for it. When the new kind owns no URL and the preview was showing this page, the preview goes back to the main page (`setPreviewSlug(null)`).
+- `changeKind` plans the switch with `planPageKindChange` over `page.sections`, writes it through the store's `changePageNodeKind` (one undo step) and names the nested pages that moved up in a toast (`notifyPagesMovedUp`, shared with the drag-and-drop drop). A kind is offered as `blocked` when the plan is null for it. When the new kind owns no URL and the preview was showing this page, the preview goes back to the main page (`setPreviewSlug(null)`).
 - Resolves the floating button's effective action for this page with `resolveInheritedCta` (the page's own type/target, else the site-wide floating button's, else the main CTA's, in the language being edited) and hands it, with the site-wide `floating_cta_social_icon`, to `buildFloatingCtaGroup` for the icon switch. The chain mirrors `buildFloatingCtaProps` (src/lib/public/cta-props.ts).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>

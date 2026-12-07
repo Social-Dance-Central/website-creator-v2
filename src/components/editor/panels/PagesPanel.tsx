@@ -60,7 +60,7 @@ export function PagesPanel({ storeApi }: PagesPanelProps) {
     leafIds,
   } = usePageTree(storeApi, query);
 
-  const dnd = usePageDnd({ storeApi, visibleIds, flatVisible, leafIds });
+  const dnd = usePageDnd({ storeApi, visibleIds, hiddenIds, flatVisible, leafIds });
 
   const { handleAddKind, handleSelect, handleIndent, handleOutdent, handleDuplicate } =
     usePageActions({ storeApi, visibleTree, pageNodes, leafIds, setSelectedId });
