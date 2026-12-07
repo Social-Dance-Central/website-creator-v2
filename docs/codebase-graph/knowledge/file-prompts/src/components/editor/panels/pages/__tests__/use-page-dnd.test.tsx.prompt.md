@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/components/editor/panels/pages/__tests__/use-page-dnd.test.tsx",
-  "purpose": "Verify page tree drag state, re-nesting, adoption, invalid drops and hidden-page reorder.",
+  "purpose": "Verify page tree drag state, re-nesting, adoption, invalid drops, hidden-page reorder and kind-changing drops on the other list.",
   "confidence": "verified",
   "symbols": {},
   "edges_extra": [],

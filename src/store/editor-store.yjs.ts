@@ -337,6 +337,32 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
       const max = ordered.at(-1)?.order ?? -1;
       return Array.from({ length: count }, (_, index) => max + index + 1);
     };
+    /**
+     * Move one section to right after `afterId` in the section order (null = first).
+     * Only that section gets a new rank, between its new neighbours: writing every
+     * section's rank would race a peer's reorder. Neighbours that leave no room (equal
+     * ranks, or the precision is used up) are re-spaced once. Call it inside a
+     * transaction.
+     */
+    const moveSectionAfter = (sectionId: string, afterId: string | null): void => {
+      const ordered = ysections
+        .toArray()
+        .map((sy, physicalIndex) => ({ id: String(sy.get("id")), order: toOrder(sy.get("sort_order"), physicalIndex), physicalIndex, sy }))
+        .sort((left, right) => left.order - right.order || left.physicalIndex - right.physicalIndex);
+      const moved = ordered.find((entry) => entry.id === sectionId);
+      const rest = ordered.filter((entry) => entry.id !== sectionId);
+      const at = afterId === null ? 0 : rest.findIndex((entry) => entry.id === afterId) + 1;
+      if (!moved || rest.length === 0 || (afterId !== null && at === 0)) return;
+      const lower = rest[at - 1]?.order ?? -Infinity;
+      const upper = rest[at]?.order ?? Infinity;
+      const rank = lower === -Infinity ? upper - 1 : upper === Infinity ? lower + 1 : lower + (upper - lower) / 2;
+      if (rank > lower && rank < upper) {
+        moved.sy.set("sort_order", rank);
+        return;
+      }
+      rest.splice(at, 0, moved);
+      rest.forEach(({ sy }, index) => { sy.set("sort_order", index * SECTION_ORDER_REBALANCE_SPACING); });
+    };
     /** After a local edit: split the undo item (unless a gesture keeps it open), cap history, sync façade. */
     const commitLocalEdit = (): void => {
       // `handleBeforeTransaction` already decides where a step starts. Closing the step of an
@@ -628,7 +654,7 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
         return newNodeId;
       },
 
-      changePageNodeKind: (nodeId, kind) => {
+      changePageNodeKind: (nodeId, kind, placement) => {
         if (!get().page) return;
         const maps = ysections.toArray();
         const sections = maps.map((sy) => yMapToSection(sy));
@@ -636,10 +662,16 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
         const plan = node && isPageNodeSection(node) ? planPageKindChange(node, kind, sections) : null;
         if (!plan) return;
         doc.transact(() => {
+          const mapOf = (id: string) => maps[sections.findIndex((s) => s.id === id)];
           for (const { id, patch } of plan.patches) {
-            const sy = maps[sections.findIndex((s) => s.id === id)];
+            const sy = mapOf(id);
             if (sy) applyPatchToYMap(sy, patch as Record<string, unknown>);
           }
+          const sy = mapOf(nodeId);
+          if (!placement || !sy) return;
+          // A hidden page has no parent: the plan already cleared it.
+          if (kind !== "hidden") applyPatchToYMap(sy, { parent_section_id: placement.parentId });
+          moveSectionAfter(nodeId, placement.after);
         }, LOCAL_ORIGIN);
         commitLocalEdit();
       },

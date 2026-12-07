@@ -6,7 +6,7 @@
   "path": "src/store/editor-store.yjs.ts",
   "purpose": "Y.Doc-backed editor store with stable CRDT mutations, lifecycle-safe provider generations, durable offline recovery, undo, sync health, and presence.",
   "confidence": "verified",
-  "reviewed_hash": "7fe01b4a0833",
+  "reviewed_hash": "0ae8f30b69fd",
   "symbols": {
     "authorityEpoch": {
       "purpose": "Read and validate the current collaboration authority generation carried inside a Y.Doc.",
@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/editor-store.yjs.ts" language="ts" blast_radius="medium" current_hash="7fe01b4a0833" review_status="verified">
+<file_context path="src/store/editor-store.yjs.ts" language="ts" blast_radius="medium" current_hash="0ae8f30b69fd" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -141,7 +141,7 @@ The editor's only store. A Y.Doc is authoritative for the edited page; a plain Z
 - Nested array field updates preserve internal item-order registers; ordinary item edits must not emit competing reorder operations.
 - Presence (C4d) flows one-way: `createCollabProvider`'s `onPresenceChange` (derived from Yjs Awareness) writes straight into `collab.presence` via `setCollab` — this store never mutates Awareness state itself beyond the one-time identity write `createCollabProvider` makes from the `user` option.
 - `duplicateSection` and `duplicatePageNode` run their copies through `withUniqueBackendIds` (`src/lib/editor/section-backend-ids.ts`), so a copied poll/survey never shares the original's festival-backend id; the original keeps its id.
-- `changePageNodeKind` applies every patch of `planPageKindChange` (the node, plus the nested pages that move up) in one transaction, and does nothing when the plan is null.
+- `changePageNodeKind` applies every patch of `planPageKindChange` (the node, plus the nested pages that move up) in one transaction, and does nothing when the plan is null. With a `placement` it also sets the node's parent (never for a hidden page) and moves the node in the section order in that same transaction (`moveSectionAfter`): only the moved node gets a new rank, between its new neighbours, and every rank is re-spaced only when two neighbours leave no room. It must not write the whole order as `reorderSections` does: that would race a peer's reorder.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

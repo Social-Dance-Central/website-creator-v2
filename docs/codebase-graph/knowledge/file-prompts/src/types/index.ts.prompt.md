@@ -134,6 +134,7 @@
 - src/components/editor/panels/__tests__/NavbarFootbarEditors.test.tsx
 - src/components/editor/panels/__tests__/PagesPanel.delete.test.tsx
 - src/components/editor/panels/__tests__/PagesPanel.hide.test.tsx
+- src/components/editor/panels/__tests__/PagesPanel.lists.test.tsx
 - src/components/editor/panels/__tests__/PagesPanel.projection.test.ts
 - src/components/editor/panels/__tests__/SEOPanel.a11y.test.tsx
 - src/components/editor/panels/__tests__/SEOPanel.coverage.test.tsx
@@ -155,6 +156,7 @@
 - src/components/editor/panels/pages/__tests__/PageDetail.page-type.test.tsx
 - src/components/editor/panels/pages/__tests__/PageDetail.publish.test.tsx
 - src/components/editor/panels/pages/__tests__/PageDetail.share-image.test.tsx
+- src/components/editor/panels/pages/__tests__/PageTreeList.drop-zones.test.tsx
 - src/components/editor/panels/pages/__tests__/use-page-actions.test.tsx
 - src/components/editor/panels/pages/__tests__/use-page-dnd.test.tsx
 - src/components/editor/panels/schedule/__tests__/SchedulePanel.test.tsx

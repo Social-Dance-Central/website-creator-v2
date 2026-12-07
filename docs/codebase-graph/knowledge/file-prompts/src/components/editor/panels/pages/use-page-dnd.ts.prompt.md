@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/components/editor/panels/pages/use-page-dnd.ts",
-  "purpose": "Drag-and-drop state + handlers for PagesPanel's page-node tree.",
+  "purpose": "Drag-and-drop state + handlers for PagesPanel's page-node tree, including a drop on the other list that changes the row's kind.",
   "confidence": "verified",
-  "reviewed_hash": "3bb8502fbf97",
+  "reviewed_hash": "7419ed4d12b1",
   "symbols": {
     "usePageDnd": {
-      "purpose": "Hook: drag-and-drop state + handlers (re-parent/reorder-on-drop) for PagesPanel's page-node tree.",
+      "purpose": "Hook: drag-and-drop state + handlers for PagesPanel's page-node tree: re-parent/reorder on drop, and a kind change when a row is dropped on the other list.",
       "confidence": "verified"
     }
   },
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/pages/use-page-dnd.ts" language="ts" blast_radius="medium" current_hash="3bb8502fbf97" review_status="verified">
+<file_context path="src/components/editor/panels/pages/use-page-dnd.ts" language="ts" blast_radius="medium" current_hash="7419ed4d12b1" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,16 +28,21 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] usePageDnd (exported) — Hook: drag-and-drop state + handlers (re-parent/reorder-on-drop) for PagesPanel's page-node tree. [verified]
+- [fn] aimOf — The aimed collision of a drag event (see `collisionDetection`), or null. [docstring]
+- [fn] usePageDnd (exported) — Hook: drag-and-drop state + handlers for PagesPanel's page-node tree: re-parent/reorder on drop, and a kind change when a row is dropped on the other list. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/editor/panels/pages/page-node-presentation.ts::notifyPagesMovedUp (calls, medium)
 - -> src/lib/editor/page-tree.ts::computeDropOrder (calls, medium)
 - -> src/lib/editor/page-tree.ts::getProjection (calls, medium)
+- -> src/lib/page-nodes.ts::planPageListDrop (calls, medium)
 - -> src/store/editor-store.shared.ts (calls, medium)
+- -> src/components/editor/panels/pages/page-node-presentation.ts (imports, medium)
 - -> src/lib/editor/page-tree.ts (imports, medium)
+- -> src/lib/page-nodes.ts (imports, medium)
 - -> src/store/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -59,6 +64,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- `collisionDetection` is `closestCenter` over both lists, as before, plus a mark: a collision is `aimed` when the pointer is ON the other list (`document.elementsFromPoint` returns one of its rows or its title, or the element holding its rows for the gap between two), never from a droppable's rectangle, since a row scrolled out of the sidebar keeps its rectangle. Only an aimed collision changes a page's kind (`aimOf`, which also reads the side from the collision's own container, not from `event.over`, which lags a move by one render). A release whose nearest row is in the other list but is not aimed does nothing at all: it must not fall back to a move inside the row's own list. `planListDrop` gives the planner the row's parent from `flatVisible` (as displayed), and `listDrop.parentId` is the parent the planner resolved, for the overlay.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -69,6 +75,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/editor/panels/pages/__tests__/PageTreeList.drop-zones.test.tsx
 - src/components/editor/panels/pages/__tests__/use-page-dnd.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

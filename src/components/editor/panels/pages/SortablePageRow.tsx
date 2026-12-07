@@ -8,6 +8,8 @@
  * lives on an OUTER wrapper (the element dnd-kit measures), while the indentation
  * lives on the INNER <ObjectRow> — so changing the previewed depth never moves the
  * measured box, which is what previously fought dnd-kit's transform and flickered.
+ * A row of the other list being dragged over this one draws an insertion line on
+ * that wrapper (`dropEdge`).
  */
 import { memo, useState, type CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
@@ -26,6 +28,7 @@ export const SortablePageRow = memo(function SortablePageRow({
   attachedCount,
   depth,
   dragDepth,
+  dropEdge,
   colorByLevel,
   off,
   canIndent,
@@ -41,6 +44,8 @@ export const SortablePageRow = memo(function SortablePageRow({
   depth: number;
   /** Projected depth while this row is the one being dragged (overrides `depth`). */
   dragDepth?: number;
+  /** A row dragged from the other list lands just above ("before") or below this one. */
+  dropEdge?: "before" | "after";
   /** Colour the row by its nesting level (nav tree only, not the flat hidden list). */
   colorByLevel?: boolean;
   /** Not published: hidden itself or nested under a hidden page (OFF badge). */
@@ -69,7 +74,18 @@ export const SortablePageRow = memo(function SortablePageRow({
   const { icon: KindIcon, meta, title, hasUrl } = pageRowPresentation(node, attachedCount);
 
   return (
-    <div ref={setNodeRef} style={wrapperStyle}>
+    <div
+      ref={setNodeRef}
+      style={wrapperStyle}
+      // The line where a row dragged from the other list will land.
+      className={
+        dropEdge === "before"
+          ? "shadow-[0_-2px_0_0_var(--chrome-accent)]"
+          : dropEdge === "after"
+            ? "shadow-[0_2px_0_0_var(--chrome-accent)]"
+            : undefined
+      }
+    >
     <ObjectRow
       icon={KindIcon}
       title={title}
