@@ -6,10 +6,10 @@
   "path": "src/components/editor/shared/ColorPickerPopover.tsx",
   "purpose": "Render a shared color picker popover combining preset swatches, a native color input, and a hex text field with an optional reset-to-default action.",
   "confidence": "verified",
-  "reviewed_hash": "d76d479cad30",
+  "reviewed_hash": "5b9ae3478db5",
   "symbols": {
     "ColorPickerPopover": {
-      "purpose": "Controlled popover that fires onChange with a hex string on any interaction and onReset when the user clears a custom color.",
+      "purpose": "Controlled popover that fires onChange with a hex string on any interaction (one undo step per visit to the native picker or the hex box) and onReset when the user clears a custom color.",
       "confidence": "verified"
     }
   },
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/ColorPickerPopover.tsx" language="tsx" blast_radius="medium" current_hash="d76d479cad30" review_status="verified">
+<file_context path="src/components/editor/shared/ColorPickerPopover.tsx" language="tsx" blast_radius="medium" current_hash="5b9ae3478db5" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -29,7 +29,7 @@ Ported from the v1 editor so that the title/subtitle color pickers and the rich-
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ColorPickerPopover (exported) — Controlled popover that fires onChange with a hex string on any interaction and onReset when the user clears a custom color. [verified]
+- [fn] ColorPickerPopover (exported) — Controlled popover that fires onChange with a hex string on any interaction (one undo step per visit to the native picker or the hex box) and onReset when the user clears a custom color. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -40,11 +40,14 @@ Ported from the v1 editor so that the title/subtitle color pickers and the rich-
 - -> src/components/ui/popover.tsx::Popover (calls, medium)
 - -> src/components/ui/popover.tsx::PopoverContent (calls, medium)
 - -> src/components/ui/popover.tsx::PopoverTrigger (calls, medium)
+- -> src/hooks/editor/use-undo-gesture.ts::useInputUndoGesture (calls, medium)
 - -> src/lib/colors.ts::sanitizeHex (calls, medium)
+- -> src/lib/editor/undo-gesture.ts (calls, medium)
 - -> src/lib/utils.ts::cn (calls, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/popover.tsx (imports, medium)
+- -> src/hooks/editor/use-undo-gesture.ts (imports, medium)
 - -> src/lib/colors.ts (imports, medium)
 - -> src/lib/editor/color-presets.ts (imports, medium)
 - -> src/lib/utils.ts (imports, medium)
@@ -73,22 +76,26 @@ Ported from the v1 editor so that the title/subtitle color pickers and the rich-
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Values must round-trip through sanitizeHex before being fed to the native `<input type="color">` — the native picker shows black for any non-6-digit-hex, empty, or uppercase value (line 85). The hex text field (line 90) accepts the raw string directly so users can type incrementally; callers are responsible for sanitising before persisting. The "Reset to default" button is shown only when `isCustom` is true (value is a non-empty string), hiding it when the field is in default state.
+Values must round-trip through sanitizeHex before being fed to the native `<input type="color">` — the native picker shows black for any non-6-digit-hex, empty, or uppercase value. The hex text field accepts the raw string directly so users can type incrementally; callers are responsible for sanitising before persisting. The "Reset to default" button is shown only when `isCustom` is true (value is a non-empty string), hiding it when the field is in default state.
+
+The native picker and the hex box both call `onChange` on every change. Each has its own `useInputUndoGesture` (`src/hooks/editor/use-undo-gesture.ts`) and wraps the call in `gesture.run`, so one visit (picker opened to dismissed, typing to Enter or blur, or the popover closing) is ONE undo step. A preset click and Reset are single edits and stay outside any gesture.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-Line 85: `sanitizeHex(effectiveColor) ?? "#000000"` — if sanitizeHex returns null (non-hex string), the native picker silently falls back to black, which can look like a bug when the text field shows a different color. Callers should always pass a valid hex or CSS color that sanitizeHex can handle. Adding more color formats (e.g., hsl, rgb) requires updating sanitizeHex in src/lib/colors.ts, not this component.
+`sanitizeHex(effectiveColor) ?? "#000000"` — if sanitizeHex returns null (non-hex string), the native picker silently falls back to black, which can look like a bug when the text field shows a different color. Callers should always pass a valid hex or CSS color that sanitizeHex can handle. Adding more color formats (e.g., hsl, rgb) requires updating sanitizeHex in src/lib/colors.ts, not this component.
+
+The two inputs mount only while the popover is open, so their gesture listeners are attached by a ref callback; a `useEffect` in this component would run before they exist. In the rich-text toolbar `onChange` refocuses the editor (`editor.chain().focus()`), which blurs the input and ends the gesture: there a change can still be its own undo step.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-No direct test imports detected; transitive coverage is not measured here.
+- src/components/editor/shared/__tests__/ColorPickerPopover.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-No test file covers this component. Manual verification: open any editor panel that includes a color picker (e.g., SectionsPanel section card, HeroSectionEditor, RichTextEditor toolbar), confirm preset swatches call onChange, native picker and hex input call onChange, and "Reset to default" calls onReset and hides itself.
+`npx vitest run src/components/editor/shared/__tests__/ColorPickerPopover.test.tsx` covers the undo steps against the real editor store: one step per visit to the native picker, a new step after it is dismissed or the popover is closed and reopened, one step for a typed hex, one per preset click. Presets, Reset and rendering are otherwise covered only through the panels that host the popover.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

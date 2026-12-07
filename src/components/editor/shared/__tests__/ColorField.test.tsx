@@ -3,12 +3,16 @@
  *
  * Verifies the shared sanitizing color input: swatch always gets a valid hex,
  * text box is buffered locally, commit on blur/Enter, allowUnset behaviour,
- * and the gradient-picker drag regressions (no black render, no jump-back).
+ * the gradient-picker drag regressions (no black render, no jump-back), and the
+ * undo steps a colour choice leaves in the real editor store.
  */
 import { useState } from "react";
 import { describe, it, expect, vi } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { act, render, screen, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useStore } from "zustand";
+import { createEditorStore } from "@/store/editor-store";
+import type { Page } from "@/types";
 import { ColorField } from "../ColorField";
 
 function setup(props: Partial<Parameters<typeof ColorField>[0]> = {}) {
@@ -272,6 +276,154 @@ describe("ColorField", () => {
       fireEvent.change(hexBox, { target: { value: "" } });
       fireEvent.blur(hexBox);
       expect(onChange).toHaveBeenCalledWith("");
+    });
+  });
+
+  // Choosing a colour is ONE undo step. The native picker reports a change per pointer move and
+  // each used to be its own step, so a single drag filled the whole 30-step history.
+  describe("undo steps (against the real editor store)", () => {
+    // A section's background colour: `updateSection` writes whatever it is given, so a colour
+    // written twice is two undo steps (page-level fields skip a write that changes nothing).
+    function setupWithStore({ unset = false }: { unset?: boolean } = {}) {
+      const store = createEditorStore();
+      const section = {
+        id: "s1", type: "about", label: "About", show: true, sort_order: 0, layout: "card",
+        content: {}, background_color: unset ? undefined : "#111111",
+      };
+      store.getState().setPage({ id: "page", owner_id: "owner", title: "Site", sections: [section] } as Page);
+      const color = () => store.getState().page?.sections?.[0]?.background_color;
+      function Field() {
+        const value = useStore(store, color);
+        return (
+          <ColorField
+            label="Background"
+            value={value}
+            defaultValue="#6366f1"
+            onChange={(v) => { store.getState().updateSection("s1", { background_color: v }); }}
+          />
+        );
+      }
+      const { container } = render(<Field />);
+      return {
+        store,
+        swatch: swatchOf(container),
+        hexBox: screen.getByLabelText<HTMLInputElement>("Background hex value"),
+        steps: () => store.temporal.getState().pastStates.length,
+        color,
+        undo: () => { act(() => { store.temporal.getState().undo(); }); },
+      };
+    }
+
+    /** What the browser sends while the pointer moves inside the picker: `input` events only. */
+    const drag = (swatch: HTMLInputElement, prefix: string, count: number) => {
+      for (let i = 0; i < count; i++) {
+        fireEvent.input(swatch, { target: { value: `#${prefix}${String(i).padStart(4, "0")}` } });
+      }
+    };
+
+    it("keeps a whole visit to the picker in one undo step", () => {
+      const { swatch, hexBox, steps, color, undo } = setupWithStore();
+      drag(swatch, "aa", 60);
+      expect(color()).toBe("#aa0059");
+      expect(steps()).toBe(1);
+
+      undo();
+      expect(color()).toBe("#111111");
+      expect(swatch.value).toBe("#111111");
+      expect(hexBox.value).toBe("#111111");
+      expect(steps()).toBe(0);
+    });
+
+    it("does not push earlier edits out of the history", () => {
+      const { store, swatch, steps, undo } = setupWithStore();
+      act(() => { store.getState().updatePage({ title: "Renamed" }); });
+      drag(swatch, "aa", 60);
+      expect(steps()).toBe(2);
+      undo();
+      undo();
+      expect(store.getState().page?.title).toBe("Site");
+    });
+
+    it("starts a new step for the next visit once the picker was dismissed", () => {
+      const { swatch, steps, color, undo } = setupWithStore();
+      drag(swatch, "aa", 10);
+      // The browser fires `change` (and no further `input`) when the picker is dismissed.
+      fireEvent.change(swatch);
+      drag(swatch, "bb", 10);
+      expect(steps()).toBe(2);
+
+      undo();
+      expect(color()).toBe("#aa0009");
+      undo();
+      expect(color()).toBe("#111111");
+    });
+
+    it("starts a new step for the next visit once the swatch lost focus", () => {
+      const { swatch, steps } = setupWithStore();
+      drag(swatch, "aa", 10);
+      fireEvent.blur(swatch);
+      drag(swatch, "bb", 10);
+      expect(steps()).toBe(2);
+    });
+
+    it("writes a typed colour once: Enter, then leaving the box, is one step", async () => {
+      const user = userEvent.setup();
+      const { hexBox, steps, color, undo } = setupWithStore();
+      await user.clear(hexBox);
+      await user.type(hexBox, "#00ff00{Enter}");
+      await user.tab();
+      expect(color()).toBe("#00ff00");
+      expect(steps()).toBe(1);
+      undo();
+      expect(color()).toBe("#111111");
+    });
+
+    it("writes nothing when the hex box is only visited", () => {
+      const { hexBox, steps, color } = setupWithStore();
+      fireEvent.focus(hexBox);
+      fireEvent.blur(hexBox);
+      expect(color()).toBe("#111111");
+      expect(steps()).toBe(0);
+    });
+
+    it("leaves an unset colour unset when its hex box is only visited", () => {
+      // The box shows the default as a preselection; visiting it must not save that default.
+      const { hexBox, steps, color } = setupWithStore({ unset: true });
+      expect(hexBox.value).toBe("#6366f1");
+      fireEvent.focus(hexBox);
+      fireEvent.blur(hexBox);
+      expect(color()).toBeUndefined();
+      expect(steps()).toBe(0);
+    });
+
+    it("saves the default when it is typed into an unset field", async () => {
+      const user = userEvent.setup();
+      const { hexBox, steps, color } = setupWithStore({ unset: true });
+      await user.clear(hexBox);
+      await user.type(hexBox, "#6366f1");
+      await user.tab();
+      expect(color()).toBe("#6366f1");
+      expect(steps()).toBe(1);
+    });
+
+    it("writes nothing when the current colour is typed again", async () => {
+      const user = userEvent.setup();
+      const { hexBox, steps } = setupWithStore();
+      await user.clear(hexBox);
+      await user.type(hexBox, "#111111");
+      await user.tab();
+      expect(steps()).toBe(0);
+    });
+
+    it("does not clear an already unset colour again (allowUnset)", () => {
+      const onChange = vi.fn();
+      render(<ColorField value={undefined} defaultValue="#6366f1" onChange={onChange} label="Divider" allowUnset />);
+      const hexBox = screen.getByLabelText("Divider hex value");
+      fireEvent.focus(hexBox);
+      fireEvent.change(hexBox, { target: { value: "#12" } });
+      fireEvent.change(hexBox, { target: { value: "" } });
+      fireEvent.blur(hexBox);
+      expect(onChange).not.toHaveBeenCalled();
     });
   });
 });
