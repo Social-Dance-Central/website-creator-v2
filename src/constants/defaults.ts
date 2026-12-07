@@ -11,6 +11,16 @@ import type { SectionTypeValue } from "./section-types";
 
 export const DEFAULT_SECTION_LAYOUT = "card" as const;
 
+/**
+ * How a new Image carousel section starts: edge to edge, with its title hidden, like the
+ * photo strip it is modelled on. The owner can still pick a card layout or show the title.
+ */
+export const NEW_IMAGE_CAROUSEL_ENVELOPE = {
+  layout: "full-width",
+  full_width_inset: "none",
+  show_title: false,
+} as const;
+
 export const DEFAULT_SECTION_LABELS: Record<SectionTypeValue, string> = {
   [SECTION_TYPE.ABOUT]: "About",
   [SECTION_TYPE.HIGHLIGHTS]: "Highlights",
@@ -44,6 +54,7 @@ export const DEFAULT_SECTION_LABELS: Record<SectionTypeValue, string> = {
   [SECTION_TYPE.POLL]: "Poll",
   [SECTION_TYPE.SURVEY]: "Survey",
   [SECTION_TYPE.TICKET_STORE]: "Ticket store",
+  [SECTION_TYPE.IMAGE_CAROUSEL]: "Image carousel",
   // section-scaffold:default-label
   [SECTION_TYPE.EMPTY]: "Empty Card",
   [SECTION_TYPE.METADATA]: "Page",

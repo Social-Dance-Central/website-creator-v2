@@ -147,6 +147,7 @@ export const DYNAMIC_I18N_KEYS: string[] = [
   t("Modern"),
   t("Modern & Clean"),
   t("Mouse"),
+  t("Moving strip of photos or posters"),
   t("Names"),
   t("Navbar"),
   t("Neon Night"),

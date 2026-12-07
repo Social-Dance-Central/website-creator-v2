@@ -54,7 +54,9 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/section-editors/EnhancedGalleryEditor.tsx::EnhancedGalleryEditor (calls, medium)
+- <- src/components/editor/section-editors/ImageCarouselEditor.tsx::ImageCarouselEditor (calls, medium)
 - <- src/components/editor/section-editors/EnhancedGalleryEditor.tsx (imports, medium)
+- <- src/components/editor/section-editors/ImageCarouselEditor.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

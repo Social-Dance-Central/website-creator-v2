@@ -6,7 +6,7 @@
   "path": "server/shared/page-normalization.ts",
   "purpose": "Dependency-free, isomorphic Page normalization shared by the Y.Doc-backed editor store (via the typed client wrapper src/lib/editor/yjs/page-normalization.ts) and the server's initial collaboration hydration.",
   "confidence": "verified",
-  "reviewed_hash": "10c9c98c86fa",
+  "reviewed_hash": "4aa11764b946",
   "symbols": {
     "isLegacyAnchor": {
       "purpose": "Identify pre-page-node sections whose navigation fields represent a standalone page anchor.",
@@ -59,7 +59,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/page-normalization.ts" language="ts" blast_radius="high" current_hash="10c9c98c86fa" review_status="verified">
+<file_context path="server/shared/page-normalization.ts" language="ts" blast_radius="high" current_hash="4aa11764b946" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

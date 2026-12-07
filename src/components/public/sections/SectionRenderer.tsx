@@ -84,6 +84,7 @@ import {
   PollSection,
   SurveySection,
   TicketStoreSection,
+  ImageCarouselSection,
   // section-scaffold:public-import
 } from "./section-loaders";
 
@@ -612,6 +613,29 @@ export function SectionRenderer({
             color={readRaw(c, "ticket_email_color")}
             fieldColor={readRaw(c, "ticket_form_field_color")}
             isPreview={isPreview}
+          />
+        );
+      }
+
+      case SECTION_TYPE.IMAGE_CAROUSEL: {
+        const c = sectionFields(section, type);
+        return (
+          <ImageCarouselSection
+            images={readArr(c, "carouselImages")}
+            movement={readStr(c, "carouselMovement")}
+            imageFit={readStr(c, "carouselImageFit")}
+            tileShape={readStr(c, "carouselTileShape")}
+            interval={readNum(c, "carouselInterval")}
+            direction={readStr(c, "carouselDirection")}
+            height={readNum(c, "carouselHeight")}
+            heightMobile={readNum(c, "carouselHeightMobile")}
+            gap={readNum(c, "carouselGap")}
+            roundness={readStr(c, "carouselRoundness")}
+            showArrows={readBool(c, "carouselShowArrows")}
+            autoplay={readBool(c, "carouselAutoplay")}
+            pauseOnHover={readBool(c, "carouselPauseOnHover")}
+            sections={page?.sections}
+            bleed={bleed}
           />
         );
       }

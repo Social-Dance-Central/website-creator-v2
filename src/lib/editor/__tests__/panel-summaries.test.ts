@@ -175,6 +175,15 @@ describe("panel-summaries", () => {
       ).toBe("3 pricing tiers");
     });
 
+    it("humanises camelCase collection keys", () => {
+      expect(
+        sectionContentSummary(makeSection({ carouselImages: [1, 2, 3, 4, 5] }, "image_carousel")),
+      ).toBe("5 carousel images");
+      expect(
+        sectionContentSummary(makeSection({ enhancedGalleryImages: [1, 2] })),
+      ).toBe("2 enhanced gallery images");
+    });
+
     it("falls back to the type label when there is no collection", () => {
       expect(sectionContentSummary(makeSection({ text: "hi" }, "about"))).toBe("About");
     });

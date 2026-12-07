@@ -18,6 +18,7 @@ const ITEM_ARRAY_KEYS = new Set([
   "tiers",
   "files",
   "enhancedGalleryImages",
+  "carouselImages",
   "customDetails",
   "fields",
   // Schedule section (festival app)
