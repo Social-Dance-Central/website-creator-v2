@@ -1563,8 +1563,9 @@ describe("ManageApp: door, score and the points scanner (schemas 21-22)", () => 
     render(<ManageApp page={schedulePage} api={api} />);
     expect(await screen.findByText("Where are you scoring?")).toBeInTheDocument();
     // No admin-only settings, but the special-event button is there now there is one to give.
+    // The score team sees it only once the events have loaded, which is after the heading shows.
     expect(screen.queryByTestId("score-settings")).not.toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: /Special event/ }));
+    await user.click(await screen.findByRole("button", { name: /Special event/ }));
     await user.click(await screen.findByRole("button", { name: /Open Battle/ }));
     expect(await screen.findByTestId("score-scanner")).toHaveTextContent("+7 points per person");
     await typeCode(user, ID);

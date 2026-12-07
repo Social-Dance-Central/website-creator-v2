@@ -57,7 +57,9 @@ Brand hexes (#1B62F3, #37DBE0, #E992F0) are hard-coded intentionally — these a
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/pages/OAuthConsent.tsx::Shell (calls, medium)
 - <- src/pages/SignIn.tsx::SignIn (calls, medium)
+- <- src/pages/OAuthConsent.tsx (imports, medium)
 - <- src/pages/SignIn.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

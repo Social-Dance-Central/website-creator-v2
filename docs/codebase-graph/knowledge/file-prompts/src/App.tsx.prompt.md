@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/App.tsx",
-  "purpose": "Provide the shared query cache and data-router routes supporting unsaved-navigation guards.",
+  "purpose": "Provide the shared query cache and data-router routes supporting unsaved-navigation guards, including the editor-only /oauth/consent approval page for the Claude connector, which is a lazy route (its own chunk).",
   "confidence": "verified",
-  "reviewed_hash": "9e9d64bfca0d",
+  "reviewed_hash": "a39417d3b759",
   "symbols": {
     "App": {
       "purpose": "Root component: sets up QueryClient, BrowserRouter, Toaster, and all editor/public routes including DEV-only /dev/editor.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/App.tsx" language="tsx" blast_radius="medium" current_hash="9e9d64bfca0d" review_status="verified">
+<file_context path="src/App.tsx" language="tsx" blast_radius="medium" current_hash="a39417d3b759" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -52,6 +52,7 @@
 - -> src/pages/Edit.tsx (imports, medium)
 - -> src/pages/Index.tsx (imports, medium)
 - -> src/pages/NotFound.tsx (imports, medium)
+- -> src/pages/OAuthConsent.tsx (imports, medium)
 - -> src/pages/PagePreview.tsx (imports, medium)
 - -> src/pages/SectionPage.tsx (imports, medium)
 - -> src/pages/SignIn.tsx (imports, medium)

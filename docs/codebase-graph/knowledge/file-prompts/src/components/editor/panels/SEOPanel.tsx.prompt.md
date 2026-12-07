@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/components/editor/panels/SEOPanel.tsx",
-  "purpose": "Render the Analytics tab: Visitors (stats + visit_stats_enabled switch), SEO score preview, search-engine optimization fields (translation-aware title/description), crawling toggles, and social-sharing metadata.",
+  "purpose": "Render the Analytics tab: Visitors (stats + visit_stats_enabled switch), SEO score preview, Search & AI visibility (VisibilityCheckPanel), search-engine optimization fields (translation-aware title/description), crawling toggles, and social-sharing metadata.",
   "confidence": "verified",
-  "reviewed_hash": "724d74d03c2e",
+  "reviewed_hash": "a008f6cabd16",
   "symbols": {
     "SEOPanel": {
-      "purpose": "Exported panel component: reads/writes seo_title and seo_description through the active editing language; non-translatable fields write directly to page.",
+      "purpose": "Exported panel component: reads/writes seo_title and seo_description through the active editing language; non-translatable fields write directly to page. Mounts VisibilityCheckPanel as a lazy chunk (lazyWithReload + Suspense) only while its group is open; the group's summary shows the date of the last answer, read with storedCheckDate (no schema in startup code) and then kept current by the panel's onChecked, per page id.",
       "confidence": "verified"
     }
   },
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/SEOPanel.tsx" language="tsx" blast_radius="medium" current_hash="724d74d03c2e" review_status="verified">
+<file_context path="src/components/editor/panels/SEOPanel.tsx" language="tsx" blast_radius="medium" current_hash="a008f6cabd16" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,7 +28,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] SEOPanel (exported) — Exported panel component: reads/writes seo_title and seo_description through the active editing language; non-translatable fields write directly to page. [verified]
+- [fn] SEOPanel (exported) — Exported panel component: reads/writes seo_title and seo_description through the active editing language; non-translatable fields write directly to page. Mounts VisibilityCheckPanel as a lazy chunk (lazyWithReload + Suspense) only while its group is open; the group's summary shows the date of the last answer, read with storedCheckDate (no schema in startup code) and then kept current by the panel's onChecked, per page id. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -52,10 +52,13 @@
 - -> src/components/ui/select.tsx::SelectValue (calls, medium)
 - -> src/components/ui/textarea.tsx::Textarea (calls, medium)
 - -> src/contexts/EditorLanguageContext.tsx::useEditorLanguage (calls, medium)
+- -> src/lib/editor/seo/visibility-summary.ts::storedCheckDate (calls, medium)
+- -> src/lib/lazy-with-reload.ts::lazyWithReload (calls, medium)
 - -> src/lib/public/normalize-site-base-url.ts::normalizeSiteBaseUrl (calls, medium)
 - -> src/lib/public/url-utils.ts::isValidCanonicalUrl (calls, medium)
 - -> src/components/editor/panels/FaviconDimensionHint.tsx (imports, medium)
 - -> src/components/editor/panels/seo/SEOScorePanel.tsx (imports, medium)
+- -> src/components/editor/panels/seo/VisibilityCheckPanel.tsx (imports, medium)
 - -> src/components/editor/panels/seo/VisitorStatsPanel.tsx (imports, medium)
 - -> src/components/editor/shared/ChromeSwitchRow.tsx (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
@@ -68,10 +71,10 @@
 - -> src/components/ui/select.tsx (imports, medium)
 - -> src/components/ui/textarea.tsx (imports, medium)
 - -> src/contexts/EditorLanguageContext.tsx (imports, medium)
+- -> src/lib/editor/seo/visibility-summary.ts (imports, medium)
+- -> src/lib/lazy-with-reload.ts (imports, medium)
 - -> src/lib/public/normalize-site-base-url.ts (imports, medium)
-- -> src/lib/public/url-utils.ts (imports, medium)
-- -> src/store/index.ts (imports, medium)
-- -> src/types/index.ts (imports, medium)
+- …and 3 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 

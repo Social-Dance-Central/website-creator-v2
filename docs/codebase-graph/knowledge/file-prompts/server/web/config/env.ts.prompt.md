@@ -6,7 +6,7 @@
   "path": "server/web/config/env.ts",
   "purpose": "Validate and freeze the web server's environment variables via Zod at boot time, throwing on any invalid or missing required values.",
   "confidence": "verified",
-  "reviewed_hash": "50609a650c24",
+  "reviewed_hash": "98977e7ba38a",
   "symbols": {
     "loadEnv": {
       "purpose": "Parse process.env against the Zod envSchema and throw a descriptive Error listing all field failures if validation fails.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/config/env.ts" language="ts" blast_radius="high" current_hash="50609a650c24" review_status="verified">
+<file_context path="server/web/config/env.ts" language="ts" blast_radius="high" current_hash="98977e7ba38a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -44,10 +44,12 @@
 - <- server/web/app.ts (imports, medium)
 - <- server/web/config/cors-origins.ts (imports, medium)
 - <- server/web/index.ts (imports, medium)
+- <- server/web/mcp/config.ts (imports, medium)
 - <- server/web/middleware/cloudflare-origin.ts (imports, medium)
 - <- server/web/middleware/rate-limit.ts (imports, medium)
 - <- server/web/routes/forms.ts (imports, medium)
 - <- server/web/routes/github.ts (imports, medium)
+- <- server/web/routes/mcp.ts (imports, medium)
 - <- server/web/routes/tickets.ts (imports, medium)
 - <- server/web/services/health-checks.ts (imports, medium)
 - <- server/web/services/job-queue.ts (imports, medium)

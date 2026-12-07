@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/web/middleware/auth.ts",
-  "purpose": "Authenticate requests against Supabase with bounded successful-token caching, and gate admin-only routes on the user_roles table.",
+  "purpose": "Authenticate requests against Supabase with bounded successful-token caching (verifyAccessToken, shared by requireAuth and the Claude connector), and gate admin-only routes on the user_roles table.",
   "confidence": "verified",
-  "reviewed_hash": "d79aa13a1ca3",
+  "reviewed_hash": "0f423dcbfefb",
   "symbols": {
     "clearAuthenticationCache": {
       "purpose": "Test/invalidation hook: drop cached verified tokens and the memoized Supabase clients.",
@@ -19,6 +19,10 @@
     "requireAuth": {
       "purpose": "Validate a Bearer token via Supabase getUser, attach {id, email} to req.user, or respond 401.",
       "confidence": "verified"
+    },
+    "verifyAccessToken": {
+      "purpose": "Verify a Supabase access token with the positive (≤30 s, never past exp) and negative (10 s) caches; returns the user, or invalid / unavailable (a provider failure is never a verdict on the token).",
+      "confidence": "verified"
     }
   },
   "edges_extra": [],
@@ -27,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/auth.ts" language="ts" blast_radius="high" current_hash="d79aa13a1ca3" review_status="verified">
+<file_context path="server/web/middleware/auth.ts" language="ts" blast_radius="high" current_hash="0f423dcbfefb" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -38,6 +42,7 @@ Two Supabase clients are created on every request (not cached): one anon-key cli
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] clearAuthenticationCache (exported) — Test/invalidation hook: drop cached verified tokens and the memoized Supabase clients. [verified]
+- [fn] verifyAccessToken (exported) — Verify a Supabase access token with the positive (≤30 s, never past exp) and negative (10 s) caches; returns the user, or invalid / unavailable (a provider failure is never a verdict on the token). [verified]
 - [fn] requireAuth (exported) — Validate a Bearer token via Supabase getUser, attach {id, email} to req.user, or respond 401. [verified]
 - [fn] requireAdmin (exported) — Require requireAuth to have run first, then query user_roles via the service-role client and respond 403 or 500 if the admin row is absent. [verified]
 <!-- AUTO:END owns -->
@@ -79,6 +84,8 @@ Two Supabase clients are created on every request (not cached): one anon-key cli
 - <- server/web/routes/tickets.ts::POST /api/v1/tickets/promo-codes/change (calls, high)
 - <- server/web/routes/tickets.ts::POST /api/v1/tickets/promo-codes/list (calls, high)
 - <- server/web/routes/tickets.ts::POST /api/v1/tickets/stats (calls, high)
+- <- server/web/mcp/token-verifier.ts (calls, medium)
+- <- server/web/mcp/token-verifier.ts (imports, medium)
 - <- server/web/routes/diagnostics.ts (imports, medium)
 - <- server/web/routes/exports.ts (imports, medium)
 - <- server/web/routes/github.ts (imports, medium)
@@ -114,6 +121,7 @@ Authorization is rechecked separately per page and at worker execution. Brief au
 <!-- AUTO:BEGIN test-files -->
 - server/web/middleware/__tests__/auth.test.ts
 - server/web/routes/__tests__/health.test.ts
+- server/web/routes/__tests__/mcp.test.ts
 - server/web/routes/__tests__/media-authorization.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

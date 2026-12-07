@@ -15,7 +15,7 @@ migration runs against the environment automatically. A handful of older migrati
 "APPLY MANUALLY"; that wording is stale — ignore it. See [`AGENTS.md`](../AGENTS.md#change-the-database)
 for the full mechanics, including the silent-skip hazard on duplicate version prefixes.
 
-Current as of migration `20261207120000_add_image_carousel_section_type.sql` (76 migrations).
+Current as of migration `20261207150000_page_visibility_checks.sql` (77 migrations).
 `scripts/__tests__/supabase-readme-current.test.ts` fails when this line does not name the newest file in
 `supabase/migrations/`, so extend this index in the same PR that adds a migration.
 
@@ -85,6 +85,7 @@ precedence over its function and RLS rows:
 | `20261202130000_ticket_payments_admin_only.sql` | **Owns `protect_page_settings_admin_fields` and `clone_page` at head.** Adds the Ticket store payment settings (`ticket_stripe_mode`, `ticket_stripe_publishable_key`, `ticket_stripe_account`, `ticket_fee_percent`, `ticket_fee_fixed`: who takes the ticket money) to the admin-only keys and to the keys `clone_page` strips. |
 | `20261202140000_add_ticket_store_section_type.sql` | Adds `ticket_store` to `section_type_v2` (the Ticket store section: passes sold with Stripe's embedded checkout; orders and tickets in the site's own Turso database). |
 | `20261207120000_add_image_carousel_section_type.sql` | Adds `image_carousel` to `section_type_v2` (the Image carousel section: a strip of photos or posters that moves sideways, one photo at a time or as a constant glide, with an optional link per photo). |
+| `20261207150000_page_visibility_checks.sql` | Creates `page_visibility_checks` (one row per page: the Search & AI visibility check the editor asked for, and the last answer the Claude connector stored), row-level security for page editors with every written row owned by its writer (`requested_by = auth.uid()`), and `request_page_visibility_check` / `answer_page_visibility_check` (SECURITY INVOKER; they stamp both clocks from the database, and only the person who asked can answer). |
 
 See [Recovery and release operations](../docs/recovery-and-release.md) for migration ordering,
 local history reconciliation and compatibility requirements.
@@ -100,7 +101,7 @@ rg -n --no-heading -o 'CREATE (?:OR REPLACE )?FUNCTION\s+(?:public\.)?([a-z_0-9]
   -r '$1' supabase/migrations | sort
 ```
 
-76 `CREATE [OR REPLACE] FUNCTION` statements define 36 distinct functions. The **owning** migration
+78 `CREATE [OR REPLACE] FUNCTION` statements define 38 distinct functions. The **owning** migration
 is the last one in filename order; earlier ones are superseded. `save_full_page_v2` (and its
 `save_full_page_v2_legacy_writer` implementation) were subsequently DROPPED by
 `20260921010000_skip_orphan_section_translations.sql` and are no longer live.
@@ -111,6 +112,7 @@ is the last one in filename order; earlier ones are superseded. `save_full_page_
 | `_build_full_page_no_blog` | `20260929000000_full_page_service_skip_blog.sql` | — |
 | `activate_page_collaboration` | `20260917050000_collab_schema_write_fence.sql` | `20260917040000` |
 | `add_collaborator` | `20260917000000_pin_search_path_authz_predicates.sql` | `20260530000000`, `20260911040000` |
+| `answer_page_visibility_check` | `20261207150000_page_visibility_checks.sql` | — |
 | `bump_page_version` | `20260910010000_versioned_page_saves.sql` | — |
 | `clone_page` | `20261202130000_ticket_payments_admin_only.sql` | `20260918000000`, `20260921020000`, `20260922000000`, `20260923000000`, `20261013100000`, `20261031110000`, `20261101130000`, `20261108090000`, `20261202120000` |
 | `clone_page_remap_ids` | `20260923000000_clone_page_harden.sql` | `20260918000000` |
@@ -132,6 +134,7 @@ is the last one in filename order; earlier ones are superseded. `save_full_page_
 | `protect_section_page_identity` | `20260910030000_section_page_identity.sql` | — |
 | `persist_page_ydoc` | `20260917050000_collab_schema_write_fence.sql` | — |
 | `record_page_visit_stats` | `20261118120000_page_visit_stats.sql` | — |
+| `request_page_visibility_check` | `20261207150000_page_visibility_checks.sql` | — |
 | `reset_nav_validation_marker` | `20260911030000_navigation_trigger_perf.sql` | — |
 | `save_full_page` | **DROPPED by `20260921030000_drop_dead_save_full_page.sql`** (it had been a reload-required tombstone since `20260910010000`; `save_full_page_service` is the only writer) | last defined `20260910010000`; earlier `20260910000000`, `20260509000000`, `20260530000000`, `20260602000000`, `20260612000001`, `20260731000000` |
 | `save_full_page_service` | `20260921010000_skip_orphan_section_translations.sql` | `20260917020000` |
@@ -293,6 +296,27 @@ prevent an older service binary from downgrading a newer document.
 `authenticated` has SELECT only; writes go through `record_page_visit_stats`, executable by
 `service_role` alone (the stats service, `server/stats`).
 
+### `page_visibility_checks`
+
+| Policy | Command | Predicate | Owning migration |
+|---|---|---|---|
+| Page editors read visibility checks | SELECT (authenticated) | `current_user_can_edit_page(page_id)` | `20261207150000` |
+| Page editors request visibility checks | INSERT (authenticated) | `requested_by = auth.uid() AND current_user_can_edit_page(page_id)` | `20261207150000` |
+| Page editors update visibility checks | UPDATE (authenticated) | USING `current_user_can_edit_page(page_id)`; WITH CHECK `requested_by = auth.uid() AND current_user_can_edit_page(page_id)` | `20261207150000` |
+| Page editors delete visibility checks | DELETE (authenticated) | `current_user_can_edit_page(page_id)` | `20261207150000` |
+
+The editor and the Claude connector (`server/web/mcp`) both act with the user's own token, so
+these policies are the whole authorization. `request_page_visibility_check` and
+`answer_page_visibility_check` are SECURITY INVOKER wrappers that set `requested_at` /
+`answered_at` from the database clock; a check is waiting while `answered_at` is null or older
+than `requested_at`.
+
+A check belongs to the person who asked for it. Its `prompt` is instructions for an assistant,
+so the connector hands it only to that person and `answer_page_visibility_check` stores an
+answer only for them (`requested_by = auth.uid()`); the WITH CHECK predicates stop a co-editor
+from writing or changing a prompt under another person's name by any path. Asking again makes
+the check the new asker's. The stored answer is data that every editor of the page may read.
+
 ### `export_jobs` and `themes`
 
 | Policy | Command | Predicate | Owning migration |
@@ -344,7 +368,8 @@ text, with no database required.
 The first ten are created in `20260419000000_greenfield_schema.sql`: `themes`, `pages_v2`,
 `page_settings`, `sections`, `section_translations`, `page_translations`, `blog_posts`,
 `page_collaborators`, `user_roles`, `export_jobs`. `page_ydoc` is created in
-`20260917010000_page_ydoc.sql`, `page_visit_stats` in `20261118120000_page_visit_stats.sql`.
+`20260917010000_page_ydoc.sql`, `page_visit_stats` in `20261118120000_page_visit_stats.sql`,
+`page_visibility_checks` in `20261207150000_page_visibility_checks.sql`.
 
 There is no generated `Database` TypeScript type in the repo — the Supabase clients are untyped.
 `npm run db:types` regenerates `src/types/database.generated.ts` from a running local stack; nothing

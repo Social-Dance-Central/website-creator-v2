@@ -391,7 +391,11 @@ export function EditorSidebar({
                 state instead of carrying it forward if the panel remounts. */}
             <PanelErrorBoundary key={activeTab}>
               {page ? (
-                <SEOPanel page={page} updatePage={updatePage} />
+                <SEOPanel
+                  page={page}
+                  updatePage={updatePage}
+                  updateSection={(sectionId, updates) => { storeApi.getState().updateSection(sectionId, updates); }}
+                />
               ) : (
                 <PlaceholderPanel name={t("Analytics")} />
               )}

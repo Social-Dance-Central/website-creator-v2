@@ -85,8 +85,8 @@
 - <- src/components/editor/panels/sections/SectionGroupList.tsx::SectionGroupList (calls, medium)
 - <- src/components/editor/panels/sections/SectionsListHeader.tsx::SectionsListHeader (calls, medium)
 - <- src/components/editor/panels/sections/title-subtitle-group.tsx::buildTitleSubtitleGroup (calls, medium)
-- <- src/components/editor/panels/settings/ScoreboardHideField.tsx::ScoreboardHideField (calls, medium)
-- …and 129 more — query the graph parts for the full list
+- <- src/components/editor/panels/seo/VisibilityCheckPanel.tsx::ChangeRow (calls, medium)
+- …and 135 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

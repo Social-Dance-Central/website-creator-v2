@@ -23,6 +23,14 @@ const envSchema = z.object({
 
   APP_ORIGIN: z.string().optional(),
 
+  // The Claude connector (/mcp, server/web/mcp). "on" serves it, "off" never does. Unset: on
+  // outside production and off in production, so a public editor only gets it on purpose.
+  // Production also needs APP_ORIGIN: the connector's public address is `${APP_ORIGIN}/mcp`.
+  CLAUDE_CONNECTOR: z.preprocess(
+    (v) => (v === "" ? undefined : v),
+    z.enum(["on", "off"]).optional(),
+  ),
+
   // Optional during rollout. Once set in Railway, Cloudflare must overwrite
   // X-SDC-Origin-Verify with the same 32+ character value on origin requests.
   CLOUDFLARE_ORIGIN_SECRET: z.preprocess(

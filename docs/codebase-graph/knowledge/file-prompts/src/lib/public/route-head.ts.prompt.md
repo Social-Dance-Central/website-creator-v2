@@ -115,6 +115,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/lib/editor/seo/__tests__/site-facts.parity.test.ts
 - src/lib/public/__tests__/head-serialize.test.ts
 - src/lib/public/__tests__/route-head.test.ts
 <!-- AUTO:END test-files -->

@@ -1,13 +1,15 @@
 /**
  * @file SEOPanel.tsx
- * @description Analytics/SEO tab — a <PanelList> of five flat <PanelGroup>s:
+ * @description Analytics/SEO tab — a <PanelList> of six flat <PanelGroup>s:
  * Visitors (the published site's visitor statistics, VisitorStatsPanel; its header
- * switch is `visit_stats_enabled`), SEO score & preview, Search engine optimization,
- * Search engine crawling, Social media sharing. seo_title / seo_description are translation-aware
- * (per active editing language). All group summaries are computed inline.
+ * switch is `visit_stats_enabled`), SEO score & preview, Search & AI visibility
+ * (VisibilityCheckPanel: the editor's page checks plus a prompt for Claude with the Seltz
+ * search tools, whose answer is read back, scored and offered as changes), Search engine
+ * optimization, Search engine crawling, Social media sharing. seo_title / seo_description are
+ * translation-aware (per active editing language). All group summaries are computed inline.
  */
 
-import { useMemo } from "react";
+import { Suspense, useCallback, useMemo, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
@@ -23,10 +25,13 @@ import { PanelList } from "@/components/editor/shared/PanelList";
 import { PanelGroup } from "@/components/editor/shared/PanelGroup";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { FaviconDimensionHint } from "./FaviconDimensionHint";
-import { Search, Share2, Bot, TrendingUp, Users } from "lucide-react";
+import { Search, Share2, Bot, TrendingUp, Users, ScanSearch } from "lucide-react";
 import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
 import { SEOScorePanel } from "./seo/SEOScorePanel";
 import { VisitorStatsPanel } from "./seo/VisitorStatsPanel";
+import type { UpdateSection } from "./seo/VisibilityCheckPanel";
+import { storedCheckDate } from "@/lib/editor/seo/visibility-summary";
+import { lazyWithReload } from "@/lib/lazy-with-reload";
 import { isValidCanonicalUrl } from "@/lib/public/url-utils";
 import { normalizeSiteBaseUrl } from "@/lib/public/normalize-site-base-url";
 import { useTranslation } from "react-i18next";
@@ -35,13 +40,28 @@ import type { UpdatePage } from "@/store";
 import { PanelNote } from "@/components/editor/shared/PanelNote";
 import { PanelCallout } from "@/components/editor/shared/PanelCallout";
 
+// Opened now and then, and it carries the whole page analysis: its own chunk, requested when the
+// group is opened, keeps it out of the editor's startup bundle.
+const VisibilityCheckPanel = lazyWithReload(() =>
+  import("./seo/VisibilityCheckPanel").then((m) => ({ default: m.VisibilityCheckPanel })),
+);
+
 interface SEOPanelProps {
   page: Page;
   updatePage: UpdatePage;
+  /** Writes a section's heading or subtitle when a proposed visibility change is applied. */
+  updateSection: UpdateSection;
 }
 
-export function SEOPanel({ page, updatePage }: SEOPanelProps) {
+export function SEOPanel({ page, updatePage, updateSection }: SEOPanelProps) {
   const { t } = useTranslation("editor");
+  // The date of the page's last visibility answer, for the group's summary: read from this
+  // browser's storage until the (lazy) panel is open and reports it itself.
+  const storedDate = useMemo(() => storedCheckDate(page.id), [page.id]);
+  const [reported, setReported] = useState<{ pageId: string; date: string | null } | null>(null);
+  const visibilityCheckedAt = reported?.pageId === page.id ? reported.date : storedDate;
+  const pageId = page.id;
+  const onVisibilityChecked = useCallback((date: string | null) => { setReported({ pageId, date }); }, [pageId]);
   const { isDefaultLanguage, getTranslatedValue, updateTranslation } = useEditorLanguage();
 
   // seo_title / seo_description are translatable — read/write through the
@@ -132,6 +152,27 @@ export function SEOPanel({ page, updatePage }: SEOPanelProps) {
         icon={TrendingUp}
       >
         <SEOScorePanel page={page} />
+      </PanelGroup>
+
+      <PanelGroup id="search-and-ai-visibility"
+        title={t("Search & AI visibility")}
+        summary={
+          visibilityCheckedAt
+            ? t("Checked {{date}}", { date: visibilityCheckedAt })
+            : t("Not checked yet")
+        }
+        icon={ScanSearch}
+      >
+        <Suspense fallback={<PanelNote>{t("Loading…")}</PanelNote>}>
+          {/* Keyed by page so the edited search list and a half-pasted answer never carry over. */}
+          <VisibilityCheckPanel
+            key={page.id}
+            page={page}
+            updatePage={updatePage}
+            updateSection={updateSection}
+            onChecked={onVisibilityChecked}
+          />
+        </Suspense>
       </PanelGroup>
 
       <PanelGroup id="search-engine-optimization"

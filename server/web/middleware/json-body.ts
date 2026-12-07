@@ -23,6 +23,8 @@ export const SVG_BODY_LIMIT = "2.5mb";
 export const LIVE_SCORES_BODY_LIMIT = "128kb";
 /** Admin bulk media deletion: a page id and its list of media keys. */
 export const DELETE_KEYS_BODY_LIMIT = "256kb";
+/** One MCP request from the Claude connector: the largest is a submitted visibility answer (result URLs of up to 20 searches). */
+export const MCP_BODY_LIMIT = "256kb";
 
 /** Per-route JSON parser. Oversized bodies are rejected with 413 by body-parser. */
 export function jsonBody(limit: string = JSON_BODY_LIMIT): RequestHandler {

@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/components/editor/panels/seo/SEOScore.tsx",
-  "purpose": "Renders an SVG circular gauge of the overall SEO score plus four category progress bars (title, description, content, technical).",
+  "purpose": "Renders an SVG circular gauge of a 0-100 score plus progress bars: the four on-page SEO categories (title, description, content, technical) or a caller's own categories.",
   "confidence": "verified",
-  "reviewed_hash": "667d42895107",
+  "reviewed_hash": "b3fb23e9a7de",
   "symbols": {
     "SEOScore": {
-      "purpose": "Display-only widget; accepts a 0-100 score and a breakdown object; uses hard-coded circumference of 220 for the SVG arc.",
+      "purpose": "Display-only widget; accepts a 0-100 score and either the on-page `breakdown` or already-translated `categories` (which win); a category with max 0 draws an empty bar; hard-coded circumference of 220 for the SVG arc.",
       "confidence": "verified"
     }
   },
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/seo/SEOScore.tsx" language="tsx" blast_radius="medium" current_hash="667d42895107" review_status="verified">
+<file_context path="src/components/editor/panels/seo/SEOScore.tsx" language="tsx" blast_radius="medium" current_hash="b3fb23e9a7de" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,7 +28,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] SEOScore (exported) — Display-only widget; accepts a 0-100 score and a breakdown object; uses hard-coded circumference of 220 for the SVG arc. [verified]
+- [fn] SEOScore (exported) — Display-only widget; accepts a 0-100 score and either the on-page `breakdown` or already-translated `categories` (which win); a category with max 0 draws an empty bar; hard-coded circumference of 220 for the SVG arc. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -43,7 +43,9 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/seo/SEOScorePanel.tsx::SEOScorePanel (calls, medium)
+- <- src/components/editor/panels/seo/VisibilityCheckPanel.tsx::VisibilityResult (calls, medium)
 - <- src/components/editor/panels/seo/SEOScorePanel.tsx (imports, medium)
+- <- src/components/editor/panels/seo/VisibilityCheckPanel.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

@@ -60,6 +60,11 @@ const router = createBrowserRouter(createRoutesFromElements(
         <Route path="/" element={<Index />} />
         <Route path="/sign-in" element={<SignIn />} />
         <Route path="/auth/callback" element={<AuthCallback />} />
+        {/* Opened only while someone connects an app (Claude) to their account: its own chunk. */}
+        <Route
+          path="/oauth/consent"
+          lazy={() => import("./pages/OAuthConsent").then((module) => ({ Component: module.default }))}
+        />
         <Route path="/edit" element={<Edit />} />
         <Route path="/edit/:pageId" element={<Edit />} />
         {devEditorPreviewRoute}

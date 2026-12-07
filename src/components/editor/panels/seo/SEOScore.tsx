@@ -1,17 +1,26 @@
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 
+export interface SEOScoreCategory {
+  label: string;
+  score: number;
+  max: number;
+}
+
 interface SEOScoreProps {
   score: number;
-  breakdown: {
+  /** The on-page SEO breakdown (Title / Description / Content / Technical, 25 each). */
+  breakdown?: {
     title: number;
     description: number;
     content: number;
     technical: number;
   };
+  /** Bars for a score with its own parts (labels already translated); replaces `breakdown`. */
+  categories?: SEOScoreCategory[];
 }
 
-export const SEOScore = ({ score, breakdown }: SEOScoreProps) => {
+export const SEOScore = ({ score, breakdown, categories: ownCategories }: SEOScoreProps) => {
   const { t } = useTranslation("editor");
 
   const getScoreColor = (s: number) => {
@@ -28,12 +37,16 @@ export const SEOScore = ({ score, breakdown }: SEOScoreProps) => {
     return "bg-red-500";
   };
 
-  const categories = [
-    { label: t("Title"), score: breakdown.title, max: 25 },
-    { label: t("Description"), score: breakdown.description, max: 25 },
-    { label: t("Content"), score: breakdown.content, max: 25 },
-    { label: t("Technical"), score: breakdown.technical, max: 25 },
-  ];
+  const categories: SEOScoreCategory[] =
+    ownCategories ??
+    (breakdown
+      ? [
+          { label: t("Title"), score: breakdown.title, max: 25 },
+          { label: t("Description"), score: breakdown.description, max: 25 },
+          { label: t("Content"), score: breakdown.content, max: 25 },
+          { label: t("Technical"), score: breakdown.technical, max: 25 },
+        ]
+      : []);
 
   const circumference = 220;
 
@@ -71,7 +84,7 @@ export const SEOScore = ({ score, breakdown }: SEOScoreProps) => {
         </div>
         <div className="flex-1 space-y-2">
           {categories.map((cat) => {
-            const pct = (cat.score / cat.max) * 100;
+            const pct = cat.max > 0 ? (cat.score / cat.max) * 100 : 0;
             return (
               <div key={cat.label} className="space-y-1">
                 <div className="flex justify-between text-xs">

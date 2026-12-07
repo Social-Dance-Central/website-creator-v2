@@ -49,7 +49,7 @@ function makePage(overrides: Partial<Page> = {}): Page {
 function renderPanel(page: Page = makePage(), updatePage = vi.fn()) {
   render(
     <EditorLanguageProvider>
-      <SEOPanel page={page} updatePage={updatePage} />
+      <SEOPanel page={page} updatePage={updatePage} updateSection={vi.fn()} />
     </EditorLanguageProvider>,
   );
   return { updatePage };

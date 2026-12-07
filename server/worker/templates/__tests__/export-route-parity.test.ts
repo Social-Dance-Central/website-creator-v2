@@ -31,6 +31,7 @@ function routePaths(src: string): Set<string> {
 const EDITOR_ONLY_ROUTES = new Set<string>([
   "/sign-in",
   "/auth/callback",
+  "/oauth/consent", // where an editor account approves the Claude connector; published sites have no editor accounts
   "/edit",
   "/edit/:pageId",
   "/dev/editor",

@@ -1,0 +1,239 @@
+/**
+ * @file visibility-report.ts
+ * @description The paid half of the Search & AI visibility check, as data. The assistant
+ * (Claude with the Seltz search tools) only transcribes what the searches returned, in the
+ * `sdc-visibility/1` JSON shape below: result URLs in rank order, which of them are about the
+ * business, what it could read on the home page, which crawlers robots.txt blocks, and its
+ * proposed changes. Everything derived from that is computed here with fixed rules, so the
+ * same answer always gives the same score: the site's rank per search, who shows up instead,
+ * and the 0-100 visibility score. `parseVisibilityReport` reads a pasted answer (it finds the
+ * JSON block inside the surrounding prose) and rejects anything that is not that shape.
+ */
+import { REPORT_SCHEMA_ID, visibilityReportSchema, type ReportChange, type VisibilityReport } from "@shared/visibility-report";
+import { hostOf } from "./text-utils";
+import { queryKind, type QueryKind } from "./visibility-queries";
+
+// One schema for the editor and the Claude connector: see server/shared/visibility-report.ts.
+export { REPORT_SCHEMA_ID, visibilityReportSchema };
+export type { ReportChange, VisibilityReport };
+
+export type ParseResult =
+  | { ok: true; report: VisibilityReport }
+  | { ok: false; problem: "empty" | "no-json" | "bad-json" | "bad-shape"; details: string[] };
+
+/** The JSON object inside a pasted answer: the last fenced block, else the outermost braces. */
+function extractJson(text: string): string | null {
+  const fenced = [...text.matchAll(/```(?:json)?\s*([\s\S]*?)```/gi)]
+    .map((match) => (match[1] ?? "").trim())
+    .filter((block) => block.startsWith("{"));
+  const lastFenced = fenced.at(-1);
+  if (lastFenced) return lastFenced;
+  const start = text.indexOf("{");
+  const end = text.lastIndexOf("}");
+  return start >= 0 && end > start ? text.slice(start, end + 1) : null;
+}
+
+export function parseVisibilityReport(text: string): ParseResult {
+  if (!text.trim()) return { ok: false, problem: "empty", details: [] };
+  const json = extractJson(text);
+  if (json === null) return { ok: false, problem: "no-json", details: [] };
+  let data: unknown;
+  try {
+    data = JSON.parse(json);
+  } catch (error) {
+    return { ok: false, problem: "bad-json", details: [error instanceof Error ? error.message : String(error)] };
+  }
+  const parsed = visibilityReportSchema.safeParse(data);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      problem: "bad-shape",
+      details: parsed.error.issues.slice(0, 5).map((issue) => `${issue.path.join(".") || "(root)"}: ${issue.message}`),
+    };
+  }
+  return { ok: true, report: parsed.data };
+}
+
+/**
+ * Crawlers that fetch pages to answer a question or to build a search index. Blocking one
+ * hides the site from that search engine or assistant.
+ */
+export const ANSWER_BOTS = [
+  "Googlebot",
+  "Bingbot",
+  "OAI-SearchBot",
+  "ChatGPT-User",
+  "Claude-SearchBot",
+  "Claude-User",
+  "PerplexityBot",
+  "Perplexity-User",
+  "Applebot",
+] as const;
+
+/** Crawlers that collect pages to train models. Blocking one is a choice, not a fault. */
+export const TRAINING_BOTS = [
+  "GPTBot",
+  "ClaudeBot",
+  "Google-Extended",
+  "CCBot",
+  "Applebot-Extended",
+  "meta-externalagent",
+  "Amazonbot",
+  "Bytespider",
+] as const;
+
+export const CRAWLERS_TO_CHECK: readonly string[] = [...ANSWER_BOTS, ...TRAINING_BOTS];
+
+export interface QueryOutcome {
+  query: string;
+  kind: QueryKind;
+  /** How many results the search returned. */
+  checked: number;
+  /** 1-based position of the site's first result; null when it is not among them. */
+  ownRank: number | null;
+  ownUrl: string | null;
+  /** Results on other sites that are about this business. */
+  mentions: { rank: number; url: string; host: string }[];
+}
+
+export interface Competitor {
+  host: string;
+  /** In how many first-page results of the keyword searches this site appears. */
+  appearances: number;
+  bestRank: number;
+}
+
+export interface ScorePart {
+  points: number;
+  /** 0 when the answer carried nothing to grade this part on. */
+  max: number;
+}
+
+export interface VisibilityOutcome {
+  /** False when the answer was made for a different site than this page's. */
+  siteMatches: boolean;
+  /** Pages of the site the index holds. */
+  indexedPages: number;
+  queries: QueryOutcome[];
+  competitors: Competitor[];
+  /** 0-100 across the parts that could be graded. */
+  score: number;
+  parts: { index: ScorePart; brand: ScorePart; keywords: ScorePart; reading: ScorePart };
+  blockedAnswerBots: string[];
+  blockedOtherBots: string[];
+}
+
+const TOP_RANK = 3;
+const FIRST_PAGE = 10;
+const COMPETITORS_SHOWN = 5;
+const MAX_POINTS = { index: 20, brand: 20, keywords: 50, reading: 10 } as const;
+
+function isOwn(url: string, domain: string): boolean {
+  if (!domain) return false;
+  const host = hostOf(url);
+  return host === domain || host.endsWith(`.${domain}`);
+}
+
+function queryOutcome(entry: VisibilityReport["queries"][number], domain: string, name: string): QueryOutcome {
+  const ownIndex = entry.results.findIndex((url) => isOwn(url, domain));
+  const mentions = [...new Set(entry.about_us)]
+    .sort((a, b) => a - b)
+    .flatMap((rank) => {
+      const url = entry.results[rank - 1];
+      return url && !isOwn(url, domain) ? [{ rank, url, host: hostOf(url) }] : [];
+    });
+  return {
+    query: entry.query,
+    kind: queryKind(entry.query, name),
+    checked: entry.results.length,
+    ownRank: ownIndex >= 0 ? ownIndex + 1 : null,
+    ownUrl: ownIndex >= 0 ? (entry.results[ownIndex] ?? null) : null,
+    mentions,
+  };
+}
+
+/**
+ * How well one search went, 0-1: the site in the top three, on the first page, further down,
+ * absent but described by another site on the first page, or nowhere.
+ */
+export function rankFraction(outcome: QueryOutcome): number {
+  if (outcome.ownRank !== null) {
+    return outcome.ownRank <= TOP_RANK ? 1 : outcome.ownRank <= FIRST_PAGE ? 0.7 : 0.4;
+  }
+  return outcome.mentions.some((mention) => mention.rank <= FIRST_PAGE) ? 0.25 : 0;
+}
+
+function competitorsOf(report: VisibilityReport, domain: string, name: string): Competitor[] {
+  const byHost = new Map<string, Competitor>();
+  for (const entry of report.queries) {
+    if (queryKind(entry.query, name) !== "keyword") continue;
+    entry.results.slice(0, FIRST_PAGE).forEach((url, index) => {
+      const host = hostOf(url);
+      if (!host || isOwn(url, domain)) return;
+      const known = byHost.get(host);
+      if (known) {
+        known.appearances += 1;
+        known.bestRank = Math.min(known.bestRank, index + 1);
+      } else {
+        byHost.set(host, { host, appearances: 1, bestRank: index + 1 });
+      }
+    });
+  }
+  return [...byHost.values()]
+    .sort((a, b) => b.appearances - a.appearances || a.bestRank - b.bestRank || a.host.localeCompare(b.host))
+    .slice(0, COMPETITORS_SHOWN);
+}
+
+function readingPart(view: VisibilityReport["agent_view"]): ScorePart {
+  if (!view) return { points: 0, max: 0 };
+  if (!view.fetched) return { points: 0, max: MAX_POINTS.reading };
+  const words = view.words ?? 0;
+  const forText = words >= 250 ? 6 : words >= 120 ? 4 : words > 0 ? 2 : 0;
+  const forFacts = view.missing.length <= 1 ? 4 : view.missing.length <= 3 ? 2 : 0;
+  return { points: forText + forFacts, max: MAX_POINTS.reading };
+}
+
+/** Everything the panel shows, derived from the transcribed answer with fixed rules. */
+export function evaluateReport(report: VisibilityReport, site: { domain: string; name: string }): VisibilityOutcome {
+  const { domain, name } = site;
+  const queries = report.queries.map((entry) => queryOutcome(entry, domain, name));
+  const brandQueries = queries.filter((query) => query.kind === "brand");
+  const keywordQueries = queries.filter((query) => query.kind === "keyword");
+  const indexedPages = new Set(report.index.results.filter((url) => isOwn(url, domain))).size;
+
+  const parts = {
+    index: { points: indexedPages >= 3 ? 20 : indexedPages >= 1 ? 10 : 0, max: MAX_POINTS.index },
+    brand: {
+      points: Math.round(Math.max(0, ...brandQueries.map(rankFraction)) * MAX_POINTS.brand),
+      max: brandQueries.length > 0 ? MAX_POINTS.brand : 0,
+    },
+    keywords: {
+      points:
+        keywordQueries.length > 0
+          ? Math.round(
+              (keywordQueries.reduce((sum, query) => sum + rankFraction(query), 0) / keywordQueries.length) *
+                MAX_POINTS.keywords,
+            )
+          : 0,
+      max: keywordQueries.length > 0 ? MAX_POINTS.keywords : 0,
+    },
+    reading: readingPart(report.agent_view),
+  };
+  const graded = Object.values(parts);
+  const max = graded.reduce((sum, part) => sum + part.max, 0);
+  const points = graded.reduce((sum, part) => sum + part.points, 0);
+
+  const answerBots = new Set(ANSWER_BOTS.map((bot) => bot.toLowerCase()));
+  const blocked = [...new Set(report.crawlers?.checked ? report.crawlers.blocked : [])];
+
+  return {
+    siteMatches: domain !== "" && isOwn(report.site, domain),
+    indexedPages,
+    queries,
+    competitors: competitorsOf(report, domain, name),
+    score: max > 0 ? Math.round((points / max) * 100) : 0,
+    parts,
+    blockedAnswerBots: blocked.filter((bot) => answerBots.has(bot.toLowerCase())),
+    blockedOtherBots: blocked.filter((bot) => !answerBots.has(bot.toLowerCase())),
+  };
+}

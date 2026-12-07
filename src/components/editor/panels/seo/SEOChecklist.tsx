@@ -9,10 +9,13 @@ interface ChecklistItem {
 
 interface SEOChecklistProps {
   items: ChecklistItem[];
+  /** Labels and hints are already in the editor's language (they carry numbers): show them as they are. */
+  translated?: boolean;
 }
 
-export const SEOChecklist = ({ items }: SEOChecklistProps) => {
-  const { t } = useTranslation("editor");
+export const SEOChecklist = ({ items, translated = false }: SEOChecklistProps) => {
+  const { t: translate } = useTranslation("editor");
+  const t = (text: string) => (translated ? text : translate(text));
 
   const getIcon = (status: ChecklistItem["status"]) => {
     switch (status) {
