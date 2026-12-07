@@ -39,6 +39,18 @@ export function normalizeGalleryImages(images: unknown[], lang?: string): Galler
 }
 
 /**
+ * Start downloading an image ahead of its display (a thumbnail about to be opened, the
+ * lightbox's neighbours). `seen` is the caller's own set, so each URL is requested once.
+ * Browser only: call it from an effect or an event handler, never during render.
+ */
+export function preloadGalleryImage(url: string, seen: Set<string>): void {
+  if (!url || seen.has(url)) return;
+  seen.add(url);
+  const img = new Image();
+  img.src = url;
+}
+
+/**
  * Split gallery images into `columns` masonry columns, returning each column's
  * indices into `images`. Each image goes to the currently shortest column (ties →
  * leftmost), using its height-per-unit-width from the known dimensions (unknown →

@@ -6,18 +6,10 @@
   "path": "src/components/public/hero/HeroCarousel.tsx",
   "purpose": "The page hero's image carousel (hero_background_type \"carousel\"): the images rotate as the hero BACKGROUND (BackgroundMedia cover layers with the hero overlay/blur, crossfaded) and the hero layout renders on top via a render-prop child. The hero spans the full width and takes the first image's height through an invisible in-flow sizer copy of that image in a one-cell grid (same srcset, fetched once); taller layout content grows the cell. Auto-advances every 6 s (paused only for keyboard focus inside and a hidden tab — no hover pause, the hero fills the screen; never with prefers-reduced-motion); arrows (md+), bottom-right dots and swipe change it by hand.",
   "confidence": "verified",
-  "reviewed_hash": "5dec123f7b2a",
+  "reviewed_hash": "c8c7cc6e02b2",
   "symbols": {
     "HeroCarousel": {
       "purpose": "Wrap the hero layout: render the rotating background node (slides + controls) and the first-image sizer that sets the hero height at full width.",
-      "confidence": "verified"
-    },
-    "isKeyboardFocus": {
-      "purpose": "True when focus came from the keyboard (:focus-visible), so a mouse-clicked arrow does not pause the carousel.",
-      "confidence": "verified"
-    },
-    "prefersReducedMotion": {
-      "purpose": "SSR-safe read of (prefers-reduced-motion: reduce); true disables the auto-advance timer.",
       "confidence": "verified"
     },
     "usableHeroSlides": {
@@ -31,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/HeroCarousel.tsx" language="tsx" blast_radius="medium" current_hash="5dec123f7b2a" review_status="verified">
+<file_context path="src/components/public/hero/HeroCarousel.tsx" language="tsx" blast_radius="medium" current_hash="c8c7cc6e02b2" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -41,8 +33,6 @@
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] usableHeroSlides (exported) — Filter hero_slides to the entries with a non-blank image URL (the ones that can render). [verified]
-- [fn] isKeyboardFocus — True when focus came from the keyboard (:focus-visible), so a mouse-clicked arrow does not pause the carousel. [verified]
-- [fn] prefersReducedMotion — SSR-safe read of (prefers-reduced-motion: reduce); true disables the auto-advance timer. [verified]
 - [fn] HeroCarousel (exported) — Wrap the hero layout: render the rotating background node (slides + controls) and the first-image sizer that sets the hero height at full width. [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -52,11 +42,14 @@
 - -> src/components/public/BackgroundMedia.tsx::BackgroundMedia (calls, medium)
 - -> src/components/public/CdnPicture.tsx::CdnPicture (calls, medium)
 - -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
+- -> src/lib/public/motion.ts::isKeyboardFocus (calls, medium)
+- -> src/lib/public/motion.ts::prefersReducedMotion (calls, medium)
 - -> src/lib/public/ui-strings.ts::t (calls, medium)
 - -> src/lib/public/ui-strings.ts::tf (calls, medium)
 - -> src/components/public/BackgroundMedia.tsx (imports, medium)
 - -> src/components/public/CdnPicture.tsx (imports, medium)
 - -> src/components/public/PublicLanguageContext.tsx (imports, medium)
+- -> src/lib/public/motion.ts (imports, medium)
 - -> src/lib/public/ui-strings.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->

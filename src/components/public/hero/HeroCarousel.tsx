@@ -28,6 +28,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { BackgroundMedia } from "@/components/public/BackgroundMedia";
 import { CdnPicture } from "@/components/public/CdnPicture";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
+import { isKeyboardFocus, prefersReducedMotion } from "@/lib/public/motion";
 import { t, tf } from "@/lib/public/ui-strings";
 import type { HeroSlide } from "@/types";
 
@@ -43,22 +44,6 @@ const HERO_WIDTHS = [1200, 1600, 2048, 2560];
 /** The slides that can render (an image URL is set). */
 export function usableHeroSlides(slides: readonly HeroSlide[] | undefined): HeroSlide[] {
   return (slides ?? []).filter((slide) => typeof slide.image === "string" && slide.image.trim() !== "");
-}
-
-/** Focus that came from the keyboard (`:focus-visible`), not from a mouse click/tap. */
-function isKeyboardFocus(el: EventTarget): boolean {
-  if (!(el instanceof Element)) return false;
-  try {
-    return el.matches(":focus-visible");
-  } catch {
-    return true; // No :focus-visible support: keep the conservative pause.
-  }
-}
-
-function prefersReducedMotion(): boolean {
-  return typeof window !== "undefined"
-    && typeof window.matchMedia === "function"
-    && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
 interface HeroCarouselProps {

@@ -67,6 +67,7 @@
 - <- src/components/public/AppScoreboard.tsx::TeamCard (calls, medium)
 - <- src/components/public/CookieBanner.tsx::CookieBanner (calls, medium)
 - <- src/components/public/CookieConsent.tsx::CookieConsent (calls, medium)
+- <- src/components/public/GalleryLightbox.tsx::GalleryLightbox (calls, medium)
 - <- src/components/public/hero/HeroCarousel.tsx::HeroCarousel (calls, medium)
 - <- src/components/public/hero/HeroInfoLine.tsx::HeroInfoLine (calls, medium)
 - <- src/components/public/hero/HeroScrollIndicator.tsx::HeroScrollIndicator (calls, medium)
@@ -88,8 +89,7 @@
 - <- src/components/public/notifications/InAppBanners.tsx::InAppBanners (calls, medium)
 - <- src/components/public/notifications/NotificationBell.tsx::NotificationBell (calls, medium)
 - <- src/components/public/notifications/NotificationPopup.tsx::NotificationPopup (calls, medium)
-- <- src/components/public/notifications/NotificationPrompt.tsx::NotificationPrompt (calls, medium)
-- …and 88 more — query the graph parts for the full list
+- …and 90 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -103,6 +103,7 @@
 - shares_data_with <- src/components/public/AppScoreboard.tsx (medium)
 - shares_data_with <- src/components/public/CookieBanner.tsx (medium)
 - shares_data_with <- src/components/public/CookieConsent.tsx (medium)
+- shares_data_with <- src/components/public/GalleryLightbox.tsx (medium)
 - shares_data_with <- src/components/public/PageChrome.tsx (medium)
 - shares_data_with <- src/components/public/PublicPodium.tsx (medium)
 - shares_data_with <- src/components/public/account/AccountButton.tsx (medium)
