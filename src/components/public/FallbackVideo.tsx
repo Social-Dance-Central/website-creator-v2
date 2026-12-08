@@ -17,6 +17,11 @@ interface FallbackVideoProps {
    * matching per-URL failure latch.
    */
   onFail?: () => void;
+  /**
+   * Called with the video's intrinsic width / height once its metadata loads —
+   * lets a card size itself to the clip so it never collapses to a thin strip.
+   */
+  onAspectRatio?: (ratio: number) => void;
 }
 
 /**
@@ -31,7 +36,7 @@ interface FallbackVideoProps {
  * Failure is latched per URL: the component renders `null` for a failed URL but
  * retries automatically when `src` changes.
  */
-export function FallbackVideo({ src, poster, className, onFail }: FallbackVideoProps) {
+export function FallbackVideo({ src, poster, className, onFail, onAspectRatio }: FallbackVideoProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
 
@@ -91,6 +96,10 @@ export function FallbackVideo({ src, poster, className, onFail }: FallbackVideoP
       muted
       playsInline
       preload="metadata"
+      onLoadedMetadata={(e) => {
+        const { videoWidth, videoHeight } = e.currentTarget;
+        if (videoWidth > 0 && videoHeight > 0) onAspectRatio?.(videoWidth / videoHeight);
+      }}
       onError={() => {
         setFailedSrc(src);
         onFailRef.current?.();

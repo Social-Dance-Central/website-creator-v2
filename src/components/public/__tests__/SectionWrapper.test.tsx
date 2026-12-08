@@ -489,3 +489,40 @@ describe("SectionWrapper — vertical padding", () => {
     );
   });
 });
+
+describe("SectionWrapper — card-background video sizing", () => {
+  const VIDEO = "https://cdn.example.com/trailer.mp4";
+
+  it("a grid video card gets a sizer at the clip's aspect ratio so it never collapses to a strip", () => {
+    const { container } = render(
+      <SectionWrapper
+        {...DEFAULT_PROPS}
+        layout="card-quarter"
+        cardBackgroundType="video"
+        cardBackgroundVideo={VIDEO}
+      >
+        <p> </p>
+      </SectionWrapper>,
+    );
+    const sizer = container.querySelector<HTMLElement>("[data-card-video-sizer]");
+    expect(sizer).not.toBeNull();
+    expect(sizer!.parentElement!.className).toContain("grid");
+    // 16:9 until the video's metadata says otherwise
+    expect(Number(sizer!.style.aspectRatio)).toBeCloseTo(16 / 9);
+
+    const video = container.querySelector("video")!;
+    Object.defineProperty(video, "videoWidth", { value: 900 });
+    Object.defineProperty(video, "videoHeight", { value: 1090 });
+    fireEvent.loadedMetadata(video);
+    expect(Number(sizer!.style.aspectRatio)).toBeCloseTo(900 / 1090);
+  });
+
+  it("single cards and non-video grid cards keep their content-driven height", () => {
+    const single = render(
+      <SectionWrapper {...DEFAULT_PROPS} cardBackgroundType="video" cardBackgroundVideo={VIDEO} />,
+    );
+    expect(single.container.querySelector("[data-card-video-sizer]")).toBeNull();
+    const plain = render(<SectionWrapper {...DEFAULT_PROPS} layout="card-quarter" />);
+    expect(plain.container.querySelector("[data-card-video-sizer]")).toBeNull();
+  });
+});

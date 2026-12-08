@@ -6,7 +6,7 @@
   "path": "src/components/public/FallbackVideo.tsx",
   "purpose": "Render an autoplaying muted background video element (with an optional poster still for the buffering gap) that detects and reports codec/load failures so callers can degrade to a gradient or image.",
   "confidence": "verified",
-  "reviewed_hash": "72bfc3332641",
+  "reviewed_hash": "66d11387a2ef",
   "symbols": {
     "FallbackVideo": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/FallbackVideo.tsx" language="tsx" blast_radius="medium" current_hash="72bfc3332641" review_status="verified">
+<file_context path="src/components/public/FallbackVideo.tsx" language="tsx" blast_radius="medium" current_hash="66d11387a2ef" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -62,6 +62,7 @@
 <!-- SEMANTIC:BEGIN invariants -->
 - `src` must be set via the video `src` ATTRIBUTE, not via `<source>` children. A failing `<source>` fires `error` on the source element only; `video.error` stays null, making the component's error handler blind.
 - Failure is latched per URL via `failedSrc` state: the component renders `null` for a known-failed URL but re-arms on URL change. Callers must not cache failure at a higher level in a way that prevents the retry.
+- Optional `onAspectRatio(ratio)` fires from `onLoadedMetadata` with videoWidth/videoHeight (skipped when either is 0); SectionWrapper uses it to size card-grid video cards.
 - `onFail` is routed through a ref (`onFailRef`) to avoid re-arming the watchdog effect every time the parent re-renders with a new inline callback closure.
 - The watchdog timeout is fixed at 8 000 ms (line 64). A video that never reaches `readyState >= HAVE_METADATA` within that window is treated as failed. This window must remain generous enough for slow mobile connections.
 <!-- SEMANTIC:END invariants -->

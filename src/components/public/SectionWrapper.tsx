@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Pencil } from "lucide-react";
 import { toCSS, withAlpha } from "@/lib/colors";
 import { useScrollReveal } from "@/hooks/public/use-scroll-reveal";
@@ -273,6 +273,11 @@ export function SectionWrapper({
   const { ref: scrollRef, className: scrollClass } = useScrollReveal({ disabled: isPreview });
   const { failed: bgVideoFailed, onFail: onBgVideoFail } = useVideoFallback(backgroundVideo);
   const { failed: cardVideoFailed, onFail: onCardVideoFail } = useVideoFallback(cardBackgroundVideo);
+  // Intrinsic width/height of the card-background video (16:9 until its metadata
+  // loads). A card's height otherwise comes only from its content, so a video card
+  // with little or no text collapsed to a thin strip once the row stacked on phones
+  // (on desktop it is stretched to its row-mates' height and looked fine).
+  const [cardVideoRatio, setCardVideoRatio] = useState(16 / 9);
 
   // Entrance animation for the card itself — honors the page's chosen section
   // entrance type + speed (empty when the page disables section animations).
@@ -367,6 +372,7 @@ export function SectionWrapper({
         <FallbackVideo
           src={cardBackgroundVideo}
           onFail={onCardVideoFail}
+          onAspectRatio={setCardVideoRatio}
           className="absolute inset-0 w-full h-full object-cover z-0"
         />
         <div
@@ -375,6 +381,25 @@ export function SectionWrapper({
         />
       </>
     ) : null;
+
+  // Grid video cards stack an invisible sizer at the clip's aspect ratio in the same
+  // grid cell as the content, so the card is at least as tall as the video but still
+  // grows with longer content (aspect-ratio on the overflow-hidden box would clip it).
+  // Only card-grid rows: a single wide card keeps its content-driven height.
+  const hasCardVideo = isCardGridLayout(layout) && !isBorderless && !!cardVideoEl;
+  const cardContent = hasCardVideo ? (
+    <>
+      <div
+        aria-hidden="true"
+        data-card-video-sizer
+        className="[grid-area:1/1] self-start w-full"
+        style={{ aspectRatio: String(cardVideoRatio) }}
+      />
+      <div className="relative z-[2] [grid-area:1/1] min-w-0">{children}</div>
+    </>
+  ) : (
+    <div className="relative z-[2]">{children}</div>
+  );
 
   // Card-background image — the shared cover-image layer, drawn behind the card's
   // content inside the card box (no mobile variant on cards).
@@ -456,7 +481,7 @@ export function SectionWrapper({
             isBorderless
               ? "p-4 md:p-6"
               : `${embedSafe || suppressCardEffect ? "" : "backdrop-blur-sm "}${showCardBorder ? "border" : ""} p-4 md:p-6${embedSafe ? "" : " hover-lift-effect"}`
-          } ${entranceAnim} ${suppressCardEffect ? "" : effectClass} relative overflow-hidden`}
+          } ${entranceAnim} ${suppressCardEffect ? "" : effectClass} relative overflow-hidden${hasCardVideo ? " grid" : ""}`}
           style={
             {
               color: cardHasImageBg ? "white" : toCSS(textColor),
@@ -474,7 +499,7 @@ export function SectionWrapper({
           {editButton}
           {!isBorderless && cardVideoEl}
           {!isBorderless && cardBgMediaEl}
-          <div className="relative z-[2]">{children}</div>
+          {cardContent}
         </div>
         {gridOverlay}
       </div>
