@@ -43,8 +43,10 @@ centralizes the "which origin should the auth flow use" decision, consumed by
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/lib/editor/seo/visibility-connector.ts::connectorUrl (calls, medium)
 - <- src/main.tsx (calls, medium)
 - <- src/pages/SignIn.tsx::SignIn (calls, medium)
+- <- src/lib/editor/seo/visibility-connector.ts (imports, medium)
 - <- src/main.tsx (imports, medium)
 - <- src/pages/SignIn.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->

@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/page-url.ts" language="ts" blast_radius="medium" current_hash="b3d2172fbb6e" review_status="verified">
+<file_context path="src/lib/public/page-url.ts" language="ts" blast_radius="high" current_hash="b3d2172fbb6e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -37,8 +37,11 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/shared/LinkTargetField.tsx::LinkTargetField (calls, medium)
+- <- src/lib/editor/seo/site-facts.ts::publishedHead (calls, medium)
+- <- src/lib/editor/seo/site-facts.ts::subPageSlugs (calls, medium)
 - <- src/lib/public/cta-link.ts::resolveCtaLink (calls, medium)
 - <- src/lib/public/section-navigation.ts::sectionRoute (calls, medium)
+- <- src/lib/editor/seo/site-facts.ts (imports, medium)
 - <- src/lib/page-nodes.ts (imports, medium)
 - <- src/lib/public/cta-link.ts (imports, medium)
 - <- src/lib/public/section-navigation.ts (imports, medium)

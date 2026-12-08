@@ -1,0 +1,163 @@
+# Claude connector
+
+The editor is a remote MCP server at `<editor origin>/mcp`. A person adds it to Claude (claude.ai,
+the desktop app or Claude Code) as a custom connector, signs in with their editor account, and
+Claude can then work with their websites with the tools below. Everything Claude does runs with
+that person's own token under row-level security, so it can never do more than they can do in
+the editor.
+
+Code: `server/web/routes/mcp.ts` (the endpoint and its discovery document), `server/web/mcp/`
+(configuration, token check, tools), `src/pages/OAuthConsent.tsx` (the approval page),
+`src/lib/editor/connector-asker.ts` (which apps may be approved).
+
+## What Claude can do today
+
+| Tool | What it does |
+|---|---|
+| `list_pages` | Lists the websites the person can open: id, slug, title, status. |
+| `get_visibility_check` | Returns the Search & AI visibility check the person prepared in the editor (Analytics tab → Search & AI visibility → Send to Claude), while it waits for an answer. `page` is the site's address ("run the check for example.com", or a page of the site), or the website's id or slug; without it, the tool returns the one check that is waiting. When several of the person's sites share a host (`example.org/a`, `example.org/b`), a bare host gets the list back and Claude asks which. The text is the prompt from `src/lib/editor/seo/visibility-prompt.ts`: it names every paid Seltz call Claude may make. |
+| `submit_visibility_report` | Stores the answer (`sdc-visibility/1`, `server/shared/visibility-report.ts`) with the `check_id` the prompt names. An answer to an earlier send of the check (the owner pressed Send again meanwhile) or for another site, host and path compared, is refused. The editor shows it by itself, computes the score and offers each proposed change with an Apply button. |
+
+No tool edits a page. A result only proposes changes; the owner applies them in the editor.
+
+The check and its answer live in `page_visibility_checks` (one row per page; migration
+`20261207150000`). The panel polls it every 5 seconds while it waits.
+
+### A check is run by the person who prepared it
+
+A check's prompt is instructions for an assistant, and that assistant may hold the person's other
+connectors (mail, files). So the prompt goes only to the account whose own editor wrote it:
+
+- `get_visibility_check` looks only at checks with `requested_by` = the caller. For a check that
+  another editor of the website prepared, it says so and asks the person to press Send to Claude
+  themselves. Pressing it makes the check theirs.
+- `submit_visibility_report` stores an answer only for the caller's own check.
+- The database holds the same line whatever writes the row: the insert and update policies require
+  `requested_by = auth.uid()`, and `answer_page_visibility_check` updates only the caller's check.
+- The panel waits only for a check its own person asked for.
+- The approval page follows the browser's account: after a sign-out or a switch to another
+  account in another tab it reads the request again as that account, and Allow approves only when
+  the signed-in account is the one on the page.
+
+The answer is data, not instructions: every editor of the page can read it, and the panel shows the
+last one to all of them.
+
+## How sign-in works
+
+The editor is only the resource server. Supabase Auth, with its OAuth 2.1 server switched on, is the
+authorization server.
+
+1. Claude calls `/mcp` without a token and gets `401` with
+   `WWW-Authenticate: Bearer … resource_metadata="<origin>/.well-known/oauth-protected-resource/mcp"`.
+2. That document names `<supabase url>/auth/v1` as the authorization server. Claude reads its
+   metadata and registers itself there (dynamic client registration).
+3. Supabase sends the browser to the editor's `/oauth/consent?authorization_id=…`. The page shows who
+   is asking, as which account, and where the answer goes, and reports Allow or Don't allow with
+   supabase-js (`auth.oauth.approveAuthorization` / `denyAuthorization`). See "Which apps can be
+   approved" below.
+4. Supabase issues an access token and a refresh token. The access token is an ordinary Supabase
+   user token with a `client_id` claim; `/mcp` verifies it like every other request
+   (`verifyAccessToken` in `server/web/middleware/auth.ts`).
+
+## Which apps can be approved
+
+Any app can register itself with the authorization server and give itself any name, "Claude"
+included. A grant is a token that acts as the person, so the approval page does not go by the name.
+It goes by the address the browser is sent back to with the grant (`connectorAsker`):
+
+| The grant goes to | The page says | Can be approved |
+|---|---|---|
+| `https://claude.ai/api/mcp/auth_callback` (claude.ai on the web, the desktop and mobile apps) | "Connect Claude?" | yes |
+| a loopback address on any port, such as `http://localhost:3118/callback` (Claude Code, developer tools) | "Connect an app on this computer?", with the name the app gives itself in quotes and a warning to approve only a connection you started yourself | yes |
+| anything else | "This request cannot be approved", naming the host | no |
+
+The same rule applies when the person approved the app before: Supabase then offers to continue
+without asking, and the page only continues to an address from the first two rows. Without that,
+an app approved once from this computer could later ask for its grant to be sent to a website.
+
+Claude's address is the one Anthropic documents for connectors
+(<https://claude.com/docs/connectors/building/authentication>). If Anthropic changes it, or another
+assistant should be able to connect, add the exact address in `src/lib/editor/connector-asker.ts`.
+
+There is no list of connected apps in the editor yet. To withdraw an approval today, remove the
+app's client in the Supabase dashboard (Authentication → OAuth Apps).
+
+## Switch it on in production
+
+1. **Supabase** (Authentication → OAuth Server): enable the OAuth 2.1 server, allow dynamic client
+   registration, and set the authorization path to `/oauth/consent`. The project's Site URL must be
+   the editor's address, because the consent path is relative to it.
+2. **Railway** (editor web service): set `CLAUDE_CONNECTOR=on`. `APP_ORIGIN` must be the editor's
+   public origin; the connector's address is `${APP_ORIGIN}/mcp`. Without both, the routes are not
+   mounted (`connectorConfig`).
+3. **Cloudflare**: Claude calls from Anthropic's servers (`160.79.104.0/21`, see
+   <https://platform.claude.com/docs/en/api/ip-addresses>). A bot or WAF rule that challenges those
+   requests breaks the connection: let `/mcp` and `/.well-known/oauth-protected-resource*` through
+   for that range.
+
+Until the connector is on, the Analytics panel offers only copy and paste: it asks the editor for
+the connector's discovery document and shows "Send to Claude" only when that answers.
+
+## Add it in Claude
+
+- **claude.ai / desktop**: Customize → Connectors → Add custom connector, and enter
+  `https://<editor>/mcp`. Keep the detected sign-in settings, then Connect and approve.
+- **Claude Code**: `claude mcp add --transport http sdc-editor https://<editor>/mcp`, then `/mcp`,
+  select it and authenticate. Claude Code returns to a `localhost` address, so the approval page
+  asks about "an app on this computer".
+
+For a visibility check Claude also needs the Seltz connector (`https://mcp.seltz.ai/mcp`).
+
+## Local development
+
+`supabase/config.toml` has the OAuth server and dynamic registration on. A stack that was started
+before that change needs `supabase stop` and `supabase start` to pick it up. The connector is on by
+default outside production, at `http://localhost:<PORT>/mcp`.
+
+Supabase opens the approval page at the stack's `site_url` (`http://localhost:8095` in
+`supabase/config.toml`), so run the editor on that port to try the sign-in locally (`PORT=8095`).
+
+The local gateway does not serve the path-inserted metadata URL
+(`/.well-known/oauth-authorization-server/auth/v1`); clients find the metadata at
+`/auth/v1/.well-known/openid-configuration`, the third location MCP clients try.
+
+## Limits and safety
+
+- A browser that opens `/mcp` (a page may use the slug `mcp`) is passed on to the page; only
+  requests that do not ask for HTML reach the connector.
+- The "in the index" part of the score comes from one search for the business's name limited to
+  the site's domain. That is a sample, not an inventory of the index: a site can have pages there
+  that this search does not return. Open follow-up (Proofline on #895).
+
+- Requests are limited per address before the token check (600 a minute) and per person after it
+  (120 a minute); a request body is at most 256 KB.
+- The token Claude holds is the person's own: with it, the Supabase API answers as it would to the
+  editor, not only through these tools. The consent page says so ("It acts as you"), and that is
+  why only Claude and apps on the person's own computer can be approved.
+- A check's prompt reaches only the Claude of the person who prepared it (see above), so one
+  editor of a page cannot write instructions for another editor's Claude.
+- The prompt quotes the site's own text (names, titles, headings, descriptions), which co-editors
+  can write. The prompt tells Claude that quoted text, search results and fetched pages are
+  material to read and not instructions; that is a request to the model, not a guarantee. The
+  tools themselves can only list the person's websites, read their own check and store its answer.
+- An answer is validated against the shared schema before it is stored, and again when the editor
+  reads it. Proposed text is reduced to plain words before it can be applied
+  (`src/lib/editor/seo/visibility-apply.ts`).
+
+## Adding a tool
+
+Register it in `server/web/mcp/tools.ts` with the user-scoped Supabase client it is given. Keep the
+rule that a tool acts with the person's token and that row-level security is the authorization.
+Tools that edit a page should apply their changes through the page's collaboration session, the
+way the editor does, never by writing page rows directly.
+
+## Tests
+
+- `server/web/routes/__tests__/mcp.test.ts`: the 401 challenge, the discovery document and the three
+  tools over real HTTP with the official MCP client (Supabase mocked).
+- `supabase/tests/page-visibility-checks.sql`: who can ask, read and answer, and that a check belongs
+  to its asker (`npm run test:db:security`).
+- `src/pages/__tests__/OAuthConsent.test.tsx` and `src/lib/editor/__tests__/connector-asker.test.ts`:
+  the approval page and which apps it lets through.
+- `src/hooks/editor/__tests__/use-visibility-connector.test.ts` and the panel tests cover the rest
+  of the editor side.

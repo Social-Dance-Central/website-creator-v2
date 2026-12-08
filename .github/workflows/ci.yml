@@ -131,6 +131,7 @@ jobs:
           src/lib/public/__tests__/live-scores-bounds.parity.test.ts
           src/lib/public/__tests__/sw-messages.parity.test.ts
           src/lib/public/__tests__/install-banner.parity.test.ts
+          src/lib/editor/seo/__tests__/site-facts.parity.test.ts
           server/collab/__tests__/clone-page-strip-sql-parity.test.ts
           scripts/__tests__/ci-drift-list.test.ts
           server/shared/__tests__/uuid.test.ts

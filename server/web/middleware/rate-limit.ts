@@ -255,3 +255,33 @@ export const liveScoresLimiter = rateLimit({
   store: limiterStore(),
   message: { error: "Score publish rate limit exceeded" },
 });
+
+/**
+ * The Claude connector (/mcp), before the token is checked: a per-address ceiling so a flood
+ * of bad tokens cannot make this process call Supabase Auth without bound. Claude's requests
+ * come from Anthropic's servers, a handful of addresses shared by every connected person, so
+ * the ceiling is generous; the per-person limit below is the one that shapes real use.
+ */
+export const mcpAddressLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 600,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: clientIpKey,
+  store: limiterStore(),
+  message: { error: "Too many requests" },
+});
+
+/** The Claude connector, after the token is checked: per signed-in person (one conversation makes a few calls). */
+export const mcpUserLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 120,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => {
+    const userId = req.auth?.extra?.userId;
+    return typeof userId === "string" ? userId : clientIpKey(req);
+  },
+  store: limiterStore(),
+  message: { error: "Too many requests" },
+});

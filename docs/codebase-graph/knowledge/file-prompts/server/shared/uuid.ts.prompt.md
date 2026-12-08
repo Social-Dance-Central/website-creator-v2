@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/uuid.ts" language="ts" blast_radius="medium" current_hash="9e3f1fd9f0ca" review_status="verified">
+<file_context path="server/shared/uuid.ts" language="ts" blast_radius="high" current_hash="9e3f1fd9f0ca" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -42,9 +42,11 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/collab/document-persistence.ts::assertValidPageId (calls, medium)
+- <- server/web/mcp/tools.ts::findPage (calls, medium)
 - <- src/components/public/notifications/NotificationPopup.tsx::announcementId (calls, medium)
 - <- src/lib/public/attendee-api.ts::fetchPublishedAnnouncement (calls, medium)
 - <- server/collab/document-persistence.ts (imports, medium)
+- <- server/web/mcp/tools.ts (imports, medium)
 - <- server/worker/services/pwa-assets.ts (imports, medium)
 - <- src/components/public/notifications/NotificationPopup.tsx (imports, medium)
 - <- src/lib/public/attendee-api.ts (imports, medium)

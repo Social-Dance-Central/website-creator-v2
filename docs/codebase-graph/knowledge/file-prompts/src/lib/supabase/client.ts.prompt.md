@@ -47,6 +47,8 @@
 - <- src/hooks/editor/use-editor-publish.ts::flushCollabProjection (calls, medium)
 - <- src/hooks/editor/use-export.ts::getAuthHeader (calls, medium)
 - <- src/hooks/editor/use-page-crud.ts::usePageCrud (calls, medium)
+- <- src/lib/editor/seo/visibility-connector.ts::fetchVisibilityCheck (calls, medium)
+- <- src/lib/editor/seo/visibility-connector.ts::requestVisibilityCheck (calls, medium)
 - <- src/lib/editor/store-import.ts::post (calls, medium)
 - <- src/lib/editor/ticket-database.ts::previewTicketEmail (calls, medium)
 - <- src/lib/editor/ticket-database.ts::provisionTicketDatabase (calls, medium)
@@ -78,10 +80,8 @@
 - <- src/pages/Blog.tsx::Blog (calls, medium)
 - <- src/pages/BlogPost.tsx::BlogPost (calls, medium)
 - <- src/pages/Edit.tsx::Edit (calls, medium)
-- <- src/pages/PagePreview.tsx::PagePreview (calls, medium)
-- <- src/pages/section-page/use-section-page-data.ts::useSectionPageData (calls, medium)
-- <- src/pages/SignIn.tsx::SignIn (calls, medium)
-- …and 22 more — query the graph parts for the full list
+- <- src/pages/OAuthConsent.tsx::OAuthConsent (calls, medium)
+- …and 27 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -94,6 +94,7 @@
 - shares_data_with <- src/hooks/editor/use-editor-publish.ts (high)
 - shares_data_with <- src/hooks/editor/use-export.ts (high)
 - shares_data_with <- src/hooks/editor/use-page-crud.ts (high)
+- shares_data_with <- src/lib/editor/seo/visibility-connector.ts (high)
 - shares_data_with <- src/lib/editor/store-import.ts (high)
 - shares_data_with <- src/lib/editor/ticket-database.ts (high)
 - shares_data_with <- src/lib/editor/ticket-door-list.ts (high)
@@ -107,6 +108,7 @@
 - shares_data_with <- src/pages/Blog.tsx (high)
 - shares_data_with <- src/pages/BlogPost.tsx (high)
 - shares_data_with <- src/pages/Edit.tsx (high)
+- shares_data_with <- src/pages/OAuthConsent.tsx (high)
 - shares_data_with <- src/pages/PagePreview.tsx (high)
 - shares_data_with <- src/pages/SignIn.tsx (high)
 - shares_data_with <- src/pages/section-page/use-section-page-data.ts (high)

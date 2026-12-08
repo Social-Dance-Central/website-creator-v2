@@ -17,6 +17,7 @@ import { mediaRoutes } from "./routes/media.js";
 import { githubRoutes } from "./routes/github.js";
 import { storeRoutes } from "./routes/store.js";
 import { ticketRoutes } from "./routes/tickets.js";
+import { mcpRoutes } from "./routes/mcp.js";
 
 /**
  * Build the API app: security headers, correlation, origin enforcement, CORS,
@@ -68,6 +69,11 @@ export function createApp(): express.Express {
 
   // CORS
   app.use(cors({ origin: isDev ? true : buildAllowedOrigins(env) }));
+
+  // The Claude connector (/mcp and its discovery document): its own limiters, outside the
+  // /api/v1 quota. Absent unless switched on (CLAUDE_CONNECTOR; on by default outside production).
+  const connector = mcpRoutes();
+  if (connector) app.use(connector);
 
   // Liveness must stay answerable even when a visitor's API quota is spent, so
   // it (and ONLY it) is mounted before the limiter. /readiness and

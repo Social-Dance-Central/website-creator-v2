@@ -1,0 +1,138 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { act, renderHook } from "@testing-library/react";
+import { makeReport } from "@/lib/editor/seo/__tests__/fixtures";
+import type { StoredCheck } from "@/lib/editor/seo/visibility-connector";
+
+const { fetchVisibilityCheck, requestVisibilityCheck } = vi.hoisted(() => ({
+  fetchVisibilityCheck: vi.fn<(pageId: string) => Promise<StoredCheck | null>>(),
+  requestVisibilityCheck: vi.fn<(pageId: string, site: string, prompt: string) => Promise<void>>(),
+}));
+vi.mock("@/lib/editor/seo/visibility-connector", () => ({ fetchVisibilityCheck, requestVisibilityCheck }));
+
+import { ANSWER_POLL_MS, useVisibilityConnector } from "../use-visibility-connector";
+
+const waiting: StoredCheck = { requestedAt: "2026-12-07T09:00:00Z", answeredAt: null, report: null, waiting: true };
+const answered: StoredCheck = { requestedAt: "2026-12-07T09:00:00Z", answeredAt: "2026-12-07T09:04:00Z", report: makeReport(), waiting: false };
+
+/** Let pending promise callbacks run. */
+const settle = () => act(async () => { await Promise.resolve(); await Promise.resolve(); });
+const tick = () => act(async () => { await vi.advanceTimersByTimeAsync(ANSWER_POLL_MS); });
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  localStorage.clear();
+  vi.clearAllMocks();
+  fetchVisibilityCheck.mockResolvedValue(null);
+  requestVisibilityCheck.mockResolvedValue(undefined);
+});
+
+afterEach(() => { vi.useRealTimers(); });
+
+describe("useVisibilityConnector", () => {
+  it("sends the check, waits, and hands over the answer once", async () => {
+    const adopt = vi.fn();
+    const { result } = renderHook(() => useVisibilityConnector("page-1", adopt));
+    await settle();
+    expect(result.current.state).toBe("idle");
+
+    fetchVisibilityCheck.mockResolvedValue(waiting);
+    await act(async () => { await result.current.send("https://estudioritmo.example", "Run these searches…", "check-1"); });
+    expect(requestVisibilityCheck).toHaveBeenCalledWith("page-1", "https://estudioritmo.example", "Run these searches…", "check-1");
+    expect(result.current.state).toBe("waiting");
+
+    await tick();
+    expect(result.current.state).toBe("waiting");
+    expect(adopt).not.toHaveBeenCalled();
+
+    fetchVisibilityCheck.mockResolvedValue(answered);
+    await tick();
+    expect(adopt).toHaveBeenCalledTimes(1);
+    expect(adopt).toHaveBeenCalledWith(makeReport());
+    expect(result.current.state).toBe("idle");
+
+    // No longer waiting: it stops asking the server.
+    const calls = fetchVisibilityCheck.mock.calls.length;
+    await tick();
+    expect(fetchVisibilityCheck.mock.calls.length).toBe(calls);
+  });
+
+  it("takes over an answer that arrived while the editor was closed, and only once per browser", async () => {
+    fetchVisibilityCheck.mockResolvedValue(answered);
+    const adopt = vi.fn();
+    const first = renderHook(() => useVisibilityConnector("page-1", adopt));
+    await settle();
+    expect(adopt).toHaveBeenCalledTimes(1);
+    expect(first.result.current.state).toBe("idle");
+    first.unmount();
+
+    renderHook(() => useVisibilityConnector("page-1", adopt));
+    await settle();
+    expect(adopt).toHaveBeenCalledTimes(1);
+  });
+
+  it("resumes waiting when a check is still open on the server", async () => {
+    fetchVisibilityCheck.mockResolvedValue(waiting);
+    const { result } = renderHook(() => useVisibilityConnector("page-1", vi.fn()));
+    await settle();
+    expect(result.current.state).toBe("waiting");
+  });
+
+  it("does not take over the previous answer while a new check is waiting", async () => {
+    fetchVisibilityCheck.mockResolvedValue({ ...answered, requestedAt: "2026-12-07T10:00:00Z", waiting: true });
+    const adopt = vi.fn();
+    const { result } = renderHook(() => useVisibilityConnector("page-1", adopt));
+    await settle();
+    await tick();
+    expect(adopt).not.toHaveBeenCalled();
+    expect(result.current.state).toBe("waiting");
+  });
+
+  it("says so when the check could not be stored, and clears that on the next try", async () => {
+    requestVisibilityCheck.mockRejectedValueOnce(new Error("offline"));
+    const { result } = renderHook(() => useVisibilityConnector("page-1", vi.fn()));
+    await settle();
+    await act(async () => { await result.current.send("https://x.example", "…", "check-1"); });
+    expect(result.current).toMatchObject({ state: "idle", failed: true });
+
+    await act(async () => { await result.current.send("https://x.example", "…", "check-1"); });
+    expect(result.current).toMatchObject({ state: "waiting", failed: false });
+  });
+
+  it("keeps waiting through a failed look-up", async () => {
+    const { result } = renderHook(() => useVisibilityConnector("page-1", vi.fn()));
+    await settle();
+    await act(async () => { await result.current.send("https://x.example", "…", "check-1"); });
+    fetchVisibilityCheck.mockRejectedValue(new Error("offline"));
+    await tick();
+    expect(result.current.state).toBe("waiting");
+  });
+
+  it("stops looking when asked, and when the panel closes", async () => {
+    fetchVisibilityCheck.mockResolvedValue(waiting);
+    const { result, unmount } = renderHook(() => useVisibilityConnector("page-1", vi.fn()));
+    await settle();
+    act(() => { result.current.stop(); });
+    expect(result.current.state).toBe("idle");
+    const afterStop = fetchVisibilityCheck.mock.calls.length;
+    await tick();
+    expect(fetchVisibilityCheck.mock.calls.length).toBe(afterStop);
+
+    await act(async () => { await result.current.send("https://x.example", "…", "check-1"); });
+    unmount();
+    const afterUnmount = fetchVisibilityCheck.mock.calls.length;
+    await vi.advanceTimersByTimeAsync(ANSWER_POLL_MS * 3);
+    expect(fetchVisibilityCheck.mock.calls.length).toBe(afterUnmount);
+  });
+
+  it("ignores an answer that lands after the panel closed", async () => {
+    let release: (check: StoredCheck) => void = () => undefined;
+    fetchVisibilityCheck.mockReturnValue(new Promise((resolve) => { release = resolve; }));
+    const adopt = vi.fn();
+    const { unmount } = renderHook(() => useVisibilityConnector("page-1", adopt));
+    unmount();
+    release(answered);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(adopt).not.toHaveBeenCalled();
+    expect(localStorage.getItem("editor:visibility:page-1:adopted")).toBeNull();
+  });
+});

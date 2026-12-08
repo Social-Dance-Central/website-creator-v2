@@ -1,0 +1,73 @@
+import { describe, it, expect } from "vitest";
+import { collectSiteFacts } from "../site-facts";
+import { MAX_QUERIES, estimateCost, parseQueryLines, queryKind, suggestQueries } from "../visibility-queries";
+import { makeSitePage } from "./fixtures";
+
+const facts = collectSiteFacts(makeSitePage());
+
+describe("queryKind", () => {
+  it("is a brand search when it names the business, whatever the case or accents", () => {
+    expect(queryKind("estudio ritmo valencia opiniones", "Estudio Ritmo")).toBe("brand");
+    expect(queryKind("clinica rio valencia", "Clínica Río")).toBe("brand");
+    expect(queryKind("clases de salsa Valencia", "Estudio Ritmo")).toBe("keyword");
+  });
+
+  it("is a keyword search when the business has no name", () => {
+    expect(queryKind("clases de salsa", "")).toBe("keyword");
+  });
+});
+
+describe("suggestQueries", () => {
+  it("searches the business by name, then the focus keyword and keywords, each with the town", () => {
+    expect(suggestQueries(facts)).toEqual([
+      { query: "Estudio Ritmo Valencia", kind: "brand" },
+      { query: "clases de salsa Valencia", kind: "keyword" },
+      { query: "clases de bachata Valencia", kind: "keyword" },
+      { query: "academia de baile Valencia", kind: "keyword" },
+    ]);
+  });
+
+  it("does not repeat the town or a keyword, and keeps a name that already has the town", () => {
+    const page = makeSitePage({
+      business_name: "Baila Valencia",
+      focus_keyword: "Clases de salsa en valencia",
+      seo_keywords: "clases de salsa en Valencia, bachata",
+    });
+    expect(suggestQueries(collectSiteFacts(page)).map((query) => query.query)).toEqual([
+      "Baila Valencia",
+      "Clases de salsa en valencia",
+      "bachata Valencia",
+    ]);
+  });
+
+  it("suggests at most five keyword searches", () => {
+    const page = makeSitePage({ seo_keywords: "uno, dos, tres, cuatro, cinco, seis, siete" });
+    const suggested = suggestQueries(collectSiteFacts(page));
+    expect(suggested.filter((query) => query.kind === "keyword")).toHaveLength(5);
+  });
+
+  it("has nothing to suggest for a page with no name, keyword or title", () => {
+    const page = makeSitePage({ title: "", business_name: "", focus_keyword: "", seo_keywords: "" });
+    expect(suggestQueries(collectSiteFacts(page))).toEqual([]);
+  });
+});
+
+describe("parseQueryLines", () => {
+  it("reads one search per line, dropping blanks and repeats", () => {
+    expect(parseQueryLines("  clases de salsa \n\nClases de Salsa\nestudio ritmo opiniones\n", facts)).toEqual([
+      { query: "clases de salsa", kind: "keyword" },
+      { query: "estudio ritmo opiniones", kind: "brand" },
+    ]);
+  });
+
+  it("caps the list, because every line is a paid search", () => {
+    const lines = Array.from({ length: MAX_QUERIES + 4 }, (_, index) => `búsqueda ${String(index)}`).join("\n");
+    expect(parseQueryLines(lines, facts)).toHaveLength(MAX_QUERIES);
+  });
+});
+
+describe("estimateCost", () => {
+  it("adds the index search and one page read to the chosen searches", () => {
+    expect(estimateCost(4)).toEqual({ searches: 5, pageReads: 1, usd: 5 * 0.005 + 0.01 });
+  });
+});

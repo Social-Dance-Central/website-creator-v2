@@ -58,14 +58,16 @@
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/web/middleware/auth.ts::clearAuthenticationCache (calls, medium)
 - <- server/web/middleware/auth.ts::requireAdmin (calls, medium)
-- <- server/web/middleware/auth.ts::requireAuth (calls, medium)
+- <- server/web/middleware/auth.ts::verifyAccessToken (calls, medium)
 - <- server/web/middleware/authorize.ts::authorizeOwnership (calls, medium)
 - <- server/web/routes/exports.ts (calls, medium)
+- <- server/web/routes/mcp.ts::buildRoutes (calls, medium)
 - <- server/web/services/form-config.ts::loadPublishedFormConfig (calls, medium)
 - <- server/web/services/health-checks.ts::checkSupabase (calls, medium)
 - <- server/web/middleware/auth.ts (imports, medium)
 - <- server/web/middleware/authorize.ts (imports, medium)
 - <- server/web/routes/exports.ts (imports, medium)
+- <- server/web/routes/mcp.ts (imports, medium)
 - <- server/web/services/form-config.ts (imports, medium)
 - <- server/web/services/health-checks.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->

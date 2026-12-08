@@ -38,6 +38,7 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/shared/app-identity.ts::plain (calls, medium)
+- <- server/web/mcp/tools.ts::registerConnectorTools (calls, medium)
 - <- src/components/editor/section-editors/PageMenuEditor.tsx::PageMenuEditor (calls, medium)
 - <- src/components/public/FloatingCTA.tsx::FloatingCTA (calls, medium)
 - <- src/components/public/FooterSection.tsx::FooterSection (calls, medium)
@@ -50,11 +51,13 @@
 - <- src/components/public/sections/ImageSection.tsx::captionHtml (calls, medium)
 - <- src/components/public/sections/ImageSection.tsx::ImageSection (calls, medium)
 - <- src/components/public/sections/VideoSection.tsx::VideoSection (calls, medium)
+- <- src/lib/editor/seo/text-utils.ts::visibleText (calls, medium)
 - <- src/lib/public/rich-text.ts::hasPlainText (calls, medium)
 - <- src/lib/public/schema-org.ts::buildSchemaOrgSchemas (calls, medium)
 - <- src/lib/public/schema-org.ts::stripHtmlTags (calls, medium)
 - <- src/lib/public/subpage-head.ts::subPageHeadFields (calls, medium)
 - <- server/shared/app-identity.ts (imports, medium)
+- <- server/web/mcp/tools.ts (imports, medium)
 - <- src/lib/public/decode-entities.ts (imports, medium)
 - <- src/lib/public/rich-text.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->

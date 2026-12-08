@@ -49,6 +49,7 @@
 - <- src/pages/BlogPost.tsx::BlogPost (calls, medium)
 - <- src/hooks/public/use-document-head.ts (imports, medium)
 - <- src/hooks/public/use-effective-colors.ts (imports, medium)
+- <- src/lib/editor/seo/site-facts.ts (imports, medium)
 - <- src/lib/public/route-head.ts (imports, medium)
 - <- src/pages/Blog.tsx (imports, medium)
 - <- src/pages/BlogPost.tsx (imports, medium)

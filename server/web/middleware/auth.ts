@@ -20,16 +20,18 @@ const invalidTokens = new Map<string, number>();
  */
 export function clearAuthenticationCache(): void { verifiedTokens.clear(); invalidTokens.clear(); resetSupabaseClients(); }
 
-export async function requireAuth(req: Request, res: Response, next: NextFunction): Promise<void> {
-  const authHeader = req.headers.authorization;
+export type TokenVerification =
+  | { ok: true; user: NonNullable<Request["user"]> }
+  | { ok: false; reason: "invalid" | "unavailable" };
 
-  if (!authHeader?.startsWith("Bearer ")) {
-    res.status(401).json({ error: "Missing or invalid authorization header" });
-    return;
-  }
-
-  const token = authHeader.slice(7);
-  if (!token || token.length > 8192) { res.status(401).json({ error: "Invalid token" }); return; }
+/**
+ * Verify a Supabase access token against Supabase Auth, with the short positive and
+ * negative caches above. The one check behind every entry point that takes a user's
+ * token: `requireAuth` (the `/api/v1` routes) and the Claude connector (`/mcp`).
+ * "unavailable" is a provider failure (5xx / network), never a verdict on the token.
+ */
+export async function verifyAccessToken(token: string): Promise<TokenVerification> {
+  if (!token || token.length > 8192) return { ok: false, reason: "invalid" };
   const key = createHash("sha256").update(token).digest("hex");
   const cached = verifiedTokens.get(key);
   if (cached && cached.expires > Date.now()) {
@@ -38,13 +40,13 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
     // evicts a frequently-used token.
     verifiedTokens.delete(key);
     verifiedTokens.set(key, cached);
-    req.user = cached.user; next(); return;
+    return { ok: true, user: cached.user };
   }
   verifiedTokens.delete(key);
 
   const invalidUntil = invalidTokens.get(key);
   if (invalidUntil !== undefined) {
-    if (invalidUntil > Date.now()) { res.status(401).json({ error: "Invalid token" }); return; }
+    if (invalidUntil > Date.now()) return { ok: false, reason: "invalid" };
     invalidTokens.delete(key);
   }
 
@@ -62,11 +64,10 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
         if (invalidTokens.size >= NEGATIVE_CACHE_MAX_SIZE && oldest) invalidTokens.delete(oldest);
         invalidTokens.set(key, Date.now() + NEGATIVE_CACHE_TTL_MS);
       }
-      res.status(unavailable ? 503 : 401).json({ error: unavailable ? "Authentication service unavailable" : "Invalid token" });
-      return;
+      return { ok: false, reason: unavailable ? "unavailable" : "invalid" };
     }
 
-    req.user = { id: user.id, email: user.email };
+    const verified = { id: user.id, email: user.email };
     invalidTokens.delete(key);
     // Cache only successful remote verification, never past the verified JWT expiry.
     try {
@@ -74,13 +75,31 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
       if (typeof claims.exp === "number") {
         const oldest = verifiedTokens.keys().next().value;
         if (verifiedTokens.size >= 1000 && oldest) verifiedTokens.delete(oldest);
-        verifiedTokens.set(key, { user: req.user, expires: Math.min(Date.now() + 30_000, claims.exp * 1000) });
+        verifiedTokens.set(key, { user: verified, expires: Math.min(Date.now() + 30_000, claims.exp * 1000) });
       }
     } catch { /* Opaque tokens can validate remotely but are never cached. */ }
-    next();
+    return { ok: true, user: verified };
   } catch {
-    res.status(503).json({ error: "Authentication service unavailable" });
+    return { ok: false, reason: "unavailable" };
   }
+}
+
+export async function requireAuth(req: Request, res: Response, next: NextFunction): Promise<void> {
+  const authHeader = req.headers.authorization;
+
+  if (!authHeader?.startsWith("Bearer ")) {
+    res.status(401).json({ error: "Missing or invalid authorization header" });
+    return;
+  }
+
+  const result = await verifyAccessToken(authHeader.slice(7));
+  if (!result.ok) {
+    const unavailable = result.reason === "unavailable";
+    res.status(unavailable ? 503 : 401).json({ error: unavailable ? "Authentication service unavailable" : "Invalid token" });
+    return;
+  }
+  req.user = result.user;
+  next();
 }
 
 /**

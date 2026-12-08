@@ -71,11 +71,13 @@
 - <- src/components/editor/panels/FooterInfoEditor.tsx::isCoordinateInvalid (calls, medium)
 - <- src/hooks/public/use-document-head.ts::useDocumentHead (calls, medium)
 - <- src/hooks/public/use-schema-org.ts::useSchemaOrg (calls, medium)
+- <- src/lib/editor/seo/site-facts.ts::publishedHead (calls, medium)
 - <- src/lib/public/head-serialize.ts::serializeHead (calls, medium)
 - <- src/lib/public/route-head.ts::buildRouteHead (calls, medium)
 - <- src/components/editor/panels/FooterInfoEditor.tsx (imports, medium)
 - <- src/hooks/public/use-document-head.ts (imports, medium)
 - <- src/hooks/public/use-schema-org.ts (imports, medium)
+- <- src/lib/editor/seo/site-facts.ts (imports, medium)
 - <- src/lib/public/head-serialize.ts (imports, medium)
 - <- src/lib/public/route-head.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->

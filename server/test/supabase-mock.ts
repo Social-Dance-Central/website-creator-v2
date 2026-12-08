@@ -28,6 +28,8 @@ export interface QueryBuilderMock {
   delete: Mock;
   eq: Mock;
   in: Mock;
+  order: Mock;
+  limit: Mock;
   abortSignal: Mock;
   single: Mock;
   maybeSingle: Mock;
@@ -48,6 +50,8 @@ export function makeQueryBuilder(result: QueryResult): QueryBuilderMock {
     delete: vi.fn(() => builder),
     eq: vi.fn(() => builder),
     in: vi.fn(() => builder),
+    order: vi.fn(() => builder),
+    limit: vi.fn(() => builder),
     abortSignal: vi.fn(() => builder),
     single: vi.fn(() => Promise.resolve(result)),
     maybeSingle: vi.fn(() => Promise.resolve(result)),

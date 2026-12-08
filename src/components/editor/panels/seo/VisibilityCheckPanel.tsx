@@ -1,0 +1,575 @@
+/**
+ * @file VisibilityCheckPanel.tsx
+ * @description Body of Analytics → "Search & AI visibility": finds out where the site shows up
+ * when people search or ask an AI assistant, and what to change. The work is split so the paid
+ * part stays small:
+ * 1. the editor checks what the page publishes (`site-facts.ts`, `on-page-checks.ts`): free;
+ * 2. the check goes to Claude, which has the Seltz search tools connected: one paid search per
+ *    line of "Searches", one more for the index, one page read. "Send to Claude" stores the
+ *    check for the editor's own connector (`use-visibility-connector.ts`, server/web/mcp) and
+ *    the answer comes back by itself; without the connector the owner copies the prompt
+ *    (`visibility-prompt.ts`) into Claude and pastes the answer back;
+ * 3. `visibility-report.ts` validates the answer and computes the ranks, the competitors and
+ *    the 0-100 score with fixed rules;
+ * 4. each proposed change is shown as current text → proposed text with an Apply button
+ *    (`visibility-apply.ts`); applying is an ordinary edit that still needs Save and Publish.
+ * Nothing here calls a model. The edited search list is kept in this browser only
+ * (`visibility-storage.ts`); the last answer is kept there too, and a check sent to Claude also
+ * lives in `page_visibility_checks` until its answer is taken over.
+ */
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
+import { Check, ClipboardPaste, Copy, Loader2, Send } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { FieldRow, fieldLabelClass } from "@/components/editor/shared/FieldRow";
+import { PanelEyebrow } from "@/components/editor/shared/PanelGroup";
+import { PanelNote, panelNoteClass } from "@/components/editor/shared/PanelNote";
+import { PanelCallout } from "@/components/editor/shared/PanelCallout";
+import { cn } from "@/lib/utils";
+import { SEOScore, type SEOScoreCategory } from "./SEOScore";
+import { SEOChecklist } from "./SEOChecklist";
+import { collectSiteFacts } from "@/lib/editor/seo/site-facts";
+import { THIN_PAGE_WORDS, runOnPageChecks, type OnPageCheck } from "@/lib/editor/seo/on-page-checks";
+import { MAX_QUERIES, MAX_QUERY_LENGTH, estimateCost, overlongQueryLines, parseQueryLines, suggestQueries } from "@/lib/editor/seo/visibility-queries";
+import { buildVisibilityPrompt, canBuildPrompt } from "@/lib/editor/seo/visibility-prompt";
+import {
+  evaluateReport,
+  parseVisibilityReport,
+  siteKeyOf,
+  type ParseResult,
+  type ReportChange,
+  type VisibilityOutcome,
+  type VisibilityReport,
+} from "@/lib/editor/seo/visibility-report";
+import {
+  isApplied,
+  resolveChange,
+  type ChangeProblem,
+  type PageTargetField,
+  type ResolvedChange,
+} from "@/lib/editor/seo/visibility-apply";
+import { loadStoredQueries, storeQueries } from "@/lib/editor/seo/visibility-storage";
+import { connectorUrl, isConnectorAvailable } from "@/lib/editor/seo/visibility-connector";
+import { useVisibilityReport } from "@/hooks/editor/use-visibility-report";
+import { useVisibilityConnector } from "@/hooks/editor/use-visibility-connector";
+import type { Page, Section } from "@/types";
+import type { UpdatePage } from "@/store";
+
+export type UpdateSection = (sectionId: string, updates: Partial<Omit<Section, "type" | "id">>) => void;
+
+export interface VisibilityCheckPanelProps {
+  page: Page;
+  updatePage: UpdatePage;
+  updateSection: UpdateSection;
+  /** Told the date of the page's answer whenever it changes (null: none), for the group's summary. */
+  onChecked?: (date: string | null) => void;
+}
+
+type T = TFunction<"editor">;
+
+/** The panel's wording for one on-page check: what it checks, and what to do when it is not met. */
+function checkWording(t: T, check: OnPageCheck): { label: string; hint: string } {
+  const n = check.count ?? 0;
+  switch (check.id) {
+    case "site-address":
+      return { label: t("The site address is set"), hint: t("Set the Canonical URL: without it the site publishes no sitemap") };
+    case "indexable":
+      return { label: t("Search engines may index the site"), hint: t("Indexing is switched off under Search engine crawling") };
+    case "focus-keyword":
+      return { label: t("A focus keyword is set"), hint: t("Set the search phrase you want to be found for") };
+    case "home-description":
+      return {
+        label: t("The home page has a meta description of 70 to 160 characters"),
+        hint: n > 0 ? t("It is {{n}} characters long", { n }) : t("Write a meta description"),
+      };
+    case "brand-in-title":
+      return {
+        label: t("The home page title names the business"),
+        hint: t("The home page headline is also its title tag: put the business name in it"),
+      };
+    case "business-identity":
+      return {
+        label: t("Business details are published for search engines"),
+        hint: t("Fill in the business name, a phone or email and the address in the footer details"),
+      };
+    case "faq":
+      return {
+        label: t("The site answers common questions"),
+        hint: t("Add an Accordion Q&A section with at least 3 questions"),
+      };
+    case "thin-pages":
+      return {
+        label: t("Every page has enough text"),
+        hint:
+          n === 1
+            ? t("1 page has fewer than {{words}} words", { words: THIN_PAGE_WORDS })
+            : t("{{n}} pages have fewer than {{words}} words", { n, words: THIN_PAGE_WORDS }),
+      };
+    case "duplicate-titles":
+      return { label: t("Every page has its own title"), hint: t("{{n}} pages share a title with another page", { n }) };
+    case "duplicate-descriptions":
+      return {
+        label: t("Every page has its own description"),
+        hint: t("{{n}} pages share a description: give sub-pages their own under Pages, Advanced SEO", { n }),
+      };
+    case "image-alt":
+      return {
+        label: t("Images have alt text"),
+        hint: n === 1 ? t("1 image has no alt text") : t("{{n}} images have no alt text", { n }),
+      };
+  }
+}
+
+function pageFieldLabel(t: T, field: PageTargetField): string {
+  switch (field) {
+    case "seo_description":
+      return t("Meta description");
+    case "title":
+      return t("Home page headline");
+    case "tagline":
+      return t("Home page tagline");
+    case "seo_title":
+      return t("Page title");
+    case "og_title":
+      return t("Social title");
+    case "og_description":
+      return t("Social description");
+    case "focus_keyword":
+      return t("Focus keyword");
+    case "seo_keywords":
+      return t("Keywords");
+    case "business_description":
+      return t("Business description");
+  }
+}
+
+function problemText(t: T, problem: ChangeProblem, max?: number): string {
+  switch (problem) {
+    case "unknown-target":
+      return t("It names a field the editor does not change this way");
+    case "missing-value":
+      return t("It has no text");
+    case "too-long":
+      return t("Its text is over the {{max}} character limit", { max });
+    case "unknown-section":
+      return t("Its section is no longer on the page");
+  }
+}
+
+function parseErrorText(t: T, result: Extract<ParseResult, { ok: false }>): string {
+  switch (result.problem) {
+    case "empty":
+      return t("Paste Claude's answer first");
+    case "no-json":
+      return t("There is no result block in this text. Paste Claude's whole answer, including the part in braces");
+    case "bad-json":
+      return t("The result block is cut off or damaged. Copy the whole answer again");
+    case "bad-shape":
+      return t("This is not a visibility result: {{details}}", { details: result.details.join("; ") });
+  }
+}
+
+function changeTitle(t: T, resolved: ResolvedChange, change: ReportChange): string {
+  switch (resolved.kind) {
+    case "page":
+      return pageFieldLabel(t, resolved.field);
+    case "section":
+      return resolved.field === "label"
+        ? t("Heading of “{{section}}”", { section: resolved.sectionLabel })
+        : t("Subtitle of “{{section}}”", { section: resolved.sectionLabel });
+    case "manual":
+      return resolved.title || t("To do by hand");
+    case "invalid":
+      return change.target;
+  }
+}
+
+interface ChangeRowProps {
+  change: ReportChange;
+  resolved: ResolvedChange;
+  canApply: boolean;
+  onApply: () => void;
+}
+
+function ChangeRow({ change, resolved, canApply, onApply }: ChangeRowProps) {
+  const { t } = useTranslation("editor");
+  const editable = resolved.kind === "page" || resolved.kind === "section";
+  const applied = isApplied(resolved);
+  return (
+    <li className="space-y-1 py-2.5 first:pt-0 last:pb-0">
+      <p className={fieldLabelClass}>{changeTitle(t, resolved, change)}</p>
+      {editable ? (
+        <>
+          {resolved.current && !applied ? (
+            <PanelNote className="line-through">{resolved.current}</PanelNote>
+          ) : null}
+          <PanelNote tone="strong">{resolved.value}</PanelNote>
+        </>
+      ) : null}
+      {resolved.kind === "invalid" ? (
+        <PanelNote tone="danger">{problemText(t, resolved.problem, resolved.max)}</PanelNote>
+      ) : null}
+      {change.reason ? <PanelNote>{change.reason}</PanelNote> : null}
+      {editable ? (
+        applied ? (
+          <PanelNote tone="strong" className="flex items-center gap-1">
+            <Check className="h-3.5 w-3.5" aria-hidden />
+            {t("Applied")}
+          </PanelNote>
+        ) : (
+          <Button type="button" size="sm" variant="secondary" disabled={!canApply} onClick={onApply}>
+            {t("Apply")}
+          </Button>
+        )
+      ) : null}
+      {resolved.kind === "manual" ? <PanelNote tone="strong">{t("To do by hand")}</PanelNote> : null}
+    </li>
+  );
+}
+
+interface ResultProps {
+  page: Page;
+  report: VisibilityReport;
+  outcome: VisibilityOutcome;
+  onApply: (resolved: ResolvedChange) => void;
+  onRemove: () => void;
+}
+
+function VisibilityResult({ page, report, outcome, onApply, onRemove }: ResultProps) {
+  const { t } = useTranslation("editor");
+  const categories: SEOScoreCategory[] = [
+    { label: t("In the index"), score: outcome.parts.index.points, max: outcome.parts.index.max },
+    { label: t("Found by name"), score: outcome.parts.brand.points, max: outcome.parts.brand.max },
+    { label: t("Found by keyword"), score: outcome.parts.keywords.points, max: outcome.parts.keywords.max },
+    { label: t("Readable by an assistant"), score: outcome.parts.reading.points, max: outcome.parts.reading.max },
+  ].filter((category) => category.max > 0);
+  const missing = report.agent_view?.missing ?? [];
+
+  return (
+    <>
+      <PanelEyebrow>{t("Result")}</PanelEyebrow>
+      {!outcome.siteMatches ? (
+        <PanelCallout tone="danger" role="alert">
+          {t("This answer is for another site ({{site}}), not this page's. Its changes cannot be applied here.", {
+            site: report.site,
+          })}
+        </PanelCallout>
+      ) : null}
+      <SEOScore score={outcome.score} categories={categories} />
+      <PanelNote>
+        {t("Checked {{date}} in the Seltz index. Other search engines and assistants keep their own.", {
+          date: report.checked_at,
+        })}
+      </PanelNote>
+      {report.summary ? <PanelNote tone="strong">{report.summary}</PanelNote> : null}
+      {outcome.indexedPages === 0 ? (
+        <PanelCallout>
+          {t("None of the site's pages are in this index. An assistant that searches it can only repeat what other sites say about the business.")}
+        </PanelCallout>
+      ) : null}
+      {report.agent_view?.fetched === false ? (
+        <PanelCallout>
+          {t("The home page could not be loaded during the check. Make sure the site is published and can be reached.")}
+        </PanelCallout>
+      ) : null}
+      {outcome.blockedAnswerBots.length > 0 ? (
+        <PanelCallout tone="danger" lead={t("The site's robots.txt blocks search and answer crawlers")}>
+          <p>
+            {t("{{bots}}: the search engines and assistants behind them cannot read the site.", {
+              bots: outcome.blockedAnswerBots.join(", "),
+            })}
+          </p>
+        </PanelCallout>
+      ) : null}
+      {outcome.blockedOtherBots.length > 0 ? (
+        <PanelNote>
+          {t("The site's robots.txt keeps out the crawlers that collect text to train AI models ({{bots}}). Search and answer crawlers are not affected.", {
+            bots: outcome.blockedOtherBots.join(", "),
+          })}
+        </PanelNote>
+      ) : null}
+
+      <PanelEyebrow>{t("Searches")}</PanelEyebrow>
+      <ul className="divide-y divide-chrome-line">
+        {outcome.queries.map((query) => (
+          <li key={query.query} className="space-y-0.5 py-2 first:pt-0 last:pb-0">
+            <div className="flex items-baseline justify-between gap-3">
+              <span className={cn(fieldLabelClass, "min-w-0 break-words")}>{query.query}</span>
+              <PanelNote as="span" tone={query.ownRank === null ? "danger" : "strong"} className="shrink-0 font-semibold">
+                {query.ownRank === null
+                  ? t("Not in the first {{n}}", { n: query.checked })
+                  : t("Position {{rank}}", { rank: query.ownRank })}
+              </PanelNote>
+            </div>
+            {query.mentions.length > 0 ? (
+              <PanelNote>
+                {t("Other sites about you: {{sites}}", {
+                  sites: query.mentions.map((mention) => `${mention.host} (${String(mention.rank)})`).join(", "),
+                })}
+              </PanelNote>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+
+      {outcome.competitors.length > 0 ? (
+        <>
+          <PanelEyebrow>{t("Who shows up for these searches")}</PanelEyebrow>
+          <ul className={cn(panelNoteClass("strong"), "space-y-0.5")}>
+            {outcome.competitors.map((competitor) => (
+              <li key={competitor.host} className="flex justify-between gap-3">
+                <span className="min-w-0 break-all">{competitor.host}</span>
+                <span className="shrink-0 text-chrome-ink-3">
+                  {competitor.appearances === 1
+                    ? t("1 result, position {{rank}}", { rank: competitor.bestRank })
+                    : t("{{n}} results, best position {{rank}}", { n: competitor.appearances, rank: competitor.bestRank })}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : null}
+
+      {missing.length > 0 ? (
+        <>
+          <PanelEyebrow>{t("Not stated on the home page")}</PanelEyebrow>
+          <ul className={cn(panelNoteClass("strong"), "list-disc space-y-0.5 pl-4")}>
+            {missing.map((fact) => (
+              <li key={fact}>{fact}</li>
+            ))}
+          </ul>
+        </>
+      ) : null}
+
+      <PanelEyebrow>{t("Proposed changes")}</PanelEyebrow>
+      {report.changes.length > 0 ? (
+        <ul className="divide-y divide-chrome-line">
+          {report.changes.map((change, index) => {
+            const resolved = resolveChange(page, change);
+            return (
+              <ChangeRow
+                // The list is fixed once an answer is read, so its order is a stable identity.
+                key={`${String(index)}:${change.target}`}
+                change={change}
+                resolved={resolved}
+                canApply={outcome.siteMatches}
+                onApply={() => { onApply(resolved); }}
+              />
+            );
+          })}
+        </ul>
+      ) : (
+        <PanelNote>{t("The answer proposes no changes.")}</PanelNote>
+      )}
+      <Button type="button" size="sm" variant="ghost" onClick={onRemove}>
+        {t("Remove this result")}
+      </Button>
+    </>
+  );
+}
+
+export function VisibilityCheckPanel({ page, updatePage, updateSection, onChecked }: VisibilityCheckPanelProps) {
+  const { t } = useTranslation("editor");
+  const [report, setReport] = useVisibilityReport(page.id);
+  const checkedAt = report?.checked_at ?? null;
+  useEffect(() => { onChecked?.(checkedAt); }, [onChecked, checkedAt]);
+  const facts = useMemo(() => collectSiteFacts(page), [page]);
+  const checks = useMemo(() => runOnPageChecks(facts), [facts]);
+  const suggested = useMemo(() => suggestQueries(facts).map((query) => query.query).join("\n"), [facts]);
+  // null = the owner has not edited the list, so it follows the page's name and keywords.
+  const [ownQueries, setOwnQueries] = useState<string | null>(() => loadStoredQueries(page.id));
+  const [answer, setAnswer] = useState("");
+  const [answerError, setAnswerError] = useState<string | undefined>(undefined);
+
+  const queriesText = ownQueries ?? suggested;
+  const queries = parseQueryLines(queriesText, facts);
+  const cost = estimateCost(queries.length);
+  // The prompt asks for every search word for word, so one longer than an answer may carry blocks both ways of running it.
+  const overlong = overlongQueryLines(queriesText);
+  const ready = canBuildPrompt(facts, queries) && overlong.length === 0;
+  const findings = checks.filter((check) => check.status !== "pass");
+  const outcome = report ? evaluateReport(report, { baseUrl: facts.baseUrl, domain: facts.domain, name: facts.name }) : null;
+
+  const changeQueries = (text: string) => {
+    // An emptied box, or the suggested list typed back, is not kept: after a reload the list
+    // follows the page's name and keywords again. An empty box stays empty while it is edited.
+    const pinned = text.trim() !== "" && text !== suggested;
+    setOwnQueries(text === suggested ? null : text);
+    storeQueries(page.id, pinned ? text : null);
+  };
+
+  // An answer that Claude handed in through the connector (now, or while the editor was closed).
+  const adoptAnswer = useCallback((answered: VisibilityReport) => {
+    setReport(answered);
+    toast.success(t("Claude's result has arrived."));
+  }, [setReport, t]);
+  const connector = useVisibilityConnector(page.id, adoptAnswer);
+  // Send to Claude only where the editor serves the connector; until then, copy and paste only.
+  const [connectorOn, setConnectorOn] = useState(false);
+  useEffect(() => {
+    let current = true;
+    void isConnectorAvailable().then((available) => { if (current) setConnectorOn(available); });
+    return () => { current = false; };
+  }, []);
+
+  const promptFor = (delivery: "paste" | "connector", checkId?: string) => buildVisibilityPrompt({
+    page,
+    facts,
+    checks,
+    queries,
+    today: new Date().toISOString().slice(0, 10),
+    delivery,
+    checkId,
+  });
+
+  const sendToClaude = () => {
+    // A new id for every send: Claude hands it back, so an answer to an earlier send is refused.
+    const checkId = crypto.randomUUID();
+    void connector.send(facts.baseUrl, promptFor("connector", checkId), checkId);
+  };
+
+  const copyPrompt = () => {
+    void navigator.clipboard.writeText(promptFor("paste")).then(
+      () => { toast.success(t("Prompt copied. Paste it into Claude.")); },
+      () => { toast.error(t("Couldn't copy to the clipboard")); },
+    );
+  };
+
+  const readAnswer = () => {
+    const result = parseVisibilityReport(answer);
+    if (!result.ok) {
+      setAnswerError(parseErrorText(t, result));
+      return;
+    }
+    setAnswerError(undefined);
+    setAnswer("");
+    setReport(result.report);
+  };
+
+  const applyChange = (resolved: ResolvedChange) => {
+    if (resolved.kind === "page") updatePage({ [resolved.field]: resolved.value });
+    else if (resolved.kind === "section") updateSection(resolved.sectionId, { [resolved.field]: resolved.value });
+    else return;
+    toast.success(t("Change applied. Save and publish to put it on the site."));
+  };
+
+  return (
+    <div className="space-y-3">
+      <PanelNote>
+        {t("Find out where the site shows up when people search or ask an AI assistant, and what to change. The editor checks the pages for free; Claude then runs a few paid searches with Seltz.")}
+      </PanelNote>
+
+      <PanelEyebrow>{t("Checked by the editor")}</PanelEyebrow>
+      {findings.length > 0 ? (
+        <SEOChecklist
+          translated
+          items={findings.map((check) => ({
+            ...checkWording(t, check),
+            status: check.status === "warn" ? "warning" : "fail",
+          }))}
+        />
+      ) : null}
+      <PanelNote>
+        {t("{{passed}} of {{total}} checks passed.", { passed: checks.length - findings.length, total: checks.length })}
+      </PanelNote>
+
+      <PanelEyebrow>{t("Ask Claude")}</PanelEyebrow>
+      <FieldRow
+        label={t("Searches")}
+        htmlFor="visibility-queries"
+        help={t("One per line, {{max}} at most. Each line is one paid search.", { max: MAX_QUERIES })}
+        error={overlong.length > 0
+          ? t("Line {{lines}} is longer than {{max}} characters. Shorten it to run the check.", { lines: overlong.join(", "), max: MAX_QUERY_LENGTH })
+          : undefined}
+      >
+        <Textarea
+          id="visibility-queries"
+          rows={5}
+          value={queriesText}
+          onChange={(event) => { changeQueries(event.target.value); }}
+        />
+      </FieldRow>
+      {facts.domain === "" ? (
+        <PanelCallout>
+          {t("Set the site address first (Canonical URL, under Search engine optimization): the check needs a site to look for.")}
+        </PanelCallout>
+      ) : null}
+      <PanelNote>
+        {t("{{searches}} searches and 1 page read: about {{cents}} cents of Seltz credit.", {
+          searches: cost.searches,
+          cents: Math.ceil(cost.usd * 100),
+        })}
+      </PanelNote>
+      {connectorOn ? (
+        <Button type="button" size="sm" className="w-full" disabled={!ready || connector.state !== "idle"} onClick={sendToClaude}>
+          {connector.state === "sending"
+            ? <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden />
+            : <Send className="mr-2 h-4 w-4" aria-hidden />}
+          {t("Send to Claude")}
+        </Button>
+      ) : null}
+      {connectorOn && connector.failed ? (
+        <PanelCallout tone="danger" role="alert">{t("The check could not be sent. Try again.")}</PanelCallout>
+      ) : null}
+      {connectorOn && connector.state === "waiting" ? (
+        <PanelCallout tone="info" lead={t("Waiting for Claude")}>
+          <p>
+            {t("In Claude, with this editor and Seltz connected, say: “Run the visibility check for {{site}}”. The result appears here by itself.", {
+              // Host and path: a site under a shared host is named in full.
+              site: siteKeyOf(facts.baseUrl) || facts.domain,
+            })}
+          </p>
+          <Button type="button" size="sm" variant="ghost" onClick={connector.stop}>
+            {t("Stop waiting")}
+          </Button>
+        </PanelCallout>
+      ) : null}
+      {connectorOn ? (
+        <>
+          <PanelNote>
+            {t("First time? In Claude, add a custom connector with this address: {{url}}", { url: connectorUrl() })}
+          </PanelNote>
+          <PanelEyebrow>{t("Or by copy and paste")}</PanelEyebrow>
+        </>
+      ) : null}
+      <Button type="button" size="sm" variant="secondary" className="w-full" disabled={!ready} onClick={copyPrompt}>
+        <Copy className="mr-2 h-4 w-4" aria-hidden />
+        {t("Copy the prompt for Claude")}
+      </Button>
+      <PanelNote>
+        {t("Paste the prompt into Claude with the Seltz connector on, then paste Claude's answer below.")}
+      </PanelNote>
+
+      <FieldRow label={t("Claude's answer")} htmlFor="visibility-answer" error={answerError}>
+        <Textarea
+          id="visibility-answer"
+          rows={4}
+          className="max-h-48"
+          value={answer}
+          placeholder={t("Paste the whole answer here")}
+          onChange={(event) => {
+            setAnswer(event.target.value);
+            setAnswerError(undefined);
+          }}
+        />
+      </FieldRow>
+      <Button type="button" size="sm" variant="secondary" className="w-full" disabled={!answer.trim()} onClick={readAnswer}>
+        <ClipboardPaste className="mr-2 h-4 w-4" aria-hidden />
+        {t("Read the answer")}
+      </Button>
+
+      {report && outcome ? (
+        <VisibilityResult
+          page={page}
+          report={report}
+          outcome={outcome}
+          onApply={applyChange}
+          onRemove={() => { setReport(null); }}
+        />
+      ) : null}
+    </div>
+  );
+}

@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/web/app.ts",
-  "purpose": "Assemble the Express API app — security headers (frameguard DENY + CSP frame-ancestors none: nothing frames the editor), correlation, origin enforcement, CORS, rate limiting and every /api/v1 router — without listening or serving static assets.",
+  "purpose": "Assemble the Express API app — security headers (frameguard DENY + CSP frame-ancestors none: nothing frames the editor), correlation, origin enforcement, CORS, the Claude connector's routes when switched on (/mcp, outside the /api/v1 quota), rate limiting and every /api/v1 router — without listening or serving static assets.",
   "confidence": "verified",
-  "reviewed_hash": "8b820ef0f75b",
+  "reviewed_hash": "83fa5f8ee53b",
   "symbols": {
     "createApp": {
       "purpose": "Build and return the API-only Express app with middleware and routers mounted in their security-critical order.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/app.ts" language="ts" blast_radius="medium" current_hash="8b820ef0f75b" review_status="verified">
+<file_context path="server/web/app.ts" language="ts" blast_radius="medium" current_hash="83fa5f8ee53b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -35,6 +35,7 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> server/web/config/cors-origins.ts::buildAllowedOrigins (calls, medium)
+- -> server/web/routes/mcp.ts::mcpRoutes (calls, medium)
 - -> server/web/config/cors-origins.ts (imports, medium)
 - -> server/web/config/env.ts (imports, medium)
 - -> server/web/middleware/cloudflare-origin.ts (imports, medium)
@@ -48,6 +49,7 @@
 - -> server/web/routes/github.ts (imports, medium)
 - -> server/web/routes/health.ts (imports, medium)
 - -> server/web/routes/live-scores.ts (imports, medium)
+- -> server/web/routes/mcp.ts (imports, medium)
 - -> server/web/routes/media.ts (imports, medium)
 - -> server/web/routes/store.ts (imports, medium)
 - -> server/web/routes/tickets.ts (imports, medium)

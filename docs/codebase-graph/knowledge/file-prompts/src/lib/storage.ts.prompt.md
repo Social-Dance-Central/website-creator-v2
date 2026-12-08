@@ -86,18 +86,18 @@
 - <- src/lib/cookie-consent.ts::getCookiePreferences (calls, medium)
 - <- src/lib/cookie-consent.ts::markBannerSeen (calls, medium)
 - <- src/lib/cookie-consent.ts::saveCookiePreferences (calls, medium)
+- <- src/lib/editor/seo/visibility-storage.ts::loadAdoptedAnswer (calls, medium)
+- <- src/lib/editor/seo/visibility-storage.ts::loadStoredQueries (calls, medium)
+- <- src/lib/editor/seo/visibility-storage.ts::loadStoredReport (calls, medium)
+- <- src/lib/editor/seo/visibility-storage.ts::storeAdoptedAnswer (calls, medium)
+- <- src/lib/editor/seo/visibility-storage.ts::storeQueries (calls, medium)
+- <- src/lib/editor/seo/visibility-storage.ts::storeReport (calls, medium)
+- <- src/lib/editor/seo/visibility-summary.ts::storedCheckDate (calls, medium)
 - <- src/lib/lazy-with-reload.ts::reloadedWithinCooldown (calls, medium)
 - <- src/lib/lazy-with-reload.ts::reloadForFreshChunks (calls, medium)
 - <- src/lib/public/announcement-inbox.ts::addSeenId (calls, medium)
 - <- src/lib/public/announcement-inbox.ts::advanceMarker (calls, medium)
-- <- src/lib/public/announcement-inbox.ts::readMarker (calls, medium)
-- <- src/lib/public/announcement-inbox.ts::readSeenIds (calls, medium)
-- <- src/lib/public/app-backend-client.ts::loadStoredSession (calls, medium)
-- <- src/lib/public/app-backend-client.ts::saveStoredSession (calls, medium)
-- <- src/lib/public/attendee-account-store.ts::loadAccount (calls, medium)
-- <- src/lib/public/attendee-account-store.ts::signedInDisplayName (calls, medium)
-- <- src/lib/public/attendee-account.ts::createAccountApi (calls, medium)
-- …and 39 more — query the graph parts for the full list
+- …and 48 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

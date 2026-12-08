@@ -6,7 +6,7 @@
   "path": "server/web/middleware/json-body.ts",
   "purpose": "The editor API's per-route JSON body parser and the body-size ceilings, so no body is read before a route's limiter and auth gate have run.",
   "confidence": "inferred",
-  "reviewed_hash": "cb41c5ac7e65",
+  "reviewed_hash": "7c25b8993142",
   "symbols": {
     "jsonBody": {
       "purpose": "Return express.json with the given limit (default 64 kB) for one route, mounted after limiter and auth and before authorizeOwnership/validated.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/json-body.ts" language="ts" blast_radius="high" current_hash="cb41c5ac7e65" review_status="verified">
+<file_context path="server/web/middleware/json-body.ts" language="ts" blast_radius="high" current_hash="7c25b8993142" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -68,6 +68,7 @@
 - <- server/web/routes/forms.ts (calls, medium)
 - <- server/web/routes/github.ts (calls, medium)
 - <- server/web/routes/live-scores.ts (calls, medium)
+- <- server/web/routes/mcp.ts::buildRoutes (calls, medium)
 - <- server/web/routes/media.ts (calls, medium)
 - <- server/web/routes/store.ts (calls, medium)
 - <- server/web/routes/tickets.ts (calls, medium)
@@ -75,6 +76,7 @@
 - <- server/web/routes/forms.ts (imports, medium)
 - <- server/web/routes/github.ts (imports, medium)
 - <- server/web/routes/live-scores.ts (imports, medium)
+- <- server/web/routes/mcp.ts (imports, medium)
 - <- server/web/routes/media.ts (imports, medium)
 - <- server/web/routes/store.ts (imports, medium)
 - <- server/web/routes/tickets.ts (imports, medium)

@@ -55,9 +55,11 @@
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/pages/PageDetail.tsx::PageDetail (calls, medium)
 - <- src/components/public/SectionPagePreview.tsx::SectionPagePreview (calls, medium)
+- <- src/lib/editor/seo/site-facts.ts::publishedHead (calls, medium)
 - <- src/lib/public/route-head.ts::buildRouteHead (calls, medium)
 - <- src/components/editor/panels/pages/PageDetail.tsx (imports, medium)
 - <- src/components/public/SectionPagePreview.tsx (imports, medium)
+- <- src/lib/editor/seo/site-facts.ts (imports, medium)
 - <- src/lib/public/route-head.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

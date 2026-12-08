@@ -38,7 +38,7 @@ function makePage(overrides: Partial<Page> = {}): Page {
 function renderPanel(page: Page = makePage(), updatePage = vi.fn()) {
   render(
     <EditorLanguageProvider>
-      <SEOPanel page={page} updatePage={updatePage} />
+      <SEOPanel page={page} updatePage={updatePage} updateSection={vi.fn()} />
     </EditorLanguageProvider>,
   );
   return { updatePage };
@@ -51,6 +51,22 @@ describe("SEOPanel", () => {
   // each test starts from the panel's default-open group.
   beforeEach(() => {
     localStorage.clear();
+  });
+
+  describe("Search & AI visibility group", () => {
+    it("says the site was not checked yet, without loading the check itself", () => {
+      renderPanel();
+      expect(screen.getByText("Search & AI visibility")).toBeInTheDocument();
+      expect(screen.getByText("Not checked yet")).toBeInTheDocument();
+    });
+
+    it("shows the date of the answer stored in this browser for this page", () => {
+      localStorage.setItem("editor:visibility:page-1:report", JSON.stringify({ schema: "sdc-visibility/1", checked_at: "2026-12-06" }));
+      localStorage.setItem("editor:visibility:other-page:report", JSON.stringify({ schema: "sdc-visibility/1", checked_at: "2026-11-01" }));
+      renderPanel();
+      expect(screen.getByText("Checked 2026-12-06")).toBeInTheDocument();
+      expect(screen.queryByText("Checked 2026-11-01")).not.toBeInTheDocument();
+    });
   });
 
   describe("section headings visible", () => {
