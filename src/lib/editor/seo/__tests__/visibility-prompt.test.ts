@@ -28,7 +28,7 @@ describe("buildVisibilityPrompt", () => {
   it("names every paid call and forbids any other", () => {
     // 4 suggested searches + the index check
     expect(prompt).toContain("5 `search` calls and 1 `fetch` call with 1 URL");
-    expect(prompt).toContain("Never repeat a search with other words and never add a search of your own.");
+    expect(prompt).toContain("Never repeat a Seltz search with other words and never add a Seltz search of your own (step 6 uses your own web search, which is not Seltz and is wanted).");
     expect(prompt).toContain(`1. Index check: \`search\` with query "Estudio Ritmo", include_domains ["${DOMAIN}"], max_results 20.`);
     expect(prompt).toContain(`\`fetch\` ["${SITE}/"]`);
   });

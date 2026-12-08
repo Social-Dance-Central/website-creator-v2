@@ -999,7 +999,7 @@
   "Google Ads ID (optional)": "Google Ads ID (optional)",
   "Google AI Overview": "Google AI Overview",
   "Google and ChatGPT are asked from here, in the site's city when it has one.": "Google and ChatGPT are asked from here, in the site's city when it has one.",
-  "Google and ChatGPT for each search: about {{cents}} cents of DataForSEO credit.": "Google and ChatGPT for each search: about {{cents}} cents of DataForSEO credit.",
+  "Google and ChatGPT for all {{n}} searches: about {{cents}} cents of DataForSEO credit in total.": "Google and ChatGPT for all {{n}} searches: about {{cents}} cents of DataForSEO credit in total.",
   "Google ranking": "Google ranking",
   "Google Search Preview": "Google Search Preview",
   "Google tags": "Google tags",

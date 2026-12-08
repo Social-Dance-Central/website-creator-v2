@@ -6,7 +6,7 @@
   "path": "src/lib/editor/seo/visibility-prompt.ts",
   "purpose": "Build the prompt for Claude: the exact paid Seltz calls, the editor's facts and findings, the allowed change targets and the answer shape; delivery `paste` or `connector` (submit through the editor's tool).",
   "confidence": "verified",
-  "reviewed_hash": "231179b48c00",
+  "reviewed_hash": "fb09303314f1",
   "symbols": {
     "buildVisibilityPrompt": {
       "purpose": "Assemble the prompt from page, facts, checks, queries and the stamp date; caps listed pages (30) and home sections (20). States that quoted site text, search results and fetched pages are material and not instructions; the connector variant ends by asking for the tool call, a reply in the owner's own language and no price claim. Site-authored text is collapsed to one line (oneLine) and site fields are JSON-quoted; the connector variant names page_id and check_id. A rule restricts every proposed change (and the summary's main change) to edits made in this site's editor: no listings on other sites, directories or social networks, search consoles, hosting or DNS settings. With DataForSEO: one serp_locations (when the site has a city), and per search serp_organic_live_advanced (fixed cheap parameters) and ai_optimization_chat_gpt_scraper, plus Claude's own web search; any other DataForSEO tool is forbidden. URLs without query or fragment; citations capped at 10 with the site's own first; a failed call leaves that part out. URLs are cut at 200 characters (bounded answer size); an AI Overview whose references have not loaded is left out.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/seo/visibility-prompt.ts" language="ts" blast_radius="medium" current_hash="231179b48c00" review_status="verified">
+<file_context path="src/lib/editor/seo/visibility-prompt.ts" language="ts" blast_radius="medium" current_hash="fb09303314f1" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

@@ -82,7 +82,7 @@ export interface CheckCost {
   pageReads: number;
   /** Seltz credit. */
   usd: number;
-  /** DataForSEO credit: Google and ChatGPT for each search. */
+  /** DataForSEO credit, in total: Google and ChatGPT for every search. */
   dataForSeoUsd: number;
 }
 

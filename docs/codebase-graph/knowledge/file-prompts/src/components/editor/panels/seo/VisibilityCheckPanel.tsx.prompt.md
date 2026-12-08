@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/seo/VisibilityCheckPanel.tsx",
   "purpose": "Render Analytics → Search & AI visibility: the editor's findings, the search list and its cost, Send to Claude (connector) or copy/paste, the computed result, and applicable proposed changes. Loaded as its own chunk by SEOPanel. Before Ask Claude, a Search setup block shows the site name, focus keyword and other phrases, the setupFindings nudges, the sentence for Claude's free review (connector only) and Claude's proposal with the same Apply rows. When the owner's own search list differs from the suggested one, a callout says it no longer follows the search setup and offers to go back to it.",
   "confidence": "verified",
-  "reviewed_hash": "326178580b25",
+  "reviewed_hash": "df1711f5fcdd",
   "symbols": {
     "ChangeRow": {
       "purpose": "One proposed change: current text struck through, proposed text, reason, and Apply / Applied / by-hand state.",
@@ -51,7 +51,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/seo/VisibilityCheckPanel.tsx" language="tsx" blast_radius="medium" current_hash="326178580b25" review_status="verified">
+<file_context path="src/components/editor/panels/seo/VisibilityCheckPanel.tsx" language="tsx" blast_radius="medium" current_hash="df1711f5fcdd" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

@@ -729,7 +729,8 @@ export function VisibilityCheckPanel({ page, updatePage, updateSection, onChecke
           searches: cost.searches,
           cents: Math.ceil(cost.usd * 100),
         })}{" "}
-        {t("Google and ChatGPT for each search: about {{cents}} cents of DataForSEO credit.", {
+        {t("Google and ChatGPT for all {{n}} searches: about {{cents}} cents of DataForSEO credit in total.", {
+          n: queries.length,
           cents: Math.ceil(cost.dataForSeoUsd * 100),
         })}
       </PanelNote>

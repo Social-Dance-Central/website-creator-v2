@@ -97,7 +97,7 @@ describe("VisibilityCheckPanel — the prompt", () => {
     );
     expect(screen.getByText(/^5 searches and 1 page read: about 4 cents of Seltz credit\./)).toBeInTheDocument();
     // Google (20 results) and ChatGPT for each of the 4 searches: 3.2 cents, rounded up.
-    expect(screen.getByText(/Google and ChatGPT for each search: about 4 cents of DataForSEO credit\./)).toBeInTheDocument();
+    expect(screen.getByText(/Google and ChatGPT for all 4 searches: about 4 cents of DataForSEO credit in total\./)).toBeInTheDocument();
   });
 
   it("asks Google and ChatGPT from the site language's country, or the one the owner picks", () => {
