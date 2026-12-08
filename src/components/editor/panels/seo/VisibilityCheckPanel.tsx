@@ -643,6 +643,14 @@ export function VisibilityCheckPanel({ page, updatePage, updateSection, onChecke
           onChange={(event) => { changeQueries(event.target.value); }}
         />
       </FieldRow>
+      {ownQueries !== null && ownQueries !== suggested ? (
+        <PanelCallout lead={t("You edited this list by hand")}>
+          <p>{t("It no longer follows the search setup: a change to the focus keyword or the other search phrases does not reach these searches.")}</p>
+          <Button type="button" size="sm" variant="secondary" onClick={() => { changeQueries(suggested); }}>
+            {t("Use the searches from the search setup")}
+          </Button>
+        </PanelCallout>
+      ) : null}
       {facts.domain === "" ? (
         <PanelCallout>
           {t("Set the site address first (Canonical URL, under Search engine optimization): the check needs a site to look for.")}

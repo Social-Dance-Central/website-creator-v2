@@ -35,7 +35,7 @@ vi.mock("@/lib/editor/seo/visibility-connector", () => ({
 // The search setup proposal Claude stores: none unless a test says so.
 const { fetchSearchSetupProposal, removeSearchSetupProposal } = vi.hoisted(() => ({
   fetchSearchSetupProposal: vi.fn<(pageId: string) => Promise<StoredProposal | null>>(),
-  removeSearchSetupProposal: vi.fn<(pageId: string) => Promise<void>>(),
+  removeSearchSetupProposal: vi.fn<(pageId: string, proposedAt: string) => Promise<boolean>>(),
 }));
 vi.mock("@/lib/editor/seo/search-setup", async (importOriginal) => ({
   ...(await importOriginal<typeof SearchSetupModule>()),
@@ -67,7 +67,7 @@ beforeEach(() => {
   requestVisibilityCheck.mockResolvedValue(undefined);
   isConnectorAvailable.mockResolvedValue(true);
   fetchSearchSetupProposal.mockResolvedValue(null);
-  removeSearchSetupProposal.mockResolvedValue(undefined);
+  removeSearchSetupProposal.mockResolvedValue(true);
 });
 
 describe("VisibilityCheckPanel — what the editor checks", () => {
@@ -505,9 +505,31 @@ describe("VisibilityCheckPanel — search setup", () => {
     await act(async () => { window.dispatchEvent(new Event("focus")); await Promise.resolve(); });
     expect(await screen.findByText("Claude found nothing to change.")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Remove this proposal" }));
-    expect(removeSearchSetupProposal).toHaveBeenCalledWith(makeSitePage().id);
+    expect(removeSearchSetupProposal).toHaveBeenCalledWith(makeSitePage().id, "2026-12-09T10:00:00Z");
     await act(async () => { await Promise.resolve(); });
     expect(screen.queryByText("Claude's proposal")).not.toBeInTheDocument();
+  });
+
+  it("shows a newer proposal instead of removing it when the one on screen was replaced", async () => {
+    fetchSearchSetupProposal.mockResolvedValue(proposal());
+    renderPanel();
+    expect(await screen.findByText("Claude's proposal")).toBeInTheDocument();
+    removeSearchSetupProposal.mockResolvedValue(false);
+    fetchSearchSetupProposal.mockResolvedValue({ ...proposal({ summary: "Una propuesta más nueva." }), proposedAt: "2026-12-09T11:00:00Z" });
+    fireEvent.click(screen.getByRole("button", { name: "Remove this proposal" }));
+    expect(await screen.findByText("Una propuesta más nueva.")).toBeInTheDocument();
+  });
+
+  it("says when a hand-edited search list overrides the setup, and goes back to it on request", () => {
+    renderPanel();
+    expect(screen.queryByText("You edited this list by hand")).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Searches"), { target: { value: "clases de kizomba" } });
+    expect(screen.getByText("You edited this list by hand")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Use the searches from the search setup" }));
+    expect(screen.getByLabelText("Searches")).toHaveValue(
+      "Estudio Ritmo Valencia\nclases de salsa Valencia\nclases de bachata Valencia\nacademia de baile Valencia",
+    );
+    expect(screen.queryByText("You edited this list by hand")).not.toBeInTheDocument();
   });
 
   it("looks for the proposal every few seconds once the sentence is copied", async () => {

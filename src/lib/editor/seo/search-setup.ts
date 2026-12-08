@@ -49,9 +49,19 @@ export async function fetchSearchSetupProposal(pageId: string): Promise<StoredPr
   return shapeStoredProposal(response.data as unknown);
 }
 
-export async function removeSearchSetupProposal(pageId: string): Promise<void> {
-  const response = await getSupabaseClient().from("page_search_setup_proposals").delete().eq("page_id", pageId);
+/**
+ * Remove the proposal stored at `proposedAt` (the one the panel shows). A newer proposal that
+ * replaced it meanwhile is left alone: returns false, and the panel reads it instead.
+ */
+export async function removeSearchSetupProposal(pageId: string, proposedAt: string): Promise<boolean> {
+  const response = await getSupabaseClient()
+    .from("page_search_setup_proposals")
+    .delete()
+    .eq("page_id", pageId)
+    .eq("proposed_at", proposedAt)
+    .select("page_id");
   if (response.error) throw new Error(response.error.message);
+  return Array.isArray(response.data) && response.data.length > 0;
 }
 
 /** Each proposed field as a change for the visibility panel's Apply rows, in a fixed order. */

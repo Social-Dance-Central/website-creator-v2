@@ -6,10 +6,10 @@
   "path": "src/hooks/editor/use-search-setup-proposal.ts",
   "purpose": "Hook for the panel's Search setup block: read Claude's stored proposal on mount and on window focus, poll every 5 s for up to 10 min after the person asks Claude (watch) until a newer one arrives, and remove it.",
   "confidence": "verified",
-  "reviewed_hash": "9a8524ae8cef",
+  "reviewed_hash": "eb5c341cb20a",
   "symbols": {
     "useSearchSetupProposal": {
-      "purpose": "Return the stored proposal, whether it is watching, watch/stopWatching and remove; every await re-checks the panel is still mounted.",
+      "purpose": "Return the stored proposal, whether it is watching, watch/stopWatching and remove; every await re-checks the panel is still mounted. remove deletes only the proposal on screen and reads the newer one when it was replaced.",
       "confidence": "verified"
     }
   },
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-search-setup-proposal.ts" language="ts" blast_radius="medium" current_hash="9a8524ae8cef" review_status="verified">
+<file_context path="src/hooks/editor/use-search-setup-proposal.ts" language="ts" blast_radius="medium" current_hash="eb5c341cb20a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,7 +28,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] useSearchSetupProposal (exported) — Return the stored proposal, whether it is watching, watch/stopWatching and remove; every await re-checks the panel is still mounted. [verified]
+- [fn] useSearchSetupProposal (exported) — Return the stored proposal, whether it is watching, watch/stopWatching and remove; every await re-checks the panel is still mounted. remove deletes only the proposal on screen and reads the newer one when it was replaced. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

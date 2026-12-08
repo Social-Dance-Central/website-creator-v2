@@ -75,10 +75,14 @@ export function useSearchSetupProposal(pageId: string): SearchSetupProposalState
   }, [stored]);
   const stopWatching = useCallback(() => { setWatchFrom(null); }, []);
 
+  // Only the proposal on screen is removed; when a newer one replaced it, that one is shown instead.
   const remove = useCallback(async () => {
-    await removeSearchSetupProposal(pageId);
-    if (mounted.current) setStored(null);
-  }, [pageId]);
+    if (!stored) return;
+    const removed = await removeSearchSetupProposal(pageId, stored.proposedAt);
+    if (!mounted.current) return;
+    if (removed) setStored(null);
+    else await read(() => mounted.current);
+  }, [pageId, stored, read]);
 
   return { stored, watching: watchFrom !== null, watch, stopWatching, remove };
 }

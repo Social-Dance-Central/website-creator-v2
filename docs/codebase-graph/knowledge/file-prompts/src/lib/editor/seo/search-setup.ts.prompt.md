@@ -6,7 +6,7 @@
   "path": "src/lib/editor/seo/search-setup.ts",
   "purpose": "Editor side of the search setup review: read and delete the page's row in page_search_setup_proposals, turn a proposal into page.<field> changes for the panel's Apply rows, and compute the current setup's findings with the shared rules.",
   "confidence": "verified",
-  "reviewed_hash": "5ed0c8313163",
+  "reviewed_hash": "dcc3b8b08f93",
   "symbols": {
     "fetchSearchSetupProposal": {
       "purpose": "Read the page's stored proposal (RLS: page editors), null when none.",
@@ -21,7 +21,7 @@
       "confidence": "verified"
     },
     "removeSearchSetupProposal": {
-      "purpose": "Delete the page's stored proposal.",
+      "purpose": "Delete the page's proposal only when proposed_at still matches the one shown; returns whether a row was removed.",
       "confidence": "verified"
     },
     "shapeStoredProposal": {
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/seo/search-setup.ts" language="ts" blast_radius="medium" current_hash="5ed0c8313163" review_status="verified">
+<file_context path="src/lib/editor/seo/search-setup.ts" language="ts" blast_radius="medium" current_hash="dcc3b8b08f93" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -46,7 +46,7 @@
 <!-- AUTO:BEGIN owns -->
 - [fn] shapeStoredProposal (exported) — A stored row as {proposal, proposedAt}, or null when the time or the proposal does not parse. [verified]
 - [fn] fetchSearchSetupProposal (exported) — Read the page's stored proposal (RLS: page editors), null when none. [verified]
-- [fn] removeSearchSetupProposal (exported) — Delete the page's stored proposal. [verified]
+- [fn] removeSearchSetupProposal (exported) — Delete the page's proposal only when proposed_at still matches the one shown; returns whether a row was removed. [verified]
 - [fn] proposalChanges (exported) — Each proposed field as a page.<field> change, in seo_title, focus_keyword, seo_keywords order. [verified]
 - [fn] findingsOf (exported) — setupFindings for the page: name and keywords from the site facts, seo_title and business_name from the page. [verified]
 <!-- AUTO:END owns -->

@@ -33,6 +33,7 @@ import { toPlainText } from "../../shared/plain-text.js";
 import { isUuid } from "../../shared/uuid.js";
 import { hostOf, siteKeyOf, visibilityReportSchema, type VisibilityReport } from "../../shared/visibility-report.js";
 import { searchSetupProposalSchema, type SearchSetupProposal } from "../../shared/search-setup.js";
+import { normalizeSiteBaseUrl } from "../../shared/site-base-url.js";
 import { buildSearchSetupBrief, checkProposal, readSetupFacts } from "./search-setup.js";
 
 const QUERY_TIMEOUT_MS = 15_000;
@@ -249,7 +250,11 @@ async function findPageBySite(client: SupabaseClient, typed: string): Promise<Si
   if (error) return { ok: false, result: fail(UNAVAILABLE) };
   const rows = z.array(z.object({ page_id: z.string(), site: z.string().nullable() })).safeParse(data);
   if (!rows.success) return { ok: false, result: fail(UNAVAILABLE) };
-  const sites = rows.data.flatMap((row) => (row.site && hostOf(row.site) === host ? [{ pageId: row.page_id, site: row.site }] : []));
+  // Saved addresses are read as the export reads them ("example.com" → https://example.com).
+  const sites = rows.data.flatMap((row) => {
+    const site = normalizeSiteBaseUrl(row.site);
+    return site && hostOf(site) === host ? [{ pageId: row.page_id, site }] : [];
+  });
   const wanted = siteKeyOf(asAddress(typed));
   const bare = !typed.includes("/");
   const inside = (key: string) => wanted === key || wanted.startsWith(`${key}/`);
