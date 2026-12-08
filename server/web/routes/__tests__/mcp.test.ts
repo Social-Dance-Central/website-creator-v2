@@ -33,6 +33,7 @@ import { mcpRoutes } from "../mcp.js";
 import { connectorConfig } from "../../mcp/config.js";
 import { clearAuthenticationCache } from "../../middleware/auth.js";
 import { resetRateLimiters } from "../../middleware/rate-limit.js";
+import { getLogger } from "../../../shared/logger.js";
 
 const PAGE_ID = "123e4567-e89b-42d3-a456-426614174000";
 const OTHER_PAGE_ID = "223e4567-e89b-42d3-a456-426614174000";
@@ -195,6 +196,8 @@ describe("the connector's tools", () => {
       ["schema", "site", "checked_at", "index", "queries", "agent_view", "crawlers", "changes", "summary"],
     );
     expect(tools.find((tool) => tool.name === "list_pages")?.annotations?.readOnlyHint).toBe(true);
+    // Handing out a check stamps it as picked up, so the tool is not read-only (and changes nothing on the website).
+    expect(tools.find((tool) => tool.name === "get_visibility_check")?.annotations).toMatchObject({ readOnlyHint: false, destructiveHint: false });
     // The check can be asked for without naming a website.
     const get = tools.find((tool) => tool.name === "get_visibility_check");
     expect(Object.keys((get?.inputSchema as { properties: Record<string, unknown> }).properties)).toEqual(["page"]);
@@ -421,6 +424,19 @@ describe("the connector's tools", () => {
     expect((await call("get_visibility_check", { page: "escuelas.example" })).text).toContain("https://escuelas.example, https://escuelas.example/ritmo");
     expect((await call("get_visibility_check", { page: "https://escuelas.example/" })).text).toBe("the root check");
     expect((await call("get_visibility_check", { page: "https://escuelas.example/contacto" })).text).toBe("the root check");
+  });
+
+  it("logs each tool call with a fixed failure code, never the sites in the message", async () => {
+    const info = vi.spyOn(getLogger(), "info");
+    try {
+      tables.page_visibility_checks = { data: { site: "https://escuelas.example/ritmo", prompt: PROMPT, requested_at: "2026-12-07T09:00:00Z", answered_at: null, requested_by: USER_ID, request_id: CHECK_ID }, error: null };
+      await call("submit_visibility_report", { page_id: PAGE_ID, check_id: CHECK_ID, report: report({ site: "https://escuelas.example/salsa" }) });
+      const line = info.mock.calls.find(([, message]) => message === "mcp tool call");
+      expect(line?.[0]).toEqual({ tool: "submit_visibility_report", userId: USER_ID, failed: true, failure: "other-site" });
+      expect(JSON.stringify(info.mock.calls)).not.toContain("escuelas.example");
+    } finally {
+      info.mockRestore();
+    }
   });
 
   it("refuses a result for another site under the same host", async () => {

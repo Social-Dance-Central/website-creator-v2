@@ -30,7 +30,7 @@ fill it in) and **Copy the sentence**. When `get_visibility_check` hands Claude 
 it stamps `picked_up_at` (`pick_up_page_visibility_check`), and the panel switches to "Claude is
 running the check". If two minutes pass without that, it suggests checking that the connector is
 on in that chat. Every tool call is logged on the web service as `mcp tool call` (tool, user id,
-whether it failed and the start of the message Claude got; never arguments or instructions).
+whether it failed with a fixed code such as `other-site` or `stale-check`; never arguments, the message Claude got, or instructions).
 
 The check only asks for changes the owner makes in the editor: its prompt forbids listings on
 other sites, directories or social networks, search consoles and hosting or DNS settings.

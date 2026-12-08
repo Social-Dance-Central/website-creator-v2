@@ -119,6 +119,7 @@
 <!-- AUTO:BEGIN test-files -->
 - server/shared/__tests__/logger.test.ts
 - server/web/middleware/__tests__/request-correlation.test.ts
+- server/web/routes/__tests__/mcp.test.ts
 - server/web/routes/__tests__/readiness.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

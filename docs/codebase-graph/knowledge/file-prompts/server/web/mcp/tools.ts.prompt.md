@@ -6,7 +6,7 @@
   "path": "server/web/mcp/tools.ts",
   "purpose": "Register the connector's tools (list_pages, get_visibility_check, submit_visibility_report), each acting through a user-scoped Supabase client so row-level security is the authorization; a check's prompt is handed only to the person who prepared it.",
   "confidence": "verified",
-  "reviewed_hash": "9ee8ac55f8c9",
+  "reviewed_hash": "56a21f83a76f",
   "symbols": {
     "asAddress": {
       "purpose": "Turn what a person typed into a full URL (prepend https:// when there is no scheme).",
@@ -24,6 +24,10 @@
       "purpose": "Wrap text as a tool result with isError set.",
       "confidence": "verified"
     },
+    "failureCode": {
+      "purpose": "Map a failed tool message to a fixed code for the logs (unavailable, no-such-page, not-the-askers-check, no-check, stale-check, other-site, other), so site addresses never reach the logs.",
+      "confidence": "verified"
+    },
     "handOut": {
       "purpose": "Return a waiting check's instructions and stamp it picked up (pick_up_page_visibility_check with its request_id); a failed stamp is logged and does not hold the check back.",
       "confidence": "verified"
@@ -37,7 +41,7 @@
       "confidence": "verified"
     },
     "registerConnectorTools": {
-      "purpose": "Register the three tools on a per-request McpServer for one signed-in person (client + userId). get_visibility_check finds the caller's own waiting check by site address (host+path; a sub-page names its site; several sites under a bare host are listed back), by id or slug, or with no argument when one waits; submit requires the check's current request_id (check_id) and the same site (siteKeyOf), refuses another person's check, and stores through answer_page_visibility_check. Every tool call is logged once as 'mcp tool call' (tool, userId, failed, start of the message on failure; never arguments).",
+      "purpose": "Register the three tools on a per-request McpServer for one signed-in person (client + userId). get_visibility_check finds the caller's own waiting check by site address (host+path; a sub-page names its site; several sites under a bare host are listed back), by id or slug, or with no argument when one waits; submit requires the check's current request_id (check_id) and the same site (siteKeyOf), refuses another person's check, and stores through answer_page_visibility_check. Every tool call is logged once as 'mcp tool call' (tool, userId, failed, a fixed failure code from failureCode; never arguments or the message).",
       "confidence": "verified"
     },
     "say": {
@@ -59,7 +63,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/mcp/tools.ts" language="ts" blast_radius="medium" current_hash="9ee8ac55f8c9" review_status="verified">
+<file_context path="server/web/mcp/tools.ts" language="ts" blast_radius="medium" current_hash="56a21f83a76f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -79,9 +83,10 @@
 - [fn] asAddress — Turn what a person typed into a full URL (prepend https:// when there is no scheme). [verified]
 - [fn] handOut — Return a waiting check's instructions and stamp it picked up (pick_up_page_visibility_check with its request_id); a failed stamp is logged and does not hold the check back. [verified]
 - [fn] checkAnswer — A check's prompt while it waits, otherwise the 'already answered on …' message (never the prompt). [verified]
+- [fn] failureCode — Map a failed tool message to a fixed code for the logs (unavailable, no-such-page, not-the-askers-check, no-check, stale-check, other-site, other), so site addresses never reach the logs. [verified]
 - [fn] waitingCheck — No page named: return the caller's one waiting check, list the sites when several wait, or say how to prepare one. [verified]
 - [fn] checkOfSite — Page given as an address: a bare host (no slash) covers every site under it and lists full addresses when there are several; a full address (root included) names the exact site or the longest site above a sub-page; the same neutral answer for an unknown site and a site without a check. [verified]
-- [fn] registerConnectorTools (exported) — Register the three tools on a per-request McpServer for one signed-in person (client + userId). get_visibility_check finds the caller's own waiting check by site address (host+path; a sub-page names its site; several sites under a bare host are listed back), by id or slug, or with no argument when one waits; submit requires the check's current request_id (check_id) and the same site (siteKeyOf), refuses another person's check, and stores through answer_page_visibility_check. Every tool call is logged once as 'mcp tool call' (tool, userId, failed, start of the message on failure; never arguments). [verified]
+- [fn] registerConnectorTools (exported) — Register the three tools on a per-request McpServer for one signed-in person (client + userId). get_visibility_check finds the caller's own waiting check by site address (host+path; a sub-page names its site; several sites under a bare host are listed back), by id or slug, or with no argument when one waits; submit requires the check's current request_id (check_id) and the same site (siteKeyOf), refuses another person's check, and stores through answer_page_visibility_check. Every tool call is logged once as 'mcp tool call' (tool, userId, failed, a fixed failure code from failureCode; never arguments or the message). [verified]
 <!-- AUTO:END owns -->
 </owns>
 

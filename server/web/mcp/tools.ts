@@ -162,6 +162,17 @@ const UNAVAILABLE = "The editor could not be reached just now. Try again in a mo
 const NO_SUCH_PAGE = "No website with that id or slug is open to this account. Call list_pages to see the websites it can edit.";
 const PREPARED_BY_ANOTHER = "was prepared by another person, and a check can only be run by the person who prepared it.";
 
+/** A fixed code for a failed tool call's message, for the logs. */
+function failureCode(message: string): string {
+  if (message === UNAVAILABLE) return "unavailable";
+  if (message === NO_SUCH_PAGE) return "no-such-page";
+  if (message.includes(PREPARED_BY_ANOTHER)) return "not-the-askers-check";
+  if (message.startsWith("No visibility check")) return "no-check";
+  if (message.startsWith("The owner has asked for a new check")) return "stale-check";
+  if (message.startsWith("This result is for")) return "other-site";
+  return "other";
+}
+
 /** No `page` given: the one check that waits, or what to do when none or several do. */
 async function waitingCheck(client: SupabaseClient, userId: string): Promise<ToolResult> {
   const checks = await ownChecks(client, userId);
@@ -210,15 +221,16 @@ async function checkOfSite(client: SupabaseClient, userId: string, typed: string
  */
 export function registerConnectorTools(server: McpServer, client: SupabaseClient, userId: string): void {
   /**
-   * One log line per tool call: which tool, for whom, and whether it failed (with the start of
-   * the message Claude was given). Never the arguments or a check's instructions.
+   * One log line per tool call: which tool, for whom, and whether it failed with a fixed code
+   * (`failureCode`). Never the arguments, the message Claude got (it can name sites) or a check's
+   * instructions.
    */
   const logged = <A extends unknown[]>(tool: string, run: (...args: A) => Promise<ToolResult>) =>
     async (...args: A): Promise<ToolResult> => {
       const result = await run(...args);
       const failed = result.isError === true;
       getLogger().info(
-        { tool, userId, failed, ...(failed ? { message: result.content.map((block) => block.text).join(" ").slice(0, 160) } : {}) },
+        { tool, userId, failed, ...(failed ? { failure: failureCode(result.content.map((block) => block.text).join(" ")) } : {}) },
         "mcp tool call",
       );
       return result;
@@ -266,7 +278,8 @@ export function registerConnectorTools(server: McpServer, client: SupabaseClient
           .optional()
           .describe("Which website: its address or domain (for example example.com), or its id or slug as list_pages returns them. Leave it out to get the check that is waiting when there is only one."),
       }),
-      annotations: { readOnlyHint: true, openWorldHint: false },
+      // Not read-only: handing out a waiting check stamps it as picked up (nothing on the website changes).
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
     logged("get_visibility_check", async ({ page }: { page?: string | undefined }): Promise<ToolResult> => {
       const wanted = page?.trim() ?? "";
