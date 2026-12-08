@@ -427,6 +427,8 @@ export function VisibilityCheckPanel({ page, updatePage, updateSection, onChecke
 
   // What the person says to Claude; host and path, so a site under a shared host is named in full.
   const askSentence = t("Run the visibility check for {{site}}", { site: siteKeyOf(facts.baseUrl) || facts.domain });
+  // Opening Claude also copies the sentence, in case Claude does not fill it in.
+  const copyQuietly = () => { void navigator.clipboard.writeText(askSentence).catch(() => undefined); };
   const copySentence = () => {
     void navigator.clipboard.writeText(askSentence).then(
       () => { toast.success(t("Copied. Paste it into Claude.")); },
@@ -541,15 +543,14 @@ export function VisibilityCheckPanel({ page, updatePage, updateSection, onChecke
             <p>{t("The check is ready, but Claude only starts when you ask. In a Claude chat with the Social Dance Central and Seltz connectors on, send:")}</p>
             <p className="rounded-md border border-chrome-line bg-chrome-surface-2 px-2 py-1.5 font-medium">{askSentence}</p>
             <div className="flex flex-wrap gap-2">
+              {/* The desktop app's documented deep link: it opens a new chat with the sentence typed in. */}
               <a
-                href={`https://claude.ai/new?q=${encodeURIComponent(askSentence)}`}
-                target="_blank"
-                rel="noopener noreferrer"
+                href={`claude://claude.ai/new?q=${encodeURIComponent(askSentence)}`}
                 className={cn(buttonVariants({ size: "sm" }))}
-                onClick={() => { void navigator.clipboard.writeText(askSentence).catch(() => undefined); }}
+                onClick={copyQuietly}
               >
                 <ExternalLink className="mr-2 h-4 w-4" aria-hidden />
-                {t("Open Claude")}
+                {t("Open in the Claude app")}
               </a>
               <Button type="button" size="sm" variant="secondary" onClick={copySentence}>
                 <Copy className="mr-2 h-4 w-4" aria-hidden />
@@ -559,6 +560,17 @@ export function VisibilityCheckPanel({ page, updatePage, updateSection, onChecke
                 {t("Stop waiting")}
               </Button>
             </div>
+            <p>
+              <a
+                href={`https://claude.ai/new?q=${encodeURIComponent(askSentence)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline underline-offset-2"
+                onClick={copyQuietly}
+              >
+                {t("No Claude app? Open claude.ai in the browser")}
+              </a>
+            </p>
             {connector.notAskedYet ? (
               <p role="status">
                 {t("Claude has not asked for the check yet. In the chat, open the + menu and check that the Social Dance Central connector is on, then send the sentence again.")}
