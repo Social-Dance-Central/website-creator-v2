@@ -16,6 +16,7 @@ describe("shapeStoredCheck", () => {
       answeredAt: null,
       report: null,
       waiting: true,
+      pickedUpAt: null,
     });
   });
 
@@ -85,7 +86,7 @@ describe("the editor's calls", () => {
 
     expect(await fetchVisibilityCheck("page-1")).toMatchObject({ waiting: true });
     expect(from).toHaveBeenCalledWith("page_visibility_checks");
-    expect(select).toHaveBeenCalledWith("requested_at, answered_at, report, requested_by");
+    expect(select).toHaveBeenCalledWith("requested_at, answered_at, report, requested_by, picked_up_at");
     expect(eq).toHaveBeenCalledWith("page_id", "page-1");
 
     // The same row for another signed-in person, and with nobody signed in: theirs to run, not ours.

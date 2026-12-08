@@ -17,6 +17,7 @@
 
 <covers>
 <!-- AUTO:BEGIN covers -->
+- server/shared/logger.ts
 - server/test/supabase-mock.ts
 - server/web/mcp/config.ts
 - server/web/middleware/auth.ts

@@ -3,8 +3,9 @@
  * @description Which fields a proposed change from the Search & AI visibility check may write,
  * and how a proposal is checked before the owner can apply it. A change names its target as
  * `page.<field>` (the fields in `PAGE_TARGETS`), `section:<id>.label` / `section:<id>.description`
- * (a section's heading or subtitle) or `manual` (advice the editor cannot carry out: a new
- * section, a listing on another site, a Cloudflare setting). `resolveChange` turns one into
+ * (a section's heading or subtitle) or `manual` (an edit the owner makes by hand in the editor:
+ * a new section, an FAQ, a new page; the prompt forbids advice outside the editor, such as
+ * listings on other sites). `resolveChange` turns one into
  * something the panel can show and apply, or says why it cannot: an unknown target, a missing
  * or over-long value, a section that no longer exists. Nothing is truncated or guessed. The
  * same table is printed into the prompt (`visibility-prompt.ts`) so the assistant only proposes

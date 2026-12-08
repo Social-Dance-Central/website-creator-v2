@@ -20,9 +20,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
-import { Check, ClipboardPaste, Copy, Loader2, Send } from "lucide-react";
+import { Check, ClipboardPaste, Copy, ExternalLink, Loader2, Send } from "lucide-react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { FieldRow, fieldLabelClass } from "@/components/editor/shared/FieldRow";
 import { PanelEyebrow } from "@/components/editor/shared/PanelGroup";
@@ -425,6 +425,15 @@ export function VisibilityCheckPanel({ page, updatePage, updateSection, onChecke
     checkId,
   });
 
+  // What the person says to Claude; host and path, so a site under a shared host is named in full.
+  const askSentence = t("Run the visibility check for {{site}}", { site: siteKeyOf(facts.baseUrl) || facts.domain });
+  const copySentence = () => {
+    void navigator.clipboard.writeText(askSentence).then(
+      () => { toast.success(t("Copied. Paste it into Claude.")); },
+      () => { toast.error(t("Could not copy. Select the sentence and copy it by hand.")); },
+    );
+  };
+
   const sendToClaude = () => {
     // A new id for every send: Claude hands it back, so an answer to an earlier send is refused.
     const checkId = crypto.randomUUID();
@@ -515,17 +524,48 @@ export function VisibilityCheckPanel({ page, updatePage, updateSection, onChecke
         <PanelCallout tone="danger" role="alert">{t("The check could not be sent. Try again.")}</PanelCallout>
       ) : null}
       {connectorOn && connector.state === "waiting" ? (
-        <PanelCallout tone="info" lead={t("Waiting for Claude")}>
-          <p>
-            {t("In Claude, with this editor and Seltz connected, say: “Run the visibility check for {{site}}”. The result appears here by itself.", {
-              // Host and path: a site under a shared host is named in full.
-              site: siteKeyOf(facts.baseUrl) || facts.domain,
-            })}
-          </p>
-          <Button type="button" size="sm" variant="ghost" onClick={connector.stop}>
-            {t("Stop waiting")}
-          </Button>
-        </PanelCallout>
+        connector.pickedUpAt ? (
+          <PanelCallout tone="info" lead={t("Claude is running the check")}>
+            <p className="flex items-center gap-2">
+              <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden />
+              {t("Claude picked it up at {{time}}. The result appears here when it finishes, usually within a few minutes.", {
+                time: new Date(connector.pickedUpAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+              })}
+            </p>
+            <Button type="button" size="sm" variant="ghost" onClick={connector.stop}>
+              {t("Stop waiting")}
+            </Button>
+          </PanelCallout>
+        ) : (
+          <PanelCallout tone="info" lead={t("Now ask Claude to run it")}>
+            <p>{t("The check is ready, but Claude only starts when you ask. In a Claude chat with the Social Dance Central and Seltz connectors on, send:")}</p>
+            <p className="rounded-md border border-chrome-line bg-chrome-surface-2 px-2 py-1.5 font-medium">{askSentence}</p>
+            <div className="flex flex-wrap gap-2">
+              <a
+                href={`https://claude.ai/new?q=${encodeURIComponent(askSentence)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={cn(buttonVariants({ size: "sm" }))}
+                onClick={() => { void navigator.clipboard.writeText(askSentence).catch(() => undefined); }}
+              >
+                <ExternalLink className="mr-2 h-4 w-4" aria-hidden />
+                {t("Open Claude")}
+              </a>
+              <Button type="button" size="sm" variant="secondary" onClick={copySentence}>
+                <Copy className="mr-2 h-4 w-4" aria-hidden />
+                {t("Copy the sentence")}
+              </Button>
+              <Button type="button" size="sm" variant="ghost" onClick={connector.stop}>
+                {t("Stop waiting")}
+              </Button>
+            </div>
+            {connector.notAskedYet ? (
+              <p role="status">
+                {t("Claude has not asked for the check yet. In the chat, open the + menu and check that the Social Dance Central connector is on, then send the sentence again.")}
+              </p>
+            ) : null}
+          </PanelCallout>
+        )
       ) : null}
       {connectorOn ? (
         <>

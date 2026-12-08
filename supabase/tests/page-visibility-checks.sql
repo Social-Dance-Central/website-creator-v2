@@ -11,6 +11,8 @@
 --       prompt or store one in the owner's name (the prompt is instructions for the asker's
 --       own assistant). Asking themselves makes the check theirs, and then the owner cannot
 --       answer it; the answer stays readable by both.
+--   (e) 20261208120000: Claude picking a check up stamps picked_up_at, only for the asker's
+--       current request, and asking again clears it.
 -- Self-contained (BEGIN/ROLLBACK + RAISE), same conventions as page-visit-stats.sql.
 \set ON_ERROR_STOP on
 BEGIN;
@@ -210,6 +212,42 @@ BEGIN
 END $$;
 RESET ROLE;
 
+-- (e) picked up: only the asker's current request, cleared by asking again.
+SET LOCAL ROLE authenticated;
+SET LOCAL request.jwt.claim.sub = '52000000-0000-4000-8000-000000000001';
+DO $$
+DECLARE
+  check_row public.page_visibility_checks;
+BEGIN
+  PERFORM public.request_page_visibility_check(
+    '62000000-0000-4000-8000-000000000002', 'https://estudioritmo.example', 'Searches for the pick-up test…', '72000000-0000-4000-8000-00000000000a');
+  IF public.pick_up_page_visibility_check('62000000-0000-4000-8000-000000000002', '72000000-0000-4000-8000-00000000000b') THEN
+    RAISE EXCEPTION 'picking up another request must stamp nothing';
+  END IF;
+  IF NOT public.pick_up_page_visibility_check('62000000-0000-4000-8000-000000000002', '72000000-0000-4000-8000-00000000000a') THEN
+    RAISE EXCEPTION 'picking up the current request must stamp it';
+  END IF;
+  SELECT * INTO check_row FROM public.page_visibility_checks WHERE page_id = '62000000-0000-4000-8000-000000000002';
+  IF check_row.picked_up_at IS NULL OR check_row.picked_up_at < check_row.requested_at THEN
+    RAISE EXCEPTION 'picked_up_at should be set, after the request: %', check_row;
+  END IF;
+  PERFORM public.request_page_visibility_check(
+    '62000000-0000-4000-8000-000000000002', 'https://estudioritmo.example', 'New searches…', '72000000-0000-4000-8000-00000000000c');
+  SELECT * INTO check_row FROM public.page_visibility_checks WHERE page_id = '62000000-0000-4000-8000-000000000002';
+  IF check_row.picked_up_at IS NOT NULL THEN
+    RAISE EXCEPTION 'asking again must clear picked_up_at: %', check_row;
+  END IF;
+END $$;
+-- The co-editor can edit the page but did not ask: picking up stamps nothing.
+SET LOCAL request.jwt.claim.sub = '52000000-0000-4000-8000-000000000003';
+DO $$
+BEGIN
+  IF public.pick_up_page_visibility_check('62000000-0000-4000-8000-000000000002', '72000000-0000-4000-8000-00000000000c') THEN
+    RAISE EXCEPTION 'a co-editor must not pick up another person''s check';
+  END IF;
+END $$;
+RESET ROLE;
+
 -- (c) anon can do none of it.
 SET LOCAL ROLE anon;
 DO $$
@@ -227,6 +265,11 @@ BEGIN
   BEGIN
     PERFORM public.answer_page_visibility_check('62000000-0000-4000-8000-000000000001', '72000000-0000-4000-8000-000000000001', '{}'::jsonb);
     RAISE EXCEPTION 'anon must not execute answer_page_visibility_check';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+  BEGIN
+    PERFORM public.pick_up_page_visibility_check('62000000-0000-4000-8000-000000000001', '72000000-0000-4000-8000-000000000001');
+    RAISE EXCEPTION 'anon must not execute pick_up_page_visibility_check';
   EXCEPTION WHEN insufficient_privilege THEN NULL;
   END;
 END $$;

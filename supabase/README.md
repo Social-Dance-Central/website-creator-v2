@@ -15,7 +15,7 @@ migration runs against the environment automatically. A handful of older migrati
 "APPLY MANUALLY"; that wording is stale — ignore it. See [`AGENTS.md`](../AGENTS.md#change-the-database)
 for the full mechanics, including the silent-skip hazard on duplicate version prefixes.
 
-Current as of migration `20261207150000_page_visibility_checks.sql` (77 migrations).
+Current as of migration `20261208120000_page_visibility_check_pickup.sql` (78 migrations).
 `scripts/__tests__/supabase-readme-current.test.ts` fails when this line does not name the newest file in
 `supabase/migrations/`, so extend this index in the same PR that adds a migration.
 
@@ -86,6 +86,7 @@ precedence over its function and RLS rows:
 | `20261202140000_add_ticket_store_section_type.sql` | Adds `ticket_store` to `section_type_v2` (the Ticket store section: passes sold with Stripe's embedded checkout; orders and tickets in the site's own Turso database). |
 | `20261207120000_add_image_carousel_section_type.sql` | Adds `image_carousel` to `section_type_v2` (the Image carousel section: a strip of photos or posters that moves sideways, one photo at a time or as a constant glide, with an optional link per photo). |
 | `20261207150000_page_visibility_checks.sql` | Creates `page_visibility_checks` (one row per page: the Search & AI visibility check the editor asked for, and the last answer the Claude connector stored), row-level security for page editors with every written row owned by its writer (`requested_by = auth.uid()`), and `request_page_visibility_check` / `answer_page_visibility_check` (SECURITY INVOKER; they stamp both clocks from the database, and only the person who asked can answer). |
+| `20261208120000_page_visibility_check_pickup.sql` | Adds `page_visibility_checks.picked_up_at` (when the Claude connector handed the check's instructions to the asker's Claude, so the editor can tell "nobody has asked Claude yet" from "Claude is running it"), `pick_up_page_visibility_check` (SECURITY INVOKER; stamps only the caller's current request) and redefines `request_page_visibility_check` to clear it on every new request. |
 
 See [Recovery and release operations](../docs/recovery-and-release.md) for migration ordering,
 local history reconciliation and compatibility requirements.
@@ -133,8 +134,9 @@ is the last one in filename order; earlier ones are superseded. `save_full_page_
 | `protect_page_settings_admin_fields` | `20261202130000_ticket_payments_admin_only.sql` | `20261031100000`, `20261101130000`, `20261105120000`, `20261108090000`, `20261108120500`, `20261202120000` |
 | `protect_section_page_identity` | `20260910030000_section_page_identity.sql` | — |
 | `persist_page_ydoc` | `20260917050000_collab_schema_write_fence.sql` | — |
+| `pick_up_page_visibility_check` | `20261208120000_page_visibility_check_pickup.sql` | — |
 | `record_page_visit_stats` | `20261118120000_page_visit_stats.sql` | — |
-| `request_page_visibility_check` | `20261207150000_page_visibility_checks.sql` | — |
+| `request_page_visibility_check` | `20261208120000_page_visibility_check_pickup.sql` | `20261207150000` |
 | `reset_nav_validation_marker` | `20260911030000_navigation_trigger_perf.sql` | — |
 | `save_full_page` | **DROPPED by `20260921030000_drop_dead_save_full_page.sql`** (it had been a reload-required tombstone since `20260910010000`; `save_full_page_service` is the only writer) | last defined `20260910010000`; earlier `20260910000000`, `20260509000000`, `20260530000000`, `20260602000000`, `20260612000001`, `20260731000000` |
 | `save_full_page_service` | `20260921010000_skip_orphan_section_translations.sql` | `20260917020000` |

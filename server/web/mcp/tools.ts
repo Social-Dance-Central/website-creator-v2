@@ -23,9 +23,10 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
+import { getLogger } from "../../shared/logger.js";
 import { toPlainText } from "../../shared/plain-text.js";
 import { isUuid } from "../../shared/uuid.js";
-import { hostOf, siteKeyOf, visibilityReportSchema } from "../../shared/visibility-report.js";
+import { hostOf, siteKeyOf, visibilityReportSchema, type VisibilityReport } from "../../shared/visibility-report.js";
 
 const QUERY_TIMEOUT_MS = 15_000;
 const PAGES_LISTED = 100;
@@ -69,6 +70,7 @@ const checkRowSchema = z.object({
 const listedCheckSchema = checkRowSchema.extend({ page_id: z.string() });
 
 type CheckRow = z.infer<typeof checkRowSchema>;
+type ListedCheck = z.infer<typeof listedCheckSchema>;
 type Lookup<T> = { ok: true; value: T } | { ok: false; unavailable: boolean };
 
 function timeout(): AbortSignal {
@@ -105,7 +107,7 @@ async function findCheck(client: SupabaseClient, pageId: string): Promise<Lookup
  * The checks this person prepared, newest request first. A check prepared by someone else is
  * never among them, even for a website the person can edit: see the file header.
  */
-async function ownChecks(client: SupabaseClient, userId: string): Promise<CheckRow[] | null> {
+async function ownChecks(client: SupabaseClient, userId: string): Promise<ListedCheck[] | null> {
   const { data, error } = await client
     .from("page_visibility_checks")
     .select("page_id, site, prompt, requested_at, answered_at, requested_by, request_id")
@@ -137,15 +139,39 @@ function asAddress(text: string): string {
   return /^[a-z][a-z\d+.-]*:\/\//i.test(text) ? text : `https://${text}`;
 }
 
+/**
+ * Hand Claude a waiting check's instructions, and stamp the check as picked up so the editor's
+ * panel can say Claude is running it. A failed stamp does not hold the check back: the panel then
+ * keeps saying it waits, which is still true from its side.
+ */
+async function handOut(client: SupabaseClient, pageId: string, check: CheckRow): Promise<ToolResult> {
+  const { error } = await client
+    .rpc("pick_up_page_visibility_check", { p_page_id: pageId, p_request_id: check.request_id })
+    .abortSignal(timeout());
+  if (error) getLogger().warn({ pageId }, "mcp connector could not mark a visibility check as picked up");
+  return say(check.prompt);
+}
+
 /** The answer for one check: its instructions while it waits, otherwise when it was answered. */
-function checkAnswer(check: CheckRow, name: string): ToolResult {
-  if (isWaiting(check)) return say(check.prompt);
+async function checkAnswer(client: SupabaseClient, pageId: string, check: CheckRow, name: string): Promise<ToolResult> {
+  if (isWaiting(check)) return handOut(client, pageId, check);
   return say(`The last visibility check for ${name} was already answered on ${check.answered_at ?? ""}. To run a new one, the owner prepares it again. ${WHERE_TO_PREPARE}`);
 }
 
 const UNAVAILABLE = "The editor could not be reached just now. Try again in a moment.";
 const NO_SUCH_PAGE = "No website with that id or slug is open to this account. Call list_pages to see the websites it can edit.";
 const PREPARED_BY_ANOTHER = "was prepared by another person, and a check can only be run by the person who prepared it.";
+
+/** A fixed code for a failed tool call's message, for the logs. */
+function failureCode(message: string): string {
+  if (message === UNAVAILABLE) return "unavailable";
+  if (message === NO_SUCH_PAGE) return "no-such-page";
+  if (message.includes(PREPARED_BY_ANOTHER)) return "not-the-askers-check";
+  if (message.startsWith("No visibility check")) return "no-check";
+  if (message.startsWith("The owner has asked for a new check")) return "stale-check";
+  if (message.startsWith("This result is for")) return "other-site";
+  return "other";
+}
 
 /** No `page` given: the one check that waits, or what to do when none or several do. */
 async function waitingCheck(client: SupabaseClient, userId: string): Promise<ToolResult> {
@@ -154,7 +180,7 @@ async function waitingCheck(client: SupabaseClient, userId: string): Promise<Too
   const waiting = checks.filter(isWaiting);
   const [only] = waiting;
   if (!only) return say(`No visibility check is waiting for an answer. ${OWNER_CHOOSES} ${WHERE_TO_PREPARE}`);
-  if (waiting.length === 1) return say(only.prompt);
+  if (waiting.length === 1) return handOut(client, only.page_id, only);
   const sites = [...new Set(waiting.map((check) => siteKeyOf(check.site) || check.site))];
   return say(`${String(waiting.length)} visibility checks are waiting, for: ${sites.join(", ")}. Ask which one to run, then call this tool again with \`page\` set to that address.`);
 }
@@ -185,7 +211,7 @@ async function checkOfSite(client: SupabaseClient, userId: string, typed: string
     return say(`This account has checks for several sites under ${host}: ${addresses.join(", ")}. Ask which one to run, then call this tool again with \`page\` set to that full address.`);
   }
   const check = ofSite.find(isWaiting) ?? ofSite[0];
-  if (check) return checkAnswer(check, siteKeyOf(check.site));
+  if (check) return checkAnswer(client, check.page_id, check, siteKeyOf(check.site));
   return say(`No visibility check has been prepared for ${wanted} on this account. ${OWNER_CHOOSES} ${WHERE_TO_PREPARE}`);
 }
 
@@ -194,6 +220,21 @@ async function checkOfSite(client: SupabaseClient, userId: string, typed: string
  * @param userId that person's id, as the token verifier read it from the same token
  */
 export function registerConnectorTools(server: McpServer, client: SupabaseClient, userId: string): void {
+  /**
+   * One log line per tool call: which tool, for whom, and whether it failed with a fixed code
+   * (`failureCode`). Never the arguments, the message Claude got (it can name sites) or a check's
+   * instructions.
+   */
+  const logged = <A extends unknown[]>(tool: string, run: (...args: A) => Promise<ToolResult>) =>
+    async (...args: A): Promise<ToolResult> => {
+      const result = await run(...args);
+      const failed = result.isError === true;
+      getLogger().info(
+        { tool, userId, failed, ...(failed ? { failure: failureCode(result.content.map((block) => block.text).join(" ")) } : {}) },
+        "mcp tool call",
+      );
+      return result;
+    };
   server.registerTool(
     "list_pages",
     {
@@ -202,7 +243,7 @@ export function registerConnectorTools(server: McpServer, client: SupabaseClient
         "Lists the websites the signed-in person can open in the Social Dance Central website editor, most recently changed first: id, slug, title and whether it is published. get_visibility_check takes a website's id or slug as `page`; submit_visibility_report takes the ids the check's instructions name.",
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
-    async (): Promise<ToolResult> => {
+    logged("list_pages", async (): Promise<ToolResult> => {
       const { data, error } = await client
         .from("pages_v2")
         .select("id, slug, status, updated_at, title:hero_content->>title")
@@ -221,7 +262,7 @@ export function registerConnectorTools(server: McpServer, client: SupabaseClient
         updated_at: row.updated_at ?? null,
       }));
       return say(JSON.stringify({ pages }, null, 2));
-    },
+    }),
   );
 
   server.registerTool(
@@ -237,9 +278,10 @@ export function registerConnectorTools(server: McpServer, client: SupabaseClient
           .optional()
           .describe("Which website: its address or domain (for example example.com), or its id or slug as list_pages returns them. Leave it out to get the check that is waiting when there is only one."),
       }),
-      annotations: { readOnlyHint: true, openWorldHint: false },
+      // Not read-only: handing out a waiting check stamps it as picked up (nothing on the website changes).
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
-    async ({ page }): Promise<ToolResult> => {
+    logged("get_visibility_check", async ({ page }: { page?: string | undefined }): Promise<ToolResult> => {
       const wanted = page?.trim() ?? "";
       if (!wanted) return waitingCheck(client, userId);
       const found = await findPage(client, wanted);
@@ -256,8 +298,8 @@ export function registerConnectorTools(server: McpServer, client: SupabaseClient
       if (isWaiting(check.value) && check.value.requested_by !== userId) {
         return say(`The visibility check for ${name} ${PREPARED_BY_ANOTHER} ${WHERE_TO_PREPARE}`);
       }
-      return checkAnswer(check.value, name);
-    },
+      return checkAnswer(client, found.value.id, check.value, name);
+    }),
   );
 
   server.registerTool(
@@ -273,7 +315,7 @@ export function registerConnectorTools(server: McpServer, client: SupabaseClient
       }),
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
-    async ({ page_id: pageId, check_id: checkId, report }): Promise<ToolResult> => {
+    logged("submit_visibility_report", async ({ page_id: pageId, check_id: checkId, report }: { page_id: string; check_id: string; report: VisibilityReport }): Promise<ToolResult> => {
       const check = await findCheck(client, pageId);
       if (!check.ok) {
         return fail(check.unavailable ? UNAVAILABLE : `No visibility check was prepared for that website, so there is nothing to answer. ${WHERE_TO_PREPARE}`);
@@ -299,6 +341,6 @@ export function registerConnectorTools(server: McpServer, client: SupabaseClient
       return say(
         "Stored. The owner now sees the result in the editor (Analytics tab, “Search & AI visibility”): the score, where the site ranks for each search, and each proposed change with an Apply button. Nothing on the website was changed.",
       );
-    },
+    }),
   );
 }

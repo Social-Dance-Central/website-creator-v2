@@ -22,6 +22,8 @@ export interface StoredCheck {
   answeredAt: string | null;
   /** The last answer, when it is a valid one. */
   report: VisibilityReport | null;
+  /** When Claude was handed the current request's instructions; null while nobody has asked Claude. */
+  pickedUpAt: string | null;
   /**
    * True while a check this person asked for has no answer newer than the request. A check that
    * another editor of the page asked for is theirs to run, so it is never waiting here.
@@ -60,7 +62,7 @@ export async function isConnectorAvailable(): Promise<boolean> {
  */
 export function shapeStoredCheck(row: unknown, userId: string | null): StoredCheck | null {
   if (typeof row !== "object" || row === null) return null;
-  const { requested_at: requestedAt, answered_at: answeredAt, report, requested_by: requestedBy } = row as Record<string, unknown>;
+  const { requested_at: requestedAt, answered_at: answeredAt, report, requested_by: requestedBy, picked_up_at: pickedUpAt } = row as Record<string, unknown>;
   if (typeof requestedAt !== "string" || Number.isNaN(Date.parse(requestedAt))) return null;
   const answered = typeof answeredAt === "string" && !Number.isNaN(Date.parse(answeredAt)) ? answeredAt : null;
   const parsed = answered === null ? null : visibilityReportSchema.safeParse(report);
@@ -68,6 +70,7 @@ export function shapeStoredCheck(row: unknown, userId: string | null): StoredChe
     requestedAt,
     answeredAt: answered,
     report: parsed?.success ? parsed.data : null,
+    pickedUpAt: typeof pickedUpAt === "string" && !Number.isNaN(Date.parse(pickedUpAt)) ? pickedUpAt : null,
     waiting: userId !== null && requestedBy === userId && (answered === null || Date.parse(answered) < Date.parse(requestedAt)),
   };
 }
@@ -91,7 +94,7 @@ export async function fetchVisibilityCheck(pageId: string): Promise<StoredCheck 
   const client = getSupabaseClient();
   const [session, response] = await Promise.all([
     client.auth.getSession(),
-    client.from("page_visibility_checks").select("requested_at, answered_at, report, requested_by").eq("page_id", pageId).maybeSingle(),
+    client.from("page_visibility_checks").select("requested_at, answered_at, report, requested_by, picked_up_at").eq("page_id", pageId).maybeSingle(),
   ]);
   if (response.error) throw new Error(response.error.message);
   return shapeStoredCheck(response.data as unknown, session.data.session?.user.id ?? null);

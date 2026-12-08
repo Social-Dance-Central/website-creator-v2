@@ -20,8 +20,20 @@ Code: `server/web/routes/mcp.ts` (the endpoint and its discovery document), `ser
 
 No tool edits a page. A result only proposes changes; the owner applies them in the editor.
 
-The check and its answer live in `page_visibility_checks` (one row per page; migration
-`20261207150000`). The panel polls it every 5 seconds while it waits.
+The check and its answer live in `page_visibility_checks` (one row per page; migrations
+`20261207150000`, `20261208120000`). The panel polls it every 5 seconds while it waits.
+
+"Send to Claude" only stores the check: Claude starts when the person asks it in a chat. So the
+panel then shows the sentence to send ("Run the visibility check for example.com") with **Open
+Claude** (`https://claude.ai/new?q=…`, which also copies the sentence, because claude.ai may not
+fill it in) and **Copy the sentence**. When `get_visibility_check` hands Claude the instructions
+it stamps `picked_up_at` (`pick_up_page_visibility_check`), and the panel switches to "Claude is
+running the check". If two minutes pass without that, it suggests checking that the connector is
+on in that chat. Every tool call is logged on the web service as `mcp tool call` (tool, user id,
+whether it failed with a fixed code such as `other-site` or `stale-check`; never arguments, the message Claude got, or instructions).
+
+The check only asks for changes the owner makes in the editor: its prompt forbids listings on
+other sites, directories or social networks, search consoles and hosting or DNS settings.
 
 ### A check is run by the person who prepared it
 

@@ -4,7 +4,11 @@
  * the editor's connector and brings the answer back, for the Analytics panel. It stores the check
  * (`requestVisibilityCheck`), then looks every few seconds for the answer while the panel is open,
  * and hands a new answer to `adopt` exactly once (also one that arrived while the editor was
- * closed). Every await re-checks that the panel is still there before touching state. Editor-only.
+ * closed). Storing a check does not start Claude: the person still asks Claude in a chat. So
+ * while it waits the hook also says whether Claude has picked the check up yet (`pickedUpAt`,
+ * stamped by the connector) and, after `ASK_HINT_MS` without that, that Claude has not asked for
+ * it (`notAskedYet`), so the panel can say what to do instead of only "waiting". Every await
+ * re-checks that the panel is still there before touching state. Editor-only.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { VisibilityReport } from "@/lib/editor/seo/visibility-report";
@@ -14,12 +18,19 @@ import { loadAdoptedAnswer, storeAdoptedAnswer } from "@/lib/editor/seo/visibili
 /** How often the panel looks for Claude's answer while it waits. */
 export const ANSWER_POLL_MS = 5_000;
 
+/** How long a stored check may go without Claude asking for it before the panel offers help. */
+export const ASK_HINT_MS = 120_000;
+
 export type ConnectorState = "idle" | "sending" | "waiting";
 
 export interface VisibilityConnector {
   state: ConnectorState;
   /** True when the last send could not be stored. */
   failed: boolean;
+  /** While waiting: when Claude was handed the check, or null while nobody has asked Claude yet. */
+  pickedUpAt: string | null;
+  /** While waiting: true once Claude has gone `ASK_HINT_MS` without asking for the check. */
+  notAskedYet: boolean;
   /** Store a check; `prompt` must name `requestId` (see `requestVisibilityCheck`). */
   send: (site: string, prompt: string, requestId: string) => Promise<void>;
   /** Stop looking for the answer (the check stays on the server; a later answer is still taken over). */
@@ -29,13 +40,21 @@ export interface VisibilityConnector {
 export function useVisibilityConnector(pageId: string, adopt: (report: VisibilityReport) => void): VisibilityConnector {
   const [state, setState] = useState<ConnectorState>("idle");
   const [failed, setFailed] = useState(false);
+  const [pickedUpAt, setPickedUpAt] = useState<string | null>(null);
+  const [hintDue, setHintDue] = useState(false);
+  // When the check now waiting was asked for (the database's clock once a poll brings it).
+  const [askedAt, setAskedAt] = useState<string | null>(null);
   const adoptRef = useRef(adopt);
   useEffect(() => { adoptRef.current = adopt; }, [adopt]);
 
-  /** Read the stored check and take over its answer if this browser has not yet. */
+  /** Read the stored check, note whether Claude has it, and take over its answer if this browser has not yet. */
   const sync = useCallback(async (isCurrent: () => boolean): Promise<StoredCheck | null> => {
     const check = await fetchVisibilityCheck(pageId);
     if (!isCurrent() || !check) return null;
+    if (check.waiting) {
+      setPickedUpAt(check.pickedUpAt);
+      setAskedAt(check.requestedAt);
+    }
     if (check.report && check.answeredAt && !check.waiting && check.answeredAt !== loadAdoptedAnswer(pageId)) {
       storeAdoptedAnswer(pageId, check.answeredAt);
       adoptRef.current(check.report);
@@ -66,6 +85,17 @@ export function useVisibilityConnector(pageId: string, adopt: (report: Visibilit
     };
   }, [state, sync]);
 
+  // The hint falls due `ASK_HINT_MS` after the check was asked for; it only shows while Claude still has not picked it up.
+  useEffect(() => {
+    if (askedAt === null) return;
+    const left = Math.max(0, Date.parse(askedAt) + ASK_HINT_MS - Date.now());
+    const timer = setTimeout(() => { setHintDue(true); }, left);
+    return () => {
+      clearTimeout(timer);
+      setHintDue(false);
+    };
+  }, [askedAt]);
+
   const mounted = useRef(true);
   useEffect(() => {
     mounted.current = true;
@@ -77,7 +107,12 @@ export function useVisibilityConnector(pageId: string, adopt: (report: Visibilit
     setState("sending");
     try {
       await requestVisibilityCheck(pageId, site, prompt, requestId);
-      if (mounted.current) setState("waiting");
+      if (mounted.current) {
+        setPickedUpAt(null);
+        // This browser's clock until the next poll brings the database's.
+        setAskedAt(new Date().toISOString());
+        setState("waiting");
+      }
     } catch {
       if (mounted.current) {
         setFailed(true);
@@ -88,5 +123,13 @@ export function useVisibilityConnector(pageId: string, adopt: (report: Visibilit
 
   const stop = useCallback(() => { setState("idle"); }, []);
 
-  return { state, failed, send, stop };
+  const waiting = state === "waiting";
+  return {
+    state,
+    failed,
+    pickedUpAt: waiting ? pickedUpAt : null,
+    notAskedYet: waiting && pickedUpAt === null && hintDue,
+    send,
+    stop,
+  };
 }
