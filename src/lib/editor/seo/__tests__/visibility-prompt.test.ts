@@ -76,6 +76,10 @@ describe("buildVisibilityPrompt", () => {
     // Short URLs keep a full answer small; a failed call is left out, not reported as an empty list.
     expect(prompt).toContain("Copy each URL without its query string (from `?`) and fragment (from `#`)");
     expect(prompt).toContain("If a call fails, leave that search's part out");
+    // A bounded answer: every URL cut at 200 characters.
+    expect(prompt).toContain("cut any URL longer than 200 characters at 200");
+    // An AI Overview whose sources have not loaded is left out, not counted as not citing the site.
+    expect(prompt).toContain("If it is there but its references are not loaded (for example it is marked asynchronous), leave `ai_overview` out for that search.");
   });
 
   it("asks Google from the country when the site has no city, without a location look-up", () => {
