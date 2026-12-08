@@ -6,10 +6,14 @@
   "path": "src/lib/editor/seo/visibility-queries.ts",
   "purpose": "Choose the paid searches of the visibility check (the business by name, then keywords, each with the town), parse the owner's edited list, and estimate the Seltz cost.",
   "confidence": "verified",
-  "reviewed_hash": "4c456bd591b7",
+  "reviewed_hash": "2f78c581b5c9",
   "symbols": {
+    "defaultCountry": {
+      "purpose": "Country code a site's searches default to, from its language (es/ca → ES, en → GB, …); ES otherwise.",
+      "confidence": "verified"
+    },
     "estimateCost": {
-      "purpose": "Return searches (one per query plus the index check), page reads and USD for a number of queries.",
+      "purpose": "Seltz credit (one search per line + index search + page read) and DataForSEO credit (Google 20 results + ChatGPT per line).",
       "confidence": "verified"
     },
     "overlongQueryLines": {
@@ -35,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/seo/visibility-queries.ts" language="ts" blast_radius="medium" current_hash="4c456bd591b7" review_status="verified">
+<file_context path="src/lib/editor/seo/visibility-queries.ts" language="ts" blast_radius="medium" current_hash="2f78c581b5c9" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -44,13 +48,14 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
+- [fn] defaultCountry (exported) — Country code a site's searches default to, from its language (es/ca → ES, en → GB, …); ES otherwise. [verified]
 - [fn] queryKind (exported) — Classify a search as brand (it contains the business name, ignoring case and accents) or keyword. [verified]
 - [fn] withPlace — Append the town to a phrase unless the phrase already contains it. [verified]
 - [fn] unique — Drop empty and repeated queries, comparing folded (case- and accent-free) text. [verified]
 - [fn] suggestQueries (exported) — The default list: the business by name, then the focus keyword and the keywords. [docstring]
 - [fn] overlongQueryLines (exported) — 1-based numbers of search lines longer than MAX_QUERY_LENGTH, which the panel reports and refuses to send. [verified]
 - [fn] parseQueryLines (exported) — One search per line; blank lines and repeats are dropped and the list is capped. [docstring]
-- [fn] estimateCost (exported) — Return searches (one per query plus the index check), page reads and USD for a number of queries. [verified]
+- [fn] estimateCost (exported) — Seltz credit (one search per line + index search + page read) and DataForSEO credit (Google 20 results + ChatGPT per line). [verified]
 <!-- AUTO:END owns -->
 </owns>
 

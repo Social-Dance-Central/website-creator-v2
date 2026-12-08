@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/seo/VisibilityCheckPanel.tsx",
   "purpose": "Render Analytics → Search & AI visibility: the editor's findings, the search list and its cost, Send to Claude (connector) or copy/paste, the computed result, and applicable proposed changes. Loaded as its own chunk by SEOPanel.",
   "confidence": "verified",
-  "reviewed_hash": "80c921bcd7b1",
+  "reviewed_hash": "a4b6013182f8",
   "symbols": {
     "ChangeRow": {
       "purpose": "One proposed change: current text struck through, proposed text, reason, and Apply / Applied / by-hand state.",
@@ -29,7 +29,7 @@
       "confidence": "verified"
     },
     "VisibilityCheckPanel": {
-      "purpose": "The group body: owns the stored answer (useVisibilityReport), the edited search list and the pasted answer, sends the check through useVisibilityConnector and adopts its answer, reports the answer's date to the tab through onChecked for the group's summary; applying a change calls updatePage or updateSection. Offers Send to Claude (and the connector address note) only once isConnectorAvailable says the editor serves the connector; otherwise copy and paste only. Each Send generates a check id written into the prompt and stored with the check; a search line over MAX_QUERY_LENGTH shows an error and disables Copy and Send. While waiting it shows either 'Now ask Claude to run it' (the sentence, an 'Open in the Claude app' deep link claude://claude.ai/new?q=… with a claude.ai browser fallback link, both copying the sentence, Copy the sentence, and after ASK_HINT_MS a connector hint) or 'Claude is running the check' once the check was picked up.",
+      "purpose": "The group body: owns the stored answer (useVisibilityReport), the edited search list and the pasted answer, sends the check through useVisibilityConnector and adopts its answer, reports the answer's date to the tab through onChecked for the group's summary; applying a change calls updatePage or updateSection. Offers Send to Claude (and the connector address note) only once isConnectorAvailable says the editor serves the connector; otherwise copy and paste only. Each Send generates a check id written into the prompt and stored with the check; a search line over MAX_QUERY_LENGTH shows an error and disables Copy and Send. While waiting it shows either 'Now ask Claude to run it' (the sentence, an 'Open in the Claude app' deep link claude://claude.ai/new?q=… with a claude.ai browser fallback link, both copying the sentence, Copy the sentence, and after ASK_HINT_MS a connector hint) or 'Claude is running the check' once the check was picked up. A 'Country for the searches' select (default from the site language, kept per page) feeds the prompt; the cost note adds DataForSEO's estimate; results show per search Google's position and AI Overview / ChatGPT / Claude citations next to Seltz, and the score's Google and AI parts.",
       "confidence": "verified"
     },
     "VisibilityResult": {
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/seo/VisibilityCheckPanel.tsx" language="tsx" blast_radius="medium" current_hash="80c921bcd7b1" review_status="verified">
+<file_context path="src/components/editor/panels/seo/VisibilityCheckPanel.tsx" language="tsx" blast_radius="medium" current_hash="a4b6013182f8" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -59,7 +59,7 @@
 - [fn] changeTitle — Title of a change row: the field label, the section's heading/subtitle, the manual step, or the raw target when invalid. [verified]
 - [fn] ChangeRow — One proposed change: current text struck through, proposed text, reason, and Apply / Applied / by-hand state. [verified]
 - [fn] VisibilityResult — The result block: score with parts, notices (no page in the index, home page could not be loaded, blocked crawlers), per-search rank, competing hosts, missing facts and the change list. [verified]
-- [fn] VisibilityCheckPanel (exported) — The group body: owns the stored answer (useVisibilityReport), the edited search list and the pasted answer, sends the check through useVisibilityConnector and adopts its answer, reports the answer's date to the tab through onChecked for the group's summary; applying a change calls updatePage or updateSection. Offers Send to Claude (and the connector address note) only once isConnectorAvailable says the editor serves the connector; otherwise copy and paste only. Each Send generates a check id written into the prompt and stored with the check; a search line over MAX_QUERY_LENGTH shows an error and disables Copy and Send. While waiting it shows either 'Now ask Claude to run it' (the sentence, an 'Open in the Claude app' deep link claude://claude.ai/new?q=… with a claude.ai browser fallback link, both copying the sentence, Copy the sentence, and after ASK_HINT_MS a connector hint) or 'Claude is running the check' once the check was picked up. [verified]
+- [fn] VisibilityCheckPanel (exported) — The group body: owns the stored answer (useVisibilityReport), the edited search list and the pasted answer, sends the check through useVisibilityConnector and adopts its answer, reports the answer's date to the tab through onChecked for the group's summary; applying a change calls updatePage or updateSection. Offers Send to Claude (and the connector address note) only once isConnectorAvailable says the editor serves the connector; otherwise copy and paste only. Each Send generates a check id written into the prompt and stored with the check; a search line over MAX_QUERY_LENGTH shows an error and disables Copy and Send. While waiting it shows either 'Now ask Claude to run it' (the sentence, an 'Open in the Claude app' deep link claude://claude.ai/new?q=… with a claude.ai browser fallback link, both copying the sentence, Copy the sentence, and after ASK_HINT_MS a connector hint) or 'Claude is running the check' once the check was picked up. A 'Country for the searches' select (default from the site language, kept per page) feeds the prompt; the cost note adds DataForSEO's estimate; results show per search Google's position and AI Overview / ChatGPT / Claude citations next to Seltz, and the score's Google and AI parts. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -75,6 +75,11 @@
 - -> src/components/editor/shared/PanelNote.tsx::panelNoteClass (calls, medium)
 - -> src/components/ui/button.tsx (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
+- -> src/components/ui/select.tsx::Select (calls, medium)
+- -> src/components/ui/select.tsx::SelectContent (calls, medium)
+- -> src/components/ui/select.tsx::SelectItem (calls, medium)
+- -> src/components/ui/select.tsx::SelectTrigger (calls, medium)
+- -> src/components/ui/select.tsx::SelectValue (calls, medium)
 - -> src/components/ui/textarea.tsx::Textarea (calls, medium)
 - -> src/hooks/editor/use-visibility-connector.ts (calls, medium)
 - -> src/hooks/editor/use-visibility-connector.ts::useVisibilityConnector (calls, medium)
@@ -87,25 +92,20 @@
 - -> src/lib/editor/seo/visibility-connector.ts::isConnectorAvailable (calls, medium)
 - -> src/lib/editor/seo/visibility-prompt.ts::buildVisibilityPrompt (calls, medium)
 - -> src/lib/editor/seo/visibility-prompt.ts::canBuildPrompt (calls, medium)
+- -> src/lib/editor/seo/visibility-queries.ts::defaultCountry (calls, medium)
 - -> src/lib/editor/seo/visibility-queries.ts::estimateCost (calls, medium)
 - -> src/lib/editor/seo/visibility-queries.ts::overlongQueryLines (calls, medium)
 - -> src/lib/editor/seo/visibility-queries.ts::parseQueryLines (calls, medium)
 - -> src/lib/editor/seo/visibility-queries.ts::suggestQueries (calls, medium)
 - -> src/lib/editor/seo/visibility-report.ts::evaluateReport (calls, medium)
 - -> src/lib/editor/seo/visibility-report.ts::parseVisibilityReport (calls, medium)
+- -> src/lib/editor/seo/visibility-storage.ts::loadStoredCountry (calls, medium)
 - -> src/lib/editor/seo/visibility-storage.ts::loadStoredQueries (calls, medium)
+- -> src/lib/editor/seo/visibility-storage.ts::storeCountry (calls, medium)
 - -> src/lib/editor/seo/visibility-storage.ts::storeQueries (calls, medium)
 - -> src/lib/utils.ts::cn (calls, medium)
 - -> src/components/editor/panels/seo/SEOChecklist.tsx (imports, medium)
-- -> src/components/editor/panels/seo/SEOScore.tsx (imports, medium)
-- -> src/components/editor/shared/FieldRow.tsx (imports, medium)
-- -> src/components/editor/shared/PanelCallout.tsx (imports, medium)
-- -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
-- -> src/components/editor/shared/PanelNote.tsx (imports, medium)
-- -> src/components/ui/button.tsx (imports, medium)
-- -> src/components/ui/textarea.tsx (imports, medium)
-- -> src/hooks/editor/use-visibility-connector.ts (imports, medium)
-- …and 12 more — query the graph parts for the full list
+- …and 21 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 

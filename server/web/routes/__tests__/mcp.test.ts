@@ -193,7 +193,7 @@ describe("the connector's tools", () => {
     const properties = (submit?.inputSchema as { properties: Record<string, { properties?: Record<string, unknown> }> }).properties;
     expect(Object.keys(properties)).toEqual(["page_id", "check_id", "report"]);
     expect(Object.keys(properties.report?.properties ?? {})).toEqual(
-      ["schema", "site", "checked_at", "index", "queries", "agent_view", "crawlers", "changes", "summary"],
+      ["schema", "site", "checked_at", "google_location", "index", "queries", "agent_view", "crawlers", "changes", "summary"],
     );
     expect(tools.find((tool) => tool.name === "list_pages")?.annotations?.readOnlyHint).toBe(true);
     // Handing out a check stamps it as picked up, so the tool is not read-only (and changes nothing on the website).

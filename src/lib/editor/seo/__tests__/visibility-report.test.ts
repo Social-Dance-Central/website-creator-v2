@@ -50,6 +50,10 @@ describe("rankFraction", () => {
     ownRank,
     ownUrl: null,
     mentions: mentionRanks.map((rank) => ({ rank, url: "https://x.example/", host: "x.example" })),
+    google: null,
+    aiOverview: null,
+    chatGpt: null,
+    claude: null,
   });
 
   it("falls with the site's position", () => {
@@ -100,14 +104,18 @@ describe("evaluateReport", () => {
   it("scores each part with fixed rules", () => {
     expect(outcome.indexedPages).toBe(2);
     expect(outcome.parts).toEqual({
-      index: { points: 10, max: 20 },
-      brand: { points: 20, max: 20 },
-      // (0.25 for a mention + 0 for nothing) / 2 searches × 50
-      keywords: { points: 6, max: 50 },
+      index: { points: 5, max: 10 },
+      brand: { points: 10, max: 10 },
+      // (0.25 for a mention + 0 for nothing) / 2 searches × 20
+      keywords: { points: 3, max: 20 },
       // 4 for 180 words + 2 for two missing facts
       reading: { points: 6, max: 10 },
+      // No Google or AI answers in this answer: left out, not zero.
+      google: { points: 0, max: 0 },
+      ai: { points: 0, max: 0 },
     });
-    expect(outcome.score).toBe(42);
+    // 24 of the 50 points that could be graded
+    expect(outcome.score).toBe(48);
   });
 
   it("leaves out the parts the answer could not be graded on", () => {
@@ -116,8 +124,8 @@ describe("evaluateReport", () => {
     const partial = evaluateReport(report, site);
     expect(partial.parts.brand).toEqual({ points: 0, max: 0 });
     expect(partial.parts.reading).toEqual({ points: 0, max: 0 });
-    // 10 + 6 out of 20 + 50
-    expect(partial.score).toBe(23);
+    // 5 + 3 out of 10 + 20
+    expect(partial.score).toBe(27);
   });
 
   it("gives nothing for the page read when the fetch failed", () => {
@@ -163,6 +171,61 @@ describe("evaluateReport", () => {
     expect(evaluateReport(makeReport({ site: "https://escuelas.example/ritmo/" }), underPath).siteMatches).toBe(true);
     expect(evaluateReport(makeReport({ site: "https://escuelas.example/otra" }), underPath).siteMatches).toBe(false);
     expect(evaluateReport(makeReport({ site: "https://escuelas.example" }), underPath).siteMatches).toBe(false);
+  });
+
+  it("grades Google's ranking and how many AI answers cite the site, when the answer carries them", () => {
+    const report = makeReport();
+    // Only the Seltz parts: Google and AI are left out, not counted as zero.
+    const seltzOnly = evaluateReport(report, site);
+    expect(seltzOnly.parts.google).toEqual({ points: 0, max: 0 });
+    expect(seltzOnly.parts.ai).toEqual({ points: 0, max: 0 });
+    expect(seltzOnly.queries[0]).toMatchObject({ google: null, aiOverview: null, chatGpt: null, claude: null });
+
+    const withGoogle = makeReport({
+      google_location: "Valencia,Valencian Community,Spain",
+      queries: [
+        {
+          query: "clases de salsa Valencia",
+          results: [],
+          about_us: [],
+          google: {
+            results: ["https://otraescuela.example/", "https://bailes.example/", `${SITE}/clases`],
+            ai_overview: { shown: true, cited: ["https://otraescuela.example/", `${SITE}/`] },
+          },
+          chat_gpt: { answered: true, cited: ["https://bailes.example/"] },
+          claude: { answered: true, cited: [`https://${DOMAIN}/precios`] },
+        },
+        {
+          query: "clases de bachata Valencia",
+          results: [],
+          about_us: [],
+          google: { results: ["https://bailes.example/"], ai_overview: { shown: false, cited: [] } },
+          chat_gpt: { answered: false, cited: [] },
+          claude: { answered: true, cited: [] },
+        },
+      ],
+    });
+    const outcome = evaluateReport(withGoogle, site);
+    expect(outcome.queries[0]).toMatchObject({
+      google: { checked: 3, ownRank: 3 },
+      aiOverview: { answered: true, citesUs: true },
+      chatGpt: { answered: true, citesUs: false },
+      claude: { answered: true, citesUs: true },
+    });
+    expect(outcome.queries[1]).toMatchObject({
+      google: { checked: 1, ownRank: null },
+      aiOverview: { answered: false, citesUs: false },
+      chatGpt: { answered: false, citesUs: false },
+    });
+    // Google: (1 for position 3 + 0) / 2 of 25. AI: 2 of the 4 answers given cite the site, of 25.
+    expect(outcome.parts.google).toEqual({ points: 13, max: 25 });
+    expect(outcome.parts.ai).toEqual({ points: 13, max: 25 });
+    // Who people see instead now includes Google's first page.
+    expect(outcome.competitors.map((competitor) => competitor.host)).toEqual(expect.arrayContaining(["bailes.example", "otraescuela.example"]));
+  });
+
+  it("reads an answer with no Google or AI parts, as stored before they existed", () => {
+    expect(parseVisibilityReport(asAnswer(makeReport())).ok).toBe(true);
   });
 
   it("does not count a sibling site under the same host as this one", () => {

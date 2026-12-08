@@ -29,6 +29,27 @@ const SUGGESTED_KEYWORD_QUERIES = 5;
  */
 export const SELTZ_PRICE_USD = { search: 0.005, pageRead: 0.01 } as const;
 
+/**
+ * DataForSEO's live prices (dataforseo.com/pricing, read 2026-12-08): a Google result page of 10
+ * is $0.002 (the check reads 20 results, two pages), a ChatGPT answer $0.004.
+ */
+/** Countries the searches can be made from (ISO 3166-1 alpha-2), the editor's customers first. */
+export const SEARCH_COUNTRIES = [
+  "ES", "GB", "IE", "US", "FR", "PT", "IT", "DE", "NL", "BE", "CH", "AT", "DK", "SE", "NO", "PL",
+  "MX", "AR", "CO", "CL", "PE", "CA", "AU",
+] as const;
+
+const COUNTRY_OF_LANGUAGE: Record<string, string> = {
+  es: "ES", ca: "ES", eu: "ES", gl: "ES", en: "GB", fr: "FR", pt: "PT", it: "IT", de: "DE", nl: "NL", da: "DK", sv: "SE", nb: "NO", pl: "PL",
+};
+
+/** The country a site's searches default to, from its language; Spain when the language says nothing. */
+export function defaultCountry(language: string): string {
+  return COUNTRY_OF_LANGUAGE[language.toLowerCase().split("-")[0] ?? ""] ?? "ES";
+}
+
+export const DATAFORSEO_PRICE_USD = { googleTwentyResults: 0.004, chatGpt: 0.004 } as const;
+
 export function queryKind(query: string, name: string): QueryKind {
   const brand = foldText(name);
   return brand !== "" && foldText(query).includes(brand) ? "brand" : "keyword";
@@ -80,7 +101,10 @@ export interface CheckCost {
   /** One search per query, plus one to see whether the site is in the index at all. */
   searches: number;
   pageReads: number;
+  /** Seltz credit. */
   usd: number;
+  /** DataForSEO credit: Google and ChatGPT for each search. */
+  dataForSeoUsd: number;
 }
 
 export function estimateCost(queryCount: number): CheckCost {
@@ -90,5 +114,6 @@ export function estimateCost(queryCount: number): CheckCost {
     searches,
     pageReads,
     usd: searches * SELTZ_PRICE_USD.search + pageReads * SELTZ_PRICE_USD.pageRead,
+    dataForSeoUsd: queryCount * (DATAFORSEO_PRICE_USD.googleTwentyResults + DATAFORSEO_PRICE_USD.chatGpt),
   };
 }

@@ -4,12 +4,16 @@
 ```json
 {
   "path": "src/lib/editor/seo/visibility-storage.ts",
-  "purpose": "Keep the last visibility answer, the owner's edited search list and the last connector answer taken over, per page, in localStorage (never in the page document); a stored answer is re-validated on every read. The answer's key comes from visibility-summary.ts.",
+  "purpose": "Keep the last visibility answer, the owner's edited search list and chosen country and the last connector answer taken over, per page, in localStorage (never in the page document); a stored answer is re-validated on every read. The answer's key comes from visibility-summary.ts.",
   "confidence": "verified",
-  "reviewed_hash": "76df330d7493",
+  "reviewed_hash": "ecb9268e43ca",
   "symbols": {
     "adoptedKey": {
       "purpose": "localStorage key of the last connector answer this browser took over.",
+      "confidence": "verified"
+    },
+    "countryKey": {
+      "purpose": "localStorage key of the country chosen for a page's searches.",
       "confidence": "verified"
     },
     "loadStoredReport": {
@@ -23,6 +27,10 @@
     "storeAdoptedAnswer": {
       "purpose": "Remember the answered_at of the connector answer just taken over.",
       "confidence": "verified"
+    },
+    "storeCountry": {
+      "purpose": "Remember the country chosen for a page's searches.",
+      "confidence": "verified"
     }
   },
   "edges_extra": [],
@@ -31,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/seo/visibility-storage.ts" language="ts" blast_radius="medium" current_hash="76df330d7493" review_status="verified">
+<file_context path="src/lib/editor/seo/visibility-storage.ts" language="ts" blast_radius="medium" current_hash="ecb9268e43ca" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -42,6 +50,9 @@
 <!-- AUTO:BEGIN owns -->
 - [fn] queriesKey — localStorage key of a page's edited search list. [verified]
 - [fn] adoptedKey — localStorage key of the last connector answer this browser took over. [verified]
+- [fn] countryKey — localStorage key of the country chosen for a page's searches. [verified]
+- [fn] loadStoredCountry (exported) — The country chosen for this page's searches, or null while the default (from the language) applies. [docstring]
+- [fn] storeCountry (exported) — Remember the country chosen for a page's searches. [verified]
 - [fn] loadStoredReport (exported) — Read and validate a page's stored answer; null when absent or no longer valid. [verified]
 - [fn] storeReport (exported) — Stores the answer, or removes it when `report` is null. [docstring]
 - [fn] loadStoredQueries (exported) — The owner's own list of searches, or null while they have not changed the suggested one. [docstring]

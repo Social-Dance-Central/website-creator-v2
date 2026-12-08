@@ -94,6 +94,20 @@ export interface QueryOutcome {
   ownUrl: string | null;
   /** Results on other sites that are about this business. */
   mentions: { rank: number; url: string; host: string }[];
+  /** Google for the site's place; null when the answer has no Google results for this search. */
+  google: { checked: number; ownRank: number | null } | null;
+  /** Google's AI Overview: whether one was shown and whether it cites the site; null when not reported. */
+  aiOverview: AiCitation | null;
+  /** ChatGPT's answer; null when not reported. */
+  chatGpt: AiCitation | null;
+  /** Claude's own answer; null when not reported. */
+  claude: AiCitation | null;
+}
+
+/** One AI answer to a search: whether there was one (an AI Overview may not be shown) and whether it cites the site. */
+export interface AiCitation {
+  answered: boolean;
+  citesUs: boolean;
 }
 
 export interface Competitor {
@@ -118,7 +132,7 @@ export interface VisibilityOutcome {
   competitors: Competitor[];
   /** 0-100 across the parts that could be graded. */
   score: number;
-  parts: { index: ScorePart; brand: ScorePart; keywords: ScorePart; reading: ScorePart };
+  parts: { index: ScorePart; brand: ScorePart; keywords: ScorePart; reading: ScorePart; google: ScorePart; ai: ScorePart };
   blockedAnswerBots: string[];
   blockedOtherBots: string[];
 }
@@ -126,7 +140,14 @@ export interface VisibilityOutcome {
 const TOP_RANK = 3;
 const FIRST_PAGE = 10;
 const COMPETITORS_SHOWN = 5;
-const MAX_POINTS = { index: 20, brand: 20, keywords: 50, reading: 10 } as const;
+/**
+ * Half the score is what AI agents find (Seltz: index, name, keywords, readable page), half is
+ * Google's ranking and whether AI answers (Google's AI Overview, ChatGPT, Claude) cite the site.
+ * A part the answer carries no data for is left out, and the score is scaled to what was graded.
+ */
+const MAX_POINTS = { index: 10, brand: 10, keywords: 20, reading: 10, google: 25, ai: 25 } as const;
+/** Google results counted as the first two pages. */
+const SECOND_PAGE = 20;
 
 /** The site a result must belong to: its domain and its path ("" at the root). */
 interface OwnSite {
@@ -145,8 +166,16 @@ function isOwn(url: string, own: OwnSite): boolean {
   return path === own.path || path.startsWith(`${own.path}/`);
 }
 
+function citation(answer: { answered: boolean; cited: string[] } | undefined, own: OwnSite): AiCitation | null {
+  if (!answer) return null;
+  return { answered: answer.answered, citesUs: answer.answered && answer.cited.some((url) => isOwn(url, own)) };
+}
+
 function queryOutcome(entry: VisibilityReport["queries"][number], own: OwnSite, name: string): QueryOutcome {
   const ownIndex = entry.results.findIndex((url) => isOwn(url, own));
+  const google = entry.google;
+  const googleIndex = google ? google.results.findIndex((url) => isOwn(url, own)) : -1;
+  const overview = google?.ai_overview;
   const mentions = [...new Set(entry.about_us)]
     .sort((a, b) => a - b)
     .flatMap((rank) => {
@@ -160,6 +189,10 @@ function queryOutcome(entry: VisibilityReport["queries"][number], own: OwnSite, 
     ownRank: ownIndex >= 0 ? ownIndex + 1 : null,
     ownUrl: ownIndex >= 0 ? (entry.results[ownIndex] ?? null) : null,
     mentions,
+    google: google ? { checked: google.results.length, ownRank: googleIndex >= 0 ? googleIndex + 1 : null } : null,
+    aiOverview: overview ? citation({ answered: overview.shown, cited: overview.cited }, own) : null,
+    chatGpt: citation(entry.chat_gpt, own),
+    claude: citation(entry.claude, own),
   };
 }
 
@@ -176,9 +209,12 @@ export function rankFraction(outcome: QueryOutcome): number {
 
 function competitorsOf(report: VisibilityReport, own: OwnSite, name: string): Competitor[] {
   const byHost = new Map<string, Competitor>();
-  for (const entry of report.queries) {
-    if (queryKind(entry.query, name) !== "keyword") continue;
-    entry.results.slice(0, FIRST_PAGE).forEach((url, index) => {
+  // The first page of every keyword search, in Seltz and in Google: who people see instead.
+  const pages = report.queries
+    .filter((entry) => queryKind(entry.query, name) === "keyword")
+    .flatMap((entry) => [entry.results, entry.google?.results ?? []]);
+  for (const results of pages) {
+    results.slice(0, FIRST_PAGE).forEach((url, index) => {
       const host = hostOf(url);
       if (!host || isOwn(url, own)) return;
       const known = byHost.get(host);
@@ -204,6 +240,26 @@ function readingPart(view: VisibilityReport["agent_view"]): ScorePart {
   return { points: forText + forFacts, max: MAX_POINTS.reading };
 }
 
+/** Google: how high the site ranks for each search Google was asked, averaged (top 3, first page, second page). */
+function googlePart(queries: QueryOutcome[]): ScorePart {
+  const asked = queries.flatMap((query) => (query.google ? [query.google] : []));
+  if (asked.length === 0) return { points: 0, max: 0 };
+  const fraction = (rank: number | null) =>
+    rank === null ? 0 : rank <= TOP_RANK ? 1 : rank <= FIRST_PAGE ? 0.7 : rank <= SECOND_PAGE ? 0.4 : 0.1;
+  const average = asked.reduce((sum, google) => sum + fraction(google.ownRank), 0) / asked.length;
+  return { points: Math.round(average * MAX_POINTS.google), max: MAX_POINTS.google };
+}
+
+/** AI answers: the share of answers given (AI Overviews shown, ChatGPT, Claude) that cite the site. */
+function aiPart(queries: QueryOutcome[]): ScorePart {
+  const reported = queries.flatMap((query) => [query.aiOverview, query.chatGpt, query.claude]).filter((answer) => answer !== null);
+  if (reported.length === 0) return { points: 0, max: 0 };
+  const answered = reported.filter((answer) => answer.answered);
+  if (answered.length === 0) return { points: 0, max: MAX_POINTS.ai };
+  const citing = answered.filter((answer) => answer.citesUs).length;
+  return { points: Math.round((citing / answered.length) * MAX_POINTS.ai), max: MAX_POINTS.ai };
+}
+
 /** Everything the panel shows, derived from the transcribed answer with fixed rules. */
 /**
  * @param site the page's own site: `baseUrl` (its address, path included), `domain` (its host
@@ -219,7 +275,7 @@ export function evaluateReport(report: VisibilityReport, site: { baseUrl: string
   const indexedPages = new Set(report.index.results.filter((url) => isOwn(url, own))).size;
 
   const parts = {
-    index: { points: indexedPages >= 3 ? 20 : indexedPages >= 1 ? 10 : 0, max: MAX_POINTS.index },
+    index: { points: indexedPages >= 3 ? MAX_POINTS.index : indexedPages >= 1 ? MAX_POINTS.index / 2 : 0, max: MAX_POINTS.index },
     brand: {
       points: Math.round(Math.max(0, ...brandQueries.map(rankFraction)) * MAX_POINTS.brand),
       max: brandQueries.length > 0 ? MAX_POINTS.brand : 0,
@@ -235,6 +291,8 @@ export function evaluateReport(report: VisibilityReport, site: { baseUrl: string
       max: keywordQueries.length > 0 ? MAX_POINTS.keywords : 0,
     },
     reading: readingPart(report.agent_view),
+    google: googlePart(queries),
+    ai: aiPart(queries),
   };
   const graded = Object.values(parts);
   const max = graded.reduce((sum, part) => sum + part.max, 0);

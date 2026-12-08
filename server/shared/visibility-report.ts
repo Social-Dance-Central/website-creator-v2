@@ -6,7 +6,10 @@
  * disagree about what a valid answer is. The assistant only transcribes what its searches returned
  * (result URLs in rank order, which of them are about the business, what it could read on the home
  * page, which crawlers robots.txt blocks) and proposes changes; ranks and the score are computed by
- * the editor from this data. Depends on zod only: browser-safe, allow-listed for the editor in
+ * the editor from this data. Per search, `results` are Seltz's (the index AI agents search); the
+ * optional `google`, `chat_gpt` and `claude` parts add Google's ranking and Google's AI Overview
+ * (DataForSEO), ChatGPT's answer (DataForSEO) and Claude's own web search. They are optional, so
+ * an answer without them (an older one, or one where those tools were not available) still reads. Depends on zod only: browser-safe, allow-listed for the editor in
  * `eslint.config.js` (`EDITOR_SHARED_MODULES`), not shipped in exported sites.
  */
 import { z } from "zod";
@@ -18,11 +21,21 @@ export const MAX_QUERY_LENGTH = 300;
 
 const urlList = z.array(z.string().min(1).max(2048)).max(60);
 
+/** The sources an AI assistant cited in its answer to one search. */
+const aiAnswer = z.object({
+  /** False when the assistant gave no answer (the tool failed or was not available). */
+  answered: z.boolean(),
+  /** URLs of the sources cited in the answer, in the order given. */
+  cited: urlList.default([]),
+});
+
 export const visibilityReportSchema = z.object({
   schema: z.literal(REPORT_SCHEMA_ID),
   /** The site the check was run for; must be the page's own site. */
   site: z.string().min(1).max(2048),
   checked_at: z.string().min(1).max(40),
+  /** The place Google was searched from, as DataForSEO names it (e.g. "Madrid,Community of Madrid,Spain"). */
+  google_location: z.string().max(200).optional(),
   /** A search limited to the site's own domain: what the index holds of it. */
   index: z.object({
     results: urlList,
@@ -36,6 +49,17 @@ export const visibilityReportSchema = z.object({
         results: urlList,
         /** 1-based ranks of results on OTHER sites that are about this business. */
         about_us: z.array(z.number().int().positive()).max(60).default([]),
+        /** Google for the site's place (DataForSEO): organic result URLs in rank order, and its AI Overview. */
+        google: z
+          .object({
+            results: urlList,
+            ai_overview: z.object({ shown: z.boolean(), cited: urlList.default([]) }).optional(),
+          })
+          .optional(),
+        /** ChatGPT answering the search with web search on (DataForSEO). */
+        chat_gpt: aiAnswer.optional(),
+        /** Claude answering the search with its own web search. */
+        claude: aiAnswer.optional(),
       }),
     )
     .max(20),
