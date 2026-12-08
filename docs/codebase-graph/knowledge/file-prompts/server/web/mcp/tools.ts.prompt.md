@@ -6,7 +6,7 @@
   "path": "server/web/mcp/tools.ts",
   "purpose": "Register the connector's tools (list_pages, get_visibility_check, submit_visibility_report), each acting through a user-scoped Supabase client so row-level security is the authorization; a check's prompt is handed only to the person who prepared it.",
   "confidence": "verified",
-  "reviewed_hash": "e13b8ee5eb79",
+  "reviewed_hash": "76bb868f82df",
   "symbols": {
     "asAddress": {
       "purpose": "Turn what a person typed into a full URL (prepend https:// when there is no scheme).",
@@ -17,7 +17,7 @@
       "confidence": "verified"
     },
     "checkOfSite": {
-      "purpose": "Page given as an address: the caller's check for that site (exact site, or the longest site above a sub-page); a bare host with several sites returns the list; the same neutral answer for an unknown site and a site without a check.",
+      "purpose": "Page given as an address: a bare host (no slash) covers every site under it and lists full addresses when there are several; a full address (root included) names the exact site or the longest site above a sub-page; the same neutral answer for an unknown site and a site without a check.",
       "confidence": "verified"
     },
     "fail": {
@@ -55,7 +55,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/mcp/tools.ts" language="ts" blast_radius="medium" current_hash="e13b8ee5eb79" review_status="verified">
+<file_context path="server/web/mcp/tools.ts" language="ts" blast_radius="medium" current_hash="76bb868f82df" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -75,7 +75,7 @@
 - [fn] asAddress — Turn what a person typed into a full URL (prepend https:// when there is no scheme). [verified]
 - [fn] checkAnswer — A check's prompt while it waits, otherwise the 'already answered on …' message (never the prompt). [verified]
 - [fn] waitingCheck — No page named: return the caller's one waiting check, list the sites when several wait, or say how to prepare one. [verified]
-- [fn] checkOfSite — Page given as an address: the caller's check for that site (exact site, or the longest site above a sub-page); a bare host with several sites returns the list; the same neutral answer for an unknown site and a site without a check. [verified]
+- [fn] checkOfSite — Page given as an address: a bare host (no slash) covers every site under it and lists full addresses when there are several; a full address (root included) names the exact site or the longest site above a sub-page; the same neutral answer for an unknown site and a site without a check. [verified]
 - [fn] registerConnectorTools (exported) — Register the three tools on a per-request McpServer for one signed-in person (client + userId). get_visibility_check finds the caller's own waiting check by site address (host+path; a sub-page names its site; several sites under a bare host are listed back), by id or slug, or with no argument when one waits; submit requires the check's current request_id (check_id) and the same site (siteKeyOf), refuses another person's check, and stores through answer_page_visibility_check. [verified]
 <!-- AUTO:END owns -->
 </owns>

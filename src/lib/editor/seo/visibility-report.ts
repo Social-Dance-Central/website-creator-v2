@@ -14,7 +14,7 @@ import { hostOf } from "./text-utils";
 import { queryKind, type QueryKind } from "./visibility-queries";
 
 // One schema for the editor and the Claude connector: see server/shared/visibility-report.ts.
-export { REPORT_SCHEMA_ID, visibilityReportSchema };
+export { REPORT_SCHEMA_ID, siteKeyOf, visibilityReportSchema };
 export type { ReportChange, VisibilityReport };
 
 export type ParseResult =
@@ -128,19 +128,30 @@ const FIRST_PAGE = 10;
 const COMPETITORS_SHOWN = 5;
 const MAX_POINTS = { index: 20, brand: 20, keywords: 50, reading: 10 } as const;
 
-function isOwn(url: string, domain: string): boolean {
-  if (!domain) return false;
-  const host = hostOf(url);
-  return host === domain || host.endsWith(`.${domain}`);
+/** The site a result must belong to: its domain and its path ("" at the root). */
+interface OwnSite {
+  domain: string;
+  path: string;
 }
 
-function queryOutcome(entry: VisibilityReport["queries"][number], domain: string, name: string): QueryOutcome {
-  const ownIndex = entry.results.findIndex((url) => isOwn(url, domain));
+/** A result is the site's own when its host is the domain (or a sub-domain) and it lies inside the site's path. */
+function isOwn(url: string, own: OwnSite): boolean {
+  if (!own.domain) return false;
+  const host = hostOf(url);
+  if (host !== own.domain && !host.endsWith(`.${own.domain}`)) return false;
+  if (!own.path) return true;
+  // A sibling site under the same host (example.org/other) is not this one.
+  const path = siteKeyOf(url).slice(host.length);
+  return path === own.path || path.startsWith(`${own.path}/`);
+}
+
+function queryOutcome(entry: VisibilityReport["queries"][number], own: OwnSite, name: string): QueryOutcome {
+  const ownIndex = entry.results.findIndex((url) => isOwn(url, own));
   const mentions = [...new Set(entry.about_us)]
     .sort((a, b) => a - b)
     .flatMap((rank) => {
       const url = entry.results[rank - 1];
-      return url && !isOwn(url, domain) ? [{ rank, url, host: hostOf(url) }] : [];
+      return url && !isOwn(url, own) ? [{ rank, url, host: hostOf(url) }] : [];
     });
   return {
     query: entry.query,
@@ -163,13 +174,13 @@ export function rankFraction(outcome: QueryOutcome): number {
   return outcome.mentions.some((mention) => mention.rank <= FIRST_PAGE) ? 0.25 : 0;
 }
 
-function competitorsOf(report: VisibilityReport, domain: string, name: string): Competitor[] {
+function competitorsOf(report: VisibilityReport, own: OwnSite, name: string): Competitor[] {
   const byHost = new Map<string, Competitor>();
   for (const entry of report.queries) {
     if (queryKind(entry.query, name) !== "keyword") continue;
     entry.results.slice(0, FIRST_PAGE).forEach((url, index) => {
       const host = hostOf(url);
-      if (!host || isOwn(url, domain)) return;
+      if (!host || isOwn(url, own)) return;
       const known = byHost.get(host);
       if (known) {
         known.appearances += 1;
@@ -201,10 +212,11 @@ function readingPart(view: VisibilityReport["agent_view"]): ScorePart {
 export function evaluateReport(report: VisibilityReport, site: { baseUrl: string; domain: string; name: string }): VisibilityOutcome {
   const { domain, name } = site;
   const ownSite = siteKeyOf(site.baseUrl);
-  const queries = report.queries.map((entry) => queryOutcome(entry, domain, name));
+  const own: OwnSite = { domain, path: ownSite.slice(hostOf(site.baseUrl).length) };
+  const queries = report.queries.map((entry) => queryOutcome(entry, own, name));
   const brandQueries = queries.filter((query) => query.kind === "brand");
   const keywordQueries = queries.filter((query) => query.kind === "keyword");
-  const indexedPages = new Set(report.index.results.filter((url) => isOwn(url, domain))).size;
+  const indexedPages = new Set(report.index.results.filter((url) => isOwn(url, own))).size;
 
   const parts = {
     index: { points: indexedPages >= 3 ? 20 : indexedPages >= 1 ? 10 : 0, max: MAX_POINTS.index },
@@ -236,7 +248,7 @@ export function evaluateReport(report: VisibilityReport, site: { baseUrl: string
     siteMatches: ownSite !== "" && siteKeyOf(report.site) === ownSite,
     indexedPages,
     queries,
-    competitors: competitorsOf(report, domain, name),
+    competitors: competitorsOf(report, own, name),
     score: max > 0 ? Math.round((points / max) * 100) : 0,
     parts,
     blockedAnswerBots: blocked.filter((bot) => answerBots.has(bot.toLowerCase())),

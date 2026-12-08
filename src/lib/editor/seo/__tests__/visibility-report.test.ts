@@ -165,6 +165,19 @@ describe("evaluateReport", () => {
     expect(evaluateReport(makeReport({ site: "https://escuelas.example" }), underPath).siteMatches).toBe(false);
   });
 
+  it("does not count a sibling site under the same host as this one", () => {
+    const underPath = { baseUrl: "https://escuelas.example/ritmo", domain: "escuelas.example", name: NAME };
+    const report = makeReport({
+      site: "https://escuelas.example/ritmo",
+      index: { results: ["https://escuelas.example/salsa/", "https://escuelas.example/ritmo/precios"] },
+      queries: [{ query: "clases de salsa", results: ["https://escuelas.example/salsa", "https://escuelas.example/ritmostudio", "https://escuelas.example/ritmo/"], about_us: [] }],
+    });
+    const result = evaluateReport(report, underPath);
+    expect(result.queries[0]?.ownRank).toBe(3);
+    expect(result.indexedPages).toBe(1);
+    expect(result.competitors.map((competitor) => competitor.host)).toContain("escuelas.example");
+  });
+
   it("does not take a look-alike domain for the site", () => {
     const report = makeReport();
     report.queries = [{ query: "clases de salsa", results: [`https://fake${DOMAIN}/`, `https://blog.${DOMAIN}/post`], about_us: [] }];

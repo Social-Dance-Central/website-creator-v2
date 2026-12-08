@@ -6,7 +6,7 @@
   "path": "src/lib/editor/seo/visibility-report.ts",
   "purpose": "Parse a pasted visibility answer with the shared sdc-visibility/1 schema and derive ranks, third-party mentions, competing hosts, blocked crawlers and the 0-100 score with fixed rules.",
   "confidence": "verified",
-  "reviewed_hash": "604458285147",
+  "reviewed_hash": "760176cb1896",
   "symbols": {
     "competitorsOf": {
       "purpose": "Rank the other hosts on the first page of the keyword searches by appearances, then best rank.",
@@ -17,7 +17,7 @@
       "confidence": "verified"
     },
     "isOwn": {
-      "purpose": "True when a URL's host is the site's domain or a subdomain of it (never a look-alike suffix).",
+      "purpose": "A result URL is the site's own when its host is the domain or a sub-domain and its path is the site's path or below it (a sibling site under the same host is not).",
       "confidence": "verified"
     },
     "parseVisibilityReport": {
@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/seo/visibility-report.ts" language="ts" blast_radius="high" current_hash="604458285147" review_status="verified">
+<file_context path="src/lib/editor/seo/visibility-report.ts" language="ts" blast_radius="high" current_hash="760176cb1896" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -50,7 +50,7 @@
 <!-- AUTO:BEGIN owns -->
 - [fn] extractJson — The JSON object inside a pasted answer: the last fenced block, else the outermost braces. [docstring]
 - [fn] parseVisibilityReport (exported) — Find the JSON in a pasted answer (last fenced block, else outermost braces), validate it, and return the report or a typed problem with field details. [verified]
-- [fn] isOwn — True when a URL's host is the site's domain or a subdomain of it (never a look-alike suffix). [verified]
+- [fn] isOwn — A result URL is the site's own when its host is the domain or a sub-domain and its path is the site's path or below it (a sibling site under the same host is not). [verified]
 - [fn] queryOutcome — Derive one search's own rank and the valid third-party mentions from its ordered result URLs. [verified]
 - [fn] rankFraction (exported) — How well one search went, 0-1: the site in the top three, on the first page, further down, absent but described by another site on the first page, or nowhere. [docstring]
 - [fn] competitorsOf — Rank the other hosts on the first page of the keyword searches by appearances, then best rank. [verified]

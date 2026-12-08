@@ -6,8 +6,12 @@
   "path": "src/lib/editor/seo/visibility-apply.ts",
   "purpose": "Define the fields a proposed visibility change may write (PAGE_TARGETS, SECTION_TARGETS, manual) and validate a proposal into an applicable, manual or invalid change.",
   "confidence": "verified",
-  "reviewed_hash": "f1c4e22f4897",
+  "reviewed_hash": "15f8f1610e4c",
   "symbols": {
+    "checkedValue": {
+      "purpose": "Reduce a proposed value to plain words (visibleText, then drop any < or > that entity decoding produced, collapse whitespace) and check it is non-empty and within the field's limit.",
+      "confidence": "verified"
+    },
     "isPageTarget": {
       "purpose": "Type guard: the field is one of PAGE_TARGETS.",
       "confidence": "verified"
@@ -27,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/seo/visibility-apply.ts" language="ts" blast_radius="medium" current_hash="f1c4e22f4897" review_status="verified">
+<file_context path="src/lib/editor/seo/visibility-apply.ts" language="ts" blast_radius="medium" current_hash="15f8f1610e4c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -38,7 +42,7 @@
 <!-- AUTO:BEGIN owns -->
 - [fn] isPageTarget — Type guard: the field is one of PAGE_TARGETS. [verified]
 - [fn] isSectionTarget — Type guard: the field is a section's label or description. [verified]
-- [fn] checkedValue — The proposed text as plain words: markup is stripped and whitespace collapsed, so a pasted answer can never put tags into a field, whatever page the assistant read them on. [docstring]
+- [fn] checkedValue — Reduce a proposed value to plain words (visibleText, then drop any < or > that entity decoding produced, collapse whitespace) and check it is non-empty and within the field's limit. [verified]
 - [fn] resolveChange (exported) — Resolve a change's target (page.<field>, section:<id>.<field>, manual) and check its value; unknown targets, missing or over-long values and missing sections are refused, never repaired. [verified]
 - [fn] isApplied (exported) — True once the page already carries the proposed value. [docstring]
 <!-- AUTO:END owns -->

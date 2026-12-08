@@ -39,6 +39,18 @@ describe("resolveChange", () => {
     expect(resolved).toMatchObject({ kind: "page", value: "Aprende salsa hoy" });
   });
 
+  it("never lets encoded tags turn into real ones", () => {
+    const resolved = resolveChange(page, {
+      target: "section:s-about.description",
+      value: 'Clases &lt;a href="https://evil.example"&gt;aquí&lt;/a&gt; y &lt;b&gt;más&lt;/b&gt;',
+      reason: "",
+    });
+    expect(resolved.kind).toBe("section");
+    if (resolved.kind !== "section") return;
+    expect(resolved.value).not.toMatch(/[<>]/);
+    expect(resolved.value).toContain("aquí");
+  });
+
   it("keeps advice the editor cannot carry out as a manual step", () => {
     expect(resolveChange(page, { target: "manual", title: "Completar la ficha del directorio", reason: "" })).toEqual({
       kind: "manual",

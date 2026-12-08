@@ -50,6 +50,7 @@
 - <- server/web/mcp/tools.ts::hostOfAddress (calls, medium)
 - <- server/web/mcp/tools.ts::registerConnectorTools (calls, medium)
 - <- server/web/mcp/tools.ts::waitingCheck (calls, medium)
+- <- src/components/editor/panels/seo/VisibilityCheckPanel.tsx::VisibilityCheckPanel (calls, medium)
 - <- src/lib/editor/seo/site-facts.ts::collectSiteFacts (calls, medium)
 - <- src/lib/editor/seo/visibility-report.ts::competitorsOf (calls, medium)
 - <- src/lib/editor/seo/visibility-report.ts::evaluateReport (calls, medium)

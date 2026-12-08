@@ -169,17 +169,20 @@ async function checkOfSite(client: SupabaseClient, userId: string, typed: string
   if (!checks) return fail(UNAVAILABLE);
   const host = hostOfAddress(typed);
   const wanted = siteKeyOf(asAddress(typed));
-  // A bare host names every site under it. An address with a path names the site it is in: the
-  // check whose site address is that path or the longest one above it (a sub-page of a site).
+  // A bare host ("example.org", no scheme and no slash) names every site under it. A full address,
+  // even the root ("https://example.org/"), names the site it is in: the check whose site address
+  // is that path or the longest one above it (a sub-page of a site).
+  const bare = !typed.includes("/");
   const inside = (key: string) => wanted === key || wanted.startsWith(`${key}/`);
-  const candidates = wanted === host
+  const candidates = bare
     ? checks.filter((check) => hostOf(check.site) === host)
     : checks.filter((check) => inside(siteKeyOf(check.site)));
   const longest = Math.max(0, ...candidates.map((check) => siteKeyOf(check.site).length));
-  const ofSite = wanted === host ? candidates : candidates.filter((check) => siteKeyOf(check.site).length === longest);
+  const ofSite = bare ? candidates : candidates.filter((check) => siteKeyOf(check.site).length === longest);
   const sites = [...new Set(ofSite.map((check) => siteKeyOf(check.site)))];
   if (sites.length > 1) {
-    return say(`This account has checks for several sites under ${host}: ${sites.join(", ")}. Ask which one to run, then call this tool again with \`page\` set to that full address.`);
+    const addresses = [...new Set(ofSite.map((check) => check.site))];
+    return say(`This account has checks for several sites under ${host}: ${addresses.join(", ")}. Ask which one to run, then call this tool again with \`page\` set to that full address.`);
   }
   const check = ofSite.find(isWaiting) ?? ofSite[0];
   if (check) return checkAnswer(check, siteKeyOf(check.site));
@@ -196,7 +199,7 @@ export function registerConnectorTools(server: McpServer, client: SupabaseClient
     {
       title: "List my websites",
       description:
-        "Lists the websites the signed-in person can open in the Social Dance Central website editor, most recently changed first: id, slug, title and whether it is published. The other tools take a website's id or slug as `page`.",
+        "Lists the websites the signed-in person can open in the Social Dance Central website editor, most recently changed first: id, slug, title and whether it is published. get_visibility_check takes a website's id or slug as `page`; submit_visibility_report takes the ids the check's instructions name.",
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
     async (): Promise<ToolResult> => {

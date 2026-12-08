@@ -13,7 +13,7 @@
  * addresses, so `/mcp` has its own limits (per address before the token check, per person after).
  */
 import { Router } from "express";
-import type { Request, Response } from "express";
+import type { NextFunction, Request, Response } from "express";
 import { getOAuthProtectedResourceMetadataUrl, requireBearerAuth } from "@modelcontextprotocol/express";
 import { toNodeHandler } from "@modelcontextprotocol/node";
 import { createMcpHandler, McpServer } from "@modelcontextprotocol/server";
@@ -73,6 +73,15 @@ function buildRoutes(config: ConnectorConfig): Router {
 
   router.all(
     config.resourceUrl.pathname,
+    // A browser opening the address (a page may use the slug "mcp") gets the page, not an OAuth
+    // challenge: MCP clients never ask for HTML.
+    (req: Request, _res: Response, next: NextFunction) => {
+      if (req.method === "GET" && req.accepts(["text/event-stream", "application/json", "text/html"]) === "text/html") {
+        next("route");
+        return;
+      }
+      next();
+    },
     mcpAddressLimiter,
     requireBearerAuth({ verifier: supabaseTokenVerifier, resourceMetadataUrl: metadataUrl }),
     mcpUserLimiter,

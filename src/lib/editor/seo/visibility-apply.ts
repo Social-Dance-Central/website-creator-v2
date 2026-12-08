@@ -72,7 +72,9 @@ function isSectionTarget(field: string): field is SectionTargetField {
  * answer can never put tags into a field, whatever page the assistant read them on.
  */
 function checkedValue(change: ReportChange, max: number): { value: string } | { problem: ChangeProblem; max?: number } {
-  const value = visibleText(change.value);
+  // `visibleText` strips tags, then decodes entities, so "&lt;a&gt;" would come out as a real tag.
+  // Angle brackets never belong in these fields: drop them, so what is shown is what is applied.
+  const value = visibleText(change.value).replace(/[<>]/g, "").replace(/\s+/g, " ").trim();
   if (!value) return { problem: "missing-value" };
   if (Array.from(value).length > max) return { problem: "too-long", max };
   return { value };

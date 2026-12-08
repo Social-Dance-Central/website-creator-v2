@@ -372,12 +372,23 @@ describe("the connector's tools", () => {
     tables.page_visibility_checks = { data: [ritmo, salsa], error: null };
     // A bare host names both: Claude must ask which.
     expect((await call("get_visibility_check", { page: "escuelas.example" })).text).toBe(
-      "This account has checks for several sites under escuelas.example: escuelas.example/ritmo, escuelas.example/salsa. Ask which one to run, then call this tool again with `page` set to that full address.",
+      "This account has checks for several sites under escuelas.example: https://escuelas.example/ritmo, https://escuelas.example/salsa. Ask which one to run, then call this tool again with `page` set to that full address.",
     );
     // A full address, or a sub-page of it, names one.
     expect((await call("get_visibility_check", { page: "escuelas.example/salsa" })).text).toBe("the salsa check");
     expect((await call("get_visibility_check", { page: "https://www.escuelas.example/ritmo/horarios" })).text).toBe("the ritmo check");
     expect((await call("get_visibility_check", { page: "escuelas.example/otra" })).text).toMatch(/^No visibility check has been prepared for escuelas\.example\/otra on this account\./);
+  });
+
+  it("lets the root site of a shared host be chosen by its full address", async () => {
+    tables.pages_v2 = { data: null, error: null };
+    const root = ownCheck({ site: "https://escuelas.example", prompt: "the root check" });
+    const ritmo = ownCheck({ page_id: OTHER_PAGE_ID, site: "https://escuelas.example/ritmo", prompt: "the ritmo check" });
+    tables.page_visibility_checks = { data: [root, ritmo], error: null };
+    // The choice lists full addresses, so the answer can name one.
+    expect((await call("get_visibility_check", { page: "escuelas.example" })).text).toContain("https://escuelas.example, https://escuelas.example/ritmo");
+    expect((await call("get_visibility_check", { page: "https://escuelas.example/" })).text).toBe("the root check");
+    expect((await call("get_visibility_check", { page: "https://escuelas.example/contacto" })).text).toBe("the root check");
   });
 
   it("refuses a result for another site under the same host", async () => {
@@ -388,6 +399,15 @@ describe("the connector's tools", () => {
       isError: true,
     });
     expect(user.rpc).not.toHaveBeenCalled();
+  });
+
+  it("leaves a browser that opens the address to the page with that slug", async () => {
+    const page = await fetch(`${base}/mcp`, { headers: { Accept: "text/html,application/xhtml+xml,*/*;q=0.8" } });
+    // No route here serves pages, so the request falls through to a 404 instead of a 401 challenge.
+    expect(page.status).toBe(404);
+    expect(page.headers.get("www-authenticate")).toBeNull();
+    const client = await fetch(`${base}/mcp`, { headers: { Accept: "text/event-stream" } });
+    expect(client.status).toBe(401);
   });
 
   it("does not reveal whether a website exists when the person cannot open it", async () => {

@@ -3141,6 +3141,7 @@
   {"source": "src/components/editor/panels/seo/VisibilityCheckPanel.tsx::ChangeRow", "target": "src/components/editor/shared/PanelNote.tsx::PanelNote", "relationship": "calls", "criticality": "medium"},
   {"source": "src/components/editor/panels/seo/VisibilityCheckPanel.tsx::ChangeRow", "target": "src/components/ui/button.tsx::Button", "relationship": "calls", "criticality": "medium"},
   {"source": "src/components/editor/panels/seo/VisibilityCheckPanel.tsx::ChangeRow", "target": "src/lib/editor/seo/visibility-apply.ts::isApplied", "relationship": "calls", "criticality": "medium"},
+  {"source": "src/components/editor/panels/seo/VisibilityCheckPanel.tsx::VisibilityCheckPanel", "target": "server/shared/visibility-report.ts::siteKeyOf", "relationship": "calls", "criticality": "medium"},
   {"source": "src/components/editor/panels/seo/VisibilityCheckPanel.tsx::VisibilityCheckPanel", "target": "src/components/editor/panels/seo/SEOChecklist.tsx::SEOChecklist", "relationship": "calls", "criticality": "medium"},
   {"source": "src/components/editor/panels/seo/VisibilityCheckPanel.tsx::VisibilityCheckPanel", "target": "src/components/editor/shared/FieldRow.tsx::FieldRow", "relationship": "calls", "criticality": "medium"},
   {"source": "src/components/editor/panels/seo/VisibilityCheckPanel.tsx::VisibilityCheckPanel", "target": "src/components/editor/shared/PanelCallout.tsx::PanelCallout", "relationship": "calls", "criticality": "medium"},

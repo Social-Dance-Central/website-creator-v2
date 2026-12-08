@@ -6,10 +6,10 @@
   "path": "server/web/routes/mcp.ts",
   "purpose": "Serve the Claude connector: `/mcp` (stateless MCP behind bearer auth with a 401 challenge, per-address and per-person limits) and its RFC 9728 discovery document naming Supabase Auth as the authorization server.",
   "confidence": "verified",
-  "reviewed_hash": "5ee45f32265b",
+  "reviewed_hash": "22c7c8b6ba9d",
   "symbols": {
     "buildRoutes": {
-      "purpose": "Build the router: discovery document at both well-known paths, then ALL /mcp = address limiter → requireBearerAuth → per-person limiter → JSON body → a fresh McpServer per request with the caller's tools, registered with the caller's token and user id (authInfo.extra.userId).",
+      "purpose": "Build the router: discovery document at both well-known paths, then ALL /mcp = address limiter → requireBearerAuth → per-person limiter → JSON body → a fresh McpServer per request with the caller's tools, registered with the caller's token and user id (authInfo.extra.userId). A browser GET that prefers text/html skips the connector (next('route')) so a page with the slug 'mcp' still loads.",
       "confidence": "verified"
     },
     "GET /.well-known/oauth-protected-resource": {
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/mcp.ts" language="ts" blast_radius="medium" current_hash="5ee45f32265b" review_status="verified">
+<file_context path="server/web/routes/mcp.ts" language="ts" blast_radius="medium" current_hash="22c7c8b6ba9d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -33,7 +33,7 @@
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] protectedResourceMetadata — What Claude reads to find out who signs people in: RFC 9728 protected resource metadata. [docstring]
-- [fn] buildRoutes — Build the router: discovery document at both well-known paths, then ALL /mcp = address limiter → requireBearerAuth → per-person limiter → JSON body → a fresh McpServer per request with the caller's tools, registered with the caller's token and user id (authInfo.extra.userId). [verified]
+- [fn] buildRoutes — Build the router: discovery document at both well-known paths, then ALL /mcp = address limiter → requireBearerAuth → per-person limiter → JSON body → a fresh McpServer per request with the caller's tools, registered with the caller's token and user id (authInfo.extra.userId). A browser GET that prefers text/html skips the connector (next('route')) so a page with the slug 'mcp' still loads. [verified]
 - [fn] mcpRoutes (exported) — The connector's routes, or null when it is switched off (see `connectorConfig`). [docstring]
 <!-- AUTO:END owns -->
 </owns>

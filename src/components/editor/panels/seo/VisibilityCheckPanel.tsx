@@ -38,6 +38,7 @@ import { buildVisibilityPrompt, canBuildPrompt } from "@/lib/editor/seo/visibili
 import {
   evaluateReport,
   parseVisibilityReport,
+  siteKeyOf,
   type ParseResult,
   type ReportChange,
   type VisibilityOutcome,
@@ -517,7 +518,8 @@ export function VisibilityCheckPanel({ page, updatePage, updateSection, onChecke
         <PanelCallout tone="info" lead={t("Waiting for Claude")}>
           <p>
             {t("In Claude, with this editor and Seltz connected, say: “Run the visibility check for {{site}}”. The result appears here by itself.", {
-              site: facts.domain,
+              // Host and path: a site under a shared host is named in full.
+              site: siteKeyOf(facts.baseUrl) || facts.domain,
             })}
           </p>
           <Button type="button" size="sm" variant="ghost" onClick={connector.stop}>

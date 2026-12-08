@@ -123,6 +123,12 @@ The local gateway does not serve the path-inserted metadata URL
 
 ## Limits and safety
 
+- A browser that opens `/mcp` (a page may use the slug `mcp`) is passed on to the page; only
+  requests that do not ask for HTML reach the connector.
+- The "in the index" part of the score comes from one search for the business's name limited to
+  the site's domain. That is a sample, not an inventory of the index: a site can have pages there
+  that this search does not return. Open follow-up (Proofline on #895).
+
 - Requests are limited per address before the token check (600 a minute) and per person after it
   (120 a minute); a request body is at most 256 KB.
 - The token Claude holds is the person's own: with it, the Supabase API answers as it would to the
