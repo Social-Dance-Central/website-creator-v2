@@ -18,8 +18,10 @@
 <covers>
 <!-- AUTO:BEGIN covers -->
 - src/components/editor/panels/seo/VisibilityCheckPanel.tsx
+- src/hooks/editor/use-search-setup-proposal.ts
 - src/hooks/editor/use-visibility-connector.ts
 - src/hooks/editor/use-visibility-report.ts
+- src/lib/editor/seo/search-setup.ts
 - src/lib/editor/seo/visibility-connector.ts
 - src/lib/editor/seo/visibility-storage.ts
 - src/types/index.ts

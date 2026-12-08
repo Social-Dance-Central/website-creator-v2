@@ -14,6 +14,7 @@ import { resolveAppIdentity } from "../../shared/app-identity.js";
 import { escapeHtml, serializeJsonLd } from "../../shared/html-escape.js";
 import type { ReminderPlan } from "../../shared/reminder-plan.js";
 import { parsePublishedAppUrl } from "../../shared/app-backend.js";
+import { normalizeSiteBaseUrl } from "../../shared/site-base-url.js";
 import type { TicketStoreServerConfig } from "../../shared/ticket-store.js";
 
 // Moved to server/shared/css-color.ts (the app identity needs it in the browser too).
@@ -865,44 +866,6 @@ export function normalizeFaviconPath(faviconPath: string): string {
 }
 
 // ── Site base URL normalizer ──────────────────────────────────────────────────
-
-/**
- * Normalize a site base URL to an absolute, well-formed origin (+path) with no
- * trailing slash; returns "" when there is no usable host. Repairs a collapsed
- * protocol (`https:/host` → `https://host`) and a bare host (`host` →
- * `https://host`).
- *
- * NOTE: derived from (but NOT byte-identical to) `src/lib/public/normalize-site-base-url.ts`
- * (`normalizeSiteBaseUrl`), duplicated because server code (rootDir `server`, no
- * `@/*` path alias) cannot import from `src`. This copy additionally returns the
- * *parsed and re-serialized* URL (`origin + pathname`) rather than the raw input
- * string — the raw string can still contain literal `<`/`>` (e.g. a `canonical_url`
- * crafted with a `</script>` path segment), which would break out of the inline
- * `<script>` this value gets injected into at generateIndexHtml's `var base = ...`
- * sink. `URL#pathname` percent-encodes those characters, so re-serializing through
- * it neutralizes the injection. Keep both copies' repair behavior in sync — both
- * tested — but do not re-collapse this one back to returning the raw string.
- */
-function normalizeSiteBaseUrl(url: string | null | undefined): string {
-  if (typeof url !== "string") return "";
-  let value = url.trim();
-  if (!value) return "";
-
-  value = value.replace(/^(https?):\/(?!\/)/i, "$1://");
-  if (!/^https?:\/\//i.test(value)) {
-    if (value.startsWith("/")) return "";
-    value = `https://${value}`;
-  }
-  value = value.replace(/\/+$/, "");
-
-  try {
-    const parsed = new URL(value);
-    if (!parsed.hostname) return "";
-    return parsed.origin + parsed.pathname.replace(/\/+$/, "");
-  } catch {
-    return "";
-  }
-}
 
 // The <link rel="icon"> type must match the actual asset — a hardcoded image/png on
 // an .svg/.ico href makes some crawlers reject the icon. Derive it from the extension.

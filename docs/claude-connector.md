@@ -17,8 +17,27 @@ Code: `server/web/routes/mcp.ts` (the endpoint and its discovery document), `ser
 | `list_pages` | Lists the websites the person can open: id, slug, title, status. |
 | `get_visibility_check` | Returns the Search & AI visibility check the person prepared in the editor (Analytics tab → Search & AI visibility → Send to Claude), while it waits for an answer. `page` is the site's address ("run the check for example.com", or a page of the site), or the website's id or slug; without it, the tool returns the one check that is waiting. When several of the person's sites share a host (`example.org/a`, `example.org/b`), a bare host gets the list back and Claude asks which. The text is the prompt from `src/lib/editor/seo/visibility-prompt.ts`: it names every paid Seltz call Claude may make. |
 | `submit_visibility_report` | Stores the answer (`sdc-visibility/1`, `server/shared/visibility-report.ts`) with the `check_id` the prompt names. An answer to an earlier send of the check (the owner pressed Send again meanwhile) or for another site, host and path compared, is refused. The editor shows it by itself, computes the score and offers each proposed change with an Apply button. |
+| `get_search_setup` | The free review that comes before the check: the website's site name (`seo_title`), focus keyword and other search phrases (`seo_keywords`), the searches the next check would run with them, what is wrong with them, the site's own facts (business, town, language, headline, tagline, section headings, sub-pages) and the rules for each field. `page` is the site's address, id or slug. Claude may make no search or web calls for it. Code: `server/web/mcp/search-setup.ts`. |
+| `submit_search_setup` | Stores Claude's proposal (`sdc-search-setup/1`, `server/shared/search-setup.ts`) in `page_search_setup_proposals` (migration `20261209100000`). Values are stored as plain text, the phrases as one deduplicated comma list; a phrase holding the business name is refused, since the check never searches it as a keyword. The editor shows each field next to its current value with an Apply button. |
 
 No tool edits a page. A result only proposes changes; the owner applies them in the editor.
+
+### Review the search setup first
+
+Every phrase in the focus keyword and the other search phrases becomes one paid search of the
+visibility check (the first five that do not contain the business name, with the town added), plus
+one search for the business by name. A focus keyword that contains the brand or an empty phrase list
+only measures people who already know the business. So the panel's **Search setup** block shows the
+three fields, names what is wrong with them (`setupFindings`), and offers the sentence to send to
+Claude ("Review the search setup for example.com"). The review costs no Seltz credit. Claude's
+proposal appears in the same block (read when the panel opens, when the tab regains focus, and every
+5 seconds for 10 minutes after the sentence is copied); applying a field is an ordinary edit that
+still needs Save and Publish. Then the owner sends the visibility check, which runs the new searches.
+
+Unlike a check, any editor of the website may ask for the review: its brief is written by the
+connector, not stored by a person, so nobody can put instructions into another person's assistant.
+The proposal is data every editor of the page can read; the insert and update policies require
+`proposed_by = auth.uid()`, and only someone who can edit the page can store one.
 
 The check and its answer live in `page_visibility_checks` (one row per page; migrations
 `20261207150000`, `20261208120000`). The panel polls it every 5 seconds while it waits.

@@ -23,10 +23,8 @@ export function countWords(text: string): number {
   return trimmed ? trimmed.split(/\s+/).length : 0;
 }
 
-/** Lower-case, accent-free form for "does this text contain that name" comparisons. */
-export function foldText(text: string): string {
-  return text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
-}
+// Accent-free comparison is one rule with the Claude connector's search setup review.
+export { foldText } from "@shared/search-setup";
 
 // One rule for "which site is this URL on", shared with the Claude connector.
 export { hostOf } from "@shared/visibility-report";

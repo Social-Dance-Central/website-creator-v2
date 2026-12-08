@@ -15,7 +15,7 @@ migration runs against the environment automatically. A handful of older migrati
 "APPLY MANUALLY"; that wording is stale — ignore it. See [`AGENTS.md`](../AGENTS.md#change-the-database)
 for the full mechanics, including the silent-skip hazard on duplicate version prefixes.
 
-Current as of migration `20261208120000_page_visibility_check_pickup.sql` (78 migrations).
+Current as of migration `20261209100000_page_search_setup_proposals.sql` (79 migrations).
 `scripts/__tests__/supabase-readme-current.test.ts` fails when this line does not name the newest file in
 `supabase/migrations/`, so extend this index in the same PR that adds a migration.
 
@@ -87,6 +87,7 @@ precedence over its function and RLS rows:
 | `20261207120000_add_image_carousel_section_type.sql` | Adds `image_carousel` to `section_type_v2` (the Image carousel section: a strip of photos or posters that moves sideways, one photo at a time or as a constant glide, with an optional link per photo). |
 | `20261207150000_page_visibility_checks.sql` | Creates `page_visibility_checks` (one row per page: the Search & AI visibility check the editor asked for, and the last answer the Claude connector stored), row-level security for page editors with every written row owned by its writer (`requested_by = auth.uid()`), and `request_page_visibility_check` / `answer_page_visibility_check` (SECURITY INVOKER; they stamp both clocks from the database, and only the person who asked can answer). |
 | `20261208120000_page_visibility_check_pickup.sql` | Adds `page_visibility_checks.picked_up_at` (when the Claude connector handed the check's instructions to the asker's Claude, so the editor can tell "nobody has asked Claude yet" from "Claude is running it"), `pick_up_page_visibility_check` (SECURITY INVOKER; stamps only the caller's current request) and redefines `request_page_visibility_check` to clear it on every new request. |
+| `20261209100000_page_search_setup_proposals.sql` | Creates `page_search_setup_proposals` (one row per page: the site name, focus keyword and other search phrases Claude proposed through the connector's free search setup review), row-level security for page editors with every written row owned by its writer (`proposed_by = auth.uid()`), and `propose_page_search_setup` (SECURITY INVOKER; stamps `proposed_at` from the database clock). |
 
 See [Recovery and release operations](../docs/recovery-and-release.md) for migration ordering,
 local history reconciliation and compatibility requirements.
@@ -130,6 +131,7 @@ is the last one in filename order; earlier ones are superseded. `save_full_page_
 | `is_bootstrap_admin` | `20260617000000_fix_admin_insert_auth_users_read.sql` | — |
 | `maybe_assign_initial_admin` | `20260602000000_admin_role_layer.sql` | — |
 | `migrate_page_ydoc_schema` | `20260917050000_collab_schema_write_fence.sql` | — |
+| `propose_page_search_setup` | `20261209100000_page_search_setup_proposals.sql` | — |
 | `protect_advanced_fields` | `20260602000000_admin_role_layer.sql` | — |
 | `protect_page_settings_admin_fields` | `20261202130000_ticket_payments_admin_only.sql` | `20261031100000`, `20261101130000`, `20261105120000`, `20261108090000`, `20261108120500`, `20261202120000` |
 | `protect_section_page_identity` | `20260910030000_section_page_identity.sql` | — |
@@ -322,6 +324,20 @@ answer only for them (`requested_by = auth.uid()`); the WITH CHECK predicates st
 from writing or changing a prompt under another person's name by any path. Asking again makes
 the check the new asker's. The stored answer is data that every editor of the page may read.
 
+### `page_search_setup_proposals`
+
+| Policy | Command | Predicate | Owning migration |
+|---|---|---|---|
+| Page editors read search setup proposals | SELECT (authenticated) | `current_user_can_edit_page(page_id)` | `20261209100000` |
+| Page editors store search setup proposals | INSERT (authenticated) | `proposed_by = auth.uid() AND current_user_can_edit_page(page_id)` | `20261209100000` |
+| Page editors replace search setup proposals | UPDATE (authenticated) | USING `current_user_can_edit_page(page_id)`; WITH CHECK `proposed_by = auth.uid() AND current_user_can_edit_page(page_id)` | `20261209100000` |
+| Page editors remove search setup proposals | DELETE (authenticated) | `current_user_can_edit_page(page_id)` | `20261209100000` |
+
+The Claude connector stores a proposal with the user's own token through
+`propose_page_search_setup` (SECURITY INVOKER, `proposed_at` from the database clock); the editor
+reads and removes it. A proposal is data, never instructions: the editor shows each field with an
+Apply button and nothing changes on the page until a person applies it.
+
 ### `export_jobs` and `themes`
 
 | Policy | Command | Predicate | Owning migration |
@@ -374,7 +390,8 @@ The first ten are created in `20260419000000_greenfield_schema.sql`: `themes`, `
 `page_settings`, `sections`, `section_translations`, `page_translations`, `blog_posts`,
 `page_collaborators`, `user_roles`, `export_jobs`. `page_ydoc` is created in
 `20260917010000_page_ydoc.sql`, `page_visit_stats` in `20261118120000_page_visit_stats.sql`,
-`page_visibility_checks` in `20261207150000_page_visibility_checks.sql`.
+`page_visibility_checks` in `20261207150000_page_visibility_checks.sql`, `page_search_setup_proposals` in
+`20261209100000_page_search_setup_proposals.sql`.
 
 There is no generated `Database` TypeScript type in the repo — the Supabase clients are untyped.
 `npm run db:types` regenerates `src/types/database.generated.ts` from a running local stack; nothing

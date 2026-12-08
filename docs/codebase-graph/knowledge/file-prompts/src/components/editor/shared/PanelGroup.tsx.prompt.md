@@ -90,7 +90,7 @@
 - <- src/components/editor/panels/sections/background-group.tsx::buildBackgroundGroup (calls, medium)
 - <- src/components/editor/panels/sections/card-background-group.tsx::buildCardBackgroundGroup (calls, medium)
 - <- src/components/editor/panels/sections/content-group.tsx::buildContentGroup (calls, medium)
-- …and 78 more — query the graph parts for the full list
+- …and 79 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

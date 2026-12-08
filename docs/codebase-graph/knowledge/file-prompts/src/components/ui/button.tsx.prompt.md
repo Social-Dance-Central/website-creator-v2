@@ -86,7 +86,7 @@
 - <- src/components/editor/panels/sections/SectionsListHeader.tsx::SectionsListHeader (calls, medium)
 - <- src/components/editor/panels/sections/title-subtitle-group.tsx::buildTitleSubtitleGroup (calls, medium)
 - <- src/components/editor/panels/seo/VisibilityCheckPanel.tsx::ChangeRow (calls, medium)
-- …and 135 more — query the graph parts for the full list
+- …and 136 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

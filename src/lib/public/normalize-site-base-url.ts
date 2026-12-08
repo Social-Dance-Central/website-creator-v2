@@ -13,8 +13,8 @@
  * callers can guard on the empty string instead of ever emitting a relative or
  * `https:/`-single-slash URL.
  *
- * NOTE: `server/worker/templates/scaffold.ts` keeps a byte-identical private copy of
- * this logic because server code (rootDir `server`, no `@/*` path alias) cannot import
+ * NOTE: `server/shared/site-base-url.ts` keeps a server copy of this logic (used by the
+ * export scaffold and the Claude connector) because server code (rootDir `server`, no `@/*` path alias) cannot import
  * from `src`. Keep the two in sync — both are covered by tests.
  */
 export function normalizeSiteBaseUrl(url: string | null | undefined): string {

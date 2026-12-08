@@ -61,9 +61,9 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/search-setup.ts::queryKind (calls, medium)
 - -> server/shared/visibility-report.ts::hostOf (calls, medium)
 - -> server/shared/visibility-report.ts::siteKeyOf (calls, medium)
-- -> src/lib/editor/seo/visibility-queries.ts::queryKind (calls, medium)
 - -> server/shared/visibility-report.ts (imports, medium)
 - -> src/lib/editor/seo/text-utils.ts (imports, medium)
 - -> src/lib/editor/seo/visibility-queries.ts (imports, medium)
@@ -77,6 +77,7 @@
 - <- src/components/editor/panels/seo/VisibilityCheckPanel.tsx (imports, medium)
 - <- src/hooks/editor/use-visibility-connector.ts (imports, medium)
 - <- src/hooks/editor/use-visibility-report.ts (imports, medium)
+- <- src/lib/editor/seo/search-setup.ts (imports, medium)
 - <- src/lib/editor/seo/visibility-apply.ts (imports, medium)
 - <- src/lib/editor/seo/visibility-connector.ts (imports, medium)
 - <- src/lib/editor/seo/visibility-prompt.ts (imports, medium)
