@@ -299,6 +299,9 @@ function VisibilityResult({ page, report, outcome, onApply, onRemove }: ResultPr
       ) : null}
 
       <PanelEyebrow>{t("Searches")}</PanelEyebrow>
+      {report.google_location ? (
+        <PanelNote>{t("Google was searched from {{place}}.", { place: report.google_location })}</PanelNote>
+      ) : null}
       <ul className="divide-y divide-chrome-line">
         {outcome.queries.map((query) => (
           <li key={query.query} className="space-y-0.5 py-2 first:pt-0 last:pb-0">
@@ -318,7 +321,7 @@ function VisibilityResult({ page, report, outcome, onApply, onRemove }: ResultPr
                 </PanelNote>
               )}
             </div>
-            {query.google ? (
+            {query.google || query.aiOverview || query.chatGpt || query.claude ? (
               <ul className={cn(panelNoteClass(), "space-y-0.5")}>
                 {[
                   [t("Google AI Overview"), aiText(query.aiOverview, t("not shown"))],

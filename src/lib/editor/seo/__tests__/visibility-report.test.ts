@@ -224,6 +224,20 @@ describe("evaluateReport", () => {
     expect(outcome.competitors.map((competitor) => competitor.host)).toEqual(expect.arrayContaining(["bailes.example", "otraescuela.example"]));
   });
 
+  it("leaves the AI part out when no AI gave an answer, instead of scoring it zero", () => {
+    const report = makeReport({
+      queries: [{
+        query: "clases de salsa Valencia",
+        results: [],
+        about_us: [],
+        google: { results: [], ai_overview: { shown: false, cited: [] } },
+        chat_gpt: { answered: false, cited: [] },
+        claude: { answered: false, cited: [] },
+      }],
+    });
+    expect(evaluateReport(report, site).parts.ai).toEqual({ points: 0, max: 0 });
+  });
+
   it("reads an answer with no Google or AI parts, as stored before they existed", () => {
     expect(parseVisibilityReport(asAnswer(makeReport())).ok).toBe(true);
   });

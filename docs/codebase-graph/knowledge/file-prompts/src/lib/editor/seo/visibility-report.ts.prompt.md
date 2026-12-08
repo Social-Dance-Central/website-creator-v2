@@ -6,10 +6,10 @@
   "path": "src/lib/editor/seo/visibility-report.ts",
   "purpose": "Parse a pasted visibility answer with the shared sdc-visibility/1 schema and derive ranks, third-party mentions, competing hosts, blocked crawlers and the 0-100 score with fixed rules.",
   "confidence": "verified",
-  "reviewed_hash": "8893ae98923c",
+  "reviewed_hash": "91b7c883c168",
   "symbols": {
     "aiPart": {
-      "purpose": "Score part for AI answers: share of the answers given (AI Overviews shown, ChatGPT, Claude) that cite the site; max 0 when none reported.",
+      "purpose": "Score part for AI answers: share of the answers given (AI Overviews shown, ChatGPT, Claude) that cite the site; max 0 when none was reported or none was given.",
       "confidence": "verified"
     },
     "citation": {
@@ -51,7 +51,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/seo/visibility-report.ts" language="ts" blast_radius="high" current_hash="8893ae98923c" review_status="verified">
+<file_context path="src/lib/editor/seo/visibility-report.ts" language="ts" blast_radius="high" current_hash="91b7c883c168" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -69,7 +69,7 @@
 - [fn] competitorsOf — Rank the other hosts on the first page of the keyword searches by appearances, then best rank. [verified]
 - [fn] readingPart — Score what the assistant could read on the home page (text volume, missing facts); max 0 when the answer has no agent_view. [verified]
 - [fn] googlePart — Score part for Google: average rank fraction (top 3, first page, second page, beyond) over searches with Google data; max 0 without any. [verified]
-- [fn] aiPart — Score part for AI answers: share of the answers given (AI Overviews shown, ChatGPT, Claude) that cite the site; max 0 when none reported. [verified]
+- [fn] aiPart — Score part for AI answers: share of the answers given (AI Overviews shown, ChatGPT, Claude) that cite the site; max 0 when none was reported or none was given. [verified]
 - [fn] evaluateReport (exported) — Compute the outcome of an answer for this site: own rank and mentions per search, Google rank and AI citations per search, competing hosts, the four-part 0-100 score, blocked crawlers, and siteMatches (same host and path via siteKeyOf). [verified]
 <!-- AUTO:END owns -->
 </owns>

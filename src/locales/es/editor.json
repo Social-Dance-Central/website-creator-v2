@@ -1041,6 +1041,7 @@
   "Google ranking": "Posición en Google",
   "Google Search Preview": "Vista previa de Google Search",
   "Google tags": "Google tags",
+  "Google was searched from {{place}}.": "Google se consultó desde {{place}}.",
   "Google: not in the first {{n}}": "Google: no está entre los {{n}} primeros",
   "Google: position {{rank}}": "Google: posición {{rank}}",
   "Got a link instead of a code?": "¿Has recibido un enlace en lugar de un código?",

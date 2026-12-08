@@ -122,6 +122,15 @@ describe("VisibilityCheckPanel — the prompt", () => {
     expect(screen.getByText("Cited by AI answers")).toBeInTheDocument();
   });
 
+  it("names where Google was searched from, and shows an AI row even without Google results", () => {
+    renderPanel();
+    const report = makeReport({ google_location: "Valencia,Valencian Community,Spain" });
+    report.queries = [{ query: "clases de salsa Valencia", results: [], about_us: [], claude: { answered: true, cited: ["https://www.estudioritmo.example/"] } }];
+    readAnswer(asAnswer(report));
+    expect(screen.getByText("Google was searched from Valencia,Valencian Community,Spain.")).toBeInTheDocument();
+    expect(screen.getByText("Claude").closest("li")?.textContent).toBe("Claudecites you");
+  });
+
   it("copies a prompt that names the calls for the searches listed", async () => {
     renderPanel();
     fireEvent.change(screen.getByLabelText("Searches"), { target: { value: "clases de salsa Valencia\nclases de kizomba" } });

@@ -255,7 +255,8 @@ function aiPart(queries: QueryOutcome[]): ScorePart {
   const reported = queries.flatMap((query) => [query.aiOverview, query.chatGpt, query.claude]).filter((answer) => answer !== null);
   if (reported.length === 0) return { points: 0, max: 0 };
   const answered = reported.filter((answer) => answer.answered);
-  if (answered.length === 0) return { points: 0, max: MAX_POINTS.ai };
+  // No AI gave an answer (no AI Overview shown, the tools failed): nothing to grade, so left out.
+  if (answered.length === 0) return { points: 0, max: 0 };
   const citing = answered.filter((answer) => answer.citesUs).length;
   return { points: Math.round((citing / answered.length) * MAX_POINTS.ai), max: MAX_POINTS.ai };
 }

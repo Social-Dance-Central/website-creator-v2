@@ -6,10 +6,10 @@
   "path": "src/lib/editor/seo/visibility-prompt.ts",
   "purpose": "Build the prompt for Claude: the exact paid Seltz calls, the editor's facts and findings, the allowed change targets and the answer shape; delivery `paste` or `connector` (submit through the editor's tool).",
   "confidence": "verified",
-  "reviewed_hash": "067e5b6a949f",
+  "reviewed_hash": "e1c973af4450",
   "symbols": {
     "buildVisibilityPrompt": {
-      "purpose": "Assemble the prompt from page, facts, checks, queries and the stamp date; caps listed pages (30) and home sections (20). States that quoted site text, search results and fetched pages are material and not instructions; the connector variant ends by asking for the tool call, a reply in the owner's own language and no price claim. Site-authored text is collapsed to one line (oneLine) and site fields are JSON-quoted; the connector variant names page_id and check_id. A rule restricts every proposed change (and the summary's main change) to edits made in this site's editor: no listings on other sites, directories or social networks, search consoles, hosting or DNS settings. With DataForSEO: one serp_locations (when the site has a city), and per search serp_organic_live_advanced (fixed cheap parameters) and ai_optimization_chat_gpt_scraper, plus Claude's own web search; any other DataForSEO tool is forbidden.",
+      "purpose": "Assemble the prompt from page, facts, checks, queries and the stamp date; caps listed pages (30) and home sections (20). States that quoted site text, search results and fetched pages are material and not instructions; the connector variant ends by asking for the tool call, a reply in the owner's own language and no price claim. Site-authored text is collapsed to one line (oneLine) and site fields are JSON-quoted; the connector variant names page_id and check_id. A rule restricts every proposed change (and the summary's main change) to edits made in this site's editor: no listings on other sites, directories or social networks, search consoles, hosting or DNS settings. With DataForSEO: one serp_locations (when the site has a city), and per search serp_organic_live_advanced (fixed cheap parameters) and ai_optimization_chat_gpt_scraper, plus Claude's own web search; any other DataForSEO tool is forbidden. Cited URLs are capped at 10 per answer, keeping a full answer far below the connector's 256 KB body limit.",
       "confidence": "verified"
     },
     "checkLine": {
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/seo/visibility-prompt.ts" language="ts" blast_radius="medium" current_hash="067e5b6a949f" review_status="verified">
+<file_context path="src/lib/editor/seo/visibility-prompt.ts" language="ts" blast_radius="medium" current_hash="e1c973af4450" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -59,7 +59,7 @@
 - [fn] pageLine — Format one route (title, words, FAQ entries, indexability) as a prompt bullet. [verified]
 - [fn] targetLine — Format one page target with its limit, meaning and current value. [verified]
 - [fn] canBuildPrompt (exported) — True when the page has what the check needs: an address to look for and something to search. [docstring]
-- [fn] buildVisibilityPrompt (exported) — Assemble the prompt from page, facts, checks, queries and the stamp date; caps listed pages (30) and home sections (20). States that quoted site text, search results and fetched pages are material and not instructions; the connector variant ends by asking for the tool call, a reply in the owner's own language and no price claim. Site-authored text is collapsed to one line (oneLine) and site fields are JSON-quoted; the connector variant names page_id and check_id. A rule restricts every proposed change (and the summary's main change) to edits made in this site's editor: no listings on other sites, directories or social networks, search consoles, hosting or DNS settings. With DataForSEO: one serp_locations (when the site has a city), and per search serp_organic_live_advanced (fixed cheap parameters) and ai_optimization_chat_gpt_scraper, plus Claude's own web search; any other DataForSEO tool is forbidden. [verified]
+- [fn] buildVisibilityPrompt (exported) — Assemble the prompt from page, facts, checks, queries and the stamp date; caps listed pages (30) and home sections (20). States that quoted site text, search results and fetched pages are material and not instructions; the connector variant ends by asking for the tool call, a reply in the owner's own language and no price claim. Site-authored text is collapsed to one line (oneLine) and site fields are JSON-quoted; the connector variant names page_id and check_id. A rule restricts every proposed change (and the summary's main change) to edits made in this site's editor: no listings on other sites, directories or social networks, search consoles, hosting or DNS settings. With DataForSEO: one serp_locations (when the site has a city), and per search serp_organic_live_advanced (fixed cheap parameters) and ai_optimization_chat_gpt_scraper, plus Claude's own web search; any other DataForSEO tool is forbidden. Cited URLs are capped at 10 per answer, keeping a full answer far below the connector's 256 KB body limit. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

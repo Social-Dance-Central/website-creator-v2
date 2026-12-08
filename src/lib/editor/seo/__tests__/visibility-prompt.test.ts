@@ -70,6 +70,8 @@ describe("buildVisibilityPrompt", () => {
     expect(prompt).toContain("using your own web search (not Seltz, not DataForSEO)");
     expect(prompt).toContain("- Country for the searches: Spain (ES)");
     expect(prompt).toContain("If the DataForSEO tools are not available, skip steps 3 to 5");
+    // Citations are capped so a full answer stays far below the connector's 256 KB request limit.
+    expect(prompt.match(/at most 10/g)).toHaveLength(3);
   });
 
   it("asks Google from the country when the site has no city, without a location look-up", () => {
