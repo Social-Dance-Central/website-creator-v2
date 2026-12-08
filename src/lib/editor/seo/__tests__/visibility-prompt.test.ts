@@ -72,6 +72,9 @@ describe("buildVisibilityPrompt", () => {
     expect(prompt).toContain("If the DataForSEO tools are not available, skip steps 3 to 5");
     // Citations are capped so a full answer stays far below the connector's 256 KB request limit.
     expect(prompt.match(/at most 10/g)).toHaveLength(3);
+    // Short URLs keep a full answer small; a failed call is left out, not reported as an empty list.
+    expect(prompt).toContain("Copy each URL without its query string (from `?`) and fragment (from `#`)");
+    expect(prompt).toContain("If a call fails, leave that search's part out");
   });
 
   it("asks Google from the country when the site has no city, without a location look-up", () => {

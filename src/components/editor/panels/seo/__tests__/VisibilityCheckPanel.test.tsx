@@ -131,6 +131,15 @@ describe("VisibilityCheckPanel — the prompt", () => {
     expect(screen.getByText("Claude").closest("li")?.textContent).toBe("Claudecites you");
   });
 
+  it("says Google returned no results instead of 'not in the first 0'", () => {
+    renderPanel();
+    const report = makeReport();
+    report.queries = [{ query: "clases de salsa Valencia", results: [], about_us: [], google: { results: [] } }];
+    readAnswer(asAnswer(report));
+    expect(screen.getByText("Google: no results")).toBeInTheDocument();
+    expect(screen.queryByText(/not in the first 0/)).not.toBeInTheDocument();
+  });
+
   it("copies a prompt that names the calls for the searches listed", async () => {
     renderPanel();
     fireEvent.change(screen.getByLabelText("Searches"), { target: { value: "clases de salsa Valencia\nclases de kizomba" } });

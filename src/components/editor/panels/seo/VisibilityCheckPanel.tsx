@@ -309,9 +309,11 @@ function VisibilityResult({ page, report, outcome, onApply, onRemove }: ResultPr
               <span className={cn(fieldLabelClass, "min-w-0 break-words")}>{query.query}</span>
               {query.google ? (
                 <PanelNote as="span" tone={query.google.ownRank === null ? "danger" : "strong"} className="shrink-0 font-semibold">
-                  {query.google.ownRank === null
-                    ? t("Google: not in the first {{n}}", { n: query.google.checked })
-                    : t("Google: position {{rank}}", { rank: query.google.ownRank })}
+                  {query.google.ownRank !== null
+                    ? t("Google: position {{rank}}", { rank: query.google.ownRank })
+                    : query.google.checked === 0
+                      ? t("Google: no results")
+                      : t("Google: not in the first {{n}}", { n: query.google.checked })}
                 </PanelNote>
               ) : (
                 <PanelNote as="span" tone={query.ownRank === null ? "danger" : "strong"} className="shrink-0 font-semibold">
@@ -327,7 +329,7 @@ function VisibilityResult({ page, report, outcome, onApply, onRemove }: ResultPr
                   [t("Google AI Overview"), aiText(query.aiOverview, t("not shown"))],
                   [t("ChatGPT"), aiText(query.chatGpt, t("no answer"))],
                   [t("Claude"), aiText(query.claude, t("no answer"))],
-                  [t("AI agents' index (Seltz)"), query.ownRank === null ? t("not in the first {{n}}", { n: query.checked }) : t("position {{rank}}", { rank: query.ownRank })],
+                  [t("AI agents' index (Seltz)"), query.ownRank !== null ? t("position {{rank}}", { rank: query.ownRank }) : query.checked === 0 ? t("no results") : t("not in the first {{n}}", { n: query.checked })],
                 ].flatMap(([source, text]) => (text ? [
                   <li key={source} className="flex justify-between gap-3">
                     <span>{source}</span>

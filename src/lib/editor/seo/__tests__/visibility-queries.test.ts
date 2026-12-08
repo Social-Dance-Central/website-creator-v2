@@ -72,6 +72,9 @@ describe("defaultCountry", () => {
     expect(defaultCountry("ca")).toBe("ES");
     expect(defaultCountry("en")).toBe("GB");
     expect(defaultCountry("pt-BR")).toBe("PT");
+    // Norwegian as the language picker offers it ("no"), and its two written forms.
+    expect(defaultCountry("no")).toBe("NO");
+    expect(defaultCountry("nb")).toBe("NO");
     expect(defaultCountry("xx")).toBe("ES");
   });
 });

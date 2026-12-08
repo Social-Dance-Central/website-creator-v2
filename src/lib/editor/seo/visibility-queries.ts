@@ -40,7 +40,7 @@ export const SEARCH_COUNTRIES = [
 ] as const;
 
 const COUNTRY_OF_LANGUAGE: Record<string, string> = {
-  es: "ES", ca: "ES", eu: "ES", gl: "ES", en: "GB", fr: "FR", pt: "PT", it: "IT", de: "DE", nl: "NL", da: "DK", sv: "SE", nb: "NO", pl: "PL",
+  es: "ES", ca: "ES", eu: "ES", gl: "ES", en: "GB", fr: "FR", pt: "PT", it: "IT", de: "DE", nl: "NL", da: "DK", sv: "SE", no: "NO", nb: "NO", nn: "NO", pl: "PL",
 };
 
 /** The country a site's searches default to, from its language; Spain when the language says nothing. */

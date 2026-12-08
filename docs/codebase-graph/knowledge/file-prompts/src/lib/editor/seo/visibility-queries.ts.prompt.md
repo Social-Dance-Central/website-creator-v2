@@ -6,10 +6,10 @@
   "path": "src/lib/editor/seo/visibility-queries.ts",
   "purpose": "Choose the paid searches of the visibility check (the business by name, then keywords, each with the town), parse the owner's edited list, and estimate the Seltz cost.",
   "confidence": "verified",
-  "reviewed_hash": "2f78c581b5c9",
+  "reviewed_hash": "ce6989599ab2",
   "symbols": {
     "defaultCountry": {
-      "purpose": "Country code a site's searches default to, from its language (es/ca → ES, en → GB, …); ES otherwise.",
+      "purpose": "Country code a site's searches default to, from its language (es/ca → ES, en → GB, no/nb/nn → NO, …); ES otherwise.",
       "confidence": "verified"
     },
     "estimateCost": {
@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/seo/visibility-queries.ts" language="ts" blast_radius="medium" current_hash="2f78c581b5c9" review_status="verified">
+<file_context path="src/lib/editor/seo/visibility-queries.ts" language="ts" blast_radius="medium" current_hash="ce6989599ab2" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -48,7 +48,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] defaultCountry (exported) — Country code a site's searches default to, from its language (es/ca → ES, en → GB, …); ES otherwise. [verified]
+- [fn] defaultCountry (exported) — Country code a site's searches default to, from its language (es/ca → ES, en → GB, no/nb/nn → NO, …); ES otherwise. [verified]
 - [fn] queryKind (exported) — Classify a search as brand (it contains the business name, ignoring case and accents) or keyword. [verified]
 - [fn] withPlace — Append the town to a phrase unless the phrase already contains it. [verified]
 - [fn] unique — Drop empty and repeated queries, comparing folded (case- and accent-free) text. [verified]
