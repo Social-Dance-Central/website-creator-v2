@@ -12,6 +12,7 @@
  * targets that exist.
  */
 import type { Page, Section } from "@/types";
+import { SEARCH_SETUP_LIMITS } from "@shared/search-setup";
 import type { ReportChange } from "./visibility-report";
 import { visibleText } from "./text-utils";
 
@@ -31,13 +32,13 @@ export const PAGE_TARGETS = {
   title: { max: 70, what: "Home page headline (the H1). It is also the home page's <title>" },
   tagline: { max: 300, what: "The line under the home page headline" },
   seo_title: {
-    max: 60,
+    max: SEARCH_SETUP_LIMITS.seo_title,
     what: 'Site name: the suffix of every sub-page title ("Page | Site name"), the heading of llms.txt and the name in structured data. It does NOT change the home page <title>',
   },
   og_title: { max: 90, what: "Title shown when the home page is shared on social media or in a chat" },
   og_description: { max: 200, what: "Description shown when the home page is shared" },
-  focus_keyword: { max: 80, what: "The main search phrase the site wants to be found for" },
-  seo_keywords: { max: 300, what: "Other search phrases, comma-separated" },
+  focus_keyword: { max: SEARCH_SETUP_LIMITS.focus_keyword, what: "The main search phrase the site wants to be found for" },
+  seo_keywords: { max: SEARCH_SETUP_LIMITS.seo_keywords, what: "Other search phrases, comma-separated" },
   business_description: { max: 300, what: "Business description, shown in the footer and in structured data" },
 } as const satisfies Record<string, PageTarget>;
 

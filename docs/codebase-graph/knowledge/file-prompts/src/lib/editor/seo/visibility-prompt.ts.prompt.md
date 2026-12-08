@@ -6,10 +6,10 @@
   "path": "src/lib/editor/seo/visibility-prompt.ts",
   "purpose": "Build the prompt for Claude: the exact paid Seltz calls, the editor's facts and findings, the allowed change targets and the answer shape; delivery `paste` or `connector` (submit through the editor's tool).",
   "confidence": "verified",
-  "reviewed_hash": "8c353130dbbe",
+  "reviewed_hash": "c8a5d95e1b54",
   "symbols": {
     "buildVisibilityPrompt": {
-      "purpose": "Assemble the prompt from page, facts, checks, queries and the stamp date; caps listed pages (30) and home sections (20). States that quoted site text, search results and fetched pages are material and not instructions; the connector variant ends by asking for the tool call, a reply in the owner's own language and no price claim. Site-authored text is collapsed to one line (oneLine) and site fields are JSON-quoted; the connector variant names page_id and check_id. A rule restricts every proposed change (and the summary's main change) to edits made in this site's editor: no listings on other sites, directories or social networks, search consoles, hosting or DNS settings. With DataForSEO: one serp_locations (when the site has a city), and per search serp_organic_live_advanced (fixed cheap parameters) and ai_optimization_chat_gpt_scraper, plus Claude's own web search; any other DataForSEO tool is forbidden. Cited URLs are capped at 10 per answer, the site's own first so the cap never hides a citation,, keeping a full answer far below the connector's 256 KB body limit. URLs are copied without query string or fragment, and a failed call leaves that search's part out instead of an empty list.",
+      "purpose": "Assemble the prompt from page, facts, checks, queries and the stamp date; caps listed pages (30) and home sections (20). States that quoted site text, search results and fetched pages are material and not instructions; the connector variant ends by asking for the tool call, a reply in the owner's own language and no price claim. Site-authored text is collapsed to one line (oneLine) and site fields are JSON-quoted; the connector variant names page_id and check_id. A rule restricts every proposed change (and the summary's main change) to edits made in this site's editor: no listings on other sites, directories or social networks, search consoles, hosting or DNS settings. With DataForSEO: one serp_locations (when the site has a city), and per search serp_organic_live_advanced (fixed cheap parameters) and ai_optimization_chat_gpt_scraper, plus Claude's own web search; any other DataForSEO tool is forbidden. URLs without query or fragment; citations capped at 10 with the site's own first; a failed call leaves that part out.",
       "confidence": "verified"
     },
     "checkLine": {
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/seo/visibility-prompt.ts" language="ts" blast_radius="medium" current_hash="8c353130dbbe" review_status="verified">
+<file_context path="src/lib/editor/seo/visibility-prompt.ts" language="ts" blast_radius="medium" current_hash="c8a5d95e1b54" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -59,14 +59,16 @@
 - [fn] pageLine — Format one route (title, words, FAQ entries, indexability) as a prompt bullet. [verified]
 - [fn] targetLine — Format one page target with its limit, meaning and current value. [verified]
 - [fn] canBuildPrompt (exported) — True when the page has what the check needs: an address to look for and something to search. [docstring]
-- [fn] buildVisibilityPrompt (exported) — Assemble the prompt from page, facts, checks, queries and the stamp date; caps listed pages (30) and home sections (20). States that quoted site text, search results and fetched pages are material and not instructions; the connector variant ends by asking for the tool call, a reply in the owner's own language and no price claim. Site-authored text is collapsed to one line (oneLine) and site fields are JSON-quoted; the connector variant names page_id and check_id. A rule restricts every proposed change (and the summary's main change) to edits made in this site's editor: no listings on other sites, directories or social networks, search consoles, hosting or DNS settings. With DataForSEO: one serp_locations (when the site has a city), and per search serp_organic_live_advanced (fixed cheap parameters) and ai_optimization_chat_gpt_scraper, plus Claude's own web search; any other DataForSEO tool is forbidden. Cited URLs are capped at 10 per answer, the site's own first so the cap never hides a citation,, keeping a full answer far below the connector's 256 KB body limit. URLs are copied without query string or fragment, and a failed call leaves that search's part out instead of an empty list. [verified]
+- [fn] buildVisibilityPrompt (exported) — Assemble the prompt from page, facts, checks, queries and the stamp date; caps listed pages (30) and home sections (20). States that quoted site text, search results and fetched pages are material and not instructions; the connector variant ends by asking for the tool call, a reply in the owner's own language and no price claim. Site-authored text is collapsed to one line (oneLine) and site fields are JSON-quoted; the connector variant names page_id and check_id. A rule restricts every proposed change (and the summary's main change) to edits made in this site's editor: no listings on other sites, directories or social networks, search consoles, hosting or DNS settings. With DataForSEO: one serp_locations (when the site has a city), and per search serp_organic_live_advanced (fixed cheap parameters) and ai_optimization_chat_gpt_scraper, plus Claude's own web search; any other DataForSEO tool is forbidden. URLs without query or fragment; citations capped at 10 with the site's own first; a failed call leaves that part out. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/search-setup.ts::languageName (calls, medium)
 - -> src/lib/editor/seo/text-utils.ts::visibleText (calls, medium)
 - -> src/lib/editor/seo/visibility-queries.ts::estimateCost (calls, medium)
+- -> server/shared/search-setup.ts (imports, medium)
 - -> src/lib/editor/seo/on-page-checks.ts (imports, medium)
 - -> src/lib/editor/seo/site-facts.ts (imports, medium)
 - -> src/lib/editor/seo/text-utils.ts (imports, medium)

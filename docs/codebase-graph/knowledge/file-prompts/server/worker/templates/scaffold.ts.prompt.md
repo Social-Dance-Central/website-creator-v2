@@ -6,7 +6,7 @@
   "path": "server/worker/templates/scaffold.ts",
   "purpose": "Generate static-site files with editable blog landing precedence, shared article data and unique sitemap routes.",
   "confidence": "verified",
-  "reviewed_hash": "e63ea99f3b97",
+  "reviewed_hash": "3b79f296695a",
   "symbols": {
     "AppBackendServerConfig": {
       "purpose": "Public app-backend settings baked into server.js (URL, anon key, VAPID public key, notifications flag, expected schema version + tables).",
@@ -116,10 +116,6 @@
       "purpose": "Ensures favicon path starts with '/' or is absolute.",
       "confidence": "verified"
     },
-    "normalizeSiteBaseUrl": {
-      "purpose": "Private helper: byte-identical copy of src/lib/public/normalize-site-base-url.ts (server can't import from src). Normalizes a base URL to an absolute, well-formed origin (repairs https:/host, prepends https:// for bare hosts) or '' when unusable. Used by generateSitemapXml/generateRobotsTxt/generateIndexHtml.",
-      "confidence": "verified"
-    },
     "NOT_FOUND_PAGE": {
       "purpose": "src/pages/NotFound.tsx template string (exported constant).",
       "confidence": "verified"
@@ -187,7 +183,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="e63ea99f3b97" review_status="verified">
+<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="3b79f296695a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -222,7 +218,6 @@
 - [fn] generateGoogleTagsSnippet — Builds the Google tags marker for the exported `<head>`. [docstring]
 - [fn] resolveRawFavicon (exported) — Resolve the raw favicon reference for a page, in priority order: explicit siteConfig.favicon → the page's own favicon → the page's logo. [docstring]
 - [fn] normalizeFaviconPath (exported) — Ensures favicon path starts with '/' or is absolute. [verified]
-- [fn] normalizeSiteBaseUrl — Private helper: byte-identical copy of src/lib/public/normalize-site-base-url.ts (server can't import from src). Normalizes a base URL to an absolute, well-formed origin (repairs https:/host, prepends https:// for bare hosts) or '' when unusable. Used by generateSitemapXml/generateRobotsTxt/generateIndexHtml. [verified]
 - [fn] faviconMimeType — Infer the favicon MIME type from its URL extension. [verified]
 - [fn] sitemapLastmod — W3C datetime (ISO 8601, UTC) for a sitemap <lastmod>, or undefined when unparseable. [docstring]
 - [fn] sitemapUrlXml — Serialize one sitemap <url> entry (shared by the static sitemap and server.js scheduled entries). [verified]
@@ -253,12 +248,14 @@
 - -> server/shared/html-escape.ts::escapeHtml (calls, medium)
 - -> server/shared/html-escape.ts::serializeJsonLd (calls, medium)
 - -> server/shared/logger.ts::getLogger (calls, medium)
+- -> server/shared/site-base-url.ts::normalizeSiteBaseUrl (calls, medium)
 - -> server/shared/app-backend.ts (imports, medium)
 - -> server/shared/app-identity.ts (imports, medium)
 - -> server/shared/css-color.ts (imports, medium)
 - -> server/shared/html-escape.ts (imports, medium)
 - -> server/shared/logger.ts (imports, medium)
 - -> server/shared/reminder-plan.ts (imports, medium)
+- -> server/shared/site-base-url.ts (imports, medium)
 - -> server/shared/ticket-store.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

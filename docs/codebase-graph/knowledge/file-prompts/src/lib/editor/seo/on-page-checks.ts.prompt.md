@@ -40,7 +40,7 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/lib/editor/seo/text-utils.ts::foldText (calls, medium)
+- -> server/shared/search-setup.ts::foldText (calls, medium)
 - -> src/lib/editor/seo/site-facts.ts (imports, medium)
 - -> src/lib/editor/seo/text-utils.ts (imports, medium)
 <!-- AUTO:END depends_on -->

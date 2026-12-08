@@ -6,11 +6,11 @@
  * calls to make. The owner can edit the list; `parseQueryLines` reads it back.
  */
 import { MAX_QUERY_LENGTH } from "@shared/visibility-report";
-import { foldText } from "./text-utils";
+import { defaultSearches, queryKind, uniqueQueries, type QueryKind } from "@shared/search-setup";
 import type { SiteFacts } from "./site-facts";
 
-/** "brand": a search for the business by name. "keyword": a search a new customer would type. */
-export type QueryKind = "brand" | "keyword";
+// One rule for "is this search for the business by name", shared with the Claude connector.
+export { queryKind, type QueryKind };
 
 export interface TargetQuery {
   query: string;
@@ -19,7 +19,6 @@ export interface TargetQuery {
 
 /** Each search is billed, so the list is capped. */
 export const MAX_QUERIES = 8;
-const SUGGESTED_KEYWORD_QUERIES = 5;
 
 /**
  * Seltz list prices in USD, read from https://docs.seltz.ai/pricing on 2026-12-06: a search
@@ -29,10 +28,6 @@ const SUGGESTED_KEYWORD_QUERIES = 5;
  */
 export const SELTZ_PRICE_USD = { search: 0.005, pageRead: 0.01 } as const;
 
-/**
- * DataForSEO's live prices (dataforseo.com/pricing, read 2026-12-08): a Google result page of 10
- * is $0.002 (the check reads 20 results, two pages), a ChatGPT answer $0.004.
- */
 /** Countries the searches can be made from (ISO 3166-1 alpha-2), the editor's customers first. */
 export const SEARCH_COUNTRIES = [
   "ES", "GB", "IE", "US", "FR", "PT", "IT", "DE", "NL", "BE", "CH", "AT", "DK", "SE", "NO", "PL",
@@ -52,35 +47,15 @@ export function defaultCountry(language: string): string {
   return COUNTRY_OF_LANGUAGE[code.split("-")[0] ?? ""] ?? "ES";
 }
 
+/**
+ * DataForSEO's live prices (dataforseo.com/pricing, read 2026-12-08): a Google result page of 10
+ * is $0.002 (the check reads 20 results, two pages), a ChatGPT answer $0.004.
+ */
 export const DATAFORSEO_PRICE_USD = { googleTwentyResults: 0.004, chatGpt: 0.004 } as const;
 
-export function queryKind(query: string, name: string): QueryKind {
-  const brand = foldText(name);
-  return brand !== "" && foldText(query).includes(brand) ? "brand" : "keyword";
-}
-
-function withPlace(phrase: string, locality: string): string {
-  return locality && !foldText(phrase).includes(foldText(locality)) ? `${phrase} ${locality}` : phrase;
-}
-
-function unique(queries: string[]): string[] {
-  const seen = new Set<string>();
-  return queries.filter((query) => {
-    const key = foldText(query);
-    if (!key || seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
-}
-
-/** The default list: the business by name, then the focus keyword and the keywords. */
+/** The default list: the business by name, then the focus keyword and the keywords (`defaultSearches`). */
 export function suggestQueries(facts: SiteFacts): TargetQuery[] {
-  const brand = facts.name ? [withPlace(facts.name, facts.locality)] : [];
-  const keywords = unique([facts.focusKeyword, ...facts.keywords])
-    .filter((keyword) => queryKind(keyword, facts.name) === "keyword")
-    .slice(0, SUGGESTED_KEYWORD_QUERIES)
-    .map((keyword) => withPlace(keyword, facts.locality));
-  return unique([...brand, ...keywords]).map((query) => ({ query, kind: queryKind(query, facts.name) }));
+  return defaultSearches(facts).map((query) => ({ query, kind: queryKind(query, facts.name) }));
 }
 
 /**
@@ -96,7 +71,7 @@ export { MAX_QUERY_LENGTH };
 
 /** One search per line; blank lines and repeats are dropped and the list is capped. */
 export function parseQueryLines(text: string, facts: SiteFacts): TargetQuery[] {
-  return unique(text.split("\n").map((line) => line.trim()))
+  return uniqueQueries(text.split("\n").map((line) => line.trim()))
     .slice(0, MAX_QUERIES)
     .map((query) => ({ query, kind: queryKind(query, facts.name) }));
 }

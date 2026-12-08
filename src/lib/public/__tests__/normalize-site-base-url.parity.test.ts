@@ -5,10 +5,10 @@ import { normalizeSiteBaseUrl } from "../normalize-site-base-url.ts";
 
 /**
  * `normalizeSiteBaseUrl` exists twice: the public lib (shipped into exports and used by
- * the SEO panel and route-head) and a private copy in `server/worker/templates/scaffold.ts`
- * (server code cannot import `src/`). The copies repair malformed input identically;
+ * the SEO panel and route-head) and the server copy in `server/shared/site-base-url.ts`, used
+ * by `server/worker/templates/scaffold.ts` (server code cannot import `src/`). The copies repair malformed input identically;
  * the scaffold copy additionally re-serializes through `URL` (origin + path), so a
- * `</script>` segment can never reach the inline script sink. The private copy is observed
+ * `</script>` segment can never reach the inline script sink. The server copy is observed
  * through `generateRobotsTxt`, which prints `Sitemap: <base>/sitemap.xml`.
  */
 function scaffoldBase(input: string): string {

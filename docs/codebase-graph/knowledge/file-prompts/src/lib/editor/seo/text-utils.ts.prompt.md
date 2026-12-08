@@ -6,7 +6,7 @@
   "path": "src/lib/editor/seo/text-utils.ts",
   "purpose": "Provide the visibility check's shared text helpers (plain text from rich text, word count, accent-free folding) and re-export the shared hostOf, as a leaf module with no page-model imports.",
   "confidence": "verified",
-  "reviewed_hash": "91a12390d472",
+  "reviewed_hash": "d6ef7344d73c",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/seo/text-utils.ts" language="ts" blast_radius="high" current_hash="91a12390d472" review_status="verified">
+<file_context path="src/lib/editor/seo/text-utils.ts" language="ts" blast_radius="high" current_hash="d6ef7344d73c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -25,13 +25,13 @@
 <!-- AUTO:BEGIN owns -->
 - [fn] visibleText (exported) — Plain text of a rich-text or plain value, keeping words in separate blocks apart (`toPlainText` alone would glue "<p>a</p><p>b</p>" into "ab"). [docstring]
 - [fn] countWords (exported) — Whitespace-separated words; 0 for blank text. [docstring]
-- [fn] foldText (exported) — Lower-case, accent-free form for "does this text contain that name" comparisons. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/plain-text.ts::toPlainText (calls, medium)
+- -> server/shared/search-setup.ts (imports, medium)
 - -> server/shared/visibility-report.ts (imports, medium)
 - -> src/lib/public/rich-text.ts (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -40,8 +40,6 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/lib/editor/seo/on-page-checks.ts::runOnPageChecks (calls, medium)
-- <- src/lib/editor/seo/on-page-checks.ts::sharedCount (calls, medium)
 - <- src/lib/editor/seo/site-facts.ts::collectSiteFacts (calls, medium)
 - <- src/lib/editor/seo/site-facts.ts::collectText (calls, medium)
 - <- src/lib/editor/seo/site-facts.ts::countImagesWithoutAlt (calls, medium)
@@ -51,14 +49,10 @@
 - <- src/lib/editor/seo/visibility-apply.ts::checkedValue (calls, medium)
 - <- src/lib/editor/seo/visibility-apply.ts::resolveChange (calls, medium)
 - <- src/lib/editor/seo/visibility-prompt.ts::targetLine (calls, medium)
-- <- src/lib/editor/seo/visibility-queries.ts::queryKind (calls, medium)
-- <- src/lib/editor/seo/visibility-queries.ts::unique (calls, medium)
-- <- src/lib/editor/seo/visibility-queries.ts::withPlace (calls, medium)
 - <- src/lib/editor/seo/on-page-checks.ts (imports, medium)
 - <- src/lib/editor/seo/site-facts.ts (imports, medium)
 - <- src/lib/editor/seo/visibility-apply.ts (imports, medium)
 - <- src/lib/editor/seo/visibility-prompt.ts (imports, medium)
-- <- src/lib/editor/seo/visibility-queries.ts (imports, medium)
 - <- src/lib/editor/seo/visibility-report.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

@@ -13,6 +13,10 @@
  *    the 0-100 score with fixed rules;
  * 4. each proposed change is shown as current text → proposed text with an Apply button
  *    (`visibility-apply.ts`); applying is an ordinary edit that still needs Save and Publish.
+ * Before step 2, "Search setup" shows the site name, focus keyword and other search phrases the
+ * searches come from, says what is wrong with them (`search-setup.ts`), and, with the connector,
+ * lets the owner ask Claude to review them for free; Claude's proposal comes back here with the
+ * same Apply rows (`use-search-setup-proposal.ts`).
  * Nothing here calls a model. The edited search list is kept in this browser only
  * (`visibility-storage.ts`); the last answer is kept there too, and a check sent to Claude also
  * lives in `page_visibility_checks` until its answer is taken over.
@@ -57,6 +61,10 @@ import { loadStoredCountry, loadStoredQueries, storeCountry, storeQueries } from
 import { connectorUrl, isConnectorAvailable } from "@/lib/editor/seo/visibility-connector";
 import { useVisibilityReport } from "@/hooks/editor/use-visibility-report";
 import { useVisibilityConnector } from "@/hooks/editor/use-visibility-connector";
+import { useSearchSetupProposal } from "@/hooks/editor/use-search-setup-proposal";
+import { findingsOf, proposalChanges } from "@/lib/editor/seo/search-setup";
+import type { SetupFinding } from "@shared/search-setup";
+import type { SiteFacts } from "@/lib/editor/seo/site-facts";
 import type { Page, Section } from "@/types";
 import type { UpdatePage } from "@/store";
 
@@ -134,7 +142,7 @@ function pageFieldLabel(t: T, field: PageTargetField): string {
     case "tagline":
       return t("Home page tagline");
     case "seo_title":
-      return t("Page title");
+      return t("Site name");
     case "og_title":
       return t("Social title");
     case "og_description":
@@ -142,7 +150,7 @@ function pageFieldLabel(t: T, field: PageTargetField): string {
     case "focus_keyword":
       return t("Focus keyword");
     case "seo_keywords":
-      return t("Keywords");
+      return t("Other search phrases");
     case "business_description":
       return t("Business description");
   }
@@ -229,6 +237,136 @@ function ChangeRow({ change, resolved, canApply, onApply }: ChangeRowProps) {
       ) : null}
       {resolved.kind === "manual" ? <PanelNote tone="strong">{t("To do by hand")}</PanelNote> : null}
     </li>
+  );
+}
+
+function findingText(t: T, finding: SetupFinding): string {
+  switch (finding) {
+    case "no-focus-keyword":
+      return t("There is no focus keyword.");
+    case "focus-keyword-has-name":
+      return t("The focus keyword contains the business name, so it only tells you whether people who already know you find you.");
+    case "no-keywords":
+      return t("There are no other search phrases, so the check barely measures how new customers find you.");
+    case "keywords-have-name":
+      return t("Some other search phrases contain the business name; the check skips them.");
+    case "site-name-differs":
+      return t("The site name is not the business name. Search engines read it as the name of the business.");
+  }
+}
+
+interface SearchSetupProps {
+  page: Page;
+  facts: SiteFacts;
+  connectorOn: boolean;
+  onApply: (resolved: ResolvedChange) => void;
+}
+
+/** The site name, focus keyword and other phrases the searches come from, and Claude's free review of them. */
+function SearchSetup({ page, facts, connectorOn, onApply }: SearchSetupProps) {
+  const { t } = useTranslation("editor");
+  const review = useSearchSetupProposal(page.id);
+  const findings = findingsOf(page, facts);
+  // The address when it is set; otherwise the slug or id, which get_search_setup also takes.
+  const site = siteKeyOf(facts.baseUrl) || facts.domain || page.slug || page.id;
+  const askSentence = t("Review the search setup for {{site}}", { site });
+  const current = [
+    { label: t("Site name"), value: (page.seo_title ?? "").trim() },
+    { label: t("Focus keyword"), value: facts.focusKeyword },
+    { label: t("Other search phrases"), value: facts.keywords.join(", ") },
+  ];
+  const copySentence = () => {
+    review.watch();
+    void navigator.clipboard.writeText(askSentence).then(
+      () => { toast.success(t("Copied. Paste it into Claude.")); },
+      () => { toast.error(t("Could not copy. Select the sentence and copy it by hand.")); },
+    );
+  };
+  const remove = () => {
+    void review.remove().catch(() => { toast.error(t("The proposal could not be removed. Try again.")); });
+  };
+  const changes = review.stored ? proposalChanges(review.stored.proposal) : [];
+
+  return (
+    <>
+      <PanelEyebrow>{t("Search setup")}</PanelEyebrow>
+      <PanelNote>
+        {t("The searches come from these fields: one for the business name, one for the focus keyword and for each other phrase. Set them up first.")}
+      </PanelNote>
+      <dl className="space-y-1">
+        {current.map((entry) => (
+          <div key={entry.label}>
+            <dt className={fieldLabelClass}>{entry.label}</dt>
+            <dd><PanelNote tone={entry.value ? "strong" : undefined}>{entry.value || t("(empty)")}</PanelNote></dd>
+          </div>
+        ))}
+      </dl>
+      {findings.length > 0 ? (
+        <PanelCallout lead={t("Review these before running the check")}>
+          <ul className="list-disc space-y-0.5 pl-4">
+            {findings.map((finding) => <li key={finding}>{findingText(t, finding)}</li>)}
+          </ul>
+        </PanelCallout>
+      ) : null}
+      {connectorOn ? (
+        <PanelCallout tone="info" lead={t("Ask Claude to review it, for free")}>
+          <p>{t("In a Claude chat with the Social Dance Central connector on, send the sentence below. Claude runs no paid searches for this; its proposal appears here.")}</p>
+          <p className="rounded-md border border-chrome-line bg-chrome-surface-2 px-2 py-1.5 font-medium">{askSentence}</p>
+          <div className="flex flex-wrap gap-2">
+            <a
+              href={`https://claude.ai/new?q=${encodeURIComponent(askSentence)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={cn(buttonVariants({ size: "sm" }))}
+              onClick={() => {
+                review.watch();
+                void navigator.clipboard.writeText(askSentence).catch(() => undefined);
+              }}
+            >
+              <ExternalLink className="mr-2 h-4 w-4" aria-hidden />
+              {t("Open Claude for the review")}
+            </a>
+            <Button type="button" size="sm" variant="secondary" onClick={copySentence}>
+              <Copy className="mr-2 h-4 w-4" aria-hidden />
+              {t("Copy the review sentence")}
+            </Button>
+          </div>
+          {review.watching ? (
+            <p role="status" className="flex items-center gap-2">
+              <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden />
+              {t("Waiting for Claude's proposal…")}
+              <Button type="button" size="sm" variant="ghost" onClick={review.stopWatching}>
+                {t("Stop waiting")}
+              </Button>
+            </p>
+          ) : null}
+        </PanelCallout>
+      ) : null}
+      {review.stored ? (
+        <>
+          <PanelEyebrow>{t("Claude's proposal")}</PanelEyebrow>
+          <PanelNote>
+            {t("Proposed on {{date}}.", { date: new Date(review.stored.proposedAt).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) })}
+          </PanelNote>
+          {review.stored.proposal.summary ? <PanelNote tone="strong">{review.stored.proposal.summary}</PanelNote> : null}
+          {changes.length > 0 ? (
+            <ul className="divide-y divide-chrome-line">
+              {changes.map((change) => {
+                const resolved = resolveChange(page, change);
+                return (
+                  <ChangeRow key={change.target} change={change} resolved={resolved} canApply onApply={() => { onApply(resolved); }} />
+                );
+              })}
+            </ul>
+          ) : (
+            <PanelNote>{t("Claude found nothing to change.")}</PanelNote>
+          )}
+          <Button type="button" size="sm" variant="ghost" onClick={remove}>
+            {t("Remove this proposal")}
+          </Button>
+        </>
+      ) : null}
+    </>
   );
 }
 
@@ -532,6 +670,8 @@ export function VisibilityCheckPanel({ page, updatePage, updateSection, onChecke
         {t("{{passed}} of {{total}} checks passed.", { passed: checks.length - findings.length, total: checks.length })}
       </PanelNote>
 
+      <SearchSetup page={page} facts={facts} connectorOn={connectorOn} onApply={applyChange} />
+
       <PanelEyebrow>{t("Ask Claude")}</PanelEyebrow>
       <FieldRow
         label={t("Searches")}
@@ -548,6 +688,14 @@ export function VisibilityCheckPanel({ page, updatePage, updateSection, onChecke
           onChange={(event) => { changeQueries(event.target.value); }}
         />
       </FieldRow>
+      {ownQueries !== null && ownQueries !== suggested ? (
+        <PanelCallout lead={t("You edited this list by hand")}>
+          <p>{t("It no longer follows the search setup: a change to the focus keyword or the other search phrases does not reach these searches.")}</p>
+          <Button type="button" size="sm" variant="secondary" onClick={() => { changeQueries(suggested); }}>
+            {t("Use the searches from the search setup")}
+          </Button>
+        </PanelCallout>
+      ) : null}
       {facts.domain === "" ? (
         <PanelCallout>
           {t("Set the site address first (Canonical URL, under Search engine optimization): the check needs a site to look for.")}

@@ -11,7 +11,10 @@ import { useVisibilityReport } from "@/hooks/editor/use-visibility-report";
 import { loadStoredQueries, loadStoredReport, storeReport } from "@/lib/editor/seo/visibility-storage";
 import { asAnswer, makeReport, makeSitePage } from "@/lib/editor/seo/__tests__/fixtures";
 import type { StoredCheck } from "@/lib/editor/seo/visibility-connector";
+import type { StoredProposal } from "@/lib/editor/seo/search-setup";
+import type * as SearchSetupModule from "@/lib/editor/seo/search-setup";
 import { ANSWER_POLL_MS } from "@/hooks/editor/use-visibility-connector";
+import { PROPOSAL_POLL_MS } from "@/hooks/editor/use-search-setup-proposal";
 import type { Page } from "@/types";
 
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
@@ -27,6 +30,17 @@ vi.mock("@/lib/editor/seo/visibility-connector", () => ({
   requestVisibilityCheck,
   isConnectorAvailable,
   connectorUrl: () => "https://editor.example/mcp",
+}));
+
+// The search setup proposal Claude stores: none unless a test says so.
+const { fetchSearchSetupProposal, removeSearchSetupProposal } = vi.hoisted(() => ({
+  fetchSearchSetupProposal: vi.fn<(pageId: string) => Promise<StoredProposal | null>>(),
+  removeSearchSetupProposal: vi.fn<(pageId: string, proposedAt: string) => Promise<boolean>>(),
+}));
+vi.mock("@/lib/editor/seo/search-setup", async (importOriginal) => ({
+  ...(await importOriginal<typeof SearchSetupModule>()),
+  fetchSearchSetupProposal,
+  removeSearchSetupProposal,
 }));
 
 const writeText = vi.fn<(text: string) => Promise<void>>();
@@ -52,6 +66,8 @@ beforeEach(() => {
   fetchVisibilityCheck.mockResolvedValue(null);
   requestVisibilityCheck.mockResolvedValue(undefined);
   isConnectorAvailable.mockResolvedValue(true);
+  fetchSearchSetupProposal.mockResolvedValue(null);
+  removeSearchSetupProposal.mockResolvedValue(true);
 });
 
 describe("VisibilityCheckPanel — what the editor checks", () => {
@@ -484,6 +500,110 @@ describe("VisibilityCheckPanel — proposed changes", () => {
     storeReport("page-1", makeReport({ changes: [] }));
     renderPanel();
     expect(screen.getByText("The answer proposes no changes.")).toBeInTheDocument();
+  });
+});
+
+describe("VisibilityCheckPanel — search setup", () => {
+  const proposal = (overrides: Partial<StoredProposal["proposal"]> = {}): StoredProposal => ({
+    proposedAt: "2026-12-09T10:00:00Z",
+    proposal: {
+      schema: "sdc-search-setup/1",
+      seo_title: { value: "Estudio Ritmo", reason: "Es el nombre del negocio." },
+      seo_keywords: { value: "clases de bachata Valencia, salsa para principiantes Valencia", reason: "Más formas de buscar." },
+      summary: "El nombre del sitio debe ser el del negocio.",
+      ...overrides,
+    },
+  });
+
+  it("shows the fields the searches come from and what is wrong with them", async () => {
+    const page = makeSitePage({ focus_keyword: "clases de salsa Estudio Ritmo", seo_keywords: "" });
+    renderPanel(page);
+    expect(screen.getByText("Search setup")).toBeInTheDocument();
+    expect(screen.getByText("Estudio Ritmo · Clases de baile en Valencia")).toBeInTheDocument();
+    expect(screen.getByText("clases de salsa Estudio Ritmo")).toBeInTheDocument();
+    expect(screen.getByText("(empty)")).toBeInTheDocument();
+    expect(screen.getByText(/The focus keyword contains the business name/)).toBeInTheDocument();
+    expect(screen.getByText(/There are no other search phrases/)).toBeInTheDocument();
+    expect(screen.getByText(/The site name is not the business name/)).toBeInTheDocument();
+    expect(await screen.findByText("Review the search setup for estudioritmo.example")).toBeInTheDocument();
+  });
+
+  it("names a site without an address or slug by its id, so the sentence always names a website", async () => {
+    const page = makeSitePage({ canonical_url: "", slug: "" });
+    renderPanel(page);
+    expect(await screen.findByText(`Review the search setup for ${page.id}`)).toBeInTheDocument();
+  });
+
+  it("asks Claude for the review only where the editor serves the connector", async () => {
+    isConnectorAvailable.mockResolvedValue(false);
+    renderPanel();
+    await act(async () => { await Promise.resolve(); });
+    expect(screen.queryByText("Ask Claude to review it, for free")).not.toBeInTheDocument();
+  });
+
+  it("shows Claude's proposal with an Apply button per field", async () => {
+    fetchSearchSetupProposal.mockResolvedValue(proposal());
+    const { updatePage } = renderPanel();
+    expect(await screen.findByText("Claude's proposal")).toBeInTheDocument();
+    expect(screen.getByText("El nombre del sitio debe ser el del negocio.")).toBeInTheDocument();
+    expect(screen.getByText("Más formas de buscar.")).toBeInTheDocument();
+    const applyButtons = screen.getAllByRole("button", { name: "Apply" });
+    expect(applyButtons).toHaveLength(2);
+    fireEvent.click(applyButtons[0]!);
+    expect(updatePage).toHaveBeenCalledWith({ seo_title: "Estudio Ritmo" });
+    fireEvent.click(applyButtons[1]!);
+    expect(updatePage).toHaveBeenCalledWith({ seo_keywords: "clases de bachata Valencia, salsa para principiantes Valencia" });
+  });
+
+  it("reads the proposal again when the person comes back to the editor, and removes it on request", async () => {
+    renderPanel();
+    await act(async () => { await Promise.resolve(); });
+    expect(screen.queryByText("Claude's proposal")).not.toBeInTheDocument();
+    fetchSearchSetupProposal.mockResolvedValue(proposal({ seo_title: undefined, seo_keywords: undefined }));
+    await act(async () => { window.dispatchEvent(new Event("focus")); await Promise.resolve(); });
+    expect(await screen.findByText("Claude found nothing to change.")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Remove this proposal" }));
+    expect(removeSearchSetupProposal).toHaveBeenCalledWith(makeSitePage().id, "2026-12-09T10:00:00Z");
+    await act(async () => { await Promise.resolve(); });
+    expect(screen.queryByText("Claude's proposal")).not.toBeInTheDocument();
+  });
+
+  it("shows a newer proposal instead of removing it when the one on screen was replaced", async () => {
+    fetchSearchSetupProposal.mockResolvedValue(proposal());
+    renderPanel();
+    expect(await screen.findByText("Claude's proposal")).toBeInTheDocument();
+    removeSearchSetupProposal.mockResolvedValue(false);
+    fetchSearchSetupProposal.mockResolvedValue({ ...proposal({ summary: "Una propuesta más nueva." }), proposedAt: "2026-12-09T11:00:00Z" });
+    fireEvent.click(screen.getByRole("button", { name: "Remove this proposal" }));
+    expect(await screen.findByText("Una propuesta más nueva.")).toBeInTheDocument();
+  });
+
+  it("says when a hand-edited search list overrides the setup, and goes back to it on request", () => {
+    renderPanel();
+    expect(screen.queryByText("You edited this list by hand")).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Searches"), { target: { value: "clases de kizomba" } });
+    expect(screen.getByText("You edited this list by hand")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Use the searches from the search setup" }));
+    expect(screen.getByLabelText("Searches")).toHaveValue(
+      "Estudio Ritmo Valencia\nclases de salsa Valencia\nclases de bachata Valencia\nacademia de baile Valencia",
+    );
+    expect(screen.queryByText("You edited this list by hand")).not.toBeInTheDocument();
+  });
+
+  it("looks for the proposal every few seconds once the sentence is copied", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      renderPanel();
+      fireEvent.click(await screen.findByRole("button", { name: "Copy the review sentence" }));
+      expect(writeText).toHaveBeenCalledWith("Review the search setup for estudioritmo.example");
+      expect(screen.getByText("Waiting for Claude's proposal…")).toBeInTheDocument();
+      fetchSearchSetupProposal.mockResolvedValue(proposal());
+      await act(async () => { await vi.advanceTimersByTimeAsync(PROPOSAL_POLL_MS); });
+      expect(screen.getByText("Claude's proposal")).toBeInTheDocument();
+      expect(screen.queryByText("Waiting for Claude's proposal…")).not.toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 
