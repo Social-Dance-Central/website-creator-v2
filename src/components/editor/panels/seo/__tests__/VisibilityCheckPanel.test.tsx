@@ -170,9 +170,26 @@ describe("VisibilityCheckPanel — through the Claude connector", () => {
     expect(checkId).toMatch(/^[0-9a-f-]{36}$/);
     expect(prompt).toContain(`\`check_id\` "${checkId}"`);
 
-    expect(screen.getByText("Waiting for Claude")).toBeInTheDocument();
-    expect(screen.getByText(/say: “Run the visibility check for estudioritmo\.example”/)).toBeInTheDocument();
+    // Storing a check does not start Claude: the panel says so and hands over the sentence.
+    expect(screen.getByText("Now ask Claude to run it")).toBeInTheDocument();
+    expect(screen.getByText("Run the visibility check for estudioritmo.example")).toBeInTheDocument();
+    const open = screen.getByRole("link", { name: "Open Claude" });
+    expect(open).toHaveAttribute("href", `https://claude.ai/new?q=${encodeURIComponent("Run the visibility check for estudioritmo.example")}`);
+    expect(open).toHaveAttribute("target", "_blank");
+    fireEvent.click(screen.getByRole("button", { name: "Copy the sentence" }));
+    expect(writeText).toHaveBeenLastCalledWith("Run the visibility check for estudioritmo.example");
     expect(screen.getByRole("button", { name: "Send to Claude" })).toBeDisabled();
+  });
+
+  it("says Claude is running the check once Claude has picked it up", async () => {
+    fetchVisibilityCheck.mockResolvedValue({
+      requestedAt: "2026-12-07T09:00:00Z", answeredAt: null, report: null, waiting: true, pickedUpAt: "2026-12-07T09:02:00Z",
+    });
+    renderPanel();
+    await settle();
+    expect(screen.getByText("Claude is running the check")).toBeInTheDocument();
+    expect(screen.getByText(/^Claude picked it up at /)).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Open Claude" })).not.toBeInTheDocument();
   });
 
   it("shows Claude's answer by itself when it arrives", async () => {
@@ -185,13 +202,13 @@ describe("VisibilityCheckPanel — through the Claude connector", () => {
       expect(screen.queryByText("Result")).not.toBeInTheDocument();
 
       fetchVisibilityCheck.mockResolvedValue({
-        requestedAt: "2026-12-07T09:00:00Z", answeredAt: "2026-12-07T09:04:00Z", report: makeReport(), waiting: false,
+        requestedAt: "2026-12-07T09:00:00Z", answeredAt: "2026-12-07T09:04:00Z", report: makeReport(), waiting: false, pickedUpAt: null,
       });
       await act(async () => { await vi.advanceTimersByTimeAsync(ANSWER_POLL_MS); });
 
       expect(screen.getByText("Result")).toBeInTheDocument();
       expect(screen.getByText("42")).toBeInTheDocument();
-      expect(screen.queryByText("Waiting for Claude")).not.toBeInTheDocument();
+      expect(screen.queryByText("Now ask Claude to run it")).not.toBeInTheDocument();
       expect(toast.success).toHaveBeenCalledWith("Claude's result has arrived.");
       expect(loadStoredReport("page-1")).toEqual(makeReport());
     } finally {
@@ -201,12 +218,12 @@ describe("VisibilityCheckPanel — through the Claude connector", () => {
 
   it("picks up an answer that arrived while the editor was closed", async () => {
     fetchVisibilityCheck.mockResolvedValue({
-      requestedAt: "2026-12-07T09:00:00Z", answeredAt: "2026-12-07T09:04:00Z", report: makeReport(), waiting: false,
+      requestedAt: "2026-12-07T09:00:00Z", answeredAt: "2026-12-07T09:04:00Z", report: makeReport(), waiting: false, pickedUpAt: null,
     });
     renderPanel();
     await settle();
     expect(screen.getByText("Result")).toBeInTheDocument();
-    expect(screen.queryByText("Waiting for Claude")).not.toBeInTheDocument();
+    expect(screen.queryByText("Now ask Claude to run it")).not.toBeInTheDocument();
   });
 
   it("says so when the check could not be sent", async () => {
@@ -216,18 +233,18 @@ describe("VisibilityCheckPanel — through the Claude connector", () => {
     fireEvent.click(screen.getByRole("button", { name: "Send to Claude" }));
     await settle();
     expect(screen.getByRole("alert")).toHaveTextContent("The check could not be sent. Try again.");
-    expect(screen.queryByText("Waiting for Claude")).not.toBeInTheDocument();
+    expect(screen.queryByText("Now ask Claude to run it")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Send to Claude" })).toBeEnabled();
   });
 
   it("stops waiting on request and lets the check be sent again", async () => {
-    fetchVisibilityCheck.mockResolvedValue({ requestedAt: "2026-12-07T09:00:00Z", answeredAt: null, report: null, waiting: true });
+    fetchVisibilityCheck.mockResolvedValue({ requestedAt: "2026-12-07T09:00:00Z", answeredAt: null, report: null, waiting: true, pickedUpAt: null });
     renderPanel();
     await settle();
     // A check from an earlier visit is still open: the panel resumes waiting for it.
-    expect(screen.getByText("Waiting for Claude")).toBeInTheDocument();
+    expect(screen.getByText("Now ask Claude to run it")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Stop waiting" }));
-    expect(screen.queryByText("Waiting for Claude")).not.toBeInTheDocument();
+    expect(screen.queryByText("Now ask Claude to run it")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Send to Claude" })).toBeEnabled();
   });
 

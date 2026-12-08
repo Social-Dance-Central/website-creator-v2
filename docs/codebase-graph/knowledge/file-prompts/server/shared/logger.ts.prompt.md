@@ -70,6 +70,8 @@
 - <- server/stats/visit-stats.ts::VisitStatsCollector (calls, medium)
 - <- server/web/index.ts (calls, medium)
 - <- server/web/index.ts::start (calls, medium)
+- <- server/web/mcp/tools.ts::handOut (calls, medium)
+- <- server/web/mcp/tools.ts::registerConnectorTools (calls, medium)
 - <- server/web/middleware/error-handler.ts::errorHandler (calls, medium)
 - <- server/web/middleware/request-context.ts::requestContext (calls, medium)
 - <- server/web/middleware/request-logger.ts::requestLogger (calls, medium)
@@ -82,9 +84,7 @@
 - <- server/web/routes/mcp.ts::buildRoutes (calls, medium)
 - <- server/web/routes/media.ts (calls, medium)
 - <- server/web/routes/store.ts (calls, medium)
-- <- server/web/routes/tickets.ts (calls, medium)
-- <- server/web/routes/tickets.ts::onTicketDatabase (calls, medium)
-- …and 64 more — query the graph parts for the full list
+- …and 67 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

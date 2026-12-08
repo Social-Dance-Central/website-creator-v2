@@ -5,14 +5,14 @@ import type { StoredCheck } from "@/lib/editor/seo/visibility-connector";
 
 const { fetchVisibilityCheck, requestVisibilityCheck } = vi.hoisted(() => ({
   fetchVisibilityCheck: vi.fn<(pageId: string) => Promise<StoredCheck | null>>(),
-  requestVisibilityCheck: vi.fn<(pageId: string, site: string, prompt: string) => Promise<void>>(),
+  requestVisibilityCheck: vi.fn<(pageId: string, site: string, prompt: string, requestId: string) => Promise<void>>(),
 }));
 vi.mock("@/lib/editor/seo/visibility-connector", () => ({ fetchVisibilityCheck, requestVisibilityCheck }));
 
-import { ANSWER_POLL_MS, useVisibilityConnector } from "../use-visibility-connector";
+import { ANSWER_POLL_MS, ASK_HINT_MS, useVisibilityConnector } from "../use-visibility-connector";
 
-const waiting: StoredCheck = { requestedAt: "2026-12-07T09:00:00Z", answeredAt: null, report: null, waiting: true };
-const answered: StoredCheck = { requestedAt: "2026-12-07T09:00:00Z", answeredAt: "2026-12-07T09:04:00Z", report: makeReport(), waiting: false };
+const waiting: StoredCheck = { requestedAt: "2026-12-07T09:00:00Z", answeredAt: null, report: null, waiting: true, pickedUpAt: null };
+const answered: StoredCheck = { requestedAt: "2026-12-07T09:00:00Z", answeredAt: "2026-12-07T09:04:00Z", report: makeReport(), waiting: false, pickedUpAt: null };
 
 /** Let pending promise callbacks run. */
 const settle = () => act(async () => { await Promise.resolve(); await Promise.resolve(); });
@@ -29,6 +29,38 @@ beforeEach(() => {
 afterEach(() => { vi.useRealTimers(); });
 
 describe("useVisibilityConnector", () => {
+  it("says when Claude has picked the check up, and offers help when nobody asked Claude for a while", async () => {
+    vi.setSystemTime(new Date("2026-12-07T09:00:00Z"));
+    const { result } = renderHook(() => useVisibilityConnector("page-1", vi.fn()));
+    await settle();
+    fetchVisibilityCheck.mockResolvedValue(waiting);
+    await act(async () => { await result.current.send("https://x.example", "…", "check-1"); });
+    expect(result.current).toMatchObject({ state: "waiting", pickedUpAt: null, notAskedYet: false });
+
+    // React applies the polls' updates when each act() ends, so the clock moves in two steps.
+    await act(async () => { await vi.advanceTimersByTimeAsync(ASK_HINT_MS); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(1); });
+    expect(result.current.notAskedYet).toBe(true);
+
+    // Claude asks for the check: the hint goes and the panel can say Claude is running it.
+    fetchVisibilityCheck.mockResolvedValue({ ...waiting, pickedUpAt: "2026-12-07T09:02:30Z" });
+    await tick();
+    expect(result.current).toMatchObject({ pickedUpAt: "2026-12-07T09:02:30Z", notAskedYet: false });
+  });
+
+  it("gives no hint before its time, and none once it stops waiting", async () => {
+    vi.setSystemTime(new Date("2026-12-07T09:00:00Z"));
+    fetchVisibilityCheck.mockResolvedValue(waiting);
+    const { result } = renderHook(() => useVisibilityConnector("page-1", vi.fn()));
+    await settle();
+    expect(result.current.state).toBe("waiting");
+    await act(async () => { await vi.advanceTimersByTimeAsync(ASK_HINT_MS - 10_000); });
+    expect(result.current.notAskedYet).toBe(false);
+    act(() => { result.current.stop(); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(20_000); });
+    expect(result.current).toMatchObject({ state: "idle", notAskedYet: false, pickedUpAt: null });
+  });
+
   it("sends the check, waits, and hands over the answer once", async () => {
     const adopt = vi.fn();
     const { result } = renderHook(() => useVisibilityConnector("page-1", adopt));
@@ -78,7 +110,7 @@ describe("useVisibilityConnector", () => {
   });
 
   it("does not take over the previous answer while a new check is waiting", async () => {
-    fetchVisibilityCheck.mockResolvedValue({ ...answered, requestedAt: "2026-12-07T10:00:00Z", waiting: true });
+    fetchVisibilityCheck.mockResolvedValue({ ...answered, requestedAt: "2026-12-07T10:00:00Z", waiting: true, pickedUpAt: null });
     const adopt = vi.fn();
     const { result } = renderHook(() => useVisibilityConnector("page-1", adopt));
     await settle();

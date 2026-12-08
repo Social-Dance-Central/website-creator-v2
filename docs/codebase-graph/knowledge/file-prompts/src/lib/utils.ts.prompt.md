@@ -66,6 +66,7 @@
 - <- src/components/editor/panels/sections/Segmented.tsx::Segmented (calls, medium)
 - <- src/components/editor/panels/sections/type-layout-group.tsx::buildTypeLayoutGroup (calls, medium)
 - <- src/components/editor/panels/seo/SEOScore.tsx::SEOScore (calls, medium)
+- <- src/components/editor/panels/seo/VisibilityCheckPanel.tsx::VisibilityCheckPanel (calls, medium)
 - <- src/components/editor/panels/seo/VisibilityCheckPanel.tsx::VisibilityResult (calls, medium)
 - <- src/components/editor/PresenceStack.tsx::PresenceStack (calls, medium)
 - <- src/components/editor/shared/ChromeDropBox.tsx::ChromeDropBox (calls, medium)
@@ -81,8 +82,7 @@
 - <- src/components/editor/shared/InlineTitleInput.tsx::InlineTitleInput (calls, medium)
 - <- src/components/editor/shared/ObjectRow.tsx (calls, medium)
 - <- src/components/editor/shared/ObjectRow.tsx::ObjectRowMenuItem (calls, medium)
-- <- src/components/editor/shared/PanelCallout.tsx::PanelCallout (calls, medium)
-- …and 197 more — query the graph parts for the full list
+- …and 198 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

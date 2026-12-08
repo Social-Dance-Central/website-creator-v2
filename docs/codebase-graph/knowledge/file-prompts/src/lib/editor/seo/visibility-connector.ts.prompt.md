@@ -6,10 +6,10 @@
   "path": "src/lib/editor/seo/visibility-connector.ts",
   "purpose": "Store a visibility check for Claude to pick up and read its answer back from page_visibility_checks (row-level security; database clocks); shapeStoredCheck is the pure part and reports `waiting` only for a check the signed-in person asked for.",
   "confidence": "verified",
-  "reviewed_hash": "2d9fd547255d",
+  "reviewed_hash": "fadfcafc9085",
   "symbols": {
     "fetchVisibilityCheck": {
-      "purpose": "Read the page's row together with the session's user id and shape it; throws on a query error.",
+      "purpose": "Read the page's row (with requested_by and picked_up_at) together with the session's user id and shape it; throws on a query error.",
       "confidence": "verified"
     },
     "isConnectorAvailable": {
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/seo/visibility-connector.ts" language="ts" blast_radius="medium" current_hash="2d9fd547255d" review_status="verified">
+<file_context path="src/lib/editor/seo/visibility-connector.ts" language="ts" blast_radius="medium" current_hash="fadfcafc9085" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -44,7 +44,7 @@
 - [fn] isConnectorAvailable (exported) — GET the editor's own /.well-known/oauth-protected-resource/mcp; true only for a JSON 200 whose resource ends in /mcp (the server answers unknown paths with the editor's HTML page). [verified]
 - [fn] shapeStoredCheck (exported) — Shape a row for the panel: the last valid answer for every editor, `waiting` only when requested_by is the given user id and no newer answer exists. [verified]
 - [fn] requestVisibilityCheck (exported) — Store a check through request_page_visibility_check with the request id written into its prompt; throws on error. [verified]
-- [fn] fetchVisibilityCheck (exported) — Read the page's row together with the session's user id and shape it; throws on a query error. [verified]
+- [fn] fetchVisibilityCheck (exported) — Read the page's row (with requested_by and picked_up_at) together with the session's user id and shape it; throws on a query error. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

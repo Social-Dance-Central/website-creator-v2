@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/seo/VisibilityCheckPanel.tsx",
   "purpose": "Render Analytics → Search & AI visibility: the editor's findings, the search list and its cost, Send to Claude (connector) or copy/paste, the computed result, and applicable proposed changes. Loaded as its own chunk by SEOPanel.",
   "confidence": "verified",
-  "reviewed_hash": "a974f378f1f2",
+  "reviewed_hash": "ad0a60432c58",
   "symbols": {
     "ChangeRow": {
       "purpose": "One proposed change: current text struck through, proposed text, reason, and Apply / Applied / by-hand state.",
@@ -29,7 +29,7 @@
       "confidence": "verified"
     },
     "VisibilityCheckPanel": {
-      "purpose": "The group body: owns the stored answer (useVisibilityReport), the edited search list and the pasted answer, sends the check through useVisibilityConnector and adopts its answer, reports the answer's date to the tab through onChecked for the group's summary; applying a change calls updatePage or updateSection. Offers Send to Claude (and the connector address note) only once isConnectorAvailable says the editor serves the connector; otherwise copy and paste only. Each Send generates a check id written into the prompt and stored with the check; a search line over MAX_QUERY_LENGTH shows an error and disables Copy and Send.",
+      "purpose": "The group body: owns the stored answer (useVisibilityReport), the edited search list and the pasted answer, sends the check through useVisibilityConnector and adopts its answer, reports the answer's date to the tab through onChecked for the group's summary; applying a change calls updatePage or updateSection. Offers Send to Claude (and the connector address note) only once isConnectorAvailable says the editor serves the connector; otherwise copy and paste only. Each Send generates a check id written into the prompt and stored with the check; a search line over MAX_QUERY_LENGTH shows an error and disables Copy and Send. While waiting it shows either 'Now ask Claude to run it' (the sentence, Open Claude link to claude.ai/new?q=… that also copies it, Copy the sentence, and after ASK_HINT_MS a connector hint) or 'Claude is running the check' once the check was picked up.",
       "confidence": "verified"
     },
     "VisibilityResult": {
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/seo/VisibilityCheckPanel.tsx" language="tsx" blast_radius="medium" current_hash="a974f378f1f2" review_status="verified">
+<file_context path="src/components/editor/panels/seo/VisibilityCheckPanel.tsx" language="tsx" blast_radius="medium" current_hash="ad0a60432c58" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -59,7 +59,7 @@
 - [fn] changeTitle — Title of a change row: the field label, the section's heading/subtitle, the manual step, or the raw target when invalid. [verified]
 - [fn] ChangeRow — One proposed change: current text struck through, proposed text, reason, and Apply / Applied / by-hand state. [verified]
 - [fn] VisibilityResult — The result block: score with parts, notices (no page in the index, home page could not be loaded, blocked crawlers), per-search rank, competing hosts, missing facts and the change list. [verified]
-- [fn] VisibilityCheckPanel (exported) — The group body: owns the stored answer (useVisibilityReport), the edited search list and the pasted answer, sends the check through useVisibilityConnector and adopts its answer, reports the answer's date to the tab through onChecked for the group's summary; applying a change calls updatePage or updateSection. Offers Send to Claude (and the connector address note) only once isConnectorAvailable says the editor serves the connector; otherwise copy and paste only. Each Send generates a check id written into the prompt and stored with the check; a search line over MAX_QUERY_LENGTH shows an error and disables Copy and Send. [verified]
+- [fn] VisibilityCheckPanel (exported) — The group body: owns the stored answer (useVisibilityReport), the edited search list and the pasted answer, sends the check through useVisibilityConnector and adopts its answer, reports the answer's date to the tab through onChecked for the group's summary; applying a change calls updatePage or updateSection. Offers Send to Claude (and the connector address note) only once isConnectorAvailable says the editor serves the connector; otherwise copy and paste only. Each Send generates a check id written into the prompt and stored with the check; a search line over MAX_QUERY_LENGTH shows an error and disables Copy and Send. While waiting it shows either 'Now ask Claude to run it' (the sentence, Open Claude link to claude.ai/new?q=… that also copies it, Copy the sentence, and after ASK_HINT_MS a connector hint) or 'Claude is running the check' once the check was picked up. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -73,6 +73,7 @@
 - -> src/components/editor/shared/PanelGroup.tsx::PanelEyebrow (calls, medium)
 - -> src/components/editor/shared/PanelNote.tsx::PanelNote (calls, medium)
 - -> src/components/editor/shared/PanelNote.tsx::panelNoteClass (calls, medium)
+- -> src/components/ui/button.tsx (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/textarea.tsx::Textarea (calls, medium)
 - -> src/hooks/editor/use-visibility-connector.ts (calls, medium)
@@ -104,8 +105,7 @@
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/textarea.tsx (imports, medium)
 - -> src/hooks/editor/use-visibility-connector.ts (imports, medium)
-- -> src/hooks/editor/use-visibility-report.ts (imports, medium)
-- …and 11 more — query the graph parts for the full list
+- …and 12 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 

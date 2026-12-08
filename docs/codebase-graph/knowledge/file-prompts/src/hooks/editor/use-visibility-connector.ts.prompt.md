@@ -6,10 +6,10 @@
   "path": "src/hooks/editor/use-visibility-connector.ts",
   "purpose": "Send a visibility check to Claude through the connector and bring the answer back: stores the check, polls every 5 s while waiting, and hands each new answer over exactly once.",
   "confidence": "verified",
-  "reviewed_hash": "8eac388b0778",
+  "reviewed_hash": "dc7fe3f644af",
   "symbols": {
     "useVisibilityConnector": {
-      "purpose": "Send a check (site, prompt, requestId) through requestVisibilityCheck, poll every 5 s while waiting, and hand each new answer to adopt exactly once.",
+      "purpose": "Send a check (site, prompt, requestId), poll every 5 s while waiting, hand each new answer to adopt exactly once, and expose pickedUpAt (from the stored check) and notAskedYet (ASK_HINT_MS after the request without a pick-up).",
       "confidence": "verified"
     }
   },
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-visibility-connector.ts" language="ts" blast_radius="medium" current_hash="8eac388b0778" review_status="verified">
+<file_context path="src/hooks/editor/use-visibility-connector.ts" language="ts" blast_radius="medium" current_hash="dc7fe3f644af" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,7 +28,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] useVisibilityConnector (exported) — Send a check (site, prompt, requestId) through requestVisibilityCheck, poll every 5 s while waiting, and hand each new answer to adopt exactly once. [verified]
+- [fn] useVisibilityConnector (exported) — Send a check (site, prompt, requestId), poll every 5 s while waiting, hand each new answer to adopt exactly once, and expose pickedUpAt (from the stored check) and notAskedYet (ASK_HINT_MS after the request without a pick-up). [verified]
 <!-- AUTO:END owns -->
 </owns>
 

@@ -356,6 +356,38 @@ describe("the connector's tools", () => {
     expect(user.rpc).not.toHaveBeenCalled();
   });
 
+  it("marks the check as picked up when it hands Claude the instructions, however the website was named", async () => {
+    const pickedUp = ["pick_up_page_visibility_check", { p_page_id: PAGE_ID, p_request_id: CHECK_ID }];
+    tables.pages_v2 = { data: { id: PAGE_ID, slug: "estudio-ritmo" }, error: null };
+    tables.page_visibility_checks = { data: { site: SITE, prompt: PROMPT, requested_at: "2026-12-07T09:00:00Z", answered_at: null, requested_by: USER_ID, request_id: CHECK_ID }, error: null };
+    expect((await call("get_visibility_check", { page: "estudio-ritmo" })).text).toBe(PROMPT);
+    expect(user.rpc).toHaveBeenLastCalledWith(...pickedUp);
+
+    user.rpc.mockClear();
+    tables.pages_v2 = { data: null, error: null };
+    tables.page_visibility_checks = { data: [ownCheck()], error: null };
+    expect((await call("get_visibility_check", { page: "estudioritmo.example" })).text).toBe(PROMPT);
+    expect(user.rpc).toHaveBeenLastCalledWith(...pickedUp);
+    user.rpc.mockClear();
+    expect((await call("get_visibility_check")).text).toBe(PROMPT);
+    expect(user.rpc).toHaveBeenLastCalledWith(...pickedUp);
+  });
+
+  it("marks nothing when it hands out no instructions", async () => {
+    tables.pages_v2 = { data: { id: PAGE_ID, slug: "estudio-ritmo" }, error: null };
+    tables.page_visibility_checks = { data: { site: SITE, prompt: PROMPT, requested_at: "2026-12-07T09:00:00Z", answered_at: "2026-12-07T09:05:00Z", requested_by: USER_ID, request_id: CHECK_ID }, error: null };
+    await call("get_visibility_check", { page: "estudio-ritmo" });
+    tables.page_visibility_checks = { data: { site: SITE, prompt: PROMPT, requested_at: "2026-12-07T09:00:00Z", answered_at: null, requested_by: "user-2", request_id: CHECK_ID }, error: null };
+    await call("get_visibility_check", { page: "estudio-ritmo" });
+    expect(user.rpc).not.toHaveBeenCalled();
+  });
+
+  it("still hands out the instructions when marking them picked up fails", async () => {
+    rpcAnswer({ data: null, error: { code: "57014", message: "canceling statement due to statement timeout" } });
+    tables.page_visibility_checks = { data: [ownCheck()], error: null };
+    expect(await call("get_visibility_check")).toEqual({ text: PROMPT, isError: false });
+  });
+
   it("refuses an answer to an earlier send of the check, and stores nothing", async () => {
     // The owner pressed Send to Claude again while Claude was still running the first check.
     tables.page_visibility_checks = { data: { site: SITE, prompt: PROMPT, requested_at: "2026-12-07T09:00:00Z", answered_at: null, requested_by: USER_ID, request_id: "423e4567-e89b-42d3-a456-426614174000" }, error: null };
