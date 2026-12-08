@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/web/mcp/tools.ts",
-  "purpose": "Register the connector's tools (list_pages, get_visibility_check, submit_visibility_report), each acting through a user-scoped Supabase client so row-level security is the authorization; a check's prompt is handed only to the person who prepared it.",
+  "purpose": "Register the connector's tools (list_pages, get_visibility_check, submit_visibility_report, and the free search setup review get_search_setup / submit_search_setup), each acting through a user-scoped Supabase client so row-level security is the authorization; a check's prompt is handed only to the person who prepared it.",
   "confidence": "verified",
-  "reviewed_hash": "56a21f83a76f",
+  "reviewed_hash": "a222d6603e2a",
   "symbols": {
     "asAddress": {
       "purpose": "Turn what a person typed into a full URL (prepend https:// when there is no scheme).",
@@ -25,7 +25,11 @@
       "confidence": "verified"
     },
     "failureCode": {
-      "purpose": "Map a failed tool message to a fixed code for the logs (unavailable, no-such-page, not-the-askers-check, no-check, stale-check, other-site, other), so site addresses never reach the logs.",
+      "purpose": "Map a failed tool message to a fixed code for the logs (unavailable, no-such-page, not-the-askers-check, no-check, stale-check, other-site, no-such-site, bad-proposal, not-editable, other), so site addresses never reach the logs.",
+      "confidence": "verified"
+    },
+    "findPageBySite": {
+      "purpose": "Resolve an address to one of the person's websites by page_settings canonical_url (ilike on the host, then host+path, longest site above a sub-page); several under a bare host are listed back with ids.",
       "confidence": "verified"
     },
     "handOut": {
@@ -41,11 +45,19 @@
       "confidence": "verified"
     },
     "registerConnectorTools": {
-      "purpose": "Register the three tools on a per-request McpServer for one signed-in person (client + userId). get_visibility_check finds the caller's own waiting check by site address (host+path; a sub-page names its site; several sites under a bare host are listed back), by id or slug, or with no argument when one waits; submit requires the check's current request_id (check_id) and the same site (siteKeyOf), refuses another person's check, and stores through answer_page_visibility_check. Every tool call is logged once as 'mcp tool call' (tool, userId, failed, a fixed failure code from failureCode; never arguments or the message).",
+      "purpose": "Register the five tools on a per-request McpServer for one signed-in person (client + userId). get_visibility_check finds the caller's own waiting check by site address (host+path; a sub-page names its site; several sites under a bare host are listed back), by id or slug, or with no argument when one waits; submit requires the check's current request_id (check_id) and the same site (siteKeyOf), refuses another person's check, and stores through answer_page_visibility_check. Every tool call is logged once as 'mcp tool call' (tool, userId, failed, a fixed failure code from failureCode; never arguments or the message). get_search_setup returns the review brief for a website by id, slug or address; submit_search_setup cleans the proposal and stores it with propose_page_search_setup (42501 = not editable).",
       "confidence": "verified"
     },
     "say": {
       "purpose": "Wrap text as a successful tool result.",
+      "confidence": "verified"
+    },
+    "searchSetupBrief": {
+      "purpose": "get_search_setup: find the page by id/slug, else by address, read its facts and return the review brief.",
+      "confidence": "verified"
+    },
+    "storeSearchSetup": {
+      "purpose": "submit_search_setup: re-read the facts for the business name, checkProposal, then propose_page_search_setup; a 42501 says the account cannot edit the website.",
       "confidence": "verified"
     },
     "timeout": {
@@ -63,7 +75,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/mcp/tools.ts" language="ts" blast_radius="medium" current_hash="56a21f83a76f" review_status="verified">
+<file_context path="server/web/mcp/tools.ts" language="ts" blast_radius="medium" current_hash="a222d6603e2a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -83,10 +95,13 @@
 - [fn] asAddress — Turn what a person typed into a full URL (prepend https:// when there is no scheme). [verified]
 - [fn] handOut — Return a waiting check's instructions and stamp it picked up (pick_up_page_visibility_check with its request_id); a failed stamp is logged and does not hold the check back. [verified]
 - [fn] checkAnswer — A check's prompt while it waits, otherwise the 'already answered on …' message (never the prompt). [verified]
-- [fn] failureCode — Map a failed tool message to a fixed code for the logs (unavailable, no-such-page, not-the-askers-check, no-check, stale-check, other-site, other), so site addresses never reach the logs. [verified]
+- [fn] failureCode — Map a failed tool message to a fixed code for the logs (unavailable, no-such-page, not-the-askers-check, no-check, stale-check, other-site, no-such-site, bad-proposal, not-editable, other), so site addresses never reach the logs. [verified]
 - [fn] waitingCheck — No page named: return the caller's one waiting check, list the sites when several wait, or say how to prepare one. [verified]
 - [fn] checkOfSite — Page given as an address: a bare host (no slash) covers every site under it and lists full addresses when there are several; a full address (root included) names the exact site or the longest site above a sub-page; the same neutral answer for an unknown site and a site without a check. [verified]
-- [fn] registerConnectorTools (exported) — Register the three tools on a per-request McpServer for one signed-in person (client + userId). get_visibility_check finds the caller's own waiting check by site address (host+path; a sub-page names its site; several sites under a bare host are listed back), by id or slug, or with no argument when one waits; submit requires the check's current request_id (check_id) and the same site (siteKeyOf), refuses another person's check, and stores through answer_page_visibility_check. Every tool call is logged once as 'mcp tool call' (tool, userId, failed, a fixed failure code from failureCode; never arguments or the message). [verified]
+- [fn] findPageBySite — Resolve an address to one of the person's websites by page_settings canonical_url (ilike on the host, then host+path, longest site above a sub-page); several under a bare host are listed back with ids. [verified]
+- [fn] searchSetupBrief — get_search_setup: find the page by id/slug, else by address, read its facts and return the review brief. [verified]
+- [fn] storeSearchSetup — submit_search_setup: re-read the facts for the business name, checkProposal, then propose_page_search_setup; a 42501 says the account cannot edit the website. [verified]
+- [fn] registerConnectorTools (exported) — Register the five tools on a per-request McpServer for one signed-in person (client + userId). get_visibility_check finds the caller's own waiting check by site address (host+path; a sub-page names its site; several sites under a bare host are listed back), by id or slug, or with no argument when one waits; submit requires the check's current request_id (check_id) and the same site (siteKeyOf), refuses another person's check, and stores through answer_page_visibility_check. Every tool call is logged once as 'mcp tool call' (tool, userId, failed, a fixed failure code from failureCode; never arguments or the message). get_search_setup returns the review brief for a website by id, slug or address; submit_search_setup cleans the proposal and stores it with propose_page_search_setup (42501 = not editable). [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -97,10 +112,15 @@
 - -> server/shared/uuid.ts::isUuid (calls, medium)
 - -> server/shared/visibility-report.ts::hostOf (calls, medium)
 - -> server/shared/visibility-report.ts::siteKeyOf (calls, medium)
+- -> server/web/mcp/search-setup.ts::buildSearchSetupBrief (calls, medium)
+- -> server/web/mcp/search-setup.ts::checkProposal (calls, medium)
+- -> server/web/mcp/search-setup.ts::readSetupFacts (calls, medium)
 - -> server/shared/logger.ts (imports, medium)
 - -> server/shared/plain-text.ts (imports, medium)
+- -> server/shared/search-setup.ts (imports, medium)
 - -> server/shared/uuid.ts (imports, medium)
 - -> server/shared/visibility-report.ts (imports, medium)
+- -> server/web/mcp/search-setup.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

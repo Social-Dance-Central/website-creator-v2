@@ -47,9 +47,11 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/web/mcp/tools.ts::checkOfSite (calls, medium)
+- <- server/web/mcp/tools.ts::findPageBySite (calls, medium)
 - <- server/web/mcp/tools.ts::hostOfAddress (calls, medium)
 - <- server/web/mcp/tools.ts::registerConnectorTools (calls, medium)
 - <- server/web/mcp/tools.ts::waitingCheck (calls, medium)
+- <- src/components/editor/panels/seo/VisibilityCheckPanel.tsx::SearchSetup (calls, medium)
 - <- src/components/editor/panels/seo/VisibilityCheckPanel.tsx::VisibilityCheckPanel (calls, medium)
 - <- src/lib/editor/seo/site-facts.ts::collectSiteFacts (calls, medium)
 - <- src/lib/editor/seo/visibility-report.ts::competitorsOf (calls, medium)

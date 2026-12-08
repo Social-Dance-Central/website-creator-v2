@@ -15,6 +15,7 @@
 import type { Page } from "@/types";
 import type { OnPageCheck } from "./on-page-checks";
 import type { RouteFacts, SiteFacts } from "./site-facts";
+import { languageName } from "@shared/search-setup";
 import { visibleText } from "./text-utils";
 import { MANUAL_TARGET, PAGE_TARGETS, SECTION_TARGETS, type PageTargetField } from "./visibility-apply";
 import { estimateCost, type TargetQuery } from "./visibility-queries";
@@ -35,17 +36,6 @@ export interface VisibilityPromptInput {
 
 /** `paste`: the owner copies the answer back. `connector`: Claude submits it through the editor's connector. */
 export type PromptDelivery = "paste" | "connector";
-
-const LANGUAGE_NAMES: Record<string, string> = {
-  ca: "Catalan",
-  de: "German",
-  en: "English",
-  es: "Spanish",
-  fr: "French",
-  it: "Italian",
-  nl: "Dutch",
-  pt: "Portuguese",
-};
 
 const RESULTS_PER_SEARCH = 20;
 const MAX_CHANGES = 8;
@@ -90,7 +80,7 @@ export function canBuildPrompt(facts: SiteFacts, queries: TargetQuery[]): boolea
 
 export function buildVisibilityPrompt({ page, facts, checks, queries, today, delivery = "paste", checkId = "" }: VisibilityPromptInput): string {
   const cost = estimateCost(queries.length);
-  const language = LANGUAGE_NAMES[facts.language] ?? facts.language;
+  const language = languageName(facts.language);
   const home = facts.routes[0];
   const otherPages = facts.routes.slice(1);
   const homeUrl = `${facts.baseUrl}/`;

@@ -6,7 +6,7 @@
   "path": "src/lib/editor/seo/visibility-apply.ts",
   "purpose": "Define the fields a proposed visibility change may write (PAGE_TARGETS, SECTION_TARGETS, manual) and validate a proposal into an applicable, manual or invalid change.",
   "confidence": "verified",
-  "reviewed_hash": "15f8f1610e4c",
+  "reviewed_hash": "cd2cb2c5eb03",
   "symbols": {
     "checkedValue": {
       "purpose": "Reduce a proposed value to plain words (visibleText, then drop any < or > that entity decoding produced, collapse whitespace) and check it is non-empty and within the field's limit.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/seo/visibility-apply.ts" language="ts" blast_radius="medium" current_hash="15f8f1610e4c" review_status="verified">
+<file_context path="src/lib/editor/seo/visibility-apply.ts" language="ts" blast_radius="medium" current_hash="cd2cb2c5eb03" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -51,6 +51,7 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/lib/editor/seo/text-utils.ts::visibleText (calls, medium)
+- -> server/shared/search-setup.ts (imports, medium)
 - -> src/lib/editor/seo/text-utils.ts (imports, medium)
 - -> src/lib/editor/seo/visibility-report.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
@@ -61,6 +62,7 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/seo/VisibilityCheckPanel.tsx::ChangeRow (calls, medium)
+- <- src/components/editor/panels/seo/VisibilityCheckPanel.tsx::SearchSetup (calls, medium)
 - <- src/components/editor/panels/seo/VisibilityCheckPanel.tsx::VisibilityResult (calls, medium)
 - <- src/components/editor/panels/seo/VisibilityCheckPanel.tsx (imports, medium)
 - <- src/lib/editor/seo/visibility-prompt.ts (imports, medium)

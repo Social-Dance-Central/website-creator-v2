@@ -51,7 +51,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/seo/site-facts.ts" language="ts" blast_radius="medium" current_hash="90697fffc2ed" review_status="verified">
+<file_context path="src/lib/editor/seo/site-facts.ts" language="ts" blast_radius="high" current_hash="90697fffc2ed" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -107,6 +107,7 @@
 - <- src/components/editor/panels/seo/VisibilityCheckPanel.tsx::VisibilityCheckPanel (calls, medium)
 - <- src/components/editor/panels/seo/VisibilityCheckPanel.tsx (imports, medium)
 - <- src/lib/editor/seo/on-page-checks.ts (imports, medium)
+- <- src/lib/editor/seo/search-setup.ts (imports, medium)
 - <- src/lib/editor/seo/visibility-prompt.ts (imports, medium)
 - <- src/lib/editor/seo/visibility-queries.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->

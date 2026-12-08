@@ -12,6 +12,11 @@
  *   no argument when exactly one check is waiting;
  * - `submit_visibility_report`: store the answer (the `sdc-visibility/1` shape shared with the
  *   editor); the editor computes the score and offers each proposed change with an Apply button.
+ * - `get_search_setup` / `submit_search_setup`: the free review that comes first. The site name,
+ *   focus keyword and other search phrases decide which searches the paid check runs, so Claude
+ *   reviews them from the site's own facts (no search calls) and stores a proposal the editor
+ *   shows with an Apply button per field (`search-setup.ts`). Any editor of the website may ask:
+ *   the brief is written here, not by a person, and the proposal is data.
  * Nothing here edits a page: a result only proposes changes, and the owner applies them.
  *
  * A check's prompt is instructions for the assistant, so a check is handed out only to the person
@@ -27,11 +32,17 @@ import { getLogger } from "../../shared/logger.js";
 import { toPlainText } from "../../shared/plain-text.js";
 import { isUuid } from "../../shared/uuid.js";
 import { hostOf, siteKeyOf, visibilityReportSchema, type VisibilityReport } from "../../shared/visibility-report.js";
+import { searchSetupProposalSchema, type SearchSetupProposal } from "../../shared/search-setup.js";
+import { buildSearchSetupBrief, checkProposal, readSetupFacts } from "./search-setup.js";
 
 const QUERY_TIMEOUT_MS = 15_000;
 const PAGES_LISTED = 100;
 /** How many of the person's checks are looked through to find one by its site or the one that waits. */
 const CHECKS_SCANNED = 200;
+/** How many of the person's websites under one host are looked through to find one by its address. */
+const SITES_SCANNED = 50;
+/** Postgres `insufficient_privilege`: row-level security refused the write. */
+const NOT_ALLOWED = "42501";
 /** Postgres `no_data_found`: what `answer_page_visibility_check` raises when no check is there to answer. */
 const NO_CHECK_REQUESTED = "P0002";
 
@@ -160,6 +171,8 @@ async function checkAnswer(client: SupabaseClient, pageId: string, check: CheckR
 
 const UNAVAILABLE = "The editor could not be reached just now. Try again in a moment.";
 const NO_SUCH_PAGE = "No website with that id or slug is open to this account. Call list_pages to see the websites it can edit.";
+const NO_SITE_PREFIX = "No website with the address";
+const NOT_EDITABLE = "This account cannot edit that website, so the proposal was not stored.";
 const PREPARED_BY_ANOTHER = "was prepared by another person, and a check can only be run by the person who prepared it.";
 
 /** A fixed code for a failed tool call's message, for the logs. */
@@ -170,6 +183,9 @@ function failureCode(message: string): string {
   if (message.startsWith("No visibility check")) return "no-check";
   if (message.startsWith("The owner has asked for a new check")) return "stale-check";
   if (message.startsWith("This result is for")) return "other-site";
+  if (message.startsWith(NO_SITE_PREFIX)) return "no-such-site";
+  if (message.includes("contain the business name") || message.includes("has no text") || message.includes("has no phrases") || message.includes("once written as")) return "bad-proposal";
+  if (message === NOT_EDITABLE) return "not-editable";
   return "other";
 }
 
@@ -213,6 +229,73 @@ async function checkOfSite(client: SupabaseClient, userId: string, typed: string
   const check = ofSite.find(isWaiting) ?? ofSite[0];
   if (check) return checkAnswer(client, check.page_id, check, siteKeyOf(check.site));
   return say(`No visibility check has been prepared for ${wanted} on this account. ${OWNER_CHOOSES} ${WHERE_TO_PREPARE}`);
+}
+
+type SiteLookup = { ok: true; pageId: string } | { ok: false; result: ToolResult };
+
+/**
+ * The website a person means by an address ("example.com", "https://example.com/school"): the one
+ * whose site address (`canonical_url`) is that address or the longest one above it. A bare host
+ * with several websites under it gets their addresses back, so Claude asks which.
+ */
+async function findPageBySite(client: SupabaseClient, typed: string): Promise<SiteLookup> {
+  const host = hostOfAddress(typed);
+  const { data, error } = await client
+    .from("page_settings")
+    .select("page_id, site:settings->>canonical_url")
+    .ilike("settings->>canonical_url", `%${host}%`)
+    .limit(SITES_SCANNED)
+    .abortSignal(timeout());
+  if (error) return { ok: false, result: fail(UNAVAILABLE) };
+  const rows = z.array(z.object({ page_id: z.string(), site: z.string().nullable() })).safeParse(data);
+  if (!rows.success) return { ok: false, result: fail(UNAVAILABLE) };
+  const sites = rows.data.flatMap((row) => (row.site && hostOf(row.site) === host ? [{ pageId: row.page_id, site: row.site }] : []));
+  const wanted = siteKeyOf(asAddress(typed));
+  const bare = !typed.includes("/");
+  const inside = (key: string) => wanted === key || wanted.startsWith(`${key}/`);
+  const candidates = bare ? sites : sites.filter((entry) => inside(siteKeyOf(entry.site)));
+  const longest = Math.max(0, ...candidates.map((entry) => siteKeyOf(entry.site).length));
+  const matches = bare ? candidates : candidates.filter((entry) => siteKeyOf(entry.site).length === longest);
+  const [only] = matches;
+  if (!only) return { ok: false, result: fail(`${NO_SITE_PREFIX} ${wanted || typed} is open to this account. Call list_pages and pass the website's id.`) };
+  if (matches.length > 1) {
+    return {
+      ok: false,
+      result: say(`Several websites of this account are under ${host}: ${matches.map((entry) => `${entry.site} (id ${entry.pageId})`).join(", ")}. Ask which one, then call this tool again with \`page\` set to its id.`),
+    };
+  }
+  return { ok: true, pageId: only.pageId };
+}
+
+/** The search setup review brief for a website named by its id, slug or address. */
+async function searchSetupBrief(client: SupabaseClient, typed: string): Promise<ToolResult> {
+  const found = await findPage(client, typed);
+  let pageId: string;
+  if (found.ok) pageId = found.value.id;
+  else if (found.unavailable) return fail(UNAVAILABLE);
+  else if (hostOfAddress(typed)) {
+    const bySite = await findPageBySite(client, typed);
+    if (!bySite.ok) return bySite.result;
+    pageId = bySite.pageId;
+  } else return fail(NO_SUCH_PAGE);
+  const facts = await readSetupFacts(client, pageId, timeout);
+  if (!facts.ok) return fail(facts.unavailable ? UNAVAILABLE : NO_SUCH_PAGE);
+  return say(buildSearchSetupBrief(facts.facts));
+}
+
+/** Store Claude's proposal for the editor, once it is clean and keeps the business name out of the phrases. */
+async function storeSearchSetup(client: SupabaseClient, pageId: string, proposal: SearchSetupProposal): Promise<ToolResult> {
+  const facts = await readSetupFacts(client, pageId, timeout);
+  if (!facts.ok) return fail(facts.unavailable ? UNAVAILABLE : NO_SUCH_PAGE);
+  const checked = checkProposal(proposal, facts.facts.name);
+  if (!checked.ok) return fail(checked.message);
+  const { error } = await client
+    .rpc("propose_page_search_setup", { p_page_id: pageId, p_proposal: checked.proposal })
+    .abortSignal(timeout());
+  if (error) return fail((error as { code?: unknown }).code === NOT_ALLOWED ? NOT_EDITABLE : UNAVAILABLE);
+  return say(
+    "Stored. The owner now sees the proposal in the editor (Analytics tab, “Search & AI visibility”, Search setup), each field next to its current value with an Apply button. Nothing on the website was changed: applied fields still need Save and Publish, and then the owner can send the visibility check.",
+  );
 }
 
 /**
@@ -342,5 +425,38 @@ export function registerConnectorTools(server: McpServer, client: SupabaseClient
         "Stored. The owner now sees the result in the editor (Analytics tab, “Search & AI visibility”): the score, where the site ranks for each search, and each proposed change with an Apply button. Nothing on the website was changed.",
       );
     }),
+  );
+  server.registerTool(
+    "get_search_setup",
+    {
+      title: "Review a website's search setup",
+      description:
+        "Returns what you need to review the search setup of one of the person's websites: its site name (seo_title), focus keyword and other search phrases (seo_keywords), which decide the searches the paid Search & AI visibility check runs, together with the site's own facts and the rules for each field. Use it when asked to review or improve a website's keywords, search phrases or search setup, and before a first visibility check. The review is free: it makes no search calls. Finish with submit_search_setup.",
+      inputSchema: z.object({
+        page: z
+          .string()
+          .min(1)
+          .max(200)
+          .describe("Which website: its address or domain (for example example.com), or its id or slug as list_pages returns them."),
+      }),
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    logged("get_search_setup", async ({ page }: { page: string }): Promise<ToolResult> => searchSetupBrief(client, page.trim())),
+  );
+
+  server.registerTool(
+    "submit_search_setup",
+    {
+      title: "Submit a proposed search setup",
+      description:
+        "Stores your proposed site name, focus keyword and other search phrases for a website, so the owner sees each one next to its current value in the editor with an Apply button. Call it once, after get_search_setup. A phrase that contains the business name is refused. It changes nothing on the website itself.",
+      inputSchema: z.object({
+        page_id: z.guid().describe("The website's id, as named in get_search_setup's instructions."),
+        proposal: searchSetupProposalSchema.describe("The proposal, in the shape get_search_setup gives. Leave out a field that is fine as it is."),
+      }),
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    },
+    logged("submit_search_setup", async ({ page_id: pageId, proposal }: { page_id: string; proposal: SearchSetupProposal }): Promise<ToolResult> =>
+      storeSearchSetup(client, pageId, proposal)),
   );
 }

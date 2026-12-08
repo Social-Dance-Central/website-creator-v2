@@ -38,6 +38,8 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/shared/app-identity.ts::plain (calls, medium)
+- <- server/web/mcp/search-setup.ts::clean (calls, medium)
+- <- server/web/mcp/search-setup.ts::readSetupFacts (calls, medium)
 - <- server/web/mcp/tools.ts::registerConnectorTools (calls, medium)
 - <- src/components/editor/section-editors/PageMenuEditor.tsx::PageMenuEditor (calls, medium)
 - <- src/components/public/FloatingCTA.tsx::FloatingCTA (calls, medium)
@@ -57,6 +59,7 @@
 - <- src/lib/public/schema-org.ts::stripHtmlTags (calls, medium)
 - <- src/lib/public/subpage-head.ts::subPageHeadFields (calls, medium)
 - <- server/shared/app-identity.ts (imports, medium)
+- <- server/web/mcp/search-setup.ts (imports, medium)
 - <- server/web/mcp/tools.ts (imports, medium)
 - <- src/lib/public/decode-entities.ts (imports, medium)
 - <- src/lib/public/rich-text.ts (imports, medium)
