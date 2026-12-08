@@ -71,10 +71,13 @@ describe("defaultCountry", () => {
     expect(defaultCountry("es")).toBe("ES");
     expect(defaultCountry("ca")).toBe("ES");
     expect(defaultCountry("en")).toBe("GB");
-    expect(defaultCountry("pt-BR")).toBe("PT");
     // Norwegian as the language picker offers it ("no"), and its two written forms.
     expect(defaultCountry("no")).toBe("NO");
     expect(defaultCountry("nb")).toBe("NO");
+    // A regional language names its country; Brazil is offered.
+    expect(defaultCountry("pt-BR")).toBe("BR");
+    expect(defaultCountry("es-MX")).toBe("MX");
+    expect(defaultCountry("pt")).toBe("PT");
     expect(defaultCountry("xx")).toBe("ES");
   });
 });
