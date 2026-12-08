@@ -6,10 +6,10 @@
   "path": "server/web/mcp/config.ts",
   "purpose": "Decide whether the Claude connector is served and at which address: resource URL `<origin>/mcp` and Supabase Auth as the issuer; null when off or not addressable.",
   "confidence": "verified",
-  "reviewed_hash": "3f34e95b088d",
+  "reviewed_hash": "6be4c465f741",
   "symbols": {
     "connectorConfig": {
-      "purpose": "Return the connector's resource URL and issuer, or null: on by default outside production, in production only with CLAUDE_CONNECTOR=on and APP_ORIGIN; never derives the address from a request.",
+      "purpose": "Return the connector's resource URL and issuer, or null when switched off, without Supabase, or (production) without APP_ORIGIN; a blank APP_ORIGIN counts as unset.",
       "confidence": "verified"
     }
   },
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/mcp/config.ts" language="ts" blast_radius="medium" current_hash="3f34e95b088d" review_status="verified">
+<file_context path="server/web/mcp/config.ts" language="ts" blast_radius="medium" current_hash="6be4c465f741" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,7 +28,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] connectorConfig (exported) — Return the connector's resource URL and issuer, or null: on by default outside production, in production only with CLAUDE_CONNECTOR=on and APP_ORIGIN; never derives the address from a request. [verified]
+- [fn] connectorConfig (exported) — Return the connector's resource URL and issuer, or null when switched off, without Supabase, or (production) without APP_ORIGIN; a blank APP_ORIGIN counts as unset. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

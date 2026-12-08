@@ -6,10 +6,10 @@
   "path": "src/hooks/editor/use-visibility-connector.ts",
   "purpose": "Send a visibility check to Claude through the connector and bring the answer back: stores the check, polls every 5 s while waiting, and hands each new answer over exactly once.",
   "confidence": "verified",
-  "reviewed_hash": "fdb407013b63",
+  "reviewed_hash": "8eac388b0778",
   "symbols": {
     "useVisibilityConnector": {
-      "purpose": "Return {state, failed, send, stop}; on mount it takes over an answer that arrived meanwhile and resumes waiting; every await re-checks that the panel is still mounted.",
+      "purpose": "Send a check (site, prompt, requestId) through requestVisibilityCheck, poll every 5 s while waiting, and hand each new answer to adopt exactly once.",
       "confidence": "verified"
     }
   },
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-visibility-connector.ts" language="ts" blast_radius="medium" current_hash="fdb407013b63" review_status="verified">
+<file_context path="src/hooks/editor/use-visibility-connector.ts" language="ts" blast_radius="medium" current_hash="8eac388b0778" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,7 +28,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] useVisibilityConnector (exported) — Return {state, failed, send, stop}; on mount it takes over an answer that arrived meanwhile and resumes waiting; every await re-checks that the panel is still mounted. [verified]
+- [fn] useVisibilityConnector (exported) — Send a check (site, prompt, requestId) through requestVisibilityCheck, poll every 5 s while waiting, and hand each new answer to adopt exactly once. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

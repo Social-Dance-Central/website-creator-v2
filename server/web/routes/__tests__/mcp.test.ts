@@ -36,6 +36,8 @@ import { resetRateLimiters } from "../../middleware/rate-limit.js";
 
 const PAGE_ID = "123e4567-e89b-42d3-a456-426614174000";
 const OTHER_PAGE_ID = "223e4567-e89b-42d3-a456-426614174000";
+/** The id the editor wrote into the check's prompt; an answer must name it. */
+const CHECK_ID = "323e4567-e89b-42d3-a456-426614174000";
 /** The signed-in person, as the token check names them. */
 const USER_ID = "user-1";
 const UNAVAILABLE = "The editor could not be reached just now. Try again in a moment.";
@@ -102,6 +104,7 @@ const ownCheck = (overrides: Record<string, unknown> = {}) => ({
   requested_at: "2026-12-07T09:00:00Z",
   answered_at: null,
   requested_by: USER_ID,
+  request_id: CHECK_ID,
   ...overrides,
 });
 
@@ -187,7 +190,7 @@ describe("the connector's tools", () => {
     expect(tools.map((tool) => tool.name).sort()).toEqual(["get_visibility_check", "list_pages", "submit_visibility_report"]);
     const submit = tools.find((tool) => tool.name === "submit_visibility_report");
     const properties = (submit?.inputSchema as { properties: Record<string, { properties?: Record<string, unknown> }> }).properties;
-    expect(Object.keys(properties)).toEqual(["page_id", "report"]);
+    expect(Object.keys(properties)).toEqual(["page_id", "check_id", "report"]);
     expect(Object.keys(properties.report?.properties ?? {})).toEqual(
       ["schema", "site", "checked_at", "index", "queries", "agent_view", "crawlers", "changes", "summary"],
     );
@@ -231,7 +234,7 @@ describe("the connector's tools", () => {
 
   it("returns the prepared check while it waits for an answer, found by slug or by id", async () => {
     tables.pages_v2 = { data: { id: PAGE_ID, slug: "estudio-ritmo" }, error: null };
-    tables.page_visibility_checks = { data: { site: SITE, prompt: PROMPT, requested_at: "2026-12-07T09:00:00Z", answered_at: null, requested_by: USER_ID }, error: null };
+    tables.page_visibility_checks = { data: { site: SITE, prompt: PROMPT, requested_at: "2026-12-07T09:00:00Z", answered_at: null, requested_by: USER_ID, request_id: CHECK_ID }, error: null };
 
     expect(await call("get_visibility_check", { page: " estudio-ritmo " })).toEqual({ text: PROMPT, isError: false });
     expect(builders.pages_v2?.[0]?.eq).toHaveBeenCalledWith("slug", "estudio-ritmo");
@@ -243,13 +246,13 @@ describe("the connector's tools", () => {
 
   it("treats a check asked again after its answer as waiting", async () => {
     tables.pages_v2 = { data: { id: PAGE_ID, slug: "estudio-ritmo" }, error: null };
-    tables.page_visibility_checks = { data: { site: SITE, prompt: PROMPT, requested_at: "2026-12-07T09:00:00Z", answered_at: "2026-12-06T09:00:00Z", requested_by: USER_ID }, error: null };
+    tables.page_visibility_checks = { data: { site: SITE, prompt: PROMPT, requested_at: "2026-12-07T09:00:00Z", answered_at: "2026-12-06T09:00:00Z", requested_by: USER_ID, request_id: CHECK_ID }, error: null };
     expect((await call("get_visibility_check", { page: "estudio-ritmo" })).text).toBe(PROMPT);
   });
 
   it("does not hand out a check that was already answered, or one nobody prepared", async () => {
     tables.pages_v2 = { data: { id: PAGE_ID, slug: "estudio-ritmo" }, error: null };
-    tables.page_visibility_checks = { data: { site: SITE, prompt: PROMPT, requested_at: "2026-12-07T09:00:00Z", answered_at: "2026-12-07T09:05:00Z", requested_by: USER_ID }, error: null };
+    tables.page_visibility_checks = { data: { site: SITE, prompt: PROMPT, requested_at: "2026-12-07T09:00:00Z", answered_at: "2026-12-07T09:05:00Z", requested_by: USER_ID, request_id: CHECK_ID }, error: null };
     const answered = await call("get_visibility_check", { page: "estudio-ritmo" });
     expect(answered.text).toMatch(/^The last visibility check for “estudio-ritmo” was already answered on 2026-12-07T09:05:00Z\./);
     expect(answered.text).not.toContain(PROMPT);
@@ -334,22 +337,56 @@ describe("the connector's tools", () => {
   it("hands a check only to the person who prepared it, and takes its answer only from them", async () => {
     tables.pages_v2 = { data: { id: PAGE_ID, slug: "estudio-ritmo" }, error: null };
     // A co-editor of the website prepared this one: its prompt is their words, not this person's.
-    tables.page_visibility_checks = { data: { site: SITE, prompt: PROMPT, requested_at: "2026-12-07T09:00:00Z", answered_at: null, requested_by: "user-2" }, error: null };
+    tables.page_visibility_checks = { data: { site: SITE, prompt: PROMPT, requested_at: "2026-12-07T09:00:00Z", answered_at: null, requested_by: "user-2", request_id: CHECK_ID }, error: null };
     const theirs = await call("get_visibility_check", { page: "estudio-ritmo" });
     expect(theirs.isError).toBe(false);
     expect(theirs.text).toMatch(/^The visibility check for “estudio-ritmo” was prepared by another person, and a check can only be run by the person who prepared it\./);
     expect(theirs.text).toContain("press “Send to Claude”");
     expect(theirs.text).not.toContain(PROMPT);
 
-    const answer = await call("submit_visibility_report", { page_id: PAGE_ID, report: report() });
+    const answer = await call("submit_visibility_report", { page_id: PAGE_ID, check_id: CHECK_ID, report: report() });
     expect(answer.isError).toBe(true);
     expect(answer.text).toMatch(/^The visibility check for that website was prepared by another person/);
     expect(user.rpc).not.toHaveBeenCalled();
 
     // A check whose author's account is gone is nobody's.
-    tables.page_visibility_checks = { data: { site: SITE, prompt: PROMPT, requested_at: "2026-12-07T09:00:00Z", answered_at: null, requested_by: null }, error: null };
+    tables.page_visibility_checks = { data: { site: SITE, prompt: PROMPT, requested_at: "2026-12-07T09:00:00Z", answered_at: null, requested_by: null, request_id: CHECK_ID }, error: null };
     expect((await call("get_visibility_check", { page: "estudio-ritmo" })).text).not.toContain(PROMPT);
-    expect((await call("submit_visibility_report", { page_id: PAGE_ID, report: report() })).isError).toBe(true);
+    expect((await call("submit_visibility_report", { page_id: PAGE_ID, check_id: CHECK_ID, report: report() })).isError).toBe(true);
+    expect(user.rpc).not.toHaveBeenCalled();
+  });
+
+  it("refuses an answer to an earlier send of the check, and stores nothing", async () => {
+    // The owner pressed Send to Claude again while Claude was still running the first check.
+    tables.page_visibility_checks = { data: { site: SITE, prompt: PROMPT, requested_at: "2026-12-07T09:00:00Z", answered_at: null, requested_by: USER_ID, request_id: "423e4567-e89b-42d3-a456-426614174000" }, error: null };
+    const late = await call("submit_visibility_report", { page_id: PAGE_ID, check_id: CHECK_ID, report: report() });
+    expect(late.isError).toBe(true);
+    expect(late.text).toMatch(/^The owner has asked for a new check for this website since this one was prepared/);
+    expect(user.rpc).not.toHaveBeenCalled();
+  });
+
+  it("tells two sites under one host apart", async () => {
+    tables.pages_v2 = { data: null, error: null };
+    const ritmo = ownCheck({ site: "https://escuelas.example/ritmo", prompt: "the ritmo check" });
+    const salsa = ownCheck({ page_id: OTHER_PAGE_ID, site: "https://escuelas.example/salsa", prompt: "the salsa check" });
+    tables.page_visibility_checks = { data: [ritmo, salsa], error: null };
+    // A bare host names both: Claude must ask which.
+    expect((await call("get_visibility_check", { page: "escuelas.example" })).text).toBe(
+      "This account has checks for several sites under escuelas.example: escuelas.example/ritmo, escuelas.example/salsa. Ask which one to run, then call this tool again with `page` set to that full address.",
+    );
+    // A full address, or a sub-page of it, names one.
+    expect((await call("get_visibility_check", { page: "escuelas.example/salsa" })).text).toBe("the salsa check");
+    expect((await call("get_visibility_check", { page: "https://www.escuelas.example/ritmo/horarios" })).text).toBe("the ritmo check");
+    expect((await call("get_visibility_check", { page: "escuelas.example/otra" })).text).toMatch(/^No visibility check has been prepared for escuelas\.example\/otra on this account\./);
+  });
+
+  it("refuses a result for another site under the same host", async () => {
+    tables.page_visibility_checks = { data: { site: "https://escuelas.example/ritmo", prompt: PROMPT, requested_at: "2026-12-07T09:00:00Z", answered_at: null, requested_by: USER_ID, request_id: CHECK_ID }, error: null };
+    const result = await call("submit_visibility_report", { page_id: PAGE_ID, check_id: CHECK_ID, report: report({ site: "https://escuelas.example/salsa" }) });
+    expect(result).toEqual({
+      text: "This result is for escuelas.example/salsa, but the check was prepared for escuelas.example/ritmo. Run the check for that site and submit its result.",
+      isError: true,
+    });
     expect(user.rpc).not.toHaveBeenCalled();
   });
 
@@ -364,21 +401,22 @@ describe("the connector's tools", () => {
   });
 
   it("stores a result for the site the check was prepared for", async () => {
-    tables.page_visibility_checks = { data: { site: SITE, prompt: PROMPT, requested_at: "2026-12-07T09:00:00Z", answered_at: null, requested_by: USER_ID }, error: null };
-    const { text, isError } = await call("submit_visibility_report", { page_id: PAGE_ID, report: report() });
+    tables.page_visibility_checks = { data: { site: SITE, prompt: PROMPT, requested_at: "2026-12-07T09:00:00Z", answered_at: null, requested_by: USER_ID, request_id: CHECK_ID }, error: null };
+    const { text, isError } = await call("submit_visibility_report", { page_id: PAGE_ID, check_id: CHECK_ID, report: report() });
     expect(isError).toBe(false);
     expect(text).toMatch(/^Stored\. The owner now sees the result in the editor/);
     expect(user.rpc).toHaveBeenCalledTimes(1);
     expect(user.rpc).toHaveBeenCalledWith("answer_page_visibility_check", {
       p_page_id: PAGE_ID,
+      p_request_id: CHECK_ID,
       // What is stored is the validated answer: optional lists are present, nothing else is added.
       p_report: { ...report(), index: { results: [`${SITE}/`] }, changes: [{ target: "page.seo_description", value: "Clases de salsa en Valencia.", reason: "Falta la ciudad." }] },
     });
   });
 
   it("refuses a result for another site, and stores nothing", async () => {
-    tables.page_visibility_checks = { data: { site: SITE, prompt: PROMPT, requested_at: "2026-12-07T09:00:00Z", answered_at: null, requested_by: USER_ID }, error: null };
-    const result = await call("submit_visibility_report", { page_id: PAGE_ID, report: report({ site: "https://otraescuela.example" }) });
+    tables.page_visibility_checks = { data: { site: SITE, prompt: PROMPT, requested_at: "2026-12-07T09:00:00Z", answered_at: null, requested_by: USER_ID, request_id: CHECK_ID }, error: null };
+    const result = await call("submit_visibility_report", { page_id: PAGE_ID, check_id: CHECK_ID, report: report({ site: "https://otraescuela.example" }) });
     expect(result).toEqual({
       text: "This result is for otraescuela.example, but the check was prepared for estudioritmo.example. Run the check for that site and submit its result.",
       isError: true,
@@ -387,7 +425,7 @@ describe("the connector's tools", () => {
   });
 
   it("refuses a result that is not in the answer's shape before touching the database", async () => {
-    const result = await call("submit_visibility_report", { page_id: PAGE_ID, report: report({ schema: "something-else", queries: "none" }) });
+    const result = await call("submit_visibility_report", { page_id: PAGE_ID, check_id: CHECK_ID, report: report({ schema: "something-else", queries: "none" }) });
     expect(result.isError).toBe(true);
     expect(user.from).not.toHaveBeenCalled();
     expect(user.rpc).not.toHaveBeenCalled();
@@ -395,22 +433,22 @@ describe("the connector's tools", () => {
 
   it("has nothing to answer when no check was prepared, whichever step finds out", async () => {
     tables.page_visibility_checks = { data: null, error: null };
-    const missing = await call("submit_visibility_report", { page_id: PAGE_ID, report: report() });
+    const missing = await call("submit_visibility_report", { page_id: PAGE_ID, check_id: CHECK_ID, report: report() });
     expect(missing.isError).toBe(true);
     expect(missing.text).toMatch(/^No visibility check was prepared for that website/);
     expect(user.rpc).not.toHaveBeenCalled();
 
-    tables.page_visibility_checks = { data: { site: SITE, prompt: PROMPT, requested_at: "2026-12-07T09:00:00Z", answered_at: null, requested_by: USER_ID }, error: null };
+    tables.page_visibility_checks = { data: { site: SITE, prompt: PROMPT, requested_at: "2026-12-07T09:00:00Z", answered_at: null, requested_by: USER_ID, request_id: CHECK_ID }, error: null };
     rpcAnswer({ data: null, error: { code: "P0002", message: "No visibility check was requested for this page" } });
-    const raced = await call("submit_visibility_report", { page_id: PAGE_ID, report: report() });
+    const raced = await call("submit_visibility_report", { page_id: PAGE_ID, check_id: CHECK_ID, report: report() });
     expect(raced.isError).toBe(true);
     expect(raced.text).toMatch(/^No visibility check was prepared for that website\./);
   });
 
   it("says the editor is unreachable when storing fails for another reason", async () => {
-    tables.page_visibility_checks = { data: { site: SITE, prompt: PROMPT, requested_at: "2026-12-07T09:00:00Z", answered_at: null, requested_by: USER_ID }, error: null };
+    tables.page_visibility_checks = { data: { site: SITE, prompt: PROMPT, requested_at: "2026-12-07T09:00:00Z", answered_at: null, requested_by: USER_ID, request_id: CHECK_ID }, error: null };
     rpcAnswer({ data: null, error: { code: "57014", message: "canceling statement due to statement timeout" } });
-    expect(await call("submit_visibility_report", { page_id: PAGE_ID, report: report() })).toEqual({
+    expect(await call("submit_visibility_report", { page_id: PAGE_ID, check_id: CHECK_ID, report: report() })).toEqual({
       text: "The editor could not be reached just now. Try again in a moment.",
       isError: true,
     });
@@ -434,6 +472,11 @@ describe("connectorConfig", () => {
   it("is on by default outside production, at the local address", () => {
     const config = connectorConfig({ ...env, NODE_ENV: "development", APP_ORIGIN: undefined, CLAUDE_CONNECTOR: undefined, PORT: 8095 });
     expect(config?.resourceUrl.href).toBe("http://localhost:8095/mcp");
+    // A blank APP_ORIGIN, as .env.example ships it, is no address either.
+    for (const blank of ["", "  "]) {
+      expect(connectorConfig({ ...env, NODE_ENV: "development", APP_ORIGIN: blank, CLAUDE_CONNECTOR: undefined, PORT: 8095 })?.resourceUrl.href).toBe("http://localhost:8095/mcp");
+      expect(connectorConfig({ ...env, APP_ORIGIN: blank })).toBeNull();
+    }
   });
 
   it("is not served by a public editor that does not say where it is, or without Supabase", () => {

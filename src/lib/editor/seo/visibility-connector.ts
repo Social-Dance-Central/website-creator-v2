@@ -43,7 +43,12 @@ export function connectorUrl(): string {
 export async function isConnectorAvailable(): Promise<boolean> {
   try {
     const response = await fetch("/.well-known/oauth-protected-resource/mcp", { headers: { Accept: "application/json" } });
-    return response.ok;
+    // The server answers any unknown address with the editor's own page (200, HTML), so only the
+    // real document counts: JSON whose `resource` is a connector address.
+    if (!response.ok || !(response.headers.get("content-type") ?? "").includes("application/json")) return false;
+    const body: unknown = await response.json();
+    const resource = typeof body === "object" && body !== null ? (body as { resource?: unknown }).resource : undefined;
+    return typeof resource === "string" && resource.endsWith("/mcp");
   } catch {
     return false;
   }
@@ -67,12 +72,16 @@ export function shapeStoredCheck(row: unknown, userId: string | null): StoredChe
   };
 }
 
-/** Store the check for Claude to pick up (replaces the page's previous one; its last answer stays until a new one arrives). */
-export async function requestVisibilityCheck(pageId: string, site: string, prompt: string): Promise<void> {
+/**
+ * Store the check for Claude to pick up (replaces the page's previous one; its last answer stays
+ * until a new one arrives). `requestId` is the id written into `prompt`: an answer must name it.
+ */
+export async function requestVisibilityCheck(pageId: string, site: string, prompt: string, requestId: string): Promise<void> {
   const response = await getSupabaseClient().rpc("request_page_visibility_check", {
     p_page_id: pageId,
     p_site: site,
     p_prompt: prompt,
+    p_request_id: requestId,
   });
   if (response.error) throw new Error(response.error.message);
 }

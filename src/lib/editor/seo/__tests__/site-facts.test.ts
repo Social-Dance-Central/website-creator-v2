@@ -154,4 +154,25 @@ describe("collectSiteFacts", () => {
     // "Hola" + the caption "La sala"
     expect(collectSiteFacts(page).routes[0]?.words).toBe(3);
   });
+
+  it("counts only what visitors see: an app-only section adds nothing while app mode is off", () => {
+    const page = makeSitePage();
+    const before = collectSiteFacts(page).routes[0];
+    page.sections = [
+      ...(page.sections ?? []),
+      {
+        id: "s-teams",
+        type: "session_list",
+        label: "Nuestros equipos de competición",
+        show: true,
+        sort_order: 99,
+        layout: "card",
+        content: { text: "<p>Muchas palabras que nadie ve en la web pública mientras la app está apagada.</p>" },
+      },
+    ] as unknown as typeof page.sections;
+    const after = collectSiteFacts({ ...page, app_mode: false }).routes[0];
+    expect(after?.words).toBe(before?.words);
+    expect(after?.sections.map((section) => section.id)).not.toContain("s-teams");
+    expect(collectSiteFacts({ ...page, app_mode: true }).routes[0]?.sections.map((section) => section.id)).toContain("s-teams");
+  });
 });

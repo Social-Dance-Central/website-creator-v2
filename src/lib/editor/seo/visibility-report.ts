@@ -9,7 +9,7 @@
  * and the 0-100 visibility score. `parseVisibilityReport` reads a pasted answer (it finds the
  * JSON block inside the surrounding prose) and rejects anything that is not that shape.
  */
-import { REPORT_SCHEMA_ID, visibilityReportSchema, type ReportChange, type VisibilityReport } from "@shared/visibility-report";
+import { REPORT_SCHEMA_ID, siteKeyOf, visibilityReportSchema, type ReportChange, type VisibilityReport } from "@shared/visibility-report";
 import { hostOf } from "./text-utils";
 import { queryKind, type QueryKind } from "./visibility-queries";
 
@@ -194,8 +194,13 @@ function readingPart(view: VisibilityReport["agent_view"]): ScorePart {
 }
 
 /** Everything the panel shows, derived from the transcribed answer with fixed rules. */
-export function evaluateReport(report: VisibilityReport, site: { domain: string; name: string }): VisibilityOutcome {
+/**
+ * @param site the page's own site: `baseUrl` (its address, path included), `domain` (its host
+ * without "www.") and `name`
+ */
+export function evaluateReport(report: VisibilityReport, site: { baseUrl: string; domain: string; name: string }): VisibilityOutcome {
   const { domain, name } = site;
+  const ownSite = siteKeyOf(site.baseUrl);
   const queries = report.queries.map((entry) => queryOutcome(entry, domain, name));
   const brandQueries = queries.filter((query) => query.kind === "brand");
   const keywordQueries = queries.filter((query) => query.kind === "keyword");
@@ -227,7 +232,8 @@ export function evaluateReport(report: VisibilityReport, site: { domain: string;
   const blocked = [...new Set(report.crawlers?.checked ? report.crawlers.blocked : [])];
 
   return {
-    siteMatches: domain !== "" && isOwn(report.site, domain),
+    // The same site: same host and same path, so a report for another site under this host never matches.
+    siteMatches: ownSite !== "" && siteKeyOf(report.site) === ownSite,
     indexedPages,
     queries,
     competitors: competitorsOf(report, domain, name),

@@ -19,7 +19,7 @@ vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 // The Claude connector's server calls: nothing is stored unless a test says so.
 const { fetchVisibilityCheck, requestVisibilityCheck, isConnectorAvailable } = vi.hoisted(() => ({
   fetchVisibilityCheck: vi.fn<(pageId: string) => Promise<StoredCheck | null>>(),
-  requestVisibilityCheck: vi.fn<(pageId: string, site: string, prompt: string) => Promise<void>>(),
+  requestVisibilityCheck: vi.fn<(pageId: string, site: string, prompt: string, requestId: string) => Promise<void>>(),
   isConnectorAvailable: vi.fn<() => Promise<boolean>>(),
 }));
 vi.mock("@/lib/editor/seo/visibility-connector", () => ({
@@ -112,6 +112,19 @@ describe("VisibilityCheckPanel — the prompt", () => {
     expect(loadStoredQueries("page-1")).toBeNull();
   });
 
+  it("names a search too long for an answer, and runs nothing until it is shortened", async () => {
+    renderPanel();
+    await act(async () => { await Promise.resolve(); });
+    const long = "salsa ".repeat(60).trim();
+    fireEvent.change(screen.getByLabelText("Searches"), { target: { value: `Estudio Ritmo Valencia\n${long}` } });
+    expect(screen.getByText("Line 2 is longer than 300 characters. Shorten it to run the check.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Copy the prompt for Claude" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Send to Claude" })).toBeDisabled();
+    fireEvent.change(screen.getByLabelText("Searches"), { target: { value: "Estudio Ritmo Valencia\nclases de salsa Valencia" } });
+    expect(screen.queryByText(/is longer than 300 characters/)).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Copy the prompt for Claude" })).toBeEnabled();
+  });
+
   it("lets the list be emptied, and then cannot copy", () => {
     renderPanel();
     fireEvent.change(screen.getByLabelText("Searches"), { target: { value: "" } });
@@ -152,6 +165,10 @@ describe("VisibilityCheckPanel — through the Claude connector", () => {
     // The connector variant of the same prompt: Claude hands the answer in itself.
     expect(prompt).toContain("5 `search` calls and 1 `fetch` call with 1 URL");
     expect(prompt).toContain('Call the `submit_visibility_report` tool with `page_id` "page-1"');
+    // The id stored with the check is the one Claude is told to hand back.
+    const checkId = requestVisibilityCheck.mock.calls[0]?.[3] ?? "";
+    expect(checkId).toMatch(/^[0-9a-f-]{36}$/);
+    expect(prompt).toContain(`\`check_id\` "${checkId}"`);
 
     expect(screen.getByText("Waiting for Claude")).toBeInTheDocument();
     expect(screen.getByText(/say: “Run the visibility check for estudioritmo\.example”/)).toBeInTheDocument();

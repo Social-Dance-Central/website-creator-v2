@@ -163,6 +163,38 @@ describe("OAuthConsent", () => {
     expect(auth.oauth.getAuthorizationDetails).toHaveBeenCalledTimes(2);
   });
 
+  it("goes back to asking for a sign-in when the person signs out in another tab", async () => {
+    renderAt("?authorization_id=auth-123");
+    expect(await screen.findByRole("heading", { name: "Connect Claude?" })).toBeInTheDocument();
+    auth.getSession.mockResolvedValue({ data: { session: null } });
+    await act(async () => { authListener?.("SIGNED_OUT", null); await Promise.resolve(); });
+    expect(await screen.findByRole("heading", { name: "Sign in to continue" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Allow" })).not.toBeInTheDocument();
+  });
+
+  it("reads the request again as the new account after a switch, and never shows the old one", async () => {
+    renderAt("?authorization_id=auth-123");
+    expect(await screen.findByText("owner@example.test")).toBeInTheDocument();
+    auth.getSession.mockResolvedValue({ data: { session: { user: { id: "user-2" } } } });
+    auth.oauth.getAuthorizationDetails.mockResolvedValue({ data: { ...DETAILS, user: { id: "user-2", email: "other@example.test" } }, error: null });
+    await act(async () => { authListener?.("SIGNED_IN", {}); await Promise.resolve(); });
+    expect(await screen.findByText("other@example.test")).toBeInTheDocument();
+    expect(screen.queryByText("owner@example.test")).not.toBeInTheDocument();
+    expect(auth.oauth.getAuthorizationDetails).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not approve as another account than the one on the page", async () => {
+    renderAt("?authorization_id=auth-123");
+    expect(await screen.findByText("owner@example.test")).toBeInTheDocument();
+    // Another account signed in elsewhere and no event has reached this page yet.
+    auth.getSession.mockResolvedValue({ data: { session: { user: { id: "user-2" } } } });
+    auth.oauth.getAuthorizationDetails.mockResolvedValue({ data: { ...DETAILS, user: { id: "user-2", email: "other@example.test" } }, error: null });
+    fireEvent.click(screen.getByRole("button", { name: "Allow" }));
+    expect(await screen.findByText("other@example.test")).toBeInTheDocument();
+    expect(auth.oauth.approveAuthorization).not.toHaveBeenCalled();
+    expect(assign).not.toHaveBeenCalled();
+  });
+
   it("asks a signed-out person to sign in, then carries on by itself", async () => {
     auth.getSession.mockResolvedValue({ data: { session: null } });
     renderAt("?authorization_id=auth-123");

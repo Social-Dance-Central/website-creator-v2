@@ -29,6 +29,8 @@ export interface VisibilityPromptInput {
   today: string;
   /** How the answer returns to the editor; `paste` when omitted. */
   delivery?: PromptDelivery;
+  /** The check's id (`connector` only): Claude hands it back with the answer. */
+  checkId?: string;
 }
 
 /** `paste`: the owner copies the answer back. `connector`: Claude submits it through the editor's connector. */
@@ -51,14 +53,23 @@ const PAGES_LISTED = 30;
 const HOME_SECTIONS_LISTED = 20;
 const CURRENT_VALUE_SHOWN = 200;
 
+/**
+ * Site-authored text on one line. Names, titles and findings come from the site and can hold
+ * line breaks; one could otherwise start a heading or an instruction-like line in the prompt.
+ */
+function oneLine(text: string): string {
+  return text.replace(/\s+/g, " ").trim();
+}
+
 function quoted(text: string, limit = CURRENT_VALUE_SHOWN): string {
-  const clipped = text.length > limit ? `${text.slice(0, limit).trimEnd()}…` : text;
+  const flat = oneLine(text);
+  const clipped = flat.length > limit ? `${flat.slice(0, limit).trimEnd()}…` : flat;
   return clipped ? JSON.stringify(clipped) : "(empty)";
 }
 
 function checkLine(check: OnPageCheck): string {
   const mark = check.status === "pass" ? "ok" : check.status;
-  return `- [${mark}] ${check.detail}`;
+  return `- [${mark}] ${oneLine(check.detail)}`;
 }
 
 function pageLine(route: RouteFacts): string {
@@ -77,7 +88,7 @@ export function canBuildPrompt(facts: SiteFacts, queries: TargetQuery[]): boolea
   return facts.domain !== "" && queries.length > 0;
 }
 
-export function buildVisibilityPrompt({ page, facts, checks, queries, today, delivery = "paste" }: VisibilityPromptInput): string {
+export function buildVisibilityPrompt({ page, facts, checks, queries, today, delivery = "paste", checkId = "" }: VisibilityPromptInput): string {
   const cost = estimateCost(queries.length);
   const language = LANGUAGE_NAMES[facts.language] ?? facts.language;
   const home = facts.routes[0];
@@ -89,10 +100,10 @@ export function buildVisibilityPrompt({ page, facts, checks, queries, today, del
   const site = [
     `- Address: ${facts.baseUrl}`,
     `- Domain: ${facts.domain}`,
-    `- Name: ${facts.name}`,
-    `- Language: ${language}`,
-    facts.locality ? `- Place: ${facts.locality}` : "",
-    facts.focusKeyword ? `- Focus keyword: ${facts.focusKeyword}` : "",
+    `- Name: ${quoted(facts.name)}`,
+    `- Language: ${oneLine(language)}`,
+    facts.locality ? `- Place: ${quoted(facts.locality)}` : "",
+    facts.focusKeyword ? `- Focus keyword: ${quoted(facts.focusKeyword)}` : "",
   ].filter(Boolean);
 
   const homeSections = (home?.sections ?? []).slice(0, HOME_SECTIONS_LISTED).map((section) => {
@@ -127,7 +138,7 @@ export function buildVisibilityPrompt({ page, facts, checks, queries, today, del
   };
   const answer = delivery === "connector"
     ? [
-        `Call the \`submit_visibility_report\` tool with \`page_id\` ${JSON.stringify(page.id)} and a \`report\` in this shape:`,
+        `Call the \`submit_visibility_report\` tool with \`page_id\` ${JSON.stringify(page.id)}, \`check_id\` ${JSON.stringify(checkId)} and a \`report\` in this shape:`,
         "",
         "```json",
         JSON.stringify(answerShape, null, 2),
@@ -144,7 +155,7 @@ export function buildVisibilityPrompt({ page, facts, checks, queries, today, del
       ];
 
   return [
-    `# Search & AI visibility check: ${facts.name} (${facts.baseUrl})`,
+    `# Search & AI visibility check: ${oneLine(facts.name)} (${facts.baseUrl})`,
     "",
     "You are helping the owner of a website find out how visible it is to search engines and AI assistants, and what to change. The site's editor has already analysed the pages themselves (see \"What the editor already knows\"). Your part is what only a search index can answer. You need the Seltz tools `search` and `fetch`.",
     "",
@@ -161,7 +172,7 @@ export function buildVisibilityPrompt({ page, facts, checks, queries, today, del
     "## Steps",
     `1. Index check: \`search\` with query ${JSON.stringify(facts.name)}, include_domains ${JSON.stringify([facts.domain])}, max_results ${String(RESULTS_PER_SEARCH)}. It shows which pages of the site the index holds.`,
     `2. One \`search\` per line below, each with max_results ${String(RESULTS_PER_SEARCH)}, no domain filter and no date filter:`,
-    ...queries.map((query, index) => `   ${String(index + 1)}. ${query.query}`),
+    ...queries.map((query, index) => `   ${String(index + 1)}. ${oneLine(query.query)}`),
     `3. \`fetch\` ${JSON.stringify([homeUrl])}: read the home page the way an assistant would. Count the words of the text you received. List up to 6 facts a new customer would ask for that the text does not state (for example prices, opening hours, who works there, how to book, the area served).`,
     `4. Free, and only if you have a web or shell tool that is NOT Seltz: read ${facts.baseUrl}/robots.txt and note which of these user agents it disallows from the whole site: ${CRAWLERS_TO_CHECK.join(", ")}. Without such a tool, answer "checked": false. Do not spend a Seltz call on this.`,
     `5. Propose up to ${String(MAX_CHANGES)} changes, the most valuable first. Base each one on what you saw: a search where other sites rank and this one does not, a fact the home page does not state, or a finding in the editor's list. Look at the passages of the pages that do rank: what do they say in their title, headings and opening text that this site does not?`,

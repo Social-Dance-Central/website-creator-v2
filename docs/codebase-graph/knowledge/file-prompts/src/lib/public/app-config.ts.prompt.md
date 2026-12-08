@@ -76,6 +76,7 @@ Single source of app-mode defaults: stacked home, theme buttons, all-pages home 
 - <- src/components/public/AppConfigContext.tsx::useBuiltAppConfig (calls, medium)
 - <- src/components/public/PublicLanding.tsx::PublicLanding (calls, medium)
 - <- src/components/public/SectionPagePreview.tsx::SectionPagePreview (calls, medium)
+- <- src/lib/editor/seo/site-facts.ts::routeFacts (calls, medium)
 - <- src/components/editor/panels/pages/page-title-group.tsx (imports, medium)
 - <- src/components/editor/panels/schedule/SchedulePanel.tsx (imports, medium)
 - <- src/components/editor/panels/sections/content-group.tsx (imports, medium)
@@ -90,6 +91,7 @@ Single source of app-mode defaults: stacked home, theme buttons, all-pages home 
 - <- src/components/public/PublicLanding.tsx (imports, medium)
 - <- src/components/public/SectionPagePreview.tsx (imports, medium)
 - <- src/components/public/sections/PageMenuSection.tsx (imports, medium)
+- <- src/lib/editor/seo/site-facts.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

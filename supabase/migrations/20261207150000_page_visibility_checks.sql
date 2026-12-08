@@ -6,6 +6,8 @@
 -- searches and hands the answer back; the editor then shows it. One row per page: asking
 -- again replaces the prompt and keeps the last answer until the new one arrives.
 --
+--   request_id    names the request; the prompt carries it and an answer must name it, so an
+--                 answer to an earlier request never completes a newer one
 --   requested_at  when the editor last asked (database clock)
 --   answered_at   when the last answer was stored (database clock)
 --   waiting       answered_at IS NULL OR answered_at < requested_at
@@ -27,6 +29,7 @@ CREATE TABLE public.page_visibility_checks (
   prompt text NOT NULL CHECK (char_length(prompt) BETWEEN 1 AND 40000),
   requested_at timestamptz NOT NULL DEFAULT now(),
   requested_by uuid REFERENCES auth.users(id) ON DELETE SET NULL,
+  request_id uuid NOT NULL,
   report jsonb CHECK (report IS NULL OR (jsonb_typeof(report) = 'object' AND octet_length(report::text) <= 262144)),
   answered_at timestamptz,
   CONSTRAINT page_visibility_checks_answer_pair CHECK ((report IS NULL) = (answered_at IS NULL))
@@ -58,30 +61,33 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON public.page_visibility_checks TO authent
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.page_visibility_checks TO service_role;
 
 -- The editor asks for a check (again). SECURITY INVOKER: the policies above decide who may.
-CREATE OR REPLACE FUNCTION public.request_page_visibility_check(p_page_id uuid, p_site text, p_prompt text)
+-- p_request_id is chosen by the editor and written into the prompt before it is sent.
+CREATE OR REPLACE FUNCTION public.request_page_visibility_check(p_page_id uuid, p_site text, p_prompt text, p_request_id uuid)
 RETURNS timestamptz
 LANGUAGE sql
 SECURITY INVOKER
 SET search_path = public, pg_temp
 AS $$
-  INSERT INTO public.page_visibility_checks AS c (page_id, site, prompt, requested_at, requested_by)
-  VALUES (p_page_id, p_site, p_prompt, clock_timestamp(), auth.uid())
+  INSERT INTO public.page_visibility_checks AS c (page_id, site, prompt, requested_at, requested_by, request_id)
+  VALUES (p_page_id, p_site, p_prompt, clock_timestamp(), auth.uid(), p_request_id)
   ON CONFLICT (page_id) DO UPDATE
     SET site = excluded.site,
         prompt = excluded.prompt,
         requested_at = clock_timestamp(),
-        requested_by = auth.uid()
+        requested_by = auth.uid(),
+        request_id = excluded.request_id
   RETURNING c.requested_at;
 $$;
 
-REVOKE ALL ON FUNCTION public.request_page_visibility_check(uuid, text, text) FROM PUBLIC;
-REVOKE ALL ON FUNCTION public.request_page_visibility_check(uuid, text, text) FROM anon;
-GRANT EXECUTE ON FUNCTION public.request_page_visibility_check(uuid, text, text) TO authenticated, service_role;
+REVOKE ALL ON FUNCTION public.request_page_visibility_check(uuid, text, text, uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.request_page_visibility_check(uuid, text, text, uuid) FROM anon;
+GRANT EXECUTE ON FUNCTION public.request_page_visibility_check(uuid, text, text, uuid) TO authenticated, service_role;
 
--- The connector stores the answer, for the person who asked for the check. A page with no
--- requested check, a check another person asked for, and a page the caller cannot edit
--- (row-level security hides its row) fail the same way: nothing to answer.
-CREATE OR REPLACE FUNCTION public.answer_page_visibility_check(p_page_id uuid, p_report jsonb)
+-- The connector stores the answer, for the person who asked for the check and for that very
+-- request. A page with no requested check, a check another person asked for, an answer to an
+-- earlier request, and a page the caller cannot edit (row-level security hides its row) fail
+-- the same way: nothing to answer.
+CREATE OR REPLACE FUNCTION public.answer_page_visibility_check(p_page_id uuid, p_request_id uuid, p_report jsonb)
 RETURNS timestamptz
 LANGUAGE plpgsql
 SECURITY INVOKER
@@ -95,7 +101,7 @@ BEGIN
   END IF;
   UPDATE public.page_visibility_checks
      SET report = p_report, answered_at = clock_timestamp()
-   WHERE page_id = p_page_id AND requested_by = auth.uid()
+   WHERE page_id = p_page_id AND requested_by = auth.uid() AND request_id = p_request_id
   RETURNING answered_at INTO answered;
   IF answered IS NULL THEN
     RAISE EXCEPTION 'No visibility check was requested for this page' USING ERRCODE = 'P0002';
@@ -104,8 +110,8 @@ BEGIN
 END;
 $$;
 
-REVOKE ALL ON FUNCTION public.answer_page_visibility_check(uuid, jsonb) FROM PUBLIC;
-REVOKE ALL ON FUNCTION public.answer_page_visibility_check(uuid, jsonb) FROM anon;
-GRANT EXECUTE ON FUNCTION public.answer_page_visibility_check(uuid, jsonb) TO authenticated, service_role;
+REVOKE ALL ON FUNCTION public.answer_page_visibility_check(uuid, uuid, jsonb) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.answer_page_visibility_check(uuid, uuid, jsonb) FROM anon;
+GRANT EXECUTE ON FUNCTION public.answer_page_visibility_check(uuid, uuid, jsonb) TO authenticated, service_role;
 
 COMMIT;

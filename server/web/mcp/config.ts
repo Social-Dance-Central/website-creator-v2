@@ -23,7 +23,9 @@ export function connectorConfig(env: ConnectorEnv): ConnectorConfig | null {
   if (!enabled || !env.VITE_SUPABASE_URL) return null;
   // A public editor must say where it is: the address in the metadata is what Claude compares
   // with the URL the person typed, so it is never taken from a request's Host header there.
-  const origin = env.APP_ORIGIN ?? (production ? undefined : `http://localhost:${String(env.PORT)}`);
+  // A blank APP_ORIGIN (as in .env.example) is not an address: treat it as unset.
+  const configured = env.APP_ORIGIN?.trim() || undefined;
+  const origin = configured ?? (production ? undefined : `http://localhost:${String(env.PORT)}`);
   if (!origin) return null;
   try {
     return {

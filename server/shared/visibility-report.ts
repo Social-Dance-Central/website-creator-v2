@@ -13,6 +13,9 @@ import { z } from "zod";
 
 export const REPORT_SCHEMA_ID = "sdc-visibility/1";
 
+/** Longest search an answer may carry; the editor refuses to send a longer one (`visibility-queries.ts`). */
+export const MAX_QUERY_LENGTH = 300;
+
 const urlList = z.array(z.string().min(1).max(2048)).max(60);
 
 export const visibilityReportSchema = z.object({
@@ -28,7 +31,7 @@ export const visibilityReportSchema = z.object({
   queries: z
     .array(
       z.object({
-        query: z.string().min(1).max(300),
+        query: z.string().min(1).max(MAX_QUERY_LENGTH),
         /** Result URLs in rank order: position 1 first. */
         results: urlList,
         /** 1-based ranks of results on OTHER sites that are about this business. */
@@ -67,6 +70,18 @@ export const visibilityReportSchema = z.object({
 
 export type VisibilityReport = z.infer<typeof visibilityReportSchema>;
 export type ReportChange = VisibilityReport["changes"][number];
+
+/**
+ * Which site an address is: its host (as `hostOf`) and its path without a trailing slash, so two
+ * sites under one host (`example.org/a`, `example.org/b`) are told apart and `www.` or a final
+ * slash do not matter. "" when it does not parse.
+ */
+export function siteKeyOf(url: string): string {
+  const host = hostOf(url);
+  if (!host) return "";
+  const path = new URL(url).pathname.replace(/\/+$/, "");
+  return `${host}${path}`;
+}
 
 /** Host of a URL, lower-cased and without a leading "www."; "" when it does not parse. */
 export function hostOf(url: string): string {

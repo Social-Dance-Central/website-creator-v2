@@ -21,6 +21,7 @@ import { publishedSections, sectionsForRoute } from "@/lib/public/section-naviga
 import { sectionOwnsPageUrl } from "@/lib/public/page-url";
 import { buildSchemaOrgSchemas } from "@/lib/public/schema-org";
 import { isAdvancedSeoEnabled, subPageHeadFields } from "@/lib/public/subpage-head";
+import { withRenderableTypes } from "@/lib/public/app-config";
 import { countWords, hostOf, visibleText } from "./text-utils";
 
 export interface SectionFacts {
@@ -225,7 +226,9 @@ function routeFacts(page: Page, slug: string | null, baseUrl: string): { facts: 
   const path = slug === null ? "/" : `/${slug}`;
   const routeSections = sectionsForRoute(page.sections ?? [], slug);
   const head = publishedHead(page, slug, routeSections, baseUrl);
-  const sections = routeSections.map((section) => ({
+  // What visitors see: app-only sections render nothing while app mode (or their plugin) is off,
+  // so they count neither words nor headings. The head above keeps the export's own inputs.
+  const sections = withRenderableTypes(routeSections, page).map((section) => ({
     section,
     facts: sectionFacts(section),
   }));

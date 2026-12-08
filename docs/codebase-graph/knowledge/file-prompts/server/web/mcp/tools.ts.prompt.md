@@ -6,14 +6,18 @@
   "path": "server/web/mcp/tools.ts",
   "purpose": "Register the connector's tools (list_pages, get_visibility_check, submit_visibility_report), each acting through a user-scoped Supabase client so row-level security is the authorization; a check's prompt is handed only to the person who prepared it.",
   "confidence": "verified",
-  "reviewed_hash": "26640c14196e",
+  "reviewed_hash": "e13b8ee5eb79",
   "symbols": {
+    "asAddress": {
+      "purpose": "Turn what a person typed into a full URL (prepend https:// when there is no scheme).",
+      "confidence": "verified"
+    },
     "checkAnswer": {
       "purpose": "A check's prompt while it waits, otherwise the 'already answered on …' message (never the prompt).",
       "confidence": "verified"
     },
     "checkOfSite": {
-      "purpose": "Page given as an address: the caller's check for that host (waiting one first); the same neutral answer for an unknown site and a site without a check.",
+      "purpose": "Page given as an address: the caller's check for that site (exact site, or the longest site above a sub-page); a bare host with several sites returns the list; the same neutral answer for an unknown site and a site without a check.",
       "confidence": "verified"
     },
     "fail": {
@@ -29,7 +33,7 @@
       "confidence": "verified"
     },
     "registerConnectorTools": {
-      "purpose": "Register the three tools on a per-request McpServer for one signed-in person (client + userId). get_visibility_check finds the caller's own waiting check by site address, by website id or slug, or with no argument when exactly one waits; submit validates the answer with the shared schema, refuses another person's check and another site's result, and stores it through answer_page_visibility_check.",
+      "purpose": "Register the three tools on a per-request McpServer for one signed-in person (client + userId). get_visibility_check finds the caller's own waiting check by site address (host+path; a sub-page names its site; several sites under a bare host are listed back), by id or slug, or with no argument when one waits; submit requires the check's current request_id (check_id) and the same site (siteKeyOf), refuses another person's check, and stores through answer_page_visibility_check.",
       "confidence": "verified"
     },
     "say": {
@@ -51,7 +55,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/mcp/tools.ts" language="ts" blast_radius="medium" current_hash="26640c14196e" review_status="verified">
+<file_context path="server/web/mcp/tools.ts" language="ts" blast_radius="medium" current_hash="e13b8ee5eb79" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -68,10 +72,11 @@
 - [fn] ownChecks — List the checks with requested_by = the caller (newest request first, capped), the only ones whose prompt may be handed out. [verified]
 - [fn] isWaiting — A check is waiting until an answer newer than the request is stored (both clocks are the database's). [docstring]
 - [fn] hostOfAddress — Turn what a person types (example.com, www.example.com, a full URL) into a bare host; '' for an id or slug (no dot). [verified]
+- [fn] asAddress — Turn what a person typed into a full URL (prepend https:// when there is no scheme). [verified]
 - [fn] checkAnswer — A check's prompt while it waits, otherwise the 'already answered on …' message (never the prompt). [verified]
 - [fn] waitingCheck — No page named: return the caller's one waiting check, list the sites when several wait, or say how to prepare one. [verified]
-- [fn] checkOfSite — Page given as an address: the caller's check for that host (waiting one first); the same neutral answer for an unknown site and a site without a check. [verified]
-- [fn] registerConnectorTools (exported) — Register the three tools on a per-request McpServer for one signed-in person (client + userId). get_visibility_check finds the caller's own waiting check by site address, by website id or slug, or with no argument when exactly one waits; submit validates the answer with the shared schema, refuses another person's check and another site's result, and stores it through answer_page_visibility_check. [verified]
+- [fn] checkOfSite — Page given as an address: the caller's check for that site (exact site, or the longest site above a sub-page); a bare host with several sites returns the list; the same neutral answer for an unknown site and a site without a check. [verified]
+- [fn] registerConnectorTools (exported) — Register the three tools on a per-request McpServer for one signed-in person (client + userId). get_visibility_check finds the caller's own waiting check by site address (host+path; a sub-page names its site; several sites under a bare host are listed back), by id or slug, or with no argument when one waits; submit requires the check's current request_id (check_id) and the same site (siteKeyOf), refuses another person's check, and stores through answer_page_visibility_check. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -80,6 +85,7 @@
 - -> server/shared/plain-text.ts::toPlainText (calls, medium)
 - -> server/shared/uuid.ts::isUuid (calls, medium)
 - -> server/shared/visibility-report.ts::hostOf (calls, medium)
+- -> server/shared/visibility-report.ts::siteKeyOf (calls, medium)
 - -> server/shared/plain-text.ts (imports, medium)
 - -> server/shared/uuid.ts (imports, medium)
 - -> server/shared/visibility-report.ts (imports, medium)

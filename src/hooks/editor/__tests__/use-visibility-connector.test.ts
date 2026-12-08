@@ -36,8 +36,8 @@ describe("useVisibilityConnector", () => {
     expect(result.current.state).toBe("idle");
 
     fetchVisibilityCheck.mockResolvedValue(waiting);
-    await act(async () => { await result.current.send("https://estudioritmo.example", "Run these searches…"); });
-    expect(requestVisibilityCheck).toHaveBeenCalledWith("page-1", "https://estudioritmo.example", "Run these searches…");
+    await act(async () => { await result.current.send("https://estudioritmo.example", "Run these searches…", "check-1"); });
+    expect(requestVisibilityCheck).toHaveBeenCalledWith("page-1", "https://estudioritmo.example", "Run these searches…", "check-1");
     expect(result.current.state).toBe("waiting");
 
     await tick();
@@ -91,17 +91,17 @@ describe("useVisibilityConnector", () => {
     requestVisibilityCheck.mockRejectedValueOnce(new Error("offline"));
     const { result } = renderHook(() => useVisibilityConnector("page-1", vi.fn()));
     await settle();
-    await act(async () => { await result.current.send("https://x.example", "…"); });
+    await act(async () => { await result.current.send("https://x.example", "…", "check-1"); });
     expect(result.current).toMatchObject({ state: "idle", failed: true });
 
-    await act(async () => { await result.current.send("https://x.example", "…"); });
+    await act(async () => { await result.current.send("https://x.example", "…", "check-1"); });
     expect(result.current).toMatchObject({ state: "waiting", failed: false });
   });
 
   it("keeps waiting through a failed look-up", async () => {
     const { result } = renderHook(() => useVisibilityConnector("page-1", vi.fn()));
     await settle();
-    await act(async () => { await result.current.send("https://x.example", "…"); });
+    await act(async () => { await result.current.send("https://x.example", "…", "check-1"); });
     fetchVisibilityCheck.mockRejectedValue(new Error("offline"));
     await tick();
     expect(result.current.state).toBe("waiting");
@@ -117,7 +117,7 @@ describe("useVisibilityConnector", () => {
     await tick();
     expect(fetchVisibilityCheck.mock.calls.length).toBe(afterStop);
 
-    await act(async () => { await result.current.send("https://x.example", "…"); });
+    await act(async () => { await result.current.send("https://x.example", "…", "check-1"); });
     unmount();
     const afterUnmount = fetchVisibilityCheck.mock.calls.length;
     await vi.advanceTimersByTimeAsync(ANSWER_POLL_MS * 3);

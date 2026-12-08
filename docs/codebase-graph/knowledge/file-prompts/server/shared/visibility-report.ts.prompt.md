@@ -6,15 +6,24 @@
   "path": "server/shared/visibility-report.ts",
   "purpose": "Define the sdc-visibility/1 answer of a Search & AI visibility check once (zod schema, types, hostOf) for both the editor's reader and the Claude connector's submit tool.",
   "confidence": "verified",
-  "reviewed_hash": "2aea08cfdeee",
-  "symbols": {},
+  "reviewed_hash": "3f3adecbadae",
+  "symbols": {
+    "MAX_QUERY_LENGTH": {
+      "purpose": "Longest search an answer may carry (300); the schema enforces it and the panel blocks longer lines before sending.",
+      "confidence": "verified"
+    },
+    "siteKeyOf": {
+      "purpose": "Identify a site by host (no www.) plus path without trailing slash, so two sites under one host differ; '' when unparsable.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/visibility-report.ts" language="ts" blast_radius="medium" current_hash="2aea08cfdeee" review_status="verified">
+<file_context path="server/shared/visibility-report.ts" language="ts" blast_radius="high" current_hash="3f3adecbadae" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -23,6 +32,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
+- [fn] siteKeyOf (exported) — Identify a site by host (no www.) plus path without trailing slash, so two sites under one host differ; '' when unparsable. [verified]
 - [fn] hostOf (exported) — Host of a URL, lower-cased and without a leading "www."; "" when it does not parse. [docstring]
 <!-- AUTO:END owns -->
 </owns>
@@ -42,10 +52,12 @@
 - <- server/web/mcp/tools.ts::waitingCheck (calls, medium)
 - <- src/lib/editor/seo/site-facts.ts::collectSiteFacts (calls, medium)
 - <- src/lib/editor/seo/visibility-report.ts::competitorsOf (calls, medium)
+- <- src/lib/editor/seo/visibility-report.ts::evaluateReport (calls, medium)
 - <- src/lib/editor/seo/visibility-report.ts::isOwn (calls, medium)
 - <- src/lib/editor/seo/visibility-report.ts::queryOutcome (calls, medium)
 - <- server/web/mcp/tools.ts (imports, medium)
 - <- src/lib/editor/seo/text-utils.ts (imports, medium)
+- <- src/lib/editor/seo/visibility-queries.ts (imports, medium)
 - <- src/lib/editor/seo/visibility-report.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

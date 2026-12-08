@@ -15,8 +15,8 @@ Code: `server/web/routes/mcp.ts` (the endpoint and its discovery document), `ser
 | Tool | What it does |
 |---|---|
 | `list_pages` | Lists the websites the person can open: id, slug, title, status. |
-| `get_visibility_check` | Returns the Search & AI visibility check the person prepared in the editor (Analytics tab → Search & AI visibility → Send to Claude), while it waits for an answer. `page` is the site's address ("run the check for example.com"), or the website's id or slug; without it, the tool returns the one check that is waiting. The text is the prompt from `src/lib/editor/seo/visibility-prompt.ts`: it names every paid Seltz call Claude may make. |
-| `submit_visibility_report` | Stores the answer (`sdc-visibility/1`, `server/shared/visibility-report.ts`). The editor shows it by itself, computes the score and offers each proposed change with an Apply button. |
+| `get_visibility_check` | Returns the Search & AI visibility check the person prepared in the editor (Analytics tab → Search & AI visibility → Send to Claude), while it waits for an answer. `page` is the site's address ("run the check for example.com", or a page of the site), or the website's id or slug; without it, the tool returns the one check that is waiting. When several of the person's sites share a host (`example.org/a`, `example.org/b`), a bare host gets the list back and Claude asks which. The text is the prompt from `src/lib/editor/seo/visibility-prompt.ts`: it names every paid Seltz call Claude may make. |
+| `submit_visibility_report` | Stores the answer (`sdc-visibility/1`, `server/shared/visibility-report.ts`) with the `check_id` the prompt names. An answer to an earlier send of the check (the owner pressed Send again meanwhile) or for another site, host and path compared, is refused. The editor shows it by itself, computes the score and offers each proposed change with an Apply button. |
 
 No tool edits a page. A result only proposes changes; the owner applies them in the editor.
 
@@ -35,6 +35,9 @@ connectors (mail, files). So the prompt goes only to the account whose own edito
 - The database holds the same line whatever writes the row: the insert and update policies require
   `requested_by = auth.uid()`, and `answer_page_visibility_check` updates only the caller's check.
 - The panel waits only for a check its own person asked for.
+- The approval page follows the browser's account: after a sign-out or a switch to another
+  account in another tab it reads the request again as that account, and Allow approves only when
+  the signed-in account is the one on the page.
 
 The answer is data, not instructions: every editor of the page can read it, and the panel shows the
 last one to all of them.

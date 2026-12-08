@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/editor/seo/site-facts.ts",
-  "purpose": "Read what a page publishes per route (the head the export bakes, headings, word count, FAQ entries, images without alt) for the Search & AI visibility check; follows buildRouteHead without importing it.",
+  "purpose": "Read what a page publishes per route (the head the export bakes, headings, word count, FAQ entries, images without alt) for the Search & AI visibility check; follows buildRouteHead without importing it. Section words, headings and excerpts count only types that render (withRenderableTypes: app-only types drop out while app mode is off); the head keeps the export's inputs.",
   "confidence": "verified",
-  "reviewed_hash": "53b86243f772",
+  "reviewed_hash": "90697fffc2ed",
   "symbols": {
     "collectSiteFacts": {
       "purpose": "Build the whole SiteFacts: address, domain, name, language, town, keywords, business identity, and home plus every published sub-page.",
@@ -51,7 +51,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/seo/site-facts.ts" language="ts" blast_radius="medium" current_hash="53b86243f772" review_status="verified">
+<file_context path="src/lib/editor/seo/site-facts.ts" language="ts" blast_radius="medium" current_hash="90697fffc2ed" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -79,6 +79,7 @@
 - -> server/shared/visibility-report.ts::hostOf (calls, medium)
 - -> src/lib/editor/seo/text-utils.ts::countWords (calls, medium)
 - -> src/lib/editor/seo/text-utils.ts::visibleText (calls, medium)
+- -> src/lib/public/app-config.ts::withRenderableTypes (calls, medium)
 - -> src/lib/public/coerce.ts::toStr (calls, medium)
 - -> src/lib/public/normalize-site-base-url.ts::normalizeSiteBaseUrl (calls, medium)
 - -> src/lib/public/page-url.ts::sectionOwnsPageUrl (calls, medium)
@@ -88,6 +89,7 @@
 - -> src/lib/public/subpage-head.ts::isAdvancedSeoEnabled (calls, medium)
 - -> src/lib/public/subpage-head.ts::subPageHeadFields (calls, medium)
 - -> src/lib/editor/seo/text-utils.ts (imports, medium)
+- -> src/lib/public/app-config.ts (imports, medium)
 - -> src/lib/public/branding-defaults.ts (imports, medium)
 - -> src/lib/public/coerce.ts (imports, medium)
 - -> src/lib/public/normalize-site-base-url.ts (imports, medium)

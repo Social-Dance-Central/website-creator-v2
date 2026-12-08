@@ -309,7 +309,10 @@ The editor and the Claude connector (`server/web/mcp`) both act with the user's 
 these policies are the whole authorization. `request_page_visibility_check` and
 `answer_page_visibility_check` are SECURITY INVOKER wrappers that set `requested_at` /
 `answered_at` from the database clock; a check is waiting while `answered_at` is null or older
-than `requested_at`.
+than `requested_at`. Every request carries a `request_id` chosen by the editor and written into the
+prompt; `answer_page_visibility_check(p_page_id, p_request_id, p_report)` stores an answer only
+when it names the current request, so a late answer to an earlier request never completes a newer
+one.
 
 A check belongs to the person who asked for it. Its `prompt` is instructions for an assistant,
 so the connector hands it only to that person and `answer_page_visibility_check` stores an

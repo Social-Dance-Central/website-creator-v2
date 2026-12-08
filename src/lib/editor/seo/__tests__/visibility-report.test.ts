@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { evaluateReport, parseVisibilityReport, rankFraction, type QueryOutcome } from "../visibility-report";
 import { DOMAIN, NAME, SITE, asAnswer, makeReport } from "./fixtures";
 
-const site = { domain: DOMAIN, name: NAME };
+const site = { baseUrl: SITE, domain: DOMAIN, name: NAME };
 
 describe("parseVisibilityReport", () => {
   it("reads the JSON block out of an answer with prose around it", () => {
@@ -156,7 +156,13 @@ describe("evaluateReport", () => {
   it("notices an answer that was made for another site", () => {
     expect(outcome.siteMatches).toBe(true);
     expect(evaluateReport(makeReport({ site: "https://otraescuela.example" }), site).siteMatches).toBe(false);
-    expect(evaluateReport(makeReport(), { domain: "", name: NAME }).siteMatches).toBe(false);
+    expect(evaluateReport(makeReport(), { baseUrl: "", domain: "", name: NAME }).siteMatches).toBe(false);
+    // www. and a final slash do not matter; another site under the same host does.
+    expect(evaluateReport(makeReport({ site: "https://estudioritmo.example/" }), site).siteMatches).toBe(true);
+    const underPath = { baseUrl: "https://escuelas.example/ritmo", domain: "escuelas.example", name: NAME };
+    expect(evaluateReport(makeReport({ site: "https://escuelas.example/ritmo/" }), underPath).siteMatches).toBe(true);
+    expect(evaluateReport(makeReport({ site: "https://escuelas.example/otra" }), underPath).siteMatches).toBe(false);
+    expect(evaluateReport(makeReport({ site: "https://escuelas.example" }), underPath).siteMatches).toBe(false);
   });
 
   it("does not take a look-alike domain for the site", () => {

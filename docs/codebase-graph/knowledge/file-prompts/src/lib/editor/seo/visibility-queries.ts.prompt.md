@@ -6,10 +6,14 @@
   "path": "src/lib/editor/seo/visibility-queries.ts",
   "purpose": "Choose the paid searches of the visibility check (the business by name, then keywords, each with the town), parse the owner's edited list, and estimate the Seltz cost.",
   "confidence": "verified",
-  "reviewed_hash": "dcc40a8b1f6a",
+  "reviewed_hash": "4c456bd591b7",
   "symbols": {
     "estimateCost": {
       "purpose": "Return searches (one per query plus the index check), page reads and USD for a number of queries.",
+      "confidence": "verified"
+    },
+    "overlongQueryLines": {
+      "purpose": "1-based numbers of search lines longer than MAX_QUERY_LENGTH, which the panel reports and refuses to send.",
       "confidence": "verified"
     },
     "queryKind": {
@@ -31,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/seo/visibility-queries.ts" language="ts" blast_radius="medium" current_hash="dcc40a8b1f6a" review_status="verified">
+<file_context path="src/lib/editor/seo/visibility-queries.ts" language="ts" blast_radius="medium" current_hash="4c456bd591b7" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -44,6 +48,7 @@
 - [fn] withPlace — Append the town to a phrase unless the phrase already contains it. [verified]
 - [fn] unique — Drop empty and repeated queries, comparing folded (case- and accent-free) text. [verified]
 - [fn] suggestQueries (exported) — The default list: the business by name, then the focus keyword and the keywords. [docstring]
+- [fn] overlongQueryLines (exported) — 1-based numbers of search lines longer than MAX_QUERY_LENGTH, which the panel reports and refuses to send. [verified]
 - [fn] parseQueryLines (exported) — One search per line; blank lines and repeats are dropped and the list is capped. [docstring]
 - [fn] estimateCost (exported) — Return searches (one per query plus the index check), page reads and USD for a number of queries. [verified]
 <!-- AUTO:END owns -->
@@ -52,6 +57,7 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/lib/editor/seo/text-utils.ts::foldText (calls, medium)
+- -> server/shared/visibility-report.ts (imports, medium)
 - -> src/lib/editor/seo/site-facts.ts (imports, medium)
 - -> src/lib/editor/seo/text-utils.ts (imports, medium)
 <!-- AUTO:END depends_on -->

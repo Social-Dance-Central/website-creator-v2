@@ -5,6 +5,7 @@
  * and the keyword list, each with the town added) so the assistant never chooses how many paid
  * calls to make. The owner can edit the list; `parseQueryLines` reads it back.
  */
+import { MAX_QUERY_LENGTH } from "@shared/visibility-report";
 import { foldText } from "./text-utils";
 import type { SiteFacts } from "./site-facts";
 
@@ -56,6 +57,17 @@ export function suggestQueries(facts: SiteFacts): TargetQuery[] {
     .map((keyword) => withPlace(keyword, facts.locality));
   return unique([...brand, ...keywords]).map((query) => ({ query, kind: queryKind(query, facts.name) }));
 }
+
+/**
+ * 1-based numbers of the lines longer than an answer may carry (`MAX_QUERY_LENGTH`). The prompt
+ * asks for each search word for word, so a longer one would make the paid answer unreadable: the
+ * panel names these lines and sends nothing until they are shortened.
+ */
+export function overlongQueryLines(text: string): number[] {
+  return text.split("\n").flatMap((line, index) => (Array.from(line.trim()).length > MAX_QUERY_LENGTH ? [index + 1] : []));
+}
+
+export { MAX_QUERY_LENGTH };
 
 /** One search per line; blank lines and repeats are dropped and the list is capped. */
 export function parseQueryLines(text: string, facts: SiteFacts): TargetQuery[] {

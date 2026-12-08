@@ -20,7 +20,8 @@ export interface VisibilityConnector {
   state: ConnectorState;
   /** True when the last send could not be stored. */
   failed: boolean;
-  send: (site: string, prompt: string) => Promise<void>;
+  /** Store a check; `prompt` must name `requestId` (see `requestVisibilityCheck`). */
+  send: (site: string, prompt: string, requestId: string) => Promise<void>;
   /** Stop looking for the answer (the check stays on the server; a later answer is still taken over). */
   stop: () => void;
 }
@@ -71,11 +72,11 @@ export function useVisibilityConnector(pageId: string, adopt: (report: Visibilit
     return () => { mounted.current = false; };
   }, []);
 
-  const send = useCallback(async (site: string, prompt: string): Promise<void> => {
+  const send = useCallback(async (site: string, prompt: string, requestId: string): Promise<void> => {
     setFailed(false);
     setState("sending");
     try {
-      await requestVisibilityCheck(pageId, site, prompt);
+      await requestVisibilityCheck(pageId, site, prompt, requestId);
       if (mounted.current) setState("waiting");
     } catch {
       if (mounted.current) {

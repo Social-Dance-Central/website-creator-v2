@@ -33,7 +33,7 @@ import { SEOScore, type SEOScoreCategory } from "./SEOScore";
 import { SEOChecklist } from "./SEOChecklist";
 import { collectSiteFacts } from "@/lib/editor/seo/site-facts";
 import { THIN_PAGE_WORDS, runOnPageChecks, type OnPageCheck } from "@/lib/editor/seo/on-page-checks";
-import { MAX_QUERIES, estimateCost, parseQueryLines, suggestQueries } from "@/lib/editor/seo/visibility-queries";
+import { MAX_QUERIES, MAX_QUERY_LENGTH, estimateCost, overlongQueryLines, parseQueryLines, suggestQueries } from "@/lib/editor/seo/visibility-queries";
 import { buildVisibilityPrompt, canBuildPrompt } from "@/lib/editor/seo/visibility-prompt";
 import {
   evaluateReport,
@@ -386,9 +386,11 @@ export function VisibilityCheckPanel({ page, updatePage, updateSection, onChecke
   const queriesText = ownQueries ?? suggested;
   const queries = parseQueryLines(queriesText, facts);
   const cost = estimateCost(queries.length);
-  const ready = canBuildPrompt(facts, queries);
+  // The prompt asks for every search word for word, so one longer than an answer may carry blocks both ways of running it.
+  const overlong = overlongQueryLines(queriesText);
+  const ready = canBuildPrompt(facts, queries) && overlong.length === 0;
   const findings = checks.filter((check) => check.status !== "pass");
-  const outcome = report ? evaluateReport(report, { domain: facts.domain, name: facts.name }) : null;
+  const outcome = report ? evaluateReport(report, { baseUrl: facts.baseUrl, domain: facts.domain, name: facts.name }) : null;
 
   const changeQueries = (text: string) => {
     // An emptied box, or the suggested list typed back, is not kept: after a reload the list
@@ -412,16 +414,21 @@ export function VisibilityCheckPanel({ page, updatePage, updateSection, onChecke
     return () => { current = false; };
   }, []);
 
-  const promptFor = (delivery: "paste" | "connector") => buildVisibilityPrompt({
+  const promptFor = (delivery: "paste" | "connector", checkId?: string) => buildVisibilityPrompt({
     page,
     facts,
     checks,
     queries,
     today: new Date().toISOString().slice(0, 10),
     delivery,
+    checkId,
   });
 
-  const sendToClaude = () => { void connector.send(facts.baseUrl, promptFor("connector")); };
+  const sendToClaude = () => {
+    // A new id for every send: Claude hands it back, so an answer to an earlier send is refused.
+    const checkId = crypto.randomUUID();
+    void connector.send(facts.baseUrl, promptFor("connector", checkId), checkId);
+  };
 
   const copyPrompt = () => {
     void navigator.clipboard.writeText(promptFor("paste")).then(
@@ -473,6 +480,9 @@ export function VisibilityCheckPanel({ page, updatePage, updateSection, onChecke
         label={t("Searches")}
         htmlFor="visibility-queries"
         help={t("One per line, {{max}} at most. Each line is one paid search.", { max: MAX_QUERIES })}
+        error={overlong.length > 0
+          ? t("Line {{lines}} is longer than {{max}} characters. Shorten it to run the check.", { lines: overlong.join(", "), max: MAX_QUERY_LENGTH })
+          : undefined}
       >
         <Textarea
           id="visibility-queries"

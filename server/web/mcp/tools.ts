@@ -25,7 +25,7 @@ import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { toPlainText } from "../../shared/plain-text.js";
 import { isUuid } from "../../shared/uuid.js";
-import { hostOf, visibilityReportSchema } from "../../shared/visibility-report.js";
+import { hostOf, siteKeyOf, visibilityReportSchema } from "../../shared/visibility-report.js";
 
 const QUERY_TIMEOUT_MS = 15_000;
 const PAGES_LISTED = 100;
@@ -62,6 +62,8 @@ const checkRowSchema = z.object({
   answered_at: z.string().nullable(),
   /** Who prepared the check; null once that account is gone. */
   requested_by: z.string().nullable(),
+  /** Names this request; an answer must carry it, so an answer to an earlier request is refused. */
+  request_id: z.string(),
 });
 
 const listedCheckSchema = checkRowSchema.extend({ page_id: z.string() });
@@ -90,7 +92,7 @@ async function findPage(client: SupabaseClient, page: string): Promise<Lookup<z.
 async function findCheck(client: SupabaseClient, pageId: string): Promise<Lookup<CheckRow>> {
   const { data, error } = await client
     .from("page_visibility_checks")
-    .select("site, prompt, requested_at, answered_at, requested_by")
+    .select("site, prompt, requested_at, answered_at, requested_by, request_id")
     .eq("page_id", pageId)
     .abortSignal(timeout())
     .maybeSingle();
@@ -106,7 +108,7 @@ async function findCheck(client: SupabaseClient, pageId: string): Promise<Lookup
 async function ownChecks(client: SupabaseClient, userId: string): Promise<CheckRow[] | null> {
   const { data, error } = await client
     .from("page_visibility_checks")
-    .select("page_id, site, prompt, requested_at, answered_at, requested_by")
+    .select("page_id, site, prompt, requested_at, answered_at, requested_by, request_id")
     .eq("requested_by", userId)
     .order("requested_at", { ascending: false })
     .limit(CHECKS_SCANNED)
@@ -126,8 +128,13 @@ function isWaiting(check: CheckRow): boolean {
  * text is not a site address (an id or a slug has no dot).
  */
 function hostOfAddress(text: string): string {
-  const host = hostOf(/^[a-z][a-z\d+.-]*:\/\//i.test(text) ? text : `https://${text}`);
+  const host = hostOf(asAddress(text));
   return host.includes(".") ? host : "";
+}
+
+/** What a person typed as a full address ("example.com/school" → "https://example.com/school"). */
+function asAddress(text: string): string {
+  return /^[a-z][a-z\d+.-]*:\/\//i.test(text) ? text : `https://${text}`;
 }
 
 /** The answer for one check: its instructions while it waits, otherwise when it was answered. */
@@ -148,7 +155,7 @@ async function waitingCheck(client: SupabaseClient, userId: string): Promise<Too
   const [only] = waiting;
   if (!only) return say(`No visibility check is waiting for an answer. ${OWNER_CHOOSES} ${WHERE_TO_PREPARE}`);
   if (waiting.length === 1) return say(only.prompt);
-  const sites = [...new Set(waiting.map((check) => hostOf(check.site) || check.site))];
+  const sites = [...new Set(waiting.map((check) => siteKeyOf(check.site) || check.site))];
   return say(`${String(waiting.length)} visibility checks are waiting, for: ${sites.join(", ")}. Ask which one to run, then call this tool again with \`page\` set to that address.`);
 }
 
@@ -157,13 +164,26 @@ async function waitingCheck(client: SupabaseClient, userId: string): Promise<Too
  * for a site of another account and for one of the person's own sites without a check, so it
  * tells nobody which websites exist.
  */
-async function checkOfSite(client: SupabaseClient, userId: string, host: string): Promise<ToolResult> {
+async function checkOfSite(client: SupabaseClient, userId: string, typed: string): Promise<ToolResult> {
   const checks = await ownChecks(client, userId);
   if (!checks) return fail(UNAVAILABLE);
-  const ofSite = checks.filter((check) => hostOf(check.site) === host);
+  const host = hostOfAddress(typed);
+  const wanted = siteKeyOf(asAddress(typed));
+  // A bare host names every site under it. An address with a path names the site it is in: the
+  // check whose site address is that path or the longest one above it (a sub-page of a site).
+  const inside = (key: string) => wanted === key || wanted.startsWith(`${key}/`);
+  const candidates = wanted === host
+    ? checks.filter((check) => hostOf(check.site) === host)
+    : checks.filter((check) => inside(siteKeyOf(check.site)));
+  const longest = Math.max(0, ...candidates.map((check) => siteKeyOf(check.site).length));
+  const ofSite = wanted === host ? candidates : candidates.filter((check) => siteKeyOf(check.site).length === longest);
+  const sites = [...new Set(ofSite.map((check) => siteKeyOf(check.site)))];
+  if (sites.length > 1) {
+    return say(`This account has checks for several sites under ${host}: ${sites.join(", ")}. Ask which one to run, then call this tool again with \`page\` set to that full address.`);
+  }
   const check = ofSite.find(isWaiting) ?? ofSite[0];
-  if (check) return checkAnswer(check, host);
-  return say(`No visibility check has been prepared for ${host} on this account. ${OWNER_CHOOSES} ${WHERE_TO_PREPARE}`);
+  if (check) return checkAnswer(check, siteKeyOf(check.site));
+  return say(`No visibility check has been prepared for ${wanted} on this account. ${OWNER_CHOOSES} ${WHERE_TO_PREPARE}`);
 }
 
 /**
@@ -222,8 +242,7 @@ export function registerConnectorTools(server: McpServer, client: SupabaseClient
       const found = await findPage(client, wanted);
       if (!found.ok) {
         if (found.unavailable) return fail(UNAVAILABLE);
-        const host = hostOfAddress(wanted);
-        return host ? checkOfSite(client, userId, host) : fail(NO_SUCH_PAGE);
+        return hostOfAddress(wanted) ? checkOfSite(client, userId, wanted) : fail(NO_SUCH_PAGE);
       }
       const name = `“${found.value.slug}”`;
       const check = await findCheck(client, found.value.id);
@@ -246,11 +265,12 @@ export function registerConnectorTools(server: McpServer, client: SupabaseClient
         "Stores the result of a visibility check so the owner sees it in the editor, where the editor computes the score and offers each proposed change with an Apply button. Call it once, after running the searches that get_visibility_check listed. `report` must hold only what the search tools returned: never an invented URL or rank. It changes nothing on the website itself.",
       inputSchema: z.object({
         page_id: z.guid().describe("The website's id, as named in the check's instructions."),
+        check_id: z.guid().describe("The check's id, as named in the check's instructions."),
         report: visibilityReportSchema.describe("The result, in the shape the check's instructions give."),
       }),
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
-    async ({ page_id: pageId, report }): Promise<ToolResult> => {
+    async ({ page_id: pageId, check_id: checkId, report }): Promise<ToolResult> => {
       const check = await findCheck(client, pageId);
       if (!check.ok) {
         return fail(check.unavailable ? UNAVAILABLE : `No visibility check was prepared for that website, so there is nothing to answer. ${WHERE_TO_PREPARE}`);
@@ -258,13 +278,16 @@ export function registerConnectorTools(server: McpServer, client: SupabaseClient
       if (check.value.requested_by !== userId) {
         return fail(`The visibility check for that website ${PREPARED_BY_ANOTHER} ${WHERE_TO_PREPARE}`);
       }
-      const expected = hostOf(check.value.site);
-      const reported = hostOf(report.site);
+      if (check.value.request_id !== checkId) {
+        return fail("The owner has asked for a new check for this website since this one was prepared, so this result is not stored. Call get_visibility_check for the new one; do not run the old searches again.");
+      }
+      const expected = siteKeyOf(check.value.site);
+      const reported = siteKeyOf(report.site);
       if (!expected || reported !== expected) {
         return fail(`This result is for ${reported || "an unknown site"}, but the check was prepared for ${expected || "another site"}. Run the check for that site and submit its result.`);
       }
       const { error } = await client
-        .rpc("answer_page_visibility_check", { p_page_id: pageId, p_report: report })
+        .rpc("answer_page_visibility_check", { p_page_id: pageId, p_request_id: checkId, p_report: report })
         .abortSignal(timeout());
       if (error) {
         const code = (error as { code?: unknown }).code;

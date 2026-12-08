@@ -58,7 +58,10 @@ const OAuthConsent = () => {
   // One look-up per request. When the person approved this app before, Supabase completes the
   // request as it is read, so a second read (a sign-in event arriving after the first) would be
   // answered "not found" and turn a valid result into "no longer valid".
-  const detailsRequest = useRef<{ id: string; request: DetailsRequest } | null>(null);
+  // Kept per account too: after a switch to another account the request is read again as that account.
+  const detailsRequest = useRef<{ id: string; userId: string; request: DetailsRequest } | null>(null);
+  // Bumped to read the request again (the account changed before a decision).
+  const [reloads, setReloads] = useState(0);
 
   useEffect(() => {
     if (!authorizationId) {
@@ -69,28 +72,34 @@ const OAuthConsent = () => {
     // Asked again after every await, when this effect may be gone. A function, because the
     // compiler would treat a second look at a plain flag as already known.
     let open = true;
+    // Every auth event starts a new round: an answer from an earlier round (another account) is dropped.
+    let round = 0;
     const isOpen = () => open;
 
     const load = async () => {
+      const mine = ++round;
+      const isCurrent = () => isOpen() && round === mine;
       const { data: { session } } = await supabase.auth.getSession();
-      if (!isOpen()) return;
+      if (!isCurrent()) return;
       if (!session) {
+        detailsRequest.current = null;
         setView({ kind: "signed-out" });
         return;
       }
+      const userId = session.user.id;
       let pending = detailsRequest.current;
-      if (pending?.id !== authorizationId) {
-        pending = { id: authorizationId, request: supabase.auth.oauth.getAuthorizationDetails(authorizationId) };
+      if (pending?.id !== authorizationId || pending.userId !== userId) {
+        pending = { id: authorizationId, userId, request: supabase.auth.oauth.getAuthorizationDetails(authorizationId) };
         detailsRequest.current = pending;
       }
       const { data, error } = await pending.request;
       if (error) {
         // A look-up that failed may be made again, for example after signing in as someone else.
         if (detailsRequest.current === pending) detailsRequest.current = null;
-        if (isOpen()) setView({ kind: "invalid" });
+        if (isCurrent()) setView({ kind: "invalid" });
         return;
       }
-      if (!isOpen()) return;
+      if (!isCurrent()) return;
       // Approved earlier or asking now, the grant only ever goes to Claude or to this computer.
       const asker = connectorAsker("authorization_id" in data ? data.redirect_uri : data.redirect_url);
       if (asker.kind === "other") {
@@ -107,20 +116,31 @@ const OAuthConsent = () => {
     };
 
     void load();
-    // Signing in (in another tab) lands here as an auth event: carry on without a reload.
+    // Signing in or out (in another tab) lands here as an auth event: show the page for whoever is
+    // signed in now, never the previous account's request.
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
-      if (event === "SIGNED_IN" && isOpen()) void load();
+      if ((event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED") && isOpen()) void load();
     });
     return () => {
       open = false;
       subscription.unsubscribe();
     };
-  }, [authorizationId]);
+  }, [authorizationId, reloads]);
 
-  const decide = async (approve: boolean) => {
+  const decide = async (approve: boolean, shownUserId: string) => {
     setDeciding(true);
     setFailed(false);
-    const { oauth } = getSupabaseClient().auth;
+    const { auth } = getSupabaseClient();
+    // The decision is made as whoever is signed in now: only if that is the account on the page.
+    const { data: { session } } = await auth.getSession();
+    if (session?.user.id !== shownUserId) {
+      setDeciding(false);
+      detailsRequest.current = null;
+      setView({ kind: "loading" });
+      setReloads((count) => count + 1);
+      return;
+    }
+    const { oauth } = auth;
     // This page sends the browser on itself, after one more look at where it would go.
     const { data, error } = approve
       ? await oauth.approveAuthorization(authorizationId, { skipBrowserRedirect: true })
@@ -216,11 +236,11 @@ const OAuthConsent = () => {
         </p>
       ) : null}
       <div className="flex flex-col gap-3">
-        <Button className="w-full h-12" disabled={deciding} onClick={() => { void decide(true); }}>
+        <Button className="w-full h-12" disabled={deciding} onClick={() => { void decide(true, details.user.id); }}>
           {deciding ? <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden /> : null}
           Allow
         </Button>
-        <Button variant="outline" className="w-full h-12" disabled={deciding} onClick={() => { void decide(false); }}>
+        <Button variant="outline" className="w-full h-12" disabled={deciding} onClick={() => { void decide(false, details.user.id); }}>
           Don&apos;t allow
         </Button>
       </div>

@@ -1243,6 +1243,7 @@
   "Light": "Claro",
   "Light Mode": "Modo claro",
   "Limit submissions per visitor per hour": "Limitar envíos por visitante y hora",
+  "Line {{lines}} is longer than {{max}} characters. Shorten it to run the check.": "La línea {{lines}} tiene más de {{max}} caracteres. Acórtala para hacer la comprobación.",
   "Line break": "Salto de línea",
   "Lines": "Líneas",
   "Link": "Enlace",

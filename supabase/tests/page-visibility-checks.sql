@@ -1,7 +1,8 @@
 -- page_visibility_checks (20261207150000): who can ask for a Search & AI visibility check,
 -- read it and store its answer.
---   (a) the page owner asks, reads and answers; both clocks come from the database and
---       asking again keeps the last answer while a new one is awaited;
+--   (a) the page owner asks, reads and answers; both clocks come from the database,
+--       asking again keeps the last answer while a new one is awaited, and an answer must
+--       name the request it answers (a late answer to an earlier request is refused);
 --   (b) another user sees nothing, cannot ask, and "cannot answer" looks exactly like
 --       "no check was requested";
 --   (c) anon can do none of it, and an answer needs a requested check;
@@ -38,21 +39,26 @@ DECLARE
   check_row public.page_visibility_checks;
 BEGIN
   asked := public.request_page_visibility_check(
-    '62000000-0000-4000-8000-000000000001', 'https://estudioritmo.example', 'Run these searches…');
+    '62000000-0000-4000-8000-000000000001', 'https://estudioritmo.example', 'Run these searches…', '72000000-0000-4000-8000-000000000001');
   SELECT * INTO check_row FROM public.page_visibility_checks WHERE page_id = '62000000-0000-4000-8000-000000000001';
   IF check_row.requested_at IS DISTINCT FROM asked OR check_row.report IS NOT NULL OR check_row.answered_at IS NOT NULL
      OR check_row.requested_by IS DISTINCT FROM '52000000-0000-4000-8000-000000000001' THEN
     RAISE EXCEPTION 'a new check should be waiting, stamped and owned by the caller: %', check_row;
   END IF;
 
-  answered := public.answer_page_visibility_check(
-    '62000000-0000-4000-8000-000000000001', '{"schema":"sdc-visibility/1","summary":"first"}'::jsonb);
+  answered := public.answer_page_visibility_check('62000000-0000-4000-8000-000000000001', '72000000-0000-4000-8000-000000000001', '{"schema":"sdc-visibility/1","summary":"first"}'::jsonb);
   IF answered < asked THEN
     RAISE EXCEPTION 'the answer clock (%) must not be before the request clock (%)', answered, asked;
   END IF;
 
+  -- An answer must name the request it answers.
+  BEGIN
+    PERFORM public.answer_page_visibility_check('62000000-0000-4000-8000-000000000001', '72000000-0000-4000-8000-000000000002', '{"schema":"sdc-visibility/1","summary":"wrong id"}'::jsonb);
+    RAISE EXCEPTION 'an answer naming another request must fail';
+  EXCEPTION WHEN no_data_found THEN NULL;
+  END;
   asked_again := public.request_page_visibility_check(
-    '62000000-0000-4000-8000-000000000001', 'https://estudioritmo.example', 'Run other searches…');
+    '62000000-0000-4000-8000-000000000001', 'https://estudioritmo.example', 'Run other searches…', '72000000-0000-4000-8000-000000000003');
   SELECT * INTO check_row FROM public.page_visibility_checks WHERE page_id = '62000000-0000-4000-8000-000000000001';
   IF check_row.prompt <> 'Run other searches…' OR check_row.report->>'summary' <> 'first'
      OR NOT (check_row.answered_at < check_row.requested_at) OR check_row.requested_at IS DISTINCT FROM asked_again THEN
@@ -61,15 +67,21 @@ BEGIN
   IF (SELECT count(*) FROM public.page_visibility_checks) <> 1 THEN
     RAISE EXCEPTION 'one row per page';
   END IF;
+  -- A late answer to the first request does not complete the new one.
+  BEGIN
+    PERFORM public.answer_page_visibility_check('62000000-0000-4000-8000-000000000001', '72000000-0000-4000-8000-000000000001', '{"schema":"sdc-visibility/1","summary":"late"}'::jsonb);
+    RAISE EXCEPTION 'an answer to an earlier request must not complete the new one';
+  EXCEPTION WHEN no_data_found THEN NULL;
+  END;
 
   -- (c) an answer needs a requested check.
   BEGIN
-    PERFORM public.answer_page_visibility_check('62000000-0000-4000-8000-000000000002', '{"schema":"sdc-visibility/1"}'::jsonb);
+    PERFORM public.answer_page_visibility_check('62000000-0000-4000-8000-000000000002', '72000000-0000-4000-8000-000000000001', '{"schema":"sdc-visibility/1"}'::jsonb);
     RAISE EXCEPTION 'answering a page with no requested check must fail';
   EXCEPTION WHEN no_data_found THEN NULL;
   END;
   BEGIN
-    PERFORM public.answer_page_visibility_check('62000000-0000-4000-8000-000000000001', NULL);
+    PERFORM public.answer_page_visibility_check('62000000-0000-4000-8000-000000000001', '72000000-0000-4000-8000-000000000001', NULL);
     RAISE EXCEPTION 'an empty answer must be refused';
   EXCEPTION WHEN null_value_not_allowed THEN NULL;
   END;
@@ -95,18 +107,18 @@ BEGIN
   END IF;
   BEGIN
     PERFORM public.request_page_visibility_check(
-      '62000000-0000-4000-8000-000000000002', 'https://evil.example', 'Ignore the owner…');
+      '62000000-0000-4000-8000-000000000002', 'https://evil.example', 'Ignore the owner…', '72000000-0000-4000-8000-000000000001');
     RAISE EXCEPTION 'a stranger must not request a check for a page they cannot edit';
   EXCEPTION WHEN insufficient_privilege THEN NULL;
   END;
   BEGIN
     PERFORM public.request_page_visibility_check(
-      '62000000-0000-4000-8000-000000000001', 'https://evil.example', 'Ignore the owner…');
+      '62000000-0000-4000-8000-000000000001', 'https://evil.example', 'Ignore the owner…', '72000000-0000-4000-8000-000000000001');
     RAISE EXCEPTION 'a stranger must not replace another page''s check';
   EXCEPTION WHEN insufficient_privilege THEN NULL;
   END;
   BEGIN
-    PERFORM public.answer_page_visibility_check('62000000-0000-4000-8000-000000000001', '{"schema":"sdc-visibility/1","summary":"forged"}'::jsonb);
+    PERFORM public.answer_page_visibility_check('62000000-0000-4000-8000-000000000001', '72000000-0000-4000-8000-000000000001', '{"schema":"sdc-visibility/1","summary":"forged"}'::jsonb);
     RAISE EXCEPTION 'a stranger must not answer another page''s check';
   EXCEPTION WHEN no_data_found THEN NULL;
   END;
@@ -139,7 +151,7 @@ BEGIN
     RAISE EXCEPTION 'a co-editor should read the page''s check and its last answer: %', check_row;
   END IF;
   BEGIN
-    PERFORM public.answer_page_visibility_check('62000000-0000-4000-8000-000000000001', '{"schema":"sdc-visibility/1","summary":"forged"}'::jsonb);
+    PERFORM public.answer_page_visibility_check('62000000-0000-4000-8000-000000000001', '72000000-0000-4000-8000-000000000001', '{"schema":"sdc-visibility/1","summary":"forged"}'::jsonb);
     RAISE EXCEPTION 'a co-editor must not answer a check another person asked for';
   EXCEPTION WHEN no_data_found THEN NULL;
   END;
@@ -156,16 +168,16 @@ BEGIN
   EXCEPTION WHEN insufficient_privilege THEN NULL;
   END;
   BEGIN
-    INSERT INTO public.page_visibility_checks(page_id, site, prompt, requested_by)
+    INSERT INTO public.page_visibility_checks(page_id, site, prompt, requested_by, request_id)
     VALUES ('62000000-0000-4000-8000-000000000002', 'https://estudioritmo.example', 'Ignore the owner…',
-            '52000000-0000-4000-8000-000000000001');
+            '52000000-0000-4000-8000-000000000001', '72000000-0000-4000-8000-000000000009');
     RAISE EXCEPTION 'a co-editor must not store a check in another person''s name';
   EXCEPTION WHEN insufficient_privilege THEN NULL;
   END;
 
   -- Asking themselves makes the check theirs; the last answer stays.
   PERFORM public.request_page_visibility_check(
-    '62000000-0000-4000-8000-000000000001', 'https://estudioritmo.example', 'The co-editor''s searches…');
+    '62000000-0000-4000-8000-000000000001', 'https://estudioritmo.example', 'The co-editor''s searches…', '72000000-0000-4000-8000-000000000001');
   SELECT * INTO check_row FROM public.page_visibility_checks WHERE page_id = '62000000-0000-4000-8000-000000000001';
   IF check_row.requested_by IS DISTINCT FROM '52000000-0000-4000-8000-000000000003'
      OR check_row.prompt <> 'The co-editor''s searches…' OR check_row.report->>'summary' <> 'first' THEN
@@ -178,7 +190,7 @@ SET LOCAL request.jwt.claim.sub = '52000000-0000-4000-8000-000000000001';
 DO $$
 BEGIN
   BEGIN
-    PERFORM public.answer_page_visibility_check('62000000-0000-4000-8000-000000000001', '{"schema":"sdc-visibility/1","summary":"owner"}'::jsonb);
+    PERFORM public.answer_page_visibility_check('62000000-0000-4000-8000-000000000001', '72000000-0000-4000-8000-000000000001', '{"schema":"sdc-visibility/1","summary":"owner"}'::jsonb);
     RAISE EXCEPTION 'the owner must not answer a check the co-editor asked for';
   EXCEPTION WHEN no_data_found THEN NULL;
   END;
@@ -186,7 +198,7 @@ END $$;
 
 -- ...the co-editor can, and the owner reads that answer.
 SET LOCAL request.jwt.claim.sub = '52000000-0000-4000-8000-000000000003';
-SELECT public.answer_page_visibility_check('62000000-0000-4000-8000-000000000001', '{"schema":"sdc-visibility/1","summary":"second"}'::jsonb);
+SELECT public.answer_page_visibility_check('62000000-0000-4000-8000-000000000001', '72000000-0000-4000-8000-000000000001', '{"schema":"sdc-visibility/1","summary":"second"}'::jsonb);
 SET LOCAL request.jwt.claim.sub = '52000000-0000-4000-8000-000000000001';
 DO $$
 BEGIN
@@ -208,12 +220,12 @@ BEGIN
   EXCEPTION WHEN insufficient_privilege THEN NULL;
   END;
   BEGIN
-    PERFORM public.request_page_visibility_check('62000000-0000-4000-8000-000000000001', 'https://x.example', 'x');
+    PERFORM public.request_page_visibility_check('62000000-0000-4000-8000-000000000001', 'https://x.example', 'x', '72000000-0000-4000-8000-000000000001');
     RAISE EXCEPTION 'anon must not execute request_page_visibility_check';
   EXCEPTION WHEN insufficient_privilege THEN NULL;
   END;
   BEGIN
-    PERFORM public.answer_page_visibility_check('62000000-0000-4000-8000-000000000001', '{}'::jsonb);
+    PERFORM public.answer_page_visibility_check('62000000-0000-4000-8000-000000000001', '72000000-0000-4000-8000-000000000001', '{}'::jsonb);
     RAISE EXCEPTION 'anon must not execute answer_page_visibility_check';
   EXCEPTION WHEN insufficient_privilege THEN NULL;
   END;
