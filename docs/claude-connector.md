@@ -24,9 +24,10 @@ The check and its answer live in `page_visibility_checks` (one row per page; mig
 `20261207150000`, `20261208120000`). The panel polls it every 5 seconds while it waits.
 
 "Send to Claude" only stores the check: Claude starts when the person asks it in a chat. So the
-panel then shows the sentence to send ("Run the visibility check for example.com") with **Open
-Claude** (`https://claude.ai/new?q=…`, which also copies the sentence, because claude.ai may not
-fill it in) and **Copy the sentence**. When `get_visibility_check` hands Claude the instructions
+panel then shows the sentence to send ("Run the visibility check for example.com") with **Open in
+the Claude app** (the desktop app's deep link `claude://claude.ai/new?q=…`, which opens a new chat
+with the sentence typed in), a "No Claude app?" link to `https://claude.ai/new?q=…` in the
+browser, and **Copy the sentence**. Both links also copy the sentence, in case it is not filled in. When `get_visibility_check` hands Claude the instructions
 it stamps `picked_up_at` (`pick_up_page_visibility_check`), and the panel switches to "Claude is
 running the check". If two minutes pass without that, it suggests checking that the connector is
 on in that chat. Every tool call is logged on the web service as `mcp tool call` (tool, user id,

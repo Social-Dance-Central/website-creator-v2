@@ -173,9 +173,16 @@ describe("VisibilityCheckPanel — through the Claude connector", () => {
     // Storing a check does not start Claude: the panel says so and hands over the sentence.
     expect(screen.getByText("Now ask Claude to run it")).toBeInTheDocument();
     expect(screen.getByText("Run the visibility check for estudioritmo.example")).toBeInTheDocument();
-    const open = screen.getByRole("link", { name: "Open Claude" });
-    expect(open).toHaveAttribute("href", `https://claude.ai/new?q=${encodeURIComponent("Run the visibility check for estudioritmo.example")}`);
-    expect(open).toHaveAttribute("target", "_blank");
+    const sentence = encodeURIComponent("Run the visibility check for estudioritmo.example");
+    // The desktop app first (where the person's connectors are), the browser as the fallback.
+    const app = screen.getByRole("link", { name: "Open in the Claude app" });
+    expect(app).toHaveAttribute("href", `claude://claude.ai/new?q=${sentence}`);
+    expect(app).not.toHaveAttribute("target");
+    const web = screen.getByRole("link", { name: "No Claude app? Open claude.ai in the browser" });
+    expect(web).toHaveAttribute("href", `https://claude.ai/new?q=${sentence}`);
+    expect(web).toHaveAttribute("target", "_blank");
+    fireEvent.click(app);
+    expect(writeText).toHaveBeenLastCalledWith("Run the visibility check for estudioritmo.example");
     fireEvent.click(screen.getByRole("button", { name: "Copy the sentence" }));
     expect(writeText).toHaveBeenLastCalledWith("Run the visibility check for estudioritmo.example");
     expect(screen.getByRole("button", { name: "Send to Claude" })).toBeDisabled();
@@ -189,7 +196,7 @@ describe("VisibilityCheckPanel — through the Claude connector", () => {
     await settle();
     expect(screen.getByText("Claude is running the check")).toBeInTheDocument();
     expect(screen.getByText(/^Claude picked it up at /)).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Open Claude" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Open in the Claude app" })).not.toBeInTheDocument();
   });
 
   it("shows Claude's answer by itself when it arrives", async () => {
