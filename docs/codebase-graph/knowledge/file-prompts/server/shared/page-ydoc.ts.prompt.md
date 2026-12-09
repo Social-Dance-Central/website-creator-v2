@@ -119,6 +119,7 @@ Converts a Page to/from a Y.Doc. Loosely typed (Record<string, unknown> rather t
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/collab/document-persistence.ts::loadOrHydrateYDoc (calls, medium)
 - <- server/collab/document-persistence.ts::prepareStoredUpdate (calls, medium)
+- <- server/collab/draft-edits.ts::makeDraftFieldsHandler (calls, medium)
 - <- server/collab/projection.ts::projectYDocToNormalized (calls, medium)
 - <- server/shared/draft-fields.ts::applyDraftEdits (calls, medium)
 - <- src/lib/editor/yjs/materialize.ts::createMaterializer (calls, medium)
@@ -132,6 +133,7 @@ Converts a Page to/from a Y.Doc. Loosely typed (Record<string, unknown> rather t
 - <- src/store/editor-store.yjs.ts::createYjsEditorStore (calls, medium)
 - <- server/collab/admin-only-fields.ts (imports, medium)
 - <- server/collab/document-persistence.ts (imports, medium)
+- <- server/collab/draft-edits.ts (imports, medium)
 - <- server/collab/projection.ts (imports, medium)
 - <- server/shared/draft-fields.ts (imports, medium)
 - <- src/lib/editor/yjs/page-ydoc.ts (imports, medium)

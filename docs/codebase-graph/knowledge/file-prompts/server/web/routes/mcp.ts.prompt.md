@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/web/routes/mcp.ts",
-  "purpose": "Serve the Claude connector: `/mcp` (stateless MCP behind bearer auth with a 401 challenge, per-address and per-person limits) and its RFC 9728 discovery document naming Supabase Auth as the authorization server.",
+  "purpose": "Serve the Claude connector: `/mcp` (stateless MCP behind bearer auth with a 401 challenge, per-address and per-person limits; the instructions give Claude the order review setup → edit_draft → person publishes → visibility check; tools get the person's token and the collab HTTP base) and its RFC 9728 discovery document naming Supabase Auth as the authorization server.",
   "confidence": "verified",
-  "reviewed_hash": "22c7c8b6ba9d",
+  "reviewed_hash": "8f91eb88e57f",
   "symbols": {
     "buildRoutes": {
       "purpose": "Build the router: discovery document at both well-known paths, then ALL /mcp = address limiter → requireBearerAuth → per-person limiter → JSON body → a fresh McpServer per request with the caller's tools, registered with the caller's token and user id (authInfo.extra.userId). A browser GET that prefers text/html skips the connector (next('route')) so a page with the slug 'mcp' still loads.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/mcp.ts" language="ts" blast_radius="medium" current_hash="22c7c8b6ba9d" review_status="verified">
+<file_context path="server/web/routes/mcp.ts" language="ts" blast_radius="medium" current_hash="8f91eb88e57f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -42,12 +42,14 @@
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/logger.ts::getLogger (calls, medium)
 - -> server/web/mcp/config.ts::connectorConfig (calls, medium)
+- -> server/web/mcp/draft.ts::collabHttpBase (calls, medium)
 - -> server/web/mcp/tools.ts::registerConnectorTools (calls, medium)
 - -> server/web/middleware/json-body.ts::jsonBody (calls, medium)
 - -> server/web/services/supabase.ts::createUserScopedClient (calls, medium)
 - -> server/shared/logger.ts (imports, medium)
 - -> server/web/config/env.ts (imports, medium)
 - -> server/web/mcp/config.ts (imports, medium)
+- -> server/web/mcp/draft.ts (imports, medium)
 - -> server/web/mcp/token-verifier.ts (imports, medium)
 - -> server/web/mcp/tools.ts (imports, medium)
 - -> server/web/middleware/json-body.ts (imports, medium)

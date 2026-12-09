@@ -19,9 +19,11 @@ import {
 } from "../collab-server.js";
 import {
   DRAFT_EDITS_PATH,
+  DRAFT_FIELDS_PATH,
   DraftDocBusyError,
   draftEditOrigin,
   makeDraftEditsHandler,
+  makeDraftFieldsHandler,
   parseDraftEditsBody,
   readBody,
 } from "../draft-edits.js";
@@ -158,16 +160,45 @@ describe("makeDraftEditsHandler", () => {
   });
 });
 
+describe("makeDraftFieldsHandler", () => {
+  it("lists the fields of the authoritative doc", async () => {
+    const result = await makeDraftFieldsHandler({
+      authorizePage: async () => ({ userId: USER_ID }),
+      resolveAuthorityEpoch: async () => EPOCH,
+      getDoc: async () => liveDoc(),
+    })({ pageId: PAGE_ID, token: "t" });
+    expect(result.ok).toBe(true);
+    const targets = result.ok ? result.fields.map((f) => f.target) : [];
+    expect(targets).toEqual(expect.arrayContaining(["page.seo_description", "section:s1.label", "section:s1.content.text"]));
+  });
+
+  it("answers 401 and 429 like the edits", async () => {
+    const refused = await makeDraftFieldsHandler({
+      authorizePage: async () => { throw new Error("no"); },
+      resolveAuthorityEpoch: async () => EPOCH,
+      getDoc: async () => liveDoc(),
+    })({ pageId: PAGE_ID, token: "bad" });
+    expect(refused).toEqual({ ok: false, httpStatus: 401, reason: "unauthorized" });
+    const limited = await makeDraftFieldsHandler({
+      authorizePage: async () => ({ userId: USER_ID }),
+      resolveAuthorityEpoch: async () => EPOCH,
+      getDoc: async () => liveDoc(),
+      limitUser: () => ({ allowed: false, retryAfterSeconds: 3 }),
+    })({ pageId: PAGE_ID, token: "t" });
+    expect(limited).toEqual({ ok: false, httpStatus: 429, reason: "rate-limited", retryAfterSeconds: 3 });
+  });
+});
+
 describe("POST /api/draft-edits route", () => {
   const authorize: AuthorizePageFn = async () => ({
     userId: USER_ID, isAdmin: false, accessToken: "t", authorizedAt: Date.now(), pageId: PAGE_ID,
     presence: { id: USER_ID, name: "Editor", color: "#f97316" },
   });
 
-  function request(body: string, pageId = PAGE_ID): IncomingMessage {
+  function request(body: string, path = DRAFT_EDITS_PATH, pageId = PAGE_ID): IncomingMessage {
     return Object.assign(Readable.from([Buffer.from(body)]), {
       method: "POST",
-      url: `${DRAFT_EDITS_PATH}?pageId=${pageId}`,
+      url: `${path}?pageId=${pageId}`,
       headers: { authorization: "Bearer t" },
       socket: { remoteAddress: "127.0.0.1" },
     }) as unknown as IncomingMessage;
@@ -221,7 +252,7 @@ describe("POST /api/draft-edits route", () => {
     const { handler, instance } = onRequest(doc);
     const { res, out } = response();
     await expect(handler({
-      request: request(JSON.stringify({ edits: [{ target: "page.title", value: "Upper" }] }), PAGE_ID.toUpperCase()),
+      request: request(JSON.stringify({ edits: [{ target: "page.title", value: "Upper" }] }), DRAFT_EDITS_PATH, PAGE_ID.toUpperCase()),
       response: res,
       instance,
     })).rejects.toBeUndefined();
@@ -240,6 +271,16 @@ describe("POST /api/draft-edits route", () => {
     expect(out.status).toBe(409);
     expect(JSON.parse(out.body ?? "")).toEqual({ ok: false, reason: "busy" });
     expect(persist).not.toHaveBeenCalled();
+  });
+
+  it("lists the live draft's fields on /api/draft-fields", async () => {
+    const { handler, instance } = onRequest(liveDoc());
+    const { res, out } = response();
+    await expect(handler({ request: request("{}", DRAFT_FIELDS_PATH), response: res, instance })).rejects.toBeUndefined();
+    expect(out.status).toBe(200);
+    const body = JSON.parse(out.body ?? "") as { ok: boolean; fields: { target: string; value: string }[] };
+    expect(body.ok).toBe(true);
+    expect(body.fields.find((f) => f.target === "page.seo_description")?.value).toBe("Old");
   });
 
   it("answers 400 for a malformed body", async () => {

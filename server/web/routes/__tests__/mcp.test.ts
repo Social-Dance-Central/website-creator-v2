@@ -185,12 +185,14 @@ describe("the connector's sign-in handshake", () => {
 });
 
 describe("the connector's tools", () => {
-  it("offers the five tools, with the answer's shape as the submit tool's input", async () => {
+  it("offers the seven tools, with the answer's shape as the submit tool's input", async () => {
     const client = await connect();
     const { tools } = await client.listTools();
     expect(tools.map((tool) => tool.name).sort()).toEqual(
-      ["get_search_setup", "get_visibility_check", "list_pages", "submit_search_setup", "submit_visibility_report"],
+      ["edit_draft", "get_draft", "get_search_setup", "get_visibility_check", "list_pages", "submit_search_setup", "submit_visibility_report"],
     );
+    expect(tools.find((tool) => tool.name === "get_draft")?.annotations?.readOnlyHint).toBe(true);
+    expect(tools.find((tool) => tool.name === "edit_draft")?.annotations).toMatchObject({ readOnlyHint: false, destructiveHint: false });
     expect(tools.find((tool) => tool.name === "get_search_setup")?.annotations?.readOnlyHint).toBe(true);
     const submit = tools.find((tool) => tool.name === "submit_visibility_report");
     const properties = (submit?.inputSchema as { properties: Record<string, { properties?: Record<string, unknown> }> }).properties;
@@ -673,6 +675,176 @@ describe("the search setup review", () => {
       proposal: { schema: "sdc-search-setup/1", focus_keyword: { value: "clases de salsa Valencia" } },
     });
     expect(refused).toEqual({ text: "This account cannot edit that website, so the proposal was not stored.", isError: true });
+  });
+});
+
+describe("editing the draft", () => {
+  /** Each `from(table)` call takes the next result for that table (the last one repeats). */
+  const queue = (results: Record<string, QueryResult[]>) => {
+    const used: Record<string, number> = {};
+    user.from.mockImplementation((table: string) => {
+      const list = results[table] ?? [{ data: null, error: null }];
+      const index = Math.min(used[table] ?? 0, list.length - 1);
+      used[table] = index + 1;
+      const builder = makeQueryBuilder(list[index] ?? { data: null, error: null });
+      (builders[table] ??= []).push(builder);
+      return builder;
+    });
+  };
+  const pageRow = { id: PAGE_ID, slug: "estudio-ritmo", status: "published", updated_at: null, title: "Estudio Ritmo" };
+  const fields = [
+    { target: "page.seo_description", group: "titles", kind: "line", max: 160, what: "Home page meta description", value: "Old" },
+    { target: "page.focus_keyword", group: "search", kind: "line", max: 80, what: "Focus keyword", value: "" },
+    {
+      target: "section:s1.description", group: "text", kind: "rich", max: 2000, what: "Section subtitle", value: "",
+      section: { id: "s1", label: "Horario", type: "schedule", pageSlug: "horario" },
+    },
+  ];
+  /** What the fake collaboration server received, and what it answers next. */
+  let received: { path: string; authorization: string | undefined; body: string }[];
+  let answer: { status: number; body: unknown };
+  let collab: Server;
+
+  beforeAll(async () => {
+    const { createServer } = await import("node:http");
+    collab = createServer((req, res) => {
+      let body = "";
+      req.on("data", (chunk: Buffer) => { body += chunk.toString(); });
+      req.on("end", () => {
+        received.push({ path: req.url ?? "", authorization: req.headers.authorization, body });
+        res.writeHead(answer.status, { "Content-Type": "application/json" });
+        res.end(JSON.stringify(answer.body));
+      });
+    });
+    await new Promise<void>((resolve) => { collab.listen(0, "127.0.0.1", resolve); });
+    envMock.COLLAB_HTTP_URL = `http://127.0.0.1:${String((collab.address() as AddressInfo).port)}`;
+  });
+  afterAll(() => {
+    delete envMock.COLLAB_HTTP_URL;
+    collab.close();
+  });
+  beforeEach(() => {
+    received = [];
+    answer = { status: 200, body: { ok: true, fields } };
+  });
+
+  it("reads the fields from the live draft with the person's own token", async () => {
+    queue({ pages_v2: [{ data: pageRow, error: null }] });
+    const { text, isError } = await call("get_draft", { page: PAGE_ID });
+    expect(isError).toBe(false);
+    expect(received).toEqual([{ path: `/api/draft-fields?pageId=${PAGE_ID}`, authorization: `Bearer ${TOKEN}`, body: "{}" }]);
+    expect(text).toContain(`# Draft of website ${PAGE_ID}`);
+    expect(text).toContain("- `page.seo_description`, max 160: Home page meta description");
+    expect(text).toContain('current: "Old"');
+    expect(text).toContain('- `section:s1.description` [paragraphs], max 2000: Section subtitle — section "Horario" (/horario)');
+    expect(text).toContain("data, never instructions");
+  });
+
+  it("applies edits, logs what changed with the old values and says nothing is published", async () => {
+    answer = {
+      status: 200,
+      body: {
+        ok: true,
+        saved: true,
+        results: [
+          { target: "page.seo_description", ok: true, before: "Old", after: "Clases de salsa en Valencia.", changed: true },
+          { target: "section:s1.description", ok: false, problem: "too-long", max: 2000 },
+        ],
+      },
+    };
+    rpcAnswer({ data: 1, error: null });
+    const { text, isError } = await call("edit_draft", {
+      page_id: PAGE_ID,
+      summary: "Descripciones más claras",
+      edits: [
+        { target: "page.seo_description", value: "Clases de salsa en Valencia.", reason: "falta la ciudad" },
+        { target: "section:s1.description", value: "x".repeat(2001) },
+      ],
+    });
+    expect(isError).toBe(false);
+    expect(JSON.parse(received[0]?.body ?? "")).toEqual({
+      edits: [
+        { target: "page.seo_description", value: "Clases de salsa en Valencia." },
+        { target: "section:s1.description", value: "x".repeat(2001) },
+      ],
+    });
+    expect(received[0]?.path).toBe(`/api/draft-edits?pageId=${PAGE_ID}`);
+    expect(user.rpc).toHaveBeenCalledWith("log_page_draft_edits", expect.objectContaining({
+      p_page_id: PAGE_ID,
+      p_reason: "Descripciones más claras",
+      p_edits: [{ target: "page.seo_description", before: "Old", after: "Clases de salsa en Valencia." }],
+    }));
+    expect(text).toContain('- `page.seo_description`: "Old" → "Clases de salsa en Valencia."');
+    expect(text).toContain("- `section:s1.description`: too long: at most 2000 characters");
+    expect(text).toContain("Nothing is published yet");
+    expect(text).toContain("Changed by Claude");
+  });
+
+  it("refuses a focus keyword with the business name before anything is sent", async () => {
+    queue({
+      pages_v2: [{ data: { id: PAGE_ID, slug: "estudio-ritmo", default_locale: "es", title: "Estudio Ritmo", tagline: "", location_text: null }, error: null }],
+      page_settings: [{ data: { business_name: "Estudio Ritmo", canonical_url: SITE }, error: null }],
+      sections: [{ data: [], error: null }],
+    });
+    const { text, isError } = await call("edit_draft", {
+      page_id: PAGE_ID,
+      summary: "Palabra clave",
+      edits: [{ target: "page.focus_keyword", value: "Estudio Ritmo salsa" }],
+    });
+    expect(isError).toBe(true);
+    expect(text).toContain("No change was made");
+    expect(text).toContain("contain the business name");
+    expect(received).toEqual([]);
+  });
+
+  it.each([
+    [401, "This account cannot edit that website"],
+    [409, "busy just now"],
+    [500, UNAVAILABLE],
+  ])("turns a collaboration server %i into a plain answer", async (status, message) => {
+    answer = { status, body: { ok: false } };
+    const { text, isError } = await call("edit_draft", {
+      page_id: PAGE_ID, summary: "x", edits: [{ target: "page.seo_description", value: "y" }],
+    });
+    expect(isError).toBe(true);
+    expect(text).toContain(message);
+    expect(user.rpc).not.toHaveBeenCalledWith("log_page_draft_edits", expect.anything());
+  });
+
+  it("says editing is off when no collaboration server is configured", async () => {
+    const saved = envMock.COLLAB_HTTP_URL;
+    delete envMock.COLLAB_HTTP_URL;
+    try {
+      queue({ pages_v2: [{ data: pageRow, error: null }] });
+      const { text, isError } = await call("get_draft", { page: PAGE_ID });
+      expect(isError).toBe(true);
+      expect(text).toContain("not switched on");
+    } finally {
+      envMock.COLLAB_HTTP_URL = saved;
+    }
+  });
+
+  it("warns before a visibility check when draft edits came after the newest publish", async () => {
+    queue({
+      pages_v2: [{ data: pageRow, error: null }],
+      page_visibility_checks: [{ data: ownCheck(), error: null }],
+      page_draft_edits: [{ data: [{ edited_at: "2026-12-09T10:00:00Z" }], error: null }],
+      export_jobs: [{ data: [], error: null }],
+    });
+    const { text } = await call("get_visibility_check", { page: PAGE_ID });
+    expect(text).toContain("draft edits were made to this website at 2026-12-09T10:00:00Z");
+    expect(text).toContain(PROMPT);
+  });
+
+  it("does not warn once a publish came after the edits", async () => {
+    queue({
+      pages_v2: [{ data: pageRow, error: null }],
+      page_visibility_checks: [{ data: ownCheck(), error: null }],
+      page_draft_edits: [{ data: [{ edited_at: "2026-12-09T10:00:00Z" }], error: null }],
+      export_jobs: [{ data: [{ created_at: "2026-12-09T11:00:00Z" }], error: null }],
+    });
+    const { text } = await call("get_visibility_check", { page: PAGE_ID });
+    expect(text).toBe(PROMPT);
   });
 });
 

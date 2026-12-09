@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/web/mcp/tools.ts",
-  "purpose": "Register the connector's tools (list_pages, get_visibility_check, submit_visibility_report, and the free search setup review get_search_setup / submit_search_setup), each acting through a user-scoped Supabase client so row-level security is the authorization; a check's prompt is handed only to the person who prepared it.",
+  "purpose": "Register the connector's tools (list_pages, get_visibility_check, submit_visibility_report, the free search setup review get_search_setup / submit_search_setup, and the draft tools get_draft / edit_draft that change a website's draft through the collaboration server), each acting through a user-scoped Supabase client (and, for the draft tools, the person's own token) so row-level security and the collab gate are the authorization; a check's prompt is handed only to the person who prepared it and warns when draft edits are newer than the newest publish.",
   "confidence": "verified",
-  "reviewed_hash": "fea8a4756763",
+  "reviewed_hash": "d4747063eb8b",
   "symbols": {
     "asAddress": {
       "purpose": "Turn what a person typed into a full URL (prepend https:// when there is no scheme).",
@@ -18,6 +18,14 @@
     },
     "checkOfSite": {
       "purpose": "Page given as an address: a bare host (no slash) covers every site under it and lists full addresses when there are several; a full address (root included) names the exact site or the longest site above a sub-page; the same neutral answer for an unknown site and a site without a check.",
+      "confidence": "verified"
+    },
+    "draftFields": {
+      "purpose": "get_draft: resolve the website and return the draft brief from the live fields.",
+      "confidence": "verified"
+    },
+    "editDraft": {
+      "purpose": "edit_draft: refuse branded search phrases, send the edits, log the applied ones, and answer with what changed (before → after), what was already so, what was refused and why, and that nothing is published.",
       "confidence": "verified"
     },
     "fail": {
@@ -33,7 +41,7 @@
       "confidence": "verified"
     },
     "handOut": {
-      "purpose": "Return a waiting check's instructions and stamp it picked up (pick_up_page_visibility_check with its request_id); a failed stamp is logged and does not hold the check back.",
+      "purpose": "Stamp a waiting check as picked up and return its prompt, prefixed with a publish-first note when Claude's draft edits are newer than the newest visible publish.",
       "confidence": "verified"
     },
     "hostOfAddress": {
@@ -45,7 +53,11 @@
       "confidence": "verified"
     },
     "registerConnectorTools": {
-      "purpose": "Register the five tools on a per-request McpServer for one signed-in person (client + userId). get_visibility_check finds the caller's own waiting check by site address (host+path; a sub-page names its site; several sites under a bare host are listed back), by id or slug, or with no argument when one waits; submit requires the check's current request_id (check_id) and the same site (siteKeyOf), refuses another person's check, and stores through answer_page_visibility_check. Every tool call is logged once as 'mcp tool call' (tool, userId, failed, a fixed failure code from failureCode; never arguments or the message). get_search_setup returns the review brief for a website by id, slug or address; submit_search_setup cleans the proposal and stores it with propose_page_search_setup (42501 = not editable).",
+      "purpose": "Register the seven tools for one person: client, user id, and DraftAccess (token + collab client).",
+      "confidence": "verified"
+    },
+    "resolvePage": {
+      "purpose": "The website a person names by id, slug or address (findPage, then findPageBySite).",
       "confidence": "verified"
     },
     "say": {
@@ -75,7 +87,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/mcp/tools.ts" language="ts" blast_radius="medium" current_hash="fea8a4756763" review_status="verified">
+<file_context path="server/web/mcp/tools.ts" language="ts" blast_radius="medium" current_hash="d4747063eb8b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -93,15 +105,18 @@
 - [fn] isWaiting — A check is waiting until an answer newer than the request is stored (both clocks are the database's). [docstring]
 - [fn] hostOfAddress — Turn what a person types (example.com, www.example.com, a full URL) into a bare host; '' for an id or slug (no dot). [verified]
 - [fn] asAddress — Turn what a person typed into a full URL (prepend https:// when there is no scheme). [verified]
-- [fn] handOut — Return a waiting check's instructions and stamp it picked up (pick_up_page_visibility_check with its request_id); a failed stamp is logged and does not hold the check back. [verified]
+- [fn] handOut — Stamp a waiting check as picked up and return its prompt, prefixed with a publish-first note when Claude's draft edits are newer than the newest visible publish. [verified]
 - [fn] checkAnswer — A check's prompt while it waits, otherwise the 'already answered on …' message (never the prompt). [verified]
 - [fn] failureCode — Map a failed tool message to a fixed code for the logs (unavailable, no-such-page, not-the-askers-check, no-check, stale-check, other-site, no-such-site, bad-proposal, not-editable, other), so site addresses never reach the logs. [verified]
 - [fn] waitingCheck — No page named: return the caller's one waiting check, list the sites when several wait, or say how to prepare one. [verified]
 - [fn] checkOfSite — Page given as an address: a bare host (no slash) covers every site under it and lists full addresses when there are several; a full address (root included) names the exact site or the longest site above a sub-page; the same neutral answer for an unknown site and a site without a check. [verified]
 - [fn] findPageBySite — Resolve an address to one of the person's websites by page_settings canonical_url (ilike on the host, then host+path, longest site above a sub-page); several under a bare host are listed back with ids. Saved addresses are read with normalizeSiteBaseUrl, so 'example.com' matches. [verified]
+- [fn] resolvePage — The website a person names by id, slug or address (findPage, then findPageBySite). [verified]
 - [fn] searchSetupBrief — get_search_setup: find the page by id/slug, else by address, read its facts and return the review brief. [verified]
 - [fn] storeSearchSetup — submit_search_setup: re-read the facts for the business name, checkProposal, then propose_page_search_setup; a 42501 says the account cannot edit the website. [verified]
-- [fn] registerConnectorTools (exported) — Register the five tools on a per-request McpServer for one signed-in person (client + userId). get_visibility_check finds the caller's own waiting check by site address (host+path; a sub-page names its site; several sites under a bare host are listed back), by id or slug, or with no argument when one waits; submit requires the check's current request_id (check_id) and the same site (siteKeyOf), refuses another person's check, and stores through answer_page_visibility_check. Every tool call is logged once as 'mcp tool call' (tool, userId, failed, a fixed failure code from failureCode; never arguments or the message). get_search_setup returns the review brief for a website by id, slug or address; submit_search_setup cleans the proposal and stores it with propose_page_search_setup (42501 = not editable). [verified]
+- [fn] draftFields — get_draft: resolve the website and return the draft brief from the live fields. [verified]
+- [fn] editDraft — edit_draft: refuse branded search phrases, send the edits, log the applied ones, and answer with what changed (before → after), what was already so, what was refused and why, and that nothing is published. [verified]
+- [fn] registerConnectorTools (exported) — Register the seven tools for one person: client, user id, and DraftAccess (token + collab client). [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -113,15 +128,24 @@
 - -> server/shared/uuid.ts::isUuid (calls, medium)
 - -> server/shared/visibility-report.ts::hostOf (calls, medium)
 - -> server/shared/visibility-report.ts::siteKeyOf (calls, medium)
+- -> server/web/mcp/draft.ts::brandedPhrases (calls, medium)
+- -> server/web/mcp/draft.ts::draftBrief (calls, medium)
+- -> server/web/mcp/draft.ts::logDraftEdits (calls, medium)
+- -> server/web/mcp/draft.ts::problemText (calls, medium)
+- -> server/web/mcp/draft.ts::readDraftFields (calls, medium)
+- -> server/web/mcp/draft.ts::sendDraftEdits (calls, medium)
+- -> server/web/mcp/draft.ts::unpublishedEditsSince (calls, medium)
 - -> server/web/mcp/search-setup.ts::buildSearchSetupBrief (calls, medium)
 - -> server/web/mcp/search-setup.ts::checkProposal (calls, medium)
 - -> server/web/mcp/search-setup.ts::readSetupFacts (calls, medium)
+- -> server/shared/draft-fields.ts (imports, medium)
 - -> server/shared/logger.ts (imports, medium)
 - -> server/shared/plain-text.ts (imports, medium)
 - -> server/shared/search-setup.ts (imports, medium)
 - -> server/shared/site-base-url.ts (imports, medium)
 - -> server/shared/uuid.ts (imports, medium)
 - -> server/shared/visibility-report.ts (imports, medium)
+- -> server/web/mcp/draft.ts (imports, medium)
 - -> server/web/mcp/search-setup.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

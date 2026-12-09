@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/web/config/env.ts",
-  "purpose": "Validate and freeze the web server's environment variables via Zod at boot time, throwing on any invalid or missing required values.",
+  "purpose": "Validate and freeze the web server's environment variables via Zod at boot time, throwing on any invalid or missing required values. Includes COLLAB_HTTP_URL / VITE_COLLAB_URL, where the Claude connector reaches the collaboration server for draft edits.",
   "confidence": "verified",
-  "reviewed_hash": "98977e7ba38a",
+  "reviewed_hash": "a2aa5a27dc90",
   "symbols": {
     "loadEnv": {
       "purpose": "Parse process.env against the Zod envSchema and throw a descriptive Error listing all field failures if validation fails.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/config/env.ts" language="ts" blast_radius="high" current_hash="98977e7ba38a" review_status="verified">
+<file_context path="server/web/config/env.ts" language="ts" blast_radius="high" current_hash="a2aa5a27dc90" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

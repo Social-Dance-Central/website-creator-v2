@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/test/supabase-mock.ts",
-  "purpose": "Provide fully-typed chainable Supabase client and query-builder stubs for server unit tests.",
+  "purpose": "Provide fully-typed chainable Supabase client and query-builder stubs for server unit tests (filters incl. eq/in/ilike/is/gt return the builder).",
   "confidence": "verified",
-  "reviewed_hash": "29bd8ebf1175",
+  "reviewed_hash": "a52e965afa22",
   "symbols": {
     "makeQueryBuilder": {
       "purpose": "fn",
@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/test/supabase-mock.ts" language="ts" blast_radius="low" current_hash="29bd8ebf1175" review_status="verified">
+<file_context path="server/test/supabase-mock.ts" language="ts" blast_radius="low" current_hash="a52e965afa22" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

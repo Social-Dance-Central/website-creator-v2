@@ -31,6 +31,12 @@ const envSchema = z.object({
     z.enum(["on", "off"]).optional(),
   ),
 
+  // Where the connector reaches the collaboration server for Claude's draft edits
+  // (server/web/mcp/draft.ts). COLLAB_HTTP_URL wins (e.g. Railway's private address); otherwise
+  // the editor's own VITE_COLLAB_URL (wss://…) is used as https://…. Neither set: edits are off.
+  COLLAB_HTTP_URL: optionalUrl,
+  VITE_COLLAB_URL: z.string().optional(),
+
   // Optional during rollout. Once set in Railway, Cloudflare must overwrite
   // X-SDC-Origin-Verify with the same 32+ character value on origin requests.
   CLOUDFLARE_ORIGIN_SECRET: z.preprocess(

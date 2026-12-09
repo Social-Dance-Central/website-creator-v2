@@ -17,13 +17,16 @@
  *   reviews them from the site's own facts (no search calls) and stores a proposal the editor
  *   shows with an Apply button per field (`search-setup.ts`). Any editor of the website may ask:
  *   the brief is written here, not by a person, and the proposal is data.
- * Nothing here edits a page: a result only proposes changes, and the owner applies them.
+ * - `get_draft` / `edit_draft`: Claude fixes the website's draft itself (owner decision
+ *   2026-12-09): titles and descriptions, the search setup, business details, alt text and page
+ *   text, through the collaboration server with the person's own token, like one more co-editor
+ *   (`draft.ts`). Each applied edit is logged with its old value so the editor can undo it.
+ *   Nothing here publishes: the person reviews the draft and presses Publish.
  *
  * A check's prompt is instructions for the assistant, so a check is handed out only to the person
  * whose own editor prepared it (`requested_by`), and only that person can answer it. Without that,
  * a co-editor of a website could put instructions into the owner's assistant. The database holds
  * the same line (`page_visibility_checks` policies, `answer_page_visibility_check`).
- * Tools that edit a page belong here too when they come, registered the same way.
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { McpServer } from "@modelcontextprotocol/server";
@@ -35,6 +38,18 @@ import { hostOf, siteKeyOf, visibilityReportSchema, type VisibilityReport } from
 import { searchSetupProposalSchema, type SearchSetupProposal } from "../../shared/search-setup.js";
 import { normalizeSiteBaseUrl } from "../../shared/site-base-url.js";
 import { buildSearchSetupBrief, checkProposal, readSetupFacts } from "./search-setup.js";
+import { MAX_DRAFT_EDITS } from "../../shared/draft-fields.js";
+import {
+  brandedPhrases,
+  draftBrief,
+  logDraftEdits,
+  problemText,
+  readDraftFields,
+  sendDraftEdits,
+  unpublishedEditsSince,
+  type CollabCall,
+  type CollabClient,
+} from "./draft.js";
 
 const QUERY_TIMEOUT_MS = 15_000;
 const PAGES_LISTED = 100;
@@ -161,7 +176,11 @@ async function handOut(client: SupabaseClient, pageId: string, check: CheckRow):
     .rpc("pick_up_page_visibility_check", { p_page_id: pageId, p_request_id: check.request_id })
     .abortSignal(timeout());
   if (error) getLogger().warn({ pageId }, "mcp connector could not mark a visibility check as picked up");
-  return say(check.prompt);
+  // The check measures the published website: say so when Claude's draft edits came after the
+  // newest publish this person can see, so the owner can publish first.
+  const unpublished = await unpublishedEditsSince(client, pageId, timeout()).catch(() => null);
+  if (!unpublished) return say(check.prompt);
+  return say(`${UNPUBLISHED_NOTE.replace("{{at}}", unpublished)}\n\n${check.prompt}`);
 }
 
 /** The answer for one check: its instructions while it waits, otherwise when it was answered. */
@@ -175,6 +194,14 @@ const NO_SUCH_PAGE = "No website with that id or slug is open to this account. C
 const NO_SITE_PREFIX = "No website with the address";
 const NOT_EDITABLE = "This account cannot edit that website, so the proposal was not stored.";
 const PREPARED_BY_ANOTHER = "was prepared by another person, and a check can only be run by the person who prepared it.";
+const UNPUBLISHED_NOTE =
+  "Before you run it: draft edits were made to this website at {{at}} and no publish since then is visible to this account. The check measures the published website, so those edits are not in it yet. Ask the person whether they have pressed Publish; if not, suggest publishing first and running the check after.";
+const DRAFT_UNREACHABLE: Record<Exclude<CollabCall<unknown>, { ok: true }>["reason"], string> = {
+  "not-configured": "Editing the draft is not switched on for this editor, so nothing was changed. Use submit_search_setup or the visibility check's proposed changes instead.",
+  "not-editable": "This account cannot edit that website, so nothing was changed.",
+  busy: "The website's draft is busy just now (it is being published or was just reset, or there were many edits in the last minute). Nothing was changed. Try again in a minute.",
+  unavailable: UNAVAILABLE,
+};
 
 /** A fixed code for a failed tool call's message, for the logs. */
 function failureCode(message: string): string {
@@ -186,7 +213,10 @@ function failureCode(message: string): string {
   if (message.startsWith("This result is for")) return "other-site";
   if (message.startsWith(NO_SITE_PREFIX)) return "no-such-site";
   if (message.includes("contain the business name") || message.includes("has no text") || message.includes("has no phrases") || message.includes("once written as")) return "bad-proposal";
-  if (message === NOT_EDITABLE) return "not-editable";
+  if (message === NOT_EDITABLE || message === DRAFT_UNREACHABLE["not-editable"]) return "not-editable";
+  if (message === DRAFT_UNREACHABLE["not-configured"]) return "draft-off";
+  if (message === DRAFT_UNREACHABLE.busy) return "draft-busy";
+  if (message.startsWith("No change was made")) return "draft-refused";
   return "other";
 }
 
@@ -272,17 +302,21 @@ async function findPageBySite(client: SupabaseClient, typed: string): Promise<Si
   return { ok: true, pageId: only.pageId };
 }
 
+/** The website a person names by its id, slug or address. */
+async function resolvePage(client: SupabaseClient, typed: string): Promise<{ ok: true; pageId: string } | { ok: false; result: ToolResult }> {
+  const found = await findPage(client, typed);
+  if (found.ok) return { ok: true, pageId: found.value.id };
+  if (found.unavailable) return { ok: false, result: fail(UNAVAILABLE) };
+  if (!hostOfAddress(typed)) return { ok: false, result: fail(NO_SUCH_PAGE) };
+  const bySite = await findPageBySite(client, typed);
+  return bySite.ok ? { ok: true, pageId: bySite.pageId } : { ok: false, result: bySite.result };
+}
+
 /** The search setup review brief for a website named by its id, slug or address. */
 async function searchSetupBrief(client: SupabaseClient, typed: string): Promise<ToolResult> {
-  const found = await findPage(client, typed);
-  let pageId: string;
-  if (found.ok) pageId = found.value.id;
-  else if (found.unavailable) return fail(UNAVAILABLE);
-  else if (hostOfAddress(typed)) {
-    const bySite = await findPageBySite(client, typed);
-    if (!bySite.ok) return bySite.result;
-    pageId = bySite.pageId;
-  } else return fail(NO_SUCH_PAGE);
+  const resolved = await resolvePage(client, typed);
+  if (!resolved.ok) return resolved.result;
+  const { pageId } = resolved;
   const facts = await readSetupFacts(client, pageId, timeout);
   if (!facts.ok) return fail(facts.unavailable ? UNAVAILABLE : NO_SUCH_PAGE);
   return say(buildSearchSetupBrief(facts.facts));
@@ -299,15 +333,81 @@ async function storeSearchSetup(client: SupabaseClient, pageId: string, proposal
     .abortSignal(timeout());
   if (error) return fail((error as { code?: unknown }).code === NOT_ALLOWED ? NOT_EDITABLE : UNAVAILABLE);
   return say(
-    "Stored. The owner now sees the proposal in the editor (Analytics tab, “Search & AI visibility”, Search setup), each field next to its current value with an Apply button. Nothing on the website was changed: applied fields still need Save and Publish, and then the owner can send the visibility check.",
+    "Stored. The owner now sees the proposal in the editor (Analytics tab, “Search & AI visibility”, Search setup), each field next to its current value with an Apply button. Nothing on the website was changed: applied fields still need Save and Publish, and then the owner can send the visibility check. If the person would rather you make the change, call edit_draft with page.seo_title, page.focus_keyword and page.seo_keywords.",
   );
+}
+
+/** The fields Claude may change on a website, read from its live draft. */
+async function draftFields(client: SupabaseClient, draft: DraftAccess, typed: string): Promise<ToolResult> {
+  const resolved = await resolvePage(client, typed);
+  if (!resolved.ok) return resolved.result;
+  const fields = await readDraftFields(draft.collab, resolved.pageId, draft.token);
+  if (!fields.ok) return fail(DRAFT_UNREACHABLE[fields.reason]);
+  return say(draftBrief(resolved.pageId, fields.value));
+}
+
+interface DraftEditArg { target: string; value: string; reason?: string | undefined }
+
+/** Apply Claude's edits to the draft, log what changed, and say what happened to each one. */
+async function editDraft(
+  client: SupabaseClient,
+  draft: DraftAccess,
+  pageId: string,
+  edits: DraftEditArg[],
+  summary: string,
+): Promise<ToolResult> {
+  if (edits.some((edit) => edit.target === "page.focus_keyword" || edit.target === "page.seo_keywords")) {
+    const facts = await readSetupFacts(client, pageId, timeout);
+    if (!facts.ok) return fail(facts.unavailable ? UNAVAILABLE : NO_SUCH_PAGE);
+    const named = brandedPhrases(edits, facts.facts.name);
+    if (named.length > 0) {
+      return fail(`No change was made. These search phrases contain the business name (${JSON.stringify(facts.facts.name)}), and the visibility check never searches such a phrase as a keyword: ${named.map((phrase) => JSON.stringify(phrase)).join(", ")}. Rewrite them without the name and call edit_draft again.`);
+    }
+  }
+  const sent = await sendDraftEdits(draft.collab, pageId, draft.token, edits.map(({ target, value }) => ({ target, value })));
+  if (!sent.ok) return fail(DRAFT_UNREACHABLE[sent.reason]);
+  const { results } = sent.value;
+  const applied = results.flatMap((r) => (r.ok && r.changed ? [{ target: r.target, before: r.before, after: r.after }] : []));
+  const unchanged = results.filter((r) => r.ok && !r.changed).map((r) => r.target);
+  const refused = results.flatMap((r) => (r.ok ? [] : [`- \`${r.target}\`: ${problemText(r.problem, r.max)}`]));
+  const logged = await logDraftEdits(client, pageId, summary, applied, timeout()).catch(() => false);
+  if (!logged) getLogger().warn({ pageId }, "mcp connector could not log draft edits");
+  const short = (text: string): string => {
+    const plain = toPlainText(text);
+    return plain ? JSON.stringify(plain.length > 120 ? `${plain.slice(0, 117)}...` : plain) : "(empty)";
+  };
+  const lines: string[] = [];
+  if (applied.length === 0 && refused.length > 0) lines.push("No change was made.");
+  if (applied.length > 0) {
+    lines.push(`Changed ${String(applied.length)} field(s) in the draft:`);
+    for (const edit of applied) lines.push(`- \`${edit.target}\`: ${short(edit.before)} → ${short(edit.after)}`);
+  }
+  if (unchanged.length > 0) lines.push(`Already as asked (left alone): ${unchanged.map((t) => `\`${t}\``).join(", ")}.`);
+  if (refused.length > 0) lines.push("Refused:", ...refused, "Fix those values (get_draft lists the fields and limits) and call edit_draft again for them only.");
+  if (applied.length > 0) {
+    lines.push(
+      "",
+      "Nothing is published yet. Tell the person, in the language they wrote to you in, what you changed and why. In the editor these changes are already in the draft (anyone with it open sees them), and the Analytics tab → “Search & AI visibility” lists them under “Changed by Claude”, each with Undo. When they are happy, they press Publish; after that they can send the visibility check, which measures the published website.",
+    );
+    if (!logged) lines.push("(The list in the editor could not be updated this time; the changes are in the draft all the same.)");
+  }
+  const text = lines.join("\n");
+  return applied.length === 0 && refused.length > 0 ? fail(text) : say(text);
+}
+
+/** What the draft tools need besides the user-scoped client. */
+export interface DraftAccess {
+  /** The person's own access token, sent to the collaboration server. */
+  token: string;
+  collab: CollabClient;
 }
 
 /**
  * @param client a Supabase client that acts with the signed-in person's own token
  * @param userId that person's id, as the token verifier read it from the same token
+ * @param draft the person's token and how to reach the collaboration server (draft tools)
  */
-export function registerConnectorTools(server: McpServer, client: SupabaseClient, userId: string): void {
+export function registerConnectorTools(server: McpServer, client: SupabaseClient, userId: string, draft: DraftAccess): void {
   /**
    * One log line per tool call: which tool, for whom, and whether it failed with a fixed code
    * (`failureCode`). Never the arguments, the message Claude got (it can name sites) or a check's
@@ -427,7 +527,7 @@ export function registerConnectorTools(server: McpServer, client: SupabaseClient
         return fail(code === NO_CHECK_REQUESTED ? `No visibility check was prepared for that website. ${WHERE_TO_PREPARE}` : UNAVAILABLE);
       }
       return say(
-        "Stored. The owner now sees the result in the editor (Analytics tab, “Search & AI visibility”): the score, where the site ranks for each search, and each proposed change with an Apply button. Nothing on the website was changed.",
+        "Stored. The owner now sees the result in the editor (Analytics tab, “Search & AI visibility”): the score, where the site ranks for each search, and each proposed change with an Apply button. Nothing on the website was changed. If the person wants the fixes made for them, call get_draft and then edit_draft with the changes they agree to; they still review and Publish.",
       );
     }),
   );
@@ -463,5 +563,47 @@ export function registerConnectorTools(server: McpServer, client: SupabaseClient
     },
     logged("submit_search_setup", async ({ page_id: pageId, proposal }: { page_id: string; proposal: SearchSetupProposal }): Promise<ToolResult> =>
       storeSearchSetup(client, pageId, proposal)),
+  );
+
+  server.registerTool(
+    "get_draft",
+    {
+      title: "Read the fields you may change on a website",
+      description:
+        "Lists the fields of one of the person's websites that edit_draft can change, with their current values and limits, read from the editor's live draft: titles and descriptions (including each sub-page's meta description), the search setup (site name, focus keyword, other search phrases), business details (email, phone, street, postcode, town, website), image alt text, and page text (section headings, subtitles and text). Use it before edit_draft, for example to apply the fixes a visibility check or a search setup review found.",
+      inputSchema: z.object({
+        page: z
+          .string()
+          .min(1)
+          .max(200)
+          .describe("Which website: its address or domain (for example example.com), or its id or slug as list_pages returns them."),
+      }),
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    logged("get_draft", async ({ page }: { page: string }): Promise<ToolResult> => draftFields(client, draft, page.trim())),
+  );
+
+  server.registerTool(
+    "edit_draft",
+    {
+      title: "Change fields in a website's draft",
+      description:
+        "Writes changes into the editor's draft of one of the person's websites, as one more co-editor: anyone with the editor open sees them arrive, each change is listed in the editor with Undo, and nothing is published (the person reviews and presses Publish). Only the fields get_draft lists can be changed; values are plain text and are refused (never cut) when over the field's limit. Make only the changes the person asked for or agreed to, and tell them what you changed.",
+      inputSchema: z.object({
+        page_id: z.guid().describe("The website's id, as get_draft names it."),
+        edits: z
+          .array(z.object({
+            target: z.string().min(1).max(300).describe("A target exactly as get_draft lists it, e.g. page.seo_description or section:<id>.description."),
+            value: z.string().max(20000).describe("The new text, plain (no HTML). In a field marked [paragraphs], put each paragraph on its own line."),
+            reason: z.string().max(300).optional().describe("Why, in a few words."),
+          }))
+          .min(1)
+          .max(MAX_DRAFT_EDITS),
+        summary: z.string().min(1).max(500).describe("One or two sentences for the person: what these changes are for."),
+      }),
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    },
+    logged("edit_draft", async ({ page_id: pageId, edits, summary }: { page_id: string; edits: DraftEditArg[]; summary: string }): Promise<ToolResult> =>
+      editDraft(client, draft, pageId, edits, summary)),
   );
 }

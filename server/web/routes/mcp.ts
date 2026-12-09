@@ -22,6 +22,7 @@ import { env } from "../config/env.js";
 import { connectorConfig, type ConnectorConfig } from "../mcp/config.js";
 import { supabaseTokenVerifier } from "../mcp/token-verifier.js";
 import { registerConnectorTools } from "../mcp/tools.js";
+import { collabHttpBase } from "../mcp/draft.js";
 import { jsonBody, MCP_BODY_LIMIT } from "../middleware/json-body.js";
 import { mcpAddressLimiter, mcpUserLimiter } from "../middleware/rate-limit.js";
 import { createUserScopedClient } from "../services/supabase.js";
@@ -32,7 +33,11 @@ const INSTRUCTIONS =
   + "To check how visible one of their websites is in search engines and to AI assistants: call get_visibility_check "
   + "(with the site's address, or with nothing when one check is waiting), "
   + "follow its instructions exactly using the Seltz search tools, then call submit_visibility_report. "
-  + "The result is shown in the editor; these tools never change a website.";
+  + "To fix a website's titles, descriptions, search setup, business details, alt text or page text: call get_draft, "
+  + "then edit_draft with the changes the person asked for or agreed to. Edits go into the editor's draft (each can be undone there) "
+  + "and are never published by these tools: the person reviews them and presses Publish. "
+  + "The consistent order is: review the search setup (get_search_setup), fix the draft (edit_draft), the person publishes, "
+  + "then run the visibility check, which measures the published website.";
 
 /** What Claude reads to find out who signs people in: RFC 9728 protected resource metadata. */
 function protectedResourceMetadata(config: ConnectorConfig): Record<string, unknown> {
@@ -62,7 +67,10 @@ function buildRoutes(config: ConnectorConfig): Router {
       // `requireBearerAuth` below already refused a request without a valid token.
       const userId = ctx.authInfo?.extra?.userId;
       if (ctx.authInfo && typeof userId === "string") {
-        registerConnectorTools(server, createUserScopedClient(ctx.authInfo.token), userId);
+        registerConnectorTools(server, createUserScopedClient(ctx.authInfo.token), userId, {
+          token: ctx.authInfo.token,
+          collab: { baseUrl: collabHttpBase(env), fetch: globalThis.fetch.bind(globalThis) },
+        });
       }
       return server;
     },

@@ -91,7 +91,10 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/collab/draft-edits.ts::makeDraftEditsHandler (calls, medium)
+- <- server/collab/draft-edits.ts::makeDraftFieldsHandler (calls, medium)
 - <- server/collab/draft-edits.ts (imports, medium)
+- <- server/web/mcp/draft.ts (imports, medium)
+- <- server/web/mcp/tools.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

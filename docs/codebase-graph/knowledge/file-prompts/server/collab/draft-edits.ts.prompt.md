@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/collab/draft-edits.ts",
-  "purpose": "POST /api/draft-edits: Claude's draft edits applied to the page's live collaboration document as one more co-editor, with the person's own token (same gate as /api/flush). Under the page serializer it resolves the room generation and live/durable doc, applies applyDraftEdits with a draft-edit origin (the admin-only guard still reverts admin fields), then persists and projects so the draft rows show the change. Never publishes.",
+  "purpose": "POST /api/draft-edits and POST /api/draft-fields: Claude's draft edits applied to (and the editable fields read from) the page's live collaboration document as one more co-editor, with the person's own token (same gate and budget as /api/flush). Under the page serializer the edit path resolves the room generation and live/durable doc, applies applyDraftEdits with a draft-edit origin (the admin-only guard still reverts admin fields), then persists and projects so the draft rows show the change. Never publishes.",
   "confidence": "verified",
-  "reviewed_hash": "71b6228924bd",
+  "reviewed_hash": "f89c7407dcfa",
   "symbols": {
     "draftEditOrigin": {
       "purpose": "The transaction origin of a draft edit ({source: draft-edit, userId}); not a server or admin origin, so the admin-only field guard applies.",
@@ -14,6 +14,10 @@
     },
     "makeDraftEditsHandler": {
       "purpose": "The injectable core: authorize (401), per-user budget (429), resolve the authority epoch, then under serialize re-check the generation (409), get the doc, apply, and persist + project only when something changed; unexpected errors become a generic 500.",
+      "confidence": "verified"
+    },
+    "makeDraftFieldsHandler": {
+      "purpose": "The read half: authorize (401), budget (429), then listDraftFields of the authoritative doc; errors become a generic 500.",
       "confidence": "verified"
     },
     "parseDraftEditsBody": {
@@ -31,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/collab/draft-edits.ts" language="ts" blast_radius="medium" current_hash="71b6228924bd" review_status="verified">
+<file_context path="server/collab/draft-edits.ts" language="ts" blast_radius="medium" current_hash="f89c7407dcfa" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -41,9 +45,9 @@
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] draftEditOrigin (exported) — The transaction origin of a draft edit ({source: draft-edit, userId}); not a server or admin origin, so the admin-only field guard applies. [verified]
-- [class] DraftDocBusyError (exported) — The page's room is still loading: the edit cannot go in yet without the room later storing an older state over it. [docstring]
 - [fn] parseDraftEditsBody (exported) — Shape-check the JSON body: 1-40 edits of string target (<=300 chars) and string value; null for anything else. [verified]
 - [fn] makeDraftEditsHandler (exported) — The injectable core: authorize (401), per-user budget (429), resolve the authority epoch, then under serialize re-check the generation (409), get the doc, apply, and persist + project only when something changed; unexpected errors become a generic 500. [verified]
+- [fn] makeDraftFieldsHandler (exported) — The read half: authorize (401), budget (429), then listDraftFields of the authoritative doc; errors become a generic 500. [verified]
 - [fn] readBody (exported) — Read a request body up to a byte limit; null when larger or the stream fails. [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -51,9 +55,12 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/draft-fields.ts::applyDraftEdits (calls, medium)
+- -> server/shared/draft-fields.ts::listDraftFields (calls, medium)
 - -> server/shared/logger.ts::getLogger (calls, medium)
+- -> server/shared/page-ydoc.ts::yDocToPage (calls, medium)
 - -> server/shared/draft-fields.ts (imports, medium)
 - -> server/shared/logger.ts (imports, medium)
+- -> server/shared/page-ydoc.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -62,7 +69,6 @@
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/collab/collab-server.ts::makeOnRequest (calls, medium)
 - <- server/collab/collab-server.ts (imports, medium)
-- <- server/collab/collab-server.ts::resolveDraftDoc (instantiates, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
