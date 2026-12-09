@@ -30,6 +30,8 @@ import { useVisibilityRun } from "@/hooks/editor/use-visibility-run";
 import { collectSiteFacts } from "@/lib/editor/seo/site-facts";
 import { connectorUrl } from "@/lib/editor/seo/visibility-connector";
 import { fieldsByTarget, splitByPublish } from "@/lib/editor/seo/draft-edits";
+import { createUndoGesture } from "@/lib/editor/undo-gesture";
+import { loadAppliedAt, storeAppliedAt } from "@/lib/editor/seo/visibility-storage";
 import { isApplied, resolveChange, type ResolvedChange } from "@/lib/editor/seo/visibility-apply";
 import {
   evaluateReport,
@@ -128,7 +130,7 @@ function AskClaude({ site, quiet }: AskClaudeProps) {
           </div>
         </PanelCallout>
       ) : (
-        <PanelNote>{t("It takes a few minutes and about 10 cents of search credit. Nothing goes online until you publish.")}</PanelNote>
+        <PanelNote>{t("It takes a few minutes and at most 7 cents of search credit. Nothing goes online until you publish.")}</PanelNote>
       )}
     </>
   );
@@ -145,7 +147,7 @@ function FirstTime() {
             {t("In Claude, open Settings, Connectors, Add custom connector, and paste this address:")}{" "}
             <span className="break-all font-medium text-chrome-ink">{connectorUrl()}</span>
           </li>
-          <li>{t("Connect DataForSEO the same way, for Google and ChatGPT results. Seltz is optional.")}</li>
+          <li>{t("Connect DataForSEO (Google and ChatGPT results) and Seltz (reading pages) the same way.")}</li>
           <li>{t("Set the tools of these connectors to “Always allow”, so Claude does not stop to ask.")}</li>
         </ol>
       </PanelNote>
@@ -253,14 +255,20 @@ export function ImproveSeoPanel({ page, updatePage, updateSection, restoreDraftF
       return (resolved.kind === "page" || resolved.kind === "section") && !isApplied(resolved) ? [resolved] : [];
     });
   }, [report, outcome, page]);
-  // When "Apply all" was pressed: those changes wait for a publish newer than that.
-  const [appliedAt, setAppliedAt] = useState<number | null>(null);
+  // When "Apply all" was pressed: those changes wait for a publish newer than that. Kept in this
+  // browser, so closing and reopening the group does not lose the Publish button.
+  const [appliedAt, setAppliedAt] = useState<number | null>(() => loadAppliedAt(page.id));
   const applyAll = () => {
-    for (const change of suggestions) {
-      if (change.kind === "page") updatePage({ [change.field]: change.value });
-      else updateSection(change.sectionId, { [change.field]: change.value });
-    }
-    setAppliedAt(Date.now());
+    // One press is one step of the editor's own Undo, however many fields it writes.
+    createUndoGesture().run(() => {
+      for (const change of suggestions) {
+        if (change.kind === "page") updatePage({ [change.field]: change.value });
+        else updateSection(change.sectionId, { [change.field]: change.value });
+      }
+    });
+    const now = Date.now();
+    storeAppliedAt(page.id, now);
+    setAppliedAt(now);
     toast.success(t("All changes applied. Publish to put them online."));
   };
 

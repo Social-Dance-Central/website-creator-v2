@@ -5,8 +5,8 @@
  * finds out where the site shows up when people search or ask an AI assistant, and what to change. The work is split so the paid
  * part stays small:
  * 1. the editor checks what the page publishes (`site-facts.ts`, `on-page-checks.ts`): free;
- * 2. the check goes to Claude, which has the Seltz search tools connected: one paid search per
- *    line of "Searches", one more for the index, one page read. "Send to Claude" stores the
+ * 2. the check goes to Claude, which has DataForSEO and Seltz connected: Google and ChatGPT
+ *    for each line of "Searches", then one read of a few pages. "Send to Claude" stores the
  *    check for the editor's own connector (`use-visibility-connector.ts`, server/web/mcp) and
  *    the answer comes back by itself; without the connector the owner copies the prompt
  *    (`visibility-prompt.ts`) into Claude and pastes the answer back;
@@ -639,7 +639,7 @@ export function VisibilityCheckPanel({ page, updatePage, updateSection, run }: V
   return (
     <div className="space-y-3">
       <PanelNote>
-        {t("Find out where the site shows up when people search or ask an AI assistant, and what to change. The editor checks the pages for free; Claude then runs a few paid searches with Seltz.")}
+        {t("Find out where the site shows up when people search or ask an AI assistant, and what to change. The editor checks the pages for free; Claude then runs a few paid searches.")}
       </PanelNote>
 
       <PanelEyebrow>{t("Checked by the editor")}</PanelEyebrow>
@@ -711,13 +711,10 @@ export function VisibilityCheckPanel({ page, updatePage, updateSection, run }: V
         </Select>
       </FieldRow>
       <PanelNote>
-        {t("{{searches}} searches and 1 page read: about {{cents}} cents of Seltz credit.", {
-          searches: cost.searches,
-          cents: Math.ceil(cost.usd * 100),
-        })}{" "}
-        {t("Google and ChatGPT for all {{n}} searches: about {{cents}} cents of DataForSEO credit in total.", {
+        {t("Google and ChatGPT for {{n}} searches and {{pages}} pages read: at most {{cents}} cents of DataForSEO and Seltz credit.", {
           n: queries.length,
-          cents: Math.ceil(cost.dataForSeoUsd * 100),
+          pages: cost.pageReads,
+          cents: Math.ceil(cost.usd * 100),
         })}
       </PanelNote>
       {connectorOn ? (
@@ -746,7 +743,7 @@ export function VisibilityCheckPanel({ page, updatePage, updateSection, run }: V
           </PanelCallout>
         ) : (
           <PanelCallout tone="info" lead={t("Now ask Claude to run it")}>
-            <p>{t("The check is ready, but Claude only starts when you ask. In a Claude chat with the Social Dance Central and Seltz connectors on, send:")}</p>
+            <p>{t("The check is ready, but Claude only starts when you ask. In a Claude chat with the Social Dance Central, DataForSEO and Seltz connectors on, send:")}</p>
             <p className="rounded-md border border-chrome-line bg-chrome-surface-2 px-2 py-1.5 font-medium">{askSentence}</p>
             <div className="flex flex-wrap gap-2">
               {/* The desktop app's documented deep link: it opens a new chat with the sentence typed in. */}
@@ -798,7 +795,7 @@ export function VisibilityCheckPanel({ page, updatePage, updateSection, run }: V
         {t("Copy the prompt for Claude")}
       </Button>
       <PanelNote>
-        {t("Paste the prompt into Claude with the Seltz connector on, then paste Claude's answer below.")}
+        {t("Paste the prompt into Claude with the DataForSEO and Seltz connectors on, then paste Claude's answer below.")}
       </PanelNote>
 
       <FieldRow label={t("Claude's answer")} htmlFor="visibility-answer" error={answerError}>

@@ -7,6 +7,7 @@
  */
 import { MAX_QUERY_LENGTH } from "@shared/visibility-report";
 import { defaultSearches, queryKind, uniqueQueries, type QueryKind } from "@shared/search-setup";
+import { PAGES_READ } from "@shared/visibility-steps";
 import type { SiteFacts } from "./site-facts";
 
 export { SEARCH_COUNTRIES, defaultCountry } from "@shared/visibility-steps";
@@ -23,12 +24,11 @@ export interface TargetQuery {
 export const MAX_QUERIES = 8;
 
 /**
- * Seltz list prices in USD, read from https://docs.seltz.ai/pricing on 2026-12-06: a search
- * costs the same however many results it returns; a page read is billed per URL. The docs
- * say $1 per 1,000 page reads and the marketing page says $10; the higher figure is used so
- * the estimate never undersells.
+ * Seltz's price for reading one page (`fetch`) in USD, read again on 2026-12-09. The docs say $1 per
+ * 1,000 pages and the marketing page says $10; the higher figure is used so the estimate never
+ * undersells.
  */
-export const SELTZ_PRICE_USD = { search: 0.005, pageRead: 0.01 } as const;
+export const SELTZ_PAGE_USD = 0.01;
 
 /**
  * DataForSEO's live prices (dataforseo.com/pricing, read 2026-12-08): a Google result page of 10
@@ -60,22 +60,15 @@ export function parseQueryLines(text: string, facts: SiteFacts): TargetQuery[] {
 }
 
 export interface CheckCost {
-  /** One search per query, plus one to see whether the site is in the index at all. */
-  searches: number;
+  /** Pages read with Seltz: the home page and the ones that rank above it. */
   pageReads: number;
-  /** Seltz credit. */
+  /** Everything together: Google and ChatGPT for every search (DataForSEO) and the pages read (Seltz). */
   usd: number;
-  /** DataForSEO credit, in total: Google and ChatGPT for every search. */
-  dataForSeoUsd: number;
 }
 
 export function estimateCost(queryCount: number): CheckCost {
-  const searches = queryCount + 1;
-  const pageReads = 1;
   return {
-    searches,
-    pageReads,
-    usd: searches * SELTZ_PRICE_USD.search + pageReads * SELTZ_PRICE_USD.pageRead,
-    dataForSeoUsd: queryCount * (DATAFORSEO_PRICE_USD.googleTwentyResults + DATAFORSEO_PRICE_USD.chatGpt),
+    pageReads: PAGES_READ,
+    usd: queryCount * (DATAFORSEO_PRICE_USD.googleTwentyResults + DATAFORSEO_PRICE_USD.chatGpt) + PAGES_READ * SELTZ_PAGE_USD,
   };
 }

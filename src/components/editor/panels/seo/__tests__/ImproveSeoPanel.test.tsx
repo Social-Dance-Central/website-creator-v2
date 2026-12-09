@@ -4,7 +4,7 @@
  * answer and the changes are made up (src/lib/editor/seo/__tests__/fixtures.ts).
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { toast } from "sonner";
 import { ImproveSeoPanel } from "../ImproveSeoPanel";
 import { storeReport } from "@/lib/editor/seo/visibility-storage";
@@ -13,6 +13,7 @@ import type { StoredCheck } from "@/lib/editor/seo/visibility-connector";
 import type * as SearchSetupModule from "@/lib/editor/seo/search-setup";
 import type * as DraftEditsModule from "@/lib/editor/seo/draft-edits";
 import type { DraftEdit } from "@/lib/editor/seo/draft-edits";
+import { activeUndoGesture } from "@/lib/editor/undo-gesture";
 import { useAuthStore } from "@/store/auth-store";
 import type { Page } from "@/types";
 
@@ -215,6 +216,27 @@ describe("ImproveSeoPanel — reviewing", () => {
     expect(updatePage).toHaveBeenCalledWith({ title: "Estudio Ritmo: clases de salsa y bachata en Valencia" });
     expect(updateSection).toHaveBeenCalledWith("s-about", { label: "La escuela" });
     expect(screen.getByRole("button", { name: "Publish these changes" })).toBeInTheDocument();
+
+    // Reopening the group keeps the button, until the website has been published.
+    cleanup();
+    await renderPanel();
+    expect(screen.getByRole("button", { name: "Publish these changes" })).toBeInTheDocument();
+    cleanup();
+    fetchLastPublishedAt.mockResolvedValue(new Date(Date.now() + 1000).toISOString());
+    await renderPanel();
+    expect(screen.queryByRole("button", { name: "Publish these changes" })).not.toBeInTheDocument();
+  });
+
+  it("writes all suggestions as one step of the editor's Undo", async () => {
+    storeReport("page-1", makeReport());
+    const { updatePage, updateSection } = await renderPanel();
+    const gestures: (object | null)[] = [];
+    updatePage.mockImplementation(() => { gestures.push(activeUndoGesture()); });
+    updateSection.mockImplementation(() => { gestures.push(activeUndoGesture()); });
+    fireEvent.click(screen.getByRole("button", { name: "Apply all" }));
+    expect(gestures).toHaveLength(2);
+    expect(gestures[0]).not.toBeNull();
+    expect(gestures[1]).toBe(gestures[0]);
   });
 
   it("suggests nothing from an answer about another site", async () => {

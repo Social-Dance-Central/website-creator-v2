@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/shared/visibility-steps.ts",
-  "purpose": "The measuring steps Claude follows for one check of a website (Google and ChatGPT through DataForSEO, Claude's own search), written once for both prompts: the editor's manual check and the connector's improve_website. Also the countries a search can be asked from and the default per site language, and how long a picked-up run counts as going (RUN_MAX_MS).",
+  "purpose": "The measuring steps Claude follows for one check of a website (Google and ChatGPT through DataForSEO, Claude's own search, and one Seltz fetch of the home page and the pages that rank above it), written once for both prompts: the editor's manual check and the connector's improve_website. Also the countries a search can be asked from and the default per site language, and how long a picked-up run counts as going (RUN_MAX_MS).",
   "confidence": "verified",
-  "reviewed_hash": "57ab8ddf29c7",
+  "reviewed_hash": "d0c01511dad8",
   "symbols": {
     "chatGptStep": {
       "purpose": "How to ask ChatGPT for each search and copy the sources it cites, the site's own first, at most 10.",
@@ -27,6 +27,10 @@
     "googleStep": {
       "purpose": "How to ask Google for each search and copy the ranking: fixed cheap parameters, addresses read from `breadcrumb` (the url is an opaque redirect), AI Overview citations only when loaded.",
       "confidence": "verified"
+    },
+    "readPagesStep": {
+      "purpose": "One Seltz `fetch` call for the home page and the two best-ranking pages of other businesses (PAGES_READ = 3, billed per page); Seltz's own search is never used. Falls back to Claude's own web fetch.",
+      "confidence": "verified"
     }
   },
   "edges_extra": [],
@@ -35,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/visibility-steps.ts" language="ts" blast_radius="high" current_hash="57ab8ddf29c7" review_status="verified">
+<file_context path="server/shared/visibility-steps.ts" language="ts" blast_radius="high" current_hash="d0c01511dad8" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -49,6 +53,7 @@
 - [fn] googleStep (exported) — How to ask Google for each search and copy the ranking: fixed cheap parameters, addresses read from `breadcrumb` (the url is an opaque redirect), AI Overview citations only when loaded. [verified]
 - [fn] chatGptStep (exported) — How to ask ChatGPT for each search and copy the sources it cites, the site's own first, at most 10. [verified]
 - [fn] claudeStep (exported) — Claude answers each search itself with its own web search and lists what it would cite, without favouring the site. [verified]
+- [fn] readPagesStep (exported) — One Seltz `fetch` call for the home page and the two best-ranking pages of other businesses (PAGES_READ = 3, billed per page); Seltz's own search is never used. Falls back to Claude's own web fetch. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

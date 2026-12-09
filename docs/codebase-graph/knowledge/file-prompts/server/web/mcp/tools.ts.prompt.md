@@ -6,7 +6,7 @@
   "path": "server/web/mcp/tools.ts",
   "purpose": "Register the connector's tools (improve_website, the whole SEO job from one sentence; list_pages, get_visibility_check, submit_visibility_report, the free search setup review get_search_setup / submit_search_setup, and the draft tools get_draft / edit_draft that change a website's draft through the collaboration server), each acting through a user-scoped Supabase client (and, for the draft tools, the person's own token) so row-level security and the collab gate are the authorization; a check's prompt is handed only to the person who prepared it and warns when draft edits are newer than the newest publish.",
   "confidence": "verified",
-  "reviewed_hash": "c22590b85ad7",
+  "reviewed_hash": "6da8ce416d5e",
   "symbols": {
     "asAddress": {
       "purpose": "Turn what a person typed into a full URL (prepend https:// when there is no scheme).",
@@ -25,7 +25,7 @@
       "confidence": "verified"
     },
     "editDraft": {
-      "purpose": "edit_draft: refuse branded search phrases, send the edits, log the applied ones, and answer with what changed (before → after), what was already so, what was refused and why, and that nothing is published.",
+      "purpose": "edit_draft: refuse an improve run that a newer one has replaced (check_id), refuse branded search phrases, send the edits, log the applied ones, and answer with what changed (before → after), what was already so, what was refused and why, and that nothing is published.",
       "confidence": "verified"
     },
     "fail": {
@@ -41,7 +41,7 @@
       "confidence": "verified"
     },
     "handOut": {
-      "purpose": "Stamp a waiting check as picked up and return its prompt, prefixed with a publish-first note when Claude's draft edits are newer than the newest visible publish.",
+      "purpose": "Stamp a waiting check as picked up and return its prompt, prefixed with a publish-first note when Claude's draft edits are newer than the newest visible publish. An improve_website run's check returns only its note and is not stamped again.",
       "confidence": "verified"
     },
     "hostOfAddress": {
@@ -95,7 +95,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/mcp/tools.ts" language="ts" blast_radius="medium" current_hash="c22590b85ad7" review_status="verified">
+<file_context path="server/web/mcp/tools.ts" language="ts" blast_radius="medium" current_hash="6da8ce416d5e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -113,7 +113,7 @@
 - [fn] isWaiting — A check is waiting until an answer newer than the request is stored (both clocks are the database's). [docstring]
 - [fn] hostOfAddress — Turn what a person types (example.com, www.example.com, a full URL) into a bare host; '' for an id or slug (no dot). [verified]
 - [fn] asAddress — Turn what a person typed into a full URL (prepend https:// when there is no scheme). [verified]
-- [fn] handOut — Stamp a waiting check as picked up and return its prompt, prefixed with a publish-first note when Claude's draft edits are newer than the newest visible publish. [verified]
+- [fn] handOut — Stamp a waiting check as picked up and return its prompt, prefixed with a publish-first note when Claude's draft edits are newer than the newest visible publish. An improve_website run's check returns only its note and is not stamped again. [verified]
 - [fn] checkAnswer — A check's prompt while it waits, otherwise the 'already answered on …' message (never the prompt). [verified]
 - [fn] failureCode — Map a failed tool message to a fixed code for the logs (unavailable, no-such-page, not-the-askers-check, no-check, stale-check, other-site, no-such-site, bad-proposal, not-editable, other), so site addresses never reach the logs. [verified]
 - [fn] waitingCheck — No page named: return the caller's one waiting check, list the sites when several wait, or say how to prepare one. [verified]
@@ -125,7 +125,7 @@
 - [fn] draftFields — get_draft: resolve the website and return the draft brief from the live fields. [verified]
 - [fn] runInProgress — The website's check while it waits for an answer and was picked up under RUN_MAX_MS ago; null otherwise. [verified]
 - [fn] improveWebsite — improve_website: resolve the website, read its facts and live draft fields, open a check with a server-made id through request_page_visibility_check, stamp it picked up (so the editor shows Claude working) and return the brief plus the field list. Fails before storing anything when the site has no address, the draft cannot be reached, or a run is still going (restart replaces only the person's own). [verified]
-- [fn] editDraft — edit_draft: refuse branded search phrases, send the edits, log the applied ones, and answer with what changed (before → after), what was already so, what was refused and why, and that nothing is published. [verified]
+- [fn] editDraft — edit_draft: refuse an improve run that a newer one has replaced (check_id), refuse branded search phrases, send the edits, log the applied ones, and answer with what changed (before → after), what was already so, what was refused and why, and that nothing is published. [verified]
 - [fn] registerConnectorTools (exported) — Register the eight tools for one person: client, user id, and DraftAccess (token + collab client). [verified]
 <!-- AUTO:END owns -->
 </owns>

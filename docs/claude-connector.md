@@ -16,7 +16,7 @@ Code: `server/web/routes/mcp.ts` (the endpoint and its discovery document), `ser
 |---|---|
 | `improve_website` | The whole SEO job from one sentence ("Improve the SEO of example.com"); see [One sentence, one review](#one-sentence-one-review). Opens the run's own check, marks it picked up, and returns a brief with four steps plus the draft's fields. Code: `server/web/mcp/improve.ts`. |
 | `list_pages` | Lists the websites the person can open: id, slug, title, status. |
-| `get_visibility_check` | Returns the Search & AI visibility check the person prepared in the editor (Analytics tab → Search & AI visibility → Send to Claude), while it waits for an answer. `page` is the site's address ("run the check for example.com", or a page of the site), or the website's id or slug; without it, the tool returns the one check that is waiting. When several of the person's sites share a host (`example.org/a`, `example.org/b`), a bare host gets the list back and Claude asks which. The text is the prompt from `src/lib/editor/seo/visibility-prompt.ts`: it names every paid Seltz call Claude may make. |
+| `get_visibility_check` | Returns the Search & AI visibility check the person prepared in the editor (Analytics tab → Search & AI visibility → Send to Claude), while it waits for an answer. `page` is the site's address ("run the check for example.com", or a page of the site), or the website's id or slug; without it, the tool returns the one check that is waiting. When several of the person's sites share a host (`example.org/a`, `example.org/b`), a bare host gets the list back and Claude asks which. The text is the prompt from `src/lib/editor/seo/visibility-prompt.ts`: it names every paid call Claude may make. While an `improve_website` run is going it returns a short note instead (`IMPROVE_RUN_NOTE`), never that run's editing steps. |
 | `submit_visibility_report` | Stores the answer (`sdc-visibility/1`, `server/shared/visibility-report.ts`) with the `check_id` the prompt names. An answer to an earlier send of the check (the owner pressed Send again meanwhile) or for another site, host and path compared, is refused. The editor shows it by itself, computes the score and offers each proposed change with an Apply button. |
 | `get_search_setup` | The free review that comes before the check: the website's site name (`seo_title`), focus keyword and other search phrases (`seo_keywords`), the searches the next check would run with them, what is wrong with them, the site's own facts (business, town, language, headline, tagline, section headings, sub-pages) and the rules for each field. `page` is the site's address, id or slug. Claude may make no search or web calls for it. Code: `server/web/mcp/search-setup.ts`. |
 | `submit_search_setup` | Stores Claude's proposal (`sdc-search-setup/1`, `server/shared/search-setup.ts`) in `page_search_setup_proposals` (migration `20261209100000`). Values are stored as plain text, the phrases as one deduplicated comma list; a phrase holding the business name is refused, since the check never searches it as a keyword. The editor shows each field next to its current value with an Apply button. |
@@ -35,11 +35,12 @@ rest without asking:
 
 1. it chooses four searches from the website's own facts: one for the business by name, three that a
    new customer types;
-2. it measures them in Google, ChatGPT, Claude's own search and Seltz. Each source is optional: a
-   connector that is off is skipped, and without Seltz the report says `agent_index_checked: false`,
-   so what Seltz measures is left out of the score instead of graded 0;
+2. it measures them in Google, ChatGPT and Claude's own search, then reads the home page and the two
+   pages of other businesses that rank highest, with one Seltz `fetch`. Each source is optional: a
+   connector that is off is skipped, and without Seltz Claude reads the pages with its own web fetch;
 3. it writes its changes into the draft with one `edit_draft` call, using only facts the website
-   already states;
+   already states. The call names the run (`check_id`), so a run that a newer one has replaced is
+   refused before it writes;
 4. it stores the result with `submit_visibility_report`. The report's `changes` then hold only what
    the owner must add (prices, a timetable).
 
@@ -218,7 +219,11 @@ the connector's discovery document and shows "Send to Claude" only when that ans
 
 For a visibility check Claude also needs:
 
-- the **Seltz** connector (`https://mcp.seltz.ai/mcp`): what AI agents' search index holds;
+- the **Seltz** connector (`https://mcp.seltz.ai/mcp`), only for its `fetch`: reading the home page
+  and two pages that rank above it (`PAGES_READ`), in one call, billed per page. Its `search` is
+  never called (owner decision, 2026-12-09): it costs more and looks in Seltz's own index, which says
+  nothing about Google. Reports from before that date still show that index; newer ones carry
+  `agent_index_checked: false`, which leaves its parts out of the score;
 - the **DataForSEO** connector (`https://mcp.dataforseo.com/mcp`, OAuth, dynamic registration as
   the OAuth client): Google's results for the site's city (`serp_locations`,
   `serp_organic_live_advanced`, which also carries Google's AI Overview) and ChatGPT's answer
@@ -239,8 +244,8 @@ What the live DataForSEO tools really return (tried 2026-12-09):
 - One Google call is about 12,000 tokens of text and one ChatGPT answer about 4,000, so a check with
   many searches fills a chat. Four or five searches is a comfortable size.
 
-Without DataForSEO the check still runs on Seltz and leaves the Google and AI columns out; the
-score is scaled to the parts it could grade. The country the searches come from is chosen in the
+Without DataForSEO the check still runs on Claude's own search and the pages read, and leaves the
+Google and ChatGPT columns out; the score is scaled to the parts it could grade. The country the searches come from is chosen in the
 panel (default from the site's language) and kept per site in this browser.
 
 ## Local development

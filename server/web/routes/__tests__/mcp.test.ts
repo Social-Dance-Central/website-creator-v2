@@ -30,6 +30,7 @@ vi.mock("@supabase/supabase-js", () => ({ createClient: createClientMock }));
 import express from "express";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import { mcpRoutes } from "../mcp.js";
+import { IMPROVE_RUN_NOTE } from "../../mcp/improve.js";
 import { connectorConfig } from "../../mcp/config.js";
 import { clearAuthenticationCache } from "../../middleware/auth.js";
 import { resetRateLimiters } from "../../middleware/rate-limit.js";
@@ -918,14 +919,18 @@ describe("editing the draft", () => {
       const checkId = String(opened?.p_request_id);
       expect(checkId).toMatch(/^[0-9a-f-]{36}$/);
       expect(opened).toMatchObject({ p_page_id: PAGE_ID, p_site: SITE });
-      // The database refuses a longer prompt than this.
-      expect(String(opened?.p_prompt).length).toBeLessThan(40_000);
+      // The editing steps go to this chat only, never where get_visibility_check would hand them out.
+      expect(String(opened?.p_prompt)).toBe(IMPROVE_RUN_NOTE);
+      expect(text).toContain(`Call \`edit_draft\` once with page_id "${PAGE_ID}", check_id "${checkId}"`);
       // Already picked up: the editor says "Claude is working on it" without anything to press.
       expect(rpcArgs("pick_up_page_visibility_check")).toEqual({ p_page_id: PAGE_ID, p_request_id: checkId });
 
       for (const step of ["## Step 1. Choose the searches", "## Step 2. Measure", "## Step 3. Fix the draft", "## Step 4. Store the result"]) expect(text).toContain(step);
       expect(text).toContain("do not ask questions");
       expect(text).toContain(`check_id "${checkId}"`);
+      // Seltz reads pages and nothing else (owner decision 2026-12-09): one call, three pages.
+      expect(text).toContain("Seltz 1 `fetch` with 3 URLs, and never its `search`");
+      expect(text).toContain(`one Seltz \`fetch\` call with at most 3 URLs together: ${SITE}/ and the 2 pages of other businesses`);
       expect(text).toContain('- Town: "Valencia"');
       expect(text).toContain("use Spain (ES)");
       // The draft's own fields, so no second call is needed before editing.
@@ -962,6 +967,26 @@ describe("editing the draft", () => {
       envMock.COLLAB_HTTP_URL = `http://127.0.0.1:${String((collab.address() as AddressInfo).port)}`;
       expect(off.isError).toBe(true);
       expect(user.rpc).not.toHaveBeenCalled();
+    });
+
+    it("gives someone who only asks for the check no steps to follow while a run is going", async () => {
+      queue({ ...site_rows(), page_visibility_checks: [{ data: ownCheck({ prompt: IMPROVE_RUN_NOTE }), error: null }] });
+      const { text, isError } = await call("get_visibility_check", { page: PAGE_ID });
+      expect(isError).toBe(false);
+      expect(text).toBe(IMPROVE_RUN_NOTE);
+      expect(user.rpc).not.toHaveBeenCalled();
+    });
+
+    it("stops an older run from writing over the one that replaced it", async () => {
+      const edits = [{ target: "page.seo_description", value: "Clases de salsa en Valencia." }];
+      queue({ page_visibility_checks: [{ data: ownCheck(), error: null }] });
+      const older = await call("edit_draft", { page_id: PAGE_ID, summary: "x", edits, check_id: OTHER_PAGE_ID });
+      expect(older.isError).toBe(true);
+      expect(older.text).toContain("A newer run for this website has replaced this one");
+      expect(received).toEqual([]);
+
+      answer = { status: 200, body: { ok: true, saved: true, results: [{ target: "page.seo_description", ok: true, before: "Old", after: "Clases de salsa en Valencia.", changed: true }] } };
+      expect((await call("edit_draft", { page_id: PAGE_ID, summary: "x", edits, check_id: CHECK_ID })).isError).toBe(false);
     });
 
     it("leaves a run that is still going alone, unless the person wants to start over", async () => {

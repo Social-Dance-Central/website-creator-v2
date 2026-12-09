@@ -12,6 +12,7 @@ import { visibilityReportKey as reportKey } from "./visibility-summary";
 
 const queriesKey = (pageId: string) => `editor:visibility:${pageId}:queries`;
 const adoptedKey = (pageId: string) => `editor:visibility:${pageId}:adopted`;
+const appliedKey = (pageId: string) => `editor:visibility:${pageId}:applied`;
 const countryKey = (pageId: string) => `editor:visibility:${pageId}:country`;
 
 /** The country chosen for this page's searches, or null while the default (from the language) applies. */
@@ -26,6 +27,16 @@ export function storeCountry(pageId: string, code: string): void {
 
 export function loadStoredReport(pageId: string): VisibilityReport | null {
   return getStorageItem(reportKey(pageId), visibilityReportSchema);
+}
+
+/** When "Apply all" last wrote an answer's suggestions into this page (ms), or null when never. */
+export function loadAppliedAt(pageId: string): number | null {
+  const at = Number(readStorageString(appliedKey(pageId)));
+  return Number.isFinite(at) && at > 0 ? at : null;
+}
+
+export function storeAppliedAt(pageId: string, at: number): void {
+  writeStorageString(appliedKey(pageId), String(at));
 }
 
 /** Stores the answer, or removes it when `report` is null. */

@@ -34,7 +34,7 @@ const INSTRUCTIONS =
   + "without asking in between; the person reviews everything once, in the editor. The tools below do one part of that job, for when only that part is asked for, or when the person only asks how the website is doing and wants nothing changed. "
   + "To check how visible one of their websites is in search engines and to AI assistants: call get_visibility_check "
   + "(with the site's address, or with nothing when one check is waiting), "
-  + "follow its instructions exactly using the Seltz search tools, then call submit_visibility_report. "
+  + "follow its instructions exactly, then call submit_visibility_report. "
   + "To fix a website's titles, descriptions, search setup, business details, alt text or page text: call get_draft, "
   + "then edit_draft with the changes the person asked for or agreed to. Edits go into the editor's draft (each can be undone there) "
   + "and are never published by these tools: the person reviews them and presses Publish. "

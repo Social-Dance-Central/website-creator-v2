@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/seo/VisibilityCheckPanel.tsx",
   "purpose": "The step-by-step half of Analytics → Search & AI visibility, under More options of ImproveSeoPanel (alone where the connector is off): the editor's findings, the search list and its cost, Send to Claude (connector) or copy/paste, the computed result, and applicable proposed changes. The stored answer and the run in progress come in as the `run` prop (useVisibilityRun). Before Ask Claude, a Search setup block shows the site name, focus keyword and other phrases, the setupFindings nudges, the sentence for Claude's free review (connector only) and Claude's proposal with the same Apply rows. When the owner's own search list differs from the suggested one, a callout says it no longer follows the search setup and offers to go back to it.",
   "confidence": "verified",
-  "reviewed_hash": "08201df8dd4b",
+  "reviewed_hash": "32a0d453c349",
   "symbols": {
     "ChangeRow": {
       "purpose": "One proposed change: current text struck through, proposed text, reason, and Apply / Applied / by-hand state.",
@@ -37,11 +37,11 @@
       "confidence": "verified"
     },
     "VisibilityCheckPanel": {
-      "purpose": "The group body: owns the edited search list and the pasted answer, and sends the check through run.connector; applying a change calls updatePage or updateSection. Offers Send to Claude (and the connector address note) only once run.connectorOn is true; otherwise copy and paste only. Each Send generates a check id written into the prompt and stored with the check; a search line over MAX_QUERY_LENGTH shows an error and disables Copy and Send. While waiting it shows either 'Now ask Claude to run it' (the sentence, an 'Open in the Claude app' deep link claude://claude.ai/new?q=… with a claude.ai browser fallback link, both copying the sentence, Copy the sentence, and after ASK_HINT_MS a connector hint) or 'Claude is running the check' once the check was picked up. A 'Country for the searches' select (default from the site language, kept per page) feeds the prompt; the cost note adds DataForSEO's estimate; results name the answer's google_location and show per search Google's position (or 'no results') and AI Overview / ChatGPT / Claude citations next to Seltz, with the score's Google and AI parts.",
+      "purpose": "The group body: owns the edited search list and the pasted answer, and sends the check through run.connector; applying a change calls updatePage or updateSection. Offers Send to Claude (and the connector address note) only once run.connectorOn is true; otherwise copy and paste only. Each Send generates a check id written into the prompt and stored with the check; a search line over MAX_QUERY_LENGTH shows an error and disables Copy and Send. While waiting it shows either 'Now ask Claude to run it' (the sentence, an 'Open in the Claude app' deep link claude://claude.ai/new?q=… with a claude.ai browser fallback link, both copying the sentence, Copy the sentence, and after ASK_HINT_MS a connector hint) or 'Claude is running the check' once the check was picked up. A 'Country for the searches' select (default from the site language, kept per page) feeds the prompt; the cost note gives one total for DataForSEO and Seltz; results name the answer's google_location and show per search Google's position (or 'no results') and AI Overview / ChatGPT / Claude citations, with Seltz's index only for older answers, with the score's Google and AI parts.",
       "confidence": "verified"
     },
     "VisibilityResult": {
-      "purpose": "The result block: score with parts, notices (no page in the index, home page could not be loaded, blocked crawlers), per-search rank, competing hosts, missing facts and the change list. Without Seltz (indexChecked false) its notices and ranks are left out.",
+      "purpose": "The result block: score with parts, notices (no page in the index, home page could not be loaded, blocked crawlers), per-search rank, competing hosts, missing facts and the change list. When Seltz's index was not searched (indexChecked false) its notices and ranks are left out.",
       "confidence": "verified"
     }
   },
@@ -51,7 +51,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/seo/VisibilityCheckPanel.tsx" language="tsx" blast_radius="medium" current_hash="08201df8dd4b" review_status="verified">
+<file_context path="src/components/editor/panels/seo/VisibilityCheckPanel.tsx" language="tsx" blast_radius="medium" current_hash="32a0d453c349" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -68,8 +68,8 @@
 - [fn] ChangeRow — One proposed change: current text struck through, proposed text, reason, and Apply / Applied / by-hand state. [verified]
 - [fn] findingText — Translated wording of a setup finding. [verified]
 - [fn] SearchSetup — The Search setup block: current seo_title/focus keyword/phrases, findings callout, 'Review the search setup for <site>' (address, else slug, else id) with Open Claude for the review / Copy the review sentence (both start watching), and the stored proposal as ChangeRows with Remove. [verified]
-- [fn] VisibilityResult — The result block: score with parts, notices (no page in the index, home page could not be loaded, blocked crawlers), per-search rank, competing hosts, missing facts and the change list. Without Seltz (indexChecked false) its notices and ranks are left out. [verified]
-- [fn] VisibilityCheckPanel (exported) — The group body: owns the edited search list and the pasted answer, and sends the check through run.connector; applying a change calls updatePage or updateSection. Offers Send to Claude (and the connector address note) only once run.connectorOn is true; otherwise copy and paste only. Each Send generates a check id written into the prompt and stored with the check; a search line over MAX_QUERY_LENGTH shows an error and disables Copy and Send. While waiting it shows either 'Now ask Claude to run it' (the sentence, an 'Open in the Claude app' deep link claude://claude.ai/new?q=… with a claude.ai browser fallback link, both copying the sentence, Copy the sentence, and after ASK_HINT_MS a connector hint) or 'Claude is running the check' once the check was picked up. A 'Country for the searches' select (default from the site language, kept per page) feeds the prompt; the cost note adds DataForSEO's estimate; results name the answer's google_location and show per search Google's position (or 'no results') and AI Overview / ChatGPT / Claude citations next to Seltz, with the score's Google and AI parts. [verified]
+- [fn] VisibilityResult — The result block: score with parts, notices (no page in the index, home page could not be loaded, blocked crawlers), per-search rank, competing hosts, missing facts and the change list. When Seltz's index was not searched (indexChecked false) its notices and ranks are left out. [verified]
+- [fn] VisibilityCheckPanel (exported) — The group body: owns the edited search list and the pasted answer, and sends the check through run.connector; applying a change calls updatePage or updateSection. Offers Send to Claude (and the connector address note) only once run.connectorOn is true; otherwise copy and paste only. Each Send generates a check id written into the prompt and stored with the check; a search line over MAX_QUERY_LENGTH shows an error and disables Copy and Send. While waiting it shows either 'Now ask Claude to run it' (the sentence, an 'Open in the Claude app' deep link claude://claude.ai/new?q=… with a claude.ai browser fallback link, both copying the sentence, Copy the sentence, and after ASK_HINT_MS a connector hint) or 'Claude is running the check' once the check was picked up. A 'Country for the searches' select (default from the site language, kept per page) feeds the prompt; the cost note gives one total for DataForSEO and Seltz; results name the answer's google_location and show per search Google's position (or 'no results') and AI Overview / ChatGPT / Claude citations, with Seltz's index only for older answers, with the score's Google and AI parts. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

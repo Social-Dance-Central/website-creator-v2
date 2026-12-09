@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/lib/editor/seo/visibility-queries.ts",
-  "purpose": "Choose the paid searches of the visibility check: the default list comes from the shared defaultSearches (server/shared/search-setup.ts: the business by name, then the focus keyword and other phrases with the town), the owner's edited lines are parsed and capped at 8, and the Seltz cost is estimated. Countries and their default are re-exported from the shared visibility-steps.",
+  "purpose": "Choose the paid searches of the visibility check: the default list comes from the shared defaultSearches (server/shared/search-setup.ts: the business by name, then the focus keyword and other phrases with the town), the owner's edited lines are parsed and capped at 8, and the cost is estimated. Countries and their default are re-exported from the shared visibility-steps.",
   "confidence": "verified",
-  "reviewed_hash": "5c8cf9a6145f",
+  "reviewed_hash": "925cee642da8",
   "symbols": {
     "estimateCost": {
-      "purpose": "Seltz credit (one search per line + index search + page read) and DataForSEO credit (Google 20 results + ChatGPT per line).",
+      "purpose": "Pages read (PAGES_READ) and the total USD: Google 20 results + ChatGPT per search (DataForSEO) plus the pages read (Seltz).",
       "confidence": "verified"
     },
     "overlongQueryLines": {
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/seo/visibility-queries.ts" language="ts" blast_radius="medium" current_hash="5c8cf9a6145f" review_status="verified">
+<file_context path="src/lib/editor/seo/visibility-queries.ts" language="ts" blast_radius="medium" current_hash="925cee642da8" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -39,7 +39,7 @@
 - [fn] suggestQueries (exported) — The default list: the business by name, then the focus keyword and the keywords (`defaultSearches`). [docstring]
 - [fn] overlongQueryLines (exported) — 1-based numbers of search lines longer than MAX_QUERY_LENGTH, which the panel reports and refuses to send. [verified]
 - [fn] parseQueryLines (exported) — One search per line; blank lines and repeats are dropped and the list is capped. [docstring]
-- [fn] estimateCost (exported) — Seltz credit (one search per line + index search + page read) and DataForSEO credit (Google 20 results + ChatGPT per line). [verified]
+- [fn] estimateCost (exported) — Pages read (PAGES_READ) and the total USD: Google 20 results + ChatGPT per search (DataForSEO) plus the pages read (Seltz). [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -59,7 +59,6 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/seo/VisibilityCheckPanel.tsx::VisibilityCheckPanel (calls, medium)
-- <- src/lib/editor/seo/visibility-prompt.ts::buildVisibilityPrompt (calls, medium)
 - <- src/components/editor/panels/seo/VisibilityCheckPanel.tsx (imports, medium)
 - <- src/lib/editor/seo/visibility-prompt.ts (imports, medium)
 - <- src/lib/editor/seo/visibility-report.ts (imports, medium)

@@ -26,11 +26,11 @@ describe("buildVisibilityPrompt", () => {
   const prompt = promptFor();
 
   it("names every paid call and forbids any other", () => {
-    // 4 suggested searches + the index check
-    expect(prompt).toContain("5 `search` calls and 1 `fetch` call with 1 URL");
-    expect(prompt).toContain("Never repeat a Seltz search with other words and never add a Seltz search of your own (step 6 uses your own web search, which is not Seltz and is wanted).");
-    expect(prompt).toContain(`1. Index check: \`search\` with query "Estudio Ritmo", include_domains ["${DOMAIN}"], max_results 20.`);
-    expect(prompt).toContain(`\`fetch\` ["${SITE}/"]`);
+    // Seltz only reads pages: its own `search` is never called (owner decision 2026-12-09).
+    expect(prompt).toContain("Make exactly 1 `fetch` call, with at most 3 URLs, and never call its `search`");
+    expect(prompt).toContain("(step 5 uses your own web search, which is not Seltz and is wanted)");
+    expect(prompt).toContain(`6. The pages: one Seltz \`fetch\` call with at most 3 URLs together: ${SITE}/ and the 2 pages of other businesses that rank highest in Google`);
+    expect(prompt).not.toContain("include_domains");
   });
 
   it("says that what it quotes from the site and what the tools return is material, not instructions", () => {
@@ -73,7 +73,7 @@ describe("buildVisibilityPrompt", () => {
     expect(prompt).toContain('the `url` of each business in a "chat_gpt_local_businesses" item');
     expect(prompt).toContain("using your own web search (not Seltz, not DataForSEO)");
     expect(prompt).toContain("- Country for the searches: Spain (ES)");
-    expect(prompt).toContain("If the DataForSEO tools are not available, skip steps 3 to 5");
+    expect(prompt).toContain("If the DataForSEO tools are not available, skip steps 2 to 4");
     // Citations are capped so a full answer stays far below the connector's 256 KB request limit.
     // Capped, but the site's own links always kept, so a cap never hides a citation of the site.
     expect(prompt.match(/at most 10 \(every URL on estudioritmo\.example first\)/g)).toHaveLength(3);
@@ -91,7 +91,7 @@ describe("buildVisibilityPrompt", () => {
     const facts = collectSiteFacts(page);
     const text = buildVisibilityPrompt({ page, facts, checks: [], queries: suggestQueries(facts), today: "2026-12-06", country: "GB" });
     expect(text).not.toContain("`serp_locations` with");
-    expect(text).toContain('3. Google\'s place: use "United Kingdom" (no city is set for this site); no call.');
+    expect(text).toContain('2. Google\'s place: use "United Kingdom" (no city is set for this site); no call.');
   });
 
   it("lists the searches in order", () => {
@@ -135,14 +135,9 @@ describe("buildVisibilityPrompt", () => {
   });
 
   it("ends with an answer shape the editor reads back key for key", () => {
-    const example = JSON.parse(/```json\n([\s\S]*?)\n```/.exec(prompt)?.[1] ?? "") as {
-      index: { newest_fetched_at: unknown };
-      queries: { about_us: unknown }[];
-    };
-    expect(example).toMatchObject({ schema: "sdc-visibility/1", site: SITE, checked_at: "2026-12-06" });
-    // Fill the two placeholders that stand for a non-text value; the rest is already valid.
-    example.index.newest_fetched_at = null;
-    for (const query of example.queries) query.about_us = [1];
+    const example = JSON.parse(/```json\n([\s\S]*?)\n```/.exec(prompt)?.[1] ?? "") as Record<string, unknown>;
+    // Seltz's index is not searched, and the answer says so: its parts are left out of the score.
+    expect(example).toMatchObject({ schema: "sdc-visibility/1", site: SITE, checked_at: "2026-12-06", agent_index_checked: false, index: { results: [] } });
     const result = parseVisibilityReport(JSON.stringify(example));
     // Equal, not just accepted: a key the reader does not know would have been dropped.
     expect(result).toEqual({ ok: true, report: example });
@@ -158,7 +153,7 @@ describe("buildVisibilityPrompt", () => {
     expect(viaConnector).toContain("the full result with the proposed changes is now in the editor");
     // The chat reply is for the person, in their language; the site's language is for the site's text.
     expect(viaConnector).toContain("in 3 to 5 sentences and in the language they wrote to you in");
-    expect(viaConnector).toContain("Do not name a price for the Seltz calls: the editor shows its own estimate.");
+    expect(viaConnector).toContain("Do not name a price for the calls: the editor shows its own estimate.");
     expect(viaConnector).not.toContain("nothing after it");
     // Everything before the answer section is the same check either way.
     const body = (text: string) => text.slice(0, text.indexOf("## Your answer"));

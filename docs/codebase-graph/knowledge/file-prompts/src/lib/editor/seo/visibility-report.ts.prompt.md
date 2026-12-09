@@ -21,7 +21,7 @@
       "confidence": "verified"
     },
     "evaluateReport": {
-      "purpose": "Compute the outcome of an answer for this site: own rank and mentions per search, Google rank and AI citations per search, competing hosts, the four-part 0-100 score, blocked crawlers, and siteMatches (same host and path via siteKeyOf). Without Seltz (agent_index_checked false) the index, name and keyword parts are left out of the score.",
+      "purpose": "Compute the outcome of an answer for this site: own rank and mentions per search, Google rank and AI citations per search, competing hosts, the four-part 0-100 score, blocked crawlers, and siteMatches (same host and path via siteKeyOf). Since the check stopped searching Seltz's index (agent_index_checked false) the index, name and keyword parts are left out of the score.",
       "confidence": "verified"
     },
     "foundByNewCustomers": {
@@ -85,7 +85,7 @@
 - [fn] googlePart — Score part for Google: average rank fraction (top 3, first page, second page, beyond) over searches with Google data; max 0 without any. [verified]
 - [fn] aiPart — Score part for AI answers: share of the answers given (AI Overviews shown, ChatGPT, Claude) that cite the site; max 0 when none was reported or none was given. [verified]
 - [fn] foundByNewCustomers (exported) — In how many keyword searches the site is on Google's first page and is cited by ChatGPT and by Claude; null for a source that was not asked or did not answer. [verified]
-- [fn] evaluateReport (exported) — Compute the outcome of an answer for this site: own rank and mentions per search, Google rank and AI citations per search, competing hosts, the four-part 0-100 score, blocked crawlers, and siteMatches (same host and path via siteKeyOf). Without Seltz (agent_index_checked false) the index, name and keyword parts are left out of the score. [verified]
+- [fn] evaluateReport (exported) — Compute the outcome of an answer for this site: own rank and mentions per search, Google rank and AI citations per search, competing hosts, the four-part 0-100 score, blocked crawlers, and siteMatches (same host and path via siteKeyOf). Since the check stopped searching Seltz's index (agent_index_checked false) the index, name and keyword parts are left out of the score. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

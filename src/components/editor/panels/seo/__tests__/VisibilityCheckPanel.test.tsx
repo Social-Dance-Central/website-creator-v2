@@ -100,9 +100,8 @@ describe("VisibilityCheckPanel — the prompt", () => {
     expect(screen.getByLabelText("Searches")).toHaveValue(
       "Estudio Ritmo Valencia\nclases de salsa Valencia\nclases de bachata Valencia\nacademia de baile Valencia",
     );
-    expect(screen.getByText(/^5 searches and 1 page read: about 4 cents of Seltz credit\./)).toBeInTheDocument();
-    // Google (20 results) and ChatGPT for each of the 4 searches: 3.2 cents, rounded up.
-    expect(screen.getByText(/Google and ChatGPT for all 4 searches: about 4 cents of DataForSEO credit in total\./)).toBeInTheDocument();
+    // Google (20 results) and ChatGPT for each of the 4 searches, 3.2 cents, and 3 pages, 3 cents: rounded up.
+    expect(screen.getByText("Google and ChatGPT for 4 searches and 3 pages read: at most 7 cents of DataForSEO and Seltz credit.")).toBeInTheDocument();
   });
 
   it("asks Google and ChatGPT from the site language's country, or the one the owner picks", () => {
@@ -164,14 +163,14 @@ describe("VisibilityCheckPanel — the prompt", () => {
   it("copies a prompt that names the calls for the searches listed", async () => {
     renderPanel();
     fireEvent.change(screen.getByLabelText("Searches"), { target: { value: "clases de salsa Valencia\nclases de kizomba" } });
-    expect(screen.getByText(/^3 searches and 1 page read: about 3 cents/)).toBeInTheDocument();
+    expect(screen.getByText(/^Google and ChatGPT for 2 searches and 3 pages read: at most 5 cents/)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Copy the prompt for Claude" }));
     await act(async () => { await Promise.resolve(); });
 
     expect(writeText).toHaveBeenCalledTimes(1);
     const prompt = writeText.mock.calls[0]?.[0] ?? "";
-    expect(prompt).toContain("3 `search` calls and 1 `fetch` call with 1 URL");
+    expect(prompt).toContain("2 `serp_organic_live_advanced` and 2 `ai_optimization_chat_gpt_scraper`");
     expect(prompt).toContain("   1. clases de salsa Valencia\n   2. clases de kizomba");
     // Only the two searches typed: no third line, and none of the suggested ones.
     expect(prompt).not.toContain("   3. ");
@@ -242,7 +241,7 @@ describe("VisibilityCheckPanel — through the Claude connector", () => {
     const [pageId, site, prompt] = requestVisibilityCheck.mock.calls[0] ?? [];
     expect([pageId, site]).toEqual(["page-1", SITE]);
     // The connector variant of the same prompt: Claude hands the answer in itself.
-    expect(prompt).toContain("5 `search` calls and 1 `fetch` call with 1 URL");
+    expect(prompt).toContain("4 `serp_organic_live_advanced` and 4 `ai_optimization_chat_gpt_scraper`");
     expect(prompt).toContain('Call the `submit_visibility_report` tool with `page_id` "page-1"');
     // The id stored with the check is the one Claude is told to hand back.
     const checkId = requestVisibilityCheck.mock.calls[0]?.[3] ?? "";

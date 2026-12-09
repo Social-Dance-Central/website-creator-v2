@@ -1,7 +1,7 @@
 /**
  * @file visibility-report.ts
  * @description The paid half of the Search & AI visibility check, as data. The assistant
- * (Claude with the Seltz search tools) only transcribes what the searches returned, in the
+ * (Claude, with DataForSEO and Seltz) only transcribes what the searches returned, in the
  * `sdc-visibility/1` JSON shape below: result URLs in rank order, which of them are about the
  * business, what it could read on the home page, which crawlers robots.txt blocks, and its
  * proposed changes. Everything derived from that is computed here with fixed rules, so the
@@ -126,7 +126,7 @@ export interface ScorePart {
 export interface VisibilityOutcome {
   /** False when the answer was made for a different site than this page's. */
   siteMatches: boolean;
-  /** False when Seltz was not connected for this answer: its index, names and ranks say nothing. */
+  /** True only for answers from before 2026-12-09, when the check also searched Seltz's own index. */
   indexChecked: boolean;
   /** Pages of the site the index holds. */
   indexedPages: number;
@@ -143,8 +143,9 @@ const TOP_RANK = 3;
 const FIRST_PAGE = 10;
 const COMPETITORS_SHOWN = 5;
 /**
- * Half the score is what AI agents find (Seltz: index, name, keywords, readable page), half is
- * Google's ranking and whether AI answers (Google's AI Overview, ChatGPT, Claude) cite the site.
+ * Until 2026-12-09 the check also searched Seltz's index (index, name, keywords); the rest
+ * is the readable page, Google's ranking and whether AI answers (Google's AI Overview, ChatGPT,
+ * Claude) cite the site.
  * A part the answer carries no data for is left out, and the score is scaled to what was graded.
  */
 const MAX_POINTS = { index: 10, brand: 10, keywords: 20, reading: 10, google: 25, ai: 25 } as const;

@@ -21,6 +21,7 @@
 - server/shared/visibility-report.ts
 - server/test/supabase-mock.ts
 - server/web/mcp/config.ts
+- server/web/mcp/improve.ts
 - server/web/middleware/auth.ts
 - server/web/middleware/rate-limit.ts
 - server/web/routes/mcp.ts

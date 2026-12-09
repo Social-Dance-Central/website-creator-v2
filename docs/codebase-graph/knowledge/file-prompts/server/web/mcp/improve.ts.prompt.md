@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/web/mcp/improve.ts",
-  "purpose": "The brief behind the connector's improve_website: the whole SEO job from one sentence of the owner, without questions in between. Rules (a fixed number of paid calls, every source optional, only facts the site states, only the website itself), the site's facts as quoted lines, then four steps: choose 4 searches, measure (shared visibility-steps), one edit_draft call, submit_visibility_report with only what the owner must add.",
+  "purpose": "The brief behind the connector's improve_website: the whole SEO job from one sentence of the owner, without questions in between. Rules (a fixed number of paid calls, every source optional, only facts the site states, only the website itself), the site's facts as quoted lines, then four steps: choose 4 searches, measure and read three pages (shared visibility-steps), one edit_draft call naming the run's check_id, submit_visibility_report with only what the owner must add. If the draft cannot be edited, only the targets the editor can apply are allowed in the report and the rest go in as manual. IMPROVE_RUN_NOTE is what the check stores instead of the brief, so get_visibility_check never hands out editing steps.",
   "confidence": "verified",
-  "reviewed_hash": "49ce962e9553",
+  "reviewed_hash": "b4b8627a46ab",
   "symbols": {
     "buildImproveBrief": {
       "purpose": "Assemble the brief for one run from the site's facts, the run's check id and the date; the draft's field list is appended by the tool. If the draft cannot be edited, only the targets the editor can apply are allowed in the report and the rest go in as manual.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/mcp/improve.ts" language="ts" blast_radius="medium" current_hash="49ce962e9553" review_status="verified">
+<file_context path="server/web/mcp/improve.ts" language="ts" blast_radius="medium" current_hash="b4b8627a46ab" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -41,6 +41,7 @@
 - -> server/shared/visibility-steps.ts::countryName (calls, medium)
 - -> server/shared/visibility-steps.ts::defaultCountry (calls, medium)
 - -> server/shared/visibility-steps.ts::googleStep (calls, medium)
+- -> server/shared/visibility-steps.ts::readPagesStep (calls, medium)
 - -> server/web/mcp/search-setup.ts::quoted (calls, medium)
 - -> server/shared/search-setup.ts (imports, medium)
 - -> server/shared/visibility-report.ts (imports, medium)
@@ -76,6 +77,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- server/web/routes/__tests__/mcp.test.ts
 - src/lib/editor/seo/__tests__/visibility-apply.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

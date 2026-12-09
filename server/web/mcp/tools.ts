@@ -43,7 +43,7 @@ import { hostOf, siteKeyOf, visibilityReportSchema, type VisibilityReport } from
 import { searchSetupProposalSchema, type SearchSetupProposal } from "../../shared/search-setup.js";
 import { normalizeSiteBaseUrl } from "../../shared/site-base-url.js";
 import { buildSearchSetupBrief, checkProposal, readSetupFacts } from "./search-setup.js";
-import { buildImproveBrief } from "./improve.js";
+import { IMPROVE_RUN_NOTE, buildImproveBrief } from "./improve.js";
 import { RUN_MAX_MS } from "../../shared/visibility-steps.js";
 import { MAX_DRAFT_EDITS, MAX_DRAFT_EDITS_BODY_BYTES, checkDraftValue, type DraftEditResult } from "../../shared/draft-fields.js";
 import {
@@ -181,6 +181,7 @@ function asAddress(text: string): string {
  * keeps saying it waits, which is still true from its side.
  */
 async function handOut(client: SupabaseClient, pageId: string, check: CheckRow): Promise<ToolResult> {
+  if (check.prompt === IMPROVE_RUN_NOTE) return say(IMPROVE_RUN_NOTE);
   const { error } = await client
     .rpc("pick_up_page_visibility_check", { p_page_id: pageId, p_request_id: check.request_id })
     .abortSignal(timeout());
@@ -203,6 +204,7 @@ const NO_SUCH_PAGE = "No website with that id or slug is open to this account. C
 const NO_SITE_PREFIX = "No website with the address";
 const NOT_EDITABLE = "This account cannot edit that website, so the proposal was not stored.";
 const NO_ADDRESS = "This website has no address yet, so nobody can find it in a search. Ask the person to publish it and set its address (Canonical URL, in the editor's Analytics tab), then call this tool again.";
+const RUN_REPLACED = "No change was made. A newer run for this website has replaced this one, so stop here and tell the person; the newer run carries on by itself.";
 const RUN_GOING = "A run for this website is already going in another chat, so this one did not start.";
 const PREPARED_BY_ANOTHER = "was prepared by another person, and a check can only be run by the person who prepared it.";
 const UNPUBLISHED_NOTE =
@@ -227,6 +229,7 @@ function failureCode(message: string): string {
   if (message === NOT_EDITABLE || message === DRAFT_UNREACHABLE["not-editable"]) return "not-editable";
   if (message === NO_ADDRESS) return "no-address";
   if (message.startsWith(RUN_GOING)) return "run-in-progress";
+  if (message === RUN_REPLACED) return "stale-check";
   if (message === DRAFT_UNREACHABLE["not-configured"]) return "draft-off";
   if (message === DRAFT_UNREACHABLE.busy) return "draft-busy";
   if (message.startsWith("No change was made")) return "draft-refused";
@@ -404,7 +407,7 @@ async function improveWebsite(client: SupabaseClient, userId: string, draft: Dra
   const checkId = randomUUID();
   const brief = buildImproveBrief({ facts: facts.facts, checkId, today: new Date().toISOString().slice(0, 10) });
   const opened = await client
-    .rpc("request_page_visibility_check", { p_page_id: pageId, p_site: facts.facts.site, p_prompt: brief, p_request_id: checkId })
+    .rpc("request_page_visibility_check", { p_page_id: pageId, p_site: facts.facts.site, p_prompt: IMPROVE_RUN_NOTE, p_request_id: checkId })
     .abortSignal(timeout());
   if (opened.error) return fail((opened.error as { code?: unknown }).code === NOT_ALLOWED ? DRAFT_UNREACHABLE["not-editable"] : UNAVAILABLE);
   const { error } = await client
@@ -423,7 +426,14 @@ async function editDraft(
   pageId: string,
   edits: DraftEditArg[],
   summary: string,
+  checkId?: string,
 ): Promise<ToolResult> {
+  if (checkId !== undefined) {
+    // An improve_website run that was started over must not write over the newer run's texts.
+    const check = await findCheck(client, pageId);
+    if (!check.ok && check.unavailable) return fail(UNAVAILABLE);
+    if (!check.ok || check.value.request_id !== checkId) return fail(RUN_REPLACED);
+  }
   const sending = edits.map(({ target, value }) => ({ target, value }));
   const bytes = Buffer.byteLength(JSON.stringify({ edits: sending }));
   if (bytes > MAX_DRAFT_EDITS_BODY_BYTES) {
@@ -598,7 +608,7 @@ export function registerConnectorTools(server: McpServer, client: SupabaseClient
     {
       title: "Get the visibility check to run",
       description:
-        "Returns the Search & AI visibility check the owner prepared in the editor for one website: the site's facts, the exact searches to run with the Seltz tools, and the shape of the result. Use it when asked how visible a website is in search engines or to AI assistants, or to run its visibility check. Follow the returned instructions exactly (they fix which paid searches may be made), then finish with submit_visibility_report.",
+        "Returns the Search & AI visibility check the owner prepared in the editor for one website: the site's facts, the exact searches to run and pages to read, and the shape of the result. Use it when asked how visible a website is in search engines or to AI assistants, or to run its visibility check. Follow the returned instructions exactly (they fix which paid searches may be made), then finish with submit_visibility_report.",
       inputSchema: z.object({
         page: z
           .string()
@@ -740,10 +750,11 @@ export function registerConnectorTools(server: McpServer, client: SupabaseClient
           .min(1)
           .max(MAX_DRAFT_EDITS),
         summary: z.string().min(1).max(500).describe("One or two sentences for the person: what these changes are for."),
+        check_id: z.guid().optional().describe("Only inside an improve_website run: the check_id its instructions name. Leave it out otherwise."),
       }),
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
-    logged("edit_draft", async ({ page_id: pageId, edits, summary }: { page_id: string; edits: DraftEditArg[]; summary: string }): Promise<ToolResult> =>
-      editDraft(client, draft, pageId, edits, summary)),
+    logged("edit_draft", async ({ page_id: pageId, edits, summary, check_id: checkId }: { page_id: string; edits: DraftEditArg[]; summary: string; check_id?: string | undefined }): Promise<ToolResult> =>
+      editDraft(client, draft, pageId, edits, summary, checkId)),
   );
 }

@@ -1,6 +1,7 @@
 /**
  * @file server/shared/visibility-steps.ts
- * @description How an assistant measures a website in Google, ChatGPT and its own web search, as
+ * @description How an assistant measures a website in Google, ChatGPT and its own web search, and
+ * reads the pages that matter, as
  * one copy for both prompts that ask for it: the check the owner sends from the editor
  * (`src/lib/editor/seo/visibility-prompt.ts`) and the connector's one-go run
  * (`server/web/mcp/improve.ts`). Each function returns one step's text, without its number. The
@@ -63,6 +64,18 @@ export function chatGptStep({ domain, language, searches, search, country }: Ste
 
 export function claudeStep({ domain, searches }: Pick<StepContext, "domain" | "searches">): string {
   return `Claude: for ${searches}, answer it yourself as you would answer a person who asked it, using your own web search (not Seltz, not DataForSEO). Copy the URLs you would cite in that answer, at most 10 (every URL on ${domain} first). Do not favour the site: answer as if you had never seen this check.`;
+}
+
+/** Pages read in one check with Seltz `fetch`, which bills per page: the home page and the best of the others. */
+export const PAGES_READ = 3;
+
+/**
+ * Reading pages, the only use of Seltz (owner decision 2026-12-09): `fetch` bills per page read and
+ * costs less than its `search`, which looks in Seltz's own index and says nothing about Google.
+ * Tried live on 2026-12-09: it returns a page's text as Markdown, as an assistant reads it.
+ */
+export function readPagesStep({ homeUrl }: { homeUrl: string }): string {
+  return `The pages: one Seltz \`fetch\` call with at most ${String(PAGES_READ)} URLs together: ${homeUrl} and the ${String(PAGES_READ - 1)} pages of other businesses that rank highest in Google for the searches without the business name (without Google results, the ones your own web search finds). Never a directory, a review, ticket or marketplace site, or a social network; fewer pages is fine. When Google showed only part of a page's address, use that site's home page. Read ${homeUrl} the way an assistant would: count the words of its text, and list up to 6 facts a new customer would ask for that it does not state (for example prices, opening hours, who works there, how to book, the area served). Read the others only to learn what their title, headings and opening lines say that this website could truthfully say too. Without Seltz, read the same pages with your own web fetch.`;
 }
 
 /**
