@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { collectSiteFacts } from "../site-facts";
-import { MAX_QUERIES, estimateCost, parseQueryLines, queryKind, suggestQueries } from "../visibility-queries";
+import { MAX_QUERIES, defaultCountry, estimateCost, overlongQueryLines, parseQueryLines, queryKind, suggestQueries } from "../visibility-queries";
 import { makeSitePage } from "./fixtures";
 
 const facts = collectSiteFacts(makeSitePage());
@@ -66,8 +66,32 @@ describe("parseQueryLines", () => {
   });
 });
 
+describe("defaultCountry", () => {
+  it("takes the country from the site's language, and Spain when it says nothing", () => {
+    expect(defaultCountry("es")).toBe("ES");
+    expect(defaultCountry("ca")).toBe("ES");
+    expect(defaultCountry("en")).toBe("GB");
+    // Norwegian as the language picker offers it ("no"), and its two written forms.
+    expect(defaultCountry("no")).toBe("NO");
+    expect(defaultCountry("nb")).toBe("NO");
+    // A regional language names its country; Brazil is offered.
+    expect(defaultCountry("pt-BR")).toBe("BR");
+    expect(defaultCountry("es-MX")).toBe("MX");
+    expect(defaultCountry("pt")).toBe("PT");
+    expect(defaultCountry("xx")).toBe("ES");
+  });
+});
+
+describe("overlongQueryLines", () => {
+  it("names the lines too long for an answer", () => {
+    expect(overlongQueryLines(`corta\n${"a".repeat(301)}\nbien`)).toEqual([2]);
+    expect(overlongQueryLines("corta\nbien")).toEqual([]);
+  });
+});
+
 describe("estimateCost", () => {
   it("adds the index search and one page read to the chosen searches", () => {
-    expect(estimateCost(4)).toEqual({ searches: 5, pageReads: 1, usd: 5 * 0.005 + 0.01 });
+    // Seltz: 5 searches and a page read. DataForSEO: Google (20 results) and ChatGPT for each of the 4.
+    expect(estimateCost(4)).toEqual({ searches: 5, pageReads: 1, usd: 5 * 0.005 + 0.01, dataForSeoUsd: 4 * (0.004 + 0.004) });
   });
 });

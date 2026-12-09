@@ -138,7 +138,20 @@ the connector's discovery document and shows "Send to Claude" only when that ans
   select it and authenticate. Claude Code returns to a `localhost` address, so the approval page
   asks about "an app on this computer".
 
-For a visibility check Claude also needs the Seltz connector (`https://mcp.seltz.ai/mcp`).
+For a visibility check Claude also needs:
+
+- the **Seltz** connector (`https://mcp.seltz.ai/mcp`): what AI agents' search index holds;
+- the **DataForSEO** connector (`https://mcp.dataforseo.com/mcp`, OAuth, dynamic registration as
+  the OAuth client): Google's results for the site's city (`serp_locations`,
+  `serp_organic_live_advanced`, which also carries Google's AI Overview) and ChatGPT's answer
+  (`ai_optimization_chat_gpt_scraper`). The prompt fixes every call and its parameters and forbids
+  the server's other tools, because the same account can run far more expensive requests. About
+  0.8 cents per search (Google 20 results + ChatGPT, live prices of 2026-12-08);
+- its own web search, for Claude's own answer to each search.
+
+Without DataForSEO the check still runs on Seltz and leaves the Google and AI columns out; the
+score is scaled to the parts it could grade. The country the searches come from is chosen in the
+panel (default from the site's language) and kept per site in this browser.
 
 ## Local development
 

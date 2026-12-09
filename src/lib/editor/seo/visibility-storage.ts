@@ -12,6 +12,17 @@ import { visibilityReportKey as reportKey } from "./visibility-summary";
 
 const queriesKey = (pageId: string) => `editor:visibility:${pageId}:queries`;
 const adoptedKey = (pageId: string) => `editor:visibility:${pageId}:adopted`;
+const countryKey = (pageId: string) => `editor:visibility:${pageId}:country`;
+
+/** The country chosen for this page's searches, or null while the default (from the language) applies. */
+export function loadStoredCountry(pageId: string): string | null {
+  const code = readStorageString(countryKey(pageId));
+  return code && /^[A-Z]{2}$/.test(code) ? code : null;
+}
+
+export function storeCountry(pageId: string, code: string): void {
+  writeStorageString(countryKey(pageId), code);
+}
 
 export function loadStoredReport(pageId: string): VisibilityReport | null {
   return getStorageItem(reportKey(pageId), visibilityReportSchema);
