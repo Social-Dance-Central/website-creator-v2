@@ -87,10 +87,6 @@ export async function markDraftEditUndone(id: string, userId: string): Promise<v
 }
 
 /** Clear the page's list (the changes stay in the draft). */
-export async function clearDraftEdits(pageId: string): Promise<void> {
-  const response = await getSupabaseClient().from("page_draft_edits").delete().eq("page_id", pageId);
-  if (response.error) throw new Error(response.error.message);
-}
 
 export type DraftEditState =
   /** The field still holds what Claude wrote: Undo writes the old value back. */
@@ -105,8 +101,10 @@ export function fieldsByTarget(page: Page): Map<string, DraftField> {
 }
 
 export function draftEditState(edit: DraftEdit, fields: ReadonlyMap<string, DraftField>): DraftEditState {
-  if (edit.undoneAt) return { kind: "undone" };
   const field = fields.get(edit.target);
-  if (!field || field.value !== edit.after) return { kind: "changed-since" };
-  return { kind: "undoable", field };
+  // Claude's text is in the field (also after the editor's own Undo brought it back over an
+  // earlier "Undo" here): it can be undone, whatever the log says.
+  if (field && field.value === edit.after) return { kind: "undoable", field };
+  if (edit.undoneAt) return { kind: "undone" };
+  return { kind: "changed-since" };
 }

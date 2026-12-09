@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/seo/ClaudeChanges.tsx",
   "purpose": "The \"Changed by Claude\" block of Search & AI visibility: lists the changes Claude's edit_draft wrote into the draft (page_draft_edits), grouped per call with its summary, old → new text and Undo per change (only while the field still holds Claude's text), a publish-first reminder, and Clear this list. Never publishes.",
   "confidence": "verified",
-  "reviewed_hash": "52e841db01c1",
+  "reviewed_hash": "657ab908ce32",
   "symbols": {
     "ClaudeChanges": {
       "purpose": "Render the block from useDraftEdits and the live page's draft fields; Undo restores via the store and toasts on failure.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/seo/ClaudeChanges.tsx" language="tsx" blast_radius="medium" current_hash="52e841db01c1" review_status="verified">
+<file_context path="src/components/editor/panels/seo/ClaudeChanges.tsx" language="tsx" blast_radius="medium" current_hash="657ab908ce32" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

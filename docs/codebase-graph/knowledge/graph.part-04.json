@@ -213,7 +213,6 @@
   {"source": "src/hooks/editor/use-before-unload.ts", "target": "src/store/editor-store.ts", "relationship": "imports", "criticality": "medium"},
   {"source": "src/hooks/editor/use-before-unload.ts::useBeforeUnload", "target": "src/store/editor-store.shared.ts::hasUnsyncedCollabChanges", "relationship": "calls", "criticality": "medium"},
   {"source": "src/hooks/editor/use-draft-edits.ts", "target": "src/lib/editor/seo/draft-edits.ts", "relationship": "imports", "criticality": "medium"},
-  {"source": "src/hooks/editor/use-draft-edits.ts::useDraftEdits", "target": "src/lib/editor/seo/draft-edits.ts::clearDraftEdits", "relationship": "calls", "criticality": "medium"},
   {"source": "src/hooks/editor/use-draft-edits.ts::useDraftEdits", "target": "src/lib/editor/seo/draft-edits.ts::fetchDraftEdits", "relationship": "calls", "criticality": "medium"},
   {"source": "src/hooks/editor/use-draft-edits.ts::useDraftEdits", "target": "src/lib/editor/seo/draft-edits.ts::markDraftEditUndone", "relationship": "calls", "criticality": "medium"},
   {"source": "src/hooks/editor/use-editor-publish.ts", "target": "src/hooks/editor/use-export.ts", "relationship": "imports", "criticality": "medium"},

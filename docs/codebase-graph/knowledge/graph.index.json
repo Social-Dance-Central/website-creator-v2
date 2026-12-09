@@ -36,15 +36,15 @@
         "src/hooks/"
       ],
       "node_count": 177,
-      "edge_count": 373
+      "edge_count": 372
     },
     {
       "file": "graph.part-05.json",
       "scopes": [
         "src/"
       ],
-      "node_count": 1435,
-      "edge_count": 1373
+      "node_count": 1434,
+      "edge_count": 1372
     },
     {
       "file": "graph.part-06.json",
@@ -69,10 +69,10 @@
       "api_endpoint": 32,
       "class": 20,
       "file": 1474,
-      "function": 2735
+      "function": 2734
     },
     "edges_by_relationship": {
-      "calls": 4481,
+      "calls": 4479,
       "imports": 4940,
       "instantiates": 12,
       "shares_data_with": 208

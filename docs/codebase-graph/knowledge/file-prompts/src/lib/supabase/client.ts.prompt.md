@@ -47,7 +47,6 @@
 - <- src/hooks/editor/use-editor-publish.ts::flushCollabProjection (calls, medium)
 - <- src/hooks/editor/use-export.ts::getAuthHeader (calls, medium)
 - <- src/hooks/editor/use-page-crud.ts::usePageCrud (calls, medium)
-- <- src/lib/editor/seo/draft-edits.ts::clearDraftEdits (calls, medium)
 - <- src/lib/editor/seo/draft-edits.ts::fetchDraftEdits (calls, medium)
 - <- src/lib/editor/seo/draft-edits.ts::markDraftEditUndone (calls, medium)
 - <- src/lib/editor/seo/search-setup.ts::fetchSearchSetupProposal (calls, medium)
@@ -81,7 +80,8 @@
 - <- src/lib/supabase/queries.ts::transferPageOwnership (calls, medium)
 - <- src/lib/supabase/queries.ts::updateCollaboratorRole (calls, medium)
 - <- src/lib/supabase/queries.ts::writePageGithubRepository (calls, medium)
-- …and 34 more — query the graph parts for the full list
+- <- src/pages/AuthCallback.tsx::AuthCallback (calls, medium)
+- …and 33 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

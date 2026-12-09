@@ -77,8 +77,8 @@ theirs.
 | Connector client | `server/web/mcp/draft.ts` | Collab HTTP client, error mapping, problem texts, the edit log, the unpublished-edit check, the `get_draft` brief. |
 | Connector tools | `server/web/mcp/tools.ts` | `get_draft`, `edit_draft`: the name check, the size check, reconciling after a timeout, and the answer text. |
 | Undo log | `supabase/migrations/20261209120000_page_draft_edits.sql` | Table `page_draft_edits`, its RLS, and the RPC `log_page_draft_edits`. |
-| Editor list | `src/components/editor/panels/seo/ClaudeChanges.tsx` | The "Changed by Claude" block with Undo and "Clear this list". |
-| Editor data | `src/lib/editor/seo/draft-edits.ts`, `src/hooks/editor/use-draft-edits.ts` | Read, group, mark undone and clear. Polls every 15 s and on window focus. |
+| Editor list | `src/components/editor/panels/seo/ClaudeChanges.tsx` | The "Changed by Claude" block with Undo. |
+| Editor data | `src/lib/editor/seo/draft-edits.ts`, `src/hooks/editor/use-draft-edits.ts` | Read, group and mark undone. Polls every 15 s and on window focus. |
 | Editor Undo write | `src/store/editor-store.yjs.ts` (`restoreDraftFields`) | Writes old values back through the local Y.Doc. |
 
 ## What Claude may change
@@ -259,7 +259,8 @@ edits are not live.
 | `undone_at`, `undone_by` | Set when Undo is pressed. |
 
 **Row-level security:**
-- People who can edit the page may **read** and **delete** (clear the list).
+- People who can edit the page may **read** and **delete**. The editor offers no "clear" button:
+  the rows also drive the unpublished-edit note, so they age out through the trim instead.
 - **Insert** requires `edited_by = auth.uid()` and not undone.
 - **Update** is column-granted for `undone_at` and `undone_by` only, with
   `undone_by is null or = auth.uid()`.
@@ -271,7 +272,6 @@ log to **30 days and 200 rows**.
 The DB tests are in `supabase/tests/page-draft-edits.sql`, run by `scripts/test-db-security.sh`.
 
 The log is a convenience for review and Undo. It is not the source of truth: the draft itself is.
-Clearing the list does not change the draft.
 
 ## In the editor: "Changed by Claude"
 
@@ -280,15 +280,19 @@ The block is under **Analytics → Search & AI visibility**, in `ClaudeChanges.t
 name for the field, the old value struck through and the new value. The state comes from comparing
 with the **current** draft (`draftEditState`):
 
-- **Undo** is offered when the field still holds what Claude wrote. It writes the old value back
+- **Undo** is offered when the field still holds what Claude wrote, even if the row is marked
+  undone (the editor's own Undo can bring Claude's text back). It writes the old value back
   through the local Y.Doc: `restoreDraftFields` → `applyDraftEdits(..., "restore")` with the local
-  origin, then `commitLocalEdit`. Co-editors see it, and it is saved like a typed change. An empty
-  old value removes the field again. The row is then marked undone in the log.
-- **Undone** is shown after Undo.
+  origin, then `commitLocalEdit`. The restore carries `expected` (Claude's text) and is refused
+  (`changed-since`) if the live field no longer holds it at that moment, so a co-editor's change
+  that arrived just before the click is never overwritten. Co-editors see the restore, and it is
+  saved like a typed change. An empty old value removes the field again, except a section
+  `label`, which stays an empty string. The row is then marked undone in the log.
+- **Undone** is shown when the row is marked undone and the field no longer holds Claude's text.
 - **"Changed again since, so it cannot be undone from here."** is shown when the field holds
   something else now. Undo never overwrites newer text.
 
-**Clear this list** deletes the page's log rows. The list refreshes every 15 seconds and when the
+The list refreshes every 15 seconds and when the
 window regains focus (the person usually comes back from Claude).
 
 ## Configuration
@@ -321,7 +325,7 @@ No new secret is involved. The person's token is passed through per request and 
 | `server/shared/__tests__/draft-fields.test.ts` | The allow-list (page, sections, sub-page SEO, alt text, code sections excluded), rich vs plain per section, value rules (tags, control characters, paragraphs, limits, email/phone/url), one transaction, duplicates refused, restore mode. |
 | `server/collab/__tests__/draft-edits.test.ts` | Admin-only fields never listed and reverted by the guard; the handler (401/429/409/500, persist only on change, project on any accepted edit, busy while loading); the routes (live room, upper-case id, own rate budget, `/api/draft-fields`); the room load waits for a running edit. |
 | `server/web/routes/__tests__/mcp.test.ts` | `get_draft` and `edit_draft` against a fake collab HTTP server: token passed, results and log, refusals, busy / unavailable / off, timeout reconcile (and no credit for a co-editor's value), split-batch, name checks, `saved: false`, whole values with paragraphs, the unpublished note. |
-| `supabase/tests/page-draft-edits.sql` | RLS and the RPC: who can log, read, mark undone and clear; the 40-edit limit. |
+| `supabase/tests/page-draft-edits.sql` | RLS and the RPC: who can log, read, mark undone and delete; the 40-edit limit. |
 | `src/...` editor tests | `draft-edits.test.ts` (grouping, state), `editor-store.yjs.test.ts` (restore through the Y.Doc), `VisibilityCheckPanel.test.tsx` (list, Undo, changed since). |
 
 ## Adding a field Claude may change

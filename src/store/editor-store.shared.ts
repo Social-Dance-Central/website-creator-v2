@@ -64,7 +64,7 @@ export interface EditorActions {
    * the same allow-list as the connector (`@shared/draft-fields`). An empty value removes the
    * field again. One undoable step; returns, per edit, whether it was written.
    */
-  restoreDraftFields: (edits: { target: string; value: string }[]) => boolean[];
+  restoreDraftFields: (edits: { target: string; value: string; expected?: string }[]) => boolean[];
   reorderSections: (sectionIds: string[]) => void;
   toggleSectionVisibility: (sectionId: string) => void;
   /** Duplicate a section in place; returns the new section's id (or null if not found). */

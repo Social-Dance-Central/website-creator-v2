@@ -47,16 +47,14 @@ vi.mock("@/lib/editor/seo/search-setup", async (importOriginal) => ({
 }));
 
 // Claude's draft edits (connector edit_draft): none unless a test says so.
-const { fetchDraftEdits, markDraftEditUndone, clearDraftEdits } = vi.hoisted(() => ({
+const { fetchDraftEdits, markDraftEditUndone } = vi.hoisted(() => ({
   fetchDraftEdits: vi.fn<(pageId: string) => Promise<DraftEdit[]>>(async () => []),
   markDraftEditUndone: vi.fn<(id: string, userId: string) => Promise<void>>(async () => undefined),
-  clearDraftEdits: vi.fn<(pageId: string) => Promise<void>>(async () => undefined),
 }));
 vi.mock("@/lib/editor/seo/draft-edits", async (importOriginal) => ({
   ...(await importOriginal<typeof DraftEditsModule>()),
   fetchDraftEdits,
   markDraftEditUndone,
-  clearDraftEdits,
 }));
 
 const writeText = vi.fn<(text: string) => Promise<void>>();
@@ -65,9 +63,9 @@ function renderPanel(page: Page = makeSitePage()) {
   const updatePage = vi.fn();
   const updateSection = vi.fn();
   const onChecked = vi.fn();
-  const restoreDraftFields = vi.fn((edits: { target: string; value: string }[]) => edits.map(() => true));
-  render(<VisibilityCheckPanel page={page} updatePage={updatePage} updateSection={updateSection} restoreDraftFields={restoreDraftFields} onChecked={onChecked} />);
-  return { updatePage, updateSection, onChecked, restoreDraftFields };
+  const restoreDraftFields = vi.fn((edits: { target: string; value: string; expected?: string }[]) => edits.map(() => true));
+  const { unmount } = render(<VisibilityCheckPanel page={page} updatePage={updatePage} updateSection={updateSection} restoreDraftFields={restoreDraftFields} onChecked={onChecked} />);
+  return { updatePage, updateSection, onChecked, restoreDraftFields, unmount };
 }
 
 function readAnswer(text: string) {
@@ -663,7 +661,6 @@ describe("Changed by Claude", () => {
   beforeEach(() => {
     fetchDraftEdits.mockReset().mockResolvedValue([]);
     markDraftEditUndone.mockReset().mockResolvedValue(undefined);
-    clearDraftEdits.mockReset().mockResolvedValue(undefined);
     useAuthStore.setState({ user: { id: "user-1" } } as never);
   });
 
@@ -677,13 +674,25 @@ describe("Changed by Claude", () => {
     fetchDraftEdits.mockResolvedValue([edit()]);
     const { restoreDraftFields } = renderPanel({ ...makeSitePage(), seo_description: "Salsa classes in a made-up town." });
     expect(await screen.findByText("Changed by Claude")).toBeTruthy();
-    expect(screen.getByText("These changes are in the draft, not on the website yet")).toBeTruthy();
+    expect(screen.getByText("Claude's changes reach the website when you publish")).toBeTruthy();
     expect(screen.getByText("Clearer descriptions")).toBeTruthy();
     expect(screen.getByText("Old description")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Undo" }));
-    expect(restoreDraftFields).toHaveBeenCalledWith([{ target: "page.seo_description", value: "Old description" }]);
-    expect(await screen.findByText("Undone")).toBeTruthy();
+    // The old value goes back only if the field still holds Claude's text at that moment.
+    expect(restoreDraftFields).toHaveBeenCalledWith([
+      { target: "page.seo_description", value: "Old description", expected: "Salsa classes in a made-up town." },
+    ]);
+    await act(async () => { await Promise.resolve(); });
     expect(markDraftEditUndone).toHaveBeenCalledWith("e1", "user-1");
+  });
+
+  it("shows an undone change as undone, and offers Undo again if the editor's own Undo brought it back", async () => {
+    fetchDraftEdits.mockResolvedValue([edit({ undoneAt: "2026-12-09T11:00:00Z" })]);
+    const { unmount } = renderPanel({ ...makeSitePage(), seo_description: "Old description" });
+    expect(await screen.findByText("Undone")).toBeTruthy();
+    unmount();
+    renderPanel({ ...makeSitePage(), seo_description: "Salsa classes in a made-up town." });
+    expect(await screen.findByRole("button", { name: "Undo" })).toBeTruthy();
   });
 
   it("never undoes a field someone changed again since", async () => {
@@ -694,16 +703,13 @@ describe("Changed by Claude", () => {
     expect(restoreDraftFields).not.toHaveBeenCalled();
   });
 
-  it("names section fields by their section and clears the list", async () => {
+  it("names section fields by their section", async () => {
     const page = makeSitePage();
     const section = (page.sections ?? [])[0];
     if (!section) throw new Error("fixture has no section");
     fetchDraftEdits.mockResolvedValue([edit({ target: `section:${section.id}.label`, before: "Old", after: section.label })]);
     renderPanel(page);
     expect(await screen.findByText(`${section.label}: heading`)).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Clear this list" }));
-    await act(async () => { await Promise.resolve(); });
-    expect(clearDraftEdits).toHaveBeenCalledWith(page.id);
-    expect(screen.queryByText("Changed by Claude")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Clear this list" })).toBeNull();
   });
 });

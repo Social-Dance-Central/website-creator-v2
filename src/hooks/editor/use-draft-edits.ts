@@ -8,9 +8,8 @@
  * marks the edit undone. Every await re-checks that the panel is still there before touching
  * state. Editor-only.
  */
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
-  clearDraftEdits,
   fetchDraftEdits,
   markDraftEditUndone,
   type DraftEdit,
@@ -23,20 +22,14 @@ export interface DraftEditsState {
   edits: DraftEdit[];
   /** Write the edit's old value back (via `restore`) and mark it undone. False when it could not. */
   undo: (edit: DraftEdit) => Promise<boolean>;
-  clear: () => Promise<void>;
 }
 
 export function useDraftEdits(
   pageId: string,
   userId: string | undefined,
-  restore: (edits: { target: string; value: string }[]) => boolean[],
+  restore: (edits: { target: string; value: string; expected?: string }[]) => boolean[],
 ): DraftEditsState {
   const [edits, setEdits] = useState<DraftEdit[]>([]);
-  const mounted = useRef(true);
-  useEffect(() => {
-    mounted.current = true;
-    return () => { mounted.current = false; };
-  }, []);
 
   const read = useCallback(async (isCurrent: () => boolean) => {
     const list = await fetchDraftEdits(pageId);
@@ -58,7 +51,7 @@ export function useDraftEdits(
   }, [read]);
 
   const undo = useCallback(async (edit: DraftEdit): Promise<boolean> => {
-    const [written] = restore([{ target: edit.target, value: edit.before }]);
+    const [written] = restore([{ target: edit.target, value: edit.before, expected: edit.after }]);
     if (!written || !userId) return false;
     // Shown as undone at once; the log follows (a failed write only leaves the row unmarked).
     setEdits((list) => list.map((e) => (e.id === edit.id ? { ...e, undoneAt: new Date().toISOString() } : e)));
@@ -66,10 +59,5 @@ export function useDraftEdits(
     return true;
   }, [restore, userId]);
 
-  const clear = useCallback(async () => {
-    await clearDraftEdits(pageId);
-    if (mounted.current) setEdits([]);
-  }, [pageId]);
-
-  return { edits, undo, clear };
+  return { edits, undo };
 }

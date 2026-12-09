@@ -6,14 +6,10 @@
   "path": "src/lib/editor/seo/draft-edits.ts",
   "purpose": "The editor's side of Claude's draft edits: read page_draft_edits (newest 60), shape and group rows per edit_draft call, mark an edit undone or clear the list, and decide per edit whether Undo is safe (the field must still hold Claude's text, from listDraftFields of the live page).",
   "confidence": "verified",
-  "reviewed_hash": "91e23b01fd4e",
+  "reviewed_hash": "b526dc531832",
   "symbols": {
-    "clearDraftEdits": {
-      "purpose": "Delete the page's log (the changes stay in the draft).",
-      "confidence": "verified"
-    },
     "draftEditState": {
-      "purpose": "undoable (field still equals Claude's after value), undone, or changed-since (edited again or gone).",
+      "purpose": "undoable (field still equals Claude's after value, even if marked undone), undone, or changed-since (edited again or gone).",
       "confidence": "verified"
     },
     "fetchDraftEdits": {
@@ -43,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/seo/draft-edits.ts" language="ts" blast_radius="medium" current_hash="91e23b01fd4e" review_status="verified">
+<file_context path="src/lib/editor/seo/draft-edits.ts" language="ts" blast_radius="medium" current_hash="b526dc531832" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -56,9 +52,8 @@
 - [fn] fetchDraftEdits (exported) — The page's logged edits, newest first (RLS: page editors). [verified]
 - [fn] groupDraftEdits (exported) — Group edits by batch (one edit_draft call), newest batch first. [verified]
 - [fn] markDraftEditUndone (exported) — Set undone_at/undone_by on one logged edit. [verified]
-- [fn] clearDraftEdits (exported) — Delete the page's log (the changes stay in the draft). [verified]
 - [fn] fieldsByTarget (exported) — The live page's editable draft fields keyed by target. [verified]
-- [fn] draftEditState (exported) — undoable (field still equals Claude's after value), undone, or changed-since (edited again or gone). [verified]
+- [fn] draftEditState (exported) — undoable (field still equals Claude's after value, even if marked undone), undone, or changed-since (edited again or gone). [verified]
 <!-- AUTO:END owns -->
 </owns>
 

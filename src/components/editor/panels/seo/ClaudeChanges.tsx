@@ -90,7 +90,7 @@ interface ClaudeChangesProps {
 export function ClaudeChanges({ page, restore }: ClaudeChangesProps) {
   const { t } = useTranslation("editor");
   const userId = useAuthStore((state) => state.user?.id);
-  const { edits, undo, clear } = useDraftEdits(page.id, userId, restore);
+  const { edits, undo } = useDraftEdits(page.id, userId, restore);
   const fields = useMemo(() => fieldsByTarget(page), [page]);
   const batches = useMemo(() => groupDraftEdits(edits), [edits]);
   if (batches.length === 0) return null;
@@ -101,17 +101,14 @@ export function ClaudeChanges({ page, restore }: ClaudeChangesProps) {
       () => { toast.error(t("This change could not be undone. Change the field by hand.")); },
     );
   };
-  const clearList = () => {
-    void clear().catch(() => { toast.error(t("The list could not be cleared. Try again.")); });
-  };
   const pending = edits.some((edit) => !edit.undoneAt);
 
   return (
     <>
       <PanelEyebrow>{t("Changed by Claude")}</PanelEyebrow>
       {pending ? (
-        <PanelCallout tone="info" lead={t("These changes are in the draft, not on the website yet")}>
-          <p>{t("Look them over, undo any you do not want, then press Publish. Run the visibility check after publishing: it measures the published website.")}</p>
+        <PanelCallout tone="info" lead={t("Claude's changes reach the website when you publish")}>
+          <p>{t("Look them over and undo any you do not want. If you have not published since they were made, press Publish. Run the visibility check after publishing: it measures the published website.")}</p>
         </PanelCallout>
       ) : null}
       {batches.map((batch) => (
@@ -148,9 +145,6 @@ export function ClaudeChanges({ page, restore }: ClaudeChangesProps) {
           </ul>
         </section>
       ))}
-      <Button type="button" size="sm" variant="ghost" onClick={clearList}>
-        {t("Clear this list")}
-      </Button>
     </>
   );
 }

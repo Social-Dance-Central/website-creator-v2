@@ -6,7 +6,7 @@
   "path": "src/store/editor-store.shared.ts",
   "purpose": "Cycle-breaker module: holds the editor-state TYPES (EditorState, EditorActions, EditorStore, PageUpdate, UpdatePage, TemporalStateShape, EditorStoreApi) and the C3c/C4 collab-slice types (CollabStatus, CollabState, CollabStoreApi) plus the pure predicates hasUnsyncedCollabChanges / isCollabPublishReady — shared by editor-store.ts (public entry) and editor-store.yjs.ts (the Y.Doc-backed factory). Neither imports the other, so there is no import cycle. EditorActions includes restoreDraftFields (Undo of a change by Claude through the @shared/draft-fields allow-list).",
   "confidence": "verified",
-  "reviewed_hash": "c5946af9b6fc",
+  "reviewed_hash": "c438830e2b7b",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/editor-store.shared.ts" language="ts" blast_radius="high" current_hash="c5946af9b6fc" review_status="verified">
+<file_context path="src/store/editor-store.shared.ts" language="ts" blast_radius="high" current_hash="c438830e2b7b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

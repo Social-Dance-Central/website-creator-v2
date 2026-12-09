@@ -207,11 +207,17 @@ export type DraftEditProblem =
   | "invalid-phone"
   | "invalid-url"
   | "duplicate-target"
+  | "changed-since"
   | "not-found";
 
 export interface DraftEditInput {
   target: string;
   value: string;
+  /**
+   * Restore only: the value the field must still hold (what Claude wrote). Checked against the
+   * live document right before the write, so an Undo never overwrites a co-editor's newer text.
+   */
+  expected?: string;
 }
 
 export type DraftEditResult =
@@ -331,6 +337,10 @@ export function applyDraftEdits(
       continue;
     }
     const before = str(yValueToJson(place.map.get(place.key)));
+    if (mode === "restore" && edit.expected !== undefined && before !== edit.expected) {
+      results.push({ target: edit.target, ok: false, problem: "changed-since" });
+      continue;
+    }
     writes.push({ ...place, value });
     results.push({ target: edit.target, ok: true, before, after: value, changed: before !== value });
   }
@@ -338,7 +348,9 @@ export function applyDraftEdits(
   if (changing.length > 0) {
     doc.transact(() => {
       for (const { map, key, value } of changing) {
-        if (value === "") map.delete(key);
+        // A section heading stays a string (code reads `label` as text); other empty values
+        // remove the field, as it was before Claude wrote it.
+        if (value === "" && key !== "label") map.delete(key);
         else map.set(key, value);
       }
     }, origin);

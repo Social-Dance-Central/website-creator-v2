@@ -6,7 +6,7 @@
   "path": "src/hooks/editor/use-draft-edits.ts",
   "purpose": "useDraftEdits: the page's log of Claude's draft edits for the visibility panel, read on mount, on window focus and every 15 s; undo writes the old value via the store's restoreDraftFields then marks the row undone; clear deletes the page's log.",
   "confidence": "verified",
-  "reviewed_hash": "3f66d597117f",
+  "reviewed_hash": "bf85e882eb80",
   "symbols": {
     "useDraftEdits": {
       "purpose": "Load/poll the log, and expose undo (restore + mark undone, optimistic) and clear.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-draft-edits.ts" language="ts" blast_radius="medium" current_hash="3f66d597117f" review_status="verified">
+<file_context path="src/hooks/editor/use-draft-edits.ts" language="ts" blast_radius="medium" current_hash="bf85e882eb80" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -34,7 +34,6 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/lib/editor/seo/draft-edits.ts::clearDraftEdits (calls, medium)
 - -> src/lib/editor/seo/draft-edits.ts::fetchDraftEdits (calls, medium)
 - -> src/lib/editor/seo/draft-edits.ts::markDraftEditUndone (calls, medium)
 - -> src/lib/editor/seo/draft-edits.ts (imports, medium)

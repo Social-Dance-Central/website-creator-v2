@@ -56,7 +56,12 @@ describe("draftEditState", () => {
     expect(draftEditState(edit({ target: "section:gone.label" }), fields).kind).toBe("changed-since");
   });
 
-  it("is undone once marked", () => {
-    expect(draftEditState(edit({ undoneAt: "2026-12-09T11:00:00Z" }), fields).kind).toBe("undone");
+  it("is undone once marked and the field no longer holds Claude's text", () => {
+    expect(draftEditState(edit({ undoneAt: "2026-12-09T11:00:00Z", after: "Something else" }), fields).kind).toBe("undone");
+  });
+
+  it("can be undone again when the editor's own Undo brought Claude's text back", () => {
+    const back = edit({ undoneAt: "2026-12-09T11:00:00Z" });
+    expect(draftEditState(back, fields).kind).toBe("undoable");
   });
 });
