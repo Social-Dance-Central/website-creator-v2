@@ -8,7 +8,9 @@ import { pageToYDoc, yDocToPage } from "../../shared/page-ydoc.js";
 import { DRAFT_PAGE_FIELDS } from "../../shared/draft-fields.js";
 import { ADMIN_ONLY_PAGE_FIELDS, guardAdminOnlyFields } from "../admin-only-fields.js";
 import {
+  createPageOperationSerializer,
   formatCollabRoomName,
+  makeOnLoadDocument,
   makeOnRequest,
   type AuthorizePageFn,
   type CollabContext,
@@ -17,6 +19,7 @@ import {
 } from "../collab-server.js";
 import {
   DRAFT_EDITS_PATH,
+  DraftDocBusyError,
   draftEditOrigin,
   makeDraftEditsHandler,
   parseDraftEditsBody,
@@ -106,10 +109,26 @@ describe("makeDraftEditsHandler", () => {
     expect(deps.project).toHaveBeenCalledOnce();
   });
 
-  it("does not persist when nothing changed", async () => {
+  it("does not persist when nothing changed, but still projects (a retry after a failed projection)", async () => {
     const deps = handlerDeps(liveDoc());
     const result = await makeDraftEditsHandler(deps)({ pageId: PAGE_ID, token: "t", edits: [{ target: "page.seo_description", value: "Old" }] });
+    expect(result).toMatchObject({ ok: true, saved: true });
+    expect(deps.persist).not.toHaveBeenCalled();
+    expect(deps.project).toHaveBeenCalledOnce();
+  });
+
+  it("neither persists nor projects when every edit was refused", async () => {
+    const deps = handlerDeps(liveDoc());
+    const result = await makeDraftEditsHandler(deps)({ pageId: PAGE_ID, token: "t", edits: [{ target: "page.app_mode", value: "true" }] });
     expect(result).toMatchObject({ ok: true, saved: false });
+    expect(deps.persist).not.toHaveBeenCalled();
+    expect(deps.project).not.toHaveBeenCalled();
+  });
+
+  it("answers 409 busy while the page's room is still loading", async () => {
+    const deps = { ...handlerDeps(liveDoc()), getDoc: vi.fn(async (): Promise<Y.Doc | null> => { throw new DraftDocBusyError(); }) };
+    const result = await makeDraftEditsHandler(deps)({ pageId: PAGE_ID, token: "t", edits: [{ target: "page.title", value: "x" }] });
+    expect(result).toEqual({ ok: false, httpStatus: 409, reason: "busy" });
     expect(deps.persist).not.toHaveBeenCalled();
   });
 
@@ -145,10 +164,10 @@ describe("POST /api/draft-edits route", () => {
     presence: { id: USER_ID, name: "Editor", color: "#f97316" },
   });
 
-  function request(body: string): IncomingMessage {
+  function request(body: string, pageId = PAGE_ID): IncomingMessage {
     return Object.assign(Readable.from([Buffer.from(body)]), {
       method: "POST",
-      url: `${DRAFT_EDITS_PATH}?pageId=${PAGE_ID}`,
+      url: `${DRAFT_EDITS_PATH}?pageId=${pageId}`,
       headers: { authorization: "Bearer t" },
       socket: { remoteAddress: "127.0.0.1" },
     }) as unknown as IncomingMessage;
@@ -163,7 +182,7 @@ describe("POST /api/draft-edits route", () => {
     return { res, out };
   }
 
-  function onRequest(doc: Y.Doc) {
+  function onRequest(doc: Y.Doc, loading = false) {
     const persist = vi.fn<PersistDocumentFn>(async () => {});
     const handler = makeOnRequest({
       authorizePage: authorize,
@@ -174,7 +193,11 @@ describe("POST /api/draft-edits route", () => {
       project: vi.fn<FlushProjectFn>(async () => ({ status: "written", version: 2 })),
       allowedOrigins: new Set(),
     });
-    const instance = { documents: new Map([[formatCollabRoomName(PAGE_ID, EPOCH), doc]]) } as unknown as Hocuspocus<CollabContext>;
+    const room = formatCollabRoomName(PAGE_ID, EPOCH);
+    const instance = {
+      documents: loading ? new Map() : new Map([[room, doc]]),
+      loadingDocuments: loading ? new Map([[room, Promise.resolve(doc)]]) : new Map(),
+    } as unknown as Hocuspocus<CollabContext>;
     return { handler, instance, persist };
   }
 
@@ -193,11 +216,58 @@ describe("POST /api/draft-edits route", () => {
     expect(persist).toHaveBeenCalledOnce();
   });
 
+  it("finds the live room for an upper-case page id", async () => {
+    const doc = liveDoc();
+    const { handler, instance } = onRequest(doc);
+    const { res, out } = response();
+    await expect(handler({
+      request: request(JSON.stringify({ edits: [{ target: "page.title", value: "Upper" }] }), PAGE_ID.toUpperCase()),
+      response: res,
+      instance,
+    })).rejects.toBeUndefined();
+    expect(out.status).toBe(200);
+    expect(yDocToPage(doc).title).toBe("Upper");
+  });
+
+  it("answers 409 busy, without persisting, while the room is loading", async () => {
+    const { handler, instance, persist } = onRequest(liveDoc(), true);
+    const { res, out } = response();
+    await expect(handler({
+      request: request(JSON.stringify({ edits: [{ target: "page.title", value: "New" }] })),
+      response: res,
+      instance,
+    })).rejects.toBeUndefined();
+    expect(out.status).toBe(409);
+    expect(JSON.parse(out.body ?? "")).toEqual({ ok: false, reason: "busy" });
+    expect(persist).not.toHaveBeenCalled();
+  });
+
   it("answers 400 for a malformed body", async () => {
     const { handler, instance } = onRequest(liveDoc());
     const { res, out } = response();
     await expect(handler({ request: request("{not json"), response: res, instance })).rejects.toBeUndefined();
     expect(out.status).toBe(400);
     expect(JSON.parse(out.body ?? "")).toEqual({ ok: false, reason: "bad-request" });
+  });
+});
+
+describe("room load vs a running draft edit", () => {
+  it("reads the durable binary only after the edit holding the page lock has persisted", async () => {
+    const serialize = createPageOperationSerializer();
+    let stored = Y.encodeStateAsUpdate(liveDoc());
+    const onLoadDocument = makeOnLoadDocument({ load: async () => stored, serialize });
+
+    let finishEdit!: () => void;
+    const editRunning = serialize(PAGE_ID, async () => {
+      await new Promise<void>((resolve) => { finishEdit = resolve; });
+      const edited = liveDoc();
+      edited.getMap("meta").set("title", "Edited by Claude");
+      stored = Y.encodeStateAsUpdate(edited);
+    });
+    const loading = onLoadDocument({ documentName: formatCollabRoomName(PAGE_ID, EPOCH), document: new Y.Doc() });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    finishEdit();
+    await editRunning;
+    expect(yDocToPage(await loading).title).toBe("Edited by Claude");
   });
 });

@@ -6,7 +6,7 @@
   "path": "server/collab/collab-server.ts",
   "purpose": "Construct the Hocuspocus server with version fencing, fail-closed auth (authenticated-only per-user/page connect throttling — no pre-auth IP-keyed connect limiter, reverted H2), bounded HTTP/socket traffic, durability recovery, readiness, and publish flush.",
   "confidence": "verified",
-  "reviewed_hash": "d5bd80ad8284",
+  "reviewed_hash": "6fcce6f6ddd2",
   "symbols": {
     "authenticatedPresence": {
       "purpose": "Derive a trusted awareness identity from a server-validated Supabase user, including a safe display name and deterministic palette color.",
@@ -103,7 +103,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/collab/collab-server.ts" language="ts" blast_radius="medium" current_hash="d5bd80ad8284" review_status="verified">
+<file_context path="server/collab/collab-server.ts" language="ts" blast_radius="medium" current_hash="6fcce6f6ddd2" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -146,6 +146,7 @@ This is a long-lived process holding SUPABASE_SERVICE_ROLE_KEY (bypasses RLS) an
 - [fn] makeFlushHandler (exported) — Build the C4b force-flush+project core: re-run the same onAuthenticate gate, resolve the live doc, persist it, then project synchronously; a non-written projection or any throw returns a non-2xx FlushResult so the caller aborts publish. [verified]
 - [fn] extractBearerToken (exported) — Parse the bearer token out of an Authorization header; returns "" when absent/malformed. [verified]
 - [fn] resolveLiveDoc — Resolve the authoritative Y.Doc for pageId: reuse the in-memory room if a client is connected, otherwise load the durable binary directly without opening a nested Hocuspocus connection. [verified]
+- [fn] resolveDraftDoc — The doc a draft edit writes to: the live room, else the durable binary. [docstring]
 - [fn] makeOnRequest (exported) — Build the onRequest hook serving /health/ready, /api/session, POST /api/flush and POST /api/draft-edits (Claude's draft edits, draft-edits.ts; flush budget) (+ OPTIONS preflight) on the same port as the websocket, with origin-reflecting CORS (never '*') and fail-closed on a non-allow-listed origin; every other path falls through to Hocuspocus's default handler. Two budgets per endpoint: a per-visitor pre-auth bucket (derivePreAuthClientKey; none for a shared-edge address) and a per-authenticated-user bucket after the token is validated. [verified]
 - [fn] sweepCollabKeepalive (exported) — One keepalive sweep: broadcast the no-op payload to every live room, never letting a room mid-teardown abort the rest of the sweep. [docstring]
 - [fn] createCollabServer (exported) — Construct (do not start) the Hocuspocus Server with default collaborators wired (service-role client, C3a load/persist, C4a project), sharing ONE onAuthenticate between the socket and the flush endpoint. [verified]
@@ -181,6 +182,7 @@ This is a long-lived process holding SUPABASE_SERVICE_ROLE_KEY (bypasses RLS) an
 - -> server/shared/deadline.ts (imports, medium)
 - -> server/shared/limiter-key.ts (imports, medium)
 - -> server/shared/logger.ts (imports, medium)
+- -> server/collab/draft-edits.ts::DraftDocBusyError (instantiates, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

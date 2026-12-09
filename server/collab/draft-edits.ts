@@ -35,6 +35,17 @@ export function draftEditOrigin(userId: string): { source: "draft-edit"; userId:
   return { source: "draft-edit", userId };
 }
 
+/**
+ * The page's room is still loading: the edit cannot go in yet without the room later
+ * storing an older state over it. Answered 409 `busy`; the caller retries in a moment.
+ */
+export class DraftDocBusyError extends Error {
+  constructor() {
+    super("collab room is loading");
+    this.name = "DraftDocBusyError";
+  }
+}
+
 /** A per-user budget decision (same shape as collab-server.ts RateLimitDecision; no import, no cycle). */
 export interface DraftEditsBudget {
   allowed: boolean;
@@ -103,9 +114,11 @@ export function makeDraftEditsHandler(deps: {
         const results = applyDraftEdits(doc, edits, draftEditOrigin(userId));
         const changed = results.some((r) => r.ok && r.changed);
         let saved = false;
-        if (changed) {
-          const update = Y.encodeStateAsUpdate(doc);
-          await deps.persist(pageId, update, authorityEpoch);
+        const update = Y.encodeStateAsUpdate(doc);
+        if (changed) await deps.persist(pageId, update, authorityEpoch);
+        // Project even when nothing changed: a retry after a failed projection (the values
+        // are already in the binary) must still bring the draft rows up to date.
+        if (results.some((r) => r.ok)) {
           const snapshot = new Y.Doc();
           Y.applyUpdate(snapshot, update);
           saved = await deps.project(pageId, snapshot);
@@ -123,6 +136,7 @@ export function makeDraftEditsHandler(deps: {
         return { ok: true, results, saved };
       });
     } catch (err) {
+      if (err instanceof DraftDocBusyError) return { ok: false, httpStatus: 409, reason: "busy" };
       log.error({ pageId, err }, "collab draft edits failed");
       return { ok: false, httpStatus: 500, reason: "draft-edit-failed" };
     }

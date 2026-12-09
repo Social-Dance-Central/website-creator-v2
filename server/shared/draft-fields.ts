@@ -96,13 +96,31 @@ const SECTION_FIELDS = {
   seo_description: { group: "titles", kind: "line", max: 160, what: "This sub-page's meta description in search results" },
 } as const satisfies Record<string, FieldSpec>;
 
-/** Text fields inside a section's content that hold words people read. */
+/**
+ * Text fields inside a section's content that hold words people read. Stored as plain
+ * text unless the section's editor writes HTML there (see {@link RICH_CONTENT_KEYS}).
+ */
 const CONTENT_TEXT_KEYS: Record<string, FieldSpec> = {
-  text: { group: "text", kind: "rich", max: 5000, what: "Section text" },
-  intro: { group: "text", kind: "rich", max: 2000, what: "Section introduction" },
-  caption: { group: "text", kind: "rich", max: 500, what: "Caption" },
+  text: { group: "text", kind: "line", max: 5000, what: "Section text" },
+  intro: { group: "text", kind: "line", max: 2000, what: "Section introduction" },
+  caption: { group: "text", kind: "line", max: 500, what: "Caption" },
   page_subtitle: { group: "text", kind: "line", max: 300, what: "Subtitle under the sub-page's title" },
 };
+
+/**
+ * `type:key` pairs whose section editor is a rich-text editor (AboutEditor, ImageSectionEditor),
+ * so the renderer expects HTML. Elsewhere (a survey intro, a store text, a video caption)
+ * `<p>` would show literally. A value that already holds HTML stays rich too.
+ */
+const RICH_CONTENT_KEYS = new Set(["about:text", "image:caption"]);
+
+const HTML_TAG = /<\/?(?:p|br|strong|em|b|i|u|ul|ol|li|a|h[1-6]|span|div)\b[^>]*>/i;
+
+/** The spec of a content text field: rich (HTML paragraphs) or plain, per section type and value. */
+function contentTextSpec(type: string, key: string, value: string, spec: FieldSpec): FieldSpec {
+  const rich = RICH_CONTENT_KEYS.has(`${type}:${key}`) || HTML_TAG.test(value);
+  return rich ? { ...spec, kind: "rich" } : spec;
+}
 
 const ALT_SPEC: FieldSpec = { group: "alt", kind: "line", max: 200, what: "Image alt text" };
 
@@ -153,11 +171,15 @@ export function listDraftFields(page: PageLike): DraftField[] {
       fields.push(field(`${prefix}.seo_description`, SECTION_FIELDS.seo_description, content?.seo_description, section));
     }
     if (!content) continue;
+    // An image section with a picture but no alt text yet: offer its alt field anyway.
+    if (type === "image" && str(content.image) && !Object.hasOwn(content, "altText")) {
+      fields.push(field(`${prefix}.content.altText`, ALT_SPEC, "", section));
+    }
     for (const [key, value] of Object.entries(content)) {
       if (!SAFE_ID.test(key)) continue;
       const textSpec = Object.hasOwn(CONTENT_TEXT_KEYS, key) ? CONTENT_TEXT_KEYS[key] : undefined;
       if (textSpec && typeof value === "string") {
-        fields.push(field(`${prefix}.content.${key}`, textSpec, value, section));
+        fields.push(field(`${prefix}.content.${key}`, contentTextSpec(type, key, value, textSpec), value, section));
       } else if (isAltKey(key) && typeof value === "string") {
         fields.push(field(`${prefix}.content.${key}`, ALT_SPEC, value, section));
       } else if (Array.isArray(value)) {
@@ -181,6 +203,7 @@ export type DraftEditProblem =
   | "invalid-email"
   | "invalid-phone"
   | "invalid-url"
+  | "duplicate-target"
   | "not-found";
 
 export interface DraftEditInput {
@@ -197,8 +220,13 @@ export function checkDraftValue(
   spec: Pick<DraftField, "kind" | "max">,
   input: string,
 ): { value: string } | { problem: DraftEditProblem; max?: number } {
-  // Tags never reach a field: drop angle brackets after stripping tags.
-  const text = input.replace(/<[^>]*>/g, " ").replace(/[<>]/g, "");
+  // Tags never reach a field: drop angle brackets after stripping tags. Control
+  // characters (NUL…) go too: Postgres text refuses NUL, so the draft rows would go stale.
+  const text = input
+    // eslint-disable-next-line no-control-regex
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/[<>]/g, "");
   if (spec.kind === "rich") {
     const paragraphs = text
       .split(/\n\s*\n|\r\n\s*\r\n|\n/)
@@ -270,7 +298,14 @@ export function applyDraftEdits(
   const allowed = new Map(listDraftFields(yDocToPage(doc)).map((f) => [f.target, f]));
   const results: DraftEditResult[] = [];
   const writes: { map: Y.Map<unknown>; key: string; value: string }[] = [];
+  const seen = new Set<string>();
   for (const edit of edits.slice(0, MAX_DRAFT_EDITS)) {
+    // One change per field per batch, so Undo can put back the value from before it.
+    if (seen.has(edit.target)) {
+      results.push({ target: edit.target, ok: false, problem: "duplicate-target" });
+      continue;
+    }
+    seen.add(edit.target);
     const spec = allowed.get(edit.target);
     if (!spec) {
       results.push({ target: edit.target, ok: false, problem: "unknown-target" });

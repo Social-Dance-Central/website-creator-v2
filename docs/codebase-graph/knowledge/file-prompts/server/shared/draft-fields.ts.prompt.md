@@ -6,7 +6,7 @@
   "path": "server/shared/draft-fields.ts",
   "purpose": "The allow-list of fields Claude may change in a page's draft through the connector (edit_draft) and the one writer of those changes into the page's Y.Doc. Shared by the collab server (/api/draft-edits applies Claude's edits) and the editor (Undo writes an old value back). Four areas: titles/descriptions (incl. sub-page meta), search setup, business details + alt text, page text. Admin-only fields, links, images, code sections are never listed.",
   "confidence": "verified",
-  "reviewed_hash": "400b4ea4cb1d",
+  "reviewed_hash": "e8f592ad72bc",
   "symbols": {
     "applyDraftEdits": {
       "purpose": "Write edits in one transaction with the caller's origin and report before/after per edit; propose mode checks values, restore mode (editor Undo) writes the old value verbatim and deletes the key when it was empty. Unlisted targets are refused; no transaction when nothing changes.",
@@ -51,7 +51,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/draft-fields.ts" language="ts" blast_radius="medium" current_hash="400b4ea4cb1d" review_status="verified">
+<file_context path="server/shared/draft-fields.ts" language="ts" blast_radius="medium" current_hash="e8f592ad72bc" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -60,6 +60,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
+- [fn] contentTextSpec — The spec of a content text field: rich (HTML paragraphs) or plain, per section type and value. [docstring]
 - [fn] isAltKey — A content key that holds an image's alt text (alt, altText, *_alt). [verified]
 - [fn] str — A value as a string, "" for anything else. [verified]
 - [fn] isPageNode — A section that is its own sub-page route (navigation_mode page, or hidden + hidden_location page). [verified]

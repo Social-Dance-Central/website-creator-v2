@@ -34,6 +34,14 @@ function fixture(): Record<string, unknown> {
         content: { enhancedGalleryImages: [{ id: "img-1", url: "/media/a.webp" }, { url: "/media/no-id.webp" }] },
       },
       {
+        id: "s-survey", type: "survey", label: "Survey", show: true, sort_order: 5,
+        content: { intro: "Tell us" },
+      },
+      {
+        id: "s-image", type: "image", label: "Photo", show: true, sort_order: 6,
+        content: { image: "/media/photo.webp", caption: "" },
+      },
+      {
         id: "s-code", type: "html_block", label: "Embed", show: true, sort_order: 4,
         content: { text: "<script>x()</script>" },
       },
@@ -71,6 +79,17 @@ describe("listDraftFields", () => {
     expect(targets).not.toContain("section:s-about.seo_description");
   });
 
+  it("makes content text rich only where the section's editor writes HTML", () => {
+    const kind = (target: string) => fields.find((f) => f.target === target)?.kind;
+    expect(kind("section:s-about.content.text")).toBe("rich");
+    expect(kind("section:s-image.content.caption")).toBe("rich");
+    expect(kind("section:s-survey.content.intro")).toBe("line");
+  });
+
+  it("offers alt text for an image section that has a picture but no alt yet", () => {
+    expect(targets).toContain("section:s-image.content.altText");
+  });
+
   it("lists alt text for gallery images that have an id", () => {
     expect(targets).toContain("section:s-gallery.content.enhancedGalleryImages.img-1.altText");
     expect(targets.filter((t) => t.includes("enhancedGalleryImages"))).toHaveLength(1);
@@ -95,6 +114,10 @@ describe("checkDraftValue", () => {
     expect(checkDraftValue({ kind: "email", max: 50 }, "not an email")).toEqual({ problem: "invalid-email" });
     expect(checkDraftValue({ kind: "phone", max: 50 }, "call us")).toEqual({ problem: "invalid-phone" });
     expect(checkDraftValue({ kind: "url", max: 50 }, "mailto:a@b.c")).toEqual({ problem: "invalid-url" });
+  });
+
+  it("drops control characters such as NUL", () => {
+    expect(checkDraftValue({ kind: "line", max: 50 }, "Sal\u0000sa\u0007")).toEqual({ value: "Salsa" });
   });
 
   it("makes a website absolute", () => {
@@ -170,5 +193,23 @@ describe("applyDraftEdits", () => {
     const doc = pageToYDoc(fixture());
     const edits = Array.from({ length: MAX_DRAFT_EDITS + 5 }, () => ({ target: "page.tagline", value: "x" }));
     expect(applyDraftEdits(doc, edits, ORIGIN)).toHaveLength(MAX_DRAFT_EDITS);
+  });
+
+  it("refuses a second edit of the same field in one batch, so Undo has one value to put back", () => {
+    const doc = pageToYDoc(fixture());
+    const results = applyDraftEdits(doc, [
+      { target: "page.seo_description", value: "First" },
+      { target: "page.seo_description", value: "Second" },
+    ], ORIGIN);
+    expect(results[0]).toMatchObject({ ok: true, before: "Old description", after: "First" });
+    expect(results[1]).toEqual({ target: "page.seo_description", ok: false, problem: "duplicate-target" });
+    expect(yDocToPage(doc).seo_description).toBe("First");
+  });
+
+  it("writes a survey intro as plain text, not <p> markup", () => {
+    const doc = pageToYDoc(fixture());
+    applyDraftEdits(doc, [{ target: "section:s-survey.content.intro", value: "Line one\nLine two" }], ORIGIN);
+    const survey = (yDocToPage(doc).sections as { id: string; content: Record<string, unknown> }[]).find((x) => x.id === "s-survey");
+    expect(survey?.content.intro).toBe("Line one Line two");
   });
 });

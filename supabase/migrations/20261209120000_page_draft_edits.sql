@@ -21,8 +21,8 @@ CREATE TABLE public.page_draft_edits (
   -- One edit_draft call: the editor groups its edits under one heading.
   batch_id uuid NOT NULL,
   target text NOT NULL CHECK (char_length(target) BETWEEN 1 AND 300),
-  before_value text NOT NULL CHECK (char_length(before_value) <= 20000),
-  after_value text NOT NULL CHECK (char_length(after_value) <= 20000),
+  before_value text NOT NULL CHECK (char_length(before_value) <= 200000),
+  after_value text NOT NULL CHECK (char_length(after_value) <= 200000),
   reason text CHECK (reason IS NULL OR char_length(reason) <= 500),
   edited_by uuid REFERENCES auth.users(id) ON DELETE SET NULL,
   edited_at timestamptz NOT NULL DEFAULT now(),

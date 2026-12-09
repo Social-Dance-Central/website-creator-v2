@@ -45,6 +45,7 @@ import {
   DRAFT_EDITS_MAX_BODY_BYTES,
   DRAFT_EDITS_PATH,
   makeDraftEditsHandler,
+  DraftDocBusyError,
   parseDraftEditsBody,
   readBody,
 } from "./draft-edits.js";
@@ -957,8 +958,18 @@ export function makeOnTokenSync(
 export function makeOnLoadDocument(deps: {
   load: LoadDocumentFn;
   operationTimeoutMs?: number;
+  /**
+   * The per-page serializer. The durable read waits for a running draft edit
+   * (server/collab/draft-edits.ts) to persist, so a room that opens meanwhile starts
+   * from the edited binary instead of storing an older one over it.
+   */
+  serialize?: SerializePageOperation;
 }) {
-  const { load, operationTimeoutMs = DEFAULT_OPERATION_TIMEOUT_MS } = deps;
+  const {
+    load,
+    operationTimeoutMs = DEFAULT_OPERATION_TIMEOUT_MS,
+    serialize = async (_pageId, operation) => operation(),
+  } = deps;
   return async function onLoadDocument(payload: {
     documentName: string;
     document: Y.Doc;
@@ -968,11 +979,11 @@ export function makeOnLoadDocument(deps: {
     if (!room) throw new UnauthorizedError();
     let bytes: Uint8Array;
     try {
-      bytes = await withServerDeadline(
+      bytes = await serialize(room.pageId, () => withServerDeadline(
         (signal) => load(room.pageId, signal),
         operationTimeoutMs,
         "document load",
-      );
+      ));
     } catch (err) {
       // A real hydrate/activate failure = the page WON'T OPEN. Rare + terminal + currently
       // invisible; surface it (deduped per page). UnauthorizedError (bad room/epoch) never
@@ -1340,6 +1351,26 @@ async function resolveLiveDoc(
 }
 
 /**
+ * The doc a draft edit writes to: the live room, else the durable binary. A room that is
+ * still loading is "busy" (the caller retries): its load may have read the binary before
+ * this edit, and the room would later store that older state over the edit. Called under
+ * the page serializer, which `onLoadDocument` also takes for its read, so no new load can
+ * start reading until the edit is persisted.
+ */
+async function resolveDraftDoc(
+  instance: Hocuspocus<CollabContext>,
+  pageId: string,
+  authorityEpoch: number,
+  load: LoadDocumentFn,
+  signal?: AbortSignal,
+): Promise<Y.Doc | null> {
+  if (instance.loadingDocuments.has(formatCollabRoomName(pageId, authorityEpoch))) {
+    throw new DraftDocBusyError();
+  }
+  return resolveLiveDoc(instance, pageId, authorityEpoch, load, signal);
+}
+
+/**
  * Build the Hocuspocus `onRequest` hook that serves the authenticated session
  * bootstrap and `POST /api/flush` publish barrier on the websocket port. Other paths
  * (including the default liveness `/`) falls through to Hocuspocus's built-in
@@ -1567,7 +1598,7 @@ export function makeOnRequest(deps: {
           "draft edit authority lookup",
         ),
         getDoc: (id, epoch) => withServerDeadline(
-          (signal) => resolveLiveDoc(instance, id, epoch, load, signal),
+          (signal) => resolveDraftDoc(instance, id, epoch, load, signal),
           operationTimeoutMs,
           "draft edit document resolution",
         ),
@@ -1584,7 +1615,8 @@ export function makeOnRequest(deps: {
         serialize,
         limitUser,
       });
-      const result = await applyEdits({ pageId, token, edits });
+      // Room names use the lowercase id the editor sends; "ABC…" would miss the live room.
+      const result = await applyEdits({ pageId: pageId.toLowerCase(), token, edits });
       return result.ok
         ? respond(200, { ok: true, results: result.results, saved: result.saved })
         : respond(result.httpStatus, { ok: false, reason: result.reason }, result.retryAfterSeconds);
@@ -1845,7 +1877,7 @@ export function createCollabServer(options: CreateCollabServerOptions): Server<C
       activeReauthorization.disconnected(payload);
       return Promise.resolve();
     },
-    onLoadDocument: makeOnLoadDocument({ load, operationTimeoutMs }),
+    onLoadDocument: makeOnLoadDocument({ load, operationTimeoutMs, serialize }),
     // Non-admins can't change app mode / plugin switches (admin-only-fields.ts).
     afterLoadDocument: ({ document }) => {
       guardAdminOnlyFields(document);
