@@ -44,9 +44,11 @@
 - <- src/components/editor/panels/SEOPanel.tsx::SEOPanel (calls, medium)
 - <- src/lib/editor/seo/site-facts.ts::collectSiteFacts (calls, medium)
 - <- src/lib/public/route-head.ts::buildRouteHead (calls, medium)
+- <- src/lib/public/schema-org.ts::buildSchemaOrgSchemas (calls, medium)
 - <- src/components/editor/panels/SEOPanel.tsx (imports, medium)
 - <- src/lib/editor/seo/site-facts.ts (imports, medium)
 - <- src/lib/public/route-head.ts (imports, medium)
+- <- src/lib/public/schema-org.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

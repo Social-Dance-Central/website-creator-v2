@@ -41,6 +41,7 @@
 - <- server/web/mcp/search-setup.ts::clean (calls, medium)
 - <- server/web/mcp/search-setup.ts::readSetupFacts (calls, medium)
 - <- server/web/mcp/tools.ts::registerConnectorTools (calls, medium)
+- <- server/worker/templates/scaffold.ts::plainField (calls, medium)
 - <- src/components/editor/section-editors/PageMenuEditor.tsx::PageMenuEditor (calls, medium)
 - <- src/components/public/FloatingCTA.tsx::FloatingCTA (calls, medium)
 - <- src/components/public/FooterSection.tsx::FooterSection (calls, medium)
@@ -61,6 +62,7 @@
 - <- server/shared/app-identity.ts (imports, medium)
 - <- server/web/mcp/search-setup.ts (imports, medium)
 - <- server/web/mcp/tools.ts (imports, medium)
+- <- server/worker/templates/scaffold.ts (imports, medium)
 - <- src/lib/public/decode-entities.ts (imports, medium)
 - <- src/lib/public/rich-text.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->

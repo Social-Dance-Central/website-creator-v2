@@ -28,6 +28,28 @@ describe("buildSchemaOrgSchemas", () => {
     });
   });
 
+  it("emits a hand-typed business website as an absolute https URL", () => {
+    const schemas = buildSchemaOrgSchemas({
+      page: basePage({
+        business_name: "Acme Dance",
+        business_website: "www.acme.test",
+        business_type: "dance_event",
+        start_date: "2027-03-01",
+      }),
+      origin: "https://example.com",
+    });
+    expect(schemas.find((s) => s["@type"] === "Organization")?.url).toBe("https://www.acme.test");
+    expect(schemas.find((s) => s["@type"] === "DanceEvent")?.url).toBe("https://www.acme.test");
+  });
+
+  it("falls back to the origin when the business website is unusable", () => {
+    const schemas = buildSchemaOrgSchemas({
+      page: basePage({ business_name: "Acme Dance", business_website: "/contact" }),
+      origin: "https://example.com",
+    });
+    expect(schemas.find((s) => s["@type"] === "Organization")?.url).toBe("https://example.com");
+  });
+
   it("omits the Organization schema when there is no business name", () => {
     const schemas = buildSchemaOrgSchemas({ page: basePage(), origin: "https://example.com" });
     expect(schemas.some((s) => s["@type"] === "Organization")).toBe(false);
