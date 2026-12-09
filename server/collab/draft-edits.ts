@@ -26,6 +26,7 @@ import {
   applyDraftEdits,
   listDraftFields,
   MAX_DRAFT_EDITS,
+  MAX_DRAFT_EDITS_BODY_BYTES,
   type DraftEditInput,
   type DraftEditResult,
   type DraftField,
@@ -38,7 +39,7 @@ export const DRAFT_EDITS_PATH = "/api/draft-edits";
 export const DRAFT_FIELDS_PATH = "/api/draft-fields";
 
 /** Largest accepted request body. 40 edits of a few thousand characters fit well within it. */
-export const DRAFT_EDITS_MAX_BODY_BYTES = 128 * 1024;
+export const DRAFT_EDITS_MAX_BODY_BYTES = MAX_DRAFT_EDITS_BODY_BYTES;
 
 /** The transaction origin of a draft edit: who asked, for logs and the admin-field guard. */
 export function draftEditOrigin(userId: string): { source: "draft-edit"; userId: string } {

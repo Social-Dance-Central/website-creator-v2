@@ -149,6 +149,9 @@ function field(target: string, spec: FieldSpec, value: unknown, section?: DraftF
   return { target, group: spec.group, kind: spec.kind, max: spec.max, what: spec.what, value: str(value), ...(section ? { section } : {}) };
 }
 
+/** Largest draft-edit request body, shared by the connector and the collaboration server. */
+export const MAX_DRAFT_EDITS_BODY_BYTES = 128 * 1024;
+
 /** Every field Claude may change on this page, with its current value. */
 export function listDraftFields(page: PageLike): DraftField[] {
   const fields: DraftField[] = [];

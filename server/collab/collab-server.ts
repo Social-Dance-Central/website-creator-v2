@@ -190,6 +190,13 @@ export interface CollabRateLimiter {
 export interface CollabRateLimiters {
   session: CollabRateLimiter;
   flush: CollabRateLimiter;
+  /**
+   * Claude's draft reads/edits (server/collab/draft-edits.ts). They come from the web
+   * server's connector, so many people share one address: a roomy pre-auth bucket per
+   * address, and the real budget per user after the token is checked.
+   */
+  draft: CollabRateLimiter;
+  draftPreAuth: CollabRateLimiter;
   socketConnections: CollabRateLimiter;
   socketMessages: CollabRateLimiter;
 }
@@ -244,6 +251,8 @@ export function createCollabRateLimiters(): CollabRateLimiters {
   return {
     session: createFixedWindowRateLimiter({ max: 60 }),
     flush: createFixedWindowRateLimiter({ max: 12 }),
+    draft: createFixedWindowRateLimiter({ max: 30 }),
+    draftPreAuth: createFixedWindowRateLimiter({ max: 600 }),
     socketConnections: createFixedWindowRateLimiter({ max: 30 }),
     socketMessages: createFixedWindowRateLimiter({ max: 1_200 }),
   };
@@ -1396,7 +1405,7 @@ export function makeOnRequest(deps: {
   serialize?: SerializePageOperation;
   readiness?: ReadinessFn;
   operationTimeoutMs?: number;
-  rateLimiters?: Pick<CollabRateLimiters, "session" | "flush">;
+  rateLimiters?: Pick<CollabRateLimiters, "session" | "flush"> & Partial<Pick<CollabRateLimiters, "draft" | "draftPreAuth">>;
   trustRailwayProxy?: boolean;
   /**
    * The Cloudflare origin secret. When set and a request carries it, Cloudflare's
@@ -1421,6 +1430,8 @@ export function makeOnRequest(deps: {
     cloudflareOriginSecret,
     allowedOrigins,
   } = deps;
+  const draftLimiter = rateLimiters.draft ?? createFixedWindowRateLimiter({ max: 30 });
+  const draftPreAuthLimiter = rateLimiters.draftPreAuth ?? createFixedWindowRateLimiter({ max: 600 });
   return async function onRequest(payload: {
     request: IncomingMessage;
     response: ServerResponse;
@@ -1481,7 +1492,9 @@ export function makeOnRequest(deps: {
       return;
     }
 
-    const limiter = isSession ? rateLimiters.session : rateLimiters.flush;
+    const isDraft = isDraftEdits || isDraftFields;
+    const limiter = isSession ? rateLimiters.session : isDraft ? draftLimiter : rateLimiters.flush;
+    const preAuthLimiter = isDraft ? draftPreAuthLimiter : limiter;
     const rejectRateLimited = (retryAfterSeconds: number): Promise<void> => {
       const responseHeaders: Record<string, string> = {
         "Content-Type": "application/json",
@@ -1507,7 +1520,7 @@ export function makeOnRequest(deps: {
       cloudflareOriginSecret,
     });
     if (preAuthKey !== null) {
-      const visitorLimit = limiter.consume(`ip:${preAuthKey}`);
+      const visitorLimit = preAuthLimiter.consume(`ip:${preAuthKey}`);
       if (!visitorLimit.allowed) return rejectRateLimited(visitorLimit.retryAfterSeconds);
     }
     const limitUser = (userId: string): RateLimitDecision => limiter.consume(`user:${userId}`);

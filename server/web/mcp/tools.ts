@@ -38,9 +38,10 @@ import { hostOf, siteKeyOf, visibilityReportSchema, type VisibilityReport } from
 import { searchSetupProposalSchema, type SearchSetupProposal } from "../../shared/search-setup.js";
 import { normalizeSiteBaseUrl } from "../../shared/site-base-url.js";
 import { buildSearchSetupBrief, checkProposal, readSetupFacts } from "./search-setup.js";
-import { MAX_DRAFT_EDITS } from "../../shared/draft-fields.js";
+import { MAX_DRAFT_EDITS, MAX_DRAFT_EDITS_BODY_BYTES, type DraftEditResult } from "../../shared/draft-fields.js";
 import {
   brandedPhrases,
+  nameAfterEdits,
   draftBrief,
   logDraftEdits,
   problemText,
@@ -199,7 +200,7 @@ const UNPUBLISHED_NOTE =
 const DRAFT_UNREACHABLE: Record<Exclude<CollabCall<unknown>, { ok: true }>["reason"], string> = {
   "not-configured": "Editing the draft is not switched on for this editor, so nothing was changed. Use submit_search_setup or the visibility check's proposed changes instead.",
   "not-editable": "This account cannot edit that website, so nothing was changed.",
-  busy: "The website's draft is busy just now (it is being published or was just reset, or there were many edits in the last minute). Nothing was changed. Try again in a minute.",
+  busy: "The website's draft is busy just now (it is opening, being published or was just reset, or there were many edits in the last minute). Nothing was changed. Try again in a minute.",
   unavailable: UNAVAILABLE,
 };
 
@@ -356,17 +357,51 @@ async function editDraft(
   edits: DraftEditArg[],
   summary: string,
 ): Promise<ToolResult> {
-  if (edits.some((edit) => edit.target === "page.focus_keyword" || edit.target === "page.seo_keywords")) {
+  const sending = edits.map(({ target, value }) => ({ target, value }));
+  const bytes = Buffer.byteLength(JSON.stringify({ edits: sending }));
+  if (bytes > MAX_DRAFT_EDITS_BODY_BYTES) {
+    return fail(`No change was made. These edits are too large for one call (${String(Math.ceil(bytes / 1024))} KB, at most ${String(MAX_DRAFT_EDITS_BODY_BYTES / 1024)} KB). Split them into smaller edit_draft calls.`);
+  }
+  const touchesName = edits.some((edit) => edit.target === "page.title");
+  if (touchesName || edits.some((edit) => edit.target === "page.focus_keyword" || edit.target === "page.seo_keywords")) {
     const facts = await readSetupFacts(client, pageId, timeout);
     if (!facts.ok) return fail(facts.unavailable ? UNAVAILABLE : NO_SUCH_PAGE);
-    const named = brandedPhrases(edits, facts.facts.name);
+    const name = nameAfterEdits(edits, facts.facts);
+    // The phrases as they will be after this batch: the new ones, else the ones already set.
+    const phrases = [
+      edits.find((edit) => edit.target === "page.focus_keyword") ?? { target: "page.focus_keyword", value: facts.facts.focusKeyword },
+      edits.find((edit) => edit.target === "page.seo_keywords") ?? { target: "page.seo_keywords", value: facts.facts.keywords.join(", ") },
+    ];
+    const named = brandedPhrases(phrases, name);
     if (named.length > 0) {
-      return fail(`No change was made. These search phrases contain the business name (${JSON.stringify(facts.facts.name)}), and the visibility check never searches such a phrase as a keyword: ${named.map((phrase) => JSON.stringify(phrase)).join(", ")}. Rewrite them without the name and call edit_draft again.`);
+      return fail(`No change was made. These search phrases contain the business name (${JSON.stringify(name)}), and the visibility check never searches such a phrase as a keyword: ${named.map((phrase) => JSON.stringify(phrase)).join(", ")}. Rewrite them without the name (send page.focus_keyword / page.seo_keywords in the same call) and call edit_draft again.`);
     }
   }
-  const sent = await sendDraftEdits(draft.collab, pageId, draft.token, edits.map(({ target, value }) => ({ target, value })));
-  if (!sent.ok) return fail(DRAFT_UNREACHABLE[sent.reason]);
-  const { results } = sent.value;
+  // The values before, so a change that lands after a timeout can still be listed with Undo.
+  const before = await readDraftFields(draft.collab, pageId, draft.token);
+  if (!before.ok) return fail(DRAFT_UNREACHABLE[before.reason]);
+  const sent = await sendDraftEdits(draft.collab, pageId, draft.token, sending);
+  let results: DraftEditResult[];
+  let saved = true;
+  let unconfirmed = false;
+  if (sent.ok) {
+    ({ results, saved } = sent.value);
+  } else if (sent.reason === "unavailable") {
+    // No answer in time: the edit may still have gone in. Compare the draft with before.
+    const after = await readDraftFields(draft.collab, pageId, draft.token);
+    if (!after.ok) return fail(`${UNAVAILABLE} Some changes may have reached the draft: call get_draft to see it before trying again.`);
+    const now = new Map(after.value.map((field) => [field.target, field.value]));
+    results = before.value.flatMap((field) => {
+      const current = now.get(field.target);
+      return current !== undefined && current !== field.value && sending.some((edit) => edit.target === field.target)
+        ? [{ target: field.target, ok: true as const, before: field.value, after: current, changed: true }]
+        : [];
+    });
+    if (results.length === 0) return fail(UNAVAILABLE);
+    unconfirmed = true;
+  } else {
+    return fail(DRAFT_UNREACHABLE[sent.reason]);
+  }
   const applied = results.flatMap((r) => (r.ok && r.changed ? [{ target: r.target, before: r.before, after: r.after }] : []));
   const unchanged = results.filter((r) => r.ok && !r.changed).map((r) => r.target);
   const refused = results.flatMap((r) => (r.ok ? [] : [`- \`${r.target}\`: ${problemText(r.problem, r.max)}`]));
@@ -377,6 +412,9 @@ async function editDraft(
     return plain ? JSON.stringify(plain.length > 120 ? `${plain.slice(0, 117)}...` : plain) : "(empty)";
   };
   const lines: string[] = [];
+  if (unconfirmed) {
+    lines.push("The editor did not confirm in time, but the draft now shows these changes. Any other change you sent was not made: call get_draft before sending it again.");
+  }
   if (applied.length === 0 && refused.length > 0) lines.push("No change was made.");
   if (applied.length > 0) {
     lines.push(`Changed ${String(applied.length)} field(s) in the draft:`);
@@ -384,6 +422,9 @@ async function editDraft(
   }
   if (unchanged.length > 0) lines.push(`Already as asked (left alone): ${unchanged.map((t) => `\`${t}\``).join(", ")}.`);
   if (refused.length > 0) lines.push("Refused:", ...refused, "Fix those values (get_draft lists the fields and limits) and call edit_draft again for them only.");
+  if (!saved && results.some((r) => r.ok)) {
+    lines.push("The changes are in the live draft, but its saved copy could not be updated yet. Call edit_draft again with the same values in a minute to finish saving (nothing is changed twice).");
+  }
   if (applied.length > 0) {
     lines.push(
       "",

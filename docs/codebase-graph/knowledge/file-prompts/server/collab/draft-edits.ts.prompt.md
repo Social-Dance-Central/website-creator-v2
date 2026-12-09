@@ -6,7 +6,7 @@
   "path": "server/collab/draft-edits.ts",
   "purpose": "POST /api/draft-edits and POST /api/draft-fields: Claude's draft edits applied to (and the editable fields read from) the page's live collaboration document as one more co-editor, with the person's own token (same gate and budget as /api/flush). Under the page serializer the edit path resolves the room generation and live/durable doc, applies applyDraftEdits with a draft-edit origin (the admin-only guard still reverts admin fields), then persists and projects so the draft rows show the change. Never publishes.",
   "confidence": "verified",
-  "reviewed_hash": "fe8a4310d770",
+  "reviewed_hash": "9a33dd62aa22",
   "symbols": {
     "draftEditOrigin": {
       "purpose": "The transaction origin of a draft edit ({source: draft-edit, userId}); not a server or admin origin, so the admin-only field guard applies.",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/collab/draft-edits.ts" language="ts" blast_radius="medium" current_hash="fe8a4310d770" review_status="verified">
+<file_context path="server/collab/draft-edits.ts" language="ts" blast_radius="medium" current_hash="9a33dd62aa22" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

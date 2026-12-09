@@ -703,6 +703,8 @@ describe("editing the draft", () => {
   /** What the fake collaboration server received, and what it answers next. */
   let received: { path: string; authorization: string | undefined; body: string }[];
   let answer: { status: number; body: unknown };
+  /** What /api/draft-fields answers, one per call (the last one repeats). */
+  let fieldAnswers: unknown[];
   let collab: Server;
 
   beforeAll(async () => {
@@ -712,6 +714,12 @@ describe("editing the draft", () => {
       req.on("data", (chunk: Buffer) => { body += chunk.toString(); });
       req.on("end", () => {
         received.push({ path: req.url ?? "", authorization: req.headers.authorization, body });
+        if (req.url?.startsWith("/api/draft-fields")) {
+          const next = fieldAnswers.length > 1 ? fieldAnswers.shift() : fieldAnswers[0];
+          res.writeHead(200, { "Content-Type": "application/json" });
+          res.end(JSON.stringify(next));
+          return;
+        }
         res.writeHead(answer.status, { "Content-Type": "application/json" });
         res.end(JSON.stringify(answer.body));
       });
@@ -726,6 +734,7 @@ describe("editing the draft", () => {
   beforeEach(() => {
     received = [];
     answer = { status: 200, body: { ok: true, fields } };
+    fieldAnswers = [{ ok: true, fields }];
   });
 
   it("reads the fields from the live draft with the person's own token", async () => {
@@ -762,13 +771,14 @@ describe("editing the draft", () => {
       ],
     });
     expect(isError).toBe(false);
-    expect(JSON.parse(received[0]?.body ?? "")).toEqual({
+    expect(received[0]?.path).toBe(`/api/draft-fields?pageId=${PAGE_ID}`);
+    expect(JSON.parse(received[1]?.body ?? "")).toEqual({
       edits: [
         { target: "page.seo_description", value: "Clases de salsa en Valencia." },
         { target: "section:s1.description", value: "x".repeat(2001) },
       ],
     });
-    expect(received[0]?.path).toBe(`/api/draft-edits?pageId=${PAGE_ID}`);
+    expect(received[1]?.path).toBe(`/api/draft-edits?pageId=${PAGE_ID}`);
     expect(user.rpc).toHaveBeenCalledWith("log_page_draft_edits", expect.objectContaining({
       p_page_id: PAGE_ID,
       p_reason: "Descripciones más claras",
@@ -809,6 +819,63 @@ describe("editing the draft", () => {
     expect(isError).toBe(true);
     expect(text).toContain(message);
     expect(user.rpc).not.toHaveBeenCalledWith("log_page_draft_edits", expect.anything());
+  });
+
+  it("lists, with Undo, a change that reached the draft although the answer timed out", async () => {
+    answer = { status: 502, body: { ok: false } };
+    const changed = fields.map((field) => (field.target === "page.seo_description" ? { ...field, value: "Nueva" } : field));
+    fieldAnswers = [{ ok: true, fields }, { ok: true, fields: changed }];
+    rpcAnswer({ data: 1, error: null });
+    const { text, isError } = await call("edit_draft", {
+      page_id: PAGE_ID, summary: "x", edits: [{ target: "page.seo_description", value: "Nueva" }],
+    });
+    expect(isError).toBe(false);
+    expect(text).toContain("did not confirm in time");
+    expect(user.rpc).toHaveBeenCalledWith("log_page_draft_edits", expect.objectContaining({
+      p_edits: [{ target: "page.seo_description", before: "Old", after: "Nueva" }],
+    }));
+  });
+
+  it("asks to split a batch larger than the collaboration server takes, before sending", async () => {
+    const edits = Array.from({ length: 10 }, (_, i) => ({ target: `section:s${String(i)}.content.text`, value: "x".repeat(19_000) }));
+    const { text, isError } = await call("edit_draft", { page_id: PAGE_ID, summary: "x", edits });
+    expect(isError).toBe(true);
+    expect(text).toContain("Split them into smaller edit_draft calls");
+    expect(received).toEqual([]);
+  });
+
+  it("checks search phrases against the headline the same batch sets", async () => {
+    queue({
+      pages_v2: [{ data: { id: PAGE_ID, slug: "estudio-ritmo", default_locale: "es", title: "Old name", tagline: "", location_text: null }, error: null }],
+      page_settings: [{ data: { canonical_url: SITE }, error: null }],
+      sections: [{ data: [], error: null }],
+    });
+    const { text, isError } = await call("edit_draft", {
+      page_id: PAGE_ID,
+      summary: "x",
+      edits: [{ target: "page.title", value: "Salsa Norte" }, { target: "page.focus_keyword", value: "salsa norte valencia" }],
+    });
+    expect(isError).toBe(true);
+    expect(text).toContain('contain the business name ("Salsa Norte")');
+    expect(received).toEqual([]);
+  });
+
+  it("says when the edits are in the live draft but its saved copy is not updated yet", async () => {
+    answer = {
+      status: 200,
+      body: { ok: true, saved: false, results: [{ target: "page.seo_description", ok: true, before: "Old", after: "New", changed: true }] },
+    };
+    rpcAnswer({ data: 1, error: null });
+    const { text } = await call("edit_draft", { page_id: PAGE_ID, summary: "x", edits: [{ target: "page.seo_description", value: "New" }] });
+    expect(text).toContain("saved copy could not be updated yet");
+  });
+
+  it("shows a long current value whole, since an edit replaces the whole field", async () => {
+    const long = `${"a".repeat(700)} END`;
+    fieldAnswers = [{ ok: true, fields: [{ ...fields[0], value: long }] }];
+    queue({ pages_v2: [{ data: pageRow, error: null }] });
+    const { text } = await call("get_draft", { page: PAGE_ID });
+    expect(text).toContain("END");
   });
 
   it("says editing is off when no collaboration server is configured", async () => {

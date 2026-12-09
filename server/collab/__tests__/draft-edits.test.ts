@@ -8,6 +8,7 @@ import { pageToYDoc, yDocToPage } from "../../shared/page-ydoc.js";
 import { DRAFT_PAGE_FIELDS } from "../../shared/draft-fields.js";
 import { ADMIN_ONLY_PAGE_FIELDS, guardAdminOnlyFields } from "../admin-only-fields.js";
 import {
+  createFixedWindowRateLimiter,
   createPageOperationSerializer,
   formatCollabRoomName,
   makeOnLoadDocument,
@@ -213,9 +214,10 @@ describe("POST /api/draft-edits route", () => {
     return { res, out };
   }
 
-  function onRequest(doc: Y.Doc, loading = false) {
+  function onRequest(doc: Y.Doc, loading = false, rateLimiters?: Parameters<typeof makeOnRequest>[0]["rateLimiters"]) {
     const persist = vi.fn<PersistDocumentFn>(async () => {});
     const handler = makeOnRequest({
+      ...(rateLimiters ? { rateLimiters } : {}),
       authorizePage: authorize,
       getActiveAuthorityEpoch: async () => EPOCH,
       resolveSessionAuthority: async () => ({ authorityEpoch: EPOCH, schemaVersion: 6 }),
@@ -281,6 +283,18 @@ describe("POST /api/draft-edits route", () => {
     const body = JSON.parse(out.body ?? "") as { ok: boolean; fields: { target: string; value: string }[] };
     expect(body.ok).toBe(true);
     expect(body.fields.find((f) => f.target === "page.seo_description")?.value).toBe("Old");
+  });
+
+  it("has its own budget: a spent flush budget on the same address does not block draft edits", async () => {
+    const spent = createFixedWindowRateLimiter({ max: 0 });
+    const { handler, instance } = onRequest(liveDoc(), false, { session: spent, flush: spent });
+    const { res, out } = response();
+    await expect(handler({
+      request: request(JSON.stringify({ edits: [{ target: "page.title", value: "New" }] })),
+      response: res,
+      instance,
+    })).rejects.toBeUndefined();
+    expect(out.status).toBe(200);
   });
 
   it("answers 400 for a malformed body", async () => {

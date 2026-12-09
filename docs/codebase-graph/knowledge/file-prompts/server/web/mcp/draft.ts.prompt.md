@@ -6,7 +6,7 @@
   "path": "server/web/mcp/draft.ts",
   "purpose": "The connector side of Claude's draft edits (get_draft / edit_draft): reach the collaboration server with the person's own token (POST /api/draft-fields, /api/draft-edits), refuse search phrases holding the business name, log applied edits with old values (log_page_draft_edits), detect draft edits newer than the newest visible publish (for the visibility check warning), and write the field brief Claude reads. Never writes page rows itself.",
   "confidence": "verified",
-  "reviewed_hash": "d31dfae68e7b",
+  "reviewed_hash": "7de41287198b",
   "symbols": {
     "brandedPhrases": {
       "purpose": "Focus keyword / seo_keywords phrases in the edits that contain the business name (queryKind brand), which edit_draft refuses.",
@@ -51,7 +51,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/mcp/draft.ts" language="ts" blast_radius="medium" current_hash="d31dfae68e7b" review_status="verified">
+<file_context path="server/web/mcp/draft.ts" language="ts" blast_radius="medium" current_hash="7de41287198b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -64,6 +64,7 @@
 - [fn] post — POST JSON to a collab path with the person's bearer token (20 s timeout); maps 401 → not-editable, 409/429 → busy, other errors → unavailable, no base → not-configured. [verified]
 - [fn] readDraftFields (exported) — The allow-listed fields with current values, from the live draft (/api/draft-fields), shape-checked. [verified]
 - [fn] sendDraftEdits (exported) — Send edits to /api/draft-edits and return each edit's applied/refused result plus whether the draft rows were written. [verified]
+- [fn] nameAfterEdits (exported) — The name the visibility check will use once this batch is in: the business name, else the home page headline (which the batch may change). [docstring]
 - [fn] brandedPhrases (exported) — Focus keyword / seo_keywords phrases in the edits that contain the business name (queryKind brand), which edit_draft refuses. [verified]
 - [fn] problemText (exported) — A refusal code (unknown-target, too-long, invalid-email, …) in words Claude can act on. [verified]
 - [fn] logDraftEdits (exported) — Log the applied edits (target, before, after) as one batch with the summary via log_page_draft_edits; true when stored. [verified]

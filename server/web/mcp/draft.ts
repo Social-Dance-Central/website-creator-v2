@@ -112,6 +112,19 @@ export async function sendDraftEdits(
     : { ok: false, reason: "unavailable" };
 }
 
+/**
+ * The name the visibility check will use once this batch is in: the business name, else
+ * the home page headline (which the batch may change).
+ */
+export function nameAfterEdits(
+  edits: readonly { target: string; value: string }[],
+  facts: { businessName: string; headline: string },
+): string {
+  if (facts.businessName) return facts.businessName;
+  const title = edits.find((edit) => edit.target === "page.title");
+  return title ? toPlainText(title.value).trim() : facts.headline;
+}
+
 /** Phrases in a focus keyword / search phrase edit that contain the business name. */
 export function brandedPhrases(edits: readonly { target: string; value: string }[], name: string): string[] {
   if (!name.trim()) return [];
@@ -182,7 +195,8 @@ export async function unpublishedEditsSince(client: SupabaseClient, pageId: stri
     .from("export_jobs")
     .select("created_at")
     .eq("page_id", pageId)
-    .in("status", ["generated", "done"])
+    // "done" = pushed to the live site; "generated" only built files (no target repo).
+    .eq("status", "done")
     .gt("created_at", editedAt)
     .limit(1)
     .abortSignal(signal);
@@ -216,7 +230,8 @@ export function draftBrief(pageId: string, fields: readonly DraftField[]): strin
       const where = f.section ? ` — section ${JSON.stringify(toPlainText(f.section.label) || f.section.type)}${f.section.pageSlug ? ` (/${f.section.pageSlug})` : ""}` : "";
       const kind = f.kind === "rich" ? " [paragraphs]" : f.kind === "line" ? "" : ` [${f.kind}]`;
       lines.push(`- \`${f.target}\`${kind}, max ${String(f.max)}: ${f.what}${where}`);
-      lines.push(`  current: ${f.value ? JSON.stringify(toPlainText(f.value).slice(0, 600)) : "(empty)"}`);
+      // The whole value: an edit replaces the whole field, so Claude must see all of it.
+      lines.push(`  current: ${f.value ? JSON.stringify(toPlainText(f.value)) : "(empty)"}`);
     }
     lines.push("");
   }
