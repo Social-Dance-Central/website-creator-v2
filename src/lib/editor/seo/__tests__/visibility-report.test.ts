@@ -224,6 +224,24 @@ describe("evaluateReport", () => {
     expect(outcome.competitors.map((competitor) => competitor.host)).toEqual(expect.arrayContaining(["bailes.example", "otraescuela.example"]));
   });
 
+  it("does not read Google's redirect links as the site being absent", () => {
+    const query = { query: "clases de salsa Valencia", results: [], about_us: [] };
+    const redirects = evaluateReport(makeReport({
+      queries: [{ ...query, google: { results: ["https://google.com/goto", "https://www.google.com/goto"], ai_overview: { shown: true, cited: [`${SITE}/`] } } }],
+    }), site);
+    expect(redirects.queries[0]?.google).toBeNull();
+    expect(redirects.parts.google).toEqual({ points: 0, max: 0 });
+    expect(redirects.competitors).toEqual([]);
+    // The AI Overview's own citations are real addresses and still count.
+    expect(redirects.queries[0]?.aiOverview).toEqual({ answered: true, citesUs: true });
+
+    // Addresses as the breadcrumb gives them, with a place holder keeping the positions right.
+    const breadcrumbs = evaluateReport(makeReport({
+      queries: [{ ...query, google: { results: ["https://www.facebook.com", "unknown", `${SITE}/clases de salsa`] } }],
+    }), site);
+    expect(breadcrumbs.queries[0]?.google).toEqual({ checked: 3, ownRank: 3 });
+  });
+
   it("leaves the AI part out when no AI gave an answer, instead of scoring it zero", () => {
     const report = makeReport({
       queries: [{

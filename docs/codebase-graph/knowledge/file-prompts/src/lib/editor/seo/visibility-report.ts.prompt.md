@@ -6,7 +6,7 @@
   "path": "src/lib/editor/seo/visibility-report.ts",
   "purpose": "Parse a pasted visibility answer with the shared sdc-visibility/1 schema and derive ranks, third-party mentions, competing hosts, blocked crawlers and the 0-100 score with fixed rules.",
   "confidence": "verified",
-  "reviewed_hash": "91b7c883c168",
+  "reviewed_hash": "7f95253e63d4",
   "symbols": {
     "aiPart": {
       "purpose": "Score part for AI answers: share of the answers given (AI Overviews shown, ChatGPT, Claude) that cite the site; max 0 when none was reported or none was given.",
@@ -43,6 +43,10 @@
     "readingPart": {
       "purpose": "Score what the assistant could read on the home page (text volume, missing facts); max 0 when the answer has no agent_view.",
       "confidence": "verified"
+    },
+    "usableGoogle": {
+      "purpose": "Google's results for a search, or undefined when every one is a google.com redirect link (they hide which sites ranked, so the site would wrongly show as absent).",
+      "confidence": "verified"
     }
   },
   "edges_extra": [],
@@ -51,7 +55,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/seo/visibility-report.ts" language="ts" blast_radius="high" current_hash="91b7c883c168" review_status="verified">
+<file_context path="src/lib/editor/seo/visibility-report.ts" language="ts" blast_radius="high" current_hash="7f95253e63d4" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -64,6 +68,7 @@
 - [fn] parseVisibilityReport (exported) — Find the JSON in a pasted answer (last fenced block, else outermost braces), validate it, and return the report or a typed problem with field details. [verified]
 - [fn] isOwn — A result URL is the site's own when its host is the domain or a sub-domain and its path is the site's path or below it (a sibling site under the same host is not). [verified]
 - [fn] citation — Turn one reported AI answer into {answered, citesUs}: cites the site when answered and any cited URL is the site's own; null when not reported. [verified]
+- [fn] usableGoogle — Google's results for a search, or undefined when every one is a google.com redirect link (they hide which sites ranked, so the site would wrongly show as absent). [verified]
 - [fn] queryOutcome — Derive one search's own rank and the valid third-party mentions from its ordered result URLs. [verified]
 - [fn] rankFraction (exported) — How well one search went, 0-1: the site in the top three, on the first page, further down, absent but described by another site on the first page, or nowhere. [docstring]
 - [fn] competitorsOf — Rank the other hosts on the first page of the keyword searches by appearances, then best rank. [verified]

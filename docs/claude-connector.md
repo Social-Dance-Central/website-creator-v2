@@ -185,6 +185,18 @@ For a visibility check Claude also needs:
   0.8 cents per search (Google 20 results + ChatGPT, live prices of 2026-12-08);
 - its own web search, for Claude's own answer to each search.
 
+What the live DataForSEO tools really return (tried 2026-12-09):
+
+- Google's organic `url` is an opaque `google.com/goto?url=…` link, so the prompt reads the address
+  from `breadcrumb`. `resolve_goto_urls: true` would resolve it, but the call then outlasts the
+  connector and the connection drops (three tries out of three). An answer holding only google.com
+  links is treated as no Google data, never as "not found".
+- `depth: 20` alone returns one page (about 9 results); `max_crawl_pages: 2` returns the 20.
+- The AI Overview usually comes back `asynchronous_ai_overview: true`, without its sources, and the
+  tool has no option to load them. That column is therefore often left out.
+- One Google call is about 12,000 tokens of text and one ChatGPT answer about 4,000, so a check with
+  many searches fills a chat. Four or five searches is a comfortable size.
+
 Without DataForSEO the check still runs on Seltz and leaves the Google and AI columns out; the
 score is scaled to the parts it could grade. The country the searches come from is chosen in the
 panel (default from the site's language) and kept per site in this browser.

@@ -65,8 +65,12 @@ describe("buildVisibilityPrompt", () => {
     expect(prompt).toContain("Make exactly 9 DataForSEO calls: 1 `serp_locations`, 4 `serp_organic_live_advanced` and 4 `ai_optimization_chat_gpt_scraper`");
     expect(prompt).toContain("Never call any other DataForSEO tool");
     expect(prompt).toContain('`serp_locations` with search_engine "google", country_iso_code "ES", location_type "City", location_name "Valencia"');
-    expect(prompt).toContain('language_code "es", depth 20, device "desktop", resolve_poisoned_results false, resolve_goto_urls false');
+    expect(prompt).toContain('language_code "es", depth 20, max_crawl_pages 2, device "desktop", resolve_poisoned_results false, resolve_goto_urls false');
     expect(prompt).toContain('location_name "Spain", language_code "es", force_web_search true');
+    // Google's own `url` is an opaque redirect; the real address is in the breadcrumb (tried live 2026-12-09).
+    expect(prompt).toContain("so never copy `url`: for every item of type \"organic\", in rank order, write the address shown in its `breadcrumb`");
+    expect(prompt).toContain("so that every result keeps its position");
+    expect(prompt).toContain('the `url` of each business in a "chat_gpt_local_businesses" item');
     expect(prompt).toContain("using your own web search (not Seltz, not DataForSEO)");
     expect(prompt).toContain("- Country for the searches: Spain (ES)");
     expect(prompt).toContain("If the DataForSEO tools are not available, skip steps 3 to 5");
