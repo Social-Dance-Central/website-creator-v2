@@ -6,10 +6,10 @@
   "path": "server/web/mcp/improve.ts",
   "purpose": "The brief behind the connector's improve_website: the whole SEO job from one sentence of the owner, without questions in between. Rules (a fixed number of paid calls, every source optional, only facts the site states, only the website itself), the site's facts as quoted lines, then four steps: choose 4 searches, measure (shared visibility-steps), one edit_draft call, submit_visibility_report with only what the owner must add.",
   "confidence": "verified",
-  "reviewed_hash": "78590b61c601",
+  "reviewed_hash": "49ce962e9553",
   "symbols": {
     "buildImproveBrief": {
-      "purpose": "Assemble the brief for one run from the site's facts, the run's check id and the date; the draft's field list is appended by the tool.",
+      "purpose": "Assemble the brief for one run from the site's facts, the run's check id and the date; the draft's field list is appended by the tool. If the draft cannot be edited, only the targets the editor can apply are allowed in the report and the rest go in as manual.",
       "confidence": "verified"
     }
   },
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/mcp/improve.ts" language="ts" blast_radius="medium" current_hash="78590b61c601" review_status="verified">
+<file_context path="server/web/mcp/improve.ts" language="ts" blast_radius="medium" current_hash="49ce962e9553" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,7 +28,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] buildImproveBrief (exported) — Assemble the brief for one run from the site's facts, the run's check id and the date; the draft's field list is appended by the tool. [verified]
+- [fn] buildImproveBrief (exported) — Assemble the brief for one run from the site's facts, the run's check id and the date; the draft's field list is appended by the tool. If the draft cannot be edited, only the targets the editor can apply are allowed in the report and the rest go in as manual. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -76,7 +76,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-No direct test imports detected; transitive coverage is not measured here.
+- src/lib/editor/seo/__tests__/visibility-apply.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

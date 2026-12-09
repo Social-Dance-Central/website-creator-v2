@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/shared/visibility-steps.ts",
-  "purpose": "The measuring steps Claude follows for one check of a website (Google and ChatGPT through DataForSEO, Claude's own search), written once for both prompts: the editor's manual check and the connector's improve_website. Also the countries a search can be asked from and the default per site language.",
+  "purpose": "The measuring steps Claude follows for one check of a website (Google and ChatGPT through DataForSEO, Claude's own search), written once for both prompts: the editor's manual check and the connector's improve_website. Also the countries a search can be asked from and the default per site language, and how long a picked-up run counts as going (RUN_MAX_MS).",
   "confidence": "verified",
-  "reviewed_hash": "7e6693f69b75",
+  "reviewed_hash": "57ab8ddf29c7",
   "symbols": {
     "chatGptStep": {
       "purpose": "How to ask ChatGPT for each search and copy the sources it cites, the site's own first, at most 10.",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/visibility-steps.ts" language="ts" blast_radius="medium" current_hash="7e6693f69b75" review_status="verified">
+<file_context path="server/shared/visibility-steps.ts" language="ts" blast_radius="high" current_hash="57ab8ddf29c7" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -65,6 +65,8 @@
 - <- src/components/editor/panels/seo/VisibilityCheckPanel.tsx::VisibilityCheckPanel (calls, medium)
 - <- src/lib/editor/seo/visibility-prompt.ts::buildVisibilityPrompt (calls, medium)
 - <- server/web/mcp/improve.ts (imports, medium)
+- <- server/web/mcp/tools.ts (imports, medium)
+- <- src/hooks/editor/use-visibility-connector.ts (imports, medium)
 - <- src/lib/editor/seo/visibility-prompt.ts (imports, medium)
 - <- src/lib/editor/seo/visibility-queries.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
@@ -88,7 +90,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-No direct test imports detected; transitive coverage is not measured here.
+- src/hooks/editor/__tests__/use-visibility-connector.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

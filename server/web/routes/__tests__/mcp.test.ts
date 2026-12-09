@@ -939,6 +939,8 @@ describe("editing the draft", () => {
       const { visibilityReportSchema } = await import("../../../shared/visibility-report.js");
       const shape: unknown = JSON.parse(/```json\n([\s\S]*?)\n```/.exec(text)?.[1] ?? "");
       const parsed = visibilityReportSchema.safeParse({ ...(shape as object), queries: [], index: { results: [] } });
+      // The edits that only work by hand are named as such: these are all the targets the editor can apply.
+      expect(text).toContain("Any other edit goes in as target `manual`");
       expect(parsed.error?.issues).toBeUndefined();
     });
 
@@ -960,6 +962,40 @@ describe("editing the draft", () => {
       envMock.COLLAB_HTTP_URL = `http://127.0.0.1:${String((collab.address() as AddressInfo).port)}`;
       expect(off.isError).toBe(true);
       expect(user.rpc).not.toHaveBeenCalled();
+    });
+
+    it("leaves a run that is still going alone, unless the person wants to start over", async () => {
+      const going = (overrides: Record<string, unknown> = {}) => ({
+        ...site_rows(),
+        page_visibility_checks: [{ data: { ...ownCheck(), requested_at: new Date().toISOString(), picked_up_at: new Date().toISOString(), ...overrides }, error: null }],
+      });
+      queue(going());
+      const second = await call("improve_website", { page: PAGE_ID });
+      expect(second.isError).toBe(true);
+      expect(second.text).toContain("already going in another chat");
+      expect(user.rpc).not.toHaveBeenCalled();
+
+      // Someone else's run is not theirs to replace, whatever they say.
+      queue(going({ requested_by: "user-2" }));
+      expect((await call("improve_website", { page: PAGE_ID, restart: true })).isError).toBe(true);
+      expect(user.rpc).not.toHaveBeenCalled();
+
+      queue(going());
+      expect((await call("improve_website", { page: PAGE_ID, restart: true })).isError).toBe(false);
+    });
+
+    it.each([
+      ["finished", { answered_at: "2099-01-01T00:00:00Z" }],
+      ["never finished", { picked_up_at: "2026-12-01T09:00:00Z" }],
+      ["was never started", { picked_up_at: null }],
+    ])("starts when the earlier run %s", async (_name, overrides) => {
+      queue({ ...site_rows(), page_visibility_checks: [{ data: { ...ownCheck(), picked_up_at: new Date().toISOString(), ...overrides }, error: null }] });
+      expect((await call("improve_website", { page: PAGE_ID })).isError).toBe(false);
+    });
+
+    it("says it is for changing a website, not for looking at one", async () => {
+      const { tools } = await (await connect()).listTools();
+      expect(tools.find((tool) => tool.name === "improve_website")?.description).toContain("do not use it when they only ask how the website is doing");
     });
 
     it("says so when the person may not edit the website", async () => {

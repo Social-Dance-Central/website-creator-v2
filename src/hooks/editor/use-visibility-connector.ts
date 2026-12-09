@@ -14,6 +14,7 @@
  * re-checks that the panel is still there before touching state. Editor-only.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
+import { RUN_MAX_MS } from "@shared/visibility-steps";
 import type { VisibilityReport } from "@/lib/editor/seo/visibility-report";
 import { fetchVisibilityCheck, requestVisibilityCheck, type StoredCheck } from "@/lib/editor/seo/visibility-connector";
 import { loadAdoptedAnswer, storeAdoptedAnswer } from "@/lib/editor/seo/visibility-storage";
@@ -26,9 +27,6 @@ export const ASK_HINT_MS = 120_000;
 
 /** How often the open panel looks for a run that was started in Claude. */
 export const IDLE_POLL_MS = 15_000;
-
-/** A run Claude picked up longer ago than this without an answer did not finish (a closed chat, a limit). */
-export const RUN_MAX_MS = 30 * 60_000;
 
 export type ConnectorState = "idle" | "sending" | "waiting";
 

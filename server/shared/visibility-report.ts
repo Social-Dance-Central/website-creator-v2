@@ -47,6 +47,12 @@ export const visibilityReportSchema = z.object({
     .array(
       z.object({
         query: z.string().min(1).max(MAX_QUERY_LENGTH),
+        /**
+         * Whether it names the business ("brand") or is what a stranger types ("keyword"), as chosen
+         * when it was measured. Without it the editor works it out from the business name, which
+         * goes wrong on a site named only by its headline once that headline is rewritten.
+         */
+        kind: z.enum(["brand", "keyword"]).optional(),
         /** Result URLs in rank order: position 1 first. */
         results: urlList,
         /** 1-based ranks of results on OTHER sites that are about this business. */

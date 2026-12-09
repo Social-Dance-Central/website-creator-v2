@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/shared/visibility-report.ts",
-  "purpose": "Define the sdc-visibility/1 answer of a Search & AI visibility check once (zod schema, types, hostOf) for both the editor's reader and the Claude connector's submit tool. Each search may also carry `google` (organic URLs + AI Overview citations), `chat_gpt` and `claude` (answered + cited URLs), and the answer `google_location`; all optional so older answers still read. `agent_index_checked: false` says Seltz was not connected, so its empty lists mean nothing was asked.",
+  "purpose": "Define the sdc-visibility/1 answer of a Search & AI visibility check once (zod schema, types, hostOf) for both the editor's reader and the Claude connector's submit tool. Each search may also carry `google` (organic URLs + AI Overview citations), `chat_gpt` and `claude` (answered + cited URLs), and the answer `google_location`; all optional so older answers still read. A search may name its `kind` (brand or keyword) as chosen when measured. `agent_index_checked: false` says Seltz was not connected, so its empty lists mean nothing was asked.",
   "confidence": "verified",
-  "reviewed_hash": "7570702e884a",
+  "reviewed_hash": "c23dfcf4b6de",
   "symbols": {
     "MAX_QUERY_LENGTH": {
       "purpose": "Longest search an answer may carry (300); the schema enforces it and the panel blocks longer lines before sending.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/visibility-report.ts" language="ts" blast_radius="high" current_hash="7570702e884a" review_status="verified">
+<file_context path="server/shared/visibility-report.ts" language="ts" blast_radius="high" current_hash="c23dfcf4b6de" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

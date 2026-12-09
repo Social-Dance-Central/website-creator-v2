@@ -44,6 +44,7 @@ import { searchSetupProposalSchema, type SearchSetupProposal } from "../../share
 import { normalizeSiteBaseUrl } from "../../shared/site-base-url.js";
 import { buildSearchSetupBrief, checkProposal, readSetupFacts } from "./search-setup.js";
 import { buildImproveBrief } from "./improve.js";
+import { RUN_MAX_MS } from "../../shared/visibility-steps.js";
 import { MAX_DRAFT_EDITS, MAX_DRAFT_EDITS_BODY_BYTES, checkDraftValue, type DraftEditResult } from "../../shared/draft-fields.js";
 import {
   brandedPhrases,
@@ -156,7 +157,7 @@ async function ownChecks(client: SupabaseClient, userId: string): Promise<Listed
 }
 
 /** A check is waiting until an answer newer than the request is stored (both clocks are the database's). */
-function isWaiting(check: CheckRow): boolean {
+function isWaiting(check: Pick<CheckRow, "answered_at" | "requested_at">): boolean {
   return check.answered_at === null || Date.parse(check.answered_at) < Date.parse(check.requested_at);
 }
 
@@ -202,6 +203,7 @@ const NO_SUCH_PAGE = "No website with that id or slug is open to this account. C
 const NO_SITE_PREFIX = "No website with the address";
 const NOT_EDITABLE = "This account cannot edit that website, so the proposal was not stored.";
 const NO_ADDRESS = "This website has no address yet, so nobody can find it in a search. Ask the person to publish it and set its address (Canonical URL, in the editor's Analytics tab), then call this tool again.";
+const RUN_GOING = "A run for this website is already going in another chat, so this one did not start.";
 const PREPARED_BY_ANOTHER = "was prepared by another person, and a check can only be run by the person who prepared it.";
 const UNPUBLISHED_NOTE =
   "Before you run it: draft edits were made to this website at {{at}}, and this account sees no publish since then (a publish by another editor may not show here). The check measures the published website, so unless it was published since, those edits are not in it. Ask the person whether the website has been published since; if not, suggest publishing first and running the check after.";
@@ -224,6 +226,7 @@ function failureCode(message: string): string {
   if (message.includes("contain the business name") || message.includes("has no text") || message.includes("has no phrases") || message.includes("once written as")) return "bad-proposal";
   if (message === NOT_EDITABLE || message === DRAFT_UNREACHABLE["not-editable"]) return "not-editable";
   if (message === NO_ADDRESS) return "no-address";
+  if (message.startsWith(RUN_GOING)) return "run-in-progress";
   if (message === DRAFT_UNREACHABLE["not-configured"]) return "draft-off";
   if (message === DRAFT_UNREACHABLE.busy) return "draft-busy";
   if (message.startsWith("No change was made")) return "draft-refused";
@@ -356,18 +359,45 @@ async function draftFields(client: SupabaseClient, draft: DraftAccess, typed: st
   return say(draftBrief(resolved.pageId, fields.value));
 }
 
+const runningCheckSchema = z.object({
+  requested_at: z.string(),
+  answered_at: z.string().nullable(),
+  requested_by: z.string().nullable(),
+  picked_up_at: z.string().nullable(),
+});
+
+/** The website's check while some Claude is still working on it, or null. */
+async function runInProgress(client: SupabaseClient, pageId: string): Promise<z.infer<typeof runningCheckSchema> | "unavailable" | null> {
+  const { data, error } = await client
+    .from("page_visibility_checks")
+    .select("requested_at, answered_at, requested_by, picked_up_at")
+    .eq("page_id", pageId)
+    .abortSignal(timeout())
+    .maybeSingle();
+  if (error) return "unavailable";
+  const row = runningCheckSchema.safeParse(data);
+  if (!row.success || !isWaiting(row.data) || row.data.picked_up_at === null) return null;
+  return Date.now() - Date.parse(row.data.picked_up_at) < RUN_MAX_MS ? row.data : null;
+}
+
 /**
  * One whole run: open a check in the person's name (so `submit_visibility_report` can answer it
  * and the editor shows that Claude is working) and hand Claude the brief with the draft's fields.
  */
-async function improveWebsite(client: SupabaseClient, draft: DraftAccess, typed: string): Promise<ToolResult> {
+async function improveWebsite(client: SupabaseClient, userId: string, draft: DraftAccess, typed: string, restart: boolean): Promise<ToolResult> {
   const resolved = await resolvePage(client, typed);
   if (!resolved.ok) return resolved.result;
   const { pageId } = resolved;
-  const [facts, fields] = await Promise.all([
+  const [facts, fields, running] = await Promise.all([
     readSetupFacts(client, pageId, timeout),
     readDraftFields(draft.collab, pageId, draft.token),
+    runInProgress(client, pageId),
   ]);
+  if (running === "unavailable") return fail(UNAVAILABLE);
+  // A website has one check: opening another would make the answer of the run still going unusable,
+  // after its searches were paid. The person decides for their own run; someone else's is left alone.
+  if (running && running.requested_by !== userId) return fail(`${RUN_GOING} It was started by another person who edits this website. Tell the person, and offer to try again in half an hour.`);
+  if (running && !restart) return fail(`${RUN_GOING} Its result appears in the editor when it finishes. Tell the person; if that chat was closed or stopped and they want to start over, call this tool again with restart true.`);
   if (!facts.ok) return fail(facts.unavailable ? UNAVAILABLE : NO_SUCH_PAGE);
   if (!facts.facts.site) return fail(NO_ADDRESS);
   if (!fields.ok) return fail(DRAFT_UNREACHABLE[fields.reason]);
@@ -545,18 +575,22 @@ export function registerConnectorTools(server: McpServer, client: SupabaseClient
     {
       title: "Improve a website's SEO, start to finish",
       description:
-        "Use this whenever the person asks to improve, fix or review the SEO of one of their websites, or how it is found in Google, ChatGPT or other AI assistants. It is the whole job in one go: it returns the website's facts, the fields you may change and four steps (choose the searches, measure, fix the draft, store the result). Do all four without asking in between. Nothing is published: the person looks over the changes in the editor, can undo any, and presses Publish. The other tools are for doing one part only.",
+        "Use this when the person asks to improve or fix the SEO of one of their websites, or to make it easier to find in Google, ChatGPT or other AI assistants. It rewrites texts in the website's draft, so do not use it when they only ask how the website is doing, where it ranks or for an opinion: get_visibility_check, get_search_setup and get_draft look without changing anything. It is the whole job in one go: it returns the website's facts, the fields you may change and four steps (choose the searches, measure, fix the draft, store the result). Do all four without asking in between. Nothing is published: the person looks over the changes in the editor, can undo any, and presses Publish. The other tools are for doing one part only.",
       inputSchema: z.object({
         page: z
           .string()
           .min(1)
           .max(200)
           .describe("Which website: its address or domain (for example example.com), or its id or slug as list_pages returns them."),
+        restart: z
+          .boolean()
+          .optional()
+          .describe("Leave it out. Only true when this tool said a run is already going and the person told you to start again anyway."),
       }),
       // Opens a check in the editor; it changes nothing on the website.
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
     },
-    logged("improve_website", async ({ page }: { page: string }): Promise<ToolResult> => improveWebsite(client, draft, page.trim())),
+    logged("improve_website", async ({ page, restart }: { page: string; restart?: boolean | undefined }): Promise<ToolResult> => improveWebsite(client, userId, draft, page.trim(), restart === true)),
   );
 
   server.registerTool(

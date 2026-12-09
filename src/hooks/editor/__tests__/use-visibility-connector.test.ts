@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, renderHook } from "@testing-library/react";
 import { makeReport } from "@/lib/editor/seo/__tests__/fixtures";
+import { RUN_MAX_MS } from "@shared/visibility-steps";
 import type { StoredCheck } from "@/lib/editor/seo/visibility-connector";
 
 const { fetchVisibilityCheck, requestVisibilityCheck } = vi.hoisted(() => ({
@@ -9,7 +10,7 @@ const { fetchVisibilityCheck, requestVisibilityCheck } = vi.hoisted(() => ({
 }));
 vi.mock("@/lib/editor/seo/visibility-connector", () => ({ fetchVisibilityCheck, requestVisibilityCheck }));
 
-import { ANSWER_POLL_MS, ASK_HINT_MS, IDLE_POLL_MS, RUN_MAX_MS, useVisibilityConnector } from "../use-visibility-connector";
+import { ANSWER_POLL_MS, ASK_HINT_MS, IDLE_POLL_MS, useVisibilityConnector } from "../use-visibility-connector";
 
 const waiting: StoredCheck = { requestedAt: "2026-12-07T09:00:00Z", answeredAt: null, report: null, waiting: true, pickedUpAt: null };
 const answered: StoredCheck = { requestedAt: "2026-12-07T09:00:00Z", answeredAt: "2026-12-07T09:04:00Z", report: makeReport(), waiting: false, pickedUpAt: null };

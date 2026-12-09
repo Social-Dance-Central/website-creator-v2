@@ -6,7 +6,7 @@
   "path": "src/hooks/editor/use-visibility-connector.ts",
   "purpose": "Send a visibility check to Claude through the connector and bring the answer back: stores the check, polls every 5 s while waiting, and hands each new answer over exactly once. While idle it looks every 15 s and on window focus for a run started in Claude (improve_website).",
   "confidence": "verified",
-  "reviewed_hash": "f83fde90e2d6",
+  "reviewed_hash": "8fe859e70ea3",
   "symbols": {
     "useVisibilityConnector": {
       "purpose": "Send a check (site, prompt, requestId), poll every 5 s while waiting, hand each new answer to adopt exactly once, and expose pickedUpAt (from the stored check) and notAskedYet (ASK_HINT_MS after the request without a pick-up) and stalled (picked up over RUN_MAX_MS ago without an answer). A request the person stopped waiting for is not resumed.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-visibility-connector.ts" language="ts" blast_radius="medium" current_hash="f83fde90e2d6" review_status="verified">
+<file_context path="src/hooks/editor/use-visibility-connector.ts" language="ts" blast_radius="medium" current_hash="8fe859e70ea3" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -38,6 +38,7 @@
 - -> src/lib/editor/seo/visibility-connector.ts::requestVisibilityCheck (calls, medium)
 - -> src/lib/editor/seo/visibility-storage.ts::loadAdoptedAnswer (calls, medium)
 - -> src/lib/editor/seo/visibility-storage.ts::storeAdoptedAnswer (calls, medium)
+- -> server/shared/visibility-steps.ts (imports, medium)
 - -> src/lib/editor/seo/visibility-connector.ts (imports, medium)
 - -> src/lib/editor/seo/visibility-report.ts (imports, medium)
 - -> src/lib/editor/seo/visibility-storage.ts (imports, medium)

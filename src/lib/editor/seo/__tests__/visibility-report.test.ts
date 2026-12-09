@@ -308,3 +308,15 @@ describe("foundByNewCustomers", () => {
     expect(foundByNewCustomers(outcome)).toEqual({ google: { found: 1, asked: 2 }, chatGpt: { found: 0, asked: 1 }, claude: null });
   });
 });
+
+describe("the kind of a search", () => {
+  it("stays as it was measured, also after the headline that named the business was rewritten", () => {
+    const queries = [{ query: "Estudio Ritmo Valencia", kind: "brand" as const, results: [], about_us: [], google: { results: [`${SITE}/`] } }];
+    const renamed = { ...site, name: "Clases de salsa en Valencia" };
+    const outcome = evaluateReport(makeReport({ queries }), renamed);
+    expect(outcome.queries[0]?.kind).toBe("brand");
+    expect(foundByNewCustomers(outcome).google).toBeNull();
+    // An older answer has no kind: the business name decides.
+    expect(evaluateReport(makeReport({ queries: queries.map((query) => ({ ...query, kind: undefined })) }), site).queries[0]?.kind).toBe("brand");
+  });
+});

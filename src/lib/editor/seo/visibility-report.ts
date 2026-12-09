@@ -182,6 +182,11 @@ function usableGoogle(google: VisibilityReport["queries"][number]["google"]): Vi
   return google.results.every((url) => /^google\.[a-z.]+$/.test(hostOf(url))) ? undefined : google;
 }
 
+/** A search's kind as noted when it was measured, else worked out from the business name. */
+function kindOf(entry: VisibilityReport["queries"][number], name: string): QueryKind {
+  return entry.kind ?? queryKind(entry.query, name);
+}
+
 function queryOutcome(entry: VisibilityReport["queries"][number], own: OwnSite, name: string): QueryOutcome {
   const ownIndex = entry.results.findIndex((url) => isOwn(url, own));
   const google = usableGoogle(entry.google);
@@ -195,7 +200,7 @@ function queryOutcome(entry: VisibilityReport["queries"][number], own: OwnSite, 
     });
   return {
     query: entry.query,
-    kind: queryKind(entry.query, name),
+    kind: kindOf(entry, name),
     checked: entry.results.length,
     ownRank: ownIndex >= 0 ? ownIndex + 1 : null,
     ownUrl: ownIndex >= 0 ? (entry.results[ownIndex] ?? null) : null,
@@ -222,7 +227,7 @@ function competitorsOf(report: VisibilityReport, own: OwnSite, name: string): Co
   const byHost = new Map<string, Competitor>();
   // The first page of every keyword search, in Seltz and in Google: who people see instead.
   const pages = report.queries
-    .filter((entry) => queryKind(entry.query, name) === "keyword")
+    .filter((entry) => kindOf(entry, name) === "keyword")
     .flatMap((entry) => [entry.results, usableGoogle(entry.google)?.results ?? []]);
   for (const results of pages) {
     results.slice(0, FIRST_PAGE).forEach((url, index) => {

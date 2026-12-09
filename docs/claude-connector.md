@@ -56,6 +56,15 @@ uses the person's own `export_jobs`, the only ones row-level security shows them
 publish does not shorten the list. The step-by-step check below is folded under **More options**,
 and is the whole panel where the connector is off.
 
+A website has one check, so a second run would make the first one's answer unusable after its
+searches were paid. While a run is going (picked up less than 30 minutes ago, `RUN_MAX_MS`)
+`improve_website` refuses another: the person can have Claude start over their own run (`restart`),
+never someone else's. The look and the request are two steps, so two runs started in the same
+instant can still collide; the later one wins and the earlier one's answer is refused.
+
+The tool rewrites draft texts, so its description keeps it for requests to improve or fix. A question
+about how the site is doing goes to the tools that only look.
+
 Claude asks before each tool call until the person sets the connectors' tools to "Always allow".
 
 ### Step by step: fix the draft, publish, then check

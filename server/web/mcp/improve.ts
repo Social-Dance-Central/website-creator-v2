@@ -49,6 +49,7 @@ export function buildImproveBrief({ facts, checkId, today }: ImproveBriefInput):
     queries: [
       {
         query: "<the search, exactly>",
+        kind: "<brand for the search with the business name, keyword for the others>",
         results: ["<every Seltz URL, in rank order>"],
         about_us: ["<1-based ranks of Seltz results on OTHER sites that are about this business>"],
         google: { results: ["<every organic Google address, in rank order>"], ai_overview: { shown: true, cited: ["<every URL it cites>"] } },
@@ -104,7 +105,7 @@ export function buildImproveBrief({ facts, checkId, today }: ImproveBriefInput):
     "4. The town, country and other business details, only when the website's own texts state them.",
     "5. Empty image alt texts you can write truthfully from the section they are in.",
     "6. Headings and subtitles that say nothing to a newcomer, or an empty subtitle under an important section.",
-    "Leave a text that already does its job alone. Keep the owner's voice and every fact it holds: add and clarify, never cut information. If `edit_draft` refuses a value, fix only that one and call it again. If the draft cannot be edited at all, put the same edits in the report's `changes` instead, each with its `target`, `value` and `reason`.",
+    "Leave a text that already does its job alone. Keep the owner's voice and every fact it holds: add and clarify, never cut information. If `edit_draft` refuses a value, fix only that one and call it again. If the draft cannot be edited at all, put the edits in the report's `changes` instead, where the owner applies them. Only these targets work there, each with its `value` and `reason`: `page.title`, `page.tagline`, `page.seo_title`, `page.seo_description`, `page.focus_keyword`, `page.seo_keywords`, `page.og_title`, `page.og_description`, `page.business_description`, and a section's `section:<id>.label` or `section:<id>.description`. Any other edit goes in as target `manual`, with the field and the new text in its `title`.",
     "",
     "## Step 4. Store the result and tell the owner",
     `Call \`submit_visibility_report\` with page_id "${facts.pageId}", check_id "${checkId}" and a \`report\` in this shape. \`changes\` holds only what the owner must add themselves (at most ${String(RUN_TODOS)}), never the edits you already made:`,

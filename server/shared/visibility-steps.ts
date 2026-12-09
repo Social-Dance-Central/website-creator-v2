@@ -64,3 +64,9 @@ export function chatGptStep({ domain, language, searches, search, country }: Ste
 export function claudeStep({ domain, searches }: Pick<StepContext, "domain" | "searches">): string {
   return `Claude: for ${searches}, answer it yourself as you would answer a person who asked it, using your own web search (not Seltz, not DataForSEO). Copy the URLs you would cite in that answer, at most 10 (every URL on ${domain} first). Do not favour the site: answer as if you had never seen this check.`;
 }
+
+/**
+ * How long a run Claude picked up counts as still going. After this without an answer it did not
+ * finish (a closed chat, a limit): the panel says so, and a new run may replace it unasked.
+ */
+export const RUN_MAX_MS = 30 * 60_000;
