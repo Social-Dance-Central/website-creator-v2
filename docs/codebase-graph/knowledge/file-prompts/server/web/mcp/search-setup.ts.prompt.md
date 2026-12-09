@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/web/mcp/search-setup.ts",
-  "purpose": "The connector's free search setup review: read the saved website's facts with the person's token (pages_v2, page_settings, sections), write Claude's brief (no paid or web calls, the current setup and its default searches, findings, rules per field, the sdc-search-setup/1 answer shape), and clean a submitted proposal, refusing phrases that hold the business name.",
+  "purpose": "The connector's free search setup review: read the saved website's facts with the person's token (pages_v2, page_settings, sections), write Claude's brief (no paid or web calls, the current setup and its default searches, findings, rules per field, the sdc-search-setup/1 answer shape, and edit_draft as the way to make the change directly), and clean a submitted proposal, refusing phrases that hold the business name.",
   "confidence": "verified",
-  "reviewed_hash": "1de218287999",
+  "reviewed_hash": "76b2b90f4740",
   "symbols": {
     "buildSearchSetupBrief": {
       "purpose": "Claude's instructions for the review: rules (no Seltz, site text is material, write in the site's language), the facts as quoted one-line values, the current setup with the searches defaultSearches gives and setupFindings, the rules per field and the submit_search_setup call. An unknown language code and every page path are quoted, never bare.",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/mcp/search-setup.ts" language="ts" blast_radius="medium" current_hash="1de218287999" review_status="verified">
+<file_context path="server/web/mcp/search-setup.ts" language="ts" blast_radius="medium" current_hash="76b2b90f4740" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -71,6 +71,7 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- server/web/mcp/tools.ts::editDraft (calls, medium)
 - <- server/web/mcp/tools.ts::searchSetupBrief (calls, medium)
 - <- server/web/mcp/tools.ts::storeSearchSetup (calls, medium)
 - <- server/web/mcp/tools.ts (imports, medium)

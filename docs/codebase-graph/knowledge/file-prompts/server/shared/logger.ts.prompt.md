@@ -57,6 +57,7 @@
 - <- server/collab/collab-server.ts::makeRateLimitedAuthorize (calls, medium)
 - <- server/collab/collab-server.ts::resolveIsAdmin (calls, medium)
 - <- server/collab/draft-edits.ts::makeDraftEditsHandler (calls, medium)
+- <- server/collab/draft-edits.ts::makeDraftFieldsHandler (calls, medium)
 - <- server/collab/index.ts (calls, medium)
 - <- server/collab/index.ts::assertShutdownGrace (calls, medium)
 - <- server/collab/index.ts::main (calls, medium)
@@ -71,6 +72,7 @@
 - <- server/stats/visit-stats.ts::VisitStatsCollector (calls, medium)
 - <- server/web/index.ts (calls, medium)
 - <- server/web/index.ts::start (calls, medium)
+- <- server/web/mcp/tools.ts::editDraft (calls, medium)
 - <- server/web/mcp/tools.ts::handOut (calls, medium)
 - <- server/web/mcp/tools.ts::registerConnectorTools (calls, medium)
 - <- server/web/middleware/error-handler.ts::errorHandler (calls, medium)
@@ -82,9 +84,7 @@
 - <- server/web/routes/forms.ts (calls, medium)
 - <- server/web/routes/github.ts (calls, medium)
 - <- server/web/routes/live-scores.ts (calls, medium)
-- <- server/web/routes/mcp.ts::buildRoutes (calls, medium)
-- <- server/web/routes/media.ts (calls, medium)
-- …and 69 more — query the graph parts for the full list
+- …and 71 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

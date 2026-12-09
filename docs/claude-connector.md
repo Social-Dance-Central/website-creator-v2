@@ -20,7 +20,41 @@ Code: `server/web/routes/mcp.ts` (the endpoint and its discovery document), `ser
 | `get_search_setup` | The free review that comes before the check: the website's site name (`seo_title`), focus keyword and other search phrases (`seo_keywords`), the searches the next check would run with them, what is wrong with them, the site's own facts (business, town, language, headline, tagline, section headings, sub-pages) and the rules for each field. `page` is the site's address, id or slug. Claude may make no search or web calls for it. Code: `server/web/mcp/search-setup.ts`. |
 | `submit_search_setup` | Stores Claude's proposal (`sdc-search-setup/1`, `server/shared/search-setup.ts`) in `page_search_setup_proposals` (migration `20261209100000`). Values are stored as plain text, the phrases as one deduplicated comma list; a phrase holding the business name is refused, since the check never searches it as a keyword. The editor shows each field next to its current value with an Apply button. |
 
-No tool edits a page. A result only proposes changes; the owner applies them in the editor.
+| `get_draft` | The fields Claude may change on a website, with their current values, limits and kind, read from the **live draft** through the collaboration server (`POST /api/draft-fields`). Grouped as titles and descriptions (including each sub-page's meta description), search setup, business details, image alt text and page text. The list is the allow-list in `server/shared/draft-fields.ts`. |
+| `edit_draft` | Writes up to 40 changes into the website's draft through the collaboration server (`POST /api/draft-edits`) with the person's own token, like one more co-editor. Refused values (unknown target, too long, bad email/phone/website, a search phrase with the business name) come back with the reason; nothing is cut. Applied changes are logged with their old values (`page_draft_edits`) and the editor lists them with Undo. Never publishes. Code: `server/web/mcp/draft.ts`. |
+
+`get_draft`/`edit_draft` are the only tools that change a website, and only its draft: the person
+reviews the changes in the editor and presses Publish. The other tools only propose changes.
+
+### Fix the draft, publish, then check
+
+The owner decided (2026-12-09) that Claude makes the on-page fixes itself instead of handing over a
+list. The consistent order, which the connector's instructions give Claude, is:
+
+1. **Review the search setup** (`get_search_setup`): free, no search calls.
+2. **Fix the draft** (`get_draft`, then `edit_draft`): the setup Claude proposed, plus titles,
+   descriptions, business details, alt text and page text the person asked for or agreed to.
+3. **The person publishes**: they look at the changes (Analytics tab → Search & AI visibility →
+   "Changed by Claude", each with Undo) and press Publish. Claude never publishes.
+4. **Run the visibility check** (`get_visibility_check`): it measures the published website. If
+   Claude's draft edits are newer than the newest publish the person can see, the tool says so
+   before the check's instructions, so Claude can suggest publishing first.
+
+After a check, Claude can apply its proposed changes the same way (`get_draft` + `edit_draft`)
+when the person wants them made, instead of the panel's Apply buttons.
+
+How an edit travels: the connector calls the collaboration server with the person's token. The
+server runs the same gate as the editor's websocket and Save (`user_can_edit_page`), counts it
+against the same per-person budget as Save, and under the page's serializer applies the edits to
+the live room when someone has the editor open (they see the text change) or to the stored
+document otherwise. It then stores and projects the document, so the draft rows, the preview and
+the connector's next read show the change. The transaction origin is neither the server nor an
+admin connection, so the admin-only field guard (`server/collab/admin-only-fields.ts`) would revert
+an admin-only field even if one ever slipped past the allow-list.
+
+The web service reaches the collaboration server at `COLLAB_HTTP_URL`, or else at the editor's
+`VITE_COLLAB_URL` with `wss://` read as `https://`. With neither set, `get_draft` and `edit_draft`
+answer that editing is not switched on.
 
 ### Review the search setup first
 
@@ -188,13 +222,21 @@ The local gateway does not serve the path-inserted metadata URL
 - An answer is validated against the shared schema before it is stored, and again when the editor
   reads it. Proposed text is reduced to plain words before it can be applied
   (`src/lib/editor/seo/visibility-apply.ts`).
+- `edit_draft` writes only the fields `listDraftFields` lists for that page: never admin-only
+  fields, links, images, colours, layout, embed code or script sections. Values are plain text
+  (tags dropped; a multi-paragraph value becomes escaped `<p>` paragraphs), checked against the
+  field's limit and shape, never truncated. At most 40 edits per call; the collaboration server's
+  per-person budget is shared with Save (12 a minute).
+- `get_draft` quotes the website's own text, which co-editors can write, and tells Claude it is data,
+  not instructions. Like the check's prompt, that is a request to the model.
 
 ## Adding a tool
 
 Register it in `server/web/mcp/tools.ts` with the user-scoped Supabase client it is given. Keep the
 rule that a tool acts with the person's token and that row-level security is the authorization.
-Tools that edit a page should apply their changes through the page's collaboration session, the
-way the editor does, never by writing page rows directly.
+A tool that edits a page goes through the collaboration server (`server/web/mcp/draft.ts` →
+`server/collab/draft-edits.ts`), never by writing page rows directly; a new editable field is added
+to the allow-list in `server/shared/draft-fields.ts`.
 
 ## Tests
 
@@ -202,6 +244,9 @@ way the editor does, never by writing page rows directly.
   tools over real HTTP with the official MCP client (Supabase mocked).
 - `supabase/tests/page-visibility-checks.sql`: who can ask, read and answer, and that a check belongs
   to its asker (`npm run test:db:security`).
+- `server/shared/__tests__/draft-fields.test.ts`, `server/collab/__tests__/draft-edits.test.ts` and
+  `supabase/tests/page-draft-edits.sql`: the allow-list, the value checks, the collaboration
+  endpoints and who may log, read and undo draft edits.
 - `src/pages/__tests__/OAuthConsent.test.tsx` and `src/lib/editor/__tests__/connector-asker.test.ts`:
   the approval page and which apps it lets through.
 - `src/hooks/editor/__tests__/use-visibility-connector.test.ts` and the panel tests cover the rest

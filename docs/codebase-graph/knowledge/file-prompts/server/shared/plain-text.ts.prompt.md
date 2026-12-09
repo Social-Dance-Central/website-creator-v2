@@ -38,8 +38,13 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/shared/app-identity.ts::plain (calls, medium)
+- <- server/web/mcp/draft.ts::brandedPhrases (calls, medium)
+- <- server/web/mcp/draft.ts::draftBrief (calls, medium)
+- <- server/web/mcp/draft.ts::logDraftEdits (calls, medium)
+- <- server/web/mcp/draft.ts::nameAfterEdits (calls, medium)
 - <- server/web/mcp/search-setup.ts::clean (calls, medium)
 - <- server/web/mcp/search-setup.ts::readSetupFacts (calls, medium)
+- <- server/web/mcp/tools.ts::editDraft (calls, medium)
 - <- server/web/mcp/tools.ts::registerConnectorTools (calls, medium)
 - <- server/worker/templates/scaffold.ts::plainField (calls, medium)
 - <- src/components/editor/section-editors/PageMenuEditor.tsx::PageMenuEditor (calls, medium)
@@ -60,6 +65,7 @@
 - <- src/lib/public/schema-org.ts::stripHtmlTags (calls, medium)
 - <- src/lib/public/subpage-head.ts::subPageHeadFields (calls, medium)
 - <- server/shared/app-identity.ts (imports, medium)
+- <- server/web/mcp/draft.ts (imports, medium)
 - <- server/web/mcp/search-setup.ts (imports, medium)
 - <- server/web/mcp/tools.ts (imports, medium)
 - <- server/worker/templates/scaffold.ts (imports, medium)

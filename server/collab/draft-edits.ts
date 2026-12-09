@@ -22,13 +22,24 @@
  */
 import * as Y from "yjs";
 import { getLogger } from "../shared/logger.js";
-import { applyDraftEdits, MAX_DRAFT_EDITS, type DraftEditInput, type DraftEditResult } from "../shared/draft-fields.js";
+import {
+  applyDraftEdits,
+  listDraftFields,
+  MAX_DRAFT_EDITS,
+  MAX_DRAFT_EDITS_BODY_BYTES,
+  type DraftEditInput,
+  type DraftEditResult,
+  type DraftField,
+} from "../shared/draft-fields.js";
+import { yDocToPage } from "../shared/page-ydoc.js";
 
 /** HTTP path of the draft-edit endpoint (POST, JSON body `{ edits: [{ target, value }] }`). */
 export const DRAFT_EDITS_PATH = "/api/draft-edits";
+/** HTTP path that lists the fields Claude may change, read from the live draft (POST, empty body). */
+export const DRAFT_FIELDS_PATH = "/api/draft-fields";
 
 /** Largest accepted request body. 40 edits of a few thousand characters fit well within it. */
-export const DRAFT_EDITS_MAX_BODY_BYTES = 128 * 1024;
+export const DRAFT_EDITS_MAX_BODY_BYTES = MAX_DRAFT_EDITS_BODY_BYTES;
 
 /** The transaction origin of a draft edit: who asked, for logs and the admin-field guard. */
 export function draftEditOrigin(userId: string): { source: "draft-edit"; userId: string } {
@@ -139,6 +150,42 @@ export function makeDraftEditsHandler(deps: {
       if (err instanceof DraftDocBusyError) return { ok: false, httpStatus: 409, reason: "busy" };
       log.error({ pageId, err }, "collab draft edits failed");
       return { ok: false, httpStatus: 500, reason: "draft-edit-failed" };
+    }
+  };
+}
+
+export type DraftFieldsResult =
+  | { ok: true; fields: DraftField[] }
+  | { ok: false; httpStatus: number; reason: string; retryAfterSeconds?: number };
+
+/**
+ * The read half: the fields Claude may change with their current values, from the same
+ * authoritative doc the edits go to (live room or durable binary). Same gate and budget.
+ */
+export function makeDraftFieldsHandler(deps: {
+  authorizePage: (payload: { token: string; pageId: string }) => Promise<{ userId: string }>;
+  resolveAuthorityEpoch: (pageId: string) => Promise<number>;
+  getDoc: (pageId: string, authorityEpoch: number) => Promise<Y.Doc | null>;
+  limitUser?: (userId: string) => DraftEditsBudget;
+}) {
+  return async function readFields(input: { pageId: string; token: string }): Promise<DraftFieldsResult> {
+    let userId: string;
+    try {
+      ({ userId } = await deps.authorizePage(input));
+    } catch {
+      return { ok: false, httpStatus: 401, reason: "unauthorized" };
+    }
+    const decision = deps.limitUser?.(userId);
+    if (decision && !decision.allowed) {
+      return { ok: false, httpStatus: 429, reason: "rate-limited", retryAfterSeconds: decision.retryAfterSeconds };
+    }
+    try {
+      const doc = await deps.getDoc(input.pageId, await deps.resolveAuthorityEpoch(input.pageId));
+      if (!doc) return { ok: false, httpStatus: 500, reason: "no-document" };
+      return { ok: true, fields: listDraftFields(yDocToPage(doc)) };
+    } catch (err) {
+      getLogger().error({ pageId: input.pageId, err }, "collab draft fields failed");
+      return { ok: false, httpStatus: 500, reason: "draft-fields-failed" };
     }
   };
 }

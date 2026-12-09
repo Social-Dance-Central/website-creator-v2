@@ -81,6 +81,7 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- server/web/mcp/draft.ts::brandedPhrases (calls, medium)
 - <- server/web/mcp/search-setup.ts::buildSearchSetupBrief (calls, medium)
 - <- server/web/mcp/search-setup.ts::checkProposal (calls, medium)
 - <- server/web/mcp/search-setup.ts::readSetupFacts (calls, medium)
@@ -92,6 +93,7 @@
 - <- src/lib/editor/seo/visibility-queries.ts::suggestQueries (calls, medium)
 - <- src/lib/editor/seo/visibility-report.ts::competitorsOf (calls, medium)
 - <- src/lib/editor/seo/visibility-report.ts::queryOutcome (calls, medium)
+- <- server/web/mcp/draft.ts (imports, medium)
 - <- server/web/mcp/search-setup.ts (imports, medium)
 - <- server/web/mcp/tools.ts (imports, medium)
 - <- src/components/editor/panels/seo/VisibilityCheckPanel.tsx (imports, medium)

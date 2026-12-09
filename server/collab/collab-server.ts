@@ -44,8 +44,10 @@ import { projectYDocToNormalized, type ProjectionResult } from "./projection.js"
 import {
   DRAFT_EDITS_MAX_BODY_BYTES,
   DRAFT_EDITS_PATH,
+  DRAFT_FIELDS_PATH,
   makeDraftEditsHandler,
   DraftDocBusyError,
+  makeDraftFieldsHandler,
   parseDraftEditsBody,
   readBody,
 } from "./draft-edits.js";
@@ -188,6 +190,13 @@ export interface CollabRateLimiter {
 export interface CollabRateLimiters {
   session: CollabRateLimiter;
   flush: CollabRateLimiter;
+  /**
+   * Claude's draft reads/edits (server/collab/draft-edits.ts). They come from the web
+   * server's connector, so many people share one address: a roomy pre-auth bucket per
+   * address, and the real budget per user after the token is checked.
+   */
+  draft: CollabRateLimiter;
+  draftPreAuth: CollabRateLimiter;
   socketConnections: CollabRateLimiter;
   socketMessages: CollabRateLimiter;
 }
@@ -242,6 +251,8 @@ export function createCollabRateLimiters(): CollabRateLimiters {
   return {
     session: createFixedWindowRateLimiter({ max: 60 }),
     flush: createFixedWindowRateLimiter({ max: 12 }),
+    draft: createFixedWindowRateLimiter({ max: 30 }),
+    draftPreAuth: createFixedWindowRateLimiter({ max: 600 }),
     socketConnections: createFixedWindowRateLimiter({ max: 30 }),
     socketMessages: createFixedWindowRateLimiter({ max: 1_200 }),
   };
@@ -1394,7 +1405,7 @@ export function makeOnRequest(deps: {
   serialize?: SerializePageOperation;
   readiness?: ReadinessFn;
   operationTimeoutMs?: number;
-  rateLimiters?: Pick<CollabRateLimiters, "session" | "flush">;
+  rateLimiters?: Pick<CollabRateLimiters, "session" | "flush"> & Partial<Pick<CollabRateLimiters, "draft" | "draftPreAuth">>;
   trustRailwayProxy?: boolean;
   /**
    * The Cloudflare origin secret. When set and a request carries it, Cloudflare's
@@ -1419,6 +1430,8 @@ export function makeOnRequest(deps: {
     cloudflareOriginSecret,
     allowedOrigins,
   } = deps;
+  const draftLimiter = rateLimiters.draft ?? createFixedWindowRateLimiter({ max: 30 });
+  const draftPreAuthLimiter = rateLimiters.draftPreAuth ?? createFixedWindowRateLimiter({ max: 600 });
   return async function onRequest(payload: {
     request: IncomingMessage;
     response: ServerResponse;
@@ -1446,7 +1459,8 @@ export function makeOnRequest(deps: {
     const isFlush = url.pathname === FLUSH_PATH;
     const isSession = url.pathname === SESSION_PATH;
     const isDraftEdits = url.pathname === DRAFT_EDITS_PATH;
-    if (!isFlush && !isSession && !isDraftEdits) {
+    const isDraftFields = url.pathname === DRAFT_FIELDS_PATH;
+    if (!isFlush && !isSession && !isDraftEdits && !isDraftFields) {
       return;
     }
 
@@ -1478,7 +1492,9 @@ export function makeOnRequest(deps: {
       return;
     }
 
-    const limiter = isSession ? rateLimiters.session : rateLimiters.flush;
+    const isDraft = isDraftEdits || isDraftFields;
+    const limiter = isSession ? rateLimiters.session : isDraft ? draftLimiter : rateLimiters.flush;
+    const preAuthLimiter = isDraft ? draftPreAuthLimiter : limiter;
     const rejectRateLimited = (retryAfterSeconds: number): Promise<void> => {
       const responseHeaders: Record<string, string> = {
         "Content-Type": "application/json",
@@ -1504,7 +1520,7 @@ export function makeOnRequest(deps: {
       cloudflareOriginSecret,
     });
     if (preAuthKey !== null) {
-      const visitorLimit = limiter.consume(`ip:${preAuthKey}`);
+      const visitorLimit = preAuthLimiter.consume(`ip:${preAuthKey}`);
       if (!visitorLimit.allowed) return rejectRateLimited(visitorLimit.retryAfterSeconds);
     }
     const limitUser = (userId: string): RateLimitDecision => limiter.consume(`user:${userId}`);
@@ -1564,7 +1580,7 @@ export function makeOnRequest(deps: {
 
     // Claude's draft edits (server/collab/draft-edits.ts): a server-to-server call from the
     // connector with the person's own token. Same gate and per-user budget as a flush.
-    if (isDraftEdits) {
+    if (isDraftEdits || isDraftFields) {
       const respond = (status: number, payload: unknown, retryAfterSeconds?: number): Promise<void> => {
         const responseHeaders: Record<string, string> = { "Content-Type": "application/json" };
         if (retryAfterSeconds !== undefined) responseHeaders["Retry-After"] = String(retryAfterSeconds);
@@ -1577,6 +1593,31 @@ export function makeOnRequest(deps: {
         // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors
         return Promise.reject();
       };
+      const resolveAuthorityEpoch = async (id: string): Promise<number> => (await withServerDeadline(
+        (signal) => resolveSessionAuthority(id, signal),
+        operationTimeoutMs,
+        "draft authority resolve",
+      )).authorityEpoch;
+      // Room names use the lowercase id the editor sends; "ABC…" would miss the live room.
+      const draftPageId = pageId.toLowerCase();
+      const readDraftDoc = (id: string, epoch: number): Promise<Y.Doc | null> => withServerDeadline(
+        (signal) => resolveLiveDoc(instance, id, epoch, load, signal),
+        operationTimeoutMs,
+        "draft document resolution",
+      );
+      const authorizeDraft = (payload: { token: string; pageId: string }) =>
+        withServerTimeout(authorizePage(payload), operationTimeoutMs, "draft authorization");
+      if (isDraftFields) {
+        const fields = await makeDraftFieldsHandler({
+          authorizePage: authorizeDraft,
+          resolveAuthorityEpoch,
+          getDoc: readDraftDoc,
+          limitUser,
+        })({ pageId: draftPageId, token });
+        return fields.ok
+          ? respond(200, { ok: true, fields: fields.fields })
+          : respond(fields.httpStatus, { ok: false, reason: fields.reason }, fields.retryAfterSeconds);
+      }
       const raw = await readBody(request, DRAFT_EDITS_MAX_BODY_BYTES);
       let edits: ReturnType<typeof parseDraftEditsBody> = null;
       try {
@@ -1586,12 +1627,8 @@ export function makeOnRequest(deps: {
       }
       if (!edits) return respond(400, { ok: false, reason: "bad-request" });
       const applyEdits = makeDraftEditsHandler({
-        authorizePage: (payload) => withServerTimeout(authorizePage(payload), operationTimeoutMs, "draft edit authorization"),
-        resolveAuthorityEpoch: async (id) => (await withServerDeadline(
-          (signal) => resolveSessionAuthority(id, signal),
-          operationTimeoutMs,
-          "draft edit authority resolve",
-        )).authorityEpoch,
+        authorizePage: authorizeDraft,
+        resolveAuthorityEpoch,
         getActiveAuthorityEpoch: (id) => withServerDeadline(
           (signal) => getActiveAuthorityEpoch(id, signal),
           operationTimeoutMs,
@@ -1615,8 +1652,7 @@ export function makeOnRequest(deps: {
         serialize,
         limitUser,
       });
-      // Room names use the lowercase id the editor sends; "ABC…" would miss the live room.
-      const result = await applyEdits({ pageId: pageId.toLowerCase(), token, edits });
+      const result = await applyEdits({ pageId: draftPageId, token, edits });
       return result.ok
         ? respond(200, { ok: true, results: result.results, saved: result.saved })
         : respond(result.httpStatus, { ok: false, reason: result.reason }, result.retryAfterSeconds);

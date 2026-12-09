@@ -6,7 +6,7 @@
   "path": "server/collab/collab-server.ts",
   "purpose": "Construct the Hocuspocus server with version fencing, fail-closed auth (authenticated-only per-user/page connect throttling — no pre-auth IP-keyed connect limiter, reverted H2), bounded HTTP/socket traffic, durability recovery, readiness, and publish flush.",
   "confidence": "verified",
-  "reviewed_hash": "6fcce6f6ddd2",
+  "reviewed_hash": "c359d01b937c",
   "symbols": {
     "authenticatedPresence": {
       "purpose": "Derive a trusted awareness identity from a server-validated Supabase user, including a safe display name and deterministic palette color.",
@@ -103,7 +103,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/collab/collab-server.ts" language="ts" blast_radius="medium" current_hash="6fcce6f6ddd2" review_status="verified">
+<file_context path="server/collab/collab-server.ts" language="ts" blast_radius="medium" current_hash="c359d01b937c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -163,6 +163,7 @@ This is a long-lived process holding SUPABASE_SERVICE_ROLE_KEY (bypasses RLS) an
 - -> server/collab/document-persistence.ts::persistYDoc (calls, medium)
 - -> server/collab/document-persistence.ts::resolveSessionAuthority (calls, medium)
 - -> server/collab/draft-edits.ts::makeDraftEditsHandler (calls, medium)
+- -> server/collab/draft-edits.ts::makeDraftFieldsHandler (calls, medium)
 - -> server/collab/draft-edits.ts::parseDraftEditsBody (calls, medium)
 - -> server/collab/draft-edits.ts::readBody (calls, medium)
 - -> server/collab/projection.ts::projectYDocToNormalized (calls, medium)

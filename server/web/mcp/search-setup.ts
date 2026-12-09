@@ -239,6 +239,8 @@ export function buildSearchSetupBrief(facts: SetupFacts): string {
     "```",
     "",
     "Then tell the owner, in the language they wrote to you in, what you propose and why, and that the proposal is now in the editor (Analytics tab, “Search & AI visibility”, Search setup) with an Apply button per field. Applied changes still need Save and Publish. After that they can send the visibility check, which will run the new searches.",
+    "",
+    "If the owner asks you to make the change yourself instead, call `edit_draft` with the same values as `page.seo_title`, `page.focus_keyword` and `page.seo_keywords` (the same rules apply). The change goes into the draft and they still press Publish before the check.",
   ];
   return lines.join("\n");
 }
