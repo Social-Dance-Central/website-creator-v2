@@ -209,6 +209,28 @@ describe("ImproveSeoPanel — reviewing", () => {
     expect(screen.getByRole("button", { name: "Undo: Meta description" })).toBeInTheDocument();
   });
 
+  it("holds Publish from the moment a result arrives until the list shows that run's changes", async () => {
+    fetchDraftEdits.mockResolvedValue([edit()]);
+    await renderPanel(makeSitePage({ seo_description: NEW_TEXT }));
+    expect(screen.getByRole("button", { name: "Publish these changes" })).toBeEnabled();
+
+    // A run started in Claude has finished; its changes are still on their way to this list.
+    const now = new Date().toISOString();
+    fetchVisibilityCheck.mockResolvedValue({ requestedAt: now, answeredAt: now, report: makeReport({ changes: [] }), waiting: false, pickedUpAt: now });
+    let arrive: (edits: DraftEdit[]) => void = () => undefined;
+    fetchDraftEdits.mockReturnValue(new Promise((resolve) => { arrive = resolve; }));
+    await act(async () => { window.dispatchEvent(new Event("focus")); await new Promise((resolve) => setTimeout(resolve, 0)); });
+    expect(toast.success).toHaveBeenCalledWith("Claude's result has arrived.");
+    expect(screen.getByRole("button", { name: "Publish these changes" })).toBeDisabled();
+
+    await act(async () => {
+      arrive([edit(), edit({ id: "e2", target: "section:s-about.label", before: "Nosotros", after: "Quiénes somos" })]);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(screen.getByText("Quiénes somos: heading")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Publish these changes" })).toBeEnabled();
+  });
+
   it("cannot be published twice at once", async () => {
     fetchDraftEdits.mockResolvedValue([edit()]);
     await renderPanel(makeSitePage({ seo_description: NEW_TEXT }), true);

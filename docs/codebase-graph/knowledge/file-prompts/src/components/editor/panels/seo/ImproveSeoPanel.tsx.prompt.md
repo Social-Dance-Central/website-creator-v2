@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/seo/ImproveSeoPanel.tsx",
   "purpose": "Body of Analytics → Search & AI visibility: one button to have Claude improve the site's SEO, one list of its changes since the last publish with one Publish, the result in plain words, and the step-by-step check (VisibilityCheckPanel) folded under More options, or alone where the connector is off.",
   "confidence": "verified",
-  "reviewed_hash": "cf703eaa43c9",
+  "reviewed_hash": "c2a7f59cbcec",
   "symbols": {
     "AskClaude": {
       "purpose": "'Improve with Claude': opens claude://claude.ai/new?q=… with the sentence typed in (and copied), then says to press Enter, with a copy button and a claude.ai link. Asks for the site address when there is none.",
@@ -21,7 +21,7 @@
       "confidence": "verified"
     },
     "ImproveSeoPanel": {
-      "purpose": "Combine useVisibilityRun and useDraftEdits: working/not-finished state, review list (splitByPublish) with Publish, an answer's unapplied suggestions with Apply all (one undo step, remembered across reopening), the plain result, earlier changes and More options. While changes wait, the review comes first and the start button moves to the end.",
+      "purpose": "Combine useVisibilityRun and useDraftEdits: working/not-finished state, review list (splitByPublish) with Publish (held until the list has the newest run's changes), an answer's unapplied suggestions with Apply all (one undo step, remembered across reopening), the plain result, earlier changes and More options. While changes wait, the review comes first and the start button moves to the end.",
       "confidence": "verified"
     },
     "suggestionTarget": {
@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/seo/ImproveSeoPanel.tsx" language="tsx" blast_radius="medium" current_hash="cf703eaa43c9" review_status="verified">
+<file_context path="src/components/editor/panels/seo/ImproveSeoPanel.tsx" language="tsx" blast_radius="medium" current_hash="c2a7f59cbcec" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -53,7 +53,7 @@
 - [fn] FirstTime — How to connect Claude once: the connector address, DataForSEO, and Always allow. [verified]
 - [fn] yesNo — One AI answer as yes / no / no answer; null when not asked. [verified]
 - [fn] HowPeopleFindYou — The result in plain words: the summary, in how many new-customer searches Google/ChatGPT/Claude show the site, one line per search, and what only the owner can add (manual changes). [verified]
-- [fn] ImproveSeoPanel (exported) — Combine useVisibilityRun and useDraftEdits: working/not-finished state, review list (splitByPublish) with Publish, an answer's unapplied suggestions with Apply all (one undo step, remembered across reopening), the plain result, earlier changes and More options. While changes wait, the review comes first and the start button moves to the end. [verified]
+- [fn] ImproveSeoPanel (exported) — Combine useVisibilityRun and useDraftEdits: working/not-finished state, review list (splitByPublish) with Publish (held until the list has the newest run's changes), an answer's unapplied suggestions with Apply all (one undo step, remembered across reopening), the plain result, earlier changes and More options. While changes wait, the review comes first and the start button moves to the end. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

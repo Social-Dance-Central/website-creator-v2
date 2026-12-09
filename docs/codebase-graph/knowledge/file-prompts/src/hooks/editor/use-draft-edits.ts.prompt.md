@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/hooks/editor/use-draft-edits.ts",
-  "purpose": "useDraftEdits: the page's log of Claude's draft edits and the time of the newest publish, for the visibility panel; read on mount, on window focus, every 15 s and when a publish ends; undo writes the old value via the store's restoreDraftFields then marks the row undone.",
+  "purpose": "useDraftEdits: the page's log of Claude's draft edits and the time of the newest publish, for the visibility panel; read on mount, on window focus, every 15 s, when a publish ends and when a run's result arrives (upToDate is false until that read is in); undo writes the old value via the store's restoreDraftFields then marks the row undone.",
   "confidence": "verified",
-  "reviewed_hash": "187070dc132a",
+  "reviewed_hash": "8a739b56f9aa",
   "symbols": {
     "useDraftEdits": {
       "purpose": "Load/poll the log and fetchLastPublishedAt (null when it fails), and expose undo (restore + mark undone, optimistic).",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-draft-edits.ts" language="ts" blast_radius="medium" current_hash="187070dc132a" review_status="verified">
+<file_context path="src/hooks/editor/use-draft-edits.ts" language="ts" blast_radius="medium" current_hash="8a739b56f9aa" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

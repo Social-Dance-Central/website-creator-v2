@@ -238,7 +238,7 @@ export function ImproveSeoPanel({ page, updatePage, updateSection, restoreDraftF
   useEffect(() => { onChecked?.(checkedAt); }, [onChecked, checkedAt]);
 
   const userId = useAuthStore((state) => state.user?.id);
-  const { edits, publishedAt, undo } = useDraftEdits(page.id, userId, restoreDraftFields, isPublishing);
+  const { edits, publishedAt, upToDate, undo } = useDraftEdits(page.id, userId, restoreDraftFields, isPublishing, report);
   const fields = useMemo(() => fieldsByTarget(page), [page]);
   const { toReview, history } = useMemo(() => splitByPublish(edits, publishedAt, fields), [edits, publishedAt, fields]);
 
@@ -337,7 +337,7 @@ export function ImproveSeoPanel({ page, updatePage, updateSection, restoreDraftF
         </>
       ) : null}
       {toPublish ? (
-        <Button type="button" size="sm" className="w-full" disabled={isPublishing || working} onClick={onPublish}>
+        <Button type="button" size="sm" className="w-full" disabled={isPublishing || working || !upToDate} onClick={onPublish}>
           {isPublishing
             ? <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden />
             : <Rocket className="mr-2 h-4 w-4" aria-hidden />}
