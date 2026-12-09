@@ -297,7 +297,9 @@ export interface TicketPass {
   passKind?: string;
   /** Seats to sell; absent = unlimited. */
   capacity?: number;
-  /** Closed by the organizer: refused even with seats left. */
+  /** Seats the WEB may sell (passes paid in cash don't count); absent = only `capacity`. */
+  onlineCapacity?: number;
+  /** Closed by the organizer: refused on the web even with seats left (cash passes still can). */
   soldOut?: boolean;
 }
 
@@ -452,6 +454,8 @@ export interface TicketOrderSummary {
   language?: string;
   /** A free pass given from the editor (its email says so). */
   free_pass?: boolean;
+  /** A pass paid in cash, given from the editor (its email says "paid in cash"). */
+  cash_pass?: boolean;
   tickets: TicketSummaryTicket[];
 }
 

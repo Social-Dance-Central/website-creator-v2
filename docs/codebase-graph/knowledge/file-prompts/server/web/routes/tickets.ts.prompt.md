@@ -6,7 +6,7 @@
   "path": "server/web/routes/tickets.ts",
   "purpose": "Ticket store editor routes: POST /api/v1/tickets/database {pageId, rotate?} (admin-only + ownership + rate limit) creates the site's own Turso database and a full-access token via the Turso Platform API (returned once, no-store, never stored/logged); POST /api/v1/tickets/email-preview {pageId, page, section} (any page editor, rate limited) renders the ticket email exactly as the published site sends it for the section's current settings.",
   "confidence": "heuristic",
-  "reviewed_hash": "03f355ebb43d",
+  "reviewed_hash": "d3fbf0a8b09b",
   "symbols": {
     "onTicketDatabase": {
       "purpose": "Runs one promo-code request with the Turso Platform config; 503 when the editor has no Turso env, TursoPlatformError status (404/400) or 502 otherwise, no-store.",
@@ -25,15 +25,15 @@
       "confidence": "verified"
     },
     "POST /api/v1/tickets/free-passes": {
-      "purpose": "Any editor of pageId: gives ≤25 free passes (pass id, name, email, role) with the store built from the sent section + page fields in the editor's language (422 when it can't sell); one result per person (number, emailed).",
+      "purpose": "Any editor of pageId: gives ≤25 free or cash passes (pass id, name, email, role, optional payment 'cash' + whole amount ≥0 in cents) with the store built from the sent section + page fields in the editor's language (422 when it can't sell); one result per person (no_seats when a cash pass finds its pass full).",
       "confidence": "verified"
     },
     "POST /api/v1/tickets/free-passes/list": {
-      "purpose": "Any editor of pageId: the section's given free passes (number, holder, pass, role, status, emailed), newest first.",
+      "purpose": "Any editor of pageId: the section's given free and cash passes (number, holder, pass, role, status, emailed, payment, amount), newest first.",
       "confidence": "verified"
     },
     "POST /api/v1/tickets/free-passes/void": {
-      "purpose": "Any editor of pageId: cancels a free pass (its ticket becomes void); 404 when already cancelled or not a free pass.",
+      "purpose": "Any editor of pageId: cancels a free or cash pass (its ticket becomes void; a cash pass frees its seat); 404 when already cancelled or not one of those.",
       "confidence": "verified"
     },
     "POST /api/v1/tickets/promo-codes": {
@@ -59,7 +59,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/tickets.ts" language="ts" blast_radius="medium" current_hash="03f355ebb43d" review_status="verified">
+<file_context path="server/web/routes/tickets.ts" language="ts" blast_radius="medium" current_hash="d3fbf0a8b09b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -131,9 +131,9 @@
 - POST /api/v1/tickets/promo-codes — Any editor of pageId: makes a promo code (3–32 chars, fixed amount ≥1 per ticket, passIds null = all, optional maxUses/expiresAt) → 201, 409 when it exists.
 - POST /api/v1/tickets/promo-codes/change — Any editor of pageId: pause, resume or delete a promo code; 404 when it no longer exists.
 - POST /api/v1/tickets/email-preview — Any editor of pageId: builds the section's store config (ticketStoreConfigOf, direct mode) from the posted content + page branding and returns { subject, html } from renderTicketEmailPreview; 422 when the section can't sell (no valid pass).
-- POST /api/v1/tickets/free-passes — Any editor of pageId: gives ≤25 free passes (pass id, name, email, role) with the store built from the sent section + page fields in the editor's language (422 when it can't sell); one result per person (number, emailed).
-- POST /api/v1/tickets/free-passes/list — Any editor of pageId: the section's given free passes (number, holder, pass, role, status, emailed), newest first.
-- POST /api/v1/tickets/free-passes/void — Any editor of pageId: cancels a free pass (its ticket becomes void); 404 when already cancelled or not a free pass.
+- POST /api/v1/tickets/free-passes — Any editor of pageId: gives ≤25 free or cash passes (pass id, name, email, role, optional payment 'cash' + whole amount ≥0 in cents) with the store built from the sent section + page fields in the editor's language (422 when it can't sell); one result per person (no_seats when a cash pass finds its pass full).
+- POST /api/v1/tickets/free-passes/list — Any editor of pageId: the section's given free and cash passes (number, holder, pass, role, status, emailed, payment, amount), newest first.
+- POST /api/v1/tickets/free-passes/void — Any editor of pageId: cancels a free or cash pass (its ticket becomes void; a cash pass frees its seat); 404 when already cancelled or not one of those.
 <!-- AUTO:END endpoints -->
 </endpoints>
 

@@ -51,6 +51,7 @@ interface PassDraft {
   price: number;
   pass_kind?: string;
   capacity?: number | null;
+  online_capacity?: number | null;
   sold_out?: boolean;
 }
 
@@ -81,6 +82,7 @@ function toPasses(raw: unknown): PassDraft[] {
       price: typeof r.price === "number" && Number.isFinite(r.price) ? Math.max(0, Math.round(r.price)) : 0,
       pass_kind: str(r.pass_kind) || undefined,
       capacity: typeof r.capacity === "number" ? r.capacity : null,
+      online_capacity: typeof r.online_capacity === "number" ? r.online_capacity : undefined,
       sold_out: r.sold_out === true ? true : undefined,
     }];
   });
@@ -293,7 +295,7 @@ export default function TicketStoreEditor({ sectionId, content, onContentChange,
     <div className="space-y-2">
       {/* Opened on demand: it reads the site's ticket database. */}
       <PanelDivision title={t("Sales")}>
-        <TicketSales pageId={pageId} sectionId={sectionId} passes={passes.map((p) => ({ id: p.id, name: p.name, capacity: p.capacity }))} />
+        <TicketSales pageId={pageId} sectionId={sectionId} passes={passes.map((p) => ({ id: p.id, name: p.name, capacity: p.capacity }))} currency={currency} />
       </PanelDivision>
       <PanelDivision title={t("Passes")} summary={`${String(passes.length)} · ${currency.toUpperCase()}`} defaultOpen>
         <div className="space-y-4 pb-3">
@@ -340,6 +342,22 @@ export default function TicketStoreEditor({ sectionId, content, onContentChange,
                       />
                     </div>
                     <div className="flex flex-col gap-1">
+                      <span className="text-[11px] font-semibold uppercase tracking-wide text-chrome-ink-3" aria-hidden>Online seats</span>
+                      <Input
+                        type="number"
+                        min={0}
+                        className="w-24"
+                        placeholder="All"
+                        title="Seats the website may sell. Passes paid in cash still count toward Seats only."
+                        aria-label={`Online seats of pass ${String(index + 1)}`}
+                        value={pass.online_capacity == null ? "" : String(pass.online_capacity)}
+                        onChange={(e) => {
+                          const n = e.target.value === "" ? null : Math.max(0, Math.floor(Number(e.target.value)));
+                          patchPass(index, { online_capacity: n !== null && Number.isFinite(n) ? n : undefined });
+                        }}
+                      />
+                    </div>
+                    <div className="flex flex-col gap-1">
                       <span className="text-[11px] font-semibold uppercase tracking-wide text-chrome-ink-3" aria-hidden>Pass type</span>
                       <Input
                         className="w-28"
@@ -358,7 +376,7 @@ export default function TicketStoreEditor({ sectionId, content, onContentChange,
                   />
                   <ChromeSwitchRow
                     label="Sold out"
-                    help="Stop selling this pass now, even with seats left."
+                    help="Stop selling this pass on the website now, even with seats left. Passes paid in cash can still be given."
                     checked={pass.sold_out === true}
                     onChange={(checked) => { patchPass(index, { sold_out: checked || undefined }); }}
                   />
@@ -612,8 +630,8 @@ export default function TicketStoreEditor({ sectionId, content, onContentChange,
         <TicketPromoCodes pageId={pageId} sectionId={sectionId} passes={passes.map((p) => ({ id: p.id, name: p.name }))} currency={currency} />
       </PanelDivision>
       {/* Opened on demand: it reads the site's ticket database. */}
-      <PanelDivision title={t("Free passes")}>
-        <TicketFreePasses pageId={pageId} sectionId={sectionId} passes={passes.map((p) => ({ id: p.id, name: p.name }))} content={content} page={{ ...emailPage }} />
+      <PanelDivision title={t("Free & cash passes")}>
+        <TicketFreePasses pageId={pageId} sectionId={sectionId} passes={passes.map((p) => ({ id: p.id, name: p.name, price: p.price }))} content={content} page={{ ...emailPage }} currency={currency} />
       </PanelDivision>
       <PanelNote>Payments and the ticket database are set up by an admin in Admin → Ticket store. Publish after changing passes or prices.</PanelNote>
     </div>

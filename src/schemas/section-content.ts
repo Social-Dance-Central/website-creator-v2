@@ -521,6 +521,8 @@ export const ticketPassSchema = z.object({
   pass_kind: z.string().optional(),
   /** Seats to sell; unset = unlimited. */
   capacity: z.number().nullable().optional(),
+  /** Seats the web may sell (passes paid in cash don't count); unset = only `capacity`. */
+  online_capacity: z.number().nullable().optional(),
   sold_out: z.boolean().optional(),
 });
 export const ticketStoreContentSchema = z.object({

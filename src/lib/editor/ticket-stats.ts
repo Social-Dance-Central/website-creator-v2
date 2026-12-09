@@ -11,6 +11,8 @@ export interface TicketStatsPass {
   passId: string;
   passName: string;
   sold: number;
+  /** Of `sold`, the passes paid in cash. */
+  cash: number;
   free: number;
   refunded: number;
   /** Valid tickets (paid + free) per dance role ("" = none recorded). */
@@ -18,8 +20,12 @@ export interface TicketStatsPass {
 }
 
 export interface TicketStats {
-  /** Valid paid tickets. */
+  /** Valid paid tickets (web sales and passes paid in cash). */
   sold: number;
+  /** Of `sold`, the passes paid in cash (given from the editor). */
+  cash: number;
+  /** What the valid cash passes brought in (smallest currency unit). */
+  cashAmount: number;
   /** Valid free passes. */
   free: number;
   /** Paid tickets refunded since. */
@@ -45,6 +51,8 @@ export async function fetchTicketStats(pageId: string, sectionId: string): Promi
   if (!res.ok) throw new Error(json.error || `The sales numbers could not be read (${String(res.status)})`);
   return {
     sold: json.sold ?? 0,
+    cash: json.cash ?? 0,
+    cashAmount: json.cashAmount ?? 0,
     free: json.free ?? 0,
     refunded: json.refunded ?? 0,
     passes: Array.isArray(json.passes) ? json.passes : [],
@@ -77,6 +85,7 @@ export function passRows(stats: TicketStats, passes: readonly SectionPass[]): Pa
       passId: p.id,
       passName: p.name || s?.passName || p.id,
       sold: s?.sold ?? 0,
+      cash: s?.cash ?? 0,
       free: s?.free ?? 0,
       refunded: s?.refunded ?? 0,
       roles: s?.roles ?? {},

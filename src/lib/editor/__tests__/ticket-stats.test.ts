@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest";
 import { countryRows, passRows, percent, type TicketStats } from "../ticket-stats";
 
 const stats: TicketStats = {
-  sold: 5, free: 1, refunded: 1,
+  sold: 5, cash: 0, cashAmount: 0, free: 1, refunded: 1,
   passes: [
-    { passId: "pass-party", passName: "Party pass", sold: 1, free: 0, refunded: 1, roles: { Leader: 1 } },
-    { passId: "pass-old", passName: "Early bird", sold: 4, free: 1, refunded: 0, roles: { Follower: 5 } },
+    { passId: "pass-party", passName: "Party pass", sold: 1, cash: 0, free: 0, refunded: 1, roles: { Leader: 1 } },
+    { passId: "pass-old", passName: "Early bird", sold: 4, cash: 0, free: 1, refunded: 0, roles: { Follower: 5 } },
   ],
   roles: [],
   countries: [],

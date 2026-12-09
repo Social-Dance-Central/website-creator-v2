@@ -276,11 +276,25 @@ describe("POST /api/v1/tickets/free-passes", () => {
     expect(language).toBe("es");
   });
 
+  it("passes a pass paid in cash on with its amount", async () => {
+    freeMock.issue.mockResolvedValue([{ ok: false, error: "no_seats" }]);
+    const cash = { ...ana, payment: "cash", amount: 12000 };
+    const res = await request(makeApp()).post("/api/v1/tickets/free-passes").send({ pageId: PAGE, page: {}, section, people: [cash] });
+    expect(res.status).toBe(200);
+    expect(res.body.results).toEqual([{ ok: false, error: "no_seats" }]);
+    expect((freeMock.issue.mock.calls[0] as unknown[])[2]).toEqual([cash]);
+  });
+
   it("refuses more than 25 at once, a bad role or email, and a section that can't sell", async () => {
     const send = (body: Record<string, unknown>) => request(makeApp()).post("/api/v1/tickets/free-passes").send({ pageId: PAGE, page: {}, section, people: [ana], ...body });
     expect((await send({ people: Array(26).fill(ana) })).status).toBe(400);
     expect((await send({ people: [{ ...ana, role: "Both" }] })).status).toBe(400);
     expect((await send({ people: [{ ...ana, email: "nope" }] })).status).toBe(400);
+    // A pass paid in cash needs a whole, non-negative amount.
+    expect((await send({ people: [{ ...ana, payment: "cash" }] })).status).toBe(400);
+    expect((await send({ people: [{ ...ana, payment: "cash", amount: -100 }] })).status).toBe(400);
+    expect((await send({ people: [{ ...ana, payment: "cash", amount: 12.5 }] })).status).toBe(400);
+    expect((await send({ people: [{ ...ana, payment: "card", amount: 100 }] })).status).toBe(400);
     expect((await send({ section: { id: "s", content: {} } })).status).toBe(422);
     expect(freeMock.issue).not.toHaveBeenCalled();
   });

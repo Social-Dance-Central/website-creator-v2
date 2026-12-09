@@ -5,7 +5,8 @@
  * RoleRotation) and the buyers' billing countries. Read on opening from the site's ticket
  * database (counts only, no personal data); "Refresh" reads again. Free passes are counted
  * apart from sales (they are not sold and take no seats) but they do dance, so they are in the
- * role balance. Countries come from the card's billing address Stripe collected: orders paid
+ * role balance. Passes paid in cash (given from the editor) are sales: they count in Sold and
+ * against the seats, shown with their total; they have no card, so no country. Countries come from the card's billing address Stripe collected: orders paid
  * before the site recorded it (republish needed) show as unknown.
  */
 import { useCallback, useEffect, useState } from "react";
@@ -13,6 +14,7 @@ import { useTranslation } from "react-i18next";
 import { RefreshCw } from "lucide-react";
 import { PanelNote } from "@/components/editor/shared/PanelNote";
 import { Button } from "@/components/ui/button";
+import { formatTicketPrice } from "@/lib/public/ticket-store";
 import { countryRows, fetchTicketStats, passRows, percent, type SectionPass, type TicketStats } from "@/lib/editor/ticket-stats";
 
 /** A thin single-hue bar (magnitude only: identity is the text label beside it). */
@@ -56,10 +58,12 @@ function Row({ name, value, max, extra }: { name: string; value: number; max: nu
   );
 }
 
-export function TicketSales({ pageId, sectionId, passes }: {
+export function TicketSales({ pageId, sectionId, passes, currency = "eur" }: {
   pageId?: string;
   sectionId: string;
   passes: readonly SectionPass[];
+  /** The store's currency (for the cash total). */
+  currency?: string;
 }) {
   const { t, i18n } = useTranslation("editor");
   const [stats, setStats] = useState<TicketStats | null>(null);
@@ -128,6 +132,14 @@ export function TicketSales({ pageId, sectionId, passes }: {
             <Tile label={t("Free passes")} value={stats.free} help={t("Given from the editor: not sold, take no seats.")} />
             <Tile label={t("Refunded")} value={stats.refunded} />
           </div>
+          {stats.cash > 0 && (
+            <PanelNote>
+              {t("Of the sold tickets, {{count}} were paid in cash ({{amount}}).", {
+                count: stats.cash,
+                amount: formatTicketPrice(stats.cashAmount, currency, i18n.language || undefined),
+              })}
+            </PanelNote>
+          )}
 
           <Heading>{t("Per pass")}</Heading>
           {rows.length === 0 ? <PanelNote>{t("No passes yet.")}</PanelNote> : (
@@ -138,6 +150,7 @@ export function TicketSales({ pageId, sectionId, passes }: {
                     <span className="min-w-0 truncate font-medium text-chrome-ink">{r.passName}</span>
                     <span className="shrink-0 tabular-nums text-chrome-ink-2">
                       {r.capacity !== null ? t("{{sold}} of {{seats}}", { sold: r.sold, seats: r.capacity }) : r.sold}
+                      {r.cash > 0 && <span className="text-chrome-ink-3"> · {t("{{count}} in cash", { count: r.cash })}</span>}
                       {r.free > 0 && <span className="text-chrome-ink-3"> · {t("+{{count}} free", { count: r.free })}</span>}
                     </span>
                   </div>
@@ -162,7 +175,7 @@ export function TicketSales({ pageId, sectionId, passes }: {
             </ul>
           )}
 
-          <Heading note={t("Paid tickets, by the billing country of the buyer's card.")}>{t("Countries")}</Heading>
+          <Heading note={t("Tickets paid by card, by the billing country of the buyer's card.")}>{t("Countries")}</Heading>
           {countries.length === 0 ? <PanelNote>{t("No tickets yet.")}</PanelNote> : (
             <ul className="space-y-2.5" aria-label={t("Countries")}>
               {countries.map((c) => (
@@ -171,7 +184,7 @@ export function TicketSales({ pageId, sectionId, passes }: {
                   name={c.country ? countryName(c.country) : c.other ? t("{{count}} other countries", { count: c.other }) : t("Unknown")}
                   value={c.tickets}
                   max={countryMax}
-                  extra={`${String(percent(c.tickets, stats.sold))}%`}
+                  extra={`${String(percent(c.tickets, stats.sold - stats.cash))}%`}
                 />
               ))}
             </ul>

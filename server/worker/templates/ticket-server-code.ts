@@ -65,7 +65,7 @@ export interface TicketServerCode {
   voidTicketFreePass: (storeId: string, number: string, deps: TicketServerDeps) => Promise<boolean>;
 }
 
-/** A free pass as the editor lists it. */
+/** A free or cash pass as the editor lists it. */
 export interface TicketFreePass {
   number: string;
   name: string;
@@ -76,6 +76,10 @@ export interface TicketFreePass {
   status: "valid" | "void";
   createdAt: number;
   emailed: boolean;
+  /** Free (extra to the seats) or paid in cash (takes a seat). */
+  payment: "free" | "cash";
+  /** What was paid in cash (smallest currency unit); 0 for a free pass. */
+  amount: number;
 }
 
 let loaded: TicketServerCode | null = null;

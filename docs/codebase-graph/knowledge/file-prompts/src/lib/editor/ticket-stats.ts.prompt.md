@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/editor/ticket-stats.ts",
-  "purpose": "The Ticket store section's sales numbers: fetchTicketStats (POST /api/v1/tickets/stats, counts only — sold, free, refunded, per pass with dance roles, per buyer billing country) and the pure helpers the Sales block draws with: passRows (section passes in order with seats, then removed passes with tickets), countryRows (top N + 'other' + unknown last), percent.",
+  "purpose": "The Ticket store section's sales numbers: fetchTicketStats (POST /api/v1/tickets/stats, counts only — sold (incl. cash passes), cash + cashAmount, free, refunded, per pass with cash count and dance roles, per card buyer billing country) and the pure helpers the Sales block draws with: passRows (section passes in order with seats, then removed passes with tickets), countryRows (top N + 'other' + unknown last), percent.",
   "confidence": "heuristic",
-  "reviewed_hash": "42018e5328c8",
+  "reviewed_hash": "1ea8d4587c5b",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/ticket-stats.ts" language="ts" blast_radius="medium" current_hash="42018e5328c8" review_status="verified">
+<file_context path="src/lib/editor/ticket-stats.ts" language="ts" blast_radius="medium" current_hash="1ea8d4587c5b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
