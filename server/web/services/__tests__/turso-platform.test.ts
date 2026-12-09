@@ -120,22 +120,28 @@ describe("turso platform: door list", () => {
         t("pass-party", "Party pass", "Leader", "void", "o4"),
         t("pass-full", "Full pass", "Leader", "valid", "free1"),
         t("pass-full", "Full pass", "Follower", "void", "free2"),
+        t("pass-party", "Party pass", "Leader", "valid", "cash1"),
+        t("pass-party", "Party pass", "Follower", "void", "cash2"),
       ] } } },
       { type: "ok", response: { result: { rows: [[txt("free1")], [txt("free2")]] } } },
       { type: "ok", response: { result: { rows: [[txt("o1"), txt("ES")], [txt("o2"), txt("FR")], [txt("o4"), txt("ES")]] } } },
+      { type: "ok", response: { result: { rows: [[txt("cash1"), { type: "integer", value: "3500" }], [txt("cash2"), { type: "integer", value: "3500" }]] } } },
       { type: "ok" },
     ] }));
     const stats = await readTicketStats(PAGE, "section-1", config, { fetchFn: db.fetchFn });
+    // A cash pass is sold (with its amount) but has no card country; a cancelled one is no refund.
     expect(stats).toEqual({
-      sold: 4,
+      sold: 5,
+      cash: 1,
+      cashAmount: 3500,
       free: 1,
       refunded: 1,
       passes: [
-        { passId: "pass-full", passName: "Full pass", sold: 3, free: 1, refunded: 0, roles: { Leader: 2, Follower: 1, RoleRotation: 1 } },
-        { passId: "pass-party", passName: "Party pass", sold: 1, free: 0, refunded: 1, roles: { Follower: 1 } },
+        { passId: "pass-full", passName: "Full pass", sold: 3, cash: 0, free: 1, refunded: 0, roles: { Leader: 2, Follower: 1, RoleRotation: 1 } },
+        { passId: "pass-party", passName: "Party pass", sold: 2, cash: 1, free: 0, refunded: 1, roles: { Follower: 1, Leader: 1 } },
       ],
       roles: [
-        { role: "Leader", sold: 1, free: 1 },
+        { role: "Leader", sold: 2, free: 1 },
         { role: "Follower", sold: 2, free: 0 },
         { role: "RoleRotation", sold: 1, free: 0 },
       ],
@@ -149,10 +155,10 @@ describe("turso platform: door list", () => {
 
   it("counts zero before the first sale and on an older site without free passes or countries", async () => {
     const noTable = (name: string) => ({ type: "error", error: { message: `SQLite input error: no such table: ${name}` } });
-    const empty = await readTicketStats(PAGE, "s", config, { fetchFn: fakeDb(() => json({ results: [noTable("tickets"), noTable("ticket_free_passes"), noTable("ticket_order_countries")] })).fetchFn });
-    expect(empty).toEqual({ sold: 0, free: 0, refunded: 0, passes: [], roles: [], countries: [] });
+    const empty = await readTicketStats(PAGE, "s", config, { fetchFn: fakeDb(() => json({ results: [noTable("tickets"), noTable("ticket_free_passes"), noTable("ticket_order_countries"), noTable("ticket_cash_passes")] })).fetchFn });
+    expect(empty).toEqual({ sold: 0, cash: 0, cashAmount: 0, free: 0, refunded: 0, passes: [], roles: [], countries: [] });
     const older = await readTicketStats(PAGE, "s", config, { fetchFn: fakeDb(() => json({ results: [
-      { type: "ok", response: { result: { rows: [[txt("p"), txt("Full"), txt(null), txt("valid"), txt("o1")]] } } }, noTable("ticket_free_passes"), noTable("ticket_order_countries"),
+      { type: "ok", response: { result: { rows: [[txt("p"), txt("Full"), txt(null), txt("valid"), txt("o1")]] } } }, noTable("ticket_free_passes"), noTable("ticket_order_countries"), noTable("ticket_cash_passes"),
     ] })).fetchFn });
     expect(older).toMatchObject({ sold: 1, roles: [{ role: "", sold: 1, free: 0 }], countries: [{ country: null, tickets: 1 }] });
     await expect(readTicketStats(PAGE, "s", config, { fetchFn: fakeDb(() => json({ results: [{ type: "error", error: { message: "boom" } }] })).fetchFn })).rejects.toThrow(/could not be read/);

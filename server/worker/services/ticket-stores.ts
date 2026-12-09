@@ -72,7 +72,7 @@ export function eventDatesLine(start: unknown, end: unknown, language?: string):
   return full(a) + " – " + full(b);
 }
 
-/** Section content passes (`pass_kind`, `sold_out`) → the shared builder's shape. */
+/** Section content passes (`pass_kind`, `online_capacity`, `sold_out`) → the shared builder's shape. */
 function passesOf(raw: unknown): unknown[] {
   return (Array.isArray(raw) ? raw : []).map((p) => {
     const pass = p && typeof p === "object" ? (p as Rec) : {};
@@ -82,6 +82,7 @@ function passesOf(raw: unknown): unknown[] {
       price: pass.price,
       passKind: pass.pass_kind,
       capacity: pass.capacity ?? undefined,
+      onlineCapacity: pass.online_capacity ?? undefined,
       soldOut: pass.sold_out === true,
     };
   });

@@ -6,7 +6,7 @@
   "path": "server/web/services/turso-platform.ts",
   "purpose": "Turso Platform API client for Ticket store databases (one per site, named from the page id): get-or-create the database in TURSO_GROUP, optional token rotation, mint a never-expiring full-access token; only turso.io hostnames are accepted. readTicketDoorList(pageId, storeId): looks the database up, mints a READ-ONLY token expiring in 5 minutes, runs one Hrana /v2/pipeline query (tickets ⟕ orders for the store) and maps rows; no tables yet = []. Also readTicketStats: a section's sales numbers (sold/free/refunded, per pass and role, per buyer billing country) from the same read-only token, counts only.",
   "confidence": "heuristic",
-  "reviewed_hash": "41997eaaf81e",
+  "reviewed_hash": "6c4261a63727",
   "symbols": {
     "apiError": {
       "purpose": "A TursoPlatformError naming the failed step, the status and Turso's error text (capped).",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/services/turso-platform.ts" language="ts" blast_radius="medium" current_hash="41997eaaf81e" review_status="verified">
+<file_context path="server/web/services/turso-platform.ts" language="ts" blast_radius="medium" current_hash="6c4261a63727" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

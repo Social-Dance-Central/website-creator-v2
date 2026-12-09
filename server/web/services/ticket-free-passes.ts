@@ -6,7 +6,9 @@
  * functions (ticket-server-code.ts) on a 5-minute full-access token. The email goes out with the
  * editor's Resend key from the store's Sender email (Ticket store settings), the same address
  * the site's sales emails use; unset, both fall back to server.js's default sender (owner
- * 2026-12-03: free passes and sales must come from the same address).
+ * 2026-12-03: free passes and sales must come from the same address). A pass paid in cash
+ * (owner 2026-12-09) goes the same way but takes a seat of its pass like a web sale; a full
+ * pass refuses it (`no_seats`).
  */
 import { randomBytes, randomUUID } from "node:crypto";
 import { encode } from "uqr";
@@ -25,6 +27,9 @@ export interface FreePassInput {
   name: string;
   email: string;
   role: string;
+  /** "cash" = paid in cash at `amount` (smallest currency unit): takes a seat. */
+  payment?: "free" | "cash";
+  amount?: number;
 }
 
 export type FreePassResult =

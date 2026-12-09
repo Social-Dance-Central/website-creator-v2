@@ -22,7 +22,7 @@ interface Store {
   title?: string;
   siteName?: string;
   currency: string;
-  passes: { id: string; name: string; price: number; passKind?: string; capacity?: number; soldOut?: boolean }[];
+  passes: { id: string; name: string; price: number; passKind?: string; capacity?: number; onlineCapacity?: number; soldOut?: boolean }[];
   roles?: string[];
   askHolderEmail?: boolean;
   maxTickets?: number;
@@ -757,7 +757,7 @@ describe("ticket store: free passes", () => {
     expect(String(mails[0]?.text)).toContain("1 entrada · invitación");
     expect(await block.listTicketFreePasses("sec-tickets", w.deps)).toEqual([{
       number: given.number, name: "Ana Artist", email: "ana@fest.test", passId: "full", passName: "Full pass",
-      role: "Leader", status: "valid", createdAt: NOW, emailed: true,
+      role: "Leader", status: "valid", createdAt: NOW, emailed: true, payment: "free", amount: 0,
     }]);
   });
 
@@ -796,6 +796,77 @@ describe("ticket store: free passes", () => {
     const sold = w.rows("SELECT t.number FROM tickets t WHERE t.order_id NOT IN (SELECT order_id FROM ticket_free_passes)");
     expect(sold.length).toBeGreaterThan(0);
     expect(await block.voidTicketFreePass("sec-tickets", String(sold[0]?.number), w.deps)).toBe(false);
+  });
+});
+
+describe("ticket store: passes paid in cash", () => {
+  const luis = { pass: "full", name: "Luis Local", email: "luis@fest.test", role: "Follower", payment: "cash", amount: 12000 };
+
+  it("records the cash paid, takes a seat like a web sale and emails 'paid in cash' with the amount", async () => {
+    const w = fakeWorld();
+    const given = await block.issueTicketFreePass(store, luis, "es", w.deps);
+    expect(given).toMatchObject({ ok: true, emailed: true });
+    expect(w.rows("SELECT status, amount_total, amount_paid FROM ticket_orders")).toEqual([{ status: "paid", amount_total: 12000, amount_paid: 12000 }]);
+    expect(w.rows("SELECT unit_amount FROM ticket_order_items")).toEqual([{ unit_amount: 12000 }]);
+    expect(await block.ticketAvailability(store, w.deps)).toMatchObject({ full: 2 });
+    const mail = w.mails()[0];
+    expect(String(mail?.text)).toContain("1 entrada · pagado en efectivo");
+    expect(String(mail?.text)).toContain("120");
+    expect(String(mail?.text)).not.toContain("invitación");
+    expect((await block.listTicketFreePasses("sec-tickets", w.deps))?.[0]).toMatchObject({ number: given.number, payment: "cash", amount: 12000, status: "valid" });
+  });
+
+  it("refuses a cash pass once the pass is full; the Sold out switch alone doesn't stop it", async () => {
+    const w = fakeWorld();
+    await block.startTicketCheckout(store, order, "https://fest.test/", w.deps); // holds 2 of the 3 full seats
+    expect(await block.issueTicketFreePass(store, luis, "", w.deps)).toMatchObject({ ok: true });
+    expect(await block.issueTicketFreePass(store, { ...luis, email: "x@fest.test" }, "", w.deps)).toEqual({ ok: false, error: "no_seats" });
+    expect(w.rows("SELECT count(*) AS n FROM tickets")).toEqual([{ n: 1 }]);
+    expect(w.rows("SELECT count(*) AS n FROM ticket_cash_passes")).toEqual([{ n: 1 }]);
+    // A free pass still fits (extra to the seats), and "closed" (Sold out, no capacity) takes cash.
+    expect(await block.issueTicketFreePass(store, { ...luis, payment: "free" }, "", w.deps)).toMatchObject({ ok: true });
+    expect(await block.issueTicketFreePass(store, { ...luis, pass: "closed" }, "", w.deps)).toMatchObject({ ok: true });
+  });
+
+  it("frees its seat when cancelled, and refuses a bad payment or amount", async () => {
+    const w = fakeWorld();
+    const given = await block.issueTicketFreePass(store, luis, "", w.deps);
+    expect(await block.voidTicketFreePass("sec-tickets", String(given.number), w.deps)).toBe(true);
+    expect(await block.ticketAvailability(store, w.deps)).toMatchObject({ full: 3 });
+    expect(await block.issueTicketFreePass(store, { ...luis, payment: "card" }, "", w.deps)).toEqual({ ok: false, error: "payment" });
+    expect(await block.issueTicketFreePass(store, { ...luis, amount: -1 }, "", w.deps)).toEqual({ ok: false, error: "amount" });
+    expect(await block.issueTicketFreePass(store, { ...luis, amount: 12.5 }, "", w.deps)).toEqual({ ok: false, error: "amount" });
+  });
+});
+
+describe("ticket store: online seats", () => {
+  // 3 seats at the venue, 2 of them sold on the web.
+  const online: Store = { ...store, passes: store.passes.map((p) => p.id === "full" ? { ...p, onlineCapacity: 2 } : p) };
+  const one = { ...order, tickets: [order.tickets[0]] };
+
+  it("shows the pass sold out on the web at its online seats, while cash passes fill the rest", async () => {
+    const w = fakeWorld();
+    expect(await block.ticketAvailability(online, w.deps)).toMatchObject({ full: 2 });
+    // A cash pass takes a venue seat but not an online one.
+    expect(await block.issueTicketFreePass(online, { pass: "full", name: "Cash", email: "c@fest.test", role: "Leader", payment: "cash", amount: 15000 }, "", w.deps)).toMatchObject({ ok: true });
+    expect(await block.ticketAvailability(online, w.deps)).toMatchObject({ full: 2 });
+    expect((await block.startTicketCheckout(online, one, "https://fest.test/", w.deps)).status).toBe(200);
+    // 2 venue seats taken: the venue has 1 left, the web 1.
+    expect(await block.ticketAvailability(online, w.deps)).toMatchObject({ full: 1 });
+    expect((await block.startTicketCheckout(online, one, "https://fest.test/", w.deps)).status).toBe(200);
+    // The web sold its 2 and the venue is full (1 cash + 2 web): sold out.
+    expect(await block.ticketAvailability(online, w.deps)).toMatchObject({ full: 0 });
+    expect(await block.startTicketCheckout(online, one, "https://fest.test/", w.deps)).toMatchObject({ status: 409, body: { error: "sold_out" } });
+  });
+
+  it("stops web sales at the online seats even with venue seats left; cash still sells them", async () => {
+    const w = fakeWorld();
+    const two = { ...order, tickets: [order.tickets[0], order.tickets[0]] };
+    expect((await block.startTicketCheckout(online, two, "https://fest.test/", w.deps)).status).toBe(200);
+    expect(await block.ticketAvailability(online, w.deps)).toMatchObject({ full: 0 });
+    expect(await block.startTicketCheckout(online, one, "https://fest.test/", w.deps)).toMatchObject({ status: 409, body: { error: "sold_out", remaining: { full: 0 } } });
+    expect(await block.issueTicketFreePass(online, { pass: "full", name: "Cash", email: "c@fest.test", role: "Leader", payment: "cash", amount: 15000 }, "", w.deps)).toMatchObject({ ok: true });
+    expect(await block.issueTicketFreePass(online, { pass: "full", name: "Cash 2", email: "d@fest.test", role: "Leader", payment: "cash", amount: 15000 }, "", w.deps)).toEqual({ ok: false, error: "no_seats" });
   });
 });
 

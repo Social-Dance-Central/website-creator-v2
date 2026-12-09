@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/section-editors/TicketFreePasses.tsx",
-  "purpose": "The Ticket store section's Free passes block (owner 2026-12-03, collapsed by default): add people by hand (pass, name, email, role) or import a CSV (template download), rows flagged until valid, give in batches of 25 with progress (emailed right away in the editor's language, extra to seats), then the given list (number, email sent or not) with cancel behind ConfirmDialog.",
+  "purpose": "The Ticket store section's Free & cash passes block (owner 2026-12-03 / 2026-12-09, collapsed by default): Free | Paid in cash choice (cash: amount paid, the pass's price to start with), add people by hand (pass, name, email, role) or import a CSV (template download, optional paid column), rows flagged until valid, give in batches of 25 with progress (emailed right away in the editor's language; free = extra to seats, cash = takes a seat and a full pass refuses it, reported as 'no seat left'), then the given list (number, payment, email sent or not) with cancel behind ConfirmDialog (cash: frees its seat).",
   "confidence": "heuristic",
-  "reviewed_hash": "a686368a6c71",
+  "reviewed_hash": "82035af1872a",
   "symbols": {
     "readText": {
       "purpose": "A file's text with FileReader (works in the test DOM too).",
@@ -17,7 +17,7 @@
       "confidence": "verified"
     },
     "TicketFreePasses": {
-      "purpose": "The block: draft form, CSV import, list to give, give with progress and summary note, given list with cancel.",
+      "purpose": "The block: payment choice + draft form, CSV import, list to give, give with progress and summary note (incl. no_seats), given list with payment and cancel.",
       "confidence": "verified"
     }
   },
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/TicketFreePasses.tsx" language="tsx" blast_radius="medium" current_hash="a686368a6c71" review_status="verified">
+<file_context path="src/components/editor/section-editors/TicketFreePasses.tsx" language="tsx" blast_radius="medium" current_hash="82035af1872a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -38,12 +38,14 @@
 <!-- AUTO:BEGIN owns -->
 - [fn] readText — A file's text with FileReader (works in the test DOM too). [verified]
 - [fn] saveFile — Downloads a text file (the CSV template) via an object URL. [verified]
-- [fn] TicketFreePasses (exported) — The block: draft form, CSV import, list to give, give with progress and summary note, given list with cancel. [verified]
+- [fn] TicketFreePasses (exported) — The block: payment choice + draft form, CSV import, list to give, give with progress and summary note (incl. no_seats), given list with payment and cancel. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/ticket-store.ts::parsePriceToCents (calls, medium)
+- -> src/components/editor/shared/ChromeSegmented.tsx::ChromeSegmented (calls, medium)
 - -> src/components/editor/shared/ConfirmDialog.tsx::ConfirmDialog (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/editor/shared/PanelNote.tsx::PanelNote (calls, medium)
@@ -55,12 +57,15 @@
 - -> src/components/ui/select.tsx::SelectTrigger (calls, medium)
 - -> src/components/ui/select.tsx::SelectValue (calls, medium)
 - -> src/lib/editor/ticket-free-passes.ts::cancelFreePass (calls, medium)
+- -> src/lib/editor/ticket-free-passes.ts::cashAmountText (calls, medium)
 - -> src/lib/editor/ticket-free-passes.ts::fetchFreePasses (calls, medium)
 - -> src/lib/editor/ticket-free-passes.ts::freePassesFromCsv (calls, medium)
 - -> src/lib/editor/ticket-free-passes.ts::freePassProblems (calls, medium)
 - -> src/lib/editor/ticket-free-passes.ts::giveFreePasses (calls, medium)
 - -> src/lib/public/ticket-store.ts::formatTicketNumber (calls, medium)
+- -> src/lib/public/ticket-store.ts::formatTicketPrice (calls, medium)
 - -> server/shared/ticket-store.ts (imports, medium)
+- -> src/components/editor/shared/ChromeSegmented.tsx (imports, medium)
 - -> src/components/editor/shared/ConfirmDialog.tsx (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/editor/shared/PanelNote.tsx (imports, medium)
