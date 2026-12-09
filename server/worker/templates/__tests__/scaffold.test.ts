@@ -97,7 +97,7 @@ describe("JSON-LD HTML boundary", () => {
 describe("plain text and absolute URLs for crawlers", () => {
   const page = {
     title: "<p>Role <strong>Rotation</strong></p>",
-    tagline: "<p>Bachata y Salsa &amp; más</p>",
+    tagline: "<p>Bachata y Salsa &amp; más</p><p>en Madrid</p>",
     business_name: "Role Rotation",
     business_website: "www.example.com",
     business_type: "dance_event",
@@ -111,15 +111,15 @@ describe("plain text and absolute URLs for crawlers", () => {
   it("shows the tagline and title as text in the noscript fallback", () => {
     const noscript = html.slice(html.indexOf("<noscript>"), html.indexOf("</noscript>"));
     expect(noscript).toContain("<strong>Role Rotation</strong>");
-    expect(noscript).toContain("<p>Bachata y Salsa &amp; más</p>");
+    expect(noscript).toContain("<p>Bachata y Salsa &amp; más en Madrid</p>");
     expect(noscript).not.toContain("&lt;p&gt;");
   });
 
   it("uses plain text for the head title, description and JSON-LD", () => {
     expect(document.title).toBe("Role Rotation");
-    expect(document.querySelector('meta[name="description"]')?.getAttribute("content")).toBe("Bachata y Salsa & más");
+    expect(document.querySelector('meta[name="description"]')?.getAttribute("content")).toBe("Bachata y Salsa & más en Madrid");
     const website = schemas.find((s) => s["@type"] === "WebSite");
-    expect(website).toMatchObject({ name: "Role Rotation", description: "Bachata y Salsa & más" });
+    expect(website).toMatchObject({ name: "Role Rotation", description: "Bachata y Salsa & más en Madrid" });
   });
 
   it("emits the business website as an absolute https URL", () => {

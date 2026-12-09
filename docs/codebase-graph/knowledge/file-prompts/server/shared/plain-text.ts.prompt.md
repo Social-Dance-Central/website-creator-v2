@@ -6,7 +6,7 @@
   "path": "server/shared/plain-text.ts",
   "purpose": "toPlainText: strip HTML tags and inline markdown (and a few entities) down to plain text; shared by the public renderers (re-exported from rich-text.ts) and the app identity.",
   "confidence": "verified",
-  "reviewed_hash": "6e882d4ca65f",
+  "reviewed_hash": "369e9c9e869e",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/plain-text.ts" language="ts" blast_radius="high" current_hash="6e882d4ca65f" review_status="verified">
+<file_context path="server/shared/plain-text.ts" language="ts" blast_radius="high" current_hash="369e9c9e869e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

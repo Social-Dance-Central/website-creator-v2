@@ -44,7 +44,6 @@
 - <- server/web/mcp/search-setup.ts::readSetupFacts (calls, medium)
 - <- server/web/mcp/tools.ts::findPageBySite (calls, medium)
 - <- server/worker/templates/scaffold.ts::generateIndexHtml (calls, medium)
-- <- server/worker/templates/scaffold.ts::generateJsonLdSchemas (calls, medium)
 - <- server/worker/templates/scaffold.ts::generateLlmsTxt (calls, medium)
 - <- server/worker/templates/scaffold.ts::generateRobotsTxt (calls, medium)
 - <- server/worker/templates/scaffold.ts::generateSitemapXml (calls, medium)

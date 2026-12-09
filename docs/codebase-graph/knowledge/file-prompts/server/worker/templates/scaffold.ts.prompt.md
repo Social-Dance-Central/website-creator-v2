@@ -6,7 +6,7 @@
   "path": "server/worker/templates/scaffold.ts",
   "purpose": "Generate static-site files with editable blog landing precedence, shared article data and unique sitemap routes.",
   "confidence": "verified",
-  "reviewed_hash": "960dbb7d6f0e",
+  "reviewed_hash": "4af08cfc9737",
   "symbols": {
     "AppBackendServerConfig": {
       "purpose": "Public app-backend settings baked into server.js (URL, anon key, VAPID public key, notifications flag, expected schema version + tables).",
@@ -187,7 +187,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="960dbb7d6f0e" review_status="verified">
+<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="4af08cfc9737" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -255,6 +255,7 @@
 - -> server/shared/logger.ts::getLogger (calls, medium)
 - -> server/shared/plain-text.ts::toPlainText (calls, medium)
 - -> server/shared/site-base-url.ts::normalizeSiteBaseUrl (calls, medium)
+- -> server/shared/website-url.ts::normalizeWebsiteUrl (calls, medium)
 - -> server/shared/app-backend.ts (imports, medium)
 - -> server/shared/app-identity.ts (imports, medium)
 - -> server/shared/css-color.ts (imports, medium)
@@ -264,6 +265,7 @@
 - -> server/shared/reminder-plan.ts (imports, medium)
 - -> server/shared/site-base-url.ts (imports, medium)
 - -> server/shared/ticket-store.ts (imports, medium)
+- -> server/shared/website-url.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

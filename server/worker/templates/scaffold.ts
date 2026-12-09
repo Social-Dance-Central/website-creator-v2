@@ -16,6 +16,7 @@ import type { ReminderPlan } from "../../shared/reminder-plan.js";
 import { parsePublishedAppUrl } from "../../shared/app-backend.js";
 import { normalizeSiteBaseUrl } from "../../shared/site-base-url.js";
 import { toPlainText } from "../../shared/plain-text.js";
+import { normalizeWebsiteUrl } from "../../shared/website-url.js";
 import type { TicketStoreServerConfig } from "../../shared/ticket-store.js";
 
 // Moved to server/shared/css-color.ts (the app identity needs it in the browser too).
@@ -1240,8 +1241,8 @@ function generateJsonLdSchemas(pageData: Record<string, unknown>): string {
   })();
 
   // The owner types the website by hand ("www.example.com"); schema.org wants an
-  // absolute URL, so it goes through the same normalizer as the canonical address.
-  const website = normalizeSiteBaseUrl(toStr(pageData.business_website)) || undefined;
+  // absolute URL (path, query and fragment kept).
+  const website = normalizeWebsiteUrl(toStr(pageData.business_website)) || undefined;
 
   // Only emit an absolute logo URL — a relative `/media/...` value is not a valid
   // schema.org image reference.
