@@ -84,7 +84,7 @@
 - <- server/web/routes/forms.ts (calls, medium)
 - <- server/web/routes/github.ts (calls, medium)
 - <- server/web/routes/live-scores.ts (calls, medium)
-- …and 71 more — query the graph parts for the full list
+- …and 73 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

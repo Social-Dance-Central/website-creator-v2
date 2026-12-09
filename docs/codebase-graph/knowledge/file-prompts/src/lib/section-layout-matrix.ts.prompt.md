@@ -6,7 +6,7 @@
   "path": "src/lib/section-layout-matrix.ts",
   "purpose": "Define and enforce allowed layout combinations per section type, providing helpers for card-grid column counts, span logic, and layout validation.",
   "confidence": "verified",
-  "reviewed_hash": "6c646b423466",
+  "reviewed_hash": "daa1f69868bb",
   "symbols": {
     "ALL_LAYOUTS": {
       "purpose": "Ordered array of all possible SectionLayout values.",
@@ -59,7 +59,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/section-layout-matrix.ts" language="ts" blast_radius="high" current_hash="6c646b423466" review_status="verified">
+<file_context path="src/lib/section-layout-matrix.ts" language="ts" blast_radius="high" current_hash="daa1f69868bb" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

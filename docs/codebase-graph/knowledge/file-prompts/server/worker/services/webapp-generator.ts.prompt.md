@@ -6,7 +6,7 @@
   "path": "server/worker/services/webapp-generator.ts",
   "purpose": "Assemble complete exported sites with saved form configurations and reproducible package/build artifacts.",
   "confidence": "verified",
-  "reviewed_hash": "c70edbeaf09a",
+  "reviewed_hash": "89276e0ef334",
   "symbols": {
     "collectIndexCss": {
       "purpose": "Read src/index.css from project root into an InMemoryFile, or return null if absent",
@@ -67,7 +67,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/webapp-generator.ts" language="ts" blast_radius="medium" current_hash="c70edbeaf09a" review_status="verified">
+<file_context path="server/worker/services/webapp-generator.ts" language="ts" blast_radius="medium" current_hash="89276e0ef334" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -111,6 +111,7 @@
 - -> server/shared/r2-media.ts::mediaPublicUrlForKey (calls, medium)
 - -> server/shared/reminder-plan.ts::buildReminderPlan (calls, medium)
 - -> server/shared/ticket-store.ts::parseTicketDbUrl (calls, medium)
+- -> server/worker/services/class-snapshots.ts::withClassSnapshots (calls, medium)
 - -> server/worker/services/favicon-asset.ts::buildFaviconIcoFile (calls, medium)
 - -> server/worker/services/file-collector.ts::collectConstantFiles (calls, medium)
 - -> server/worker/services/file-collector.ts::collectFontAssets (calls, medium)
@@ -141,8 +142,7 @@
 - -> server/worker/templates/scaffold.ts::staffHostFromUrl (calls, medium)
 - -> server/shared/app-backend.ts (imports, medium)
 - -> server/shared/app-plugins.ts (imports, medium)
-- -> server/shared/blog-order.ts (imports, medium)
-- …and 17 more — query the graph parts for the full list
+- …and 19 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 

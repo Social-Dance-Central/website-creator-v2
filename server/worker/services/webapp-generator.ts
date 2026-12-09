@@ -71,6 +71,7 @@ import {
   scheduledBlogServerEntries,
 } from "../templates/scaffold.js";
 import { splitScheduledBlogRows } from "../../shared/blog-order.js";
+import { withClassSnapshots } from "./class-snapshots.js";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -581,6 +582,8 @@ export async function generateWebapp(
   getLogger().info({ projectRoot }, "starting generation");
   // Hidden pages are left out before anything reads the page data (media included).
   input = { ...input, pageData: withoutHiddenPages(input.pageData) };
+  // Weekly classes read from Bueno: this week and the next are baked into the page.
+  input = { ...input, pageData: await withClassSnapshots(input.pageData) };
   // One id per export, shared by the app's service-worker cache, /version.json and the
   // id baked into index.html, so an installed app can tell it is behind a new publish.
   const builtAt = Date.now();

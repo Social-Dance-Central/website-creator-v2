@@ -35,6 +35,7 @@ import {
   surveyContentSchema,
   ticketStoreContentSchema,
   imageCarouselContentSchema,
+  classScheduleContentSchema,
   // section-scaffold:schema-import
 } from "./section-content";
 import { focalPointSchema } from "./common";
@@ -73,6 +74,7 @@ export const sectionTypeSchema = z.enum([
   "survey",
   "ticket_store",
   "image_carousel",
+  "class_schedule",
   // section-scaffold:type-enum
   "empty",
   "metadata",
@@ -210,6 +212,7 @@ export const sectionSchema = z.discriminatedUnion("type", [
   z.object({ ...baseSectionFields, type: z.literal("survey"), content: surveyContentSchema }),
   z.object({ ...baseSectionFields, type: z.literal("ticket_store"), content: ticketStoreContentSchema }),
   z.object({ ...baseSectionFields, type: z.literal("image_carousel"), content: imageCarouselContentSchema }),
+  z.object({ ...baseSectionFields, type: z.literal("class_schedule"), content: classScheduleContentSchema }),
   // section-scaffold:section-union
   // Zod 4 infers `z.object({})` as Record<string, never>, which no other section's
   // content assigns to; widen the type only (runtime still strips stray keys) to

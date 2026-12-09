@@ -90,6 +90,7 @@ Introduced by audit T4. `SectionRenderer` takes `Section | UnknownSection` and `
 - <- src/lib/public/page-h1.ts::heroTitleIsVisibleH1 (calls, medium)
 - <- src/lib/public/schema-org.ts::buildFaqSchema (calls, medium)
 - <- src/components/editor/section-editors/ButtonEditor.tsx (imports, medium)
+- <- src/components/editor/section-editors/ClassScheduleEditor.tsx (imports, medium)
 - <- src/components/public/sections/HeroBlockSection.tsx (imports, medium)
 - <- src/components/public/sections/SectionRenderer.tsx (imports, medium)
 - <- src/lib/public/page-h1.ts (imports, medium)

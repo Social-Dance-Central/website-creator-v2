@@ -79,7 +79,7 @@
 - <- src/components/editor/panels/pages/sections-on-page-group.tsx (imports, medium)
 - <- src/components/editor/panels/pages/SortablePageRow.tsx (imports, medium)
 - <- src/components/editor/panels/pages/use-page-actions.ts (imports, medium)
-- …and 174 more — query the graph parts for the full list
+- …and 176 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -256,6 +256,7 @@
 - src/lib/public/__tests__/app-highlight.test.ts
 - src/lib/public/__tests__/app-identity-parity.test.ts
 - src/lib/public/__tests__/blog-post-schema.test.ts
+- src/lib/public/__tests__/class-schedule.test.ts
 - src/lib/public/__tests__/cta-link.test.ts
 - src/lib/public/__tests__/cta-props.social-icon.test.ts
 - src/lib/public/__tests__/head-serialize.test.ts

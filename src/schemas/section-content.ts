@@ -613,6 +613,40 @@ export const imageCarouselContentSchema = z.object({
   carouselPauseOnHover: z.boolean().optional(),
 }).loose();
 
+/** One class typed by hand in a Weekly classes section; it repeats every week. */
+export const weeklyClassSchema = z.object({
+  id: z.string(),
+  /** ISO weekday, 1 = Monday … 7 = Sunday. */
+  weekday: z.number().optional(),
+  /** "HH:MM". */
+  start: z.string().optional(),
+  end: z.string().optional(),
+  title: z.string().optional(),
+  style: z.string().optional(),
+  level: z.string().optional(),
+  type: z.string().optional(),
+  /** Names separated by commas or "&". */
+  teachers: z.string().optional(),
+  venue: z.string().optional(),
+  room: z.string().optional(),
+  description: z.string().optional(),
+  /** Booking link. */
+  url: z.string().optional(),
+}).loose();
+
+/** Weekly classes: a timetable by weekday, typed by hand or read from a school's Bueno account. */
+export const classScheduleContentSchema = z.object({
+  /** Unset = "manual". */
+  class_source: z.enum(["manual", "bueno"]).optional(),
+  /** What the editor pasted: the school's number or any of its bueno.nu links. */
+  bueno_school_id: z.string().optional(),
+  classes: z.array(weeklyClassSchema).optional(),
+  /** Filter dropdowns above the timetable; unset = on. */
+  class_show_filters: z.boolean().optional(),
+  /** Export only: the weeks baked at publish (`withClassSnapshots`); never saved by the editor. */
+  class_snapshot: z.unknown().optional(),
+}).loose();
+
 // section-scaffold:content-schema
 /**
  * "empty" = the deliberate blank/spacer section type (see EMPTY in
@@ -729,6 +763,7 @@ export const sectionContentSchemaMap: Record<SectionTypeValue, z.ZodType> = {
   survey: surveyContentSchema,
   ticket_store: ticketStoreContentSchema,
   image_carousel: imageCarouselContentSchema,
+  class_schedule: classScheduleContentSchema,
   // section-scaffold:content-map
   empty: emptyContentSchema,
   metadata: metadataContentSchema,
