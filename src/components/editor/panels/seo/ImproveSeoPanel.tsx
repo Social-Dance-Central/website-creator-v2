@@ -29,7 +29,7 @@ import { useDraftEdits } from "@/hooks/editor/use-draft-edits";
 import { useVisibilityRun } from "@/hooks/editor/use-visibility-run";
 import { collectSiteFacts } from "@/lib/editor/seo/site-facts";
 import { connectorUrl } from "@/lib/editor/seo/visibility-connector";
-import { fieldsByTarget, splitByPublish } from "@/lib/editor/seo/draft-edits";
+import { draftEditState, fieldsByTarget, splitByPublish } from "@/lib/editor/seo/draft-edits";
 import { createUndoGesture } from "@/lib/editor/undo-gesture";
 import { loadAppliedAt, storeAppliedAt } from "@/lib/editor/seo/visibility-storage";
 import { isApplied, resolveChange, type ResolvedChange } from "@/lib/editor/seo/visibility-apply";
@@ -273,7 +273,8 @@ export function ImproveSeoPanel({ page, updatePage, updateSection, restoreDraftF
   };
 
   const working = connector.state === "waiting" && connector.pickedUpAt !== null && !connector.stalled;
-  const open = toReview.filter((edit) => !edit.undoneAt).length;
+  // By what the draft holds, not by the log: the editor's own Undo can bring back a text undone here.
+  const open = toReview.filter((edit) => draftEditState(edit, fields).kind !== "undone").length;
   const appliedWaits = appliedAt !== null && (publishedAt === null || Date.parse(publishedAt) < appliedAt);
   const toPublish = open > 0 || appliedWaits;
   // Changes are waiting: they come first, and starting another run steps back to the end.

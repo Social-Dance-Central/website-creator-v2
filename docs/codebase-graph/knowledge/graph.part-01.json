@@ -3189,6 +3189,7 @@
   {"source": "src/components/editor/panels/seo/ImproveSeoPanel.tsx::ImproveSeoPanel", "target": "src/components/ui/button.tsx::Button", "relationship": "calls", "criticality": "medium"},
   {"source": "src/components/editor/panels/seo/ImproveSeoPanel.tsx::ImproveSeoPanel", "target": "src/hooks/editor/use-draft-edits.ts::useDraftEdits", "relationship": "calls", "criticality": "medium"},
   {"source": "src/components/editor/panels/seo/ImproveSeoPanel.tsx::ImproveSeoPanel", "target": "src/hooks/editor/use-visibility-run.ts::useVisibilityRun", "relationship": "calls", "criticality": "medium"},
+  {"source": "src/components/editor/panels/seo/ImproveSeoPanel.tsx::ImproveSeoPanel", "target": "src/lib/editor/seo/draft-edits.ts::draftEditState", "relationship": "calls", "criticality": "medium"},
   {"source": "src/components/editor/panels/seo/ImproveSeoPanel.tsx::ImproveSeoPanel", "target": "src/lib/editor/seo/draft-edits.ts::fieldsByTarget", "relationship": "calls", "criticality": "medium"},
   {"source": "src/components/editor/panels/seo/ImproveSeoPanel.tsx::ImproveSeoPanel", "target": "src/lib/editor/seo/draft-edits.ts::splitByPublish", "relationship": "calls", "criticality": "medium"},
   {"source": "src/components/editor/panels/seo/ImproveSeoPanel.tsx::ImproveSeoPanel", "target": "src/lib/editor/seo/site-facts.ts::collectSiteFacts", "relationship": "calls", "criticality": "medium"},

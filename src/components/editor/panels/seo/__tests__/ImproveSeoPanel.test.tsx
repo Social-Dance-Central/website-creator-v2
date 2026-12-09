@@ -185,6 +185,13 @@ describe("ImproveSeoPanel — reviewing", () => {
     expect(screen.queryByRole("button", { name: "Publish these changes" })).not.toBeInTheDocument();
   });
 
+  it("offers Publish again when the editor's own Undo brought an undone text back", async () => {
+    fetchDraftEdits.mockResolvedValue([edit({ undoneAt: "2026-12-09T11:00:00Z" })]);
+    await renderPanel(makeSitePage({ seo_description: NEW_TEXT }));
+    expect(screen.getByRole("button", { name: "Publish these changes" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Undo/ })).toBeInTheDocument();
+  });
+
   it("notes a field the person changed by hand since", async () => {
     fetchDraftEdits.mockResolvedValue([edit()]);
     await renderPanel(makeSitePage({ seo_description: "Typed by hand afterwards" }));

@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/seo/ImproveSeoPanel.tsx",
   "purpose": "Body of Analytics → Search & AI visibility: one button to have Claude improve the site's SEO, one list of its changes since the last publish with one Publish, the result in plain words, and the step-by-step check (VisibilityCheckPanel) folded under More options, or alone where the connector is off.",
   "confidence": "verified",
-  "reviewed_hash": "38cde3c83af3",
+  "reviewed_hash": "cf703eaa43c9",
   "symbols": {
     "AskClaude": {
       "purpose": "'Improve with Claude': opens claude://claude.ai/new?q=… with the sentence typed in (and copied), then says to press Enter, with a copy button and a claude.ai link. Asks for the site address when there is none.",
@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/seo/ImproveSeoPanel.tsx" language="tsx" blast_radius="medium" current_hash="38cde3c83af3" review_status="verified">
+<file_context path="src/components/editor/panels/seo/ImproveSeoPanel.tsx" language="tsx" blast_radius="medium" current_hash="cf703eaa43c9" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -72,6 +72,7 @@
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/hooks/editor/use-draft-edits.ts::useDraftEdits (calls, medium)
 - -> src/hooks/editor/use-visibility-run.ts::useVisibilityRun (calls, medium)
+- -> src/lib/editor/seo/draft-edits.ts::draftEditState (calls, medium)
 - -> src/lib/editor/seo/draft-edits.ts::fieldsByTarget (calls, medium)
 - -> src/lib/editor/seo/draft-edits.ts::splitByPublish (calls, medium)
 - -> src/lib/editor/seo/site-facts.ts::collectSiteFacts (calls, medium)
@@ -98,8 +99,7 @@
 - -> src/hooks/editor/use-visibility-run.ts (imports, medium)
 - -> src/lib/editor/seo/draft-edits.ts (imports, medium)
 - -> src/lib/editor/seo/site-facts.ts (imports, medium)
-- -> src/lib/editor/seo/visibility-apply.ts (imports, medium)
-- …and 8 more — query the graph parts for the full list
+- …and 9 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 

@@ -1019,7 +1019,10 @@ describe("editing the draft", () => {
     });
 
     it("says it is for changing a website, not for looking at one", async () => {
-      const { tools } = await (await connect()).listTools();
+      const client = await connect();
+      // The connector's own instructions say the same as the tool: a question never edits the draft.
+      expect(client.getInstructions()).toContain("never call it for a question about how the website is doing or where it appears");
+      const { tools } = await client.listTools();
       expect(tools.find((tool) => tool.name === "improve_website")?.description).toContain("do not use it when they only ask how the website is doing");
     });
 
