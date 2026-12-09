@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/store/editor-store.yjs.ts",
-  "purpose": "Y.Doc-backed editor store with stable CRDT mutations, lifecycle-safe provider generations, durable offline recovery, undo, sync health, and presence.",
+  "purpose": "Y.Doc-backed editor store with stable CRDT mutations, lifecycle-safe provider generations, durable offline recovery, undo, sync health, and presence. restoreDraftFields applies @shared/draft-fields applyDraftEdits in restore mode with LOCAL_ORIGIN, so a Claude change's Undo is one normal undoable edit.",
   "confidence": "verified",
-  "reviewed_hash": "9366ae77a22d",
+  "reviewed_hash": "277f9b1f19f2",
   "symbols": {
     "authorityEpoch": {
       "purpose": "Read and validate the current collaboration authority generation carried inside a Y.Doc.",
@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/editor-store.yjs.ts" language="ts" blast_radius="medium" current_hash="9366ae77a22d" review_status="verified">
+<file_context path="src/store/editor-store.yjs.ts" language="ts" blast_radius="medium" current_hash="277f9b1f19f2" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -64,6 +64,7 @@ The editor's only store. A Y.Doc is authoritative for the edited page; a plain Z
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/draft-fields.ts::applyDraftEdits (calls, medium)
 - -> server/shared/page-ydoc.ts::setStructuredMapValue (calls, medium)
 - -> server/shared/page-ydoc.ts::structuredRecordToYMap (calls, medium)
 - -> server/shared/page-ydoc.ts::syncStructuredMap (calls, medium)
@@ -97,14 +98,13 @@ The editor's only store. A Y.Doc is authoritative for the edited page; a plain Z
 - -> src/lib/section-layout-matrix.ts::getDefaultLayout (calls, medium)
 - -> src/lib/section-layout-matrix.ts::isLayoutAllowed (calls, medium)
 - -> src/schemas/section.ts::isQuarantinedSection (calls, medium)
+- -> server/shared/draft-fields.ts (imports, medium)
 - -> server/shared/record.ts (imports, medium)
 - -> src/constants/defaults.ts (imports, medium)
 - -> src/constants/limits.ts (imports, medium)
 - -> src/constants/section-types.ts (imports, medium)
 - -> src/lib/editor/section-backend-ids.ts (imports, medium)
-- -> src/lib/editor/undo-gesture.ts (imports, medium)
-- -> src/lib/editor/yjs/collab-provider.ts (imports, medium)
-- …and 10 more — query the graph parts for the full list
+- …and 12 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 

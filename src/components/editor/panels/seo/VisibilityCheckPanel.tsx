@@ -64,6 +64,7 @@ import { useVisibilityConnector } from "@/hooks/editor/use-visibility-connector"
 import { useSearchSetupProposal } from "@/hooks/editor/use-search-setup-proposal";
 import { findingsOf, proposalChanges } from "@/lib/editor/seo/search-setup";
 import type { SetupFinding } from "@shared/search-setup";
+import { ClaudeChanges, type RestoreDraftFields } from "./ClaudeChanges";
 import type { SiteFacts } from "@/lib/editor/seo/site-facts";
 import type { Page, Section } from "@/types";
 import type { UpdatePage } from "@/store";
@@ -74,6 +75,8 @@ export interface VisibilityCheckPanelProps {
   page: Page;
   updatePage: UpdatePage;
   updateSection: UpdateSection;
+  /** Writes old values back for the "Changed by Claude" list's Undo (editor store `restoreDraftFields`). */
+  restoreDraftFields: RestoreDraftFields;
   /** Told the date of the page's answer whenever it changes (null: none), for the group's summary. */
   onChecked?: (date: string | null) => void;
 }
@@ -543,7 +546,7 @@ function VisibilityResult({ page, report, outcome, onApply, onRemove }: ResultPr
   );
 }
 
-export function VisibilityCheckPanel({ page, updatePage, updateSection, onChecked }: VisibilityCheckPanelProps) {
+export function VisibilityCheckPanel({ page, updatePage, updateSection, restoreDraftFields, onChecked }: VisibilityCheckPanelProps) {
   const { t, i18n } = useTranslation("editor");
   const [report, setReport] = useVisibilityReport(page.id);
   const checkedAt = report?.checked_at ?? null;
@@ -671,6 +674,8 @@ export function VisibilityCheckPanel({ page, updatePage, updateSection, onChecke
       </PanelNote>
 
       <SearchSetup page={page} facts={facts} connectorOn={connectorOn} onApply={applyChange} />
+
+      <ClaudeChanges page={page} restore={restoreDraftFields} />
 
       <PanelEyebrow>{t("Ask Claude")}</PanelEyebrow>
       <FieldRow

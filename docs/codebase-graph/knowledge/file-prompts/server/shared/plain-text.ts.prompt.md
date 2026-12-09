@@ -47,6 +47,8 @@
 - <- server/web/mcp/tools.ts::editDraft (calls, medium)
 - <- server/web/mcp/tools.ts::registerConnectorTools (calls, medium)
 - <- server/worker/templates/scaffold.ts::plainField (calls, medium)
+- <- src/components/editor/panels/seo/ClaudeChanges.tsx::draftTargetLabel (calls, medium)
+- <- src/components/editor/panels/seo/ClaudeChanges.tsx::shown (calls, medium)
 - <- src/components/editor/section-editors/PageMenuEditor.tsx::PageMenuEditor (calls, medium)
 - <- src/components/public/FloatingCTA.tsx::FloatingCTA (calls, medium)
 - <- src/components/public/FooterSection.tsx::FooterSection (calls, medium)

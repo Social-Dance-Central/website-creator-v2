@@ -395,6 +395,7 @@ export function EditorSidebar({
                   page={page}
                   updatePage={updatePage}
                   updateSection={(sectionId, updates) => { storeApi.getState().updateSection(sectionId, updates); }}
+                  restoreDraftFields={(edits) => storeApi.getState().restoreDraftFields(edits)}
                 />
               ) : (
                 <PlaceholderPanel name={t("Analytics")} />

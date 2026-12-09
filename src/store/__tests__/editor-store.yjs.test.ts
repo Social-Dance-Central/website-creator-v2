@@ -48,6 +48,32 @@ describe("editor-store.yjs", () => {
     });
   });
 
+  describe("restoreDraftFields (Undo of a change by Claude)", () => {
+    it("writes old values back through the draft allow-list, as one undoable step", () => {
+      const store = createEditorStore();
+      store.getState().setPage({ ...createTestPage(), seo_description: "By Claude" } as Page);
+      const written = store.getState().restoreDraftFields([
+        { target: "page.seo_description", value: "Before" },
+        { target: "section:section-1.label", value: "Old heading" },
+        { target: "page.app_mode", value: "true" },
+      ]);
+      expect(written).toEqual([true, true, false]);
+      const page = store.getState().page;
+      expect(page?.seo_description).toBe("Before");
+      expect(page?.sections?.[1]?.label).toBe("Old heading");
+      expect((page as Record<string, unknown> | null)?.app_mode).toBeUndefined();
+      store.temporal.getState().undo();
+      expect(store.getState().page?.seo_description).toBe("By Claude");
+    });
+
+    it("removes a field that was empty before Claude", () => {
+      const store = createEditorStore();
+      store.getState().setPage({ ...createTestPage(), business_phone: "+34 600 000 000" } as Page);
+      store.getState().restoreDraftFields([{ target: "page.business_phone", value: "" }]);
+      expect(store.getState().page && "business_phone" in store.getState().page!).toBe(false);
+    });
+  });
+
   describe("setPage", () => {
     it("sets the page", () => {
       const store = createEditorStore();

@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/panels/seo/VisibilityCheckPanel.tsx",
-  "purpose": "Render Analytics → Search & AI visibility: the editor's findings, the search list and its cost, Send to Claude (connector) or copy/paste, the computed result, and applicable proposed changes. Loaded as its own chunk by SEOPanel. Before Ask Claude, a Search setup block shows the site name, focus keyword and other phrases, the setupFindings nudges, the sentence for Claude's free review (connector only) and Claude's proposal with the same Apply rows. When the owner's own search list differs from the suggested one, a callout says it no longer follows the search setup and offers to go back to it.",
+  "purpose": "Render Analytics → Search & AI visibility: the editor's findings, the search list and its cost, Send to Claude (connector) or copy/paste, the computed result, and applicable proposed changes. Loaded as its own chunk by SEOPanel. Before Ask Claude, a Search setup block shows the site name, focus keyword and other phrases, the setupFindings nudges, the sentence for Claude's free review (connector only) and Claude's proposal with the same Apply rows. When the owner's own search list differs from the suggested one, a callout says it no longer follows the search setup and offers to go back to it. After the Search setup block it renders ClaudeChanges (the \"Changed by Claude\" list with Undo, via the restoreDraftFields prop).",
   "confidence": "verified",
-  "reviewed_hash": "df1711f5fcdd",
+  "reviewed_hash": "51a53bc299e6",
   "symbols": {
     "ChangeRow": {
       "purpose": "One proposed change: current text struck through, proposed text, reason, and Apply / Applied / by-hand state.",
@@ -51,7 +51,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/seo/VisibilityCheckPanel.tsx" language="tsx" blast_radius="medium" current_hash="df1711f5fcdd" review_status="verified">
+<file_context path="src/components/editor/panels/seo/VisibilityCheckPanel.tsx" language="tsx" blast_radius="medium" current_hash="51a53bc299e6" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -76,6 +76,7 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/visibility-report.ts::siteKeyOf (calls, medium)
+- -> src/components/editor/panels/seo/ClaudeChanges.tsx::ClaudeChanges (calls, medium)
 - -> src/components/editor/panels/seo/SEOChecklist.tsx::SEOChecklist (calls, medium)
 - -> src/components/editor/panels/seo/SEOScore.tsx::SEOScore (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
@@ -114,8 +115,7 @@
 - -> src/lib/editor/seo/visibility-report.ts::evaluateReport (calls, medium)
 - -> src/lib/editor/seo/visibility-report.ts::parseVisibilityReport (calls, medium)
 - -> src/lib/editor/seo/visibility-storage.ts::loadStoredCountry (calls, medium)
-- -> src/lib/editor/seo/visibility-storage.ts::loadStoredQueries (calls, medium)
-- …and 28 more — query the graph parts for the full list
+- …and 30 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
