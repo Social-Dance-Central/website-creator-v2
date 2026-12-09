@@ -14,6 +14,7 @@ Code: `server/web/routes/mcp.ts` (the endpoint and its discovery document), `ser
 
 | Tool | What it does |
 |---|---|
+| `improve_website` | The whole SEO job from one sentence ("Improve the SEO of example.com"); see [One sentence, one review](#one-sentence-one-review). Opens the run's own check, marks it picked up, and returns a brief with four steps plus the draft's fields. Code: `server/web/mcp/improve.ts`. |
 | `list_pages` | Lists the websites the person can open: id, slug, title, status. |
 | `get_visibility_check` | Returns the Search & AI visibility check the person prepared in the editor (Analytics tab → Search & AI visibility → Send to Claude), while it waits for an answer. `page` is the site's address ("run the check for example.com", or a page of the site), or the website's id or slug; without it, the tool returns the one check that is waiting. When several of the person's sites share a host (`example.org/a`, `example.org/b`), a bare host gets the list back and Claude asks which. The text is the prompt from `src/lib/editor/seo/visibility-prompt.ts`: it names every paid Seltz call Claude may make. |
 | `submit_visibility_report` | Stores the answer (`sdc-visibility/1`, `server/shared/visibility-report.ts`) with the `check_id` the prompt names. An answer to an earlier send of the check (the owner pressed Send again meanwhile) or for another site, host and path compared, is refused. The editor shows it by itself, computes the score and offers each proposed change with an Apply button. |
@@ -25,7 +26,39 @@ Code: `server/web/routes/mcp.ts` (the endpoint and its discovery document), `ser
 `get_draft`/`edit_draft` are the only tools that change a website, and only its draft: the person
 reviews the changes in the editor and presses Publish. The other tools only propose changes.
 
-### Fix the draft, publish, then check
+### One sentence, one review
+
+Owner decision, 2026-12-09: the earlier cycle (review the setup, apply, publish, send the check, ask
+Claude, apply each proposal, publish again) had about twenty steps. Now the owner presses **Improve
+with Claude** (or sends the sentence in any Claude chat with the connector on) and Claude does the
+rest without asking:
+
+1. it chooses four searches from the website's own facts: one for the business by name, three that a
+   new customer types;
+2. it measures them in Google, ChatGPT, Claude's own search and Seltz. Each source is optional: a
+   connector that is off is skipped, and without Seltz the report says `agent_index_checked: false`,
+   so what Seltz measures is left out of the score instead of graded 0;
+3. it writes its changes into the draft with one `edit_draft` call, using only facts the website
+   already states;
+4. it stores the result with `submit_visibility_report`. The report's `changes` then hold only what
+   the owner must add (prices, a timetable).
+
+It measures before it fixes because a ranking does not move on the day a text changes, so one publish
+is enough; running it again makes sense after 3 to 4 weeks. The measuring steps are the same text as
+the manual check's (`server/shared/visibility-steps.ts`).
+
+In the editor (`src/components/editor/panels/seo/ImproveSeoPanel.tsx`) the group "Search & AI
+visibility" shows the run by itself: while it is idle it looks for a run every 15 seconds and when
+the tab regains focus, then says "Claude is working on it". A run Claude picked up more than 30
+minutes ago without an answer is shown as not finished. Claude's changes since the last publish are
+listed once, each with Undo, above one **Publish these changes** button. "Since the last publish"
+uses the person's own `export_jobs`, the only ones row-level security shows them, so a colleague's
+publish does not shorten the list. The step-by-step check below is folded under **More options**,
+and is the whole panel where the connector is off.
+
+Claude asks before each tool call until the person sets the connectors' tools to "Always allow".
+
+### Step by step: fix the draft, publish, then check
 
 The full design (endpoints, concurrency, the undo log, failure handling) is in
 [`claude-draft-edits.md`](claude-draft-edits.md).
@@ -37,7 +70,7 @@ list. The consistent order, which the connector's instructions give Claude, is:
 2. **Fix the draft** (`get_draft`, then `edit_draft`): the setup Claude proposed, plus titles,
    descriptions, business details, alt text and page text the person asked for or agreed to.
 3. **The person publishes**: they look at the changes (Analytics tab → Search & AI visibility →
-   "Changed by Claude", each with Undo) and press Publish. Claude never publishes.
+   "Review the changes", each with Undo) and press Publish. Claude never publishes.
 4. **Run the visibility check** (`get_visibility_check`): it measures the published website. If
    Claude's draft edits are newer than the newest publish the person can see, the tool says so
    before the check's instructions, so Claude can suggest publishing first.

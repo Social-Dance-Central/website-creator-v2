@@ -2,15 +2,17 @@
  * @file use-draft-edits.ts
  * @description `useDraftEdits`: the list of changes Claude made to a page's draft
  * (`page_draft_edits`, written by the connector's `edit_draft`), for the Search & AI visibility
- * panel's "Changed by Claude" block. Reads it when the panel opens, whenever the editor tab
+ * panel's "Review the changes" list. Reads it when the panel opens, whenever the editor tab
  * regains focus (the person usually comes back from Claude) and every `DRAFT_EDITS_POLL_MS`
- * while the panel is open. Undo writes the old value back through the editor store and then
+ * while the panel is open, together with the time of the newest publish, which tells the changes
+ * that are still to be published from the ones already online. Undo writes the old value back through the editor store and then
  * marks the edit undone. Every await re-checks that the panel is still there before touching
  * state. Editor-only.
  */
 import { useCallback, useEffect, useState } from "react";
 import {
   fetchDraftEdits,
+  fetchLastPublishedAt,
   markDraftEditUndone,
   type DraftEdit,
 } from "@/lib/editor/seo/draft-edits";
@@ -20,6 +22,8 @@ export const DRAFT_EDITS_POLL_MS = 15_000;
 
 export interface DraftEditsState {
   edits: DraftEdit[];
+  /** When the website was last published as far as this account can see; null when never. */
+  publishedAt: string | null;
   /** Write the edit's old value back (via `restore`) and mark it undone. False when it could not. */
   undo: (edit: DraftEdit) => Promise<boolean>;
 }
@@ -28,12 +32,14 @@ export function useDraftEdits(
   pageId: string,
   userId: string | undefined,
   restore: (edits: { target: string; value: string; expected?: string }[]) => boolean[],
+  /** Read again when this changes to false: a publish has just ended. */
+  isPublishing = false,
 ): DraftEditsState {
-  const [edits, setEdits] = useState<DraftEdit[]>([]);
+  const [{ edits, publishedAt }, setRead] = useState<{ edits: DraftEdit[]; publishedAt: string | null }>({ edits: [], publishedAt: null });
 
   const read = useCallback(async (isCurrent: () => boolean) => {
-    const list = await fetchDraftEdits(pageId);
-    if (isCurrent()) setEdits(list);
+    const [list, published] = await Promise.all([fetchDraftEdits(pageId), fetchLastPublishedAt(pageId).catch(() => null)]);
+    if (isCurrent()) setRead({ edits: list, publishedAt: published });
   }, [pageId]);
 
   useEffect(() => {
@@ -48,16 +54,16 @@ export function useDraftEdits(
       window.removeEventListener("focus", refresh);
       clearInterval(timer);
     };
-  }, [read]);
+  }, [read, isPublishing]);
 
   const undo = useCallback(async (edit: DraftEdit): Promise<boolean> => {
     const [written] = restore([{ target: edit.target, value: edit.before, expected: edit.after }]);
     if (!written || !userId) return false;
     // Shown as undone at once; the log follows (a failed write only leaves the row unmarked).
-    setEdits((list) => list.map((e) => (e.id === edit.id ? { ...e, undoneAt: new Date().toISOString() } : e)));
+    setRead((now) => ({ ...now, edits: now.edits.map((e) => (e.id === edit.id ? { ...e, undoneAt: new Date().toISOString() } : e)) }));
     await markDraftEditUndone(edit.id, userId).catch(() => undefined);
     return true;
   }, [restore, userId]);
 
-  return { edits, undo };
+  return { edits, publishedAt, undo };
 }

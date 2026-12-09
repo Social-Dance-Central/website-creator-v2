@@ -155,7 +155,7 @@ export async function readSetupFacts(client: SupabaseClient, pageId: string, sig
 }
 
 /** Site-authored text as one quoted line, so it can never start a heading or a line of its own. */
-function quoted(text: string, limit = QUOTED_MAX): string {
+export function quoted(text: string, limit = QUOTED_MAX): string {
   const flat = text.replace(/\s+/g, " ").trim();
   const clipped = flat.length > limit ? `${flat.slice(0, limit).trimEnd()}…` : flat;
   return clipped ? JSON.stringify(clipped) : "(empty)";

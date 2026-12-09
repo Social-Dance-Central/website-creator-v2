@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/hooks/editor/use-draft-edits.ts",
-  "purpose": "useDraftEdits: the page's log of Claude's draft edits for the visibility panel, read on mount, on window focus and every 15 s; undo writes the old value via the store's restoreDraftFields then marks the row undone; clear deletes the page's log.",
+  "purpose": "useDraftEdits: the page's log of Claude's draft edits and the time of the newest publish, for the visibility panel; read on mount, on window focus, every 15 s and when a publish ends; undo writes the old value via the store's restoreDraftFields then marks the row undone.",
   "confidence": "verified",
-  "reviewed_hash": "bf85e882eb80",
+  "reviewed_hash": "187070dc132a",
   "symbols": {
     "useDraftEdits": {
-      "purpose": "Load/poll the log, and expose undo (restore + mark undone, optimistic) and clear.",
+      "purpose": "Load/poll the log and fetchLastPublishedAt (null when it fails), and expose undo (restore + mark undone, optimistic).",
       "confidence": "verified"
     }
   },
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-draft-edits.ts" language="ts" blast_radius="medium" current_hash="bf85e882eb80" review_status="verified">
+<file_context path="src/hooks/editor/use-draft-edits.ts" language="ts" blast_radius="medium" current_hash="187070dc132a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,13 +28,14 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] useDraftEdits (exported) — Load/poll the log, and expose undo (restore + mark undone, optimistic) and clear. [verified]
+- [fn] useDraftEdits (exported) — Load/poll the log and fetchLastPublishedAt (null when it fails), and expose undo (restore + mark undone, optimistic). [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/lib/editor/seo/draft-edits.ts::fetchDraftEdits (calls, medium)
+- -> src/lib/editor/seo/draft-edits.ts::fetchLastPublishedAt (calls, medium)
 - -> src/lib/editor/seo/draft-edits.ts::markDraftEditUndone (calls, medium)
 - -> src/lib/editor/seo/draft-edits.ts (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -43,8 +44,8 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/editor/panels/seo/ClaudeChanges.tsx::ClaudeChanges (calls, medium)
-- <- src/components/editor/panels/seo/ClaudeChanges.tsx (imports, medium)
+- <- src/components/editor/panels/seo/ImproveSeoPanel.tsx::ImproveSeoPanel (calls, medium)
+- <- src/components/editor/panels/seo/ImproveSeoPanel.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

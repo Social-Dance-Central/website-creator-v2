@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/components/editor/panels/SEOPanel.tsx",
-  "purpose": "Render the Analytics tab: Visitors (stats + visit_stats_enabled switch), SEO score preview, Search & AI visibility (VisibilityCheckPanel), search-engine optimization fields (translation-aware title/description), crawling toggles, and social-sharing metadata. Passes restoreDraftFields (store) to VisibilityCheckPanel for the \"Changed by Claude\" Undo.",
+  "purpose": "Render the Analytics tab: Visitors (stats + visit_stats_enabled switch), SEO score preview, Search & AI visibility (ImproveSeoPanel), search-engine optimization fields (translation-aware title/description), crawling toggles, and social-sharing metadata. Passes restoreDraftFields (store) for Undo, and the toolbar's onPublish/isPublishing, to ImproveSeoPanel.",
   "confidence": "verified",
-  "reviewed_hash": "51bf45840d05",
+  "reviewed_hash": "f8ff34e565c8",
   "symbols": {
     "SEOPanel": {
-      "purpose": "Exported panel component: reads/writes seo_title and seo_description through the active editing language; non-translatable fields write directly to page. Mounts VisibilityCheckPanel as a lazy chunk (lazyWithReload + Suspense) only while its group is open; the group's summary shows the date of the last answer, read with storedCheckDate (no schema in startup code) and then kept current by the panel's onChecked, per page id.",
+      "purpose": "Exported panel component: reads/writes seo_title and seo_description through the active editing language; non-translatable fields write directly to page. Mounts ImproveSeoPanel as a lazy chunk (lazyWithReload + Suspense) only while its group is open; the group's summary shows the date of the last answer, read with storedCheckDate (no schema in startup code) and then kept current by the panel's onChecked, per page id.",
       "confidence": "verified"
     }
   },
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/SEOPanel.tsx" language="tsx" blast_radius="medium" current_hash="51bf45840d05" review_status="verified">
+<file_context path="src/components/editor/panels/SEOPanel.tsx" language="tsx" blast_radius="medium" current_hash="f8ff34e565c8" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,7 +28,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] SEOPanel (exported) — Exported panel component: reads/writes seo_title and seo_description through the active editing language; non-translatable fields write directly to page. Mounts VisibilityCheckPanel as a lazy chunk (lazyWithReload + Suspense) only while its group is open; the group's summary shows the date of the last answer, read with storedCheckDate (no schema in startup code) and then kept current by the panel's onChecked, per page id. [verified]
+- [fn] SEOPanel (exported) — Exported panel component: reads/writes seo_title and seo_description through the active editing language; non-translatable fields write directly to page. Mounts ImproveSeoPanel as a lazy chunk (lazyWithReload + Suspense) only while its group is open; the group's summary shows the date of the last answer, read with storedCheckDate (no schema in startup code) and then kept current by the panel's onChecked, per page id. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -58,6 +58,7 @@
 - -> src/lib/public/url-utils.ts::isValidCanonicalUrl (calls, medium)
 - -> src/components/editor/panels/FaviconDimensionHint.tsx (imports, medium)
 - -> src/components/editor/panels/seo/ClaudeChanges.tsx (imports, medium)
+- -> src/components/editor/panels/seo/ImproveSeoPanel.tsx (imports, medium)
 - -> src/components/editor/panels/seo/SEOScorePanel.tsx (imports, medium)
 - -> src/components/editor/panels/seo/VisibilityCheckPanel.tsx (imports, medium)
 - -> src/components/editor/panels/seo/VisitorStatsPanel.tsx (imports, medium)
@@ -73,8 +74,7 @@
 - -> src/components/ui/textarea.tsx (imports, medium)
 - -> src/contexts/EditorLanguageContext.tsx (imports, medium)
 - -> src/lib/editor/seo/visibility-summary.ts (imports, medium)
-- -> src/lib/lazy-with-reload.ts (imports, medium)
-- …and 4 more — query the graph parts for the full list
+- …and 5 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 

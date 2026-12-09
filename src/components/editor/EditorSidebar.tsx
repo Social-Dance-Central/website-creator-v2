@@ -125,6 +125,9 @@ interface EditorSidebarProps {
   focusSectionId?: string | null;
   /** Callback after focus has been handled */
   onFocusHandled?: () => void;
+  /** The toolbar's Publish, for panels that end in it (Analytics → Search & AI visibility). */
+  onPublish: () => void;
+  isPublishing: boolean;
   /**
    * Rendered at the end of the tab row, outside the scrolling strip: the phone
    * drawer puts its close button here so it never sits on top of a tab.
@@ -155,6 +158,8 @@ export function EditorSidebar({
   storeApi,
   focusSectionId,
   onFocusHandled,
+  onPublish,
+  isPublishing,
   tabRowEnd,
 }: EditorSidebarProps) {
   const { t } = useTranslation("editor");
@@ -396,6 +401,8 @@ export function EditorSidebar({
                   updatePage={updatePage}
                   updateSection={(sectionId, updates) => { storeApi.getState().updateSection(sectionId, updates); }}
                   restoreDraftFields={(edits) => storeApi.getState().restoreDraftFields(edits)}
+                  onPublish={onPublish}
+                  isPublishing={isPublishing}
                 />
               ) : (
                 <PlaceholderPanel name={t("Analytics")} />

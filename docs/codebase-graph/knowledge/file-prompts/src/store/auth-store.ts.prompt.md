@@ -61,7 +61,7 @@
 - <- src/components/editor/panels/notifications/Announcements.tsx::useUnsetTargetMessage (calls, medium)
 - <- src/components/editor/panels/notifications/FestivalSignIn.tsx::FestivalSignIn (calls, medium)
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx::NotificationsPanel (calls, medium)
-- <- src/components/editor/panels/seo/ClaudeChanges.tsx::ClaudeChanges (calls, medium)
+- <- src/components/editor/panels/seo/ImproveSeoPanel.tsx::ImproveSeoPanel (calls, medium)
 - <- src/pages/DevEditorPreview.tsx::DevEditorPreview (calls, medium)
 - <- src/pages/Edit.tsx::Edit (calls, medium)
 - <- src/components/editor/panels/advanced/app-backend-group.tsx (imports, medium)
@@ -69,7 +69,7 @@
 - <- src/components/editor/panels/notifications/Announcements.tsx (imports, medium)
 - <- src/components/editor/panels/notifications/FestivalSignIn.tsx (imports, medium)
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx (imports, medium)
-- <- src/components/editor/panels/seo/ClaudeChanges.tsx (imports, medium)
+- <- src/components/editor/panels/seo/ImproveSeoPanel.tsx (imports, medium)
 - <- src/hooks/editor/use-editor-publish.ts (imports, medium)
 - <- src/lib/editor/server-state.ts (imports, medium)
 - <- src/store/index.ts (imports, medium)
@@ -86,7 +86,7 @@
 - shares_data_with <- src/components/editor/panels/notifications/Announcements.tsx (medium)
 - shares_data_with <- src/components/editor/panels/notifications/FestivalSignIn.tsx (medium)
 - shares_data_with <- src/components/editor/panels/notifications/NotificationsPanel.tsx (medium)
-- shares_data_with <- src/components/editor/panels/seo/ClaudeChanges.tsx (medium)
+- shares_data_with <- src/components/editor/panels/seo/ImproveSeoPanel.tsx (medium)
 - shares_data_with <- src/pages/DevEditorPreview.tsx (medium)
 - shares_data_with <- src/pages/Edit.tsx (medium)
 <!-- AUTO:END shared_state -->
@@ -117,7 +117,7 @@ Permission changes still require server authorization; client admin flags are pr
 - src/components/editor/panels/notifications/__tests__/NotificationsPanel.refetch.test.tsx
 - src/components/editor/panels/notifications/__tests__/NotificationsPanel.reminders.test.tsx
 - src/components/editor/panels/notifications/__tests__/NotificationsPanel.test.tsx
-- src/components/editor/panels/seo/__tests__/VisibilityCheckPanel.test.tsx
+- src/components/editor/panels/seo/__tests__/ImproveSeoPanel.test.tsx
 - src/hooks/editor/__tests__/use-editor-publish.test.ts
 - src/store/__tests__/auth-store.test.ts
 <!-- AUTO:END test-files -->

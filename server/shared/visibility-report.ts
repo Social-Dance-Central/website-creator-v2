@@ -36,6 +36,8 @@ export const visibilityReportSchema = z.object({
   checked_at: z.string().min(1).max(40),
   /** The place Google was searched from, as DataForSEO names it (e.g. "Madrid,Community of Madrid,Spain"). */
   google_location: z.string().max(200).optional(),
+  /** False when Seltz was not connected: its lists are empty because nothing was asked, not because nothing was found. */
+  agent_index_checked: z.boolean().optional(),
   /** A search limited to the site's own domain: what the index holds of it. */
   index: z.object({
     results: urlList,

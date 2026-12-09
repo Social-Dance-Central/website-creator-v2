@@ -104,7 +104,9 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/editor/panels/seo/ImproveSeoPanel.tsx::ImproveSeoPanel (calls, medium)
 - <- src/components/editor/panels/seo/VisibilityCheckPanel.tsx::VisibilityCheckPanel (calls, medium)
+- <- src/components/editor/panels/seo/ImproveSeoPanel.tsx (imports, medium)
 - <- src/components/editor/panels/seo/VisibilityCheckPanel.tsx (imports, medium)
 - <- src/lib/editor/seo/on-page-checks.ts (imports, medium)
 - <- src/lib/editor/seo/search-setup.ts (imports, medium)

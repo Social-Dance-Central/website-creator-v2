@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/components/editor/panels/seo/__tests__/VisibilityCheckPanel.test.tsx",
-  "purpose": "Cover the panel end to end: findings, prompt copy, unreadable answers, the computed result, applying changes, and the report hook following the page.",
+  "purpose": "Cover the step-by-step check: findings, prompt copy, sending through the connector, unreadable answers, the computed result, applying changes, the search setup review, and the report hook following the page.",
   "confidence": "verified",
   "symbols": {},
   "edges_extra": [],
@@ -21,11 +21,10 @@
 - src/hooks/editor/use-search-setup-proposal.ts
 - src/hooks/editor/use-visibility-connector.ts
 - src/hooks/editor/use-visibility-report.ts
-- src/lib/editor/seo/draft-edits.ts
+- src/hooks/editor/use-visibility-run.ts
 - src/lib/editor/seo/search-setup.ts
 - src/lib/editor/seo/visibility-connector.ts
 - src/lib/editor/seo/visibility-storage.ts
-- src/store/auth-store.ts
 - src/types/index.ts
 <!-- AUTO:END covers -->
 </covers>

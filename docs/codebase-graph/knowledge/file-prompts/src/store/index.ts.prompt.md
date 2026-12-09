@@ -79,7 +79,7 @@
 - <- src/components/editor/panels/sections/SortableSectionRow.tsx (imports, medium)
 - <- src/components/editor/panels/sections/use-line-background.ts (imports, medium)
 - <- src/components/editor/panels/sections/use-section-detail-fields.ts (imports, medium)
-- …and 13 more — query the graph parts for the full list
+- …and 14 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

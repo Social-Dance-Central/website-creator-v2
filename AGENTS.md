@@ -561,7 +561,7 @@ for `supabase-app/` (schemas 29→40 shipped in 6 days):
   browser-safe modules allow-listed in `eslint.config.js` (`EDITOR_SHARED_MODULES`: today
   `announcement-kinds`, `app-backend`, `app-identity`, `app-plugins`, `base64url`, `color-tokens`, `css-color`, `draft-fields`, `html-escape`,
   `image-variants`, `localized`, `page-adapter`, `page-normalization`, `page-visibility`, `page-ydoc`, `plain-text`, `record`,
-  `reminder-plan`, `save-full-page-payload`, `search-setup`, `section-enums`, `session-reminders`, `store-catalog`, `sw-messages`, `ticket-store`, `uuid`, `visibility-report` and `website-url`); public/export-safe
+  `reminder-plan`, `save-full-page-payload`, `search-setup`, `section-enums`, `session-reminders`, `store-catalog`, `sw-messages`, `ticket-store`, `uuid`, `visibility-report`, `visibility-steps` and `website-url`); public/export-safe
   directories (`src/components/public`, `src/lib/public`, `src/hooks/public`,
   `src/components/shared`) may not import the store, editor code, Supabase, zustand, or tanstack
   (the full list is `PUBLIC_BOUNDARY_PATTERNS` in `eslint.config.js`).

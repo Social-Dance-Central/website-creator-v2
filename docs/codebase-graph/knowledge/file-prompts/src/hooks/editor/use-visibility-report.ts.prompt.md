@@ -44,8 +44,8 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/editor/panels/seo/VisibilityCheckPanel.tsx::VisibilityCheckPanel (calls, medium)
-- <- src/components/editor/panels/seo/VisibilityCheckPanel.tsx (imports, medium)
+- <- src/hooks/editor/use-visibility-run.ts::useVisibilityRun (calls, medium)
+- <- src/hooks/editor/use-visibility-run.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

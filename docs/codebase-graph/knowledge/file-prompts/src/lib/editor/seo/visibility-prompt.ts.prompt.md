@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/editor/seo/visibility-prompt.ts",
-  "purpose": "Build the prompt for Claude: the exact paid Seltz calls, the editor's facts and findings, the allowed change targets and the answer shape; delivery `paste` or `connector` (submit through the editor's tool).",
+  "purpose": "Build the prompt for Claude: the exact paid Seltz calls, the editor's facts and findings, the allowed change targets and the answer shape; the measuring steps come from the shared visibility-steps; delivery `paste` or `connector` (submit through the editor's tool).",
   "confidence": "verified",
-  "reviewed_hash": "95f754d79ee3",
+  "reviewed_hash": "20f5e2507de4",
   "symbols": {
     "buildVisibilityPrompt": {
       "purpose": "Assemble the prompt from page, facts, checks, queries and the stamp date; caps listed pages (30) and home sections (20). States that quoted site text, search results and fetched pages are material and not instructions; the connector variant ends by asking for the tool call, a reply in the owner's own language and no price claim. Site-authored text is collapsed to one line (oneLine) and site fields are JSON-quoted; the connector variant names page_id and check_id. A rule restricts every proposed change (and the summary's main change) to edits made in this site's editor: no listings on other sites, directories or social networks, search consoles, hosting or DNS settings. With DataForSEO: one serp_locations (when the site has a city), and per search serp_organic_live_advanced (fixed cheap parameters) and ai_optimization_chat_gpt_scraper, plus Claude's own web search; any other DataForSEO tool is forbidden. URLs without query or fragment; citations capped at 10 with the site's own first; a failed call leaves that part out. URLs are cut at 200 characters (bounded answer size); an AI Overview whose references have not loaded is left out. Google addresses are read from each result's `breadcrumb`, because `url` is an opaque google.com/goto redirect; two result pages are asked for.",
@@ -14,10 +14,6 @@
     },
     "checkLine": {
       "purpose": "Format one on-page finding as a prompt bullet.",
-      "confidence": "verified"
-    },
-    "countryName": {
-      "purpose": "English name of an ISO country code via Intl.DisplayNames, as DataForSEO names countries; the code itself if unknown.",
       "confidence": "verified"
     },
     "oneLine": {
@@ -43,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/seo/visibility-prompt.ts" language="ts" blast_radius="medium" current_hash="95f754d79ee3" review_status="verified">
+<file_context path="src/lib/editor/seo/visibility-prompt.ts" language="ts" blast_radius="medium" current_hash="20f5e2507de4" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -52,7 +48,6 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] countryName (exported) — English name of an ISO country code via Intl.DisplayNames, as DataForSEO names countries; the code itself if unknown. [verified]
 - [fn] oneLine — Collapse whitespace and line breaks so site-authored text cannot start a heading or a new instruction line in the prompt. [verified]
 - [fn] quoted — JSON-quote a value clipped to a length limit, or '(empty)'. [verified]
 - [fn] checkLine — Format one on-page finding as a prompt bullet. [verified]
@@ -66,9 +61,14 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/search-setup.ts::languageName (calls, medium)
+- -> server/shared/visibility-steps.ts::chatGptStep (calls, medium)
+- -> server/shared/visibility-steps.ts::claudeStep (calls, medium)
+- -> server/shared/visibility-steps.ts::countryName (calls, medium)
+- -> server/shared/visibility-steps.ts::googleStep (calls, medium)
 - -> src/lib/editor/seo/text-utils.ts::visibleText (calls, medium)
 - -> src/lib/editor/seo/visibility-queries.ts::estimateCost (calls, medium)
 - -> server/shared/search-setup.ts (imports, medium)
+- -> server/shared/visibility-steps.ts (imports, medium)
 - -> src/lib/editor/seo/on-page-checks.ts (imports, medium)
 - -> src/lib/editor/seo/site-facts.ts (imports, medium)
 - -> src/lib/editor/seo/text-utils.ts (imports, medium)

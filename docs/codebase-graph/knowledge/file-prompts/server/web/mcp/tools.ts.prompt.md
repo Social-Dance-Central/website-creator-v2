@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/web/mcp/tools.ts",
-  "purpose": "Register the connector's tools (list_pages, get_visibility_check, submit_visibility_report, the free search setup review get_search_setup / submit_search_setup, and the draft tools get_draft / edit_draft that change a website's draft through the collaboration server), each acting through a user-scoped Supabase client (and, for the draft tools, the person's own token) so row-level security and the collab gate are the authorization; a check's prompt is handed only to the person who prepared it and warns when draft edits are newer than the newest publish.",
+  "purpose": "Register the connector's tools (improve_website, the whole SEO job from one sentence; list_pages, get_visibility_check, submit_visibility_report, the free search setup review get_search_setup / submit_search_setup, and the draft tools get_draft / edit_draft that change a website's draft through the collaboration server), each acting through a user-scoped Supabase client (and, for the draft tools, the person's own token) so row-level security and the collab gate are the authorization; a check's prompt is handed only to the person who prepared it and warns when draft edits are newer than the newest publish.",
   "confidence": "verified",
-  "reviewed_hash": "215b8eaa5f0f",
+  "reviewed_hash": "9152d5748ad5",
   "symbols": {
     "asAddress": {
       "purpose": "Turn what a person typed into a full URL (prepend https:// when there is no scheme).",
@@ -48,12 +48,16 @@
       "purpose": "Turn what a person types (example.com, www.example.com, a full URL) into a bare host; '' for an id or slug (no dot).",
       "confidence": "verified"
     },
+    "improveWebsite": {
+      "purpose": "improve_website: resolve the website, read its facts and live draft fields, open a check with a server-made id through request_page_visibility_check, stamp it picked up (so the editor shows Claude working) and return the brief plus the field list. Fails before storing anything when the site has no address or the draft cannot be reached.",
+      "confidence": "verified"
+    },
     "ownChecks": {
       "purpose": "List the checks with requested_by = the caller (newest request first, capped), the only ones whose prompt may be handed out.",
       "confidence": "verified"
     },
     "registerConnectorTools": {
-      "purpose": "Register the seven tools for one person: client, user id, and DraftAccess (token + collab client).",
+      "purpose": "Register the eight tools for one person: client, user id, and DraftAccess (token + collab client).",
       "confidence": "verified"
     },
     "resolvePage": {
@@ -87,7 +91,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/mcp/tools.ts" language="ts" blast_radius="medium" current_hash="215b8eaa5f0f" review_status="verified">
+<file_context path="server/web/mcp/tools.ts" language="ts" blast_radius="medium" current_hash="9152d5748ad5" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -115,8 +119,9 @@
 - [fn] searchSetupBrief — get_search_setup: find the page by id/slug, else by address, read its facts and return the review brief. [verified]
 - [fn] storeSearchSetup — submit_search_setup: re-read the facts for the business name, checkProposal, then propose_page_search_setup; a 42501 says the account cannot edit the website. [verified]
 - [fn] draftFields — get_draft: resolve the website and return the draft brief from the live fields. [verified]
+- [fn] improveWebsite — improve_website: resolve the website, read its facts and live draft fields, open a check with a server-made id through request_page_visibility_check, stamp it picked up (so the editor shows Claude working) and return the brief plus the field list. Fails before storing anything when the site has no address or the draft cannot be reached. [verified]
 - [fn] editDraft — edit_draft: refuse branded search phrases, send the edits, log the applied ones, and answer with what changed (before → after), what was already so, what was refused and why, and that nothing is published. [verified]
-- [fn] registerConnectorTools (exported) — Register the seven tools for one person: client, user id, and DraftAccess (token + collab client). [verified]
+- [fn] registerConnectorTools (exported) — Register the eight tools for one person: client, user id, and DraftAccess (token + collab client). [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -131,12 +136,14 @@
 - -> server/shared/visibility-report.ts::siteKeyOf (calls, medium)
 - -> server/web/mcp/draft.ts::brandedPhrases (calls, medium)
 - -> server/web/mcp/draft.ts::draftBrief (calls, medium)
+- -> server/web/mcp/draft.ts::draftFieldList (calls, medium)
 - -> server/web/mcp/draft.ts::logDraftEdits (calls, medium)
 - -> server/web/mcp/draft.ts::nameAfterEdits (calls, medium)
 - -> server/web/mcp/draft.ts::problemText (calls, medium)
 - -> server/web/mcp/draft.ts::readDraftFields (calls, medium)
 - -> server/web/mcp/draft.ts::sendDraftEdits (calls, medium)
 - -> server/web/mcp/draft.ts::unpublishedEditsSince (calls, medium)
+- -> server/web/mcp/improve.ts::buildImproveBrief (calls, medium)
 - -> server/web/mcp/search-setup.ts::buildSearchSetupBrief (calls, medium)
 - -> server/web/mcp/search-setup.ts::checkProposal (calls, medium)
 - -> server/web/mcp/search-setup.ts::readSetupFacts (calls, medium)
@@ -148,6 +155,7 @@
 - -> server/shared/uuid.ts (imports, medium)
 - -> server/shared/visibility-report.ts (imports, medium)
 - -> server/web/mcp/draft.ts (imports, medium)
+- -> server/web/mcp/improve.ts (imports, medium)
 - -> server/web/mcp/search-setup.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

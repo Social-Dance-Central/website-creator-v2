@@ -92,6 +92,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/editor/panels/seo/__tests__/ImproveSeoPanel.test.tsx
 - src/components/editor/panels/seo/__tests__/VisibilityCheckPanel.test.tsx
 - src/lib/editor/seo/__tests__/search-setup.test.ts
 <!-- AUTO:END test-files -->

@@ -9,7 +9,7 @@ const { fetchVisibilityCheck, requestVisibilityCheck } = vi.hoisted(() => ({
 }));
 vi.mock("@/lib/editor/seo/visibility-connector", () => ({ fetchVisibilityCheck, requestVisibilityCheck }));
 
-import { ANSWER_POLL_MS, ASK_HINT_MS, useVisibilityConnector } from "../use-visibility-connector";
+import { ANSWER_POLL_MS, ASK_HINT_MS, IDLE_POLL_MS, RUN_MAX_MS, useVisibilityConnector } from "../use-visibility-connector";
 
 const waiting: StoredCheck = { requestedAt: "2026-12-07T09:00:00Z", answeredAt: null, report: null, waiting: true, pickedUpAt: null };
 const answered: StoredCheck = { requestedAt: "2026-12-07T09:00:00Z", answeredAt: "2026-12-07T09:04:00Z", report: makeReport(), waiting: false, pickedUpAt: null };
@@ -166,5 +166,35 @@ describe("useVisibilityConnector", () => {
     await vi.advanceTimersByTimeAsync(0);
     expect(adopt).not.toHaveBeenCalled();
     expect(localStorage.getItem("editor:visibility:page-1:adopted")).toBeNull();
+  });
+
+  it("finds a run that was started in Claude, when the person comes back or a little later", async () => {
+    vi.setSystemTime(new Date("2026-12-07T09:02:00Z"));
+    const running = { ...waiting, pickedUpAt: "2026-12-07T09:00:01Z" };
+    const { result } = renderHook(() => useVisibilityConnector("page-1", vi.fn()));
+    await settle();
+    expect(result.current.state).toBe("idle");
+    fetchVisibilityCheck.mockResolvedValue(running);
+    await act(async () => { window.dispatchEvent(new Event("focus")); await Promise.resolve(); });
+    await settle();
+    expect(result.current).toMatchObject({ state: "waiting", pickedUpAt: "2026-12-07T09:00:01Z", stalled: false });
+
+    // Stopped by hand: looking around must not bring the same run back, but a new one counts.
+    act(() => { result.current.stop(); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(IDLE_POLL_MS); });
+    expect(result.current.state).toBe("idle");
+    fetchVisibilityCheck.mockResolvedValue({ ...running, requestedAt: "2026-12-07T09:05:00Z", pickedUpAt: "2026-12-07T09:05:01Z" });
+    await act(async () => { await vi.advanceTimersByTimeAsync(IDLE_POLL_MS); });
+    expect(result.current.state).toBe("waiting");
+  });
+
+  it("says a run has stalled when Claude had it for too long without an answer", async () => {
+    vi.setSystemTime(new Date("2026-12-07T09:00:00Z"));
+    fetchVisibilityCheck.mockResolvedValue({ ...waiting, pickedUpAt: "2026-12-07T09:00:00Z" });
+    const { result } = renderHook(() => useVisibilityConnector("page-1", vi.fn()));
+    await settle();
+    expect(result.current.stalled).toBe(false);
+    await act(async () => { await vi.advanceTimersByTimeAsync(RUN_MAX_MS + ANSWER_POLL_MS); });
+    expect(result.current.stalled).toBe(true);
   });
 });

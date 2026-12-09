@@ -7,7 +7,10 @@
  * closed). Storing a check does not start Claude: the person still asks Claude in a chat. So
  * while it waits the hook also says whether Claude has picked the check up yet (`pickedUpAt`,
  * stamped by the connector) and, after `ASK_HINT_MS` without that, that Claude has not asked for
- * it (`notAskedYet`), so the panel can say what to do instead of only "waiting". Every await
+ * it (`notAskedYet`), so the panel can say what to do instead of only "waiting". A run that starts
+ * in Claude itself (the connector's `improve_website`) opens its own check, so the hook also looks
+ * now and then while idle (`IDLE_POLL_MS`, and when the tab regains focus) and starts waiting when
+ * it finds one Claude has picked up. Every await
  * re-checks that the panel is still there before touching state. Editor-only.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -21,6 +24,12 @@ export const ANSWER_POLL_MS = 5_000;
 /** How long a stored check may go without Claude asking for it before the panel offers help. */
 export const ASK_HINT_MS = 120_000;
 
+/** How often the open panel looks for a run that was started in Claude. */
+export const IDLE_POLL_MS = 15_000;
+
+/** A run Claude picked up longer ago than this without an answer did not finish (a closed chat, a limit). */
+export const RUN_MAX_MS = 30 * 60_000;
+
 export type ConnectorState = "idle" | "sending" | "waiting";
 
 export interface VisibilityConnector {
@@ -31,6 +40,8 @@ export interface VisibilityConnector {
   pickedUpAt: string | null;
   /** While waiting: true once Claude has gone `ASK_HINT_MS` without asking for the check. */
   notAskedYet: boolean;
+  /** While waiting: true when Claude picked the check up over `RUN_MAX_MS` ago and never answered. */
+  stalled: boolean;
   /** Store a check; `prompt` must name `requestId` (see `requestVisibilityCheck`). */
   send: (site: string, prompt: string, requestId: string) => Promise<void>;
   /** Stop looking for the answer (the check stays on the server; a later answer is still taken over). */
@@ -41,7 +52,10 @@ export function useVisibilityConnector(pageId: string, adopt: (report: Visibilit
   const [state, setState] = useState<ConnectorState>("idle");
   const [failed, setFailed] = useState(false);
   const [pickedUpAt, setPickedUpAt] = useState<string | null>(null);
+  const [stalled, setStalled] = useState(false);
   const [hintDue, setHintDue] = useState(false);
+  // The request the person stopped waiting for: looking around while idle must not resume it.
+  const stoppedRequest = useRef<string | null>(null);
   // When the check now waiting was asked for (the database's clock once a poll brings it).
   const [askedAt, setAskedAt] = useState<string | null>(null);
   const adoptRef = useRef(adopt);
@@ -53,6 +67,7 @@ export function useVisibilityConnector(pageId: string, adopt: (report: Visibilit
     if (!isCurrent() || !check) return null;
     if (check.waiting) {
       setPickedUpAt(check.pickedUpAt);
+      setStalled(check.pickedUpAt !== null && Date.now() - Date.parse(check.pickedUpAt) > RUN_MAX_MS);
       setAskedAt(check.requestedAt);
     }
     if (check.report && check.answeredAt && !check.waiting && check.answeredAt !== loadAdoptedAnswer(pageId)) {
@@ -85,6 +100,26 @@ export function useVisibilityConnector(pageId: string, adopt: (report: Visibilit
     };
   }, [state, sync]);
 
+  // While idle: look for a run that was started in Claude, on a slow clock and when the person comes back from Claude.
+  useEffect(() => {
+    if (state !== "idle") return;
+    let current = true;
+    const look = () => {
+      void sync(() => current)
+        .then((check) => {
+          if (current && check?.waiting && check.pickedUpAt !== null && check.requestedAt !== stoppedRequest.current) setState("waiting");
+        })
+        .catch(() => undefined);
+    };
+    window.addEventListener("focus", look);
+    const timer = setInterval(look, IDLE_POLL_MS);
+    return () => {
+      current = false;
+      window.removeEventListener("focus", look);
+      clearInterval(timer);
+    };
+  }, [state, sync]);
+
   // The hint falls due `ASK_HINT_MS` after the check was asked for; it only shows while Claude still has not picked it up.
   useEffect(() => {
     if (askedAt === null) return;
@@ -109,6 +144,7 @@ export function useVisibilityConnector(pageId: string, adopt: (report: Visibilit
       await requestVisibilityCheck(pageId, site, prompt, requestId);
       if (mounted.current) {
         setPickedUpAt(null);
+        setStalled(false);
         // This browser's clock until the next poll brings the database's.
         setAskedAt(new Date().toISOString());
         setState("waiting");
@@ -121,13 +157,17 @@ export function useVisibilityConnector(pageId: string, adopt: (report: Visibilit
     }
   }, [pageId]);
 
-  const stop = useCallback(() => { setState("idle"); }, []);
+  const stop = useCallback(() => {
+    stoppedRequest.current = askedAt;
+    setState("idle");
+  }, [askedAt]);
 
   const waiting = state === "waiting";
   return {
     state,
     failed,
     pickedUpAt: waiting ? pickedUpAt : null,
+    stalled: waiting && stalled,
     notAskedYet: waiting && pickedUpAt === null && hintDue,
     send,
     stop,

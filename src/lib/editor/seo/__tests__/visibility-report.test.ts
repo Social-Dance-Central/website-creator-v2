@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { evaluateReport, parseVisibilityReport, rankFraction, type QueryOutcome } from "../visibility-report";
+import { evaluateReport, foundByNewCustomers, parseVisibilityReport, rankFraction, type QueryOutcome } from "../visibility-report";
 import { DOMAIN, NAME, SITE, asAnswer, makeReport } from "./fixtures";
 
 const site = { baseUrl: SITE, domain: DOMAIN, name: NAME };
@@ -277,5 +277,34 @@ describe("evaluateReport", () => {
     const report = makeReport();
     report.queries = [{ query: "clases de salsa", results: [`https://fake${DOMAIN}/`, `https://blog.${DOMAIN}/post`], about_us: [] }];
     expect(evaluateReport(report, site).queries[0]?.ownRank).toBe(2);
+  });
+});
+
+describe("a run without Seltz", () => {
+  const searched = (google: string[], extra: Record<string, unknown> = {}) => ({ query: "clases de salsa Valencia", results: [], about_us: [], google: { results: google }, ...extra });
+
+  it("leaves everything Seltz measures out of the score instead of grading it 0", () => {
+    const report = makeReport({ agent_index_checked: false, index: { results: [] }, queries: [searched([`${SITE}/`])], agent_view: undefined });
+    const outcome = evaluateReport(report, site);
+    expect(outcome.indexChecked).toBe(false);
+    expect([outcome.parts.index.max, outcome.parts.brand.max, outcome.parts.keywords.max]).toEqual([0, 0, 0]);
+    expect(outcome.score).toBe(100);
+  });
+});
+
+describe("foundByNewCustomers", () => {
+  it("counts the searches of new customers only, per source, and only where the source answered", () => {
+    const ours = `${SITE}/`;
+    const others = Array.from({ length: 12 }, (_, i) => `https://escuela${String(i)}.example/`);
+    const query = (text: string, google: string[], chat?: { answered: boolean; cited: string[] }) => ({
+      query: text, results: [], about_us: [], google: { results: google }, ...(chat ? { chat_gpt: chat } : {}),
+    });
+    const outcome = evaluateReport(makeReport({ queries: [
+      query(`${NAME} Valencia`, [ours], { answered: true, cited: [ours] }),
+      query("clases de salsa Valencia", [others[0] as string, ours], { answered: true, cited: [] }),
+      // On the second page: Google shows it, but hardly anyone gets there.
+      query("clases de bachata Valencia", [...others, ours], { answered: false, cited: [] }),
+    ] }), site);
+    expect(foundByNewCustomers(outcome)).toEqual({ google: { found: 1, asked: 2 }, chatGpt: { found: 0, asked: 1 }, claude: null });
   });
 });
