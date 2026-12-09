@@ -21,8 +21,9 @@ const MANUAL = [
 ];
 
 /** Answers with the fake school's week, or with `status` when it is not 200. */
-function stubBueno(status = 200) {
+function stubBueno(status = 200, timeZone = "Europe/Amsterdam") {
   const mock = vi.fn((url: string) => {
+    if (!url.includes("/schedule?")) return Promise.resolve(Response.json({ school: { timeZone } }));
     const from = (new URL(url).searchParams.get("startDateTime") ?? "").split("-").reverse().join("-");
     return Promise.resolve(status === 200 ? Response.json(fakeBuenoFeed(from)) : new Response("{}", { status }));
   });
@@ -73,6 +74,8 @@ describe("Bueno classes", () => {
     render(bueno());
     expect(await screen.findByRole("heading", { name: "Monday 7 December" })).toBeInTheDocument();
     expect(screen.getByText("Week of 7 December")).toBeInTheDocument();
+    // The school's time zone arrives with its own request.
+    await waitFor(() => { expect(screen.getAllByRole("link", { name: /^Book:/ })).toHaveLength(2); });
     const links = screen.getAllByRole("link", { name: /^Book:/ });
     // Monday, Tuesday and the cancelled Wednesday class have none.
     expect(links.map((l) => l.getAttribute("aria-label"))).toEqual([
@@ -93,7 +96,7 @@ describe("Bueno classes", () => {
     fireEvent.click(screen.getByRole("button", { name: "Previous week" }));
     expect(await screen.findByRole("heading", { name: "Monday 7 December" })).toBeInTheDocument();
     expect(window.location.search).toBe("");
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock.mock.calls.filter(([url]) => url.includes("/schedule?"))).toHaveLength(2);
   });
 
   it("opens a shared link's filters and week, and clears the filters", async () => {
@@ -114,6 +117,29 @@ describe("Bueno classes", () => {
     window.history.replaceState(null, "", "/?week=2026-11-30");
     render(bueno());
     expect(await screen.findByText("Week of 7 December")).toBeInTheDocument();
+  });
+
+  it("keeps Book until the school's own clock says a class has started", async () => {
+    vi.setSystemTime(new Date("2026-12-08T00:30:00Z")); // 19:30 Monday in New York, 01:30 Tuesday in Amsterdam
+    stubBueno(200, "America/New_York");
+    const { unmount } = render(bueno());
+    await screen.findByRole("heading", { name: "Monday 7 December" });
+    await waitFor(() => { expect(screen.queryByRole("link", { name: "Book: Salsa Beginners, Monday 19:00" })).toBeNull(); });
+    expect(screen.getByRole("link", { name: "Book: Bachata Improvers, Monday 20:05" })).toBeInTheDocument();
+    unmount();
+    clearBuenoWeekCache();
+    stubBueno(200, "not a zone");
+    render(bueno());
+    expect(await screen.findByRole("link", { name: "Book: Salsa Beginners, Monday 19:00" })).toBeInTheDocument();
+  });
+
+  it("reads and writes only its own names when it is the page's second timetable", async () => {
+    stubBueno();
+    window.history.replaceState(null, "", "/?style=Salsa&2.style=Bachata&2.week=2026-12-14");
+    render(bueno({ paramPrefix: "2." }));
+    await screen.findByRole("heading", { name: "Monday 14 December" });
+    fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
+    expect(window.location.search).toBe("?style=Salsa&2.week=2026-12-14");
   });
 
   it("never touches the address in the editor preview", async () => {

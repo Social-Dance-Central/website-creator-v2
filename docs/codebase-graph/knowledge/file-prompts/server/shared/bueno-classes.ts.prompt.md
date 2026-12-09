@@ -6,7 +6,7 @@
   "path": "server/shared/bueno-classes.ts",
   "purpose": "Reads a dance school's timetable from Bueno's public web-shop feed into ClassItem rows; used by the export (baked weeks) and the visitor's browser (live week). The feed is undocumented: every row is parsed defensively and private counters are never copied.",
   "confidence": "verified",
-  "reviewed_hash": "fa95b16961f1",
+  "reviewed_hash": "abe53551bb2b",
   "symbols": {
     "field": {
       "purpose": "A nested string of a feed object, trimmed with single spaces, or \"\".",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/bueno-classes.ts" language="ts" blast_radius="high" current_hash="fa95b16961f1" review_status="verified">
+<file_context path="server/shared/bueno-classes.ts" language="ts" blast_radius="high" current_hash="abe53551bb2b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -49,7 +49,7 @@
 - [fn] parseDateTime — Bueno's `DD-MM-YYYY HH:mm` as `[YYYY-MM-DD, HH:MM]`; null for anything that is not a real date. [docstring]
 - [fn] toClassItem — One feed entry as a ClassItem; null when it cannot be read or is not public (only ONLINE and CANCELLED are). [verified]
 - [fn] compareClasses (exported) — Classes in the order a timetable reads: day, start time, title. [docstring]
-- [fn] readBuenoSchedule (exported) — Bueno's schedule answer as classes, in order; throws when it is not a schedule at all. [docstring]
+- [fn] readBuenoSchedule (exported) — Bueno's schedule answer as classes, in order. [docstring]
 - [fn] getJson — GET a path of Bueno's API without credentials or redirects; throws on an error status. [verified]
 - [fn] buenoDate — Bueno's date parameter: `DD-MM-YYYY`. [docstring]
 - [fn] fetchBuenoClasses (exported) — The school's classes from `from` to `to` (both `YYYY-MM-DD`, inclusive). [docstring]
@@ -76,6 +76,7 @@
 - <- src/components/editor/section-editors/ClassScheduleEditor.tsx::useBuenoCheck (calls, medium)
 - <- src/components/public/sections/ClassScheduleSection.tsx::ClassScheduleSection (calls, medium)
 - <- src/hooks/public/use-bueno-week.ts::useBuenoWeek (calls, medium)
+- <- src/hooks/public/use-bueno-week.ts::useSchoolTimeZone (calls, medium)
 - <- src/lib/public/class-schedule.ts::classSource (calls, medium)
 - <- server/worker/services/class-snapshots.ts (imports, medium)
 - <- src/components/editor/section-editors/ClassScheduleEditor.tsx (imports, medium)

@@ -101,6 +101,7 @@ Single source for the export (reminder-plan.ts), the published app (schedule.ts 
 - <- src/lib/public/bookmark-sync.ts::collectLocalBookmarkKeys (calls, medium)
 - <- src/lib/public/class-schedule-schema.ts::isoDateTime (calls, medium)
 - <- src/lib/public/class-schedule.ts::classesOfWeek (calls, medium)
+- <- src/lib/public/class-schedule.ts::readClassSnapshot (calls, medium)
 - <- src/lib/public/schedule.ts::initialDayId (calls, medium)
 - <- src/lib/public/schedule.ts::sessionPlace (calls, medium)
 - <- src/lib/public/schedule.ts::sortMinutes (calls, medium)
@@ -120,8 +121,7 @@ Single source for the export (reminder-plan.ts), the published app (schedule.ts 
 - <- src/hooks/public/use-bueno-week.ts (imports, medium)
 - <- src/lib/editor/schedule-editing.ts (imports, medium)
 - <- src/lib/public/app-config.ts (imports, medium)
-- <- src/lib/public/attendee-api.ts (imports, medium)
-- …and 7 more — query the graph parts for the full list
+- …and 8 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

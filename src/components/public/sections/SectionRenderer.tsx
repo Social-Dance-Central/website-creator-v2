@@ -45,6 +45,7 @@ import {
   toSpamProtection,
   toTestimonialItems,
 } from "@/lib/public/section-items";
+import { classParamPrefix } from "@/lib/public/class-schedule";
 import { scheduleFromContent, scheduleFromSections, toSessionListItems } from "@/lib/public/schedule";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
 import { useAppConfig } from "@/components/public/AppConfigContext";
@@ -651,6 +652,7 @@ export function SectionRenderer({
             classes={readArr(c, "classes")}
             showFilters={readBool(c, "class_show_filters") !== false}
             snapshot={readRaw(c, "class_snapshot")}
+            paramPrefix={classParamPrefix(page?.sections, section.id)}
             isPreview={isPreview}
           />
         );

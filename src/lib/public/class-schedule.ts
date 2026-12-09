@@ -11,7 +11,7 @@
  */
 import { compareClasses, parseBuenoSchoolId, type ClassItem, type ClassSnapshot } from "@shared/bueno-classes";
 import { isRecord } from "@shared/record";
-import { addDays } from "@shared/session-reminders";
+import { addDays, isValidTimeZone } from "@shared/session-reminders";
 
 const str = (value: unknown): string => (typeof value === "string" ? value.trim() : "");
 const TIME = /^([01]?\d|2[0-3]):([0-5]\d)$/;
@@ -58,12 +58,25 @@ export function readManualClasses(rows: unknown): ClassItem[] {
   }).sort(compareClasses);
 }
 
-/** The baked weeks, when they are this school's. */
+const CLASS_TEXT_KEYS = [
+  "id", "date", "start", "end", "title", "style", "level", "type", "venue", "address", "city", "room", "description", "url",
+] as const satisfies readonly (keyof ClassItem)[];
+
+/** Whether a stored row has every field the timetable and its JSON-LD read. */
+function isBakedClass(row: unknown): row is ClassItem {
+  return isRecord(row) && CLASS_TEXT_KEYS.every((key) => typeof row[key] === "string")
+    && typeof row.weekday === "number"
+    && Array.isArray(row.teachers) && row.teachers.every((name) => typeof name === "string");
+}
+
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+/** The baked weeks, when they are this school's and readable; a malformed class is dropped. */
 export function readClassSnapshot(value: unknown, schoolId: string | null): ClassSnapshot | null {
   if (!isRecord(value) || schoolId === null || value.schoolId !== schoolId) return null;
-  // Written by our own export from typed values; only the envelope needs checking.
-  if (typeof value.from !== "string" || typeof value.to !== "string" || !Array.isArray(value.classes)) return null;
-  return value as unknown as ClassSnapshot;
+  const { from, to, timeZone, classes } = value;
+  if (typeof from !== "string" || typeof to !== "string" || !ISO_DATE.test(from) || !ISO_DATE.test(to) || !Array.isArray(classes)) return null;
+  return { schoolId, from, to, timeZone: isValidTimeZone(timeZone) ? timeZone : "", classes: (classes as unknown[]).filter(isBakedClass) };
 }
 
 /** What a section's content asks for, read in one place for the page and its JSON-LD. */
@@ -121,27 +134,36 @@ export function groupByDay(classes: readonly ClassItem[]): { weekday: number; da
   });
 }
 
+/**
+ * The address-bar prefix of one timetable: none for the page's first, so its links read
+ * `?level=Improvers`; `2.` for the second, so two timetables never share a filter or a week.
+ */
+export function classParamPrefix(sections: readonly { id: string; type: string }[] | undefined, sectionId: string): string {
+  const index = (sections ?? []).filter((s) => s.type === "class_schedule").findIndex((s) => s.id === sectionId);
+  return index > 0 ? `${String(index + 1)}.` : "";
+}
+
 /** The filters in an address (`?level=Improvers&day=2`). */
-export function readFilterParams(search: string): ClassFilters {
+export function readFilterParams(search: string, prefix = ""): ClassFilters {
   const params = new URLSearchParams(search);
   const filters: ClassFilters = {};
   for (const facet of CLASS_FACETS) {
-    const value = params.get(facet)?.trim();
+    const value = params.get(prefix + facet)?.trim();
     if (value && value.length <= 80 && (facet !== "day" || /^[1-7]$/.test(value))) filters[facet] = value;
   }
   return filters;
 }
 
 /** `search` with these filters and week in it; every other parameter is kept. */
-export function writeFilterParams(search: string, filters: ClassFilters, week: string | null): string {
+export function writeFilterParams(search: string, filters: ClassFilters, week: string | null, prefix = ""): string {
   const params = new URLSearchParams(search);
   for (const facet of CLASS_FACETS) {
     const value = filters[facet];
-    if (value) params.set(facet, value);
-    else params.delete(facet);
+    if (value) params.set(prefix + facet, value);
+    else params.delete(prefix + facet);
   }
-  if (week) params.set("week", week);
-  else params.delete("week");
+  if (week) params.set(`${prefix}week`, week);
+  else params.delete(`${prefix}week`);
   const text = params.toString();
   return text ? `?${text}` : "";
 }

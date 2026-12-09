@@ -6,7 +6,7 @@
   "path": "src/hooks/public/use-bueno-week.ts",
   "purpose": "One week of a school's timetable: baked weeks at once, then the live week from Bueno; an error only when the week was never baked.",
   "confidence": "verified",
-  "reviewed_hash": "b618e27b7576",
+  "reviewed_hash": "4c80cc7c2979",
   "symbols": {
     "clearBuenoWeekCache": {
       "purpose": "Empty the loaded weeks between tests.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-bueno-week.ts" language="ts" blast_radius="medium" current_hash="b618e27b7576" review_status="verified">
+<file_context path="src/hooks/public/use-bueno-week.ts" language="ts" blast_radius="medium" current_hash="4c80cc7c2979" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -30,12 +30,14 @@
 <!-- AUTO:BEGIN owns -->
 - [fn] clearBuenoWeekCache (exported) — Empty the loaded weeks between tests. [verified]
 - [fn] useBuenoWeek (exported) — `monday` null = not known yet (the prerender and the first client render). [docstring]
+- [fn] useSchoolTimeZone (exported) — The school's time zone: the baked one, else asked from Bueno (the editor preview, or a publish that could not reach Bueno). [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/bueno-classes.ts::fetchBuenoClasses (calls, medium)
+- -> server/shared/bueno-classes.ts::fetchBuenoTimeZone (calls, medium)
 - -> server/shared/session-reminders.ts::addDays (calls, medium)
 - -> src/lib/public/class-schedule.ts::classesOfWeek (calls, medium)
 - -> server/shared/bueno-classes.ts (imports, medium)

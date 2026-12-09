@@ -18,7 +18,7 @@ import { fillPlaceholders } from "@shared/localized";
 import { addDays, zonedIsoDate } from "@shared/session-reminders";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
 import { ThemedSelect } from "@/components/public/ThemedSelect";
-import { useBuenoWeek } from "@/hooks/public/use-bueno-week";
+import { useBuenoWeek, useSchoolTimeZone } from "@/hooks/public/use-bueno-week";
 import {
   CLASS_FACETS,
   facetOptions,
@@ -45,6 +45,8 @@ interface ClassScheduleSectionProps {
   showFilters?: boolean;
   /** The weeks baked at publish. */
   snapshot?: unknown;
+  /** Before this timetable's names in the address bar (`classParamPrefix`). */
+  paramPrefix?: string;
   /** Editor preview: the address bar is the editor's, so it is neither read nor written. */
   isPreview?: boolean;
 }
@@ -132,6 +134,7 @@ export default function ClassScheduleSection({
   classes: rows,
   showFilters = true,
   snapshot: rawSnapshot,
+  paramPrefix = "",
   isPreview = false,
 }: ClassScheduleSectionProps) {
   const lang = usePublicLanguageCode();
@@ -139,12 +142,12 @@ export default function ClassScheduleSection({
   const schoolId = isBueno ? parseBuenoSchoolId(buenoSchool) : null;
   const snapshot = useMemo(() => readClassSnapshot(rawSnapshot, schoolId), [rawSnapshot, schoolId]);
   const manual = useMemo(() => readManualClasses(rows), [rows]);
-  const timeZone = snapshot?.timeZone ?? "";
+  const timeZone = useSchoolTimeZone(schoolId, snapshot?.timeZone ?? "");
 
-  /** `YYYY-MM-DDTHH:MM` at the school; null until mounted. */
+  /** `YYYY-MM-DDTHH:MM` at the school, or the visitor's while its zone is unknown; null until mounted. */
   const [now, setNow] = useState<string | null>(null);
-  /** The week on screen; null until mounted. */
-  const [monday, setMonday] = useState<string | null>(null);
+  /** The week asked for, by the address or the buttons; null = this week. */
+  const [picked, setPicked] = useState<string | null>(null);
   const [filters, setFilters] = useState<ClassFilters>({});
 
   useEffect(() => {
@@ -152,23 +155,27 @@ export default function ClassScheduleSection({
     const at = new Date();
     const today = zonedIsoDate(at, zone);
     setNow(`${today}T${at.toLocaleTimeString("en-GB", { timeZone: zone, hour: "2-digit", minute: "2-digit" })}`);
-    const thisWeek = mondayOf(today);
-    const asked = isPreview ? null : new URLSearchParams(window.location.search).get("week");
-    // Only a real Monday from this week on; an old shared link opens this week.
-    const valid = asked !== null && /^\d{4}-\d{2}-\d{2}$/.test(asked) && addDays(asked, 0) === asked
-      && mondayOf(asked) === asked && asked >= thisWeek && asked <= addDays(thisWeek, 7 * MAX_WEEKS_AHEAD);
-    setMonday(valid ? asked : thisWeek);
-    if (!isPreview) setFilters(readFilterParams(window.location.search));
-  }, [timeZone, isPreview]);
+  }, [timeZone]);
 
-  const week = useBuenoWeek(schoolId, monday, snapshot);
+  useEffect(() => {
+    if (isPreview) return;
+    const asked = new URLSearchParams(window.location.search).get(`${paramPrefix}week`);
+    const isMonday = asked !== null && /^\d{4}-\d{2}-\d{2}$/.test(asked) && addDays(asked, 0) === asked && mondayOf(asked) === asked;
+    setPicked(isMonday ? asked : null);
+    setFilters(readFilterParams(window.location.search, paramPrefix));
+  }, [isPreview, paramPrefix]);
+
   const thisWeek = now === null ? null : mondayOf(now.slice(0, 10));
+  // The week on screen. A past week (an old shared link) opens this one.
+  const inRange = picked !== null && thisWeek !== null && picked >= thisWeek && picked <= addDays(thisWeek, 7 * MAX_WEEKS_AHEAD);
+  const monday = inRange ? picked : thisWeek;
+  const week = useBuenoWeek(schoolId, monday, snapshot);
 
   const show = (nextFilters: ClassFilters, nextMonday: string | null) => {
     setFilters(nextFilters);
-    setMonday(nextMonday);
+    setPicked(nextMonday);
     if (isPreview) return;
-    const search = writeFilterParams(window.location.search, nextFilters, isBueno && nextMonday !== thisWeek ? nextMonday : null);
+    const search = writeFilterParams(window.location.search, nextFilters, isBueno && nextMonday !== thisWeek ? nextMonday : null, paramPrefix);
     // Same history entry: Back leaves the page instead of undoing filters one by one.
     window.history.replaceState(window.history.state, "", `${window.location.pathname}${search}${window.location.hash}`);
   };
@@ -250,7 +257,7 @@ export default function ClassScheduleSection({
           </h3>
           <ul>
             {day.classes.map((item) => (
-              <ClassRow key={item.id} item={item} idStem={`${sectionId}-${item.id}`} now={now} lang={lang} />
+              <ClassRow key={item.id} item={item} idStem={`${sectionId}-${item.id}`} now={timeZone ? now : null} lang={lang} />
             ))}
           </ul>
         </section>

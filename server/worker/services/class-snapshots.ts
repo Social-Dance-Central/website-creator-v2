@@ -38,7 +38,10 @@ async function snapshotOf(schoolId: string, now: Date): Promise<ClassSnapshot> {
   return { schoolId, from, to, timeZone, classes: classes.map((c) => ({ ...c, description: shorten(c.description) })) };
 }
 
-/** `pageData` with a fresh `class_snapshot` on each Bueno-backed section (itself when there is none). */
+/**
+ * `pageData` with a fresh `class_snapshot` on each Bueno-backed section. A snapshot already in
+ * the stored content (an imported page) is dropped: only weeks read now are published.
+ */
 export async function withClassSnapshots(pageData: Record<string, unknown>, now = new Date()): Promise<Record<string, unknown>> {
   if (!Array.isArray(pageData.sections)) return pageData;
   const sections = pageData.sections as unknown[];
@@ -48,7 +51,6 @@ export async function withClassSnapshots(pageData: Record<string, unknown>, now 
       ? parseBuenoSchoolId(section.content.bueno_school_id)
       : null;
   const schools = [...new Set(sections.map(schoolOf).filter((id): id is string => id !== null))];
-  if (schools.length === 0) return pageData;
 
   const snapshots = new Map<string, ClassSnapshot>();
   await Promise.all(schools.map(async (schoolId) => {
@@ -61,9 +63,11 @@ export async function withClassSnapshots(pageData: Record<string, unknown>, now 
   return {
     ...pageData,
     sections: sections.map((section) => {
+      if (!isRecord(section) || section.type !== "class_schedule" || !isRecord(section.content)) return section;
+      const content = { ...section.content };
+      delete content.class_snapshot;
       const snapshot = snapshots.get(schoolOf(section) ?? "");
-      if (!snapshot || !isRecord(section) || !isRecord(section.content)) return section;
-      return { ...section, content: { ...section.content, class_snapshot: snapshot } };
+      return { ...section, content: snapshot ? { ...content, class_snapshot: snapshot } : content };
     }),
   };
 }

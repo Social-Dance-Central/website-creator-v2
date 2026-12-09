@@ -6,7 +6,7 @@
   "path": "src/lib/public/class-schedule.ts",
   "purpose": "Pure model of the Weekly classes section: reads typed classes and the baked snapshot tolerantly; filters, day groups and address-bar parameters.",
   "confidence": "verified",
-  "reviewed_hash": "865fac71d6ff",
+  "reviewed_hash": "97ae61f39725",
   "symbols": {
     "facetValues": {
       "purpose": "The values one class has for a filter (several teachers, one of everything else).",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/class-schedule.ts" language="ts" blast_radius="medium" current_hash="865fac71d6ff" review_status="verified">
+<file_context path="src/lib/public/class-schedule.ts" language="ts" blast_radius="medium" current_hash="97ae61f39725" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -44,13 +44,15 @@
 - [fn] time — A stored clock time as HH:MM, or "" when it is not one. [verified]
 - [fn] webUrl — Booking links are web addresses only (no `javascript:`); a bare domain gets https. [docstring]
 - [fn] readManualClasses (exported) — The classes typed in the editor, in timetable order; a row without a name or a start time is not shown yet. [docstring]
-- [fn] readClassSnapshot (exported) — The baked weeks, when they are this school's. [docstring]
+- [fn] isBakedClass — Whether a stored row has every field the timetable and its JSON-LD read. [docstring]
+- [fn] readClassSnapshot (exported) — The baked weeks, when they are this school's and readable; a malformed class is dropped. [docstring]
 - [fn] classSource (exported) — What a section's content asks for, read in one place for the page and its JSON-LD. [docstring]
 - [fn] classesOfWeek (exported) — The classes of the week that starts on `monday`. [docstring]
 - [fn] facetValues — The values one class has for a filter (several teachers, one of everything else). [verified]
 - [fn] facetOptions (exported) — The choices of one dropdown: every value in `classes`, plus the active one when this week does not have it (so the dropdown still says what is filtering). [docstring]
 - [fn] filterClasses (exported) — The classes that match every chosen filter. [verified]
 - [fn] groupByDay (exported) — Classes grouped by weekday, Monday first; empty days are left out. [docstring]
+- [fn] classParamPrefix (exported) — The address-bar prefix of one timetable: none for the page's first, so its links read `?level=Improvers`; `2.` for the second, so two timetables never share a filter or a week. [docstring]
 - [fn] readFilterParams (exported) — The filters in an address (`?level=Improvers&day=2`). [docstring]
 - [fn] writeFilterParams (exported) — `search` with these filters and week in it; every other parameter is kept. [docstring]
 <!-- AUTO:END owns -->
@@ -61,6 +63,7 @@
 - -> server/shared/bueno-classes.ts::parseBuenoSchoolId (calls, medium)
 - -> server/shared/record.ts::isRecord (calls, medium)
 - -> server/shared/session-reminders.ts::addDays (calls, medium)
+- -> server/shared/session-reminders.ts::isValidTimeZone (calls, medium)
 - -> server/shared/bueno-classes.ts (imports, medium)
 - -> server/shared/record.ts (imports, medium)
 - -> server/shared/session-reminders.ts (imports, medium)
@@ -71,9 +74,11 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/sections/ClassScheduleSection.tsx::ClassScheduleSection (calls, medium)
+- <- src/components/public/sections/SectionRenderer.tsx::SectionRenderer (calls, medium)
 - <- src/hooks/public/use-bueno-week.ts::useBuenoWeek (calls, medium)
 - <- src/lib/public/class-schedule-schema.ts::buildClassListSchema (calls, medium)
 - <- src/components/public/sections/ClassScheduleSection.tsx (imports, medium)
+- <- src/components/public/sections/SectionRenderer.tsx (imports, medium)
 - <- src/hooks/public/use-bueno-week.ts (imports, medium)
 - <- src/lib/public/class-schedule-schema.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->

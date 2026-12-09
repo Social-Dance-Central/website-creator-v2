@@ -6,7 +6,7 @@
   "path": "server/worker/services/class-snapshots.ts",
   "purpose": "Publish step of the Weekly classes section: bakes this week and the next from Bueno into each section's content as class_snapshot. Never fails a publish, and the snapshot is never saved to the editor's data.",
   "confidence": "verified",
-  "reviewed_hash": "9479e3df387a",
+  "reviewed_hash": "a428c519a89c",
   "symbols": {
     "shorten": {
       "purpose": "Cut a baked description at a word near 300 characters.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/class-snapshots.ts" language="ts" blast_radius="medium" current_hash="9479e3df387a" review_status="verified">
+<file_context path="server/worker/services/class-snapshots.ts" language="ts" blast_radius="medium" current_hash="a428c519a89c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -34,7 +34,7 @@
 <!-- AUTO:BEGIN owns -->
 - [fn] shorten — Cut a baked description at a word near 300 characters. [verified]
 - [fn] snapshotOf — Fetch one school's zone and two weeks of classes, starting on the school's own Monday. [verified]
-- [fn] withClassSnapshots (exported) — `pageData` with a fresh `class_snapshot` on each Bueno-backed section (itself when there is none). [docstring]
+- [fn] withClassSnapshots (exported) — `pageData` with a fresh `class_snapshot` on each Bueno-backed section. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 

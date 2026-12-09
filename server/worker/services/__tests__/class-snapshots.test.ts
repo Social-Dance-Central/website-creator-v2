@@ -43,6 +43,13 @@ describe("withClassSnapshots", () => {
     await expect(withClassSnapshots(page, NOW)).resolves.toEqual(page);
   });
 
+  it("never publishes a snapshot that was already stored", async () => {
+    stubBueno(() => new Response("{}", { status: 500 }));
+    const page = { sections: [section({ class_source: "bueno", bueno_school_id: "999", class_snapshot: { classes: [null] } })] };
+    const out = await withClassSnapshots(page, NOW);
+    expect((out.sections as { content: object }[])[0]?.content).not.toHaveProperty("class_snapshot");
+  });
+
   it("asks nothing for typed classes, hidden sections, unreadable links or other types", async () => {
     const fetchMock = stubBueno(() => Response.json(schedule));
     const page = {
@@ -53,7 +60,7 @@ describe("withClassSnapshots", () => {
         section({ class_source: "bueno", bueno_school_id: "999" }, { type: "about" }),
       ],
     };
-    expect(await withClassSnapshots(page, NOW)).toBe(page);
+    expect(await withClassSnapshots(page, NOW)).toEqual(page);
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });

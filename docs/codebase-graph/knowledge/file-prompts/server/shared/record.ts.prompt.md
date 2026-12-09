@@ -64,6 +64,7 @@ The one plain-object check (`isRecord`: object, not null, not an array) shared b
 - <- server/shared/session-reminders.ts::scheduleItemIds (calls, medium)
 - <- server/worker/services/class-snapshots.ts::withClassSnapshots (calls, medium)
 - <- src/components/editor/section-editors/ClassScheduleEditor.tsx::ClassScheduleEditor (calls, medium)
+- <- src/lib/public/class-schedule.ts::isBakedClass (calls, medium)
 - <- src/lib/public/class-schedule.ts::readClassSnapshot (calls, medium)
 - <- src/lib/public/class-schedule.ts::readManualClasses (calls, medium)
 - <- src/lib/public/schedule.ts::scheduleFromContent (calls, medium)
@@ -81,7 +82,7 @@ The one plain-object check (`isRecord`: object, not null, not an array) shared b
 - <- src/lib/editor/schedule-editing.ts (imports, medium)
 - <- src/lib/public/class-schedule.ts (imports, medium)
 - <- src/lib/public/schedule.ts (imports, medium)
-- <- src/store/editor-store.yjs.ts (imports, medium)
+- …and 1 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

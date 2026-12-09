@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/ClassScheduleSection.tsx",
   "purpose": "Public Weekly classes timetable: one list per weekday, filters and week kept in the address bar, Book links. The first render knows neither today nor the address, so it must match the prerender.",
   "confidence": "verified",
-  "reviewed_hash": "9f3f563afb51",
+  "reviewed_hash": "676dce748e1d",
   "symbols": {
     "capitalize": {
       "purpose": "Upper-case first letter (weekday names are lower case in several languages).",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/ClassScheduleSection.tsx" language="tsx" blast_radius="medium" current_hash="9f3f563afb51" review_status="verified">
+<file_context path="src/components/public/sections/ClassScheduleSection.tsx" language="tsx" blast_radius="medium" current_hash="676dce748e1d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -55,6 +55,7 @@
 - -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
 - -> src/components/public/ThemedSelect.tsx::ThemedSelect (calls, medium)
 - -> src/hooks/public/use-bueno-week.ts::useBuenoWeek (calls, medium)
+- -> src/hooks/public/use-bueno-week.ts::useSchoolTimeZone (calls, medium)
 - -> src/lib/public/class-schedule.ts::facetOptions (calls, medium)
 - -> src/lib/public/class-schedule.ts::filterClasses (calls, medium)
 - -> src/lib/public/class-schedule.ts::groupByDay (calls, medium)

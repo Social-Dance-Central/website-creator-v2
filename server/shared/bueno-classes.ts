@@ -102,12 +102,14 @@ function parseDateTime(value: unknown): [string, string] | null {
   return addDays(date, 0) === date ? [date, `${m[4] ?? ""}:${m[5] ?? ""}`] : null;
 }
 
-function toClassItem(entry: unknown, schoolId: string): ClassItem | null {
+/** One feed row: a class, "hidden" (the school does not show it) or null (unreadable). */
+function toClassItem(entry: unknown, schoolId: string): ClassItem | "hidden" | null {
   if (!isRecord(entry)) return null;
   const id = entry.calendarEntryId;
   const start = parseDateTime(entry.startDateTime);
   const end = parseDateTime(entry.endDateTime);
   const status = text(entry.calendarEntryStatus);
+  if (status === "CONCEPT" || status === "OFFLINE") return "hidden";
   if (typeof id !== "number" || !Number.isSafeInteger(id) || !start || !end) return null;
   if (status !== "ONLINE" && status !== "CANCELLED") return null;
   const style = field(entry.genre, "genre");
@@ -145,14 +147,22 @@ export function compareClasses(a: ClassItem, b: ClassItem): number {
   return key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0;
 }
 
-/** Bueno's schedule answer as classes, in order; throws when it is not a schedule at all. */
+/**
+ * Bueno's schedule answer as classes, in order. Throws when it is not a schedule, or when it
+ * has rows and none can be read (the feed changed shape): an empty week would replace the
+ * baked classes with "No classes".
+ */
 export function readBuenoSchedule(body: unknown, schoolId: string): ClassItem[] {
   if (!isRecord(body) || !Array.isArray(body.calendarEntries)) throw new Error("Unexpected Bueno schedule answer");
   const byId = new Map<string, ClassItem>();
-  for (const entry of body.calendarEntries as unknown[]) {
+  const entries = body.calendarEntries as unknown[];
+  let unreadable = 0;
+  for (const entry of entries) {
     const item = toClassItem(entry, schoolId);
-    if (item) byId.set(item.id, item);
+    if (item === null) unreadable += 1;
+    else if (item !== "hidden") byId.set(item.id, item);
   }
+  if (entries.length > 0 && unreadable === entries.length) throw new Error("No Bueno class could be read");
   return [...byId.values()].sort(compareClasses);
 }
 

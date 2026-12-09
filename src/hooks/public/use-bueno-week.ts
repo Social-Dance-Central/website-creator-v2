@@ -6,7 +6,7 @@
  * (the section then links to the school's page on Bueno). Export-safe.
  */
 import { useEffect, useState } from "react";
-import { fetchBuenoClasses, type ClassItem, type ClassSnapshot } from "@shared/bueno-classes";
+import { fetchBuenoClasses, fetchBuenoTimeZone, type ClassItem, type ClassSnapshot } from "@shared/bueno-classes";
 import { addDays } from "@shared/session-reminders";
 import { classesOfWeek } from "@/lib/public/class-schedule";
 
@@ -62,4 +62,27 @@ export function useBuenoWeek(schoolId: string | null, monday: string | null, sna
     return { classes: classesOfWeek(snapshot.classes, week), status: "ready" };
   }
   return { classes: [], status: answer ? "error" : "loading" };
+}
+
+/**
+ * The school's time zone: the baked one, else asked from Bueno (the editor preview, or a
+ * publish that could not reach Bueno). "" while unknown: the caller must then not decide
+ * that a class has started, because the visitor's own clock may be hours off the school's.
+ */
+export function useSchoolTimeZone(schoolId: string | null, baked: string): string {
+  const [asked, setAsked] = useState<{ schoolId: string; timeZone: string } | null>(null);
+  useEffect(() => {
+    if (schoolId === null || baked !== "") return;
+    const abort = new AbortController();
+    const timer = window.setTimeout(() => { abort.abort(); }, FETCH_TIMEOUT_MS);
+    fetchBuenoTimeZone(schoolId, abort.signal)
+      .then((timeZone) => { if (!abort.signal.aborted) setAsked({ schoolId, timeZone }); })
+      .catch(() => undefined) // stays unknown
+      .finally(() => { window.clearTimeout(timer); });
+    return () => {
+      window.clearTimeout(timer);
+      abort.abort();
+    };
+  }, [schoolId, baked]);
+  return baked || (asked?.schoolId === schoolId ? asked.timeZone : "");
 }

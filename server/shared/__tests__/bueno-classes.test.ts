@@ -70,6 +70,12 @@ describe("readBuenoSchedule", () => {
   });
 });
 
+it("treats an answer whose every row is unreadable as a failure, but not an empty or hidden week", () => {
+  expect(() => readBuenoSchedule({ calendarEntries: [entry({ calendarEntryId: "11" }), null] }, "999")).toThrow();
+  expect(readBuenoSchedule({ calendarEntries: [] }, "999")).toEqual([]);
+  expect(readBuenoSchedule({ calendarEntries: [entry({ calendarEntryStatus: "OFFLINE" })] }, "999")).toEqual([]);
+});
+
 describe("fetching", () => {
   it("asks for the range in Bueno's date format, without credentials", async () => {
     const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(Response.json({ calendarEntries: [entry()] }));

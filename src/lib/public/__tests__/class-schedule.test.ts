@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readBuenoSchedule } from "@shared/bueno-classes";
 import { fakeBuenoFeed } from "@/dev/fixtures/class-schedule-demo";
 import { buildClassListSchema } from "@/lib/public/class-schedule-schema";
-import { facetOptions, filterClasses, groupByDay, readFilterParams, readManualClasses, writeFilterParams } from "@/lib/public/class-schedule";
+import { classParamPrefix, facetOptions, filterClasses, groupByDay, readClassSnapshot, readFilterParams, readManualClasses, writeFilterParams } from "@/lib/public/class-schedule";
 import { buildSchemaOrgSchemas } from "@/lib/public/schema-org";
 import type { Page, Section } from "@/types";
 
@@ -56,6 +56,24 @@ describe("filters", () => {
     expect(readFilterParams("?day=8")).toEqual({});
     expect(writeFilterParams("?level=A&week=2026-12-14", {}, null)).toBe("");
   });
+});
+
+it("gives each timetable of a page its own names in the address", () => {
+  const sections = [{ id: "x", type: "about" }, { id: "a", type: "class_schedule" }, { id: "b", type: "class_schedule" }];
+  expect(classParamPrefix(sections, "a")).toBe("");
+  expect(classParamPrefix(sections, "b")).toBe("2.");
+  expect(classParamPrefix(undefined, "a")).toBe("");
+  const search = writeFilterParams("?level=A&week=2026-12-14", { level: "B" }, null, "2.");
+  expect(readFilterParams(search)).toEqual({ level: "A" });
+  expect(readFilterParams(search, "2.")).toEqual({ level: "B" });
+  expect(new URLSearchParams(search).get("week")).toBe("2026-12-14");
+});
+
+it("readClassSnapshot drops malformed classes and refuses a malformed envelope", () => {
+  expect(readClassSnapshot({ ...snapshot, timeZone: 5, classes: [null, { id: "1" }, bueno[0]] }, "999"))
+    .toEqual({ ...snapshot, timeZone: "", classes: [bueno[0]] });
+  expect(readClassSnapshot({ ...snapshot, from: "soon" }, "999")).toBeNull();
+  expect(readClassSnapshot(snapshot, "5")).toBeNull();
 });
 
 describe("class JSON-LD", () => {
