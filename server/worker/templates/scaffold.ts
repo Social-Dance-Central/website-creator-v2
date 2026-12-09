@@ -15,6 +15,8 @@ import { escapeHtml, serializeJsonLd } from "../../shared/html-escape.js";
 import type { ReminderPlan } from "../../shared/reminder-plan.js";
 import { parsePublishedAppUrl } from "../../shared/app-backend.js";
 import { normalizeSiteBaseUrl } from "../../shared/site-base-url.js";
+import { toPlainText } from "../../shared/plain-text.js";
+import { normalizeWebsiteUrl } from "../../shared/website-url.js";
 import type { TicketStoreServerConfig } from "../../shared/ticket-store.js";
 
 // Moved to server/shared/css-color.ts (the app identity needs it in the browser too).
@@ -1212,8 +1214,8 @@ function generateJsonLdSchemas(pageData: Record<string, unknown>): string {
   schemas.push({
     "@context": "https://schema.org",
     "@type": "WebSite",
-    name: pageData.seo_title ?? pageData.title ?? "Website",
-    description: pageData.seo_description ?? pageData.tagline ?? "",
+    name: pageData.seo_title ?? (plainField(pageData.title) || "Website"),
+    description: pageData.seo_description ?? plainField(pageData.tagline),
   });
 
   const businessType = pageData.business_type as string | undefined;
@@ -1238,6 +1240,10 @@ function generateJsonLdSchemas(pageData: Record<string, unknown>): string {
     return address;
   })();
 
+  // The owner types the website by hand ("www.example.com"); schema.org wants an
+  // absolute URL (path, query and fragment kept).
+  const website = normalizeWebsiteUrl(toStr(pageData.business_website)) || undefined;
+
   // Only emit an absolute logo URL — a relative `/media/...` value is not a valid
   // schema.org image reference.
   const logo = typeof pageData.logo === "string" && /^https?:\/\//i.test(pageData.logo)
@@ -1255,7 +1261,7 @@ function generateJsonLdSchemas(pageData: Record<string, unknown>): string {
     if (pageData.business_description ?? pageData.seo_description) {
       orgSchema.description = pageData.business_description ?? pageData.seo_description;
     }
-    if (pageData.business_website) orgSchema.url = pageData.business_website;
+    if (website) orgSchema.url = website;
     if (logo) orgSchema.logo = logo;
     if (pageData.business_email) orgSchema.email = pageData.business_email;
     if (pageData.business_phone) orgSchema.telephone = pageData.business_phone;
@@ -1285,16 +1291,16 @@ function generateJsonLdSchemas(pageData: Record<string, unknown>): string {
     const eventSchema: Record<string, unknown> = {
       "@context": "https://schema.org",
       "@type": businessType ? BUSINESS_TYPE_TO_SCHEMA[businessType] ?? "DanceEvent" : "DanceEvent",
-      name: pageData.business_name ?? pageData.seo_title ?? pageData.title,
+      name: pageData.business_name ?? pageData.seo_title ?? plainField(pageData.title),
       startDate: pageData.start_date,
       eventStatus: "https://schema.org/EventScheduled",
       eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
     };
     if (pageData.end_date) eventSchema.endDate = pageData.end_date;
-    if (pageData.business_description ?? pageData.seo_description ?? pageData.tagline) {
-      eventSchema.description = pageData.business_description ?? pageData.seo_description ?? pageData.tagline;
-    }
-    if (pageData.business_website) eventSchema.url = pageData.business_website;
+    const eventDescription =
+      toStr(pageData.business_description ?? pageData.seo_description) || plainField(pageData.tagline);
+    if (eventDescription) eventSchema.description = eventDescription;
+    if (website) eventSchema.url = website;
     if (logo) eventSchema.image = logo;
     if (pageData.location_text || postalAddress) {
       const place: Record<string, unknown> = { "@type": "Place" };
@@ -1319,10 +1325,17 @@ function toStr(val: unknown, fallback = ""): string {
   return fallback;
 }
 
+/** A rich-text page field (hero title, tagline) as plain text for head tags and JSON-LD. */
+function plainField(val: unknown): string {
+  return toPlainText(toStr(val));
+}
+
 function generateCrawlerFallback(pageData: Record<string, unknown>): string {
   const childPages = (pageData.child_pages ?? []) as Array<{ slug: string; label: string; noindex?: boolean }>;
-  const title = escapeHtml(toStr(pageData.title));
-  const tagline = pageData.tagline ? escapeHtml(toStr(pageData.tagline)) : "";
+  // Title and tagline are rich text (`<p>…</p>`): escaping the raw HTML showed the tags
+  // as visible text to crawlers, so reduce them to plain text first.
+  const title = escapeHtml(plainField(pageData.title));
+  const tagline = escapeHtml(plainField(pageData.tagline));
   const businessName = pageData.business_name ? escapeHtml(toStr(pageData.business_name)) : "";
 
   const navLinks = childPages
@@ -1490,8 +1503,8 @@ export function generateIndexHtml(
   appBuild?: AppBuildInfo,
   visitStats?: VisitStatsConfig,
 ): string {
-  const title = toStr(pageData.title, "Website");
-  const description = toStr(pageData.seo_description, toStr(pageData.tagline));
+  const title = plainField(pageData.title) || "Website";
+  const description = toStr(pageData.seo_description, plainField(pageData.tagline));
   const ogTitle = toStr(pageData.og_title, title);
   const ogDescription = toStr(pageData.og_description, description);
   const ogImage = siteConfig.ogImage ?? toStr(pageData.seo_image);

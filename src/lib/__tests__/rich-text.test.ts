@@ -24,6 +24,13 @@ describe("richTextHtml", () => {
 });
 
 describe("toPlainText", () => {
+  it("keeps a space between paragraphs, list items and line breaks", () => {
+    expect(toPlainText("<p>Bachata</p><p>Salsa</p>")).toBe("Bachata Salsa");
+    expect(toPlainText("<ul><li>One</li><li>Two</li></ul>")).toBe("One Two");
+    expect(toPlainText("Line<br>two<br/>three<br class=\"x\">four")).toBe("Line two three four");
+    expect(toPlainText("<strong>Ro</strong>le")).toBe("Role");
+  });
+
   it("returns empty string for empty/nullish input", () => {
     expect(toPlainText("")).toBe("");
     expect(toPlainText(null)).toBe("");

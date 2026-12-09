@@ -38,6 +38,8 @@ export function toPlainText(value?: string | null): string {
   if (!value) return "";
   return decodeEntities(
     value
+      // A line break or the end of a block ("<p>One</p><p>Two</p>") separates words.
+      .replace(/<br\b[^>]*>|<\/(?:p|div|li|h[1-6]|blockquote|tr|td|th)\s*>/gi, " ")
       .replace(/<[^>]*>/g, "")
       .replace(/\*\*(.+?)\*\*/g, "$1")
       .replace(/\*(.+?)\*/g, "$1")

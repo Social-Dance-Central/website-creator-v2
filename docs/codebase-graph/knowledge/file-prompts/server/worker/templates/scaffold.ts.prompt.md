@@ -6,7 +6,7 @@
   "path": "server/worker/templates/scaffold.ts",
   "purpose": "Generate static-site files with editable blog landing precedence, shared article data and unique sitemap routes.",
   "confidence": "verified",
-  "reviewed_hash": "3b79f296695a",
+  "reviewed_hash": "4af08cfc9737",
   "symbols": {
     "AppBackendServerConfig": {
       "purpose": "Public app-backend settings baked into server.js (URL, anon key, VAPID public key, notifications flag, expected schema version + tables).",
@@ -65,7 +65,7 @@
       "confidence": "verified"
     },
     "generateCrawlerFallback": {
-      "purpose": "Produces noscript HTML for crawlers with the title (as a non-heading <p><strong>, never an <h1>), tagline, nav, and copyright.",
+      "purpose": "Produces noscript HTML for crawlers with the title (as a non-heading <p><strong>, never an <h1>), tagline, nav, and copyright. Title and tagline are rich text, so they go through plainField before escapeHtml (escaping raw `<p>` showed tags as text).",
       "confidence": "verified"
     },
     "generateIndexHtml": {
@@ -73,7 +73,7 @@
       "confidence": "verified"
     },
     "generateJsonLdSchemas": {
-      "purpose": "Emits WebSite + Organization/LocalBusiness (with PostalAddress, geo and openingHoursSpecification) + DanceEvent JSON-LD blocks for the CSR shell.",
+      "purpose": "Emits WebSite + Organization/LocalBusiness (with PostalAddress, geo and openingHoursSpecification) + DanceEvent JSON-LD blocks for the CSR shell. Mirrors schema-org.ts: title/tagline as plain text, business_website normalized to an absolute URL.",
       "confidence": "verified"
     },
     "generateLlmsTxt": {
@@ -122,6 +122,10 @@
     },
     "PACKAGE_JSON": {
       "purpose": "Pre-generated package.json string (exported constant).",
+      "confidence": "verified"
+    },
+    "plainField": {
+      "purpose": "A rich-text page field (hero title, tagline) as plain text via the shared toPlainText, for the head fallback tags, JSON-LD and the noscript fallback.",
       "confidence": "verified"
     },
     "PRERENDER_MJS": {
@@ -183,7 +187,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="3b79f296695a" review_status="verified">
+<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="4af08cfc9737" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -232,9 +236,10 @@
 - [fn] parseCoordinate — Parse a string/number coordinate within +-limit to a finite number, else null (mirror of schema-org.ts parseCoordinate). [docstring]
 - [fn] buildGeo — schema.org GeoCoordinates, only when BOTH coordinates are valid (mirror of schema-org.ts buildGeo). [docstring]
 - [fn] buildOpeningHours — OpeningHoursSpecification[] from valid business_opening_hours rows, null when none survive (mirror of schema-org.ts buildOpeningHours). [docstring]
-- [fn] generateJsonLdSchemas — Emits WebSite + Organization/LocalBusiness (with PostalAddress, geo and openingHoursSpecification) + DanceEvent JSON-LD blocks for the CSR shell. [verified]
+- [fn] generateJsonLdSchemas — Emits WebSite + Organization/LocalBusiness (with PostalAddress, geo and openingHoursSpecification) + DanceEvent JSON-LD blocks for the CSR shell. Mirrors schema-org.ts: title/tagline as plain text, business_website normalized to an absolute URL. [verified]
 - [fn] toStr — Coerces unknown to string with fallback. [verified]
-- [fn] generateCrawlerFallback — Produces noscript HTML for crawlers with the title (as a non-heading <p><strong>, never an <h1>), tagline, nav, and copyright. [verified]
+- [fn] plainField — A rich-text page field (hero title, tagline) as plain text via the shared toPlainText, for the head fallback tags, JSON-LD and the noscript fallback. [verified]
+- [fn] generateCrawlerFallback — Produces noscript HTML for crawlers with the title (as a non-heading <p><strong>, never an <h1>), tagline, nav, and copyright. Title and tagline are rich text, so they go through plainField before escapeHtml (escaping raw `<p>` showed tags as text). [verified]
 - [fn] generateIndexHtml (exported) — Generates index.html. The per-route-variable SEO tags (title, description, canonical/og:url, OG/Twitter, JSON-LD) live inside a <!--ROUTE_HEAD:START/END--> region that the prerender overwrites per route; charset/viewport/favicon/theme-color/preconnects, the dynamic-url <script>, and analytics stay OUTSIDE. canonicalBase now runs through normalizeSiteBaseUrl. [verified]
 - [fn] generateAppTsx (exported) — Generates App.tsx template; router-agnostic (Router supplied by the mounting entry), mounts ScrollManager, includes Blog routes only when hasBlog is true and /manage (its own lazyWithReload chunk under Suspense) only when hasManage is true. [verified]
 <!-- AUTO:END owns -->
@@ -248,15 +253,19 @@
 - -> server/shared/html-escape.ts::escapeHtml (calls, medium)
 - -> server/shared/html-escape.ts::serializeJsonLd (calls, medium)
 - -> server/shared/logger.ts::getLogger (calls, medium)
+- -> server/shared/plain-text.ts::toPlainText (calls, medium)
 - -> server/shared/site-base-url.ts::normalizeSiteBaseUrl (calls, medium)
+- -> server/shared/website-url.ts::normalizeWebsiteUrl (calls, medium)
 - -> server/shared/app-backend.ts (imports, medium)
 - -> server/shared/app-identity.ts (imports, medium)
 - -> server/shared/css-color.ts (imports, medium)
 - -> server/shared/html-escape.ts (imports, medium)
 - -> server/shared/logger.ts (imports, medium)
+- -> server/shared/plain-text.ts (imports, medium)
 - -> server/shared/reminder-plan.ts (imports, medium)
 - -> server/shared/site-base-url.ts (imports, medium)
 - -> server/shared/ticket-store.ts (imports, medium)
+- -> server/shared/website-url.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

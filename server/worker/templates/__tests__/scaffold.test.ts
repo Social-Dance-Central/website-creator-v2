@@ -53,7 +53,7 @@ import {
 } from "../scaffold.js";
 
 describe("JSON-LD HTML boundary", () => {
-  it.each(["title", "seo_description", "business_name"])(
+  it.each(["seo_title", "seo_description", "business_name"])(
     "preserves %s as JSON data without injecting scripts or prerender markers",
     (field) => {
       const payload = '</script><!--ROUTE_HEAD:END--><script data-audit-payload>window.auditMarker=1</script>';
@@ -77,10 +77,55 @@ describe("JSON-LD HTML boundary", () => {
   );
 
   it("round-trips ordinary markup, quotes, ampersands and Unicode", () => {
-    const title = '<strong>Dance & "music"</strong> — 東京';
-    const document = new JSDOM(generateIndexHtml({ title, sections: [] })).window.document;
+    const seoTitle = '<strong>Dance & "music"</strong> — 東京';
+    const document = new JSDOM(generateIndexHtml({ title: "T", seo_title: seoTitle, sections: [] })).window.document;
     const schemas = JSON.parse(document.querySelector('[data-schema-org="true"]')?.textContent ?? "") as { name: string }[];
-    expect(schemas[0]?.name).toBe(title);
+    expect(schemas[0]?.name).toBe(seoTitle);
+  });
+
+  it("drops an injected rich-text title to plain text (no script, no marker)", () => {
+    const payload = '</script><!--ROUTE_HEAD:END--><script data-audit-payload>window.auditMarker=1</script>';
+    const html = generateIndexHtml({ title: payload, sections: [] });
+    const document = new JSDOM(html).window.document;
+    expect(document.querySelector("script[data-audit-payload]")).toBeNull();
+    expect(html.match(/<!--ROUTE_HEAD:END-->/g)).toHaveLength(1);
+  });
+});
+
+// Rich-text hero fields (`<p>…</p>`) used to reach crawlers as escaped tags, and a
+// hand-typed website ("www.example.com") reached JSON-LD without https.
+describe("plain text and absolute URLs for crawlers", () => {
+  const page = {
+    title: "<p>Role <strong>Rotation</strong></p>",
+    tagline: "<p>Bachata y Salsa &amp; más</p><p>en Madrid</p>",
+    business_name: "Role Rotation",
+    business_website: "www.example.com",
+    business_type: "dance_event",
+    start_date: "2027-03-01",
+    sections: [],
+  };
+  const html = generateIndexHtml(page);
+  const document = new JSDOM(html).window.document;
+  const schemas = JSON.parse(document.querySelector('[data-schema-org="true"]')?.textContent ?? "") as Record<string, unknown>[];
+
+  it("shows the tagline and title as text in the noscript fallback", () => {
+    const noscript = html.slice(html.indexOf("<noscript>"), html.indexOf("</noscript>"));
+    expect(noscript).toContain("<strong>Role Rotation</strong>");
+    expect(noscript).toContain("<p>Bachata y Salsa &amp; más en Madrid</p>");
+    expect(noscript).not.toContain("&lt;p&gt;");
+  });
+
+  it("uses plain text for the head title, description and JSON-LD", () => {
+    expect(document.title).toBe("Role Rotation");
+    expect(document.querySelector('meta[name="description"]')?.getAttribute("content")).toBe("Bachata y Salsa & más en Madrid");
+    const website = schemas.find((s) => s["@type"] === "WebSite");
+    expect(website).toMatchObject({ name: "Role Rotation", description: "Bachata y Salsa & más en Madrid" });
+  });
+
+  it("emits the business website as an absolute https URL", () => {
+    const urls = schemas.filter((s) => "url" in s).map((s) => s.url);
+    expect(urls.length).toBeGreaterThan(0);
+    for (const url of urls) expect(url).toBe("https://www.example.com");
   });
 });
 
@@ -790,9 +835,13 @@ describe("generateIndexHtml", () => {
   });
 
   it("escapes HTML special characters in the title tag", () => {
+    const html = generateIndexHtml({ title: "Salsa & 'Bachata' <3" });
+    expect(html).toContain("<title>Salsa &amp; &#039;Bachata&#039; &lt;3</title>");
+  });
+
+  it("reduces a tag-bearing title to plain text in the title tag", () => {
     const html = generateIndexHtml({ title: "<script>alert('xss')</script>" });
-    // The <title> element must contain the escaped version
-    expect(html).toContain("<title>&lt;script&gt;alert(&#039;xss&#039;)&lt;/script&gt;</title>");
+    expect(html).toContain("<title>alert(&#039;xss&#039;)</title>");
   });
 
   it("uses the default title 'Website' when title is absent", () => {

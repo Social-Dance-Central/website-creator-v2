@@ -9,6 +9,7 @@
 import { decodeEntities } from "@/lib/public/decode-entities";
 import { toPlainText } from "@/lib/public/rich-text";
 import { toFaqItems } from "@/lib/public/section-items";
+import { normalizeWebsiteUrl } from "@shared/website-url";
 import { readArr, sectionFields } from "@/lib/public/section-fields";
 import type { Page, Section } from "@/types";
 
@@ -194,6 +195,8 @@ export function buildSchemaOrgSchemas({
   const schemas: Record<string, unknown>[] = [];
 
   const isEvent = page.business_type ? EVENT_BUSINESS_TYPES.has(page.business_type) : false;
+  // The website is typed by hand ("www.example.com"); schema.org wants an absolute URL.
+  const website = normalizeWebsiteUrl(page.business_website) || origin;
 
   // A schema.org PostalAddress from the free-text + structured address fields, or
   // null when none are set. Reused by both the Organization block and (for events)
@@ -228,7 +231,7 @@ export function buildSchemaOrgSchemas({
         : "Organization",
       name: page.business_name,
       description: page.business_description ?? page.seo_description,
-      url: page.business_website ?? origin,
+      url: website,
     };
 
     if (logo) {
@@ -295,8 +298,8 @@ export function buildSchemaOrgSchemas({
     if (eventDescription) {
       eventSchema.description = eventDescription;
     }
-    if (page.business_website ?? origin) {
-      eventSchema.url = page.business_website ?? origin;
+    if (website) {
+      eventSchema.url = website;
     }
     if (logo) {
       eventSchema.image = logo;
