@@ -4,12 +4,16 @@
 ```json
 {
   "path": "src/components/editor/panels/seo/ClaudeChanges.tsx",
-  "purpose": "The \"Changed by Claude\" block of Search & AI visibility: lists the changes Claude's edit_draft wrote into the draft (page_draft_edits), grouped per call with its summary, old → new text and Undo per change (only while the field still holds Claude's text), a publish-first reminder, and Clear this list. Never publishes.",
+  "purpose": "The rows of the Search & AI visibility change lists: one change per row, new text first, old text in a quiet line, with Undo while the field still holds Claude's text. Which edits are listed is ImproveSeoPanel's choice.",
   "confidence": "verified",
-  "reviewed_hash": "657ab908ce32",
+  "reviewed_hash": "1ae8393694b3",
   "symbols": {
-    "ClaudeChanges": {
-      "purpose": "Render the block from useDraftEdits and the live page's draft fields; Undo restores via the store and toasts on failure.",
+    "ChangeLine": {
+      "purpose": "One change: label and action on one line, the new text, and 'Before: …' clamped to two lines.",
+      "confidence": "verified"
+    },
+    "ClaudeEditList": {
+      "purpose": "Claude's logged edits as ChangeLines with Undo (toast on failure), 'Undone' or 'You changed it since'.",
       "confidence": "verified"
     },
     "draftTargetLabel": {
@@ -31,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/seo/ClaudeChanges.tsx" language="tsx" blast_radius="medium" current_hash="657ab908ce32" review_status="verified">
+<file_context path="src/components/editor/panels/seo/ClaudeChanges.tsx" language="tsx" blast_radius="medium" current_hash="1ae8393694b3" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -43,48 +47,40 @@
 - [fn] pageFieldName — A page field's translated name (headline, meta description, business fields, alt texts); null for others. [verified]
 - [fn] draftTargetLabel (exported) — A draft target in the owner's words: the page field's name, or "<section>: heading/subtitle/meta description/image alt text/text". [verified]
 - [fn] shown — A logged value as plain text, or "(empty)". [verified]
-- [fn] ClaudeChanges (exported) — Render the block from useDraftEdits and the live page's draft fields; Undo restores via the store and toasts on failure. [verified]
+- [fn] ChangeLine (exported) — One change: label and action on one line, the new text, and 'Before: …' clamped to two lines. [verified]
+- [fn] ClaudeEditList (exported) — Claude's logged edits as ChangeLines with Undo (toast on failure), 'Undone' or 'You changed it since'. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/plain-text.ts::toPlainText (calls, medium)
-- -> src/components/editor/shared/PanelCallout.tsx::PanelCallout (calls, medium)
-- -> src/components/editor/shared/PanelGroup.tsx::PanelEyebrow (calls, medium)
 - -> src/components/editor/shared/PanelNote.tsx::PanelNote (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
-- -> src/hooks/editor/use-draft-edits.ts::useDraftEdits (calls, medium)
 - -> src/lib/editor/seo/draft-edits.ts::draftEditState (calls, medium)
-- -> src/lib/editor/seo/draft-edits.ts::fieldsByTarget (calls, medium)
-- -> src/lib/editor/seo/draft-edits.ts::groupDraftEdits (calls, medium)
-- -> src/store/auth-store.ts (calls, medium)
+- -> src/lib/utils.ts::cn (calls, medium)
 - -> server/shared/draft-fields.ts (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
-- -> src/components/editor/shared/PanelCallout.tsx (imports, medium)
-- -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/components/editor/shared/PanelNote.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
-- -> src/hooks/editor/use-draft-edits.ts (imports, medium)
 - -> src/lib/editor/seo/draft-edits.ts (imports, medium)
 - -> src/lib/public/rich-text.ts (imports, medium)
-- -> src/store/auth-store.ts (imports, medium)
-- -> src/types/index.ts (imports, medium)
+- -> src/lib/utils.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/editor/panels/seo/VisibilityCheckPanel.tsx::VisibilityCheckPanel (calls, medium)
-- <- src/components/editor/panels/seo/VisibilityCheckPanel.tsx (imports, medium)
+- <- src/components/editor/panels/seo/ImproveSeoPanel.tsx::ImproveSeoPanel (calls, medium)
+- <- src/components/editor/panels/seo/ImproveSeoPanel.tsx (imports, medium)
 - <- src/components/editor/panels/SEOPanel.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-- shares_data_with -> src/store/auth-store.ts (medium)
+(none detected)
 <!-- AUTO:END shared_state -->
 </shared_state>
 

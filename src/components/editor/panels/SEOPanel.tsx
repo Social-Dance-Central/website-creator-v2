@@ -3,8 +3,8 @@
  * @description Analytics/SEO tab — a <PanelList> of six flat <PanelGroup>s:
  * Visitors (the published site's visitor statistics, VisitorStatsPanel; its header
  * switch is `visit_stats_enabled`), SEO score & preview, Search & AI visibility
- * (VisibilityCheckPanel: the editor's page checks plus a prompt for Claude with the Seltz
- * search tools, whose answer is read back, scored and offered as changes), Search engine
+ * (ImproveSeoPanel: one button to have Claude improve the site's SEO, one list of its changes to
+ * review and publish; the step-by-step check folds under "More options"), Search engine
  * optimization, Search engine crawling, Social media sharing. seo_title / seo_description are
  * translation-aware (per active editing language). All group summaries are computed inline.
  */
@@ -43,8 +43,8 @@ import { PanelCallout } from "@/components/editor/shared/PanelCallout";
 
 // Opened now and then, and it carries the whole page analysis: its own chunk, requested when the
 // group is opened, keeps it out of the editor's startup bundle.
-const VisibilityCheckPanel = lazyWithReload(() =>
-  import("./seo/VisibilityCheckPanel").then((m) => ({ default: m.VisibilityCheckPanel })),
+const ImproveSeoPanel = lazyWithReload(() =>
+  import("./seo/ImproveSeoPanel").then((m) => ({ default: m.ImproveSeoPanel })),
 );
 
 interface SEOPanelProps {
@@ -52,11 +52,14 @@ interface SEOPanelProps {
   updatePage: UpdatePage;
   /** Writes a section's heading or subtitle when a proposed visibility change is applied. */
   updateSection: UpdateSection;
-  /** Undo for the "Changed by Claude" list (editor store `restoreDraftFields`). */
+  /** Undo for the "Review the changes" list (editor store `restoreDraftFields`). */
   restoreDraftFields: RestoreDraftFields;
+  /** The toolbar's Publish, offered again under the list of Claude's changes. */
+  onPublish: () => void;
+  isPublishing: boolean;
 }
 
-export function SEOPanel({ page, updatePage, updateSection, restoreDraftFields }: SEOPanelProps) {
+export function SEOPanel({ page, updatePage, updateSection, restoreDraftFields, onPublish, isPublishing }: SEOPanelProps) {
   const { t } = useTranslation("editor");
   // The date of the page's last visibility answer, for the group's summary: read from this
   // browser's storage until the (lazy) panel is open and reports it itself.
@@ -168,12 +171,14 @@ export function SEOPanel({ page, updatePage, updateSection, restoreDraftFields }
       >
         <Suspense fallback={<PanelNote>{t("Loading…")}</PanelNote>}>
           {/* Keyed by page so the edited search list and a half-pasted answer never carry over. */}
-          <VisibilityCheckPanel
+          <ImproveSeoPanel
             key={page.id}
             page={page}
             updatePage={updatePage}
             updateSection={updateSection}
             restoreDraftFields={restoreDraftFields}
+            onPublish={onPublish}
+            isPublishing={isPublishing}
             onChecked={onVisibilityChecked}
           />
         </Suspense>

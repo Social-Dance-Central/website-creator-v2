@@ -6,16 +6,14 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { act, cleanup, fireEvent, render, renderHook, screen } from "@testing-library/react";
 import { toast } from "sonner";
-import { VisibilityCheckPanel } from "../VisibilityCheckPanel";
+import { VisibilityCheckPanel, type VisibilityCheckPanelProps } from "../VisibilityCheckPanel";
+import { useVisibilityRun } from "@/hooks/editor/use-visibility-run";
 import { useVisibilityReport } from "@/hooks/editor/use-visibility-report";
 import { loadStoredQueries, loadStoredReport, storeReport } from "@/lib/editor/seo/visibility-storage";
 import { asAnswer, makeReport, makeSitePage } from "@/lib/editor/seo/__tests__/fixtures";
 import type { StoredCheck } from "@/lib/editor/seo/visibility-connector";
 import type { StoredProposal } from "@/lib/editor/seo/search-setup";
 import type * as SearchSetupModule from "@/lib/editor/seo/search-setup";
-import type * as DraftEditsModule from "@/lib/editor/seo/draft-edits";
-import type { DraftEdit } from "@/lib/editor/seo/draft-edits";
-import { useAuthStore } from "@/store/auth-store";
 import { ANSWER_POLL_MS } from "@/hooks/editor/use-visibility-connector";
 import { PROPOSAL_POLL_MS } from "@/hooks/editor/use-search-setup-proposal";
 import type { Page } from "@/types";
@@ -46,26 +44,18 @@ vi.mock("@/lib/editor/seo/search-setup", async (importOriginal) => ({
   removeSearchSetupProposal,
 }));
 
-// Claude's draft edits (connector edit_draft): none unless a test says so.
-const { fetchDraftEdits, markDraftEditUndone } = vi.hoisted(() => ({
-  fetchDraftEdits: vi.fn<(pageId: string) => Promise<DraftEdit[]>>(async () => []),
-  markDraftEditUndone: vi.fn<(id: string, userId: string) => Promise<void>>(async () => undefined),
-}));
-vi.mock("@/lib/editor/seo/draft-edits", async (importOriginal) => ({
-  ...(await importOriginal<typeof DraftEditsModule>()),
-  fetchDraftEdits,
-  markDraftEditUndone,
-}));
-
 const writeText = vi.fn<(text: string) => Promise<void>>();
+
+/** The check with the run it shares with the panel around it (`ImproveSeoPanel`). */
+function Check(props: Omit<VisibilityCheckPanelProps, "run">) {
+  return <VisibilityCheckPanel {...props} run={useVisibilityRun(props.page.id)} />;
+}
 
 function renderPanel(page: Page = makeSitePage()) {
   const updatePage = vi.fn();
   const updateSection = vi.fn();
-  const onChecked = vi.fn();
-  const restoreDraftFields = vi.fn((edits: { target: string; value: string; expected?: string }[]) => edits.map(() => true));
-  const { unmount } = render(<VisibilityCheckPanel page={page} updatePage={updatePage} updateSection={updateSection} restoreDraftFields={restoreDraftFields} onChecked={onChecked} />);
-  return { updatePage, updateSection, onChecked, restoreDraftFields, unmount };
+  const { unmount } = render(<Check page={page} updatePage={updatePage} updateSection={updateSection} />);
+  return { updatePage, updateSection, unmount };
 }
 
 function readAnswer(text: string) {
@@ -110,9 +100,8 @@ describe("VisibilityCheckPanel — the prompt", () => {
     expect(screen.getByLabelText("Searches")).toHaveValue(
       "Estudio Ritmo Valencia\nclases de salsa Valencia\nclases de bachata Valencia\nacademia de baile Valencia",
     );
-    expect(screen.getByText(/^5 searches and 1 page read: about 4 cents of Seltz credit\./)).toBeInTheDocument();
-    // Google (20 results) and ChatGPT for each of the 4 searches: 3.2 cents, rounded up.
-    expect(screen.getByText(/Google and ChatGPT for all 4 searches: about 4 cents of DataForSEO credit in total\./)).toBeInTheDocument();
+    // Google (20 results) and ChatGPT for each of the 4 searches, 3.2 cents, and 3 pages, 3 cents: rounded up.
+    expect(screen.getByText("Google and ChatGPT for 4 searches and 3 pages read: at most 7 cents of DataForSEO and Seltz credit.")).toBeInTheDocument();
   });
 
   it("asks Google and ChatGPT from the site language's country, or the one the owner picks", () => {
@@ -174,14 +163,14 @@ describe("VisibilityCheckPanel — the prompt", () => {
   it("copies a prompt that names the calls for the searches listed", async () => {
     renderPanel();
     fireEvent.change(screen.getByLabelText("Searches"), { target: { value: "clases de salsa Valencia\nclases de kizomba" } });
-    expect(screen.getByText(/^3 searches and 1 page read: about 3 cents/)).toBeInTheDocument();
+    expect(screen.getByText(/^Google and ChatGPT for 2 searches and 3 pages read: at most 5 cents/)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Copy the prompt for Claude" }));
     await act(async () => { await Promise.resolve(); });
 
     expect(writeText).toHaveBeenCalledTimes(1);
     const prompt = writeText.mock.calls[0]?.[0] ?? "";
-    expect(prompt).toContain("3 `search` calls and 1 `fetch` call with 1 URL");
+    expect(prompt).toContain("2 `serp_organic_live_advanced` and 2 `ai_optimization_chat_gpt_scraper`");
     expect(prompt).toContain("   1. clases de salsa Valencia\n   2. clases de kizomba");
     // Only the two searches typed: no third line, and none of the suggested ones.
     expect(prompt).not.toContain("   3. ");
@@ -252,7 +241,7 @@ describe("VisibilityCheckPanel — through the Claude connector", () => {
     const [pageId, site, prompt] = requestVisibilityCheck.mock.calls[0] ?? [];
     expect([pageId, site]).toEqual(["page-1", SITE]);
     // The connector variant of the same prompt: Claude hands the answer in itself.
-    expect(prompt).toContain("5 `search` calls and 1 `fetch` call with 1 URL");
+    expect(prompt).toContain("4 `serp_organic_live_advanced` and 4 `ai_optimization_chat_gpt_scraper`");
     expect(prompt).toContain('Call the `submit_visibility_report` tool with `page_id` "page-1"');
     // The id stored with the check is the one Claude is told to hand back.
     const checkId = requestVisibilityCheck.mock.calls[0]?.[3] ?? "";
@@ -440,15 +429,6 @@ describe("VisibilityCheckPanel — reading the answer", () => {
     fireEvent.click(screen.getByRole("button", { name: "Remove this result" }));
     expect(screen.queryByText("Result")).not.toBeInTheDocument();
     expect(loadStoredReport("page-1")).toBeNull();
-  });
-
-  it("tells the tab the date of the page's answer, and when there is none", () => {
-    const { onChecked } = renderPanel();
-    expect(onChecked).toHaveBeenLastCalledWith(null);
-    readAnswer(asAnswer(makeReport()));
-    expect(onChecked).toHaveBeenLastCalledWith("2026-12-06");
-    fireEvent.click(screen.getByRole("button", { name: "Remove this result" }));
-    expect(onChecked).toHaveBeenLastCalledWith(null);
   });
 });
 
@@ -642,74 +622,5 @@ describe("useVisibilityReport", () => {
     localStorage.setItem("editor:visibility:page-a:report", JSON.stringify({ schema: "sdc-visibility/0" }));
     const { result } = renderHook(() => useVisibilityReport("page-a"));
     expect(result.current[0]).toBeNull();
-  });
-});
-
-describe("Changed by Claude", () => {
-  const edit = (overrides: Partial<DraftEdit> = {}): DraftEdit => ({
-    id: "e1",
-    batchId: "b1",
-    target: "page.seo_description",
-    before: "Old description",
-    after: "Salsa classes in a made-up town.",
-    reason: "Clearer descriptions",
-    editedAt: "2026-12-09T10:00:00Z",
-    undoneAt: null,
-    ...overrides,
-  });
-
-  beforeEach(() => {
-    fetchDraftEdits.mockReset().mockResolvedValue([]);
-    markDraftEditUndone.mockReset().mockResolvedValue(undefined);
-    useAuthStore.setState({ user: { id: "user-1" } } as never);
-  });
-
-  it("shows nothing until Claude has changed something", async () => {
-    renderPanel();
-    await act(async () => { await Promise.resolve(); });
-    expect(screen.queryByText("Changed by Claude")).toBeNull();
-  });
-
-  it("lists each change with the old and new text and undoes it through the editor", async () => {
-    fetchDraftEdits.mockResolvedValue([edit()]);
-    const { restoreDraftFields } = renderPanel({ ...makeSitePage(), seo_description: "Salsa classes in a made-up town." });
-    expect(await screen.findByText("Changed by Claude")).toBeTruthy();
-    expect(screen.getByText("Claude's changes reach the website when you publish")).toBeTruthy();
-    expect(screen.getByText("Clearer descriptions")).toBeTruthy();
-    expect(screen.getByText("Old description")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Undo" }));
-    // The old value goes back only if the field still holds Claude's text at that moment.
-    expect(restoreDraftFields).toHaveBeenCalledWith([
-      { target: "page.seo_description", value: "Old description", expected: "Salsa classes in a made-up town." },
-    ]);
-    await act(async () => { await Promise.resolve(); });
-    expect(markDraftEditUndone).toHaveBeenCalledWith("e1", "user-1");
-  });
-
-  it("shows an undone change as undone, and offers Undo again if the editor's own Undo brought it back", async () => {
-    fetchDraftEdits.mockResolvedValue([edit({ undoneAt: "2026-12-09T11:00:00Z" })]);
-    const { unmount } = renderPanel({ ...makeSitePage(), seo_description: "Old description" });
-    expect(await screen.findByText("Undone")).toBeTruthy();
-    unmount();
-    renderPanel({ ...makeSitePage(), seo_description: "Salsa classes in a made-up town." });
-    expect(await screen.findByRole("button", { name: "Undo" })).toBeTruthy();
-  });
-
-  it("never undoes a field someone changed again since", async () => {
-    fetchDraftEdits.mockResolvedValue([edit()]);
-    const { restoreDraftFields } = renderPanel({ ...makeSitePage(), seo_description: "Typed by hand afterwards" });
-    expect(await screen.findByText("Changed again since, so it cannot be undone from here.")).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Undo" })).toBeNull();
-    expect(restoreDraftFields).not.toHaveBeenCalled();
-  });
-
-  it("names section fields by their section", async () => {
-    const page = makeSitePage();
-    const section = (page.sections ?? [])[0];
-    if (!section) throw new Error("fixture has no section");
-    fetchDraftEdits.mockResolvedValue([edit({ target: `section:${section.id}.label`, before: "Old", after: section.label })]);
-    renderPanel(page);
-    expect(await screen.findByText(`${section.label}: heading`)).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Clear this list" })).toBeNull();
   });
 });

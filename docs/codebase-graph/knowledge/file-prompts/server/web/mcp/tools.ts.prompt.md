@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/web/mcp/tools.ts",
-  "purpose": "Register the connector's tools (list_pages, get_visibility_check, submit_visibility_report, the free search setup review get_search_setup / submit_search_setup, and the draft tools get_draft / edit_draft that change a website's draft through the collaboration server), each acting through a user-scoped Supabase client (and, for the draft tools, the person's own token) so row-level security and the collab gate are the authorization; a check's prompt is handed only to the person who prepared it and warns when draft edits are newer than the newest publish.",
+  "purpose": "Register the connector's tools (improve_website, the whole SEO job from one sentence; list_pages, get_visibility_check, submit_visibility_report, the free search setup review get_search_setup / submit_search_setup, and the draft tools get_draft / edit_draft that change a website's draft through the collaboration server), each acting through a user-scoped Supabase client (and, for the draft tools, the person's own token) so row-level security and the collab gate are the authorization; a check's prompt is handed only to the person who prepared it and warns when draft edits are newer than the newest publish.",
   "confidence": "verified",
-  "reviewed_hash": "215b8eaa5f0f",
+  "reviewed_hash": "7230c89c7caa",
   "symbols": {
     "asAddress": {
       "purpose": "Turn what a person typed into a full URL (prepend https:// when there is no scheme).",
@@ -25,7 +25,7 @@
       "confidence": "verified"
     },
     "editDraft": {
-      "purpose": "edit_draft: refuse branded search phrases, send the edits, log the applied ones, and answer with what changed (before → after), what was already so, what was refused and why, and that nothing is published.",
+      "purpose": "edit_draft: refuse an improve run that a newer one has replaced (check_id), refuse branded search phrases, send the edits, log the applied ones, and answer with what changed (before → after), what was already so, what was refused and why, and that nothing is published.",
       "confidence": "verified"
     },
     "fail": {
@@ -41,11 +41,15 @@
       "confidence": "verified"
     },
     "handOut": {
-      "purpose": "Stamp a waiting check as picked up and return its prompt, prefixed with a publish-first note when Claude's draft edits are newer than the newest visible publish.",
+      "purpose": "Stamp a waiting check as picked up and return its prompt, prefixed with a publish-first note when Claude's draft edits are newer than the newest visible publish. An improve_website run's check returns only its note and is not stamped again.",
       "confidence": "verified"
     },
     "hostOfAddress": {
       "purpose": "Turn what a person types (example.com, www.example.com, a full URL) into a bare host; '' for an id or slug (no dot).",
+      "confidence": "verified"
+    },
+    "improveWebsite": {
+      "purpose": "improve_website: resolve the website, read its facts and live draft fields, open a check with a server-made id through request_page_visibility_check, stamp it picked up (so the editor shows Claude working) and return the brief plus the field list. Fails before storing anything when the site has no address, the draft cannot be reached, or a run is still going (restart replaces only the person's own). The job is handed out only once the pick-up confirms this run is still the website's check, so a lost race pays for nothing.",
       "confidence": "verified"
     },
     "ownChecks": {
@@ -53,11 +57,15 @@
       "confidence": "verified"
     },
     "registerConnectorTools": {
-      "purpose": "Register the seven tools for one person: client, user id, and DraftAccess (token + collab client).",
+      "purpose": "Register the eight tools for one person: client, user id, and DraftAccess (token + collab client).",
       "confidence": "verified"
     },
     "resolvePage": {
       "purpose": "The website a person names by id, slug or address (findPage, then findPageBySite).",
+      "confidence": "verified"
+    },
+    "runInProgress": {
+      "purpose": "The website's check while it waits for an answer and was picked up under RUN_MAX_MS ago; null otherwise.",
       "confidence": "verified"
     },
     "say": {
@@ -87,7 +95,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/mcp/tools.ts" language="ts" blast_radius="medium" current_hash="215b8eaa5f0f" review_status="verified">
+<file_context path="server/web/mcp/tools.ts" language="ts" blast_radius="medium" current_hash="7230c89c7caa" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -105,7 +113,7 @@
 - [fn] isWaiting — A check is waiting until an answer newer than the request is stored (both clocks are the database's). [docstring]
 - [fn] hostOfAddress — Turn what a person types (example.com, www.example.com, a full URL) into a bare host; '' for an id or slug (no dot). [verified]
 - [fn] asAddress — Turn what a person typed into a full URL (prepend https:// when there is no scheme). [verified]
-- [fn] handOut — Stamp a waiting check as picked up and return its prompt, prefixed with a publish-first note when Claude's draft edits are newer than the newest visible publish. [verified]
+- [fn] handOut — Stamp a waiting check as picked up and return its prompt, prefixed with a publish-first note when Claude's draft edits are newer than the newest visible publish. An improve_website run's check returns only its note and is not stamped again. [verified]
 - [fn] checkAnswer — A check's prompt while it waits, otherwise the 'already answered on …' message (never the prompt). [verified]
 - [fn] failureCode — Map a failed tool message to a fixed code for the logs (unavailable, no-such-page, not-the-askers-check, no-check, stale-check, other-site, no-such-site, bad-proposal, not-editable, other), so site addresses never reach the logs. [verified]
 - [fn] waitingCheck — No page named: return the caller's one waiting check, list the sites when several wait, or say how to prepare one. [verified]
@@ -115,8 +123,10 @@
 - [fn] searchSetupBrief — get_search_setup: find the page by id/slug, else by address, read its facts and return the review brief. [verified]
 - [fn] storeSearchSetup — submit_search_setup: re-read the facts for the business name, checkProposal, then propose_page_search_setup; a 42501 says the account cannot edit the website. [verified]
 - [fn] draftFields — get_draft: resolve the website and return the draft brief from the live fields. [verified]
-- [fn] editDraft — edit_draft: refuse branded search phrases, send the edits, log the applied ones, and answer with what changed (before → after), what was already so, what was refused and why, and that nothing is published. [verified]
-- [fn] registerConnectorTools (exported) — Register the seven tools for one person: client, user id, and DraftAccess (token + collab client). [verified]
+- [fn] runInProgress — The website's check while it waits for an answer and was picked up under RUN_MAX_MS ago; null otherwise. [verified]
+- [fn] improveWebsite — improve_website: resolve the website, read its facts and live draft fields, open a check with a server-made id through request_page_visibility_check, stamp it picked up (so the editor shows Claude working) and return the brief plus the field list. Fails before storing anything when the site has no address, the draft cannot be reached, or a run is still going (restart replaces only the person's own). The job is handed out only once the pick-up confirms this run is still the website's check, so a lost race pays for nothing. [verified]
+- [fn] editDraft — edit_draft: refuse an improve run that a newer one has replaced (check_id), refuse branded search phrases, send the edits, log the applied ones, and answer with what changed (before → after), what was already so, what was refused and why, and that nothing is published. [verified]
+- [fn] registerConnectorTools (exported) — Register the eight tools for one person: client, user id, and DraftAccess (token + collab client). [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -131,12 +141,14 @@
 - -> server/shared/visibility-report.ts::siteKeyOf (calls, medium)
 - -> server/web/mcp/draft.ts::brandedPhrases (calls, medium)
 - -> server/web/mcp/draft.ts::draftBrief (calls, medium)
+- -> server/web/mcp/draft.ts::draftFieldList (calls, medium)
 - -> server/web/mcp/draft.ts::logDraftEdits (calls, medium)
 - -> server/web/mcp/draft.ts::nameAfterEdits (calls, medium)
 - -> server/web/mcp/draft.ts::problemText (calls, medium)
 - -> server/web/mcp/draft.ts::readDraftFields (calls, medium)
 - -> server/web/mcp/draft.ts::sendDraftEdits (calls, medium)
 - -> server/web/mcp/draft.ts::unpublishedEditsSince (calls, medium)
+- -> server/web/mcp/improve.ts::buildImproveBrief (calls, medium)
 - -> server/web/mcp/search-setup.ts::buildSearchSetupBrief (calls, medium)
 - -> server/web/mcp/search-setup.ts::checkProposal (calls, medium)
 - -> server/web/mcp/search-setup.ts::readSetupFacts (calls, medium)
@@ -147,7 +159,9 @@
 - -> server/shared/site-base-url.ts (imports, medium)
 - -> server/shared/uuid.ts (imports, medium)
 - -> server/shared/visibility-report.ts (imports, medium)
+- -> server/shared/visibility-steps.ts (imports, medium)
 - -> server/web/mcp/draft.ts (imports, medium)
+- -> server/web/mcp/improve.ts (imports, medium)
 - -> server/web/mcp/search-setup.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

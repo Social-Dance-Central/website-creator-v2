@@ -23,11 +23,16 @@
  *   (`draft.ts`). Each applied edit is logged with its old value so the editor can undo it.
  *   Nothing here publishes: the person reviews the draft and presses Publish.
  *
+ * - `improve_website`: all of the above in one go (owner decision 2026-12-09): one sentence of the
+ *   owner, and Claude chooses the searches, measures, fixes the draft and stores the result
+ *   (`improve.ts`). It opens the run's own check, so the result comes back like any other.
+ *
  * A check's prompt is instructions for the assistant, so a check is handed out only to the person
  * whose own editor prepared it (`requested_by`), and only that person can answer it. Without that,
  * a co-editor of a website could put instructions into the owner's assistant. The database holds
  * the same line (`page_visibility_checks` policies, `answer_page_visibility_check`).
  */
+import { randomUUID } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
@@ -38,11 +43,14 @@ import { hostOf, siteKeyOf, visibilityReportSchema, type VisibilityReport } from
 import { searchSetupProposalSchema, type SearchSetupProposal } from "../../shared/search-setup.js";
 import { normalizeSiteBaseUrl } from "../../shared/site-base-url.js";
 import { buildSearchSetupBrief, checkProposal, readSetupFacts } from "./search-setup.js";
+import { IMPROVE_RUN_NOTE, buildImproveBrief } from "./improve.js";
+import { RUN_MAX_MS } from "../../shared/visibility-steps.js";
 import { MAX_DRAFT_EDITS, MAX_DRAFT_EDITS_BODY_BYTES, checkDraftValue, type DraftEditResult } from "../../shared/draft-fields.js";
 import {
   brandedPhrases,
   nameAfterEdits,
   draftBrief,
+  draftFieldList,
   logDraftEdits,
   problemText,
   readDraftFields,
@@ -149,7 +157,7 @@ async function ownChecks(client: SupabaseClient, userId: string): Promise<Listed
 }
 
 /** A check is waiting until an answer newer than the request is stored (both clocks are the database's). */
-function isWaiting(check: CheckRow): boolean {
+function isWaiting(check: Pick<CheckRow, "answered_at" | "requested_at">): boolean {
   return check.answered_at === null || Date.parse(check.answered_at) < Date.parse(check.requested_at);
 }
 
@@ -173,6 +181,7 @@ function asAddress(text: string): string {
  * keeps saying it waits, which is still true from its side.
  */
 async function handOut(client: SupabaseClient, pageId: string, check: CheckRow): Promise<ToolResult> {
+  if (check.prompt === IMPROVE_RUN_NOTE) return say(IMPROVE_RUN_NOTE);
   const { error } = await client
     .rpc("pick_up_page_visibility_check", { p_page_id: pageId, p_request_id: check.request_id })
     .abortSignal(timeout());
@@ -194,6 +203,9 @@ const UNAVAILABLE = "The editor could not be reached just now. Try again in a mo
 const NO_SUCH_PAGE = "No website with that id or slug is open to this account. Call list_pages to see the websites it can edit.";
 const NO_SITE_PREFIX = "No website with the address";
 const NOT_EDITABLE = "This account cannot edit that website, so the proposal was not stored.";
+const NO_ADDRESS = "This website has no address yet, so nobody can find it in a search. Ask the person to publish it and set its address (Canonical URL, in the editor's Analytics tab), then call this tool again.";
+const RUN_REPLACED = "No change was made. A newer run for this website has replaced this one, so stop here and tell the person; the newer run carries on by itself.";
+const RUN_GOING = "A run for this website is already going in another chat, so this one did not start.";
 const PREPARED_BY_ANOTHER = "was prepared by another person, and a check can only be run by the person who prepared it.";
 const UNPUBLISHED_NOTE =
   "Before you run it: draft edits were made to this website at {{at}}, and this account sees no publish since then (a publish by another editor may not show here). The check measures the published website, so unless it was published since, those edits are not in it. Ask the person whether the website has been published since; if not, suggest publishing first and running the check after.";
@@ -215,6 +227,9 @@ function failureCode(message: string): string {
   if (message.startsWith(NO_SITE_PREFIX)) return "no-such-site";
   if (message.includes("contain the business name") || message.includes("has no text") || message.includes("has no phrases") || message.includes("once written as")) return "bad-proposal";
   if (message === NOT_EDITABLE || message === DRAFT_UNREACHABLE["not-editable"]) return "not-editable";
+  if (message === NO_ADDRESS) return "no-address";
+  if (message.startsWith(RUN_GOING)) return "run-in-progress";
+  if (message === RUN_REPLACED) return "stale-check";
   if (message === DRAFT_UNREACHABLE["not-configured"]) return "draft-off";
   if (message === DRAFT_UNREACHABLE.busy) return "draft-busy";
   if (message.startsWith("No change was made")) return "draft-refused";
@@ -347,6 +362,63 @@ async function draftFields(client: SupabaseClient, draft: DraftAccess, typed: st
   return say(draftBrief(resolved.pageId, fields.value));
 }
 
+const runningCheckSchema = z.object({
+  requested_at: z.string(),
+  answered_at: z.string().nullable(),
+  requested_by: z.string().nullable(),
+  picked_up_at: z.string().nullable(),
+});
+
+/** The website's check while some Claude is still working on it, or null. */
+async function runInProgress(client: SupabaseClient, pageId: string): Promise<z.infer<typeof runningCheckSchema> | "unavailable" | null> {
+  const { data, error } = await client
+    .from("page_visibility_checks")
+    .select("requested_at, answered_at, requested_by, picked_up_at")
+    .eq("page_id", pageId)
+    .abortSignal(timeout())
+    .maybeSingle();
+  if (error) return "unavailable";
+  const row = runningCheckSchema.safeParse(data);
+  if (!row.success || !isWaiting(row.data) || row.data.picked_up_at === null) return null;
+  return Date.now() - Date.parse(row.data.picked_up_at) < RUN_MAX_MS ? row.data : null;
+}
+
+/**
+ * One whole run: open a check in the person's name (so `submit_visibility_report` can answer it
+ * and the editor shows that Claude is working) and hand Claude the brief with the draft's fields.
+ */
+async function improveWebsite(client: SupabaseClient, userId: string, draft: DraftAccess, typed: string, restart: boolean): Promise<ToolResult> {
+  const resolved = await resolvePage(client, typed);
+  if (!resolved.ok) return resolved.result;
+  const { pageId } = resolved;
+  const [facts, fields, running] = await Promise.all([
+    readSetupFacts(client, pageId, timeout),
+    readDraftFields(draft.collab, pageId, draft.token),
+    runInProgress(client, pageId),
+  ]);
+  if (running === "unavailable") return fail(UNAVAILABLE);
+  // A website has one check: opening another would make the answer of the run still going unusable,
+  // after its searches were paid. The person decides for their own run; someone else's is left alone.
+  if (running && running.requested_by !== userId) return fail(`${RUN_GOING} It was started by another person who edits this website. Tell the person, and offer to try again in half an hour.`);
+  if (running && !restart) return fail(`${RUN_GOING} Its result appears in the editor when it finishes. Tell the person; if that chat was closed or stopped and they want to start over, call this tool again with restart true.`);
+  if (!facts.ok) return fail(facts.unavailable ? UNAVAILABLE : NO_SUCH_PAGE);
+  if (!facts.facts.site) return fail(NO_ADDRESS);
+  if (!fields.ok) return fail(DRAFT_UNREACHABLE[fields.reason]);
+  const checkId = randomUUID();
+  const brief = buildImproveBrief({ facts: facts.facts, checkId, today: new Date().toISOString().slice(0, 10) });
+  const opened = await client
+    .rpc("request_page_visibility_check", { p_page_id: pageId, p_site: facts.facts.site, p_prompt: IMPROVE_RUN_NOTE, p_request_id: checkId })
+    .abortSignal(timeout());
+  if (opened.error) return fail((opened.error as { code?: unknown }).code === NOT_ALLOWED ? DRAFT_UNREACHABLE["not-editable"] : UNAVAILABLE);
+  const picked = await client
+    .rpc("pick_up_page_visibility_check", { p_page_id: pageId, p_request_id: checkId })
+    .abortSignal(timeout());
+  // The searches cost money: hand out the job only while this run is still the website's check.
+  if (picked.error) return fail(UNAVAILABLE);
+  if (picked.data === false) return fail(`${RUN_GOING} It started at the same moment. Tell the person, and offer to try again when it finishes.`);
+  return say(`${brief}\n\n${draftFieldList(fields.value)}`);
+}
+
 interface DraftEditArg { target: string; value: string; reason?: string | undefined }
 
 /** Apply Claude's edits to the draft, log what changed, and say what happened to each one. */
@@ -356,7 +428,14 @@ async function editDraft(
   pageId: string,
   edits: DraftEditArg[],
   summary: string,
+  checkId?: string,
 ): Promise<ToolResult> {
+  if (checkId !== undefined) {
+    // An improve_website run that was started over must not write over the newer run's texts.
+    const check = await findCheck(client, pageId);
+    if (!check.ok && check.unavailable) return fail(UNAVAILABLE);
+    if (!check.ok || check.value.request_id !== checkId) return fail(RUN_REPLACED);
+  }
   const sending = edits.map(({ target, value }) => ({ target, value }));
   const bytes = Buffer.byteLength(JSON.stringify({ edits: sending }));
   if (bytes > MAX_DRAFT_EDITS_BODY_BYTES) {
@@ -436,7 +515,8 @@ async function editDraft(
   if (applied.length > 0) {
     lines.push(
       "",
-      "Nothing is published yet. Tell the person, in the language they wrote to you in, what you changed and why. In the editor these changes are already in the draft (anyone with it open sees them), and the Analytics tab → “Search & AI visibility” lists them under “Changed by Claude”, each with Undo. When they are happy, they press Publish; after that they can send the visibility check, which measures the published website.",
+      "If you are in the middle of improve_website, go on with its next step now. Otherwise:",
+      "Nothing is published yet. Tell the person, in the language they wrote to you in, what you changed and why. In the editor these changes are already in the draft (anyone with it open sees them), and the Analytics tab → “Search & AI visibility” lists them under “Review the changes”, each with Undo and one Publish button. When they are happy, they press Publish; after that they can send the visibility check, which measures the published website.",
     );
     if (!logged) lines.push("(The list in the editor could not be updated this time; the changes are in the draft all the same.)");
   }
@@ -503,11 +583,34 @@ export function registerConnectorTools(server: McpServer, client: SupabaseClient
   );
 
   server.registerTool(
+    "improve_website",
+    {
+      title: "Improve a website's SEO, start to finish",
+      description:
+        "Use this when the person asks to improve or fix the SEO of one of their websites, or to make it easier to find in Google, ChatGPT or other AI assistants. It rewrites texts in the website's draft, so do not use it when they only ask how the website is doing, where it ranks or for an opinion: get_visibility_check, get_search_setup and get_draft look without changing anything. It is the whole job in one go: it returns the website's facts, the fields you may change and four steps (choose the searches, measure, fix the draft, store the result). Do all four without asking in between. Nothing is published: the person looks over the changes in the editor, can undo any, and presses Publish. The other tools are for doing one part only.",
+      inputSchema: z.object({
+        page: z
+          .string()
+          .min(1)
+          .max(200)
+          .describe("Which website: its address or domain (for example example.com), or its id or slug as list_pages returns them."),
+        restart: z
+          .boolean()
+          .optional()
+          .describe("Leave it out. Only true when this tool said a run is already going and the person told you to start again anyway."),
+      }),
+      // Opens a check in the editor; it changes nothing on the website.
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+    },
+    logged("improve_website", async ({ page, restart }: { page: string; restart?: boolean | undefined }): Promise<ToolResult> => improveWebsite(client, userId, draft, page.trim(), restart === true)),
+  );
+
+  server.registerTool(
     "get_visibility_check",
     {
       title: "Get the visibility check to run",
       description:
-        "Returns the Search & AI visibility check the owner prepared in the editor for one website: the site's facts, the exact searches to run with the Seltz tools, and the shape of the result. Use it when asked how visible a website is in search engines or to AI assistants, or to run its visibility check. Follow the returned instructions exactly (they fix which paid searches may be made), then finish with submit_visibility_report.",
+        "Returns the Search & AI visibility check the owner prepared in the editor for one website: the site's facts, the exact searches to run and pages to read, and the shape of the result. Use it when asked how visible a website is in search engines or to AI assistants, or to run its visibility check. Follow the returned instructions exactly (they fix which paid searches may be made), then finish with submit_visibility_report.",
       inputSchema: z.object({
         page: z
           .string()
@@ -576,7 +679,7 @@ export function registerConnectorTools(server: McpServer, client: SupabaseClient
         return fail(code === NO_CHECK_REQUESTED ? `No visibility check was prepared for that website. ${WHERE_TO_PREPARE}` : UNAVAILABLE);
       }
       return say(
-        "Stored. The owner now sees the result in the editor (Analytics tab, “Search & AI visibility”): the score, where the site ranks for each search, and each proposed change with an Apply button. Nothing on the website was changed. If the person wants the fixes made for them, call get_draft and then edit_draft with the changes they agree to; they still review and Publish.",
+        "Stored. If this was the last step of improve_website, you are done with the tools: write the owner the short closing message it describes. Otherwise: the owner now sees the result in the editor (Analytics tab, “Search & AI visibility”): the score, where the site ranks for each search, and each proposed change with an Apply button. Nothing on the website was changed. If the person wants the fixes made for them, call get_draft and then edit_draft with the changes they agree to; they still review and Publish.",
       );
     }),
   );
@@ -649,10 +752,11 @@ export function registerConnectorTools(server: McpServer, client: SupabaseClient
           .min(1)
           .max(MAX_DRAFT_EDITS),
         summary: z.string().min(1).max(500).describe("One or two sentences for the person: what these changes are for."),
+        check_id: z.guid().optional().describe("Only inside an improve_website run: the check_id its instructions name. Leave it out otherwise."),
       }),
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
-    logged("edit_draft", async ({ page_id: pageId, edits, summary }: { page_id: string; edits: DraftEditArg[]; summary: string }): Promise<ToolResult> =>
-      editDraft(client, draft, pageId, edits, summary)),
+    logged("edit_draft", async ({ page_id: pageId, edits, summary, check_id: checkId }: { page_id: string; edits: DraftEditArg[]; summary: string; check_id?: string | undefined }): Promise<ToolResult> =>
+      editDraft(client, draft, pageId, edits, summary, checkId)),
   );
 }

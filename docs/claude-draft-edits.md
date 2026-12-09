@@ -15,6 +15,9 @@ Built in three PRs:
 - #903: the connector tools `get_draft` and `edit_draft`;
 - #904: the editor's "Changed by Claude" list with Undo.
 
+Since then `improve_website` runs the whole job from one sentence, and the list became the one review
+before publishing: see "One sentence, one review" in [`claude-connector.md`](claude-connector.md).
+
 ## The flow, end to end
 
 ```
@@ -34,7 +37,7 @@ Built in three PRs:
                                          │
  Web service logs each applied edit ─────┴──▶ page_draft_edits (old + new value)
                                                     │
-                    Editor: Analytics → Search & AI visibility → "Changed by Claude" → Undo
+                    Editor: Analytics → Search & AI visibility → "Review the changes" → Undo
                                                     │
                     Person presses Publish  ──▶ export ──▶ live website
                                                     │
@@ -77,7 +80,7 @@ theirs.
 | Connector client | `server/web/mcp/draft.ts` | Collab HTTP client, error mapping, problem texts, the edit log, the unpublished-edit check, the `get_draft` brief. |
 | Connector tools | `server/web/mcp/tools.ts` | `get_draft`, `edit_draft`: the name check, the size check, reconciling after a timeout, and the answer text. |
 | Undo log | `supabase/migrations/20261209120000_page_draft_edits.sql` | Table `page_draft_edits`, its RLS, and the RPC `log_page_draft_edits`. |
-| Editor list | `src/components/editor/panels/seo/ClaudeChanges.tsx` | The "Changed by Claude" block with Undo. |
+| Editor list | `src/components/editor/panels/seo/ClaudeChanges.tsx` | The rows of the change lists, with Undo (`ImproveSeoPanel.tsx` decides which are still to review). |
 | Editor data | `src/lib/editor/seo/draft-edits.ts`, `src/hooks/editor/use-draft-edits.ts` | Read, group and mark undone. Polls every 15 s and on window focus. |
 | Editor Undo write | `src/store/editor-store.yjs.ts` (`restoreDraftFields`) | Writes old values back through the local Y.Doc. |
 
@@ -227,7 +230,7 @@ Then it sends `/api/draft-edits` and handles the answer:
 
 | Collaboration answer | What Claude is told |
 |---|---|
-| 200 with results | What changed (old → new), what was already as asked, and what was refused and why. Then: nothing is published; tell the person what changed; it is listed under "Changed by Claude" with Undo; they press Publish, then run the check. If `saved` is `false`, the changes are live but the saved copy is behind, and sending the same call again finishes it. |
+| 200 with results | What changed (old → new), what was already as asked, and what was refused and why. Then: nothing is published; tell the person what changed; it is listed under "Review the changes" with Undo; they press Publish, then run the check. If `saved` is `false`, the changes are live but the saved copy is behind, and sending the same call again finishes it. |
 | 401 | This account cannot edit that website. |
 | 409 / 429 | Busy (opening, publishing, just reset, or too many edits this minute). Nothing changed; try again in a minute. |
 | No answer in time / 5xx | The fields are read again. A field that now holds **exactly** the value this call asked for counts as applied and is logged with Undo, and Claude is told the editor did not confirm in time. A field with some *other* new value is a co-editor's change, not Claude's. If nothing matches, Claude is told the service is unavailable. |
@@ -273,12 +276,15 @@ The DB tests are in `supabase/tests/page-draft-edits.sql`, run by `scripts/test-
 
 The log is a convenience for review and Undo. It is not the source of truth: the draft itself is.
 
-## In the editor: "Changed by Claude"
+## In the editor: "Review the changes"
 
-The block is under **Analytics → Search & AI visibility**, in `ClaudeChanges.tsx`. It lists up to
-60 recent edits, grouped by batch with Claude's summary and the time. Each row shows a readable
-name for the field, the old value struck through and the new value. The state comes from comparing
-with the **current** draft (`draftEditState`):
+The list is the first thing under **Analytics → Search & AI visibility** while there are changes to
+publish (`ImproveSeoPanel.tsx`; the rows are in `ClaudeChanges.tsx`). It reads the 60 most recent
+edits and shows one row per field changed since the last publish (`splitByPublish`): the field's
+readable name, the new value, and the old one in a quiet line below. Under it is one **Publish these
+changes** button, the same Publish as the toolbar's. Edits that are already online move to "Earlier
+changes by Claude". The state of a row comes from comparing with the **current** draft
+(`draftEditState`):
 
 - **Undo** is offered when the field still holds what Claude wrote, even if the row is marked
   undone (the editor's own Undo can bring Claude's text back). It writes the old value back
@@ -289,8 +295,7 @@ with the **current** draft (`draftEditState`):
   saved like a typed change. An empty old value removes the field again, except a section
   `label`, which stays an empty string. The row is then marked undone in the log.
 - **Undone** is shown when the row is marked undone and the field no longer holds Claude's text.
-- **"Changed again since, so it cannot be undone from here."** is shown when the field holds
-  something else now. Undo never overwrites newer text.
+- **"You changed it since"** is shown when the field holds something else now. Undo never overwrites newer text.
 
 The list refreshes every 15 seconds and when the
 window regains focus (the person usually comes back from Claude).

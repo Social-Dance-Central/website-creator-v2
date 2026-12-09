@@ -87,7 +87,7 @@
 - <- src/components/editor/panels/schedule/ScheduleStructureGroups.tsx::DaysGroupBody (calls, medium)
 - <- src/components/editor/panels/schedule/ScheduleStructureGroups.tsx::LevelsGroupBody (calls, medium)
 - <- src/components/editor/panels/schedule/ScheduleStructureGroups.tsx::RoomsGroupBody (calls, medium)
-- …and 87 more — query the graph parts for the full list
+- …and 93 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

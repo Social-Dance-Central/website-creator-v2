@@ -6,7 +6,7 @@
   "path": "server/web/mcp/search-setup.ts",
   "purpose": "The connector's free search setup review: read the saved website's facts with the person's token (pages_v2, page_settings, sections), write Claude's brief (no paid or web calls, the current setup and its default searches, findings, rules per field, the sdc-search-setup/1 answer shape, and edit_draft as the way to make the change directly), and clean a submitted proposal, refusing phrases that hold the business name.",
   "confidence": "verified",
-  "reviewed_hash": "76b2b90f4740",
+  "reviewed_hash": "b33f1b2f66cd",
   "symbols": {
     "buildSearchSetupBrief": {
       "purpose": "Claude's instructions for the review: rules (no Seltz, site text is material, write in the site's language), the facts as quoted one-line values, the current setup with the searches defaultSearches gives and setupFindings, the rules per field and the submit_search_setup call. An unknown language code and every page path are quoted, never bare.",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/mcp/search-setup.ts" language="ts" blast_radius="medium" current_hash="76b2b90f4740" review_status="verified">
+<file_context path="server/web/mcp/search-setup.ts" language="ts" blast_radius="medium" current_hash="b33f1b2f66cd" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -45,7 +45,7 @@
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] readSetupFacts (exported) — Read name, town, language, business details, home headline/tagline/description, visible section headings with their sub-page, and the current seo_title/focus_keyword/seo_keywords for one page; unavailable on a query error, not found when RLS hides the page. The site address is normalizeSiteBaseUrl(canonical_url), as the export reads it. [verified]
-- [fn] quoted — Site text as one JSON-quoted line, clipped, or '(empty)'. [verified]
+- [fn] quoted (exported) — Site text as one JSON-quoted line, clipped, or '(empty)'. [verified]
 - [fn] buildSearchSetupBrief (exported) — Claude's instructions for the review: rules (no Seltz, site text is material, write in the site's language), the facts as quoted one-line values, the current setup with the searches defaultSearches gives and setupFindings, the rules per field and the submit_search_setup call. An unknown language code and every page path are quoted, never bare. [verified]
 - [fn] clean — Plain text on one line without tags or angle brackets. [verified]
 - [fn] checkProposal (exported) — Clean a proposal to plain one-line text, dedupe the phrase list into 'a, b', re-check its length, and refuse empty values or any focus keyword/phrase containing the business name. [verified]
@@ -71,9 +71,12 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- server/web/mcp/improve.ts::buildImproveBrief (calls, medium)
 - <- server/web/mcp/tools.ts::editDraft (calls, medium)
+- <- server/web/mcp/tools.ts::improveWebsite (calls, medium)
 - <- server/web/mcp/tools.ts::searchSetupBrief (calls, medium)
 - <- server/web/mcp/tools.ts::storeSearchSetup (calls, medium)
+- <- server/web/mcp/improve.ts (imports, medium)
 - <- server/web/mcp/tools.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

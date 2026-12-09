@@ -164,6 +164,7 @@
 - src/components/editor/panels/sections/__tests__/use-section-detail-fields.test.tsx
 - src/components/editor/panels/sections/__tests__/use-section-list-actions.test.tsx
 - src/components/editor/panels/sections/__tests__/use-sections-dnd.test.tsx
+- src/components/editor/panels/seo/__tests__/ImproveSeoPanel.test.tsx
 - src/components/editor/panels/seo/__tests__/SEOScorePanel.test.tsx
 - src/components/editor/panels/seo/__tests__/VisibilityCheckPanel.test.tsx
 - src/components/editor/panels/seo/__tests__/VisitorStatsPanel.test.tsx

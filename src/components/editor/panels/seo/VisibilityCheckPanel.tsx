@@ -1,11 +1,12 @@
 /**
  * @file VisibilityCheckPanel.tsx
- * @description Body of Analytics → "Search & AI visibility": finds out where the site shows up
- * when people search or ask an AI assistant, and what to change. The work is split so the paid
+ * @description The step-by-step half of Analytics → "Search & AI visibility", under "More options"
+ * of the one-button flow (`ImproveSeoPanel`), or the whole group where the Claude connector is off:
+ * finds out where the site shows up when people search or ask an AI assistant, and what to change. The work is split so the paid
  * part stays small:
  * 1. the editor checks what the page publishes (`site-facts.ts`, `on-page-checks.ts`): free;
- * 2. the check goes to Claude, which has the Seltz search tools connected: one paid search per
- *    line of "Searches", one more for the index, one page read. "Send to Claude" stores the
+ * 2. the check goes to Claude, which has DataForSEO and Seltz connected: Google and ChatGPT
+ *    for each line of "Searches", then one read of a few pages. "Send to Claude" stores the
  *    check for the editor's own connector (`use-visibility-connector.ts`, server/web/mcp) and
  *    the answer comes back by itself; without the connector the owner copies the prompt
  *    (`visibility-prompt.ts`) into Claude and pastes the answer back;
@@ -21,7 +22,7 @@
  * (`visibility-storage.ts`); the last answer is kept there too, and a check sent to Claude also
  * lives in `page_visibility_checks` until its answer is taken over.
  */
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { Check, ClipboardPaste, Copy, ExternalLink, Loader2, Send } from "lucide-react";
@@ -58,13 +59,11 @@ import {
   type ResolvedChange,
 } from "@/lib/editor/seo/visibility-apply";
 import { loadStoredCountry, loadStoredQueries, storeCountry, storeQueries } from "@/lib/editor/seo/visibility-storage";
-import { connectorUrl, isConnectorAvailable } from "@/lib/editor/seo/visibility-connector";
-import { useVisibilityReport } from "@/hooks/editor/use-visibility-report";
-import { useVisibilityConnector } from "@/hooks/editor/use-visibility-connector";
+import { connectorUrl } from "@/lib/editor/seo/visibility-connector";
+import type { VisibilityRun } from "@/hooks/editor/use-visibility-run";
 import { useSearchSetupProposal } from "@/hooks/editor/use-search-setup-proposal";
 import { findingsOf, proposalChanges } from "@/lib/editor/seo/search-setup";
 import type { SetupFinding } from "@shared/search-setup";
-import { ClaudeChanges, type RestoreDraftFields } from "./ClaudeChanges";
 import type { SiteFacts } from "@/lib/editor/seo/site-facts";
 import type { Page, Section } from "@/types";
 import type { UpdatePage } from "@/store";
@@ -75,10 +74,8 @@ export interface VisibilityCheckPanelProps {
   page: Page;
   updatePage: UpdatePage;
   updateSection: UpdateSection;
-  /** Writes old values back for the "Changed by Claude" list's Undo (editor store `restoreDraftFields`). */
-  restoreDraftFields: RestoreDraftFields;
-  /** Told the date of the page's answer whenever it changes (null: none), for the group's summary. */
-  onChecked?: (date: string | null) => void;
+  /** The stored answer and the run in progress, shared with the one-button flow above (`useVisibilityRun`). */
+  run: VisibilityRun;
 }
 
 type T = TFunction<"editor">;
@@ -407,12 +404,12 @@ function VisibilityResult({ page, report, outcome, onApply, onRemove }: ResultPr
       ) : null}
       <SEOScore score={outcome.score} categories={categories} />
       <PanelNote>
-        {t("Checked {{date}} in the Seltz index. Other search engines and assistants keep their own.", {
-          date: report.checked_at,
-        })}
+        {outcome.indexChecked
+          ? t("Checked {{date}} in the Seltz index. Other search engines and assistants keep their own.", { date: report.checked_at })
+          : t("Checked {{date}}", { date: report.checked_at })}
       </PanelNote>
       {report.summary ? <PanelNote tone="strong">{report.summary}</PanelNote> : null}
-      {outcome.indexedPages === 0 ? (
+      {outcome.indexChecked && outcome.indexedPages === 0 ? (
         <PanelCallout>
           {t("None of the site's pages are in this index. An assistant that searches it can only repeat what other sites say about the business.")}
         </PanelCallout>
@@ -456,7 +453,7 @@ function VisibilityResult({ page, report, outcome, onApply, onRemove }: ResultPr
                       ? t("Google: no results")
                       : t("Google: not in the first {{n}}", { n: query.google.checked })}
                 </PanelNote>
-              ) : (
+              ) : !outcome.indexChecked ? null : (
                 <PanelNote as="span" tone={query.ownRank === null ? "danger" : "strong"} className="shrink-0 font-semibold">
                   {query.ownRank === null
                     ? t("Not in the first {{n}}", { n: query.checked })
@@ -470,7 +467,7 @@ function VisibilityResult({ page, report, outcome, onApply, onRemove }: ResultPr
                   [t("Google AI Overview"), aiText(query.aiOverview, t("not shown"))],
                   [t("ChatGPT"), aiText(query.chatGpt, t("no answer"))],
                   [t("Claude"), aiText(query.claude, t("no answer"))],
-                  [t("AI agents' index (Seltz)"), query.ownRank !== null ? t("position {{rank}}", { rank: query.ownRank }) : query.checked === 0 ? t("no results") : t("not in the first {{n}}", { n: query.checked })],
+                  [t("AI agents' index (Seltz)"), !outcome.indexChecked ? null : query.ownRank !== null ? t("position {{rank}}", { rank: query.ownRank }) : query.checked === 0 ? t("no results") : t("not in the first {{n}}", { n: query.checked })],
                 ].flatMap(([source, text]) => (text ? [
                   <li key={source} className="flex justify-between gap-3">
                     <span>{source}</span>
@@ -546,11 +543,11 @@ function VisibilityResult({ page, report, outcome, onApply, onRemove }: ResultPr
   );
 }
 
-export function VisibilityCheckPanel({ page, updatePage, updateSection, restoreDraftFields, onChecked }: VisibilityCheckPanelProps) {
+export function VisibilityCheckPanel({ page, updatePage, updateSection, run }: VisibilityCheckPanelProps) {
   const { t, i18n } = useTranslation("editor");
-  const [report, setReport] = useVisibilityReport(page.id);
-  const checkedAt = report?.checked_at ?? null;
-  useEffect(() => { onChecked?.(checkedAt); }, [onChecked, checkedAt]);
+  const { report, setReport, connector } = run;
+  // Send to Claude only where the editor serves the connector; until then, copy and paste only.
+  const connectorOn = run.connectorOn === true;
   const facts = useMemo(() => collectSiteFacts(page), [page]);
   const checks = useMemo(() => runOnPageChecks(facts), [facts]);
   const suggested = useMemo(() => suggestQueries(facts).map((query) => query.query).join("\n"), [facts]);
@@ -585,20 +582,6 @@ export function VisibilityCheckPanel({ page, updatePage, updateSection, restoreD
     setOwnQueries(text === suggested ? null : text);
     storeQueries(page.id, pinned ? text : null);
   };
-
-  // An answer that Claude handed in through the connector (now, or while the editor was closed).
-  const adoptAnswer = useCallback((answered: VisibilityReport) => {
-    setReport(answered);
-    toast.success(t("Claude's result has arrived."));
-  }, [setReport, t]);
-  const connector = useVisibilityConnector(page.id, adoptAnswer);
-  // Send to Claude only where the editor serves the connector; until then, copy and paste only.
-  const [connectorOn, setConnectorOn] = useState(false);
-  useEffect(() => {
-    let current = true;
-    void isConnectorAvailable().then((available) => { if (current) setConnectorOn(available); });
-    return () => { current = false; };
-  }, []);
 
   const promptFor = (delivery: "paste" | "connector", checkId?: string) => buildVisibilityPrompt({
     page,
@@ -656,7 +639,7 @@ export function VisibilityCheckPanel({ page, updatePage, updateSection, restoreD
   return (
     <div className="space-y-3">
       <PanelNote>
-        {t("Find out where the site shows up when people search or ask an AI assistant, and what to change. The editor checks the pages for free; Claude then runs a few paid searches with Seltz.")}
+        {t("Find out where the site shows up when people search or ask an AI assistant, and what to change. The editor checks the pages for free; Claude then runs a few paid searches.")}
       </PanelNote>
 
       <PanelEyebrow>{t("Checked by the editor")}</PanelEyebrow>
@@ -674,8 +657,6 @@ export function VisibilityCheckPanel({ page, updatePage, updateSection, restoreD
       </PanelNote>
 
       <SearchSetup page={page} facts={facts} connectorOn={connectorOn} onApply={applyChange} />
-
-      <ClaudeChanges page={page} restore={restoreDraftFields} />
 
       <PanelEyebrow>{t("Ask Claude")}</PanelEyebrow>
       <FieldRow
@@ -730,13 +711,10 @@ export function VisibilityCheckPanel({ page, updatePage, updateSection, restoreD
         </Select>
       </FieldRow>
       <PanelNote>
-        {t("{{searches}} searches and 1 page read: about {{cents}} cents of Seltz credit.", {
-          searches: cost.searches,
-          cents: Math.ceil(cost.usd * 100),
-        })}{" "}
-        {t("Google and ChatGPT for all {{n}} searches: about {{cents}} cents of DataForSEO credit in total.", {
+        {t("Google and ChatGPT for {{n}} searches and {{pages}} pages read: at most {{cents}} cents of DataForSEO and Seltz credit.", {
           n: queries.length,
-          cents: Math.ceil(cost.dataForSeoUsd * 100),
+          pages: cost.pageReads,
+          cents: Math.ceil(cost.usd * 100),
         })}
       </PanelNote>
       {connectorOn ? (
@@ -765,7 +743,7 @@ export function VisibilityCheckPanel({ page, updatePage, updateSection, restoreD
           </PanelCallout>
         ) : (
           <PanelCallout tone="info" lead={t("Now ask Claude to run it")}>
-            <p>{t("The check is ready, but Claude only starts when you ask. In a Claude chat with the Social Dance Central and Seltz connectors on, send:")}</p>
+            <p>{t("The check is ready, but Claude only starts when you ask. In a Claude chat with the Social Dance Central, DataForSEO and Seltz connectors on, send:")}</p>
             <p className="rounded-md border border-chrome-line bg-chrome-surface-2 px-2 py-1.5 font-medium">{askSentence}</p>
             <div className="flex flex-wrap gap-2">
               {/* The desktop app's documented deep link: it opens a new chat with the sentence typed in. */}
@@ -817,7 +795,7 @@ export function VisibilityCheckPanel({ page, updatePage, updateSection, restoreD
         {t("Copy the prompt for Claude")}
       </Button>
       <PanelNote>
-        {t("Paste the prompt into Claude with the Seltz connector on, then paste Claude's answer below.")}
+        {t("Paste the prompt into Claude with the DataForSEO and Seltz connectors on, then paste Claude's answer below.")}
       </PanelNote>
 
       <FieldRow label={t("Claude's answer")} htmlFor="visibility-answer" error={answerError}>

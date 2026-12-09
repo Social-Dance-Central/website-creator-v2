@@ -46,7 +46,7 @@ const EDITOR_SHARED_MODULES = [
   "announcement-kinds", "app-backend", "app-identity", "app-plugins", "base64url", "bueno-classes", "color-tokens", "css-color",
   "draft-fields", "html-escape", "image-variants", "localized", "page-adapter", "page-normalization", "page-visibility", "page-ydoc", "plain-text", "record", "reminder-plan",
   "save-full-page-payload", "search-setup", "section-enums", "session-reminders", "store-catalog", "sw-messages", "ticket-store", "uuid",
-  "visibility-report", "website-url",
+  "visibility-report", "visibility-steps", "website-url",
 ];
 // Public/exported zone: EXACTLY the shared modules the export ships
 // (EXPORT_MANIFEST.sharedRegistryFiles, server/worker/config/export-manifest.ts). A

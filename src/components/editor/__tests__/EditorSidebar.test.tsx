@@ -90,7 +90,7 @@ function renderSidebar(page: Page | null = makePage(), extraProps: Record<string
   const storeApi = makeStore();
   render(
     <EditorLanguageProvider defaultLanguage="en">
-      <EditorSidebar page={page} storeApi={storeApi} {...extraProps} />
+      <EditorSidebar page={page} storeApi={storeApi} onPublish={vi.fn()} isPublishing={false} {...extraProps} />
     </EditorLanguageProvider>,
   );
 }

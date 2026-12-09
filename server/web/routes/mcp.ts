@@ -30,9 +30,12 @@ import { createUserScopedClient } from "../services/supabase.js";
 const SERVER_INFO = { name: "social-dance-central-editor", version: "1.0.0" } as const;
 const INSTRUCTIONS =
   "Tools for the Social Dance Central website editor, acting as the signed-in person. "
+  + "When the person asks to improve or fix a website's SEO: call improve_website with its address and do its four steps "
+  + "without asking in between; the person reviews everything once, in the editor. It rewrites texts in the draft, so never call it for a question about how the website is doing or where it appears: "
+  + "that is the visibility check, which changes nothing. The tools below each do one part, for when only that part is asked for. "
   + "To check how visible one of their websites is in search engines and to AI assistants: call get_visibility_check "
   + "(with the site's address, or with nothing when one check is waiting), "
-  + "follow its instructions exactly using the Seltz search tools, then call submit_visibility_report. "
+  + "follow its instructions exactly, then call submit_visibility_report. "
   + "To fix a website's titles, descriptions, search setup, business details, alt text or page text: call get_draft, "
   + "then edit_draft with the changes the person asked for or agreed to. Edits go into the editor's draft (each can be undone there) "
   + "and are never published by these tools: the person reviews them and presses Publish. "

@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/editor/seo/draft-edits.ts",
-  "purpose": "The editor's side of Claude's draft edits: read page_draft_edits (newest 60), shape and group rows per edit_draft call, mark an edit undone or clear the list, and decide per edit whether Undo is safe (the field must still hold Claude's text, from listDraftFields of the live page).",
+  "purpose": "The editor's side of Claude's draft edits: read page_draft_edits (newest 60) and the time of the last publish, split the edits into those to review and those already online, mark an edit undone, and decide per edit whether Undo is safe (the field must still hold Claude's text, from listDraftFields of the live page).",
   "confidence": "verified",
-  "reviewed_hash": "b526dc531832",
+  "reviewed_hash": "151c75b100c1",
   "symbols": {
     "draftEditState": {
       "purpose": "undoable (field still equals Claude's after value, even if marked undone), undone, or changed-since (edited again or gone).",
@@ -16,12 +16,12 @@
       "purpose": "The page's logged edits, newest first (RLS: page editors).",
       "confidence": "verified"
     },
-    "fieldsByTarget": {
-      "purpose": "The live page's editable draft fields keyed by target.",
+    "fetchLastPublishedAt": {
+      "purpose": "created_at of the person's newest export_jobs row with status done; null when there is none (RLS shows only their own).",
       "confidence": "verified"
     },
-    "groupDraftEdits": {
-      "purpose": "Group edits by batch (one edit_draft call), newest batch first.",
+    "fieldsByTarget": {
+      "purpose": "The live page's editable draft fields keyed by target.",
       "confidence": "verified"
     },
     "markDraftEditUndone": {
@@ -31,6 +31,10 @@
     "shapeDraftEdit": {
       "purpose": "A page_draft_edits row as a DraftEdit; null for anything malformed.",
       "confidence": "verified"
+    },
+    "splitByPublish": {
+      "purpose": "One row per field changed since the last publish (the edit the field still holds, else the newest) as toReview; the rest as history.",
+      "confidence": "verified"
     }
   },
   "edges_extra": [],
@@ -39,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/seo/draft-edits.ts" language="ts" blast_radius="medium" current_hash="b526dc531832" review_status="verified">
+<file_context path="src/lib/editor/seo/draft-edits.ts" language="ts" blast_radius="medium" current_hash="151c75b100c1" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -50,10 +54,11 @@
 <!-- AUTO:BEGIN owns -->
 - [fn] shapeDraftEdit (exported) — A page_draft_edits row as a DraftEdit; null for anything malformed. [verified]
 - [fn] fetchDraftEdits (exported) — The page's logged edits, newest first (RLS: page editors). [verified]
-- [fn] groupDraftEdits (exported) — Group edits by batch (one edit_draft call), newest batch first. [verified]
 - [fn] markDraftEditUndone (exported) — Set undone_at/undone_by on one logged edit. [verified]
+- [fn] fetchLastPublishedAt (exported) — created_at of the person's newest export_jobs row with status done; null when there is none (RLS shows only their own). [verified]
 - [fn] fieldsByTarget (exported) — The live page's editable draft fields keyed by target. [verified]
 - [fn] draftEditState (exported) — undoable (field still equals Claude's after value, even if marked undone), undone, or changed-since (edited again or gone). [verified]
+- [fn] splitByPublish (exported) — One row per field changed since the last publish (the edit the field still holds, else the newest) as toReview; the rest as history. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -70,9 +75,11 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/editor/panels/seo/ClaudeChanges.tsx::ClaudeChanges (calls, medium)
+- <- src/components/editor/panels/seo/ClaudeChanges.tsx::ClaudeEditList (calls, medium)
+- <- src/components/editor/panels/seo/ImproveSeoPanel.tsx::ImproveSeoPanel (calls, medium)
 - <- src/hooks/editor/use-draft-edits.ts::useDraftEdits (calls, medium)
 - <- src/components/editor/panels/seo/ClaudeChanges.tsx (imports, medium)
+- <- src/components/editor/panels/seo/ImproveSeoPanel.tsx (imports, medium)
 - <- src/hooks/editor/use-draft-edits.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
@@ -95,7 +102,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-- src/components/editor/panels/seo/__tests__/VisibilityCheckPanel.test.tsx
+- src/components/editor/panels/seo/__tests__/ImproveSeoPanel.test.tsx
 - src/lib/editor/seo/__tests__/draft-edits.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

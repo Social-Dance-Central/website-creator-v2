@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   draftEditState,
   fieldsByTarget,
-  groupDraftEdits,
   shapeDraftEdit,
+  splitByPublish,
   type DraftEdit,
 } from "@/lib/editor/seo/draft-edits";
 import type { Page } from "@/types";
@@ -34,12 +34,28 @@ describe("shapeDraftEdit", () => {
   });
 });
 
-describe("groupDraftEdits", () => {
-  it("groups by call, newest call first, keeping each call's order", () => {
-    const groups = groupDraftEdits([
-      edit({ id: "1", batchId: "new" }), edit({ id: "2", batchId: "new" }), edit({ id: "3", batchId: "old" }),
-    ]);
-    expect(groups.map((g) => [g.batchId, g.edits.map((e) => e.id)])).toEqual([["new", ["1", "2"]], ["old", ["3"]]]);
+describe("splitByPublish", () => {
+  const page = { id: "p", owner_id: "o", seo_description: "New", title: "Second headline", sections: [] } as unknown as Page;
+  const fields = fieldsByTarget(page);
+  const ids = (edits: DraftEdit[]) => edits.map((e) => e.id);
+
+  it("reviews only what was changed after the last publish", () => {
+    const edits = [edit({ id: "new", editedAt: "2026-12-09T12:00:00Z" }), edit({ id: "online", target: "page.title", editedAt: "2026-12-09T09:00:00Z" })];
+    const split = splitByPublish(edits, "2026-12-09T10:00:00+00:00", fields);
+    expect([ids(split.toReview), ids(split.history)]).toEqual([["new"], ["online"]]);
+  });
+
+  it("reviews everything on a website that was never published", () => {
+    expect(ids(splitByPublish([edit()], null, fields).toReview)).toEqual(["e1"]);
+  });
+
+  it("shows one row per field: the one the field still holds, so undoing it brings the earlier one back", () => {
+    const first = edit({ id: "first", target: "page.title", before: "Own headline", after: "First headline" });
+    const second = edit({ id: "second", target: "page.title", before: "First headline", after: "Second headline" });
+    expect(ids(splitByPublish([second, first], null, fields).toReview)).toEqual(["second"]);
+
+    const undone = fieldsByTarget({ ...page, title: "First headline" } as Page);
+    expect(ids(splitByPublish([{ ...second, undoneAt: "2026-12-09T11:00:00Z" }, first], null, undone).toReview)).toEqual(["first"]);
   });
 });
 

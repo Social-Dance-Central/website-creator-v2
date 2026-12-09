@@ -65,6 +65,9 @@
 - <- src/components/editor/panels/sections/SectionGroupList.tsx::GroupHeader (calls, medium)
 - <- src/components/editor/panels/sections/Segmented.tsx::Segmented (calls, medium)
 - <- src/components/editor/panels/sections/type-layout-group.tsx::buildTypeLayoutGroup (calls, medium)
+- <- src/components/editor/panels/seo/ClaudeChanges.tsx::ChangeLine (calls, medium)
+- <- src/components/editor/panels/seo/ImproveSeoPanel.tsx::AskClaude (calls, medium)
+- <- src/components/editor/panels/seo/ImproveSeoPanel.tsx::HowPeopleFindYou (calls, medium)
 - <- src/components/editor/panels/seo/SEOScore.tsx::SEOScore (calls, medium)
 - <- src/components/editor/panels/seo/VisibilityCheckPanel.tsx::SearchSetup (calls, medium)
 - <- src/components/editor/panels/seo/VisibilityCheckPanel.tsx::VisibilityCheckPanel (calls, medium)
@@ -79,10 +82,7 @@
 - <- src/components/editor/shared/DatePair.tsx::DateBox (calls, medium)
 - <- src/components/editor/shared/DatePair.tsx::DatePair (calls, medium)
 - <- src/components/editor/shared/EditorLanguageChip.tsx::EditorLanguageChip (calls, medium)
-- <- src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
-- <- src/components/editor/shared/InlineTitleInput.tsx::InlineTitleInput (calls, medium)
-- <- src/components/editor/shared/ObjectRow.tsx (calls, medium)
-- …and 202 more — query the graph parts for the full list
+- …and 207 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

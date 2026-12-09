@@ -4,16 +4,12 @@
 ```json
 {
   "path": "src/lib/editor/seo/visibility-queries.ts",
-  "purpose": "Choose the paid searches of the visibility check: the default list comes from the shared defaultSearches (server/shared/search-setup.ts: the business by name, then the focus keyword and other phrases with the town), the owner's edited lines are parsed and capped at 8, and the Seltz cost is estimated.",
+  "purpose": "Choose the paid searches of the visibility check: the default list comes from the shared defaultSearches (server/shared/search-setup.ts: the business by name, then the focus keyword and other phrases with the town), the owner's edited lines are parsed and capped at 8, and the cost is estimated. Countries and their default are re-exported from the shared visibility-steps.",
   "confidence": "verified",
-  "reviewed_hash": "14d712e51cea",
+  "reviewed_hash": "925cee642da8",
   "symbols": {
-    "defaultCountry": {
-      "purpose": "Country code a site's searches default to: the region of a regional language when offered (pt-BR → BR), else the language's usual country (es/ca → ES, en → GB, no/nb/nn → NO, …); ES otherwise.",
-      "confidence": "verified"
-    },
     "estimateCost": {
-      "purpose": "Seltz credit (one search per line + index search + page read) and DataForSEO credit (Google 20 results + ChatGPT per line).",
+      "purpose": "Pages read (PAGES_READ) and the total USD: Google 20 results + ChatGPT per search (DataForSEO) plus the pages read (Seltz).",
       "confidence": "verified"
     },
     "overlongQueryLines": {
@@ -31,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/seo/visibility-queries.ts" language="ts" blast_radius="medium" current_hash="14d712e51cea" review_status="verified">
+<file_context path="src/lib/editor/seo/visibility-queries.ts" language="ts" blast_radius="medium" current_hash="925cee642da8" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -40,11 +36,10 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] defaultCountry (exported) — Country code a site's searches default to: the region of a regional language when offered (pt-BR → BR), else the language's usual country (es/ca → ES, en → GB, no/nb/nn → NO, …); ES otherwise. [verified]
 - [fn] suggestQueries (exported) — The default list: the business by name, then the focus keyword and the keywords (`defaultSearches`). [docstring]
 - [fn] overlongQueryLines (exported) — 1-based numbers of search lines longer than MAX_QUERY_LENGTH, which the panel reports and refuses to send. [verified]
 - [fn] parseQueryLines (exported) — One search per line; blank lines and repeats are dropped and the list is capped. [docstring]
-- [fn] estimateCost (exported) — Seltz credit (one search per line + index search + page read) and DataForSEO credit (Google 20 results + ChatGPT per line). [verified]
+- [fn] estimateCost (exported) — Pages read (PAGES_READ) and the total USD: Google 20 results + ChatGPT per search (DataForSEO) plus the pages read (Seltz). [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -55,6 +50,7 @@
 - -> server/shared/search-setup.ts::uniqueQueries (calls, medium)
 - -> server/shared/search-setup.ts (imports, medium)
 - -> server/shared/visibility-report.ts (imports, medium)
+- -> server/shared/visibility-steps.ts (imports, medium)
 - -> src/lib/editor/seo/site-facts.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -63,7 +59,6 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/seo/VisibilityCheckPanel.tsx::VisibilityCheckPanel (calls, medium)
-- <- src/lib/editor/seo/visibility-prompt.ts::buildVisibilityPrompt (calls, medium)
 - <- src/components/editor/panels/seo/VisibilityCheckPanel.tsx (imports, medium)
 - <- src/lib/editor/seo/visibility-prompt.ts (imports, medium)
 - <- src/lib/editor/seo/visibility-report.ts (imports, medium)

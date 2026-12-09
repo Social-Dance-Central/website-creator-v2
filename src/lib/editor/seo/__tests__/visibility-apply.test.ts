@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { PAGE_TARGETS, isApplied, resolveChange } from "../visibility-apply";
+import { buildImproveBrief } from "../../../../../server/web/mcp/improve";
 import { makeSitePage } from "./fixtures";
 
 const page = makeSitePage();
@@ -100,5 +101,17 @@ describe("isApplied", () => {
   it("is never true for a manual step or a refused change", () => {
     expect(isApplied(resolveChange(page, { target: "manual", title: "x", reason: "" }))).toBe(false);
     expect(isApplied(resolveChange(page, { target: "page.nope", value: "x", reason: "" }))).toBe(false);
+  });
+});
+
+describe("the fallback targets in the connector's brief", () => {
+  it("are exactly the ones the editor can apply, so no edit is lost", () => {
+    const brief = buildImproveBrief({
+      checkId: "c", today: "2026-12-09",
+      facts: { pageId: "p", site: "https://www.estudioritmo.example", name: "Estudio Ritmo", language: "es", locality: "Valencia", businessType: "" } as Parameters<typeof buildImproveBrief>[0]["facts"],
+    });
+    const line = brief.slice(brief.indexOf("Only these targets work there"), brief.indexOf("Any other edit goes in"));
+    const named = [...line.matchAll(/`page\.([a-z_]+)`/g)].map((match) => match[1]).sort();
+    expect(named).toEqual(Object.keys(PAGE_TARGETS).sort());
   });
 });

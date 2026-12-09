@@ -1,7 +1,7 @@
 /**
  * @file visibility-report.ts
  * @description The paid half of the Search & AI visibility check, as data. The assistant
- * (Claude with the Seltz search tools) only transcribes what the searches returned, in the
+ * (Claude, with DataForSEO and Seltz) only transcribes what the searches returned, in the
  * `sdc-visibility/1` JSON shape below: result URLs in rank order, which of them are about the
  * business, what it could read on the home page, which crawlers robots.txt blocks, and its
  * proposed changes. Everything derived from that is computed here with fixed rules, so the
@@ -126,6 +126,8 @@ export interface ScorePart {
 export interface VisibilityOutcome {
   /** False when the answer was made for a different site than this page's. */
   siteMatches: boolean;
+  /** True only for answers from before 2026-12-09, when the check also searched Seltz's own index. */
+  indexChecked: boolean;
   /** Pages of the site the index holds. */
   indexedPages: number;
   queries: QueryOutcome[];
@@ -141,8 +143,9 @@ const TOP_RANK = 3;
 const FIRST_PAGE = 10;
 const COMPETITORS_SHOWN = 5;
 /**
- * Half the score is what AI agents find (Seltz: index, name, keywords, readable page), half is
- * Google's ranking and whether AI answers (Google's AI Overview, ChatGPT, Claude) cite the site.
+ * Until 2026-12-09 the check also searched Seltz's index (index, name, keywords); the rest
+ * is the readable page, Google's ranking and whether AI answers (Google's AI Overview, ChatGPT,
+ * Claude) cite the site.
  * A part the answer carries no data for is left out, and the score is scaled to what was graded.
  */
 const MAX_POINTS = { index: 10, brand: 10, keywords: 20, reading: 10, google: 25, ai: 25 } as const;
@@ -180,6 +183,11 @@ function usableGoogle(google: VisibilityReport["queries"][number]["google"]): Vi
   return google.results.every((url) => /^google\.[a-z.]+$/.test(hostOf(url))) ? undefined : google;
 }
 
+/** A search's kind as noted when it was measured, else worked out from the business name. */
+function kindOf(entry: VisibilityReport["queries"][number], name: string): QueryKind {
+  return entry.kind ?? queryKind(entry.query, name);
+}
+
 function queryOutcome(entry: VisibilityReport["queries"][number], own: OwnSite, name: string): QueryOutcome {
   const ownIndex = entry.results.findIndex((url) => isOwn(url, own));
   const google = usableGoogle(entry.google);
@@ -193,7 +201,7 @@ function queryOutcome(entry: VisibilityReport["queries"][number], own: OwnSite, 
     });
   return {
     query: entry.query,
-    kind: queryKind(entry.query, name),
+    kind: kindOf(entry, name),
     checked: entry.results.length,
     ownRank: ownIndex >= 0 ? ownIndex + 1 : null,
     ownUrl: ownIndex >= 0 ? (entry.results[ownIndex] ?? null) : null,
@@ -220,7 +228,7 @@ function competitorsOf(report: VisibilityReport, own: OwnSite, name: string): Co
   const byHost = new Map<string, Competitor>();
   // The first page of every keyword search, in Seltz and in Google: who people see instead.
   const pages = report.queries
-    .filter((entry) => queryKind(entry.query, name) === "keyword")
+    .filter((entry) => kindOf(entry, name) === "keyword")
     .flatMap((entry) => [entry.results, usableGoogle(entry.google)?.results ?? []]);
   for (const results of pages) {
     results.slice(0, FIRST_PAGE).forEach((url, index) => {
@@ -270,8 +278,33 @@ function aiPart(queries: QueryOutcome[]): ScorePart {
   return { points: Math.round((citing / answered.length) * MAX_POINTS.ai), max: MAX_POINTS.ai };
 }
 
-/** Everything the panel shows, derived from the transcribed answer with fixed rules. */
+/** In how many of the searches that were asked a source shows the site; null when it was not asked. */
+export interface FoundCount {
+  found: number;
+  asked: number;
+}
+
 /**
+ * The result in one breath: for how many of the searches a new customer types (never the ones
+ * with the business name) the site is on Google's first page, and is a source of ChatGPT's and
+ * Claude's answers.
+ */
+export function foundByNewCustomers(outcome: VisibilityOutcome): { google: FoundCount | null; chatGpt: FoundCount | null; claude: FoundCount | null } {
+  const searches = outcome.queries.filter((query) => query.kind === "keyword");
+  const count = (hits: (boolean | null)[]): FoundCount | null => {
+    const asked = hits.filter((hit) => hit !== null);
+    return asked.length > 0 ? { found: asked.filter(Boolean).length, asked: asked.length } : null;
+  };
+  const cites = (answer: AiCitation | null) => (answer?.answered ? answer.citesUs : null);
+  return {
+    google: count(searches.map(({ google }) => (google ? google.ownRank !== null && google.ownRank <= FIRST_PAGE : null))),
+    chatGpt: count(searches.map((query) => cites(query.chatGpt))),
+    claude: count(searches.map((query) => cites(query.claude))),
+  };
+}
+
+/**
+ * Everything the panel shows, derived from the transcribed answer with fixed rules.
  * @param site the page's own site: `baseUrl` (its address, path included), `domain` (its host
  * without "www.") and `name`
  */
@@ -282,13 +315,17 @@ export function evaluateReport(report: VisibilityReport, site: { baseUrl: string
   const queries = report.queries.map((entry) => queryOutcome(entry, own, name));
   const brandQueries = queries.filter((query) => query.kind === "brand");
   const keywordQueries = queries.filter((query) => query.kind === "keyword");
+  const indexChecked = report.agent_index_checked !== false;
   const indexedPages = new Set(report.index.results.filter((url) => isOwn(url, own))).size;
 
   const parts = {
-    index: { points: indexedPages >= 3 ? MAX_POINTS.index : indexedPages >= 1 ? MAX_POINTS.index / 2 : 0, max: MAX_POINTS.index },
+    index: {
+      points: indexedPages >= 3 ? MAX_POINTS.index : indexedPages >= 1 ? MAX_POINTS.index / 2 : 0,
+      max: indexChecked ? MAX_POINTS.index : 0,
+    },
     brand: {
       points: Math.round(Math.max(0, ...brandQueries.map(rankFraction)) * MAX_POINTS.brand),
-      max: brandQueries.length > 0 ? MAX_POINTS.brand : 0,
+      max: indexChecked && brandQueries.length > 0 ? MAX_POINTS.brand : 0,
     },
     keywords: {
       points:
@@ -298,7 +335,7 @@ export function evaluateReport(report: VisibilityReport, site: { baseUrl: string
                 MAX_POINTS.keywords,
             )
           : 0,
-      max: keywordQueries.length > 0 ? MAX_POINTS.keywords : 0,
+      max: indexChecked && keywordQueries.length > 0 ? MAX_POINTS.keywords : 0,
     },
     reading: readingPart(report.agent_view),
     google: googlePart(queries),
@@ -306,7 +343,7 @@ export function evaluateReport(report: VisibilityReport, site: { baseUrl: string
   };
   const graded = Object.values(parts);
   const max = graded.reduce((sum, part) => sum + part.max, 0);
-  const points = graded.reduce((sum, part) => sum + part.points, 0);
+  const points = graded.reduce((sum, part) => sum + (part.max > 0 ? part.points : 0), 0);
 
   const answerBots = new Set(ANSWER_BOTS.map((bot) => bot.toLowerCase()));
   const blocked = [...new Set(report.crawlers?.checked ? report.crawlers.blocked : [])];
@@ -314,6 +351,7 @@ export function evaluateReport(report: VisibilityReport, site: { baseUrl: string
   return {
     // The same site: same host and same path, so a report for another site under this host never matches.
     siteMatches: ownSite !== "" && siteKeyOf(report.site) === ownSite,
+    indexChecked,
     indexedPages,
     queries,
     competitors: competitorsOf(report, own, name),

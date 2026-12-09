@@ -60,7 +60,7 @@ export interface EditorActions {
   changeSectionType: (sectionId: string, newType: SectionType) => void;
   updateSectionContent: (sectionId: string, contentUpdates: Record<string, unknown>) => void;
   /**
-   * Write old values back into fields Claude changed (the "Changed by Claude" list's Undo), through
+   * Write old values back into fields Claude changed (the "Review the changes" list's Undo), through
    * the same allow-list as the connector (`@shared/draft-fields`). An empty value removes the
    * field again. One undoable step; returns, per edit, whether it was written.
    */

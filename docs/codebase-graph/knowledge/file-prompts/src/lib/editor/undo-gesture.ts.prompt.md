@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/undo-gesture.ts" language="ts" blast_radius="medium" current_hash="b5463f3499ba" review_status="verified">
+<file_context path="src/lib/editor/undo-gesture.ts" language="ts" blast_radius="high" current_hash="b5463f3499ba" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -47,10 +47,12 @@ The control side of undo grouping. A native colour picker reports a change per p
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/editor/panels/seo/ImproveSeoPanel.tsx::ImproveSeoPanel (calls, medium)
 - <- src/components/editor/shared/ColorField.tsx::ColorField (calls, medium)
 - <- src/components/editor/shared/ColorPickerPopover.tsx::ColorPickerPopover (calls, medium)
 - <- src/hooks/editor/use-undo-gesture.ts::useInputUndoGesture (calls, medium)
 - <- src/store/editor-store.yjs.ts::createYjsEditorStore (calls, medium)
+- <- src/components/editor/panels/seo/ImproveSeoPanel.tsx (imports, medium)
 - <- src/hooks/editor/use-undo-gesture.ts (imports, medium)
 - <- src/store/editor-store.yjs.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
@@ -80,6 +82,7 @@ The control side of undo grouping. A native colour picker reports a change per p
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/editor/panels/seo/__tests__/ImproveSeoPanel.test.tsx
 - src/store/__tests__/editor-store.yjs.collab.test.ts
 - src/store/__tests__/editor-store.yjs.test.ts
 <!-- AUTO:END test-files -->

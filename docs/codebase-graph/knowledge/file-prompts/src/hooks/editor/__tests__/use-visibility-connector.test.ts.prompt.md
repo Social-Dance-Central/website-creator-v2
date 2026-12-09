@@ -17,6 +17,7 @@
 
 <covers>
 <!-- AUTO:BEGIN covers -->
+- server/shared/visibility-steps.ts
 - src/hooks/editor/use-visibility-connector.ts
 - src/lib/editor/seo/visibility-connector.ts
 <!-- AUTO:END covers -->

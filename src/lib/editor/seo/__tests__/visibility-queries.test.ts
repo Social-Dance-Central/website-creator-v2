@@ -90,8 +90,10 @@ describe("overlongQueryLines", () => {
 });
 
 describe("estimateCost", () => {
-  it("adds the index search and one page read to the chosen searches", () => {
-    // Seltz: 5 searches and a page read. DataForSEO: Google (20 results) and ChatGPT for each of the 4.
-    expect(estimateCost(4)).toEqual({ searches: 5, pageReads: 1, usd: 5 * 0.005 + 0.01, dataForSeoUsd: 4 * (0.004 + 0.004) });
+  it("adds up Google and ChatGPT for each search and the pages read", () => {
+    // DataForSEO: Google (20 results) and ChatGPT for each of the 4. Seltz: three pages read, no search.
+    const cost = estimateCost(4);
+    expect(cost.pageReads).toBe(3);
+    expect(cost.usd).toBeCloseTo(4 * (0.004 + 0.004) + 3 * 0.01);
   });
 });

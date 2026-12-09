@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/shared/visibility-report.ts",
-  "purpose": "Define the sdc-visibility/1 answer of a Search & AI visibility check once (zod schema, types, hostOf) for both the editor's reader and the Claude connector's submit tool. Each search may also carry `google` (organic URLs + AI Overview citations), `chat_gpt` and `claude` (answered + cited URLs), and the answer `google_location`; all optional so older answers still read.",
+  "purpose": "Define the sdc-visibility/1 answer of a Search & AI visibility check once (zod schema, types, hostOf) for both the editor's reader and the Claude connector's submit tool. Each search may also carry `google` (organic URLs + AI Overview citations), `chat_gpt` and `claude` (answered + cited URLs), and the answer `google_location`; all optional so older answers still read. A search may name its `kind` (brand or keyword) as chosen when measured. A search may name its `kind` (brand or keyword) as chosen when measured. `agent_index_checked: false` says Seltz's index was not searched (always since 2026-12-09), so its empty lists mean nothing was asked.",
   "confidence": "verified",
-  "reviewed_hash": "604381501069",
+  "reviewed_hash": "c23dfcf4b6de",
   "symbols": {
     "MAX_QUERY_LENGTH": {
       "purpose": "Longest search an answer may carry (300); the schema enforces it and the panel blocks longer lines before sending.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/visibility-report.ts" language="ts" blast_radius="high" current_hash="604381501069" review_status="verified">
+<file_context path="server/shared/visibility-report.ts" language="ts" blast_radius="high" current_hash="c23dfcf4b6de" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -46,11 +46,13 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- server/web/mcp/improve.ts::buildImproveBrief (calls, medium)
 - <- server/web/mcp/tools.ts::checkOfSite (calls, medium)
 - <- server/web/mcp/tools.ts::findPageBySite (calls, medium)
 - <- server/web/mcp/tools.ts::hostOfAddress (calls, medium)
 - <- server/web/mcp/tools.ts::registerConnectorTools (calls, medium)
 - <- server/web/mcp/tools.ts::waitingCheck (calls, medium)
+- <- src/components/editor/panels/seo/ImproveSeoPanel.tsx::ImproveSeoPanel (calls, medium)
 - <- src/components/editor/panels/seo/VisibilityCheckPanel.tsx::SearchSetup (calls, medium)
 - <- src/components/editor/panels/seo/VisibilityCheckPanel.tsx::VisibilityCheckPanel (calls, medium)
 - <- src/lib/editor/seo/site-facts.ts::collectSiteFacts (calls, medium)
@@ -59,6 +61,7 @@
 - <- src/lib/editor/seo/visibility-report.ts::isOwn (calls, medium)
 - <- src/lib/editor/seo/visibility-report.ts::queryOutcome (calls, medium)
 - <- src/lib/editor/seo/visibility-report.ts::usableGoogle (calls, medium)
+- <- server/web/mcp/improve.ts (imports, medium)
 - <- server/web/mcp/tools.ts (imports, medium)
 - <- src/lib/editor/seo/text-utils.ts (imports, medium)
 - <- src/lib/editor/seo/visibility-queries.ts (imports, medium)
@@ -84,7 +87,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-No direct test imports detected; transitive coverage is not measured here.
+- server/web/routes/__tests__/mcp.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

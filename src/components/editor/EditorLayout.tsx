@@ -287,6 +287,8 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, isSw
     storeApi,
     focusSectionId,
     onFocusHandled: handleFocusHandled,
+    onPublish: () => { void handlePublish(); },
+    isPublishing,
   };
 
   return (

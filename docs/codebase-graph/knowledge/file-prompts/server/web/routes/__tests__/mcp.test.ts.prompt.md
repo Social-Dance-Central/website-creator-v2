@@ -4,7 +4,7 @@
 ```json
 {
   "path": "server/web/routes/__tests__/mcp.test.ts",
-  "purpose": "Cover the connector over real HTTP with the official MCP client: 401 challenge, discovery document, token refusals, the three tools and their refusals (check found by address, slug, id or unnamed; a check handed and answered only by the person who prepared it), and connectorConfig's switches.",
+  "purpose": "Cover the connector over real HTTP with the official MCP client: 401 challenge, discovery document, token refusals, the eight tools and their refusals, improve_website's run (check found by address, slug, id or unnamed; a check handed and answered only by the person who prepared it), and connectorConfig's switches.",
   "confidence": "verified",
   "symbols": {},
   "edges_extra": [],
@@ -18,8 +18,10 @@
 <covers>
 <!-- AUTO:BEGIN covers -->
 - server/shared/logger.ts
+- server/shared/visibility-report.ts
 - server/test/supabase-mock.ts
 - server/web/mcp/config.ts
+- server/web/mcp/improve.ts
 - server/web/middleware/auth.ts
 - server/web/middleware/rate-limit.ts
 - server/web/routes/mcp.ts

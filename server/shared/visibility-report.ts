@@ -6,7 +6,7 @@
  * disagree about what a valid answer is. The assistant only transcribes what its searches returned
  * (result URLs in rank order, which of them are about the business, what it could read on the home
  * page, which crawlers robots.txt blocks) and proposes changes; ranks and the score are computed by
- * the editor from this data. Per search, `results` are Seltz's (the index AI agents search); the
+ * the editor from this data. Per search, `results` are Seltz's index (searched until 2026-12-09); the
  * optional `google`, `chat_gpt` and `claude` parts add Google's ranking and Google's AI Overview
  * (DataForSEO), ChatGPT's answer (DataForSEO) and Claude's own web search. They are optional, so
  * an answer without them (an older one, or one where those tools were not available) still reads. Depends on zod only: browser-safe, allow-listed for the editor in
@@ -36,6 +36,11 @@ export const visibilityReportSchema = z.object({
   checked_at: z.string().min(1).max(40),
   /** The place Google was searched from, as DataForSEO names it (e.g. "Madrid,Community of Madrid,Spain"). */
   google_location: z.string().max(200).optional(),
+  /**
+   * False since the check stopped searching Seltz's index (2026-12-09): `index` and each search's
+   * `results` are empty because nothing was asked, not because nothing was found. Absent on older answers.
+   */
+  agent_index_checked: z.boolean().optional(),
   /** A search limited to the site's own domain: what the index holds of it. */
   index: z.object({
     results: urlList,
@@ -45,6 +50,12 @@ export const visibilityReportSchema = z.object({
     .array(
       z.object({
         query: z.string().min(1).max(MAX_QUERY_LENGTH),
+        /**
+         * Whether it names the business ("brand") or is what a stranger types ("keyword"), as chosen
+         * when it was measured. Without it the editor works it out from the business name, which
+         * goes wrong on a site named only by its headline once that headline is rewritten.
+         */
+        kind: z.enum(["brand", "keyword"]).optional(),
         /** Result URLs in rank order: position 1 first. */
         results: urlList,
         /** 1-based ranks of results on OTHER sites that are about this business. */

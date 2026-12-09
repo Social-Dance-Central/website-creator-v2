@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/panels/seo/VisibilityCheckPanel.tsx",
-  "purpose": "Render Analytics → Search & AI visibility: the editor's findings, the search list and its cost, Send to Claude (connector) or copy/paste, the computed result, and applicable proposed changes. Loaded as its own chunk by SEOPanel. Before Ask Claude, a Search setup block shows the site name, focus keyword and other phrases, the setupFindings nudges, the sentence for Claude's free review (connector only) and Claude's proposal with the same Apply rows. When the owner's own search list differs from the suggested one, a callout says it no longer follows the search setup and offers to go back to it. After the Search setup block it renders ClaudeChanges (the \"Changed by Claude\" list with Undo, via the restoreDraftFields prop).",
+  "purpose": "The step-by-step half of Analytics → Search & AI visibility, under More options of ImproveSeoPanel (alone where the connector is off): the editor's findings, the search list and its cost, Send to Claude (connector) or copy/paste, the computed result, and applicable proposed changes. The stored answer and the run in progress come in as the `run` prop (useVisibilityRun). Before Ask Claude, a Search setup block shows the site name, focus keyword and other phrases, the setupFindings nudges, the sentence for Claude's free review (connector only) and Claude's proposal with the same Apply rows. When the owner's own search list differs from the suggested one, a callout says it no longer follows the search setup and offers to go back to it.",
   "confidence": "verified",
-  "reviewed_hash": "51a53bc299e6",
+  "reviewed_hash": "32a0d453c349",
   "symbols": {
     "ChangeRow": {
       "purpose": "One proposed change: current text struck through, proposed text, reason, and Apply / Applied / by-hand state.",
@@ -37,11 +37,11 @@
       "confidence": "verified"
     },
     "VisibilityCheckPanel": {
-      "purpose": "The group body: owns the stored answer (useVisibilityReport), the edited search list and the pasted answer, sends the check through useVisibilityConnector and adopts its answer, reports the answer's date to the tab through onChecked for the group's summary; applying a change calls updatePage or updateSection. Offers Send to Claude (and the connector address note) only once isConnectorAvailable says the editor serves the connector; otherwise copy and paste only. Each Send generates a check id written into the prompt and stored with the check; a search line over MAX_QUERY_LENGTH shows an error and disables Copy and Send. While waiting it shows either 'Now ask Claude to run it' (the sentence, an 'Open in the Claude app' deep link claude://claude.ai/new?q=… with a claude.ai browser fallback link, both copying the sentence, Copy the sentence, and after ASK_HINT_MS a connector hint) or 'Claude is running the check' once the check was picked up. A 'Country for the searches' select (default from the site language, kept per page) feeds the prompt; the cost note adds DataForSEO's estimate; results name the answer's google_location and show per search Google's position (or 'no results') and AI Overview / ChatGPT / Claude citations next to Seltz, with the score's Google and AI parts.",
+      "purpose": "The group body: owns the edited search list and the pasted answer, and sends the check through run.connector; applying a change calls updatePage or updateSection. Offers Send to Claude (and the connector address note) only once run.connectorOn is true; otherwise copy and paste only. Each Send generates a check id written into the prompt and stored with the check; a search line over MAX_QUERY_LENGTH shows an error and disables Copy and Send. While waiting it shows either 'Now ask Claude to run it' (the sentence, an 'Open in the Claude app' deep link claude://claude.ai/new?q=… with a claude.ai browser fallback link, both copying the sentence, Copy the sentence, and after ASK_HINT_MS a connector hint) or 'Claude is running the check' once the check was picked up. A 'Country for the searches' select (default from the site language, kept per page) feeds the prompt; the cost note gives one total for DataForSEO and Seltz; results name the answer's google_location and show per search Google's position (or 'no results') and AI Overview / ChatGPT / Claude citations, with Seltz's index only for older answers, with the score's Google and AI parts.",
       "confidence": "verified"
     },
     "VisibilityResult": {
-      "purpose": "The result block: score with parts, notices (no page in the index, home page could not be loaded, blocked crawlers), per-search rank, competing hosts, missing facts and the change list.",
+      "purpose": "The result block: score with parts, notices (no page in the index, home page could not be loaded, blocked crawlers), per-search rank, competing hosts, missing facts and the change list. When Seltz's index was not searched (indexChecked false) its notices and ranks are left out.",
       "confidence": "verified"
     }
   },
@@ -51,7 +51,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/seo/VisibilityCheckPanel.tsx" language="tsx" blast_radius="medium" current_hash="51a53bc299e6" review_status="verified">
+<file_context path="src/components/editor/panels/seo/VisibilityCheckPanel.tsx" language="tsx" blast_radius="medium" current_hash="32a0d453c349" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -68,15 +68,15 @@
 - [fn] ChangeRow — One proposed change: current text struck through, proposed text, reason, and Apply / Applied / by-hand state. [verified]
 - [fn] findingText — Translated wording of a setup finding. [verified]
 - [fn] SearchSetup — The Search setup block: current seo_title/focus keyword/phrases, findings callout, 'Review the search setup for <site>' (address, else slug, else id) with Open Claude for the review / Copy the review sentence (both start watching), and the stored proposal as ChangeRows with Remove. [verified]
-- [fn] VisibilityResult — The result block: score with parts, notices (no page in the index, home page could not be loaded, blocked crawlers), per-search rank, competing hosts, missing facts and the change list. [verified]
-- [fn] VisibilityCheckPanel (exported) — The group body: owns the stored answer (useVisibilityReport), the edited search list and the pasted answer, sends the check through useVisibilityConnector and adopts its answer, reports the answer's date to the tab through onChecked for the group's summary; applying a change calls updatePage or updateSection. Offers Send to Claude (and the connector address note) only once isConnectorAvailable says the editor serves the connector; otherwise copy and paste only. Each Send generates a check id written into the prompt and stored with the check; a search line over MAX_QUERY_LENGTH shows an error and disables Copy and Send. While waiting it shows either 'Now ask Claude to run it' (the sentence, an 'Open in the Claude app' deep link claude://claude.ai/new?q=… with a claude.ai browser fallback link, both copying the sentence, Copy the sentence, and after ASK_HINT_MS a connector hint) or 'Claude is running the check' once the check was picked up. A 'Country for the searches' select (default from the site language, kept per page) feeds the prompt; the cost note adds DataForSEO's estimate; results name the answer's google_location and show per search Google's position (or 'no results') and AI Overview / ChatGPT / Claude citations next to Seltz, with the score's Google and AI parts. [verified]
+- [fn] VisibilityResult — The result block: score with parts, notices (no page in the index, home page could not be loaded, blocked crawlers), per-search rank, competing hosts, missing facts and the change list. When Seltz's index was not searched (indexChecked false) its notices and ranks are left out. [verified]
+- [fn] VisibilityCheckPanel (exported) — The group body: owns the edited search list and the pasted answer, and sends the check through run.connector; applying a change calls updatePage or updateSection. Offers Send to Claude (and the connector address note) only once run.connectorOn is true; otherwise copy and paste only. Each Send generates a check id written into the prompt and stored with the check; a search line over MAX_QUERY_LENGTH shows an error and disables Copy and Send. While waiting it shows either 'Now ask Claude to run it' (the sentence, an 'Open in the Claude app' deep link claude://claude.ai/new?q=… with a claude.ai browser fallback link, both copying the sentence, Copy the sentence, and after ASK_HINT_MS a connector hint) or 'Claude is running the check' once the check was picked up. A 'Country for the searches' select (default from the site language, kept per page) feeds the prompt; the cost note gives one total for DataForSEO and Seltz; results name the answer's google_location and show per search Google's position (or 'no results') and AI Overview / ChatGPT / Claude citations, with Seltz's index only for older answers, with the score's Google and AI parts. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/visibility-report.ts::siteKeyOf (calls, medium)
-- -> src/components/editor/panels/seo/ClaudeChanges.tsx::ClaudeChanges (calls, medium)
+- -> server/shared/visibility-steps.ts::defaultCountry (calls, medium)
 - -> src/components/editor/panels/seo/SEOChecklist.tsx::SEOChecklist (calls, medium)
 - -> src/components/editor/panels/seo/SEOScore.tsx::SEOScore (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
@@ -95,8 +95,6 @@
 - -> src/hooks/editor/use-search-setup-proposal.ts (calls, medium)
 - -> src/hooks/editor/use-search-setup-proposal.ts::useSearchSetupProposal (calls, medium)
 - -> src/hooks/editor/use-visibility-connector.ts (calls, medium)
-- -> src/hooks/editor/use-visibility-connector.ts::useVisibilityConnector (calls, medium)
-- -> src/hooks/editor/use-visibility-report.ts::useVisibilityReport (calls, medium)
 - -> src/lib/editor/seo/on-page-checks.ts::runOnPageChecks (calls, medium)
 - -> src/lib/editor/seo/search-setup.ts::findingsOf (calls, medium)
 - -> src/lib/editor/seo/search-setup.ts::proposalChanges (calls, medium)
@@ -104,10 +102,8 @@
 - -> src/lib/editor/seo/visibility-apply.ts::isApplied (calls, medium)
 - -> src/lib/editor/seo/visibility-apply.ts::resolveChange (calls, medium)
 - -> src/lib/editor/seo/visibility-connector.ts::connectorUrl (calls, medium)
-- -> src/lib/editor/seo/visibility-connector.ts::isConnectorAvailable (calls, medium)
 - -> src/lib/editor/seo/visibility-prompt.ts::buildVisibilityPrompt (calls, medium)
 - -> src/lib/editor/seo/visibility-prompt.ts::canBuildPrompt (calls, medium)
-- -> src/lib/editor/seo/visibility-queries.ts::defaultCountry (calls, medium)
 - -> src/lib/editor/seo/visibility-queries.ts::estimateCost (calls, medium)
 - -> src/lib/editor/seo/visibility-queries.ts::overlongQueryLines (calls, medium)
 - -> src/lib/editor/seo/visibility-queries.ts::parseQueryLines (calls, medium)
@@ -115,13 +111,19 @@
 - -> src/lib/editor/seo/visibility-report.ts::evaluateReport (calls, medium)
 - -> src/lib/editor/seo/visibility-report.ts::parseVisibilityReport (calls, medium)
 - -> src/lib/editor/seo/visibility-storage.ts::loadStoredCountry (calls, medium)
-- …and 30 more — query the graph parts for the full list
+- -> src/lib/editor/seo/visibility-storage.ts::loadStoredQueries (calls, medium)
+- -> src/lib/editor/seo/visibility-storage.ts::storeCountry (calls, medium)
+- -> src/lib/editor/seo/visibility-storage.ts::storeQueries (calls, medium)
+- -> src/lib/utils.ts::cn (calls, medium)
+- …and 24 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/editor/panels/seo/ImproveSeoPanel.tsx::ImproveSeoPanel (calls, medium)
+- <- src/components/editor/panels/seo/ImproveSeoPanel.tsx (imports, medium)
 - <- src/components/editor/panels/SEOPanel.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

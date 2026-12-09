@@ -6,7 +6,7 @@
   "path": "src/components/editor/EditorLayout.tsx",
   "purpose": "Coordinate the editor shell: one responsive layout (resizable sidebar/preview on desktop, preview + docked bottom-sheet sidebar below lg), publishing, the collab sync-status + presence indicators, the discard-unsynced escape hatch, and the stale-draft banner.",
   "confidence": "verified",
-  "reviewed_hash": "09c9af0241ed",
+  "reviewed_hash": "09c89f65bd14",
   "symbols": {
     "EditorLayout": {
       "purpose": "Root editor layout component: wires storeApi subscriptions, the `.collab` slice mirror, useEditorPublish, useBeforeUnload, useKeyboardShortcuts, the sync-then-export publish flow, gap-insertion AddSectionDialog and fullscreen preview overlay. Renders ONE layout chosen by useMediaQuery (desktop fallback in jsdom): desktop = resizable sidebar + preview; below lg = preview on top and, when toggled from the toolbar's panel button (or by clicking a section in the preview), the sidebar in a MobileEditorSheet docked under it, with an iframe shield while dragging. Phones (<sm) get the compact LivePreview (no browser frame).",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/EditorLayout.tsx" language="tsx" blast_radius="medium" current_hash="09c9af0241ed" review_status="verified">
+<file_context path="src/components/editor/EditorLayout.tsx" language="tsx" blast_radius="medium" current_hash="09c89f65bd14" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
