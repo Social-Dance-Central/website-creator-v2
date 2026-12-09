@@ -6,7 +6,7 @@
   "path": "server/web/mcp/draft.ts",
   "purpose": "The connector side of Claude's draft edits (get_draft / edit_draft): reach the collaboration server with the person's own token (POST /api/draft-fields, /api/draft-edits), refuse search phrases holding the business name, log applied edits with old values (log_page_draft_edits), detect draft edits newer than the newest visible publish (for the visibility check warning), and write the field brief Claude reads. Never writes page rows itself.",
   "confidence": "verified",
-  "reviewed_hash": "174f58fd52f2",
+  "reviewed_hash": "d31dfae68e7b",
   "symbols": {
     "brandedPhrases": {
       "purpose": "Focus keyword / seo_keywords phrases in the edits that contain the business name (queryKind brand), which edit_draft refuses.",
@@ -51,7 +51,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/mcp/draft.ts" language="ts" blast_radius="medium" current_hash="174f58fd52f2" review_status="verified">
+<file_context path="server/web/mcp/draft.ts" language="ts" blast_radius="medium" current_hash="d31dfae68e7b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
