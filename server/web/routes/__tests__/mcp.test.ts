@@ -836,6 +836,41 @@ describe("editing the draft", () => {
     }));
   });
 
+  it("does not take credit for a co-editor's different value after a timeout", async () => {
+    answer = { status: 502, body: { ok: false } };
+    const changed = fields.map((field) => (field.target === "page.seo_description" ? { ...field, value: "Typed by a co-editor" } : field));
+    fieldAnswers = [{ ok: true, fields }, { ok: true, fields: changed }];
+    const { text, isError } = await call("edit_draft", {
+      page_id: PAGE_ID, summary: "x", edits: [{ target: "page.seo_description", value: "Nueva" }],
+    });
+    expect(isError).toBe(true);
+    expect(text).toContain(UNAVAILABLE);
+    expect(user.rpc).not.toHaveBeenCalledWith("log_page_draft_edits", expect.anything());
+  });
+
+  it("still refuses a phrase with the current name when the batch also renames the headline", async () => {
+    queue({
+      pages_v2: [{ data: { id: PAGE_ID, slug: "estudio-ritmo", default_locale: "es", title: "Estudio Ritmo", tagline: "", location_text: null }, error: null }],
+      page_settings: [{ data: { canonical_url: SITE }, error: null }],
+      sections: [{ data: [], error: null }],
+    });
+    const { text, isError } = await call("edit_draft", {
+      page_id: PAGE_ID,
+      summary: "x",
+      edits: [{ target: "page.title", value: "x".repeat(71) }, { target: "page.focus_keyword", value: "estudio ritmo salsa" }],
+    });
+    expect(isError).toBe(true);
+    expect(text).toContain('contain the business name ("Estudio Ritmo")');
+    expect(received).toEqual([]);
+  });
+
+  it("shows a [paragraphs] value one paragraph per line", async () => {
+    fieldAnswers = [{ ok: true, fields: [{ ...fields[2], value: "<p>Lunes: salsa</p><p>Martes: bachata</p>" }] }];
+    queue({ pages_v2: [{ data: pageRow, error: null }] });
+    const { text } = await call("get_draft", { page: PAGE_ID });
+    expect(text).toContain('current: "Lunes: salsa\\nMartes: bachata"');
+  });
+
   it("asks to split a batch larger than the collaboration server takes, before sending", async () => {
     const edits = Array.from({ length: 10 }, (_, i) => ({ target: `section:s${String(i)}.content.text`, value: "x".repeat(19_000) }));
     const { text, isError } = await call("edit_draft", { page_id: PAGE_ID, summary: "x", edits });

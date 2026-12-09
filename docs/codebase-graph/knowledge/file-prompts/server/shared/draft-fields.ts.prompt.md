@@ -92,6 +92,7 @@
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/collab/draft-edits.ts::makeDraftEditsHandler (calls, medium)
 - <- server/collab/draft-edits.ts::makeDraftFieldsHandler (calls, medium)
+- <- server/web/mcp/tools.ts::editDraft (calls, medium)
 - <- src/lib/editor/seo/draft-edits.ts::fieldsByTarget (calls, medium)
 - <- src/store/editor-store.yjs.ts::createYjsEditorStore (calls, medium)
 - <- server/collab/draft-edits.ts (imports, medium)

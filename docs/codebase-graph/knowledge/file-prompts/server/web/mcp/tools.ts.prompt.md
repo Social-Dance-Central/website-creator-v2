@@ -6,7 +6,7 @@
   "path": "server/web/mcp/tools.ts",
   "purpose": "Register the connector's tools (list_pages, get_visibility_check, submit_visibility_report, the free search setup review get_search_setup / submit_search_setup, and the draft tools get_draft / edit_draft that change a website's draft through the collaboration server), each acting through a user-scoped Supabase client (and, for the draft tools, the person's own token) so row-level security and the collab gate are the authorization; a check's prompt is handed only to the person who prepared it and warns when draft edits are newer than the newest publish.",
   "confidence": "verified",
-  "reviewed_hash": "d2a637d4750b",
+  "reviewed_hash": "215b8eaa5f0f",
   "symbols": {
     "asAddress": {
       "purpose": "Turn what a person typed into a full URL (prepend https:// when there is no scheme).",
@@ -87,7 +87,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/mcp/tools.ts" language="ts" blast_radius="medium" current_hash="d2a637d4750b" review_status="verified">
+<file_context path="server/web/mcp/tools.ts" language="ts" blast_radius="medium" current_hash="215b8eaa5f0f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -122,6 +122,7 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/draft-fields.ts::checkDraftValue (calls, medium)
 - -> server/shared/logger.ts::getLogger (calls, medium)
 - -> server/shared/plain-text.ts::toPlainText (calls, medium)
 - -> server/shared/site-base-url.ts::normalizeSiteBaseUrl (calls, medium)

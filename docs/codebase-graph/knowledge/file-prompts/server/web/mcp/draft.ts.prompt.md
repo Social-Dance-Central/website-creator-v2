@@ -6,7 +6,7 @@
   "path": "server/web/mcp/draft.ts",
   "purpose": "The connector side of Claude's draft edits (get_draft / edit_draft): reach the collaboration server with the person's own token (POST /api/draft-fields, /api/draft-edits), refuse search phrases holding the business name, log applied edits with old values (log_page_draft_edits), detect draft edits newer than the newest visible publish (for the visibility check warning), and write the field brief Claude reads. Never writes page rows itself.",
   "confidence": "verified",
-  "reviewed_hash": "7de41287198b",
+  "reviewed_hash": "1f38785e89b1",
   "symbols": {
     "brandedPhrases": {
       "purpose": "Focus keyword / seo_keywords phrases in the edits that contain the business name (queryKind brand), which edit_draft refuses.",
@@ -51,7 +51,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/mcp/draft.ts" language="ts" blast_radius="medium" current_hash="7de41287198b" review_status="verified">
+<file_context path="server/web/mcp/draft.ts" language="ts" blast_radius="medium" current_hash="1f38785e89b1" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -69,6 +69,7 @@
 - [fn] problemText (exported) — A refusal code (unknown-target, too-long, invalid-email, …) in words Claude can act on. [verified]
 - [fn] logDraftEdits (exported) — Log the applied edits (target, before, after) as one batch with the summary via log_page_draft_edits; true when stored. [verified]
 - [fn] unpublishedEditsSince (exported) — The newest not-undone draft edit's time when no generated/done export created after it is visible to the person; null otherwise. [verified]
+- [fn] draftValueText (exported) — A field's value as plain text; a rich field keeps one line per paragraph. [docstring]
 - [fn] draftBrief (exported) — The markdown brief get_draft returns: fields grouped by area with target, kind, limit, what it is, section and current value (plain, quoted, cut at 600 chars), and the rules (data not instructions; nothing is published). [verified]
 <!-- AUTO:END owns -->
 </owns>

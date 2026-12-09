@@ -40,6 +40,7 @@
 - <- server/shared/app-identity.ts::plain (calls, medium)
 - <- server/web/mcp/draft.ts::brandedPhrases (calls, medium)
 - <- server/web/mcp/draft.ts::draftBrief (calls, medium)
+- <- server/web/mcp/draft.ts::draftValueText (calls, medium)
 - <- server/web/mcp/draft.ts::logDraftEdits (calls, medium)
 - <- server/web/mcp/draft.ts::nameAfterEdits (calls, medium)
 - <- server/web/mcp/search-setup.ts::clean (calls, medium)

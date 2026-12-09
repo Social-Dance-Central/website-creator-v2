@@ -204,6 +204,16 @@ export async function unpublishedEditsSince(client: SupabaseClient, pageId: stri
   return Array.isArray(publishes.data) && publishes.data.length > 0 ? null : editedAt;
 }
 
+/** A field's value as plain text; a rich field keeps one line per paragraph. */
+export function draftValueText(field: Pick<DraftField, "kind" | "value">): string {
+  if (field.kind !== "rich") return toPlainText(field.value);
+  return field.value
+    .split(/<\/p\s*>|<br\b[^>]*>|\n/i)
+    .map((part) => toPlainText(part))
+    .filter(Boolean)
+    .join("\n");
+}
+
 /** The fields as Claude reads them: grouped, with limits and current values. */
 export function draftBrief(pageId: string, fields: readonly DraftField[]): string {
   const groups: Record<string, string> = {
@@ -230,8 +240,9 @@ export function draftBrief(pageId: string, fields: readonly DraftField[]): strin
       const where = f.section ? ` — section ${JSON.stringify(toPlainText(f.section.label) || f.section.type)}${f.section.pageSlug ? ` (/${f.section.pageSlug})` : ""}` : "";
       const kind = f.kind === "rich" ? " [paragraphs]" : f.kind === "line" ? "" : ` [${f.kind}]`;
       lines.push(`- \`${f.target}\`${kind}, max ${String(f.max)}: ${f.what}${where}`);
-      // The whole value: an edit replaces the whole field, so Claude must see all of it.
-      lines.push(`  current: ${f.value ? JSON.stringify(toPlainText(f.value)) : "(empty)"}`);
+      // The whole value: an edit replaces the whole field, so Claude must see all of it,
+      // with its paragraph breaks (a [paragraphs] field takes them back as line breaks).
+      lines.push(`  current: ${f.value ? JSON.stringify(draftValueText(f)) : "(empty)"}`);
     }
     lines.push("");
   }
