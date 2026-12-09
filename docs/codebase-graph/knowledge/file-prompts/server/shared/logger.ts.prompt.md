@@ -56,6 +56,7 @@
 - <- server/collab/collab-server.ts::makePersistenceRecoveryScheduler (calls, medium)
 - <- server/collab/collab-server.ts::makeRateLimitedAuthorize (calls, medium)
 - <- server/collab/collab-server.ts::resolveIsAdmin (calls, medium)
+- <- server/collab/draft-edits.ts::makeDraftEditsHandler (calls, medium)
 - <- server/collab/index.ts (calls, medium)
 - <- server/collab/index.ts::assertShutdownGrace (calls, medium)
 - <- server/collab/index.ts::main (calls, medium)
@@ -83,8 +84,7 @@
 - <- server/web/routes/live-scores.ts (calls, medium)
 - <- server/web/routes/mcp.ts::buildRoutes (calls, medium)
 - <- server/web/routes/media.ts (calls, medium)
-- <- server/web/routes/store.ts (calls, medium)
-- …and 67 more — query the graph parts for the full list
+- …and 69 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

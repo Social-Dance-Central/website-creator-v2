@@ -120,6 +120,7 @@ Converts a Page to/from a Y.Doc. Loosely typed (Record<string, unknown> rather t
 - <- server/collab/document-persistence.ts::loadOrHydrateYDoc (calls, medium)
 - <- server/collab/document-persistence.ts::prepareStoredUpdate (calls, medium)
 - <- server/collab/projection.ts::projectYDocToNormalized (calls, medium)
+- <- server/shared/draft-fields.ts::applyDraftEdits (calls, medium)
 - <- src/lib/editor/yjs/materialize.ts::createMaterializer (calls, medium)
 - <- src/lib/editor/yjs/page-ydoc.ts::applyPageToYDoc (calls, medium)
 - <- src/lib/editor/yjs/page-ydoc.ts::pageToYDoc (calls, medium)
@@ -132,6 +133,7 @@ Converts a Page to/from a Y.Doc. Loosely typed (Record<string, unknown> rather t
 - <- server/collab/admin-only-fields.ts (imports, medium)
 - <- server/collab/document-persistence.ts (imports, medium)
 - <- server/collab/projection.ts (imports, medium)
+- <- server/shared/draft-fields.ts (imports, medium)
 - <- src/lib/editor/yjs/page-ydoc.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
@@ -167,7 +169,9 @@ Converts a Page to/from a Y.Doc. Loosely typed (Record<string, unknown> rather t
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - server/collab/__tests__/document-persistence.test.ts
+- server/collab/__tests__/draft-edits.test.ts
 - server/collab/__tests__/projection.test.ts
+- server/shared/__tests__/draft-fields.test.ts
 - server/shared/__tests__/page-ydoc-structured.test.ts
 - src/lib/public/__tests__/schedule-item-id-backfill.test.ts
 <!-- AUTO:END test-files -->

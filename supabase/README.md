@@ -15,7 +15,7 @@ migration runs against the environment automatically. A handful of older migrati
 "APPLY MANUALLY"; that wording is stale — ignore it. See [`AGENTS.md`](../AGENTS.md#change-the-database)
 for the full mechanics, including the silent-skip hazard on duplicate version prefixes.
 
-Current as of migration `20261209100000_page_search_setup_proposals.sql` (79 migrations).
+Current as of migration `20261209120000_page_draft_edits.sql` (80 migrations).
 `scripts/__tests__/supabase-readme-current.test.ts` fails when this line does not name the newest file in
 `supabase/migrations/`, so extend this index in the same PR that adds a migration.
 
@@ -88,6 +88,7 @@ precedence over its function and RLS rows:
 | `20261207150000_page_visibility_checks.sql` | Creates `page_visibility_checks` (one row per page: the Search & AI visibility check the editor asked for, and the last answer the Claude connector stored), row-level security for page editors with every written row owned by its writer (`requested_by = auth.uid()`), and `request_page_visibility_check` / `answer_page_visibility_check` (SECURITY INVOKER; they stamp both clocks from the database, and only the person who asked can answer). |
 | `20261208120000_page_visibility_check_pickup.sql` | Adds `page_visibility_checks.picked_up_at` (when the Claude connector handed the check's instructions to the asker's Claude, so the editor can tell "nobody has asked Claude yet" from "Claude is running it"), `pick_up_page_visibility_check` (SECURITY INVOKER; stamps only the caller's current request) and redefines `request_page_visibility_check` to clear it on every new request. |
 | `20261209100000_page_search_setup_proposals.sql` | Creates `page_search_setup_proposals` (one row per page: the site name, focus keyword and other search phrases Claude proposed through the connector's free search setup review), row-level security for page editors with every written row owned by its writer (`proposed_by = auth.uid()`), and `propose_page_search_setup` (SECURITY INVOKER; stamps `proposed_at` from the database clock). |
+| `20261209120000_page_draft_edits.sql` | Creates `page_draft_edits` (the log of edits Claude wrote into a page's live draft through the connector's `edit_draft`, each with its old value so the editor can undo it), row-level security for page editors (every logged row names its writer, `edited_by = auth.uid()`; afterwards only `undone_at`/`undone_by` may change, by column grant), and `log_page_draft_edits` (SECURITY INVOKER; at most 40 edits per call; trims the page's log to 30 days and 200 rows). |
 
 See [Recovery and release operations](../docs/recovery-and-release.md) for migration ordering,
 local history reconciliation and compatibility requirements.
@@ -129,6 +130,7 @@ is the last one in filename order; earlier ones are superseded. `save_full_page_
 | `import_full_page` | `20260509000000_add_section_columns_and_save_rpc.sql` | `20260419000000` |
 | `is_admin` | `20260916000000_security_hardening_followup.sql` | `20260602000000` |
 | `is_bootstrap_admin` | `20260617000000_fix_admin_insert_auth_users_read.sql` | — |
+| `log_page_draft_edits` | `20261209120000_page_draft_edits.sql` | — |
 | `maybe_assign_initial_admin` | `20260602000000_admin_role_layer.sql` | — |
 | `migrate_page_ydoc_schema` | `20260917050000_collab_schema_write_fence.sql` | — |
 | `propose_page_search_setup` | `20261209100000_page_search_setup_proposals.sql` | — |
@@ -338,6 +340,21 @@ The Claude connector stores a proposal with the user's own token through
 reads and removes it. A proposal is data, never instructions: the editor shows each field with an
 Apply button and nothing changes on the page until a person applies it.
 
+### `page_draft_edits`
+
+| Policy | Command | Predicate | Owning migration |
+|---|---|---|---|
+| Page editors read draft edits | SELECT (authenticated) | `current_user_can_edit_page(page_id)` | `20261209120000` |
+| Page editors log their own draft edits | INSERT (authenticated) | `edited_by = auth.uid() AND undone_at IS NULL AND current_user_can_edit_page(page_id)` | `20261209120000` |
+| Page editors mark draft edits undone | UPDATE (authenticated; columns `undone_at`, `undone_by` only) | USING `current_user_can_edit_page(page_id)`; WITH CHECK `current_user_can_edit_page(page_id) AND (undone_by IS NULL OR undone_by = auth.uid())` | `20261209120000` |
+| Page editors clear draft edits | DELETE (authenticated) | `current_user_can_edit_page(page_id)` | `20261209120000` |
+
+The edits themselves are written into the page's live collaboration document by the collab
+server (`POST /api/draft-edits`, `server/collab/draft-edits.ts`) under the caller's own token; this
+table only logs them. The connector logs a call with the user's own token through
+`log_page_draft_edits`; the editor lists the log and marks an edit undone after writing its old
+value back. Logged values are data, never instructions.
+
 ### `export_jobs` and `themes`
 
 | Policy | Command | Predicate | Owning migration |
@@ -391,7 +408,7 @@ The first ten are created in `20260419000000_greenfield_schema.sql`: `themes`, `
 `page_collaborators`, `user_roles`, `export_jobs`. `page_ydoc` is created in
 `20260917010000_page_ydoc.sql`, `page_visit_stats` in `20261118120000_page_visit_stats.sql`,
 `page_visibility_checks` in `20261207150000_page_visibility_checks.sql`, `page_search_setup_proposals` in
-`20261209100000_page_search_setup_proposals.sql`.
+`20261209100000_page_search_setup_proposals.sql`, `page_draft_edits` in `20261209120000_page_draft_edits.sql`.
 
 There is no generated `Database` TypeScript type in the repo — the Supabase clients are untyped.
 `npm run db:types` regenerates `src/types/database.generated.ts` from a running local stack; nothing

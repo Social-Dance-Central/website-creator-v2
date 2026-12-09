@@ -86,6 +86,7 @@
 - server/collab/__tests__/admin-only-fields-sql-parity.test.ts
 - server/collab/__tests__/admin-only-fields.test.ts
 - server/collab/__tests__/clone-page-strip-sql-parity.test.ts
+- server/collab/__tests__/draft-edits.test.ts
 - server/shared/__tests__/app-plugins.test.ts
 - src/lib/public/__tests__/app-plugins.test.ts
 <!-- AUTO:END test-files -->

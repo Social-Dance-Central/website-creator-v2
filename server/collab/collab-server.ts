@@ -41,6 +41,14 @@ import {
 } from "./document-persistence.js";
 import { AUTHORITY_REPAIR_ORIGIN, guardAdminOnlyFields } from "./admin-only-fields.js";
 import { projectYDocToNormalized, type ProjectionResult } from "./projection.js";
+import {
+  DRAFT_EDITS_MAX_BODY_BYTES,
+  DRAFT_EDITS_PATH,
+  makeDraftEditsHandler,
+  DraftDocBusyError,
+  parseDraftEditsBody,
+  readBody,
+} from "./draft-edits.js";
 import { captureCollabOnce } from "./telemetry.js";
 import { abortable, withDeadline, type AbortableQuery } from "../shared/deadline.js";
 import { nodeClientIpRequest, resolveClientIp, type ClientIpPolicy } from "../shared/client-ip.js";
@@ -950,8 +958,18 @@ export function makeOnTokenSync(
 export function makeOnLoadDocument(deps: {
   load: LoadDocumentFn;
   operationTimeoutMs?: number;
+  /**
+   * The per-page serializer. The durable read waits for a running draft edit
+   * (server/collab/draft-edits.ts) to persist, so a room that opens meanwhile starts
+   * from the edited binary instead of storing an older one over it.
+   */
+  serialize?: SerializePageOperation;
 }) {
-  const { load, operationTimeoutMs = DEFAULT_OPERATION_TIMEOUT_MS } = deps;
+  const {
+    load,
+    operationTimeoutMs = DEFAULT_OPERATION_TIMEOUT_MS,
+    serialize = async (_pageId, operation) => operation(),
+  } = deps;
   return async function onLoadDocument(payload: {
     documentName: string;
     document: Y.Doc;
@@ -961,11 +979,11 @@ export function makeOnLoadDocument(deps: {
     if (!room) throw new UnauthorizedError();
     let bytes: Uint8Array;
     try {
-      bytes = await withServerDeadline(
+      bytes = await serialize(room.pageId, () => withServerDeadline(
         (signal) => load(room.pageId, signal),
         operationTimeoutMs,
         "document load",
-      );
+      ));
     } catch (err) {
       // A real hydrate/activate failure = the page WON'T OPEN. Rare + terminal + currently
       // invisible; surface it (deduped per page). UnauthorizedError (bad room/epoch) never
@@ -1333,6 +1351,26 @@ async function resolveLiveDoc(
 }
 
 /**
+ * The doc a draft edit writes to: the live room, else the durable binary. A room that is
+ * still loading is "busy" (the caller retries): its load may have read the binary before
+ * this edit, and the room would later store that older state over the edit. Called under
+ * the page serializer, which `onLoadDocument` also takes for its read, so no new load can
+ * start reading until the edit is persisted.
+ */
+async function resolveDraftDoc(
+  instance: Hocuspocus<CollabContext>,
+  pageId: string,
+  authorityEpoch: number,
+  load: LoadDocumentFn,
+  signal?: AbortSignal,
+): Promise<Y.Doc | null> {
+  if (instance.loadingDocuments.has(formatCollabRoomName(pageId, authorityEpoch))) {
+    throw new DraftDocBusyError();
+  }
+  return resolveLiveDoc(instance, pageId, authorityEpoch, load, signal);
+}
+
+/**
  * Build the Hocuspocus `onRequest` hook that serves the authenticated session
  * bootstrap and `POST /api/flush` publish barrier on the websocket port. Other paths
  * (including the default liveness `/`) falls through to Hocuspocus's built-in
@@ -1407,7 +1445,8 @@ export function makeOnRequest(deps: {
 
     const isFlush = url.pathname === FLUSH_PATH;
     const isSession = url.pathname === SESSION_PATH;
-    if (!isFlush && !isSession) {
+    const isDraftEdits = url.pathname === DRAFT_EDITS_PATH;
+    if (!isFlush && !isSession && !isDraftEdits) {
       return;
     }
 
@@ -1521,6 +1560,66 @@ export function makeOnRequest(deps: {
       response.end(body);
       // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors
       return Promise.reject();
+    }
+
+    // Claude's draft edits (server/collab/draft-edits.ts): a server-to-server call from the
+    // connector with the person's own token. Same gate and per-user budget as a flush.
+    if (isDraftEdits) {
+      const respond = (status: number, payload: unknown, retryAfterSeconds?: number): Promise<void> => {
+        const responseHeaders: Record<string, string> = { "Content-Type": "application/json" };
+        if (retryAfterSeconds !== undefined) responseHeaders["Retry-After"] = String(retryAfterSeconds);
+        if (allowOrigin) {
+          responseHeaders["Access-Control-Allow-Origin"] = allowOrigin;
+          responseHeaders.Vary = "Origin";
+        }
+        response.writeHead(status, responseHeaders);
+        response.end(JSON.stringify(payload));
+        // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors
+        return Promise.reject();
+      };
+      const raw = await readBody(request, DRAFT_EDITS_MAX_BODY_BYTES);
+      let edits: ReturnType<typeof parseDraftEditsBody> = null;
+      try {
+        edits = raw === null ? null : parseDraftEditsBody(JSON.parse(raw));
+      } catch {
+        edits = null;
+      }
+      if (!edits) return respond(400, { ok: false, reason: "bad-request" });
+      const applyEdits = makeDraftEditsHandler({
+        authorizePage: (payload) => withServerTimeout(authorizePage(payload), operationTimeoutMs, "draft edit authorization"),
+        resolveAuthorityEpoch: async (id) => (await withServerDeadline(
+          (signal) => resolveSessionAuthority(id, signal),
+          operationTimeoutMs,
+          "draft edit authority resolve",
+        )).authorityEpoch,
+        getActiveAuthorityEpoch: (id) => withServerDeadline(
+          (signal) => getActiveAuthorityEpoch(id, signal),
+          operationTimeoutMs,
+          "draft edit authority lookup",
+        ),
+        getDoc: (id, epoch) => withServerDeadline(
+          (signal) => resolveDraftDoc(instance, id, epoch, load, signal),
+          operationTimeoutMs,
+          "draft edit document resolution",
+        ),
+        persist: (id, update, epoch) => withServerDeadline(
+          (signal) => persist(id, update, epoch, signal),
+          operationTimeoutMs,
+          "draft edit persistence",
+        ),
+        project: async (id, doc) => (await withServerDeadline(
+          (signal) => project(id, doc, signal),
+          operationTimeoutMs,
+          "draft edit projection",
+        )).status === "written",
+        serialize,
+        limitUser,
+      });
+      // Room names use the lowercase id the editor sends; "ABC…" would miss the live room.
+      const result = await applyEdits({ pageId: pageId.toLowerCase(), token, edits });
+      return result.ok
+        ? respond(200, { ok: true, results: result.results, saved: result.saved })
+        : respond(result.httpStatus, { ok: false, reason: result.reason }, result.retryAfterSeconds);
     }
 
     const authorityEpoch = Number(url.searchParams.get("authorityEpoch"));
@@ -1778,7 +1877,7 @@ export function createCollabServer(options: CreateCollabServerOptions): Server<C
       activeReauthorization.disconnected(payload);
       return Promise.resolve();
     },
-    onLoadDocument: makeOnLoadDocument({ load, operationTimeoutMs }),
+    onLoadDocument: makeOnLoadDocument({ load, operationTimeoutMs, serialize }),
     // Non-admins can't change app mode / plugin switches (admin-only-fields.ts).
     afterLoadDocument: ({ document }) => {
       guardAdminOnlyFields(document);
