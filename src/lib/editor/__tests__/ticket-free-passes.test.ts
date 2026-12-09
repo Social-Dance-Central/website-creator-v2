@@ -4,7 +4,7 @@ vi.mock("@/lib/supabase/client", () => ({
   getSupabaseClient: () => ({ auth: { getSession: () => Promise.resolve({ data: { session: { access_token: "tok" } } }) } }),
 }));
 
-import { FREE_PASS_CSV_TEMPLATE, freePassPayment, freePassRole, freePassesFromCsv, giveFreePasses } from "../ticket-free-passes";
+import { FREE_PASS_CSV_TEMPLATE, freePassPayment, freePassProblems, freePassRole, freePassesFromCsv, giveFreePasses } from "../ticket-free-passes";
 
 const passes = [{ id: "pass-full01", name: "Full pass", price: 12000 }, { id: "pass-party1", name: "Party pass", price: 3550 }];
 
@@ -32,6 +32,12 @@ describe("free passes from a CSV", () => {
       ["cash", "later", ["amount"]],
     ]);
     expect(freePassPayment("Gratis", 100)).toEqual({ payment: "free", amount: "" });
+    expect(freePassPayment("25 EUR", 100)).toEqual({ payment: "cash", amount: "25" });
+    // A refund or a negative amount is never read as cash received: flagged.
+    for (const bad of ["-25", "refund 25", "€-25"]) {
+      const row = { pass: "pass-full01", name: "A", email: "a@f.test", role: "Leader" as const, ...freePassPayment(bad, 100) };
+      expect(freePassProblems(row, ["pass-full01"])).toEqual(["amount"]);
+    }
   });
 
   it("ships a template the reader accepts", () => {

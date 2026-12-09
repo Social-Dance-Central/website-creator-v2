@@ -6,7 +6,7 @@
   "path": "src/lib/editor/ticket-free-passes.ts",
   "purpose": "The editor's Free & cash passes helpers: CSV (name, email, role, pass, optional paid; English/Spanish headers, pass by name or id, role any case; paid empty = free, an amount or 'cash' = paid in cash) → rows with problems, the template, and the calls — give in batches of 25 with progress (cash rows send payment + amount in cents), list, cancel.",
   "confidence": "heuristic",
-  "reviewed_hash": "e3b457538728",
+  "reviewed_hash": "92fcc54864ac",
   "symbols": {
     "cancelFreePass": {
       "purpose": "Cancels one free pass by ticket number.",
@@ -51,7 +51,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/ticket-free-passes.ts" language="ts" blast_radius="medium" current_hash="e3b457538728" review_status="verified">
+<file_context path="src/lib/editor/ticket-free-passes.ts" language="ts" blast_radius="medium" current_hash="92fcc54864ac" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

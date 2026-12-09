@@ -92,7 +92,9 @@ export function freePassPayment(value: string, passPrice: number | undefined): P
   const v = value.trim().toLowerCase();
   if (FREE_WORDS.includes(v)) return { payment: "free", amount: "" };
   if (CASH_WORDS.includes(v)) return { payment: "cash", amount: passPrice === undefined ? "" : cashAmountText(passPrice) };
-  return { payment: "cash", amount: value.trim().replace(/^[^\d]+|[^\d]+$/g, "") || value.trim() };
+  // Only a currency sign or code around the amount is dropped ("€22,50", "25 EUR"): a sign or
+  // any other text ("-25", "refund 25") stays, so the row is flagged instead of read as cash.
+  return { payment: "cash", amount: value.trim().replace(/^(?:[€$£]|[A-Za-z]{3}(?=\s|\d))\s*|(?<=\d)\s*(?:[€$£]|[A-Za-z]{3})$/g, "") };
 }
 
 type CsvField = "name" | "email" | "role" | "pass" | "paid";
