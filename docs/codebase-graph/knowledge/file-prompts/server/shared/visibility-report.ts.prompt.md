@@ -58,6 +58,7 @@
 - <- src/lib/editor/seo/visibility-report.ts::evaluateReport (calls, medium)
 - <- src/lib/editor/seo/visibility-report.ts::isOwn (calls, medium)
 - <- src/lib/editor/seo/visibility-report.ts::queryOutcome (calls, medium)
+- <- src/lib/editor/seo/visibility-report.ts::usableGoogle (calls, medium)
 - <- server/web/mcp/tools.ts (imports, medium)
 - <- src/lib/editor/seo/text-utils.ts (imports, medium)
 - <- src/lib/editor/seo/visibility-queries.ts (imports, medium)

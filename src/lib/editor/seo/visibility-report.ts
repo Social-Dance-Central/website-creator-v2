@@ -171,11 +171,20 @@ function citation(answer: { answered: boolean; cited: string[] } | undefined, ow
   return { answered: answer.answered, citesUs: answer.answered && answer.cited.some((url) => isOwn(url, own)) };
 }
 
+/**
+ * Google's results, or undefined when they are only google.com redirect links: those hide which
+ * sites ranked, so the site would wrongly show as absent.
+ */
+function usableGoogle(google: VisibilityReport["queries"][number]["google"]): VisibilityReport["queries"][number]["google"] {
+  if (!google || google.results.length === 0) return google;
+  return google.results.every((url) => /^google\.[a-z.]+$/.test(hostOf(url))) ? undefined : google;
+}
+
 function queryOutcome(entry: VisibilityReport["queries"][number], own: OwnSite, name: string): QueryOutcome {
   const ownIndex = entry.results.findIndex((url) => isOwn(url, own));
-  const google = entry.google;
+  const google = usableGoogle(entry.google);
   const googleIndex = google ? google.results.findIndex((url) => isOwn(url, own)) : -1;
-  const overview = google?.ai_overview;
+  const overview = entry.google?.ai_overview;
   const mentions = [...new Set(entry.about_us)]
     .sort((a, b) => a - b)
     .flatMap((rank) => {
@@ -212,7 +221,7 @@ function competitorsOf(report: VisibilityReport, own: OwnSite, name: string): Co
   // The first page of every keyword search, in Seltz and in Google: who people see instead.
   const pages = report.queries
     .filter((entry) => queryKind(entry.query, name) === "keyword")
-    .flatMap((entry) => [entry.results, entry.google?.results ?? []]);
+    .flatMap((entry) => [entry.results, usableGoogle(entry.google)?.results ?? []]);
   for (const results of pages) {
     results.slice(0, FIRST_PAGE).forEach((url, index) => {
       const host = hostOf(url);
