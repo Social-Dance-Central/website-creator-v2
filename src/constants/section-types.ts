@@ -42,6 +42,7 @@ export const SECTION_TYPE = {
   SURVEY: "survey",
   TICKET_STORE: "ticket_store",
   IMAGE_CAROUSEL: "image_carousel",
+  CLASS_SCHEDULE: "class_schedule",
   // section-scaffold:type-constant
   EMPTY: "empty",
   // Page node. Structural-only "section" that carries the navigation fields for a
@@ -133,6 +134,7 @@ export const SECTION_TYPES = [
   { value: "survey", label: "Survey", icon: "ClipboardList", description: "Step-by-step questionnaire; each submission earns its team points", category: "content", appModeOnly: true },
   { value: "ticket_store", label: "Ticket store", icon: "Ticket", description: "Sell your own tickets, paid with Stripe on the page", category: "commerce", plugin: "tickets" },
   { value: "image_carousel", label: "Image carousel", icon: "GalleryHorizontal", description: "Moving strip of photos or posters", category: "media" },
+  { value: "class_schedule", label: "Weekly classes", icon: "CalendarClock", description: "Class timetable by weekday, typed in or read from Bueno", category: "content" },
   // section-scaffold:type-config
 ] as const satisfies readonly SectionTypeConfig[];
 

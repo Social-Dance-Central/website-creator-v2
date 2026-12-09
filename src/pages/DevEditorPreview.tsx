@@ -20,6 +20,7 @@ import type { Page, Section } from "@/types";
 import { installFakeFestivalBackend } from "@/dev/fake-festival-backend";
 import { SAMPLE_PAGE } from "@/dev/fixtures/sample-page";
 import { buildCarouselSection, buildGallerySection, buildTicketTailorSection } from "@/dev/fixtures/perf-sections";
+import { buildClassScheduleSection } from "@/dev/fixtures/class-schedule-demo";
 import { buildPageMenuDemo } from "@/dev/fixtures/page-menu-demo";
 import { applyAppHarness } from "@/dev/fixtures/app-harness";
 import { buildStoreSection, installFakeStoreImport, storeDemoEnabled } from "@/dev/fixtures/store-demo";
@@ -63,6 +64,7 @@ export default function DevEditorPreview() {
     const extraSections = [
       buildGallerySection(),
       buildCarouselSection(),
+      buildClassScheduleSection(),
       buildTicketTailorSection(),
       buildStoreSection(),
       buildTicketStoreSection(),

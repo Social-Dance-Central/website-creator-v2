@@ -15,7 +15,7 @@ migration runs against the environment automatically. A handful of older migrati
 "APPLY MANUALLY"; that wording is stale — ignore it. See [`AGENTS.md`](../AGENTS.md#change-the-database)
 for the full mechanics, including the silent-skip hazard on duplicate version prefixes.
 
-Current as of migration `20261209120000_page_draft_edits.sql` (80 migrations).
+Current as of migration `20261209150000_add_class_schedule_section_type.sql` (81 migrations).
 `scripts/__tests__/supabase-readme-current.test.ts` fails when this line does not name the newest file in
 `supabase/migrations/`, so extend this index in the same PR that adds a migration.
 
@@ -89,6 +89,7 @@ precedence over its function and RLS rows:
 | `20261208120000_page_visibility_check_pickup.sql` | Adds `page_visibility_checks.picked_up_at` (when the Claude connector handed the check's instructions to the asker's Claude, so the editor can tell "nobody has asked Claude yet" from "Claude is running it"), `pick_up_page_visibility_check` (SECURITY INVOKER; stamps only the caller's current request) and redefines `request_page_visibility_check` to clear it on every new request. |
 | `20261209100000_page_search_setup_proposals.sql` | Creates `page_search_setup_proposals` (one row per page: the site name, focus keyword and other search phrases Claude proposed through the connector's free search setup review), row-level security for page editors with every written row owned by its writer (`proposed_by = auth.uid()`), and `propose_page_search_setup` (SECURITY INVOKER; stamps `proposed_at` from the database clock). |
 | `20261209120000_page_draft_edits.sql` | Creates `page_draft_edits` (the log of edits Claude wrote into a page's live draft through the connector's `edit_draft`, each with its old value so the editor can undo it), row-level security for page editors (every logged row names its writer, `edited_by = auth.uid()`; afterwards only `undone_at`/`undone_by` may change, by column grant), and `log_page_draft_edits` (SECURITY INVOKER; at most 40 edits per call; trims the page's log to 30 days and 200 rows). |
+| `20261209150000_add_class_schedule_section_type.sql` | Adds `class_schedule` to `section_type_v2` (the Weekly classes section: a class timetable by weekday, typed by hand or read from the school's Bueno account). |
 
 See [Recovery and release operations](../docs/recovery-and-release.md) for migration ordering,
 local history reconciliation and compatibility requirements.

@@ -55,6 +55,7 @@ export const DEFAULT_SECTION_LABELS: Record<SectionTypeValue, string> = {
   [SECTION_TYPE.SURVEY]: "Survey",
   [SECTION_TYPE.TICKET_STORE]: "Ticket store",
   [SECTION_TYPE.IMAGE_CAROUSEL]: "Image carousel",
+  [SECTION_TYPE.CLASS_SCHEDULE]: "Weekly classes",
   // section-scaffold:default-label
   [SECTION_TYPE.EMPTY]: "Empty Card",
   [SECTION_TYPE.METADATA]: "Page",

@@ -55,6 +55,7 @@
 - <- src/components/editor/panels/settings/ScoreboardHideField.tsx::ScoreboardHideField (calls, medium)
 - <- src/components/editor/section-editors/AttributesEditor.tsx::AttributesEditor (calls, medium)
 - <- src/components/editor/section-editors/ButtonEditor.tsx::ButtonEditor (calls, medium)
+- <- src/components/editor/section-editors/ClassScheduleEditor.tsx::ClassScheduleEditor (calls, medium)
 - <- src/components/editor/section-editors/CountdownEditor.tsx::CountdownEditor (calls, medium)
 - <- src/components/editor/section-editors/DownloadsEditor.tsx::DownloadsEditor (calls, medium)
 - <- src/components/editor/section-editors/HighlightsEditor.tsx::HighlightsEditor (calls, medium)
@@ -81,8 +82,7 @@
 - <- src/components/editor/panels/seo/VisitorStatsPanel.tsx (imports, medium)
 - <- src/components/editor/panels/settings/app-settings-groups.tsx (imports, medium)
 - <- src/components/editor/panels/settings/ScoreboardHideField.tsx (imports, medium)
-- <- src/components/editor/section-editors/AttributesEditor.tsx (imports, medium)
-- …and 17 more — query the graph parts for the full list
+- …and 19 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

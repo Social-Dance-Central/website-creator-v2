@@ -31,6 +31,8 @@ const ITEM_ARRAY_KEYS = new Set([
   "artists",
   // Session list section entries
   "entries",
+  // Weekly classes section
+  "classes",
 ]);
 /**
  * Lists whose items the published app already identifies by POSITION when they have no

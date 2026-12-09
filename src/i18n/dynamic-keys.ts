@@ -43,6 +43,7 @@ export const DYNAMIC_I18N_KEYS: string[] = [
   t("Centered (Classic)"),
   t("Chevron"),
   t("Circle arrow"),
+  t("Class timetable by weekday, typed in or read from Bueno"),
   t("Clean"),
   t("Click to cycle languages"),
   t("Collect inquiries"),
@@ -243,6 +244,7 @@ export const DYNAMIC_I18N_KEYS: string[] = [
   t("Viewer"),
   t("Warm & Stable"),
   t("Wave"),
+  t("Weekly classes"),
   t("YouTube/Vimeo/Upload"),
   t("Zoom In"),
 ];

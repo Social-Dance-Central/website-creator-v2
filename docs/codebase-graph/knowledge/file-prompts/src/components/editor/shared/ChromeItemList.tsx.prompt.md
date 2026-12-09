@@ -54,6 +54,7 @@
 - <- src/components/editor/panels/schedule/ScheduleTeamsGroup.tsx::TeamsGroupBody (calls, medium)
 - <- src/components/editor/panels/SocialLinksEditor.tsx::SocialLinksEditor (calls, medium)
 - <- src/components/editor/section-editors/AppHighlightEditor.tsx::AppHighlightEditor (calls, medium)
+- <- src/components/editor/section-editors/ClassScheduleEditor.tsx::ClassScheduleEditor (calls, medium)
 - <- src/components/editor/section-editors/DetailsEditor.tsx::DetailsEditor (calls, medium)
 - <- src/components/editor/section-editors/DetailsEditor.tsx::StringList (calls, medium)
 - <- src/components/editor/section-editors/DownloadsEditor.tsx::DownloadsEditor (calls, medium)
@@ -79,9 +80,8 @@
 - <- src/components/editor/panels/schedule/ScheduleTeamsGroup.tsx (imports, medium)
 - <- src/components/editor/panels/SocialLinksEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/AppHighlightEditor.tsx (imports, medium)
-- <- src/components/editor/section-editors/DetailsEditor.tsx (imports, medium)
-- <- src/components/editor/section-editors/DownloadsEditor.tsx (imports, medium)
-- …and 12 more — query the graph parts for the full list
+- <- src/components/editor/section-editors/ClassScheduleEditor.tsx (imports, medium)
+- …and 14 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

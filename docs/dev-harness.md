@@ -6,7 +6,7 @@ parameters are listed: add a new parameter here in the PR that adds it.
 Dev-only routes are lazy-loaded behind `import.meta.env.DEV` in `src/App.tsx` (the `src/pages/Dev*.tsx`
 files). They need no Supabase session and no `.env`; both mount real components against in-memory
 data. The parameters are parsed in
-`src/pages/DevEditorPreview.tsx` and `src/dev/fixtures/{app-harness,perf-sections,page-menu-demo,store-demo,ticket-store-demo}.ts`.
+`src/pages/DevEditorPreview.tsx` and `src/dev/fixtures/{app-harness,perf-sections,page-menu-demo,store-demo,ticket-store-demo,class-schedule-demo}.ts`.
 
 - `/dev/editor` (`DevEditorPreview.tsx`) mounts `EditorLayout` on a sample page with an admin session
   already set. Query parameters, combinable:
@@ -38,7 +38,8 @@ data. The parameters are parsed in
     of N mixed-shape posters under the hero (`&movement=steps|continuous`, `&fit=whole|tiles`,
     `&shape=portrait|square|landscape`, `&direction=left|right`, `&interval=<seconds>`,
     `&carousel_layout=full-width|card|card-half`, `&carousel_links=1` for a link on every other
-    photo, `&carousel_sizes=0` for photos stored without a pixel size), `?tickettailor=1` a below-the-fold
+    photo, `&carousel_sizes=0` for photos stored without a pixel size), `?classes=manual|bueno` a Weekly classes section
+    (`bueno` answers from a made-up school, never the real service; `&classes_down=1` makes it fail), `?tickettailor=1` a below-the-fold
     TicketTailor section (`&tt_url=<TicketTailor URL>`), `?store=1` a Store section of seven real
     shop products with the Store plugin on and an offline fake of the Store import (picker, Refresh). `?tickets=1` adds a Ticket store
     section (three passes, one sold out) with the Ticket store plugin on and a made-up publishable key

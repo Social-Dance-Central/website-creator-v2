@@ -85,12 +85,13 @@ export const EXPORT_MANIFEST = {
   // sw-messages: the message types sw.js posts to the page (the popup and the push hook match on them);
   // record: the one plain-object check (reminder-plan imports it relatively).
   // website-url: the hand-typed business website as an absolute URL (schema-org.ts JSON-LD).
+  // bueno-classes: the Weekly classes section's timetable reader (imports record and session-reminders relatively).
   // base64url: the one base64url codec (app-backend imports it relatively; push keys, JWT claims).
   sharedRegistryFiles: [
     "color-tokens.ts", "image-variants.ts", "session-reminders.ts",
     "app-plugins.ts", "app-identity.ts", "css-color.ts", "plain-text.ts", "app-backend.ts", "html-escape.ts", "uuid.ts",
     "announcement-kinds.ts", "reminder-plan.ts", "localized.ts", "sw-messages.ts", "record.ts",
-    "base64url.ts", "store-catalog.ts", "page-visibility.ts", "website-url.ts",
+    "base64url.ts", "store-catalog.ts", "page-visibility.ts", "website-url.ts", "bueno-classes.ts",
   ] as readonly string[],
   /**
    * Empty today: the two swapped hooks (useFormSubmit, use-mobile) and the whole

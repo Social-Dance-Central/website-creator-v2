@@ -53,6 +53,7 @@ export const SECTION_TYPE_VALUES = [
   "survey",
   "ticket_store",
   "image_carousel",
+  "class_schedule",
   "empty",
   "metadata",
 ] as const;

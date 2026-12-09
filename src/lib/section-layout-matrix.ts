@@ -128,6 +128,7 @@ export const ALLOWED_LAYOUTS: Record<SectionType, readonly SectionLayout[]> = {
   survey: NARROW_OK,
   ticket_store: NARROW_OK,
   image_carousel: NARROW_OK,
+  class_schedule: WIDE_ONLY,
   // section-scaffold:allowed-layout
 };
 
