@@ -477,7 +477,10 @@ describe("the connector's tools", () => {
     tables.page_visibility_checks = { data: { site: SITE, prompt: PROMPT, requested_at: "2026-12-07T09:00:00Z", answered_at: null, requested_by: USER_ID, request_id: CHECK_ID }, error: null };
     const { text, isError } = await call("submit_visibility_report", { page_id: PAGE_ID, check_id: CHECK_ID, report: report() });
     expect(isError).toBe(false);
-    expect(text).toMatch(/^Stored\. The owner now sees the result in the editor/);
+    expect(text).toMatch(/^Stored\./);
+    // At the end of a whole run Claude stops here instead of offering to edit the draft again.
+    expect(text).toContain("If this was the last step of improve_website, you are done with the tools");
+    expect(text).toContain("the owner now sees the result in the editor");
     expect(user.rpc).toHaveBeenCalledTimes(1);
     expect(user.rpc).toHaveBeenCalledWith("answer_page_visibility_check", {
       p_page_id: PAGE_ID,
