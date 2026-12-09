@@ -4,7 +4,7 @@ import { runOnPageChecks } from "../on-page-checks";
 import { suggestQueries } from "../visibility-queries";
 import { buildVisibilityPrompt, canBuildPrompt } from "../visibility-prompt";
 import { parseVisibilityReport } from "../visibility-report";
-import { DOMAIN, SITE, makeSitePage } from "./fixtures";
+import { SITE, makeSitePage } from "./fixtures";
 
 function promptFor(page = makeSitePage()) {
   const facts = collectSiteFacts(page);
