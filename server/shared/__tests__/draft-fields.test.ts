@@ -212,4 +212,18 @@ describe("applyDraftEdits", () => {
     const survey = (yDocToPage(doc).sections as { id: string; content: Record<string, unknown> }[]).find((x) => x.id === "s-survey");
     expect(survey?.content.intro).toBe("Line one Line two");
   });
+
+  it("restores only while the field still holds the expected value (Undo never overwrites newer text)", () => {
+    const doc = pageToYDoc(fixture());
+    const [result] = applyDraftEdits(doc, [{ target: "page.seo_description", value: "Older", expected: "Claude's text" }], ORIGIN, "restore");
+    expect(result).toEqual({ target: "page.seo_description", ok: false, problem: "changed-since" });
+    expect(yDocToPage(doc).seo_description).toBe("Old description");
+  });
+
+  it("restores an empty section heading as an empty string, not a missing label", () => {
+    const doc = pageToYDoc(fixture());
+    applyDraftEdits(doc, [{ target: "section:s-about.label", value: "", expected: "About" }], ORIGIN, "restore");
+    const about = (yDocToPage(doc).sections as { id: string; label?: unknown }[]).find((x) => x.id === "s-about");
+    expect(about?.label).toBe("");
+  });
 });

@@ -79,7 +79,7 @@
 - <- src/components/editor/panels/pages/sections-on-page-group.tsx (imports, medium)
 - <- src/components/editor/panels/pages/SortablePageRow.tsx (imports, medium)
 - <- src/components/editor/panels/pages/use-page-actions.ts (imports, medium)
-- …and 172 more — query the graph parts for the full list
+- …and 174 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -246,6 +246,7 @@
 - src/lib/__tests__/section-layout-matrix.test.ts
 - src/lib/editor/__tests__/panel-summaries.test.ts
 - src/lib/editor/__tests__/schedule-editing.test.ts
+- src/lib/editor/seo/__tests__/draft-edits.test.ts
 - src/lib/editor/seo/__tests__/fixtures.ts
 - src/lib/editor/seo/__tests__/site-facts.parity.test.ts
 - src/lib/editor/yjs/__tests__/page-ydoc.test.ts

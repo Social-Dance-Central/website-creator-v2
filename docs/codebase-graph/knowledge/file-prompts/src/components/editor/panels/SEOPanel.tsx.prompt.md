@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/panels/SEOPanel.tsx",
-  "purpose": "Render the Analytics tab: Visitors (stats + visit_stats_enabled switch), SEO score preview, Search & AI visibility (VisibilityCheckPanel), search-engine optimization fields (translation-aware title/description), crawling toggles, and social-sharing metadata.",
+  "purpose": "Render the Analytics tab: Visitors (stats + visit_stats_enabled switch), SEO score preview, Search & AI visibility (VisibilityCheckPanel), search-engine optimization fields (translation-aware title/description), crawling toggles, and social-sharing metadata. Passes restoreDraftFields (store) to VisibilityCheckPanel for the \"Changed by Claude\" Undo.",
   "confidence": "verified",
-  "reviewed_hash": "a008f6cabd16",
+  "reviewed_hash": "51bf45840d05",
   "symbols": {
     "SEOPanel": {
       "purpose": "Exported panel component: reads/writes seo_title and seo_description through the active editing language; non-translatable fields write directly to page. Mounts VisibilityCheckPanel as a lazy chunk (lazyWithReload + Suspense) only while its group is open; the group's summary shows the date of the last answer, read with storedCheckDate (no schema in startup code) and then kept current by the panel's onChecked, per page id.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/SEOPanel.tsx" language="tsx" blast_radius="medium" current_hash="a008f6cabd16" review_status="verified">
+<file_context path="src/components/editor/panels/SEOPanel.tsx" language="tsx" blast_radius="medium" current_hash="51bf45840d05" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -57,6 +57,7 @@
 - -> src/lib/public/normalize-site-base-url.ts::normalizeSiteBaseUrl (calls, medium)
 - -> src/lib/public/url-utils.ts::isValidCanonicalUrl (calls, medium)
 - -> src/components/editor/panels/FaviconDimensionHint.tsx (imports, medium)
+- -> src/components/editor/panels/seo/ClaudeChanges.tsx (imports, medium)
 - -> src/components/editor/panels/seo/SEOScorePanel.tsx (imports, medium)
 - -> src/components/editor/panels/seo/VisibilityCheckPanel.tsx (imports, medium)
 - -> src/components/editor/panels/seo/VisitorStatsPanel.tsx (imports, medium)
@@ -73,8 +74,7 @@
 - -> src/contexts/EditorLanguageContext.tsx (imports, medium)
 - -> src/lib/editor/seo/visibility-summary.ts (imports, medium)
 - -> src/lib/lazy-with-reload.ts (imports, medium)
-- -> src/lib/public/normalize-site-base-url.ts (imports, medium)
-- …and 3 more — query the graph parts for the full list
+- …and 4 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 

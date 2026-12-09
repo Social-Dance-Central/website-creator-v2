@@ -54,6 +54,7 @@ import {
   yDocToPage,
   yMapToSection,
 } from "@/lib/editor/yjs/page-ydoc";
+import { applyDraftEdits } from "@shared/draft-fields";
 import { normalizePageForYDoc } from "@/lib/editor/yjs/page-normalization";
 import { withUniqueBackendIds } from "@/lib/editor/section-backend-ids";
 import { activeUndoGesture } from "@/lib/editor/undo-gesture";
@@ -513,6 +514,12 @@ export function createYjsEditorStore(initialState?: Partial<EditorState>): Edito
           }
         }, LOCAL_ORIGIN);
         commitLocalEdit();
+      },
+
+      restoreDraftFields: (edits) => {
+        const results = applyDraftEdits(doc, edits, LOCAL_ORIGIN, "restore");
+        if (results.some((result) => result.ok && result.changed)) commitLocalEdit();
+        return results.map((result) => result.ok);
       },
 
       updateSectionContent: (sectionId, contentUpdates) => {

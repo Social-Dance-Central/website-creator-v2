@@ -71,7 +71,7 @@ describe("VisitorStatsPanel", () => {
     const updatePage = vi.fn();
     render(
       <EditorLanguageProvider>
-        <SEOPanel page={page} updatePage={updatePage} updateSection={vi.fn()} />
+        <SEOPanel page={page} updatePage={updatePage} updateSection={vi.fn()} restoreDraftFields={vi.fn(() => [])} />
       </EditorLanguageProvider>,
     );
     await userEvent.setup().click(screen.getByRole("switch", { name: "Count visitors on the published site" }));

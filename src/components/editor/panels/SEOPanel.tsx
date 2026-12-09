@@ -30,6 +30,7 @@ import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
 import { SEOScorePanel } from "./seo/SEOScorePanel";
 import { VisitorStatsPanel } from "./seo/VisitorStatsPanel";
 import type { UpdateSection } from "./seo/VisibilityCheckPanel";
+import type { RestoreDraftFields } from "./seo/ClaudeChanges";
 import { storedCheckDate } from "@/lib/editor/seo/visibility-summary";
 import { lazyWithReload } from "@/lib/lazy-with-reload";
 import { isValidCanonicalUrl } from "@/lib/public/url-utils";
@@ -51,9 +52,11 @@ interface SEOPanelProps {
   updatePage: UpdatePage;
   /** Writes a section's heading or subtitle when a proposed visibility change is applied. */
   updateSection: UpdateSection;
+  /** Undo for the "Changed by Claude" list (editor store `restoreDraftFields`). */
+  restoreDraftFields: RestoreDraftFields;
 }
 
-export function SEOPanel({ page, updatePage, updateSection }: SEOPanelProps) {
+export function SEOPanel({ page, updatePage, updateSection, restoreDraftFields }: SEOPanelProps) {
   const { t } = useTranslation("editor");
   // The date of the page's last visibility answer, for the group's summary: read from this
   // browser's storage until the (lazy) panel is open and reports it itself.
@@ -170,6 +173,7 @@ export function SEOPanel({ page, updatePage, updateSection }: SEOPanelProps) {
             page={page}
             updatePage={updatePage}
             updateSection={updateSection}
+            restoreDraftFields={restoreDraftFields}
             onChecked={onVisibilityChecked}
           />
         </Suspense>

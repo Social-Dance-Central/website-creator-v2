@@ -38,7 +38,7 @@ import { hostOf, siteKeyOf, visibilityReportSchema, type VisibilityReport } from
 import { searchSetupProposalSchema, type SearchSetupProposal } from "../../shared/search-setup.js";
 import { normalizeSiteBaseUrl } from "../../shared/site-base-url.js";
 import { buildSearchSetupBrief, checkProposal, readSetupFacts } from "./search-setup.js";
-import { MAX_DRAFT_EDITS, MAX_DRAFT_EDITS_BODY_BYTES, type DraftEditResult } from "../../shared/draft-fields.js";
+import { MAX_DRAFT_EDITS, MAX_DRAFT_EDITS_BODY_BYTES, checkDraftValue, type DraftEditResult } from "../../shared/draft-fields.js";
 import {
   brandedPhrases,
   nameAfterEdits,
@@ -196,7 +196,7 @@ const NO_SITE_PREFIX = "No website with the address";
 const NOT_EDITABLE = "This account cannot edit that website, so the proposal was not stored.";
 const PREPARED_BY_ANOTHER = "was prepared by another person, and a check can only be run by the person who prepared it.";
 const UNPUBLISHED_NOTE =
-  "Before you run it: draft edits were made to this website at {{at}} and no publish since then is visible to this account. The check measures the published website, so those edits are not in it yet. Ask the person whether they have pressed Publish; if not, suggest publishing first and running the check after.";
+  "Before you run it: draft edits were made to this website at {{at}}, and this account sees no publish since then (a publish by another editor may not show here). The check measures the published website, so unless it was published since, those edits are not in it. Ask the person whether the website has been published since; if not, suggest publishing first and running the check after.";
 const DRAFT_UNREACHABLE: Record<Exclude<CollabCall<unknown>, { ok: true }>["reason"], string> = {
   "not-configured": "Editing the draft is not switched on for this editor, so nothing was changed. Use submit_search_setup or the visibility check's proposed changes instead.",
   "not-editable": "This account cannot edit that website, so nothing was changed.",
@@ -366,14 +366,17 @@ async function editDraft(
   if (touchesName || edits.some((edit) => edit.target === "page.focus_keyword" || edit.target === "page.seo_keywords")) {
     const facts = await readSetupFacts(client, pageId, timeout);
     if (!facts.ok) return fail(facts.unavailable ? UNAVAILABLE : NO_SUCH_PAGE);
-    const name = nameAfterEdits(edits, facts.facts);
     // The phrases as they will be after this batch: the new ones, else the ones already set.
     const phrases = [
       edits.find((edit) => edit.target === "page.focus_keyword") ?? { target: "page.focus_keyword", value: facts.facts.focusKeyword },
       edits.find((edit) => edit.target === "page.seo_keywords") ?? { target: "page.seo_keywords", value: facts.facts.keywords.join(", ") },
     ];
-    const named = brandedPhrases(phrases, name);
-    if (named.length > 0) {
+    // Checked against the name before AND after this batch: a headline edit the editor
+    // refuses must not let a phrase with the current name through.
+    const names = [...new Set([nameAfterEdits(edits, facts.facts), nameAfterEdits([], facts.facts)])].filter(Boolean);
+    const hit = names.map((candidate) => ({ name: candidate, named: brandedPhrases(phrases, candidate) })).find((entry) => entry.named.length > 0);
+    if (hit) {
+      const { name, named } = hit;
       return fail(`No change was made. These search phrases contain the business name (${JSON.stringify(name)}), and the visibility check never searches such a phrase as a keyword: ${named.map((phrase) => JSON.stringify(phrase)).join(", ")}. Rewrite them without the name (send page.focus_keyword / page.seo_keywords in the same call) and call edit_draft again.`);
     }
   }
@@ -390,10 +393,15 @@ async function editDraft(
     // No answer in time: the edit may still have gone in. Compare the draft with before.
     const after = await readDraftFields(draft.collab, pageId, draft.token);
     if (!after.ok) return fail(`${UNAVAILABLE} Some changes may have reached the draft: call get_draft to see it before trying again.`);
+    // Only a field that now holds exactly the value this call asked for counts: a different
+    // new value is a co-editor's, not Claude's.
     const now = new Map(after.value.map((field) => [field.target, field.value]));
     results = before.value.flatMap((field) => {
       const current = now.get(field.target);
-      return current !== undefined && current !== field.value && sending.some((edit) => edit.target === field.target)
+      const asked = sending.find((edit) => edit.target === field.target);
+      if (current === undefined || current === field.value || !asked) return [];
+      const expected = checkDraftValue(field, asked.value);
+      return "value" in expected && expected.value === current
         ? [{ target: field.target, ok: true as const, before: field.value, after: current, changed: true }]
         : [];
     });

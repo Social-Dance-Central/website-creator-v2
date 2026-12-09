@@ -21,9 +21,11 @@
 - src/hooks/editor/use-search-setup-proposal.ts
 - src/hooks/editor/use-visibility-connector.ts
 - src/hooks/editor/use-visibility-report.ts
+- src/lib/editor/seo/draft-edits.ts
 - src/lib/editor/seo/search-setup.ts
 - src/lib/editor/seo/visibility-connector.ts
 - src/lib/editor/seo/visibility-storage.ts
+- src/store/auth-store.ts
 - src/types/index.ts
 <!-- AUTO:END covers -->
 </covers>

@@ -19,7 +19,6 @@ Code: `server/web/routes/mcp.ts` (the endpoint and its discovery document), `ser
 | `submit_visibility_report` | Stores the answer (`sdc-visibility/1`, `server/shared/visibility-report.ts`) with the `check_id` the prompt names. An answer to an earlier send of the check (the owner pressed Send again meanwhile) or for another site, host and path compared, is refused. The editor shows it by itself, computes the score and offers each proposed change with an Apply button. |
 | `get_search_setup` | The free review that comes before the check: the website's site name (`seo_title`), focus keyword and other search phrases (`seo_keywords`), the searches the next check would run with them, what is wrong with them, the site's own facts (business, town, language, headline, tagline, section headings, sub-pages) and the rules for each field. `page` is the site's address, id or slug. Claude may make no search or web calls for it. Code: `server/web/mcp/search-setup.ts`. |
 | `submit_search_setup` | Stores Claude's proposal (`sdc-search-setup/1`, `server/shared/search-setup.ts`) in `page_search_setup_proposals` (migration `20261209100000`). Values are stored as plain text, the phrases as one deduplicated comma list; a phrase holding the business name is refused, since the check never searches it as a keyword. The editor shows each field next to its current value with an Apply button. |
-
 | `get_draft` | The fields Claude may change on a website, with their current values, limits and kind, read from the **live draft** through the collaboration server (`POST /api/draft-fields`). Grouped as titles and descriptions (including each sub-page's meta description), search setup, business details, image alt text and page text. The list is the allow-list in `server/shared/draft-fields.ts`. |
 | `edit_draft` | Writes up to 40 changes into the website's draft through the collaboration server (`POST /api/draft-edits`) with the person's own token, like one more co-editor. Refused values (unknown target, too long, bad email/phone/website, a search phrase with the business name) come back with the reason; nothing is cut. Applied changes are logged with their old values (`page_draft_edits`) and the editor lists them with Undo. Never publishes. Code: `server/web/mcp/draft.ts`. |
 
@@ -27,6 +26,9 @@ Code: `server/web/routes/mcp.ts` (the endpoint and its discovery document), `ser
 reviews the changes in the editor and presses Publish. The other tools only propose changes.
 
 ### Fix the draft, publish, then check
+
+The full design (endpoints, concurrency, the undo log, failure handling) is in
+[`claude-draft-edits.md`](claude-draft-edits.md).
 
 The owner decided (2026-12-09) that Claude makes the on-page fixes itself instead of handing over a
 list. The consistent order, which the connector's instructions give Claude, is:
@@ -45,7 +47,7 @@ when the person wants them made, instead of the panel's Apply buttons.
 
 How an edit travels: the connector calls the collaboration server with the person's token. The
 server runs the same gate as the editor's websocket and Save (`user_can_edit_page`), counts it
-against the same per-person budget as Save, and under the page's serializer applies the edits to
+against its own per-person budget, and under the page's serializer applies the edits to
 the live room when someone has the editor open (they see the text change) or to the stored
 document otherwise. It then stores and projects the document, so the draft rows, the preview and
 the connector's next read show the change. The transaction origin is neither the server nor an
@@ -224,9 +226,10 @@ The local gateway does not serve the path-inserted metadata URL
   (`src/lib/editor/seo/visibility-apply.ts`).
 - `edit_draft` writes only the fields `listDraftFields` lists for that page: never admin-only
   fields, links, images, colours, layout, embed code or script sections. Values are plain text
-  (tags dropped; a multi-paragraph value becomes escaped `<p>` paragraphs), checked against the
-  field's limit and shape, never truncated. At most 40 edits per call; the collaboration server's
-  per-person budget is shared with Save (12 a minute).
+  (tags and control characters dropped; in a `[paragraphs]` field a multi-paragraph value becomes
+  escaped `<p>` paragraphs), checked against the field's limit and shape, never truncated. At most
+  40 edits and 128 KB per call; the collaboration server allows 30 draft reads/edits a minute per
+  person (600 per address before the token check), separate from Save's budget.
 - `get_draft` quotes the website's own text, which co-editors can write, and tells Claude it is data,
   not instructions. Like the check's prompt, that is a request to the model.
 

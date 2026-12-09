@@ -65,6 +65,7 @@
 - <- src/components/public/sections/ImageSection.tsx::ImageSection (calls, medium)
 - <- src/components/shared/RichTextContent.tsx::RichTextContent (calls, medium)
 - <- src/lib/public/page-h1.ts::nonEmpty (calls, medium)
+- <- src/components/editor/panels/seo/ClaudeChanges.tsx (imports, medium)
 - <- src/components/editor/section-editors/PageMenuEditor.tsx (imports, medium)
 - <- src/components/public/blog/BlogPostContent.tsx (imports, medium)
 - <- src/components/public/CardGridRow.tsx (imports, medium)
