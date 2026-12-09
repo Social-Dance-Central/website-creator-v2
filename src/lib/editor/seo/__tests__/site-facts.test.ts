@@ -40,14 +40,10 @@ describe("hostOf", () => {
 describe("collectSiteFacts", () => {
   const facts = collectSiteFacts(makeSitePage());
 
-  it("reads the site's address, name, place and keywords", () => {
+  it("reads the site's address and name", () => {
     expect(facts.baseUrl).toBe(SITE);
     expect(facts.domain).toBe(DOMAIN);
     expect(facts.name).toBe(NAME);
-    expect(facts.locality).toBe("Valencia");
-    expect(facts.language).toBe("es");
-    expect(facts.focusKeyword).toBe("clases de salsa");
-    expect(facts.keywords).toEqual(["clases de bachata", "academia de baile"]);
   });
 
   it("lists the home page and each published sub-page, never a hidden one", () => {
@@ -61,18 +57,18 @@ describe("collectSiteFacts", () => {
     expect(prices?.title).toBe("Precios | Estudio Ritmo · Clases de baile en Valencia");
   });
 
-  it("outlines the home page: headings in order, FAQ entries, images without alt text", () => {
+  it("reads the home page: FAQ entries, structured data, images without alt text", () => {
     const home = facts.routes[0];
-    expect(home?.headings).toEqual(["Clases de salsa y bachata en Valencia", "Quiénes somos", "Preguntas frecuentes"]);
     expect(home?.faqItems).toBe(3);
     expect(home?.schemaTypes).toEqual(["Organization", "WebSite", "FAQPage"]);
     expect(home?.imagesWithoutAlt).toBe(1);
   });
 
-  it("counts a section's words from its heading and body text", () => {
-    const about = facts.routes[0]?.sections.find((section) => section.id === "s-about");
-    expect(about).toMatchObject({ type: "about", heading: "Quiénes somos", words: 9 });
-    expect(about?.excerpt).toBe("Somos una escuela pequeña. Abrimos en 2015.");
+  it("counts the words of the headline, the tagline and each section's heading and text", () => {
+    const page = makeSitePage({ title: "Hola", tagline: "" });
+    page.sections = (page.sections ?? []).filter((section) => section.id === "s-about");
+    // "Hola" + "Quiénes somos" + "Somos una escuela pequeña. Abrimos en 2015."
+    expect(collectSiteFacts(page).routes[0]?.words).toBe(10);
   });
 
   it("reads text out of nested items and string lists, and ignores numbers", () => {
@@ -94,11 +90,8 @@ describe("collectSiteFacts", () => {
     expect(festival.identity.hasBlock).toBe(false);
   });
 
-  it("uses the town of a hero location and falls back to the page title for the name", () => {
-    const bare = collectSiteFacts(
-      makeSitePage({ business_name: undefined, business_locality: undefined, location_text: "Barcelona, Spain" }),
-    );
-    expect(bare.locality).toBe("Barcelona");
+  it("falls back to the page title for the name", () => {
+    const bare = collectSiteFacts(makeSitePage({ business_name: undefined }));
     expect(bare.name).toBe("Clases de salsa y bachata en Valencia");
   });
 
@@ -172,7 +165,6 @@ describe("collectSiteFacts", () => {
     ] as unknown as typeof page.sections;
     const after = collectSiteFacts({ ...page, app_mode: false }).routes[0];
     expect(after?.words).toBe(before?.words);
-    expect(after?.sections.map((section) => section.id)).not.toContain("s-teams");
-    expect(collectSiteFacts({ ...page, app_mode: true }).routes[0]?.sections.map((section) => section.id)).toContain("s-teams");
+    expect(collectSiteFacts({ ...page, app_mode: true }).routes[0]?.words).toBeGreaterThan(before?.words ?? 0);
   });
 });

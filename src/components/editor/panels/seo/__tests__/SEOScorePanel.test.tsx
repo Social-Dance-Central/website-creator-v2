@@ -1,11 +1,11 @@
 /**
  * SEOScorePanel tests.
  *
- * The panel is a pure-render (useMemo over page props) with no external deps.
+ * The panel is a pure render over page props, plus the button that hands the job to Claude.
  * We test the composed output: SERP preview, score, keyword analysis, checklist.
  */
-import { describe, it, expect } from "vitest";
-import { render as rtlRender, screen, act } from "@testing-library/react";
+import { describe, it, expect, vi } from "vitest";
+import { render as rtlRender, screen, act, fireEvent } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { SEOScorePanel } from "../SEOScorePanel";
 import { EditorLanguageProvider, useEditorLanguage } from "@/contexts/EditorLanguageContext";
@@ -36,23 +36,10 @@ describe("SEOScorePanel", () => {
       expect(screen.getByText("Google Search Preview")).toBeInTheDocument();
     });
 
-    it("shows the seo_title in the SERP preview", () => {
-      render(
-        <SEOScorePanel
-          page={makePage({ seo_title: "Best Salsa Classes" })}
-        />,
-      );
-      expect(screen.getByText("Best Salsa Classes")).toBeInTheDocument();
-    });
-
-    it("falls back to page title when seo_title is absent", () => {
-      // When seo_title is undefined (not set), the title field is used
-      render(
-        <SEOScorePanel
-          page={makePage({ title: "Fallback Title", seo_title: undefined })}
-        />,
-      );
-      expect(screen.getByText("Fallback Title")).toBeInTheDocument();
+    it("shows the title the site publishes: the headline, never the site name", () => {
+      render(<SEOScorePanel page={makePage({ title: "<p>Best Salsa Classes</p>", seo_title: "My Studio" })} />);
+      expect(screen.getByRole("heading", { name: "Best Salsa Classes" })).toBeInTheDocument();
+      expect(screen.queryByText("My Studio")).not.toBeInTheDocument();
     });
 
     it("shows canonical URL when set", () => {
@@ -97,6 +84,12 @@ describe("SEOScorePanel", () => {
       // KeywordAnalysis renders the keyword heading or occurrence table
       expect(screen.getByText(/salsa/i)).toBeInTheDocument();
     });
+
+    it("finds the keyword's words wherever they stand in a natural sentence", () => {
+      render(<SEOScorePanel page={makePage({ title: "Clases de bachata en Madrid", focus_keyword: "bachata clases madrid" })} />);
+      expect(screen.getByText("Keyword in Title")).toHaveTextContent("✓");
+      expect(screen.getByText("Keyword in Tagline")).toHaveTextContent("○");
+    });
   });
 
   describe("SEO checklist", () => {
@@ -128,19 +121,6 @@ describe("SEOScorePanel", () => {
   });
 
   describe("score calculation", () => {
-    it("gives a higher score when seo_title is 50-60 chars and has the focus keyword", () => {
-      const goodTitle = "A".repeat(52); // 52 chars in range
-      const { unmount } = render(
-        <SEOScorePanel
-          page={makePage({ seo_title: goodTitle, focus_keyword: "A" })}
-        />,
-      );
-      const scoreEls = screen.getAllByText(/^\d+$/);
-      const score = parseInt(scoreEls[0]!.textContent ?? "0", 10);
-      expect(score).toBeGreaterThan(0);
-      unmount();
-    });
-
     it("gives a low score for a page with no SEO fields set", () => {
       // robots_index defaults to undefined (not false) → earns 4 technical pts;
       // explicitly set robots_index:false to get a near-zero score.
@@ -148,7 +128,8 @@ describe("SEOScorePanel", () => {
         <SEOScorePanel
           page={makePage({
             title: "",
-            seo_title: undefined,
+            hero_image: "https://cdn.example/hero.jpg",
+            logo: "https://cdn.example/logo.png",
             seo_description: "",
             focus_keyword: "",
             robots_index: false,
@@ -172,11 +153,11 @@ describe("SEOScorePanel", () => {
       return <button onClick={() => { setLanguage("es"); }}>switch-es</button>;
     }
 
-    it("analyzes the active language's seo_title (not the default) after switching", () => {
+    it("analyzes the active language's headline (not the default) after switching", () => {
       const page = makePage({
-        seo_title: "English Title",
+        title: "English Title",
         translations: {
-          es: { seo_title: "Título Español" },
+          es: { title: "Título Español" },
         } as unknown as Page["translations"],
       });
       rtlRender(
@@ -191,6 +172,35 @@ describe("SEOScorePanel", () => {
       act(() => { screen.getByText("switch-es").click(); });
       expect(screen.getByText("Título Español")).toBeInTheDocument();
       expect(screen.queryByText("English Title")).not.toBeInTheDocument();
+    });
+  });
+
+  describe("Improve with Claude", () => {
+    const SENTENCE = "Improve the SEO score and the Google preview of example.com";
+
+    it("opens Claude with one sentence that names the score and the preview", () => {
+      const writeText = vi.fn(() => Promise.resolve());
+      Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
+      render(<SEOScorePanel page={makePage({ canonical_url: "https://www.example.com" })} />);
+      const link = screen.getByRole("link", { name: "Improve with Claude" });
+      expect(link).toHaveAttribute("href", `claude://claude.ai/new?q=${encodeURIComponent(SENTENCE)}`);
+      fireEvent.click(link);
+      expect(writeText).toHaveBeenCalledWith(SENTENCE);
+      expect(screen.getByText(/publish under Search & AI visibility/)).toBeInTheDocument();
+    });
+
+    it("needs the site's address, and the main language, which is the one Claude writes", () => {
+      const { unmount } = render(<SEOScorePanel page={makePage()} />);
+      expect(screen.queryByRole("link", { name: "Improve with Claude" })).not.toBeInTheDocument();
+      unmount();
+      function Switcher() {
+        const { setLanguage } = useEditorLanguage();
+        return <button onClick={() => { setLanguage("es"); }}>switch-es</button>;
+      }
+      render(<><Switcher /><SEOScorePanel page={makePage({ canonical_url: "https://example.com" })} /></>);
+      expect(screen.getByRole("link", { name: "Improve with Claude" })).toBeInTheDocument();
+      fireEvent.click(screen.getByText("switch-es"));
+      expect(screen.queryByRole("link", { name: "Improve with Claude" })).not.toBeInTheDocument();
     });
   });
 });

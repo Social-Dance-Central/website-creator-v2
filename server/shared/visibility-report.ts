@@ -1,23 +1,22 @@
 /**
  * @file server/shared/visibility-report.ts
- * @description The `sdc-visibility/1` answer of a Search & AI visibility check, as one schema for
- * both sides: the editor reads a pasted answer with it (`src/lib/editor/seo/visibility-report.ts`)
- * and the Claude connector (`server/web/mcp`) accepts a submitted one with it, so the two can never
- * disagree about what a valid answer is. The assistant only transcribes what its searches returned
- * (result URLs in rank order, which of them are about the business, what it could read on the home
- * page, which crawlers robots.txt blocks) and proposes changes; ranks and the score are computed by
- * the editor from this data. Per search, `results` are Seltz's index (searched until 2026-12-09); the
- * optional `google`, `chat_gpt` and `claude` parts add Google's ranking and Google's AI Overview
- * (DataForSEO), ChatGPT's answer (DataForSEO) and Claude's own web search. They are optional, so
- * an answer without them (an older one, or one where those tools were not available) still reads. Depends on zod only: browser-safe, allow-listed for the editor in
- * `eslint.config.js` (`EDITOR_SHARED_MODULES`), not shipped in exported sites.
+ * @description The `sdc-visibility/1` result of measuring how people find a website, as one schema
+ * for both sides: the Claude connector (`server/web/mcp`) accepts a submitted one with it and the
+ * editor reads the stored one with it (`src/lib/editor/seo/visibility-report.ts`), so the two can
+ * never disagree about what a valid result is. Claude only writes down what its searches returned
+ * (Google's result addresses in rank order and its AI Overview, the sources ChatGPT and Claude
+ * cite) and what it read on the home page; places and the score are computed by the editor. Each
+ * source is optional, so a run where a tool was not available still reads. Keys that older results
+ * carry and the schema no longer names are dropped on reading. Depends on zod only: browser-safe,
+ * allow-listed for the editor in `eslint.config.js` (`EDITOR_SHARED_MODULES`), not shipped in
+ * exported sites.
  */
 import { z } from "zod";
 
 export const REPORT_SCHEMA_ID = "sdc-visibility/1";
 
-/** Longest search an answer may carry; the editor refuses to send a longer one (`visibility-queries.ts`). */
-export const MAX_QUERY_LENGTH = 300;
+/** Longest search a result may carry. */
+const MAX_QUERY_LENGTH = 300;
 
 const urlList = z.array(z.string().min(1).max(2048)).max(60);
 
@@ -36,16 +35,6 @@ export const visibilityReportSchema = z.object({
   checked_at: z.string().min(1).max(40),
   /** The place Google was searched from, as DataForSEO names it (e.g. "Madrid,Community of Madrid,Spain"). */
   google_location: z.string().max(200).optional(),
-  /**
-   * False since the check stopped searching Seltz's index (2026-12-09): `index` and each search's
-   * `results` are empty because nothing was asked, not because nothing was found. Absent on older answers.
-   */
-  agent_index_checked: z.boolean().optional(),
-  /** A search limited to the site's own domain: what the index holds of it. */
-  index: z.object({
-    results: urlList,
-    newest_fetched_at: z.string().max(40).nullish(),
-  }),
   queries: z
     .array(
       z.object({
@@ -56,10 +45,6 @@ export const visibilityReportSchema = z.object({
          * goes wrong on a site named only by its headline once that headline is rewritten.
          */
         kind: z.enum(["brand", "keyword"]).optional(),
-        /** Result URLs in rank order: position 1 first. */
-        results: urlList,
-        /** 1-based ranks of results on OTHER sites that are about this business. */
-        about_us: z.array(z.number().int().positive()).max(60).default([]),
         /** Google for the site's place (DataForSEO): organic result URLs in rank order, and its AI Overview. */
         google: z
           .object({
@@ -81,12 +66,6 @@ export const visibilityReportSchema = z.object({
       words: z.number().nonnegative().optional(),
       /** Facts a customer would ask for that the page does not state. */
       missing: z.array(z.string().max(200)).max(12).default([]),
-    })
-    .optional(),
-  crawlers: z
-    .object({
-      checked: z.boolean(),
-      blocked: z.array(z.string().max(80)).max(80).default([]),
     })
     .optional(),
   changes: z

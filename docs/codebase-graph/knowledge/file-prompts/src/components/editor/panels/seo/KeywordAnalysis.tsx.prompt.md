@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/components/editor/panels/seo/KeywordAnalysis.tsx",
-  "purpose": "Render a keyword-density badge and per-location occurrence grid for a pre-computed focus keyword analysis from SEOScorePanel.",
+  "purpose": "Show the focus keyword and which of the title, description and tagline hold it, from the score's checks.",
   "confidence": "verified",
-  "reviewed_hash": "23c1695b9160",
+  "reviewed_hash": "7677e4f00834",
   "symbols": {
     "KeywordAnalysis": {
-      "purpose": "Purely presentational component; shows empty-state when keyword is falsy; classifies density as Low/Optimal/High at thresholds 0.5% and 3%.",
+      "purpose": "Presentational: one chip per place, held or not; an empty state without a keyword.",
       "confidence": "verified"
     }
   },
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/seo/KeywordAnalysis.tsx" language="tsx" blast_radius="medium" current_hash="23c1695b9160" review_status="verified">
+<file_context path="src/components/editor/panels/seo/KeywordAnalysis.tsx" language="tsx" blast_radius="medium" current_hash="7677e4f00834" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,7 +28,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] KeywordAnalysis (exported) — Purely presentational component; shows empty-state when keyword is falsy; classifies density as Low/Optimal/High at thresholds 0.5% and 3%. [verified]
+- [fn] KeywordAnalysis (exported) — Presentational: one chip per place, held or not; an empty state without a keyword. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

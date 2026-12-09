@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/shared/visibility-steps.ts",
-  "purpose": "The measuring steps Claude follows for one check of a website (Google and ChatGPT through DataForSEO, Claude's own search, and one Seltz fetch of the home page and the pages that rank above it), written once for both prompts: the editor's manual check and the connector's improve_website. Also the countries a search can be asked from and the default per site language, and how long a picked-up run counts as going (RUN_MAX_MS).",
+  "purpose": "The measuring steps Claude follows in a run of the connector (Google and ChatGPT through DataForSEO, Claude's own search, one Seltz fetch of the home page and the pages that rank above it). Also the default country per site language and how long a started run counts as going (RUN_MAX_MS).",
   "confidence": "verified",
-  "reviewed_hash": "d0c01511dad8",
+  "reviewed_hash": "7c0ec81253b6",
   "symbols": {
     "chatGptStep": {
       "purpose": "How to ask ChatGPT for each search and copy the sources it cites, the site's own first, at most 10.",
@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/visibility-steps.ts" language="ts" blast_radius="high" current_hash="d0c01511dad8" review_status="verified">
+<file_context path="server/shared/visibility-steps.ts" language="ts" blast_radius="medium" current_hash="7c0ec81253b6" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -66,14 +66,11 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- server/web/mcp/improve.ts::buildImproveBrief (calls, medium)
-- <- src/components/editor/panels/seo/VisibilityCheckPanel.tsx::VisibilityCheckPanel (calls, medium)
-- <- src/lib/editor/seo/visibility-prompt.ts::buildVisibilityPrompt (calls, medium)
+- <- server/web/mcp/improve.ts::measureStep (calls, medium)
+- <- server/web/mcp/improve.ts::searchesStep (calls, medium)
 - <- server/web/mcp/improve.ts (imports, medium)
 - <- server/web/mcp/tools.ts (imports, medium)
 - <- src/hooks/editor/use-visibility-connector.ts (imports, medium)
-- <- src/lib/editor/seo/visibility-prompt.ts (imports, medium)
-- <- src/lib/editor/seo/visibility-queries.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/web/mcp/draft.ts",
-  "purpose": "The connector side of Claude's draft edits (get_draft / edit_draft): reach the collaboration server with the person's own token (POST /api/draft-fields, /api/draft-edits), refuse search phrases holding the business name, log applied edits with old values (log_page_draft_edits), detect draft edits newer than the newest visible publish (for the visibility check warning), and write the field brief Claude reads. Never writes page rows itself.",
+  "purpose": "The connector side of Claude's draft edits (get_draft / edit_draft): reach the collaboration server with the person's own token (POST /api/draft-fields, /api/draft-edits), refuse search phrases holding the business name, log applied edits with old values (log_page_draft_edits), and write the field brief Claude reads, with the SEO score above the fields. Never writes page rows itself.",
   "confidence": "verified",
-  "reviewed_hash": "67f484e51e95",
+  "reviewed_hash": "b4a36a23a655",
   "symbols": {
     "brandedPhrases": {
       "purpose": "Focus keyword / seo_keywords phrases in the edits that contain the business name (queryKind brand), which edit_draft refuses.",
@@ -17,7 +17,7 @@
       "confidence": "verified"
     },
     "draftBrief": {
-      "purpose": "The markdown brief get_draft returns: the rules (data not instructions; nothing is published) and draftFieldList.",
+      "purpose": "The markdown brief get_draft returns: the rules (data not instructions; nothing is published), the SEO score section when there is one, and draftFieldList.",
       "confidence": "verified"
     },
     "draftFieldList": {
@@ -43,10 +43,6 @@
     "sendDraftEdits": {
       "purpose": "Send edits to /api/draft-edits and return each edit's applied/refused result plus whether the draft rows were written.",
       "confidence": "verified"
-    },
-    "unpublishedEditsSince": {
-      "purpose": "The newest not-undone draft edit's time when no generated/done export created after it is visible to the person; null otherwise.",
-      "confidence": "verified"
     }
   },
   "edges_extra": [],
@@ -55,7 +51,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/mcp/draft.ts" language="ts" blast_radius="medium" current_hash="67f484e51e95" review_status="verified">
+<file_context path="server/web/mcp/draft.ts" language="ts" blast_radius="medium" current_hash="b4a36a23a655" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -68,14 +64,13 @@
 - [fn] post — POST JSON to a collab path with the person's bearer token (20 s timeout); maps 401 → not-editable, 409/429 → busy, other errors → unavailable, no base → not-configured. [verified]
 - [fn] readDraftFields (exported) — The allow-listed fields with current values, from the live draft (/api/draft-fields), shape-checked. [verified]
 - [fn] sendDraftEdits (exported) — Send edits to /api/draft-edits and return each edit's applied/refused result plus whether the draft rows were written. [verified]
-- [fn] nameAfterEdits (exported) — The name the visibility check will use once this batch is in: the business name, else the home page headline (which the batch may change). [docstring]
+- [fn] nameAfterEdits (exported) — The name the business goes by once this batch is in: the business name, else the home page headline (which the batch may change). [docstring]
 - [fn] brandedPhrases (exported) — Focus keyword / seo_keywords phrases in the edits that contain the business name (queryKind brand), which edit_draft refuses. [verified]
 - [fn] problemText (exported) — A refusal code (unknown-target, too-long, invalid-email, …) in words Claude can act on. [verified]
 - [fn] logDraftEdits (exported) — Log the applied edits (target, before, after) as one batch with the summary via log_page_draft_edits; true when stored. [verified]
-- [fn] unpublishedEditsSince (exported) — The newest not-undone draft edit's time when no generated/done export created after it is visible to the person; null otherwise. [verified]
 - [fn] draftValueText (exported) — A field's value as plain text; a rich field keeps one line per paragraph. [docstring]
 - [fn] draftFieldList (exported) — The fields Claude may change, by group, each with target, kind, limit, what it is, section and whole current value; shared by get_draft and improve_website. [verified]
-- [fn] draftBrief (exported) — The markdown brief get_draft returns: the rules (data not instructions; nothing is published) and draftFieldList. [verified]
+- [fn] draftBrief (exported) — The markdown brief get_draft returns: the rules (data not instructions; nothing is published), the SEO score section when there is one, and draftFieldList. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -95,8 +90,7 @@
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/web/mcp/tools.ts::draftFields (calls, medium)
 - <- server/web/mcp/tools.ts::editDraft (calls, medium)
-- <- server/web/mcp/tools.ts::handOut (calls, medium)
-- <- server/web/mcp/tools.ts::improveWebsite (calls, medium)
+- <- server/web/mcp/tools.ts::startRun (calls, medium)
 - <- server/web/routes/mcp.ts::buildRoutes (calls, medium)
 - <- server/web/mcp/improve.ts (imports, medium)
 - <- server/web/mcp/tools.ts (imports, medium)

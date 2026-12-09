@@ -1,7 +1,7 @@
 import { CheckCircle2, XCircle, AlertCircle } from "lucide-react";
-import { useTranslation } from "react-i18next";
 
-interface ChecklistItem {
+/** Labels and hints are already in the editor's language. */
+export interface ChecklistItem {
   label: string;
   status: "pass" | "fail" | "warning";
   hint?: string;
@@ -9,14 +9,9 @@ interface ChecklistItem {
 
 interface SEOChecklistProps {
   items: ChecklistItem[];
-  /** Labels and hints are already in the editor's language (they carry numbers): show them as they are. */
-  translated?: boolean;
 }
 
-export const SEOChecklist = ({ items, translated = false }: SEOChecklistProps) => {
-  const { t: translate } = useTranslation("editor");
-  const t = (text: string) => (translated ? text : translate(text));
-
+export const SEOChecklist = ({ items }: SEOChecklistProps) => {
   const getIcon = (status: ChecklistItem["status"]) => {
     switch (status) {
       case "pass":
@@ -41,11 +36,11 @@ export const SEOChecklist = ({ items, translated = false }: SEOChecklistProps) =
                   : "text-muted-foreground"
               }
             >
-              {t(item.label)}
+              {item.label}
             </span>
             {item.hint !== undefined && item.status !== "pass" && (
               <p className="text-xs text-muted-foreground mt-0.5">
-                {t(item.hint)}
+                {item.hint}
               </p>
             )}
           </div>

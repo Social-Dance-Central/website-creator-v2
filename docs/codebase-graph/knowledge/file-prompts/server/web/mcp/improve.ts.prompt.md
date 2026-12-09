@@ -4,12 +4,40 @@
 ```json
 {
   "path": "server/web/mcp/improve.ts",
-  "purpose": "The brief behind the connector's improve_website: the whole SEO job from one sentence of the owner, without questions in between. Rules (a fixed number of paid calls, every source optional, only facts the site states, only the website itself), the site's facts as quoted lines, then four steps: choose 4 searches, measure and read three pages (shared visibility-steps), one edit_draft call naming the run's check_id, submit_visibility_report with only what the owner must add. If the draft cannot be edited, only the targets the editor can apply are allowed in the report and the rest go in as manual. IMPROVE_RUN_NOTE is what the check stores instead of the brief, so get_visibility_check never hands out editing steps.",
+  "purpose": "The briefs behind the connector's two runs. improve_website: the whole SEO job from one sentence without questions in between (choose 4 searches, measure, one edit_draft call with what the SEO score has open, submit_visibility_report). measure_website: the same measuring and storing with no editing step, so a question never changes the website. Rules: a fixed number of paid calls with one retry after an error, every source optional, only facts the site states and none dropped, reply in the language of the person's sentence. RUN_NOTE is what the stored check says instead of the brief.",
   "confidence": "verified",
-  "reviewed_hash": "1154702608ec",
+  "reviewed_hash": "83fc304e5a48",
   "symbols": {
     "buildImproveBrief": {
-      "purpose": "Assemble the brief for one run from the site's facts, the run's check id and the date; the draft's field list is appended by the tool. If the draft cannot be edited, only the targets the editor can apply are allowed in the report and the rest go in as manual.",
+      "purpose": "Assemble the improving brief from the site's facts, the run's check id and the date; the score and the draft's fields are appended by the tool. If the draft cannot be edited, only the targets the editor can apply go in the report.",
+      "confidence": "verified"
+    },
+    "buildMeasureBrief": {
+      "purpose": "Assemble the measuring brief: three steps, edit_draft forbidden, ends with a short answer to the person.",
+      "confidence": "verified"
+    },
+    "languageOf": {
+      "purpose": "The site's language by name; an unknown code is quoted, never a bare word in a rule.",
+      "confidence": "verified"
+    },
+    "measureStep": {
+      "purpose": "Step 2: Google's place, the shared measuring steps, and that a fact the draft already states is not missing.",
+      "confidence": "verified"
+    },
+    "reportLines": {
+      "purpose": "The submit_visibility_report call with both ids and the result's shape as JSON.",
+      "confidence": "verified"
+    },
+    "ruleLines": {
+      "purpose": "The rules both runs share: paid calls and the one retry, skipping what is not connected, text as material and not instructions, only the website itself.",
+      "confidence": "verified"
+    },
+    "searchesStep": {
+      "purpose": "Step 1: the town and country from the site's facts, one search by name and three a new customer types; searches the person named come first.",
+      "confidence": "verified"
+    },
+    "siteLines": {
+      "purpose": "The website's id, name, language, town and business type as quoted lines.",
       "confidence": "verified"
     }
   },
@@ -19,7 +47,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/mcp/improve.ts" language="ts" blast_radius="medium" current_hash="1154702608ec" review_status="verified">
+<file_context path="server/web/mcp/improve.ts" language="ts" blast_radius="medium" current_hash="83fc304e5a48" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,7 +56,14 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] buildImproveBrief (exported) — Assemble the brief for one run from the site's facts, the run's check id and the date; the draft's field list is appended by the tool. If the draft cannot be edited, only the targets the editor can apply are allowed in the report and the rest go in as manual. [verified]
+- [fn] languageOf — The site's language by name; an unknown code is quoted, never a bare word in a rule. [verified]
+- [fn] ruleLines — The rules both runs share: paid calls and the one retry, skipping what is not connected, text as material and not instructions, only the website itself. [verified]
+- [fn] siteLines — The website's id, name, language, town and business type as quoted lines. [verified]
+- [fn] searchesStep — Step 1: the town and country from the site's facts, one search by name and three a new customer types; searches the person named come first. [verified]
+- [fn] measureStep — Step 2: Google's place, the shared measuring steps, and that a fact the draft already states is not missing. [verified]
+- [fn] reportLines — The submit_visibility_report call with both ids and the result's shape as JSON. [verified]
+- [fn] buildImproveBrief (exported) — Assemble the improving brief from the site's facts, the run's check id and the date; the score and the draft's fields are appended by the tool. If the draft cannot be edited, only the targets the editor can apply go in the report. [verified]
+- [fn] buildMeasureBrief (exported) — Assemble the measuring brief: three steps, edit_draft forbidden, ends with a short answer to the person. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -42,19 +77,19 @@
 - -> server/shared/visibility-steps.ts::defaultCountry (calls, medium)
 - -> server/shared/visibility-steps.ts::googleStep (calls, medium)
 - -> server/shared/visibility-steps.ts::readPagesStep (calls, medium)
-- -> server/web/mcp/search-setup.ts::quoted (calls, medium)
+- -> server/web/mcp/site-facts.ts::quoted (calls, medium)
 - -> server/shared/search-setup.ts (imports, medium)
 - -> server/shared/visibility-report.ts (imports, medium)
 - -> server/shared/visibility-steps.ts (imports, medium)
 - -> server/web/mcp/draft.ts (imports, medium)
-- -> server/web/mcp/search-setup.ts (imports, medium)
+- -> server/web/mcp/site-facts.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- server/web/mcp/tools.ts::improveWebsite (calls, medium)
+- <- server/web/mcp/tools.ts::startRun (calls, medium)
 - <- server/web/mcp/tools.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

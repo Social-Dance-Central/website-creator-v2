@@ -1,6 +1,6 @@
 /**
  * ImproveSeoPanel tests: one button to start, the run followed by itself, one list of changes with
- * one Publish, the result in plain words, and the step-by-step check folded away. The website, the
+ * one Publish, the result in plain words, and the details to read. The website, the
  * answer and the changes are made up (src/lib/editor/seo/__tests__/fixtures.ts).
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -10,7 +10,6 @@ import { ImproveSeoPanel } from "../ImproveSeoPanel";
 import { storeReport } from "@/lib/editor/seo/visibility-storage";
 import { makeReport, makeSitePage } from "@/lib/editor/seo/__tests__/fixtures";
 import type { StoredCheck } from "@/lib/editor/seo/visibility-connector";
-import type * as SearchSetupModule from "@/lib/editor/seo/search-setup";
 import type * as DraftEditsModule from "@/lib/editor/seo/draft-edits";
 import type { DraftEdit } from "@/lib/editor/seo/draft-edits";
 import { activeUndoGesture } from "@/lib/editor/undo-gesture";
@@ -19,22 +18,15 @@ import type { Page } from "@/types";
 
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
-const { fetchVisibilityCheck, isConnectorAvailable, fetchDraftEdits, fetchLastPublishedAt, markDraftEditUndone } = vi.hoisted(() => ({
+const { fetchVisibilityCheck, fetchDraftEdits, fetchLastPublishedAt, markDraftEditUndone } = vi.hoisted(() => ({
   fetchVisibilityCheck: vi.fn<(pageId: string) => Promise<StoredCheck | null>>(),
-  isConnectorAvailable: vi.fn<() => Promise<boolean>>(),
   fetchDraftEdits: vi.fn<(pageId: string) => Promise<DraftEdit[]>>(),
   fetchLastPublishedAt: vi.fn<(pageId: string) => Promise<string | null>>(),
   markDraftEditUndone: vi.fn<(id: string, userId: string) => Promise<void>>(),
 }));
 vi.mock("@/lib/editor/seo/visibility-connector", () => ({
   fetchVisibilityCheck,
-  requestVisibilityCheck: vi.fn(),
-  isConnectorAvailable,
   connectorUrl: () => "https://editor.example/mcp",
-}));
-vi.mock("@/lib/editor/seo/search-setup", async (importOriginal) => ({
-  ...(await importOriginal<typeof SearchSetupModule>()),
-  fetchSearchSetupProposal: vi.fn(async () => null),
 }));
 vi.mock("@/lib/editor/seo/draft-edits", async (importOriginal) => ({
   ...(await importOriginal<typeof DraftEditsModule>()),
@@ -79,7 +71,6 @@ beforeEach(() => {
   writeText.mockResolvedValue(undefined);
   Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
   fetchVisibilityCheck.mockResolvedValue(null);
-  isConnectorAvailable.mockResolvedValue(true);
   fetchDraftEdits.mockResolvedValue([]);
   fetchLastPublishedAt.mockResolvedValue(null);
   markDraftEditUndone.mockResolvedValue(undefined);
@@ -87,13 +78,13 @@ beforeEach(() => {
 });
 
 describe("ImproveSeoPanel — starting", () => {
-  it("shows one thing to press, and folds the step-by-step check away", async () => {
+  it("shows one thing to press and nothing to set up", async () => {
     await renderPanel();
     expect(screen.getByRole("link", { name: "Improve with Claude" })).toHaveAttribute("href", `claude://claude.ai/new?q=${encodeURIComponent(SENTENCE)}`);
     expect(screen.queryByRole("button", { name: "Publish these changes" })).not.toBeInTheDocument();
-    expect(screen.queryByLabelText("Searches")).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "More options" }));
-    expect(screen.getByLabelText("Searches")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "More options" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+    expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
   });
 
   it("says what to do in Claude after pressing it, with the sentence copied too", async () => {
@@ -120,13 +111,6 @@ describe("ImproveSeoPanel — starting", () => {
     expect(screen.getByText(/Always allow/)).toBeInTheDocument();
   });
 
-  it("is the step-by-step check alone where the connector is off", async () => {
-    isConnectorAvailable.mockResolvedValue(false);
-    await renderPanel();
-    expect(screen.queryByRole("link", { name: "Improve with Claude" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "More options" })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Copy the prompt for Claude" })).toBeEnabled();
-  });
 });
 
 describe("ImproveSeoPanel — while Claude works", () => {
@@ -280,11 +264,9 @@ describe("ImproveSeoPanel — the result", () => {
   it("says in plain words where the site is found, and what only the owner can add", async () => {
     const site = "https://www.estudioritmo.example/";
     storeReport("page-1", makeReport({
-      agent_index_checked: false,
-      index: { results: [] },
       queries: [
-        { query: "clases de salsa Valencia", results: [], about_us: [], google: { results: ["https://otraescuela.example/", site] }, chat_gpt: { answered: true, cited: [site] }, claude: { answered: false, cited: [] } },
-        { query: "clases de bachata Valencia", results: [], about_us: [], google: { results: ["https://otraescuela.example/"] }, chat_gpt: { answered: true, cited: [] } },
+        { query: "clases de salsa Valencia", google: { results: ["https://otraescuela.example/", site] }, chat_gpt: { answered: true, cited: [site] }, claude: { answered: false, cited: [] } },
+        { query: "clases de bachata Valencia", google: { results: ["https://otraescuela.example/"] }, chat_gpt: { answered: true, cited: [] } },
       ],
     }));
     const { onChecked } = await renderPanel();
@@ -296,5 +278,26 @@ describe("ImproveSeoPanel — the result", () => {
     expect(screen.getByText("Google: not found · ChatGPT: no")).toBeInTheDocument();
     const mine = screen.getByText("Only you can add this").parentElement as HTMLElement;
     expect(within(mine).getByText("Completar la ficha en el directorio")).toBeInTheDocument();
+  });
+
+  it("keeps the score, who ranks above the website and the page checks under Details", async () => {
+    storeReport("page-1", makeReport({ google_location: "Valencia,Spain" }));
+    await renderPanel();
+    expect(screen.queryByText("Visibility score")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /^Details/ }));
+    expect(screen.getByText("Visibility score")).toBeInTheDocument();
+    expect(screen.getByText("40")).toBeInTheDocument();
+    expect(screen.getByText("Google was searched from Valencia,Spain.")).toBeInTheDocument();
+    expect(screen.getByText("otraescuela.example").closest("li")).toHaveTextContent("2 results, best position 1");
+    expect(screen.getByText("precios")).toBeInTheDocument();
+    expect(screen.getByText("2 pages have fewer than 120 words")).toBeInTheDocument();
+  });
+
+  it("checks the pages before there is any result, and shows no score then", async () => {
+    await renderPanel();
+    fireEvent.click(screen.getByRole("button", { name: /^Details/ }));
+    expect(screen.getByText("Checks on your pages")).toBeInTheDocument();
+    expect(screen.queryByText("Visibility score")).not.toBeInTheDocument();
+    expect(screen.queryByText("Who shows up for these searches")).not.toBeInTheDocument();
   });
 });

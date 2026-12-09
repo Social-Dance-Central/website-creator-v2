@@ -32,15 +32,10 @@ const INSTRUCTIONS =
   "Tools for the Social Dance Central website editor, acting as the signed-in person. "
   + "When the person asks to improve or fix a website's SEO: call improve_website with its address and do its four steps "
   + "without asking in between; the person reviews everything once, in the editor. It rewrites texts in the draft, so never call it for a question about how the website is doing or where it appears: "
-  + "that is the visibility check, which changes nothing. The tools below each do one part, for when only that part is asked for. "
-  + "To check how visible one of their websites is in search engines and to AI assistants: call get_visibility_check "
-  + "(with the site's address, or with nothing when one check is waiting), "
-  + "follow its instructions exactly, then call submit_visibility_report. "
-  + "To fix a website's titles, descriptions, search setup, business details, alt text or page text: call get_draft, "
-  + "then edit_draft with the changes the person asked for or agreed to. Edits go into the editor's draft (each can be undone there) "
-  + "and are never published by these tools: the person reviews them and presses Publish. "
-  + "The consistent order is: review the search setup (get_search_setup), fix the draft (edit_draft), the person publishes, "
-  + "then run the visibility check, which measures the published website.";
+  + "that is measure_website, which changes nothing. "
+  + "When they ask only for a better SEO score or Google preview, or to change a website's titles, descriptions, search phrases, business details, alt text or page text: call get_draft, "
+  + "then edit_draft with the changes the person asked for or agreed to; neither makes a paid search. Edits go into the editor's draft (each can be undone there) "
+  + "and are never published by these tools: the person reviews them and presses Publish.";
 
 /** What Claude reads to find out who signs people in: RFC 9728 protected resource metadata. */
 function protectedResourceMetadata(config: ConnectorConfig): Record<string, unknown> {

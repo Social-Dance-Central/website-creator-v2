@@ -48,7 +48,6 @@
 - <- src/components/editor/panels/FooterInfoEditor.tsx::FooterInfoEditor (calls, medium)
 - <- src/components/editor/panels/notifications/Announcements.tsx::Compose (calls, medium)
 - <- src/components/editor/panels/pages/advanced-seo-group.tsx::buildAdvancedSeoGroup (calls, medium)
-- <- src/components/editor/panels/seo/VisibilityCheckPanel.tsx::VisibilityCheckPanel (calls, medium)
 - <- src/components/editor/panels/SEOPanel.tsx::SEOPanel (calls, medium)
 - <- src/components/editor/section-editors/AppHighlightEditor.tsx::AppHighlightEditor (calls, medium)
 - <- src/components/editor/section-editors/ClassScheduleEditor.tsx::ClassScheduleEditor (calls, medium)
@@ -75,14 +74,15 @@
 - <- src/components/editor/panels/FooterInfoEditor.tsx (imports, medium)
 - <- src/components/editor/panels/notifications/Announcements.tsx (imports, medium)
 - <- src/components/editor/panels/pages/advanced-seo-group.tsx (imports, medium)
-- <- src/components/editor/panels/seo/VisibilityCheckPanel.tsx (imports, medium)
 - <- src/components/editor/panels/SEOPanel.tsx (imports, medium)
 - <- src/components/editor/section-editors/AppHighlightEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/ClassScheduleEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/CountdownEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/DetailsEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/DownloadsEditor.tsx (imports, medium)
-- …and 13 more — query the graph parts for the full list
+- <- src/components/editor/section-editors/EnhancedGalleryEditor.tsx (imports, medium)
+- <- src/components/editor/section-editors/FormEditor.tsx (imports, medium)
+- …and 11 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

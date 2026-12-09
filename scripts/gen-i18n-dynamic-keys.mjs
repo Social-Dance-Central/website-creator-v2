@@ -38,7 +38,6 @@ const TARGETS = [
   ["src/components/editor/panels/advanced/collaborators-group.tsx", ["label"]],
   ["src/components/editor/panels/pages/page-node-presentation.ts", ["label"]],
   ["src/components/editor/panels/sections/detail-defs.ts", ["label"]],
-  ["src/components/editor/panels/seo/SEOScorePanel.tsx", ["label", "hint"]],
   // external constant tables consumed via dynamic t()
   ["src/constants/editor-tabs.ts", ["label"]],
   ["src/constants/section-types.ts", ["label", "category", "description"]],
@@ -53,12 +52,6 @@ const isFieldKey = (s) => /^[a-z0-9]+(_[a-z0-9]+)+$/.test(s);
 const keys = new Set([
   // ChromeSlider SPOKEN = Record<string,string> (not a field:"" shape) — literal.
   "percent", "pixels",
-  // SEOScorePanel checklist hints embedded in ternaries (hint: cond ? "…" : …),
-  // which the field:"" regex can't capture.
-  "Title is too short", "Title is too long",
-  "Description is too short", "Description is too long",
-  "Set a focus keyword", "Add keyword to page title",
-  "Add keyword to meta description",
   // Record<K,string> label maps consumed via t(MAP[key]) — irregular shape, not
   // field:"value": LivePreview SIZE_LABEL, RoleBadge ROLE_LABEL, SettingsPanel
   // SWITCHER_STYLE_LABEL.

@@ -17,6 +17,7 @@
 
 <covers>
 <!-- AUTO:BEGIN covers -->
+- server/shared/visibility-report.ts
 - src/lib/editor/seo/visibility-report.ts
 - src/types/index.ts
 <!-- AUTO:END covers -->

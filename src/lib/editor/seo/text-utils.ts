@@ -1,8 +1,8 @@
 /**
  * @file text-utils.ts
- * @description The small text helpers the Search & AI visibility check shares: plain text out
+ * @description The small text helpers the Search & AI visibility panel shares: plain text out
  * of rich text, word counts, accent-free comparison and a URL's host. A leaf module with no
- * page-model imports, so the part of the check the Analytics tab loads up front (the stored
+ * page-model imports, so the part of it the Analytics tab loads up front (the stored
  * answer and its schema) does not pull the page analysis in with it.
  */
 import { toPlainText } from "@/lib/public/rich-text";
@@ -23,7 +23,7 @@ export function countWords(text: string): number {
   return trimmed ? trimmed.split(/\s+/).length : 0;
 }
 
-// Accent-free comparison is one rule with the Claude connector's search setup review.
+// Accent-free comparison is one rule with the Claude connector.
 export { foldText } from "@shared/search-setup";
 
 // One rule for "which site is this URL on", shared with the Claude connector.

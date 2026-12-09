@@ -16,15 +16,19 @@ Code: `server/web/routes/mcp.ts` (the endpoint and its discovery document), `ser
 |---|---|
 | `improve_website` | The whole SEO job from one sentence ("Improve the SEO of example.com"); see [One sentence, one review](#one-sentence-one-review). Opens the run's own check, marks it picked up, and returns a brief with four steps plus the draft's fields. Code: `server/web/mcp/improve.ts`. |
 | `list_pages` | Lists the websites the person can open: id, slug, title, status. |
-| `get_visibility_check` | Returns the Search & AI visibility check the person prepared in the editor (Analytics tab → Search & AI visibility → Send to Claude), while it waits for an answer. `page` is the site's address ("run the check for example.com", or a page of the site), or the website's id or slug; without it, the tool returns the one check that is waiting. When several of the person's sites share a host (`example.org/a`, `example.org/b`), a bare host gets the list back and Claude asks which. The text is the prompt from `src/lib/editor/seo/visibility-prompt.ts`: it names every paid call Claude may make. While an `improve_website` run is going it returns a short note instead (`IMPROVE_RUN_NOTE`), never that run's editing steps. |
-| `submit_visibility_report` | Stores the answer (`sdc-visibility/1`, `server/shared/visibility-report.ts`) with the `check_id` the prompt names. An answer to an earlier send of the check (the owner pressed Send again meanwhile) or for another site, host and path compared, is refused. The editor shows it by itself, computes the score and offers each proposed change with an Apply button. |
-| `get_search_setup` | The free review that comes before the check: the website's site name (`seo_title`), focus keyword and other search phrases (`seo_keywords`), the searches the next check would run with them, what is wrong with them, the site's own facts (business, town, language, headline, tagline, section headings, sub-pages) and the rules for each field. `page` is the site's address, id or slug. Claude may make no search or web calls for it. Code: `server/web/mcp/search-setup.ts`. |
-| `submit_search_setup` | Stores Claude's proposal (`sdc-search-setup/1`, `server/shared/search-setup.ts`) in `page_search_setup_proposals` (migration `20261209100000`). Values are stored as plain text, the phrases as one deduplicated comma list; a phrase holding the business name is refused, since the check never searches it as a keyword. The editor shows each field next to its current value with an Apply button. |
-| `get_draft` | The fields Claude may change on a website, with their current values, limits and kind, read from the **live draft** through the collaboration server (`POST /api/draft-fields`). Grouped as titles and descriptions (including each sub-page's meta description), search setup, business details, image alt text and page text. The list is the allow-list in `server/shared/draft-fields.ts`. |
-| `edit_draft` | Writes up to 40 changes into the website's draft through the collaboration server (`POST /api/draft-edits`) with the person's own token, like one more co-editor. Refused values (unknown target, too long, bad email/phone/website, a search phrase with the business name) come back with the reason; nothing is cut. Applied changes are logged with their old values (`page_draft_edits`) and the editor lists them with Undo. Never publishes. Code: `server/web/mcp/draft.ts`. |
+| `measure_website` | The same measuring for a question ("how visible is example.com?"): three steps and no editing one, so a question never changes the website. |
+| `submit_visibility_report` | Both runs end with it. Stores the result (`sdc-visibility/1`, `server/shared/visibility-report.ts`) with the `check_id` the run's instructions name. A result of a run that a newer one replaced, of another person's run or for another site (host and path compared) is refused. The editor shows it by itself and computes the visibility score. |
+| `get_draft` | The fields Claude may change on a website, with their current values, limits and kind, read from the **live draft** through the collaboration server (`POST /api/draft-fields`). Grouped as titles and descriptions (including each sub-page's meta description), search setup, business details, image alt text and page text. The list is the allow-list in `server/shared/draft-fields.ts`. It also gives the draft's SEO score and what is still open in it; see [The SEO score and the Google preview](#the-seo-score-and-the-google-preview). |
+| `edit_draft` | Writes up to 40 changes into the website's draft through the collaboration server (`POST /api/draft-edits`) with the person's own token, like one more co-editor. Refused values (unknown target, too long, bad email/phone/website, a search phrase with the business name) come back with the reason; nothing is cut. Applied changes are logged with their old values (`page_draft_edits`) and the editor lists them with Undo. When they touch the SEO score, the answer gives it before and now. Never publishes. Code: `server/web/mcp/draft.ts`. |
 
-`get_draft`/`edit_draft` are the only tools that change a website, and only its draft: the person
-reviews the changes in the editor and presses Publish. The other tools only propose changes.
+`edit_draft` is the only tool that changes a website, and only its draft: the person reviews the
+changes in the editor and presses Publish.
+
+Until 2026-12-09 the editor also had a step-by-step check: the owner reviewed the search setup, chose
+the searches and the country, sent the check to Claude (or copied a prompt and pasted the answer),
+and applied each proposal. The owner had it removed everywhere, with no fallback for an editor
+without the connector. Its tools (`get_visibility_check`, `get_search_setup`, `submit_search_setup`)
+are gone; the table `page_search_setup_proposals` is still in the database and nothing uses it.
 
 ### One sentence, one review
 
@@ -34,19 +38,22 @@ with Claude** (or sends the sentence in any Claude chat with the connector on) a
 rest without asking:
 
 1. it chooses four searches from the website's own facts: one for the business by name, three that a
-   new customer types;
+   new customer types. Searches the person named in their message come first;
 2. it measures them in Google, ChatGPT and Claude's own search, then reads the home page and the two
    pages of other businesses that rank highest, with one Seltz `fetch`. Each source is optional: a
-   connector that is off is skipped, and without Seltz Claude reads the pages with its own web fetch;
+   connector that is off is skipped, and without Seltz Claude reads the pages with its own web fetch.
+   A call that fails is made once more after the others, never with other words;
 3. it writes its changes into the draft with one `edit_draft` call, using only facts the website
-   already states. The call names the run (`check_id`), so a run that a newer one has replaced is
-   refused before it writes;
+   already states and never dropping a service or a fact to make a text fit. What the editor's SEO
+   score still has open is part of the job. The call names the run (`check_id`), so a run that a
+   newer one has replaced is refused before it writes;
 4. it stores the result with `submit_visibility_report`. The report's `changes` then hold only what
-   the owner must add (prices, a timetable).
+   the owner must add (prices, a timetable). Its closing message is in the language of the person's
+   sentence, whatever the website's language is.
 
 It measures before it fixes because a ranking does not move on the day a text changes, so one publish
-is enough; running it again makes sense after 3 to 4 weeks. The measuring steps are the same text as
-the manual check's (`server/shared/visibility-steps.ts`).
+is enough; running it again makes sense after 3 to 4 weeks. The measuring steps are
+`server/shared/visibility-steps.ts`.
 
 In the editor (`src/components/editor/panels/seo/ImproveSeoPanel.tsx`) the group "Search & AI
 visibility" shows the run by itself: while it is idle it looks for a run every 15 seconds and when
@@ -54,39 +61,45 @@ the tab regains focus, then says "Claude is working on it". A run Claude picked 
 minutes ago without an answer is shown as not finished. Claude's changes since the last publish are
 listed once, each with Undo, above one **Publish these changes** button. "Since the last publish"
 uses the person's own `export_jobs`, the only ones row-level security shows them, so a colleague's
-publish does not shorten the list. The step-by-step check below is folded under **More options**,
-and is the whole panel where the connector is off.
+publish does not shorten the list. Below the result, a closed **Details** section has the visibility
+score, the sites that show up for the same searches, and the checks on every published page
+(`VisibilityDetails.tsx`, `on-page-checks.ts`). Nothing in it needs setting up or sending.
 
 A website has one check, so a second run would make the first one's answer unusable after its
 searches were paid. While a run is going (picked up less than 30 minutes ago, `RUN_MAX_MS`)
-`improve_website` refuses another: the person can have Claude start over their own run (`restart`),
+`improve_website` and `measure_website` refuse another: the person can have Claude start over their own run (`restart`),
 never someone else's. The look and the request are two steps, so two runs started in the same
 instant can still collide; the later one wins and the earlier one's answer is refused.
 
 The tool rewrites draft texts, so its description keeps it for requests to improve or fix. A question
-about how the site is doing goes to the tools that only look.
+about how the site is doing goes to `measure_website`, whose brief has no editing step.
 
 Claude asks before each tool call until the person sets the connectors' tools to "Always allow".
 
-### Step by step: fix the draft, publish, then check
+### The SEO score and the Google preview
+
+Analytics → "SEO score & preview" shows the website's result in Google, a 0–100 score and the
+checklist behind it. The rules are one module for both sides, `server/shared/seo-score.ts`: the editor
+(`src/lib/editor/seo/page-score.ts`) and the connector (`server/web/mcp/score.ts`) grade the same
+fields the same way, so Claude works on exactly what the owner sees graded.
+
+- The title shown and graded is the one the website publishes: the home page's **headline**
+  (`buildRouteHead`). The field `seo_title` is only the site's name, the end of every sub-page's
+  title; the editor labels it "Site name".
+- A text holds the focus keyword when it has every word of it, in any order and accent-blind. A
+  literal match would reward clumsy sentences ("clases bachata madrid").
+- `get_draft` and `improve_website` give Claude the score, each open check with the points it adds,
+  and what only the owner can add (the share image, the favicon, the address, indexing).
+  `edit_draft` answers with the score before and now.
+- The group has its own **Improve with Claude** button. Its sentence ("Improve the SEO score and the
+  Google preview of example.com") needs only `get_draft` and `edit_draft`, so it makes no paid search.
+  The changes arrive in the panel as Claude writes, and are reviewed, undone and published in the same
+  list as any other ("Review the changes").
+
+### How Claude changes the draft
 
 The full design (endpoints, concurrency, the undo log, failure handling) is in
 [`claude-draft-edits.md`](claude-draft-edits.md).
-
-The owner decided (2026-12-09) that Claude makes the on-page fixes itself instead of handing over a
-list. The consistent order, which the connector's instructions give Claude, is:
-
-1. **Review the search setup** (`get_search_setup`): free, no search calls.
-2. **Fix the draft** (`get_draft`, then `edit_draft`): the setup Claude proposed, plus titles,
-   descriptions, business details, alt text and page text the person asked for or agreed to.
-3. **The person publishes**: they look at the changes (Analytics tab → Search & AI visibility →
-   "Review the changes", each with Undo) and press Publish. Claude never publishes.
-4. **Run the visibility check** (`get_visibility_check`): it measures the published website. If
-   Claude's draft edits are newer than the newest publish the person can see, the tool says so
-   before the check's instructions, so Claude can suggest publishing first.
-
-After a check, Claude can apply its proposed changes the same way (`get_draft` + `edit_draft`)
-when the person wants them made, instead of the panel's Apply buttons.
 
 How an edit travels: the connector calls the collaboration server with the person's token. The
 server runs the same gate as the editor's websocket and Save (`user_can_edit_page`), counts it
@@ -101,57 +114,32 @@ The web service reaches the collaboration server at `COLLAB_HTTP_URL`, or else a
 `VITE_COLLAB_URL` with `wss://` read as `https://`. With neither set, `get_draft` and `edit_draft`
 answer that editing is not switched on.
 
-### Review the search setup first
+### A run belongs to the person who started it
 
-Every phrase in the focus keyword and the other search phrases becomes one paid search of the
-visibility check (the first five that do not contain the business name, with the town added), plus
-one search for the business by name. A focus keyword that contains the brand or an empty phrase list
-only measures people who already know the business. So the panel's **Search setup** block shows the
-three fields, names what is wrong with them (`setupFindings`), and offers the sentence to send to
-Claude ("Review the search setup for example.com"). The review costs no Seltz credit. Claude's
-proposal appears in the same block (read when the panel opens, when the tab regains focus, and every
-5 seconds for 10 minutes after the sentence is copied); applying a field is an ordinary edit that
-still needs Save and Publish. Then the owner sends the visibility check, which runs the new searches.
+A run and its result live in `page_visibility_checks` (one row per page; migrations
+`20261207150000`, `20261208120000`). The connector opens the row in the person's name
+(`request_page_visibility_check`), stamps it as started (`pick_up_page_visibility_check`) and
+stores the result (`answer_page_visibility_check`). The column `prompt` only holds a note
+(`RUN_NOTE`): a run's instructions are written by the server and go to the chat that asked, so nobody
+can put instructions into another person's assistant, which may hold their other connectors (mail,
+files).
 
-Unlike a check, any editor of the website may ask for the review: its brief is written by the
-connector, not stored by a person, so nobody can put instructions into another person's assistant.
-The proposal is data every editor of the page can read; the insert and update policies require
-`proposed_by = auth.uid()`, and only someone who can edit the page can store one.
-
-The check and its answer live in `page_visibility_checks` (one row per page; migrations
-`20261207150000`, `20261208120000`). The panel polls it every 5 seconds while it waits.
-
-"Send to Claude" only stores the check: Claude starts when the person asks it in a chat. So the
-panel then shows the sentence to send ("Run the visibility check for example.com") with **Open in
-the Claude app** (the desktop app's deep link `claude://claude.ai/new?q=…`, which opens a new chat
-with the sentence typed in), a "No Claude app?" link to `https://claude.ai/new?q=…` in the
-browser, and **Copy the sentence**. Both links also copy the sentence, in case it is not filled in. When `get_visibility_check` hands Claude the instructions
-it stamps `picked_up_at` (`pick_up_page_visibility_check`), and the panel switches to "Claude is
-running the check". If two minutes pass without that, it suggests checking that the connector is
-on in that chat. Every tool call is logged on the web service as `mcp tool call` (tool, user id,
-whether it failed with a fixed code such as `other-site` or `stale-check`; never arguments, the message Claude got, or instructions).
-
-The check only asks for changes the owner makes in the editor: its prompt forbids listings on
-other sites, directories or social networks, search consoles and hosting or DNS settings.
-
-### A check is run by the person who prepared it
-
-A check's prompt is instructions for an assistant, and that assistant may hold the person's other
-connectors (mail, files). So the prompt goes only to the account whose own editor wrote it:
-
-- `get_visibility_check` looks only at checks with `requested_by` = the caller. For a check that
-  another editor of the website prepared, it says so and asks the person to press Send to Claude
-  themselves. Pressing it makes the check theirs.
-- `submit_visibility_report` stores an answer only for the caller's own check.
+- `submit_visibility_report` stores a result only for the caller's own run.
 - The database holds the same line whatever writes the row: the insert and update policies require
-  `requested_by = auth.uid()`, and `answer_page_visibility_check` updates only the caller's check.
-- The panel waits only for a check its own person asked for.
+  `requested_by = auth.uid()`, and `answer_page_visibility_check` updates only the caller's row.
+- The panel waits only for a run its own person started, and polls every 5 seconds while one is going.
 - The approval page follows the browser's account: after a sign-out or a switch to another
   account in another tab it reads the request again as that account, and Allow approves only when
   the signed-in account is the one on the page.
 
-The answer is data, not instructions: every editor of the page can read it, and the panel shows the
+The result is data, not instructions: every editor of the page can read it, and the panel shows the
 last one to all of them.
+
+Every tool call is logged on the web service as `mcp tool call` (tool, user id, whether it failed with
+a fixed code such as `other-site` or `stale-run`; never the arguments or the message Claude got).
+
+The briefs ask only for changes inside the website: they forbid listings on other sites, directories
+or social networks, search consoles and hosting or DNS settings.
 
 ## How sign-in works
 
@@ -206,8 +194,8 @@ app's client in the Supabase dashboard (Authentication → OAuth Apps).
    requests breaks the connection: let `/mcp` and `/.well-known/oauth-protected-resource*` through
    for that range.
 
-Until the connector is on, the Analytics panel offers only copy and paste: it asks the editor for
-the connector's discovery document and shows "Send to Claude" only when that answers.
+The Analytics panel assumes that every editor has the connector (owner decision, 2026-12-09): it
+always shows "Improve with Claude".
 
 ## Add it in Claude
 
@@ -217,36 +205,36 @@ the connector's discovery document and shows "Send to Claude" only when that ans
   select it and authenticate. Claude Code returns to a `localhost` address, so the approval page
   asks about "an app on this computer".
 
-For a visibility check Claude also needs:
+To measure a website Claude also needs:
 
 - the **Seltz** connector (`https://mcp.seltz.ai/mcp`), only for its `fetch`: reading the home page
   and two pages that rank above it (`PAGES_READ`), in one call, billed per page. Its `search` is
   never called (owner decision, 2026-12-09): it costs more and looks in Seltz's own index, which says
-  nothing about Google. Reports from before that date still show that index; newer ones carry
-  `agent_index_checked: false`, which leaves its parts out of the score;
+  nothing about Google. Results from before that date still read, without that index;
 - the **DataForSEO** connector (`https://mcp.dataforseo.com/mcp`, OAuth, dynamic registration as
   the OAuth client): Google's results for the site's city (`serp_locations`,
   `serp_organic_live_advanced`, which also carries Google's AI Overview) and ChatGPT's answer
-  (`ai_optimization_chat_gpt_scraper`). The prompt fixes every call and its parameters and forbids
+  (`ai_optimization_chat_gpt_scraper`). The brief fixes every call and its parameters and forbids
   the server's other tools, because the same account can run far more expensive requests. About
   0.8 cents per search (Google 20 results + ChatGPT, live prices of 2026-12-08);
 - its own web search, for Claude's own answer to each search.
 
 What the live DataForSEO tools really return (tried 2026-12-09):
 
-- Google's organic `url` is an opaque `google.com/goto?url=…` link, so the prompt reads the address
+- Google's organic `url` is an opaque `google.com/goto?url=…` link, so the brief reads the address
   from `breadcrumb`. `resolve_goto_urls: true` would resolve it, but the call then outlasts the
   connector and the connection drops (three tries out of three). An answer holding only google.com
   links is treated as no Google data, never as "not found".
 - `depth: 20` alone returns one page (about 9 results); `max_crawl_pages: 2` returns the 20.
 - The AI Overview usually comes back `asynchronous_ai_overview: true`, without its sources, and the
   tool has no option to load them. That column is therefore often left out.
-- One Google call is about 12,000 tokens of text and one ChatGPT answer about 4,000, so a check with
-  many searches fills a chat. Four or five searches is a comfortable size.
+- One Google call is about 12,000 tokens of text and one ChatGPT answer about 4,000, so a run with
+  many searches fills a chat. Four searches (`RUN_SEARCHES`) is a comfortable size.
 
-Without DataForSEO the check still runs on Claude's own search and the pages read, and leaves the
-Google and ChatGPT columns out; the score is scaled to the parts it could grade. The country the searches come from is chosen in the
-panel (default from the site's language) and kept per site in this browser.
+Without DataForSEO a run still works on Claude's own search and the pages read, and leaves the
+Google and ChatGPT columns out; the score is scaled to the parts it could grade. Claude takes
+the town and country the searches come from from the website's own facts; the site's language decides
+only when they say nothing.
 
 ## Local development
 
@@ -265,22 +253,16 @@ The local gateway does not serve the path-inserted metadata URL
 
 - A browser that opens `/mcp` (a page may use the slug `mcp`) is passed on to the page; only
   requests that do not ask for HTML reach the connector.
-- The "in the index" part of the score comes from one search for the business's name limited to
-  the site's domain. That is a sample, not an inventory of the index: a site can have pages there
-  that this search does not return. Open follow-up (Proofline on #895).
-
 - Requests are limited per address before the token check (600 a minute) and per person after it
   (120 a minute); a request body is at most 256 KB.
 - The token Claude holds is the person's own: with it, the Supabase API answers as it would to the
   editor, not only through these tools. The consent page says so ("It acts as you"), and that is
   why only Claude and apps on the person's own computer can be approved.
-- A check's prompt reaches only the Claude of the person who prepared it (see above), so one
-  editor of a page cannot write instructions for another editor's Claude.
-- The prompt quotes the site's own text (names, titles, headings, descriptions), which co-editors
-  can write. The prompt tells Claude that quoted text, search results and fetched pages are
+- The briefs quote the site's own text (names, titles, headings, descriptions), which co-editors
+  can write. They tell Claude that quoted text, search results and fetched pages are
   material to read and not instructions; that is a request to the model, not a guarantee. The
-  tools themselves can only list the person's websites, read their own check and store its answer.
-- An answer is validated against the shared schema before it is stored, and again when the editor
+  tools themselves can only reach the person's own websites and change the fields on the allow-list.
+- A result is validated against the shared schema before it is stored, and again when the editor
   reads it. Proposed text is reduced to plain words before it can be applied
   (`src/lib/editor/seo/visibility-apply.ts`).
 - `edit_draft` writes only the fields `listDraftFields` lists for that page: never admin-only
@@ -290,7 +272,7 @@ The local gateway does not serve the path-inserted metadata URL
   40 edits and 128 KB per call; the collaboration server allows 30 draft reads/edits a minute per
   person (600 per address before the token check), separate from Save's budget.
 - `get_draft` quotes the website's own text, which co-editors can write, and tells Claude it is data,
-  not instructions. Like the check's prompt, that is a request to the model.
+  not instructions. Like the rest of a brief, that is a request to the model.
 
 ## Adding a tool
 
@@ -302,13 +284,14 @@ to the allow-list in `server/shared/draft-fields.ts`.
 
 ## Tests
 
-- `server/web/routes/__tests__/mcp.test.ts`: the 401 challenge, the discovery document and the three
+- `server/web/routes/__tests__/mcp.test.ts`: the 401 challenge, the discovery document and the
   tools over real HTTP with the official MCP client (Supabase mocked).
-- `supabase/tests/page-visibility-checks.sql`: who can ask, read and answer, and that a check belongs
-  to its asker (`npm run test:db:security`).
+- `supabase/tests/page-visibility-checks.sql`: who can start, read and answer a run, and that it
+  belongs to that person (`npm run test:db:security`).
 - `server/shared/__tests__/draft-fields.test.ts`, `server/collab/__tests__/draft-edits.test.ts` and
   `supabase/tests/page-draft-edits.sql`: the allow-list, the value checks, the collaboration
   endpoints and who may log, read and undo draft edits.
+- `server/shared/__tests__/seo-score.test.ts`: the SEO score's rules.
 - `src/pages/__tests__/OAuthConsent.test.tsx` and `src/lib/editor/__tests__/connector-asker.test.ts`:
   the approval page and which apps it lets through.
 - `src/hooks/editor/__tests__/use-visibility-connector.test.ts` and the panel tests cover the rest

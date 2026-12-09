@@ -50,10 +50,7 @@
 - <- src/lib/editor/seo/draft-edits.ts::fetchDraftEdits (calls, medium)
 - <- src/lib/editor/seo/draft-edits.ts::fetchLastPublishedAt (calls, medium)
 - <- src/lib/editor/seo/draft-edits.ts::markDraftEditUndone (calls, medium)
-- <- src/lib/editor/seo/search-setup.ts::fetchSearchSetupProposal (calls, medium)
-- <- src/lib/editor/seo/search-setup.ts::removeSearchSetupProposal (calls, medium)
 - <- src/lib/editor/seo/visibility-connector.ts::fetchVisibilityCheck (calls, medium)
-- <- src/lib/editor/seo/visibility-connector.ts::requestVisibilityCheck (calls, medium)
 - <- src/lib/editor/store-import.ts::post (calls, medium)
 - <- src/lib/editor/ticket-database.ts::previewTicketEmail (calls, medium)
 - <- src/lib/editor/ticket-database.ts::provisionTicketDatabase (calls, medium)
@@ -81,7 +78,10 @@
 - <- src/lib/supabase/queries.ts::transferPageOwnership (calls, medium)
 - <- src/lib/supabase/queries.ts::updateCollaboratorRole (calls, medium)
 - <- src/lib/supabase/queries.ts::writePageGithubRepository (calls, medium)
-- …and 34 more — query the graph parts for the full list
+- <- src/pages/AuthCallback.tsx::AuthCallback (calls, medium)
+- <- src/pages/Blog.tsx::Blog (calls, medium)
+- <- src/pages/BlogPost.tsx::BlogPost (calls, medium)
+- …and 30 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -95,7 +95,6 @@
 - shares_data_with <- src/hooks/editor/use-export.ts (high)
 - shares_data_with <- src/hooks/editor/use-page-crud.ts (high)
 - shares_data_with <- src/lib/editor/seo/draft-edits.ts (high)
-- shares_data_with <- src/lib/editor/seo/search-setup.ts (high)
 - shares_data_with <- src/lib/editor/seo/visibility-connector.ts (high)
 - shares_data_with <- src/lib/editor/store-import.ts (high)
 - shares_data_with <- src/lib/editor/ticket-database.ts (high)

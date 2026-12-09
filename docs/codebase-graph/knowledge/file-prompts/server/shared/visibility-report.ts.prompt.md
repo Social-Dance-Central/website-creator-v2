@@ -4,14 +4,10 @@
 ```json
 {
   "path": "server/shared/visibility-report.ts",
-  "purpose": "Define the sdc-visibility/1 answer of a Search & AI visibility check once (zod schema, types, hostOf) for both the editor's reader and the Claude connector's submit tool. Each search may also carry `google` (organic URLs + AI Overview citations), `chat_gpt` and `claude` (answered + cited URLs), and the answer `google_location`; all optional so older answers still read. A search may name its `kind` (brand or keyword) as chosen when measured. A search may name its `kind` (brand or keyword) as chosen when measured. `agent_index_checked: false` says Seltz's index was not searched (always since 2026-12-09), so its empty lists mean nothing was asked.",
+  "purpose": "The sdc-visibility/1 result of a run once (zod schema, types, hostOf, siteKeyOf) for the editor's reader and the connector's submit tool: per search its kind, Google's organic URLs and AI Overview citations, and what ChatGPT and Claude cite; what an assistant read on the home page; what only the owner can add; a summary. Keys of older results (Seltz's index, crawlers) are dropped when read.",
   "confidence": "verified",
-  "reviewed_hash": "c23dfcf4b6de",
+  "reviewed_hash": "c4b415086c1a",
   "symbols": {
-    "MAX_QUERY_LENGTH": {
-      "purpose": "Longest search an answer may carry (300); the schema enforces it and the panel blocks longer lines before sending.",
-      "confidence": "verified"
-    },
     "siteKeyOf": {
       "purpose": "Identify a site by host (no www.) plus path without trailing slash, so two sites under one host differ; '' when unparsable.",
       "confidence": "verified"
@@ -23,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/visibility-report.ts" language="ts" blast_radius="high" current_hash="c23dfcf4b6de" review_status="verified">
+<file_context path="server/shared/visibility-report.ts" language="ts" blast_radius="high" current_hash="c4b415086c1a" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -46,25 +42,21 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- server/web/mcp/improve.ts::buildImproveBrief (calls, medium)
-- <- server/web/mcp/tools.ts::checkOfSite (calls, medium)
+- <- server/web/mcp/improve.ts::measureStep (calls, medium)
 - <- server/web/mcp/tools.ts::findPageBySite (calls, medium)
 - <- server/web/mcp/tools.ts::hostOfAddress (calls, medium)
 - <- server/web/mcp/tools.ts::registerConnectorTools (calls, medium)
-- <- server/web/mcp/tools.ts::waitingCheck (calls, medium)
 - <- src/components/editor/panels/seo/ImproveSeoPanel.tsx::ImproveSeoPanel (calls, medium)
-- <- src/components/editor/panels/seo/VisibilityCheckPanel.tsx::SearchSetup (calls, medium)
-- <- src/components/editor/panels/seo/VisibilityCheckPanel.tsx::VisibilityCheckPanel (calls, medium)
+- <- src/components/editor/panels/seo/SEOScorePanel.tsx::SEOScorePanel (calls, medium)
 - <- src/lib/editor/seo/site-facts.ts::collectSiteFacts (calls, medium)
 - <- src/lib/editor/seo/visibility-report.ts::competitorsOf (calls, medium)
 - <- src/lib/editor/seo/visibility-report.ts::evaluateReport (calls, medium)
 - <- src/lib/editor/seo/visibility-report.ts::isOwn (calls, medium)
-- <- src/lib/editor/seo/visibility-report.ts::queryOutcome (calls, medium)
 - <- src/lib/editor/seo/visibility-report.ts::usableGoogle (calls, medium)
 - <- server/web/mcp/improve.ts (imports, medium)
 - <- server/web/mcp/tools.ts (imports, medium)
+- <- src/components/editor/panels/seo/SEOScorePanel.tsx (imports, medium)
 - <- src/lib/editor/seo/text-utils.ts (imports, medium)
-- <- src/lib/editor/seo/visibility-queries.ts (imports, medium)
 - <- src/lib/editor/seo/visibility-report.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
@@ -88,6 +80,7 @@
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - server/web/routes/__tests__/mcp.test.ts
+- src/lib/editor/seo/__tests__/fixtures.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

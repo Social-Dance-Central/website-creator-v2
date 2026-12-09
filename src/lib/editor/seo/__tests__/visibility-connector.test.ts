@@ -1,10 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { makeReport } from "./fixtures";
 
-const { rpc, from, getSession } = vi.hoisted(() => ({ rpc: vi.fn(), from: vi.fn(), getSession: vi.fn() }));
-vi.mock("@/lib/supabase/client", () => ({ getSupabaseClient: () => ({ rpc, from, auth: { getSession } }) }));
+const { from, getSession } = vi.hoisted(() => ({ from: vi.fn(), getSession: vi.fn() }));
+vi.mock("@/lib/supabase/client", () => ({ getSupabaseClient: () => ({ from, auth: { getSession } }) }));
 
-import { connectorUrl, fetchVisibilityCheck, isConnectorAvailable, requestVisibilityCheck, shapeStoredCheck } from "../visibility-connector";
+import { connectorUrl, fetchVisibilityCheck, shapeStoredCheck } from "../visibility-connector";
 
 const ME = "user-1";
 const mine = (row: Record<string, unknown>) => ({ requested_by: ME, ...row });
@@ -61,22 +61,6 @@ describe("shapeStoredCheck", () => {
 describe("the editor's calls", () => {
   beforeEach(() => { vi.clearAllMocks(); });
 
-  it("stores a check through the database function that stamps the time", async () => {
-    rpc.mockResolvedValue({ data: "2026-12-07T09:00:00Z", error: null });
-    await requestVisibilityCheck("page-1", "https://estudioritmo.example", "Run these searches…", "check-1");
-    expect(rpc).toHaveBeenCalledWith("request_page_visibility_check", {
-      p_page_id: "page-1",
-      p_site: "https://estudioritmo.example",
-      p_prompt: "Run these searches…",
-      p_request_id: "check-1",
-    });
-  });
-
-  it("fails loudly when the check cannot be stored", async () => {
-    rpc.mockResolvedValue({ data: null, error: { message: "new row violates row-level security policy" } });
-    await expect(requestVisibilityCheck("page-1", "https://x.example", "…", "check-1")).rejects.toThrow("row-level security");
-  });
-
   it("reads the page's check, and nothing when none was prepared", async () => {
     const maybeSingle = vi.fn().mockResolvedValue({ data: { requested_at: "2026-12-07T09:00:00Z", answered_at: null, report: null, requested_by: ME }, error: null });
     const eq = vi.fn(() => ({ maybeSingle }));
@@ -101,31 +85,6 @@ describe("the editor's calls", () => {
 
     maybeSingle.mockResolvedValue({ data: null, error: { message: "timeout" } });
     await expect(fetchVisibilityCheck("page-1")).rejects.toThrow("timeout");
-  });
-
-  it("knows the connector is on only when this editor serves its discovery document", async () => {
-    const answer = (ok: boolean, type: string, body: unknown) => ({
-      ok,
-      headers: { get: (name: string) => (name.toLowerCase() === "content-type" ? type : null) },
-      json: () => Promise.resolve(body),
-    });
-    const fetchMock = vi.fn().mockResolvedValue(answer(true, "application/json; charset=utf-8", { resource: "https://editor.example/mcp" }));
-    vi.stubGlobal("fetch", fetchMock);
-    try {
-      expect(await isConnectorAvailable()).toBe(true);
-      expect(fetchMock).toHaveBeenCalledWith("/.well-known/oauth-protected-resource/mcp", expect.anything());
-      // With the connector off the server answers with the editor's own page: 200, but HTML.
-      fetchMock.mockResolvedValue(answer(true, "text/html; charset=utf-8", "<!doctype html>"));
-      expect(await isConnectorAvailable()).toBe(false);
-      fetchMock.mockResolvedValue(answer(true, "application/json", { resource: "https://editor.example/other" }));
-      expect(await isConnectorAvailable()).toBe(false);
-      fetchMock.mockResolvedValue(answer(false, "application/json", {}));
-      expect(await isConnectorAvailable()).toBe(false);
-      fetchMock.mockRejectedValue(new Error("offline"));
-      expect(await isConnectorAvailable()).toBe(false);
-    } finally {
-      vi.unstubAllGlobals();
-    }
   });
 
   it("gives the connector's address on this editor", () => {

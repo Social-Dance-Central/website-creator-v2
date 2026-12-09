@@ -41,14 +41,14 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- server/web/mcp/search-setup.ts::readSetupFacts (calls, medium)
+- <- server/web/mcp/site-facts.ts::readSiteFacts (calls, medium)
 - <- server/web/mcp/tools.ts::findPageBySite (calls, medium)
 - <- server/worker/templates/scaffold.ts::generateIndexHtml (calls, medium)
 - <- server/worker/templates/scaffold.ts::generateLlmsTxt (calls, medium)
 - <- server/worker/templates/scaffold.ts::generateRobotsTxt (calls, medium)
 - <- server/worker/templates/scaffold.ts::generateSitemapXml (calls, medium)
 - <- server/worker/templates/scaffold.ts::scheduledBlogServerEntries (calls, medium)
-- <- server/web/mcp/search-setup.ts (imports, medium)
+- <- server/web/mcp/site-facts.ts (imports, medium)
 - <- server/web/mcp/tools.ts (imports, medium)
 - <- server/worker/templates/scaffold.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->

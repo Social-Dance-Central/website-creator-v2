@@ -4,14 +4,10 @@
 ```json
 {
   "path": "src/components/editor/panels/seo/ImproveSeoPanel.tsx",
-  "purpose": "Body of Analytics → Search & AI visibility: one button to have Claude improve the site's SEO, one list of its changes since the last publish with one Publish, the result in plain words, and the step-by-step check (VisibilityCheckPanel) folded under More options, or alone where the connector is off.",
+  "purpose": "Body of Analytics → Search & AI visibility: one button to have Claude improve the site's SEO (AskClaude), one list of its changes since the last publish with one Publish, the result in plain words, how to connect Claude once, and the closed Details (VisibilityDetails).",
   "confidence": "verified",
-  "reviewed_hash": "c2a7f59cbcec",
+  "reviewed_hash": "dbb81d7b9714",
   "symbols": {
-    "AskClaude": {
-      "purpose": "'Improve with Claude': opens claude://claude.ai/new?q=… with the sentence typed in (and copied), then says to press Enter, with a copy button and a claude.ai link. Asks for the site address when there is none.",
-      "confidence": "verified"
-    },
     "FirstTime": {
       "purpose": "How to connect Claude once: the connector address, DataForSEO, and Always allow.",
       "confidence": "verified"
@@ -39,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/seo/ImproveSeoPanel.tsx" language="tsx" blast_radius="medium" current_hash="c2a7f59cbcec" review_status="verified">
+<file_context path="src/components/editor/panels/seo/ImproveSeoPanel.tsx" language="tsx" blast_radius="medium" current_hash="dbb81d7b9714" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -49,7 +45,6 @@
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] suggestionTarget — The draft target (page.x / section:id.x) of a suggested change, for its label. [verified]
-- [fn] AskClaude — 'Improve with Claude': opens claude://claude.ai/new?q=… with the sentence typed in (and copied), then says to press Enter, with a copy button and a claude.ai link. Asks for the site address when there is none. [verified]
 - [fn] FirstTime — How to connect Claude once: the connector address, DataForSEO, and Always allow. [verified]
 - [fn] yesNo — One AI answer as yes / no / no answer; null when not asked. [verified]
 - [fn] HowPeopleFindYou — The result in plain words: the summary, in how many new-customer searches Google/ChatGPT/Claude show the site, one line per search, and what only the owner can add (manual changes). [verified]
@@ -60,15 +55,15 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/visibility-report.ts::siteKeyOf (calls, medium)
+- -> src/components/editor/panels/seo/AskClaude.tsx::AskClaude (calls, medium)
 - -> src/components/editor/panels/seo/ClaudeChanges.tsx::ChangeLine (calls, medium)
 - -> src/components/editor/panels/seo/ClaudeChanges.tsx::ClaudeEditList (calls, medium)
 - -> src/components/editor/panels/seo/ClaudeChanges.tsx::draftTargetLabel (calls, medium)
-- -> src/components/editor/panels/seo/VisibilityCheckPanel.tsx::VisibilityCheckPanel (calls, medium)
+- -> src/components/editor/panels/seo/VisibilityDetails.tsx::VisibilityDetails (calls, medium)
 - -> src/components/editor/shared/PanelCallout.tsx::PanelCallout (calls, medium)
 - -> src/components/editor/shared/PanelDivision.tsx::PanelDivision (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelEyebrow (calls, medium)
 - -> src/components/editor/shared/PanelNote.tsx::PanelNote (calls, medium)
-- -> src/components/ui/button.tsx (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/hooks/editor/use-draft-edits.ts::useDraftEdits (calls, medium)
 - -> src/hooks/editor/use-visibility-run.ts::useVisibilityRun (calls, medium)
@@ -87,8 +82,9 @@
 - -> src/lib/editor/undo-gesture.ts::createUndoGesture (calls, medium)
 - -> src/lib/utils.ts::cn (calls, medium)
 - -> src/store/auth-store.ts (calls, medium)
+- -> src/components/editor/panels/seo/AskClaude.tsx (imports, medium)
 - -> src/components/editor/panels/seo/ClaudeChanges.tsx (imports, medium)
-- -> src/components/editor/panels/seo/VisibilityCheckPanel.tsx (imports, medium)
+- -> src/components/editor/panels/seo/VisibilityDetails.tsx (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/editor/shared/PanelCallout.tsx (imports, medium)
 - -> src/components/editor/shared/PanelDivision.tsx (imports, medium)
@@ -98,8 +94,7 @@
 - -> src/hooks/editor/use-draft-edits.ts (imports, medium)
 - -> src/hooks/editor/use-visibility-run.ts (imports, medium)
 - -> src/lib/editor/seo/draft-edits.ts (imports, medium)
-- -> src/lib/editor/seo/site-facts.ts (imports, medium)
-- …and 9 more — query the graph parts for the full list
+- …and 10 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 

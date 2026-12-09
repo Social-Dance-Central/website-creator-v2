@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/components/editor/panels/seo/SEOScorePanel.tsx",
-  "purpose": "Composes the full SEO analysis panel from a Page object, computing scores, keyword density, and checklist via useMemo then rendering SERPPreview, SEOScore, KeywordAnalysis, and SEOChecklist.",
+  "purpose": "Body of Analytics → SEO score & preview: the website's result in Google, 'Improve with Claude' (free: Claude edits the draft's texts), the score ring, the focus keyword's places and the checklist. The rules are scorePage / server/shared/seo-score.ts.",
   "confidence": "verified",
-  "reviewed_hash": "0511becdcbbd",
+  "reviewed_hash": "d94fd6b5ecb2",
   "symbols": {
     "SEOScorePanel": {
-      "purpose": "Orchestrator component; all scoring logic lives here in a single useMemo; reads page fields: seo_title, title, seo_description, tagline, focus_keyword, hero_image_alt, logo_alt, hero_image, logo, seo_image, favicon, canonical_url, robots_index, og_title, og_description.",
+      "purpose": "Score the page in the language being edited and draw it; the button shows only in the main language, and asks for the site address when there is none.",
       "confidence": "verified"
     }
   },
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/seo/SEOScorePanel.tsx" language="tsx" blast_radius="medium" current_hash="0511becdcbbd" review_status="verified">
+<file_context path="src/components/editor/panels/seo/SEOScorePanel.tsx" language="tsx" blast_radius="medium" current_hash="d94fd6b5ecb2" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,24 +28,34 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] SEOScorePanel (exported) — Orchestrator component; all scoring logic lives here in a single useMemo; reads page fields: seo_title, title, seo_description, tagline, focus_keyword, hero_image_alt, logo_alt, hero_image, logo, seo_image, favicon, canonical_url, robots_index, og_title, og_description. [verified]
+- [fn] wording — What one check is called, and what to do while it is open. [docstring]
+- [fn] SEOScorePanel (exported) — Score the page in the language being edited and draw it; the button shows only in the main language, and asks for the site address when there is none. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/visibility-report.ts::siteKeyOf (calls, medium)
+- -> src/components/editor/panels/seo/AskClaude.tsx::AskClaude (calls, medium)
 - -> src/components/editor/panels/seo/KeywordAnalysis.tsx::KeywordAnalysis (calls, medium)
 - -> src/components/editor/panels/seo/SEOChecklist.tsx::SEOChecklist (calls, medium)
 - -> src/components/editor/panels/seo/SEOScore.tsx::SEOScore (calls, medium)
 - -> src/components/editor/panels/seo/SERPPreview.tsx::SERPPreview (calls, medium)
 - -> src/components/ui/separator.tsx::Separator (calls, medium)
 - -> src/contexts/EditorLanguageContext.tsx::useEditorLanguage (calls, medium)
+- -> src/lib/editor/seo/page-score.ts::scorePage (calls, medium)
+- -> src/lib/public/normalize-site-base-url.ts::normalizeSiteBaseUrl (calls, medium)
+- -> server/shared/seo-score.ts (imports, medium)
+- -> server/shared/visibility-report.ts (imports, medium)
+- -> src/components/editor/panels/seo/AskClaude.tsx (imports, medium)
 - -> src/components/editor/panels/seo/KeywordAnalysis.tsx (imports, medium)
 - -> src/components/editor/panels/seo/SEOChecklist.tsx (imports, medium)
 - -> src/components/editor/panels/seo/SEOScore.tsx (imports, medium)
 - -> src/components/editor/panels/seo/SERPPreview.tsx (imports, medium)
 - -> src/components/ui/separator.tsx (imports, medium)
 - -> src/contexts/EditorLanguageContext.tsx (imports, medium)
+- -> src/lib/editor/seo/page-score.ts (imports, medium)
+- -> src/lib/public/normalize-site-base-url.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -53,7 +63,6 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/editor/panels/SEOPanel.tsx::SEOPanel (calls, medium)
 - <- src/components/editor/panels/SEOPanel.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

@@ -7,7 +7,7 @@ sees the text change, the change is saved like any other, and the owner can undo
 Claude never publishes. The owner reviews the changes and presses Publish.
 
 The owner chose this design on 2026-12-09. Before it, Claude could only propose changes (the
-search setup proposal and the visibility check's Apply buttons), which made fixing a site a
+search setup proposal and the step-by-step check's Apply buttons, both removed since), which made fixing a site a
 two-step chore: Claude proposed, and the person copied the text in.
 
 Built in three PRs:
@@ -41,19 +41,18 @@ before publishing: see "One sentence, one review" in [`claude-connector.md`](cla
                                                     │
                     Person presses Publish  ──▶ export ──▶ live website
                                                     │
-                    Visibility check (get_visibility_check) measures the published site
+                    3 to 4 weeks later: improve_website again, which measures first
 ```
 
-The order Claude follows (the connector's server instructions describe it):
+Claude comes to the draft in two ways:
 
-1. **Review the search setup** with `get_search_setup`. This is free and makes no searches.
-2. **Fix the draft**: `get_draft` lists the fields and their current values, then `edit_draft`
-   writes the changes the person asked for or agreed to.
-3. **The person publishes.** Claude tells them what it changed. They look at the list in the
-   editor, undo anything they don't want, and press Publish.
-4. **Run the visibility check** with `get_visibility_check`. If Claude's edits are newer than the
-   newest publish this account can see, the tool says so first, so Claude can suggest publishing
-   before running a check against the old site.
+- **`improve_website`**: the whole SEO job from one sentence. Its brief carries the fields, so Claude
+  goes straight to `edit_draft`.
+- **`get_draft`, then `edit_draft`**: one text, or the SEO score and the Google preview. `get_draft`
+  lists the fields, their current values and what the score still has open.
+
+Either way the person then looks at the list in the editor, undoes anything they don't want, and
+presses Publish.
 
 ## Why it goes through the collaboration server
 
@@ -77,8 +76,9 @@ theirs.
 | Allow-list and value rules | `server/shared/draft-fields.ts` | `listDraftFields(page)`, `checkDraftValue`, `applyDraftEdits(doc, edits, origin, mode)`. Shared by the collab server, the connector (limits) and the editor (Undo). |
 | Collab endpoints | `server/collab/draft-edits.ts` | `makeDraftFieldsHandler`, `makeDraftEditsHandler`, body parsing, `DraftDocBusyError`. |
 | Collab wiring | `server/collab/collab-server.ts` | Routes `/api/draft-fields` and `/api/draft-edits` in `onRequest`, plus the rate limits. `resolveDraftDoc` picks the live room or the stored binary. `makeOnLoadDocument` takes the page serializer. |
-| Connector client | `server/web/mcp/draft.ts` | Collab HTTP client, error mapping, problem texts, the edit log, the unpublished-edit check, the `get_draft` brief. |
+| Connector client | `server/web/mcp/draft.ts` | Collab HTTP client, error mapping, problem texts, the edit log, the `get_draft` brief. |
 | Connector tools | `server/web/mcp/tools.ts` | `get_draft`, `edit_draft`: the name check, the size check, reconciling after a timeout, and the answer text. |
+| SEO score | `server/shared/seo-score.ts`, `server/web/mcp/score.ts` | The editor's 0–100 score, what is still open in it, and the score before and after an edit. |
 | Undo log | `supabase/migrations/20261209120000_page_draft_edits.sql` | Table `page_draft_edits`, its RLS, and the RPC `log_page_draft_edits`. |
 | Editor list | `src/components/editor/panels/seo/ClaudeChanges.tsx` | The rows of the change lists, with Undo (`ImproveSeoPanel.tsx` decides which are still to review). |
 | Editor data | `src/lib/editor/seo/draft-edits.ts`, `src/hooks/editor/use-draft-edits.ts` | Read, group and mark undone. Polls every 15 s and on window focus. |
@@ -210,7 +210,9 @@ a brief (`draftBrief`). The brief groups the fields; for each one it gives the t
 what the field is and where it is (section label and sub-page path), and the **whole current
 value**. An edit replaces the whole field, so Claude must see all of it. A `[paragraphs]` value is
 shown one paragraph per line, so a wording-only edit keeps the paragraphs. The brief says the
-values are the website's own text, to read as data and not as instructions.
+values are the website's own text, to read as data and not as instructions. Above the fields is the
+draft's SEO score with what is still open (`scoreBrief`); it is left out when the saved website cannot
+be read, because the fields are the answer.
 
 ### `edit_draft`
 
@@ -219,8 +221,8 @@ person. Before sending anything:
 
 1. **Size check**: a batch over 128 KB is refused and Claude is told to split it.
 2. **Business name check**. This runs if the batch touches `page.title`, `page.focus_keyword` or
-   `page.seo_keywords`. The visibility check never searches a phrase containing the business name
-   as a keyword, so such phrases are refused. The name is the business name, else the home page
+   `page.seo_keywords`. A phrase with the business name only finds people who already
+   know the business, so it is refused. The name is the business name, else the home page
    headline. The phrases are checked as they will be after the batch (new values, else the current
    ones), against the name both **before and after** the batch. A headline change therefore cannot
    let a phrase slip through, even if the editor refuses that change.
@@ -230,25 +232,15 @@ Then it sends `/api/draft-edits` and handles the answer:
 
 | Collaboration answer | What Claude is told |
 |---|---|
-| 200 with results | What changed (old → new), what was already as asked, and what was refused and why. Then: nothing is published; tell the person what changed; it is listed under "Review the changes" with Undo; they press Publish, then run the check. If `saved` is `false`, the changes are live but the saved copy is behind, and sending the same call again finishes it. |
+| 200 with results | What changed (old → new), what was already as asked, and what was refused and why. Then: nothing is published; tell the person what changed; it is listed under "Review the changes" with Undo; they press Publish. When the edits touch the SEO score, the answer gives it before and now. If `saved` is `false`, the changes are live but the saved copy is behind, and sending the same call again finishes it. |
 | 401 | This account cannot edit that website. |
 | 409 / 429 | Busy (opening, publishing, just reset, or too many edits this minute). Nothing changed; try again in a minute. |
 | No answer in time / 5xx | The fields are read again. A field that now holds **exactly** the value this call asked for counts as applied and is logged with Undo, and Claude is told the editor did not confirm in time. A field with some *other* new value is a co-editor's change, not Claude's. If nothing matches, Claude is told the service is unavailable. |
-| No collab address configured | Editing the draft is not switched on, so use the proposal tools. |
+| No collab address configured | Editing the draft is not switched on. |
 
 Each applied edit is logged through the RPC `log_page_draft_edits`, with the person's token and one
 batch id per call. If the log fails, the edit still stands and Claude is told the editor's list
 could not be updated.
-
-### The unpublished-edit note
-
-`get_visibility_check` and `get_search_setup` call `unpublishedEditsSince`. It finds the newest
-not-undone draft edit on the page, and then any `export_jobs` row created after it with status
-**`done`** (pushed to the live site). A `generated` row only built files, so it does not count.
-With an edit and no such publish, the tool prefixes its text with a note: draft edits were made at
-that time, and this account sees no publish since. Export jobs are visible per editor, so a
-colleague's publish may not show; the note therefore asks the person instead of asserting the
-edits are not live.
 
 ## The undo log: `page_draft_edits`
 
@@ -263,7 +255,7 @@ edits are not live.
 
 **Row-level security:**
 - People who can edit the page may **read** and **delete**. The editor offers no "clear" button:
-  the rows also drive the unpublished-edit note, so they age out through the trim instead.
+  they age out through the trim instead.
 - **Insert** requires `edited_by = auth.uid()` and not undone.
 - **Update** is column-granted for `undone_at` and `undone_by` only, with
   `undone_by is null or = auth.uid()`.
@@ -329,9 +321,9 @@ No new secret is involved. The person's token is passed through per request and 
 |---|---|
 | `server/shared/__tests__/draft-fields.test.ts` | The allow-list (page, sections, sub-page SEO, alt text, code sections excluded), rich vs plain per section, value rules (tags, control characters, paragraphs, limits, email/phone/url), one transaction, duplicates refused, restore mode. |
 | `server/collab/__tests__/draft-edits.test.ts` | Admin-only fields never listed and reverted by the guard; the handler (401/429/409/500, persist only on change, project on any accepted edit, busy while loading); the routes (live room, upper-case id, own rate budget, `/api/draft-fields`); the room load waits for a running edit. |
-| `server/web/routes/__tests__/mcp.test.ts` | `get_draft` and `edit_draft` against a fake collab HTTP server: token passed, results and log, refusals, busy / unavailable / off, timeout reconcile (and no credit for a co-editor's value), split-batch, name checks, `saved: false`, whole values with paragraphs, the unpublished note. |
+| `server/web/routes/__tests__/mcp.test.ts` | `get_draft` and `edit_draft` against a fake collab HTTP server: token passed, results and log, refusals, busy / unavailable / off, timeout reconcile (and no credit for a co-editor's value), split-batch, name checks, `saved: false`, whole values with paragraphs, the SEO score before and after. |
 | `supabase/tests/page-draft-edits.sql` | RLS and the RPC: who can log, read, mark undone and delete; the 40-edit limit. |
-| `src/...` editor tests | `draft-edits.test.ts` (grouping, state), `editor-store.yjs.test.ts` (restore through the Y.Doc), `VisibilityCheckPanel.test.tsx` (list, Undo, changed since). |
+| `src/...` editor tests | `draft-edits.test.ts` (grouping, state), `editor-store.yjs.test.ts` (restore through the Y.Doc), `ImproveSeoPanel.test.tsx` (list, Undo, changed since). |
 
 ## Adding a field Claude may change
 
@@ -348,6 +340,5 @@ No new secret is involved. The person's token is passed through per request and 
 - Undo is per field. A batch has no single "undo all" button, but each row has its own Undo.
 - The log keeps 30 days and 200 rows per page; older edits fall off the list, and the draft keeps
   them.
-- The unpublished note sees only the export jobs this account can see.
 - Changes to links, images and layout are out of scope on purpose. Claude can describe those
   changes, but not make them.

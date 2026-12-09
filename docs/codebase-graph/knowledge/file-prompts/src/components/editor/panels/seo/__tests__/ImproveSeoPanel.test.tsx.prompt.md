@@ -19,7 +19,6 @@
 <!-- AUTO:BEGIN covers -->
 - src/components/editor/panels/seo/ImproveSeoPanel.tsx
 - src/lib/editor/seo/draft-edits.ts
-- src/lib/editor/seo/search-setup.ts
 - src/lib/editor/seo/visibility-connector.ts
 - src/lib/editor/seo/visibility-storage.ts
 - src/lib/editor/undo-gesture.ts

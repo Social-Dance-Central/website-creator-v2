@@ -1,149 +1,108 @@
 /**
  * @file SEOScorePanel.tsx
- * @description Composes the SEO analysis subsystem (SERP preview, 0–100 score
- * with category breakdown, keyword analysis, checklist) from a page's fields.
- * Ported from v1; uses v2 field names (seo_image is the OG image).
+ * @description Body of Analytics → "SEO score & preview": a picture of the website's result in
+ * Google, the 0–100 score with its parts, where the focus keyword appears, the checklist behind the
+ * score, and one button to have Claude improve all of it. The rules are shared with the Claude
+ * connector (`scorePage`, server/shared/seo-score.ts), so Claude works on exactly what is shown
+ * here, and its edits change this panel as they arrive. It shows the language being edited; Claude
+ * writes the website's main language, so the button is there only while that one is open.
  */
 
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import { Separator } from "@/components/ui/separator";
 import { SERPPreview } from "./SERPPreview";
 import { SEOScore } from "./SEOScore";
 import { KeywordAnalysis } from "./KeywordAnalysis";
-import { SEOChecklist } from "./SEOChecklist";
+import { SEOChecklist, type ChecklistItem } from "./SEOChecklist";
+import { AskClaude } from "./AskClaude";
 import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
+import { scorePage } from "@/lib/editor/seo/page-score";
+import { normalizeSiteBaseUrl } from "@/lib/public/normalize-site-base-url";
+import { TITLE_MIN, DESCRIPTION_MIN, type SeoCheck } from "@shared/seo-score";
+import { siteKeyOf } from "@shared/visibility-report";
 import type { Page } from "@/types";
 
-type ChecklistItem = { label: string; status: "pass" | "fail" | "warning"; hint?: string };
+/** What one check is called, and what to do while it is open. */
+function wording(t: TFunction<"editor">, check: SeoCheck, hasKeyword: boolean): { label: string; hint: string } {
+  const keywordHint = (hint: string) => (hasKeyword ? hint : t("Set a focus keyword"));
+  switch (check.id) {
+    case "title-length":
+      return { label: t("Title is 50–60 characters"), hint: (check.length ?? 0) < TITLE_MIN ? t("Title is too short") : t("Title is too long") };
+    case "title-keyword":
+      return { label: t("Focus keyword in title"), hint: keywordHint(t("Add its words to the home page headline, which is the title in Google")) };
+    case "description-length":
+      return { label: t("Description is 120–160 characters"), hint: (check.length ?? 0) < DESCRIPTION_MIN ? t("Description is too short") : t("Description is too long") };
+    case "description-keyword":
+      return { label: t("Focus keyword in description"), hint: keywordHint(t("Add keyword to meta description")) };
+    case "tagline-keyword":
+      return { label: t("Focus keyword in the line under the headline"), hint: keywordHint(t("Add its words where the sentence still reads naturally")) };
+    case "hero-alt":
+      return { label: t("Hero image has alt text"), hint: t("Add alt text for accessibility and SEO") };
+    case "logo-alt":
+      return { label: t("Logo has alt text"), hint: t("Add alt text for accessibility and SEO") };
+    case "share-image":
+      return { label: t("Social media image uploaded"), hint: t("Upload an image for social sharing") };
+    case "favicon":
+      return { label: t("Favicon uploaded"), hint: t("Add a favicon for brand recognition") };
+    case "site-address":
+      return { label: t("The site address is set"), hint: t("Set the Canonical URL: without it the site publishes no sitemap") };
+    case "indexable":
+      return { label: t("Search engines may index the site"), hint: t("Indexing is switched off under Search engine crawling") };
+    case "share-text":
+      return { label: t("Title or description for sharing"), hint: t("Write one under Social media sharing") };
+  }
+}
 
 export function SEOScorePanel({ page }: { page: Page }) {
-  // Score/preview the text for the language currently being edited (not just the
-  // default) so the SERP preview and keyword analysis reflect what the visitor
-  // will actually see in that language.
-  const { currentLanguage, getTranslatedValue } = useEditorLanguage();
-
-  const analysis = useMemo(() => {
-    const tv = (field: Parameters<typeof getTranslatedValue>[1]) =>
-      getTranslatedValue(page, field) as string | undefined;
-    const keyword = (page.focus_keyword ?? "").toLowerCase();
-    const title = tv("seo_title") ?? tv("title") ?? "";
-    const description = tv("seo_description") ?? "";
-    const heroTitle = tv("title") ?? "";
-    const tagline = tv("tagline") ?? "";
-
-    const occurrences = {
-      title: keyword ? title.toLowerCase().includes(keyword) : false,
-      description: keyword ? description.toLowerCase().includes(keyword) : false,
-      heroTitle: keyword ? heroTitle.toLowerCase().includes(keyword) : false,
-      tagline: keyword ? tagline.toLowerCase().includes(keyword) : false,
-    };
-
-    const allText = `${title} ${description} ${heroTitle} ${tagline}`.toLowerCase();
-    const wordCount = allText.split(/\s+/).filter((w) => w.length > 0).length;
-    // Literal substring count (both strings are lowercased) — avoids RegExp
-    // injection/ReDoS from arbitrary keyword characters.
-    const keywordCount = keyword ? allText.split(keyword).length - 1 : 0;
-    const density = wordCount > 0 && keyword ? (keywordCount / wordCount) * 100 : 0;
-
-    let titleScore = 0;
-    if (title.length >= 50 && title.length <= 60) titleScore += 10;
-    else if (title.length > 30) titleScore += 5;
-    if (keyword && occurrences.title) titleScore += 10;
-    if (title.length > 0) titleScore += 5;
-
-    let descriptionScore = 0;
-    if (description.length >= 120 && description.length <= 160) descriptionScore += 10;
-    else if (description.length >= 80) descriptionScore += 5;
-    if (keyword && occurrences.description) descriptionScore += 10;
-    if (description.length > 0) descriptionScore += 5;
-
-    let contentScore = 0;
-    if (keyword && occurrences.heroTitle) contentScore += 10;
-    if (keyword && occurrences.tagline) contentScore += 5;
-    if (page.hero_image_alt) contentScore += 5;
-    if (page.logo_alt) contentScore += 5;
-
-    let technicalScore = 0;
-    if (page.seo_image) technicalScore += 8;
-    if (page.favicon) technicalScore += 5;
-    if (page.canonical_url) technicalScore += 4;
-    if (page.robots_index !== false) technicalScore += 4;
-    if (page.og_title || page.og_description) technicalScore += 4;
-
-    const totalScore = Math.min(100, titleScore + descriptionScore + contentScore + technicalScore);
-
-    const checklist: ChecklistItem[] = [
-      {
-        label: "Title is 50–60 characters",
-        status: title.length >= 50 && title.length <= 60 ? "pass" : title.length > 0 ? "warning" : "fail",
-        hint: title.length < 50 ? "Title is too short" : title.length > 60 ? "Title is too long" : undefined,
-      },
-      {
-        label: "Description is 120–160 characters",
-        status: description.length >= 120 && description.length <= 160 ? "pass" : description.length >= 80 ? "warning" : "fail",
-        hint: description.length < 120 ? "Description is too short" : description.length > 160 ? "Description is too long" : undefined,
-      },
-      {
-        label: "Focus keyword in title",
-        status: !keyword ? "warning" : occurrences.title ? "pass" : "fail",
-        hint: !keyword ? "Set a focus keyword" : "Add keyword to page title",
-      },
-      {
-        label: "Focus keyword in description",
-        status: !keyword ? "warning" : occurrences.description ? "pass" : "fail",
-        hint: !keyword ? "Set a focus keyword" : "Add keyword to meta description",
-      },
-      {
-        label: "Social media image uploaded",
-        status: page.seo_image ? "pass" : "fail",
-        hint: "Upload an image for social sharing",
-      },
-      {
-        label: "Favicon uploaded",
-        status: page.favicon ? "pass" : "warning",
-        hint: "Add a favicon for brand recognition",
-      },
-      {
-        label: "Hero image has alt text",
-        status: !page.hero_image ? "pass" : page.hero_image_alt ? "pass" : "warning",
-        hint: "Add alt text for accessibility and SEO",
-      },
-      {
-        label: "Logo has alt text",
-        status: !page.logo ? "pass" : page.logo_alt ? "pass" : "warning",
-        hint: "Add alt text for accessibility and SEO",
-      },
-    ];
-
-    return {
-      title,
-      description,
-      keyword,
-      occurrences,
-      density,
-      breakdown: { title: titleScore, description: descriptionScore, content: contentScore, technical: technicalScore },
-      totalScore,
-      checklist,
-    };
-    // currentLanguage is a dep so the analysis recomputes when the editing
-    // language changes even though getTranslatedValue's identity also tracks it.
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional extra dep (see above)
-  }, [page, currentLanguage, getTranslatedValue]);
+  const { t } = useTranslation("editor");
+  const { isDefaultLanguage, getTranslatedValue } = useEditorLanguage();
+  const score = useMemo(() => scorePage(page, (field) => getTranslatedValue(page, field)), [page, getTranslatedValue]);
+  const keyword = (page.focus_keyword ?? "").trim();
+  const passed = (id: SeoCheck["id"]) => score.checks.some((check) => check.id === id && check.status === "pass");
+  const items = score.checks.map((check): ChecklistItem => ({ status: check.status, ...wording(t, check, keyword !== "") }));
+  const site = siteKeyOf(normalizeSiteBaseUrl(page.canonical_url));
 
   return (
     <div className="space-y-4">
       <SERPPreview
-        title={analysis.title}
-        description={analysis.description}
+        title={score.title}
+        description={score.description}
         url={page.canonical_url}
         favicon={page.favicon}
       />
+      {site && isDefaultLanguage ? (
+        <div className="space-y-3">
+          <AskClaude
+            sentence={t("Improve the SEO score and the Google preview of {{site}}", { site })}
+            note={t("Free. Claude rewrites these texts in your draft, and nothing goes online until you publish.")}
+            next={t("The sentence is already typed in. The preview and the score change here as Claude writes; look over the changes, undo any and publish under Search & AI visibility.")}
+            quiet
+          />
+        </div>
+      ) : null}
       <Separator />
-      <SEOScore score={analysis.totalScore} breakdown={analysis.breakdown} />
+      <SEOScore
+        score={score.total}
+        categories={[
+          { label: t("Title"), score: score.breakdown.title, max: 25 },
+          { label: t("Description"), score: score.breakdown.description, max: 25 },
+          { label: t("Content"), score: score.breakdown.content, max: 25 },
+          { label: t("Technical"), score: score.breakdown.technical, max: 25 },
+        ]}
+      />
       <Separator />
-      <KeywordAnalysis keyword={analysis.keyword} occurrences={analysis.occurrences} density={analysis.density} />
+      <KeywordAnalysis
+        keyword={keyword}
+        places={[
+          { label: t("Keyword in Title"), found: passed("title-keyword") },
+          { label: t("Keyword in Description"), found: passed("description-keyword") },
+          { label: t("Keyword in Tagline"), found: passed("tagline-keyword") },
+        ]}
+      />
       <Separator />
-      <SEOChecklist items={analysis.checklist} />
+      <SEOChecklist items={items} />
     </div>
   );
 }

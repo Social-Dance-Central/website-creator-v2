@@ -79,7 +79,7 @@
 - <- src/components/editor/panels/pages/sections-on-page-group.tsx (imports, medium)
 - <- src/components/editor/panels/pages/SortablePageRow.tsx (imports, medium)
 - <- src/components/editor/panels/pages/use-page-actions.ts (imports, medium)
-- …and 176 more — query the graph parts for the full list
+- …and 175 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -166,7 +166,6 @@
 - src/components/editor/panels/sections/__tests__/use-sections-dnd.test.tsx
 - src/components/editor/panels/seo/__tests__/ImproveSeoPanel.test.tsx
 - src/components/editor/panels/seo/__tests__/SEOScorePanel.test.tsx
-- src/components/editor/panels/seo/__tests__/VisibilityCheckPanel.test.tsx
 - src/components/editor/panels/seo/__tests__/VisitorStatsPanel.test.tsx
 - src/components/editor/panels/settings/__tests__/ScoreboardHideField.test.tsx
 - src/components/editor/panels/settings/__tests__/app-settings-groups.test.tsx

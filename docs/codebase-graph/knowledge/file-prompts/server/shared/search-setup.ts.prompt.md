@@ -4,14 +4,10 @@
 ```json
 {
   "path": "server/shared/search-setup.ts",
-  "purpose": "One module for the search setup (seo_title, focus keyword, seo_keywords) on both sides: the rules that turn it into the visibility check's searches (foldText, queryKind, defaultSearches), setupFindings for what is wrong with it, and the sdc-search-setup/1 proposal schema Claude stores through the connector.",
+  "purpose": "Shared rules of the search setup (seo_title, focus keyword, seo_keywords): the field limits, accent-blind folding, brand or keyword search, splitting a phrase list, and language names.",
   "confidence": "verified",
-  "reviewed_hash": "ccdcf77fd913",
+  "reviewed_hash": "4dc1de845b76",
   "symbols": {
-    "defaultSearches": {
-      "purpose": "The check's default searches: the business name with its town, then the focus keyword and up to five other phrases that do not contain the name, each with the town added once; repeats dropped.",
-      "confidence": "verified"
-    },
     "foldText": {
       "purpose": "Lower-case, accent-free text for 'contains the name' comparisons.",
       "confidence": "verified"
@@ -20,28 +16,12 @@
       "purpose": "Map a language code to its English name for assistant instructions; unknown codes pass through.",
       "confidence": "verified"
     },
-    "proposedField": {
-      "purpose": "Zod shape of one proposed field: value up to the field's limit plus a reason.",
-      "confidence": "verified"
-    },
     "queryKind": {
       "purpose": "Classify a search as brand (contains the business name, folded) or keyword.",
       "confidence": "verified"
     },
-    "setupFindings": {
-      "purpose": "Name what keeps a setup from measuring new customers: no focus keyword, brand in the focus keyword, no or branded other phrases, a site name that differs from the typed business name.",
-      "confidence": "verified"
-    },
     "splitKeywords": {
       "purpose": "Split a comma list into trimmed non-empty phrases.",
-      "confidence": "verified"
-    },
-    "uniqueQueries": {
-      "purpose": "Drop blanks and repeats (folded), keeping the first spelling.",
-      "confidence": "verified"
-    },
-    "withPlace": {
-      "purpose": "Append the town to a phrase unless it already names it.",
       "confidence": "verified"
     }
   },
@@ -51,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/search-setup.ts" language="ts" blast_radius="high" current_hash="ccdcf77fd913" review_status="verified">
+<file_context path="server/shared/search-setup.ts" language="ts" blast_radius="high" current_hash="4dc1de845b76" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -64,11 +44,6 @@
 - [fn] foldText (exported) — Lower-case, accent-free text for 'contains the name' comparisons. [verified]
 - [fn] queryKind (exported) — Classify a search as brand (contains the business name, folded) or keyword. [verified]
 - [fn] splitKeywords (exported) — Split a comma list into trimmed non-empty phrases. [verified]
-- [fn] withPlace — Append the town to a phrase unless it already names it. [verified]
-- [fn] uniqueQueries (exported) — Drop blanks and repeats (folded), keeping the first spelling. [verified]
-- [fn] defaultSearches (exported) — The check's default searches: the business name with its town, then the focus keyword and up to five other phrases that do not contain the name, each with the town added once; repeats dropped. [verified]
-- [fn] setupFindings (exported) — Name what keeps a setup from measuring new customers: no focus keyword, brand in the focus keyword, no or branded other phrases, a site name that differs from the typed business name. [verified]
-- [fn] proposedField — Zod shape of one proposed field: value up to the field's limit plus a reason. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -81,28 +56,20 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- server/shared/seo-score.ts::words (calls, medium)
 - <- server/web/mcp/draft.ts::brandedPhrases (calls, medium)
-- <- server/web/mcp/improve.ts::buildImproveBrief (calls, medium)
-- <- server/web/mcp/search-setup.ts::buildSearchSetupBrief (calls, medium)
-- <- server/web/mcp/search-setup.ts::checkProposal (calls, medium)
-- <- server/web/mcp/search-setup.ts::readSetupFacts (calls, medium)
+- <- server/web/mcp/improve.ts::languageOf (calls, medium)
+- <- server/web/mcp/site-facts.ts::readSiteFacts (calls, medium)
 - <- src/lib/editor/seo/on-page-checks.ts::runOnPageChecks (calls, medium)
 - <- src/lib/editor/seo/on-page-checks.ts::sharedCount (calls, medium)
-- <- src/lib/editor/seo/search-setup.ts::findingsOf (calls, medium)
-- <- src/lib/editor/seo/visibility-prompt.ts::buildVisibilityPrompt (calls, medium)
-- <- src/lib/editor/seo/visibility-queries.ts::parseQueryLines (calls, medium)
-- <- src/lib/editor/seo/visibility-queries.ts::suggestQueries (calls, medium)
 - <- src/lib/editor/seo/visibility-report.ts::kindOf (calls, medium)
+- <- server/shared/seo-score.ts (imports, medium)
 - <- server/web/mcp/draft.ts (imports, medium)
 - <- server/web/mcp/improve.ts (imports, medium)
-- <- server/web/mcp/search-setup.ts (imports, medium)
-- <- server/web/mcp/tools.ts (imports, medium)
-- <- src/components/editor/panels/seo/VisibilityCheckPanel.tsx (imports, medium)
-- <- src/lib/editor/seo/search-setup.ts (imports, medium)
+- <- server/web/mcp/site-facts.ts (imports, medium)
 - <- src/lib/editor/seo/text-utils.ts (imports, medium)
 - <- src/lib/editor/seo/visibility-apply.ts (imports, medium)
-- <- src/lib/editor/seo/visibility-prompt.ts (imports, medium)
-- <- src/lib/editor/seo/visibility-queries.ts (imports, medium)
+- <- src/lib/editor/seo/visibility-report.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

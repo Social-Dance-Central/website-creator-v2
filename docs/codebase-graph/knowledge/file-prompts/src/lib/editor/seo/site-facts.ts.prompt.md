@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/lib/editor/seo/site-facts.ts",
-  "purpose": "Read what a page publishes per route (the head the export bakes, headings, word count, FAQ entries, images without alt) for the Search & AI visibility check; follows buildRouteHead without importing it. Section words, headings and excerpts count only types that render (withRenderableTypes: app-only types drop out while app mode is off); the head keeps the export's inputs.",
+  "purpose": "Read what a page publishes per route (the head the export bakes, word count, FAQ entries, images without alt) for the checks on the pages; follows buildRouteHead without importing it. Words count only section types that render (withRenderableTypes: app-only types drop out while app mode is off); the head keeps the export's inputs.",
   "confidence": "verified",
-  "reviewed_hash": "90697fffc2ed",
+  "reviewed_hash": "34ee85a36c8f",
   "symbols": {
     "collectSiteFacts": {
-      "purpose": "Build the whole SiteFacts: address, domain, name, language, town, keywords, business identity, and home plus every published sub-page.",
+      "purpose": "Build the whole SiteFacts: address, domain, name, business identity, and home plus every published sub-page.",
       "confidence": "verified"
     },
     "collectText": {
@@ -29,7 +29,7 @@
       "confidence": "verified"
     },
     "routeFacts": {
-      "purpose": "Build one route's facts from buildRouteHead and sectionsForRoute; on home it adds the hero headline, tagline, hero image and logo.",
+      "purpose": "Build one route's facts from publishedHead and its rendered sections; on home it adds the headline, tagline, hero image and logo.",
       "confidence": "verified"
     },
     "schemaTypes": {
@@ -40,8 +40,8 @@
       "purpose": "Join a section's visible subtitle and content text; empty for code, embed and structural section types.",
       "confidence": "verified"
     },
-    "sectionFacts": {
-      "purpose": "Build one section's heading, word count and body excerpt.",
+    "sectionWords": {
+      "purpose": "Words of a section's heading and body text.",
       "confidence": "verified"
     }
   },
@@ -51,7 +51,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/seo/site-facts.ts" language="ts" blast_radius="high" current_hash="90697fffc2ed" review_status="verified">
+<file_context path="src/lib/editor/seo/site-facts.ts" language="ts" blast_radius="medium" current_hash="34ee85a36c8f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -63,14 +63,14 @@
 - [fn] collectText — Collect the strings under text-bearing content keys, recursing into items; skips alt text, code keys, and values that are a single URL, anchor or colour. [verified]
 - [fn] sectionBodyText — Join a section's visible subtitle and content text; empty for code, embed and structural section types. [verified]
 - [fn] countImagesWithoutAlt — Count the images of an image or enhanced_gallery section that have no alt text. [verified]
-- [fn] sectionFacts — Build one section's heading, word count and body excerpt. [verified]
+- [fn] sectionWords — Words of a section's heading and body text. [verified]
 - [fn] schemaTypes — List the JSON-LD @type values emitted on a route. [verified]
 - [fn] faqItemCount — Count the Q&A entries of a route's FAQPage block. [verified]
 - [fn] identityFacts — The business block is the Organization / LocalBusiness one: not the WebSite or FAQPage block, and not an event (which carries a start date and describes the festival instead). [docstring]
 - [fn] publishedHead — Compute a route's title, description, indexability and JSON-LD with buildRouteHead's home and sub-page precedence, from subPageHeadFields and buildSchemaOrgSchemas; parity-tested against buildRouteHead. [verified]
-- [fn] routeFacts — Build one route's facts from buildRouteHead and sectionsForRoute; on home it adds the hero headline, tagline, hero image and logo. [verified]
+- [fn] routeFacts — Build one route's facts from publishedHead and its rendered sections; on home it adds the headline, tagline, hero image and logo. [verified]
 - [fn] subPageSlugs — Published sub-page slugs, in page order, each once. [docstring]
-- [fn] collectSiteFacts (exported) — Build the whole SiteFacts: address, domain, name, language, town, keywords, business identity, and home plus every published sub-page. [verified]
+- [fn] collectSiteFacts (exported) — Build the whole SiteFacts: address, domain, name, business identity, and home plus every published sub-page. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -105,13 +105,9 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/seo/ImproveSeoPanel.tsx::ImproveSeoPanel (calls, medium)
-- <- src/components/editor/panels/seo/VisibilityCheckPanel.tsx::VisibilityCheckPanel (calls, medium)
 - <- src/components/editor/panels/seo/ImproveSeoPanel.tsx (imports, medium)
-- <- src/components/editor/panels/seo/VisibilityCheckPanel.tsx (imports, medium)
+- <- src/components/editor/panels/seo/VisibilityDetails.tsx (imports, medium)
 - <- src/lib/editor/seo/on-page-checks.ts (imports, medium)
-- <- src/lib/editor/seo/search-setup.ts (imports, medium)
-- <- src/lib/editor/seo/visibility-prompt.ts (imports, medium)
-- <- src/lib/editor/seo/visibility-queries.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -136,8 +132,6 @@
 - src/lib/editor/seo/__tests__/on-page-checks.test.ts
 - src/lib/editor/seo/__tests__/site-facts.parity.test.ts
 - src/lib/editor/seo/__tests__/site-facts.test.ts
-- src/lib/editor/seo/__tests__/visibility-prompt.test.ts
-- src/lib/editor/seo/__tests__/visibility-queries.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

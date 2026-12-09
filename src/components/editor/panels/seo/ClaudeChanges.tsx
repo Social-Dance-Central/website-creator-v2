@@ -18,8 +18,12 @@ import { cn } from "@/lib/utils";
 import { draftEditState, type DraftEdit } from "@/lib/editor/seo/draft-edits";
 import { toPlainText } from "@/lib/public/rich-text";
 import type { DraftField } from "@shared/draft-fields";
+import type { Section } from "@/types";
 
 type T = TFunction<"editor">;
+
+/** The store's section writer, as the panel uses it. */
+export type UpdateSection = (sectionId: string, updates: Partial<Omit<Section, "type" | "id">>) => void;
 
 export type RestoreDraftFields = (edits: { target: string; value: string }[]) => boolean[];
 
