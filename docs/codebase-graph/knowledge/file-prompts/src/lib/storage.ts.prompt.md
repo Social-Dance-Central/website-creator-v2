@@ -87,17 +87,17 @@
 - <- src/lib/cookie-consent.ts::markBannerSeen (calls, medium)
 - <- src/lib/cookie-consent.ts::saveCookiePreferences (calls, medium)
 - <- src/lib/editor/seo/visibility-storage.ts::loadAdoptedAnswer (calls, medium)
+- <- src/lib/editor/seo/visibility-storage.ts::loadStoredCountry (calls, medium)
 - <- src/lib/editor/seo/visibility-storage.ts::loadStoredQueries (calls, medium)
 - <- src/lib/editor/seo/visibility-storage.ts::loadStoredReport (calls, medium)
 - <- src/lib/editor/seo/visibility-storage.ts::storeAdoptedAnswer (calls, medium)
+- <- src/lib/editor/seo/visibility-storage.ts::storeCountry (calls, medium)
 - <- src/lib/editor/seo/visibility-storage.ts::storeQueries (calls, medium)
 - <- src/lib/editor/seo/visibility-storage.ts::storeReport (calls, medium)
 - <- src/lib/editor/seo/visibility-summary.ts::storedCheckDate (calls, medium)
 - <- src/lib/lazy-with-reload.ts::reloadedWithinCooldown (calls, medium)
 - <- src/lib/lazy-with-reload.ts::reloadForFreshChunks (calls, medium)
-- <- src/lib/public/announcement-inbox.ts::addSeenId (calls, medium)
-- <- src/lib/public/announcement-inbox.ts::advanceMarker (calls, medium)
-- …and 48 more — query the graph parts for the full list
+- …and 50 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

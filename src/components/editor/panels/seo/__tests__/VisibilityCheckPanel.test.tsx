@@ -4,7 +4,7 @@
  * dance school and a made-up answer (src/lib/editor/seo/__tests__/fixtures.ts).
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { act, fireEvent, render, renderHook, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, renderHook, screen } from "@testing-library/react";
 import { toast } from "sonner";
 import { VisibilityCheckPanel } from "../VisibilityCheckPanel";
 import { useVisibilityReport } from "@/hooks/editor/use-visibility-report";
@@ -96,6 +96,64 @@ describe("VisibilityCheckPanel — the prompt", () => {
       "Estudio Ritmo Valencia\nclases de salsa Valencia\nclases de bachata Valencia\nacademia de baile Valencia",
     );
     expect(screen.getByText(/^5 searches and 1 page read: about 4 cents of Seltz credit\./)).toBeInTheDocument();
+    // Google (20 results) and ChatGPT for each of the 4 searches: 3.2 cents, rounded up.
+    expect(screen.getByText(/Google and ChatGPT for all 4 searches: about 4 cents of DataForSEO credit in total\./)).toBeInTheDocument();
+  });
+
+  it("asks Google and ChatGPT from the site language's country, or the one the owner picks", () => {
+    renderPanel();
+    expect(screen.getByLabelText("Country for the searches")).toHaveTextContent("Spain");
+    const prompt = () => {
+      fireEvent.click(screen.getByRole("button", { name: "Copy the prompt for Claude" }));
+      return writeText.mock.calls.at(-1)?.[0] ?? "";
+    };
+    expect(prompt()).toContain("- Country for the searches: Spain (ES)");
+    // A choice made earlier for this page is kept in this browser.
+    localStorage.setItem("editor:visibility:page-1:country", "GB");
+    cleanup();
+    renderPanel();
+    expect(screen.getByLabelText("Country for the searches")).toHaveTextContent("United Kingdom");
+    expect(prompt()).toContain("- Country for the searches: United Kingdom (GB)");
+  });
+
+  it("shows Google, the AI Overview, ChatGPT and Claude for each search when the answer has them", () => {
+    renderPanel();
+    const report = makeReport();
+    report.queries = [{
+      query: "clases de salsa Valencia",
+      results: ["https://otraescuela.example/"],
+      about_us: [],
+      google: { results: ["https://otraescuela.example/", "https://www.estudioritmo.example/clases"], ai_overview: { shown: false, cited: [] } },
+      chat_gpt: { answered: true, cited: ["https://www.estudioritmo.example/"] },
+      claude: { answered: true, cited: ["https://bailes.example/"] },
+    }];
+    readAnswer(asAnswer(report));
+    expect(screen.getByText("Google: position 2")).toBeInTheDocument();
+    const rows = (source: string) => screen.getByText(source).closest("li")?.textContent;
+    expect(rows("Google AI Overview")).toBe("Google AI Overviewnot shown");
+    expect(rows("ChatGPT")).toBe("ChatGPTcites you");
+    expect(rows("Claude")).toBe("Claudedoes not cite you");
+    expect(rows("AI agents' index (Seltz)")).toBe("AI agents' index (Seltz)not in the first 1");
+    expect(screen.getByText("Google ranking")).toBeInTheDocument();
+    expect(screen.getByText("Cited by AI answers")).toBeInTheDocument();
+  });
+
+  it("names where Google was searched from, and shows an AI row even without Google results", () => {
+    renderPanel();
+    const report = makeReport({ google_location: "Valencia,Valencian Community,Spain" });
+    report.queries = [{ query: "clases de salsa Valencia", results: [], about_us: [], claude: { answered: true, cited: ["https://www.estudioritmo.example/"] } }];
+    readAnswer(asAnswer(report));
+    expect(screen.getByText("Google was searched from Valencia,Valencian Community,Spain.")).toBeInTheDocument();
+    expect(screen.getByText("Claude").closest("li")?.textContent).toBe("Claudecites you");
+  });
+
+  it("says Google returned no results instead of 'not in the first 0'", () => {
+    renderPanel();
+    const report = makeReport();
+    report.queries = [{ query: "clases de salsa Valencia", results: [], about_us: [], google: { results: [] } }];
+    readAnswer(asAnswer(report));
+    expect(screen.getByText("Google: no results")).toBeInTheDocument();
+    expect(screen.queryByText(/not in the first 0/)).not.toBeInTheDocument();
   });
 
   it("copies a prompt that names the calls for the searches listed", async () => {
@@ -230,7 +288,7 @@ describe("VisibilityCheckPanel — through the Claude connector", () => {
       await act(async () => { await vi.advanceTimersByTimeAsync(ANSWER_POLL_MS); });
 
       expect(screen.getByText("Result")).toBeInTheDocument();
-      expect(screen.getByText("42")).toBeInTheDocument();
+      expect(screen.getByText("48")).toBeInTheDocument();
       expect(screen.queryByText("Now ask Claude to run it")).not.toBeInTheDocument();
       expect(toast.success).toHaveBeenCalledWith("Claude's result has arrived.");
       expect(loadStoredReport("page-1")).toEqual(makeReport());
@@ -320,9 +378,9 @@ describe("VisibilityCheckPanel — reading the answer", () => {
     renderPanel();
     readAnswer(asAnswer(makeReport()));
 
-    expect(screen.getByText("42")).toBeInTheDocument();
+    expect(screen.getByText("48")).toBeInTheDocument();
     expect(screen.getByText("In the index")).toBeInTheDocument();
-    expect(screen.getByText("10/20")).toBeInTheDocument();
+    expect(screen.getByText("5/10")).toBeInTheDocument();
     expect(screen.getByText(/^Checked 2026-12-06 in the Seltz index\./)).toBeInTheDocument();
     expect(screen.getByText("La escuela aparece por su nombre, pero no por lo que enseña.")).toBeInTheDocument();
 

@@ -37,7 +37,8 @@ import { SEOScore, type SEOScoreCategory } from "./SEOScore";
 import { SEOChecklist } from "./SEOChecklist";
 import { collectSiteFacts } from "@/lib/editor/seo/site-facts";
 import { THIN_PAGE_WORDS, runOnPageChecks, type OnPageCheck } from "@/lib/editor/seo/on-page-checks";
-import { MAX_QUERIES, MAX_QUERY_LENGTH, estimateCost, overlongQueryLines, parseQueryLines, suggestQueries } from "@/lib/editor/seo/visibility-queries";
+import { MAX_QUERIES, MAX_QUERY_LENGTH, SEARCH_COUNTRIES, defaultCountry, estimateCost, overlongQueryLines, parseQueryLines, suggestQueries } from "@/lib/editor/seo/visibility-queries";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { buildVisibilityPrompt, canBuildPrompt } from "@/lib/editor/seo/visibility-prompt";
 import {
   evaluateReport,
@@ -45,6 +46,7 @@ import {
   siteKeyOf,
   type ParseResult,
   type ReportChange,
+  type AiCitation,
   type VisibilityOutcome,
   type VisibilityReport,
 } from "@/lib/editor/seo/visibility-report";
@@ -55,7 +57,7 @@ import {
   type PageTargetField,
   type ResolvedChange,
 } from "@/lib/editor/seo/visibility-apply";
-import { loadStoredQueries, storeQueries } from "@/lib/editor/seo/visibility-storage";
+import { loadStoredCountry, loadStoredQueries, storeCountry, storeQueries } from "@/lib/editor/seo/visibility-storage";
 import { connectorUrl, isConnectorAvailable } from "@/lib/editor/seo/visibility-connector";
 import { useVisibilityReport } from "@/hooks/editor/use-visibility-report";
 import { useVisibilityConnector } from "@/hooks/editor/use-visibility-connector";
@@ -383,7 +385,11 @@ function VisibilityResult({ page, report, outcome, onApply, onRemove }: ResultPr
     { label: t("Found by name"), score: outcome.parts.brand.points, max: outcome.parts.brand.max },
     { label: t("Found by keyword"), score: outcome.parts.keywords.points, max: outcome.parts.keywords.max },
     { label: t("Readable by an assistant"), score: outcome.parts.reading.points, max: outcome.parts.reading.max },
+    { label: t("Google ranking"), score: outcome.parts.google.points, max: outcome.parts.google.max },
+    { label: t("Cited by AI answers"), score: outcome.parts.ai.points, max: outcome.parts.ai.max },
   ].filter((category) => category.max > 0);
+  const aiText = (answer: AiCitation | null, notShown: string) =>
+    answer === null ? null : !answer.answered ? notShown : answer.citesUs ? t("cites you") : t("does not cite you");
   const missing = report.agent_view?.missing ?? [];
 
   return (
@@ -431,17 +437,45 @@ function VisibilityResult({ page, report, outcome, onApply, onRemove }: ResultPr
       ) : null}
 
       <PanelEyebrow>{t("Searches")}</PanelEyebrow>
+      {report.google_location ? (
+        <PanelNote>{t("Google was searched from {{place}}.", { place: report.google_location })}</PanelNote>
+      ) : null}
       <ul className="divide-y divide-chrome-line">
         {outcome.queries.map((query) => (
           <li key={query.query} className="space-y-0.5 py-2 first:pt-0 last:pb-0">
             <div className="flex items-baseline justify-between gap-3">
               <span className={cn(fieldLabelClass, "min-w-0 break-words")}>{query.query}</span>
-              <PanelNote as="span" tone={query.ownRank === null ? "danger" : "strong"} className="shrink-0 font-semibold">
-                {query.ownRank === null
-                  ? t("Not in the first {{n}}", { n: query.checked })
-                  : t("Position {{rank}}", { rank: query.ownRank })}
-              </PanelNote>
+              {query.google ? (
+                <PanelNote as="span" tone={query.google.ownRank === null ? "danger" : "strong"} className="shrink-0 font-semibold">
+                  {query.google.ownRank !== null
+                    ? t("Google: position {{rank}}", { rank: query.google.ownRank })
+                    : query.google.checked === 0
+                      ? t("Google: no results")
+                      : t("Google: not in the first {{n}}", { n: query.google.checked })}
+                </PanelNote>
+              ) : (
+                <PanelNote as="span" tone={query.ownRank === null ? "danger" : "strong"} className="shrink-0 font-semibold">
+                  {query.ownRank === null
+                    ? t("Not in the first {{n}}", { n: query.checked })
+                    : t("Position {{rank}}", { rank: query.ownRank })}
+                </PanelNote>
+              )}
             </div>
+            {query.google || query.aiOverview || query.chatGpt || query.claude ? (
+              <ul className={cn(panelNoteClass(), "space-y-0.5")}>
+                {[
+                  [t("Google AI Overview"), aiText(query.aiOverview, t("not shown"))],
+                  [t("ChatGPT"), aiText(query.chatGpt, t("no answer"))],
+                  [t("Claude"), aiText(query.claude, t("no answer"))],
+                  [t("AI agents' index (Seltz)"), query.ownRank !== null ? t("position {{rank}}", { rank: query.ownRank }) : query.checked === 0 ? t("no results") : t("not in the first {{n}}", { n: query.checked })],
+                ].flatMap(([source, text]) => (text ? [
+                  <li key={source} className="flex justify-between gap-3">
+                    <span>{source}</span>
+                    <span className="shrink-0 font-medium">{text}</span>
+                  </li>,
+                ] : []))}
+              </ul>
+            ) : null}
             {query.mentions.length > 0 ? (
               <PanelNote>
                 {t("Other sites about you: {{sites}}", {
@@ -510,7 +544,7 @@ function VisibilityResult({ page, report, outcome, onApply, onRemove }: ResultPr
 }
 
 export function VisibilityCheckPanel({ page, updatePage, updateSection, onChecked }: VisibilityCheckPanelProps) {
-  const { t } = useTranslation("editor");
+  const { t, i18n } = useTranslation("editor");
   const [report, setReport] = useVisibilityReport(page.id);
   const checkedAt = report?.checked_at ?? null;
   useEffect(() => { onChecked?.(checkedAt); }, [onChecked, checkedAt]);
@@ -519,6 +553,16 @@ export function VisibilityCheckPanel({ page, updatePage, updateSection, onChecke
   const suggested = useMemo(() => suggestQueries(facts).map((query) => query.query).join("\n"), [facts]);
   // null = the owner has not edited the list, so it follows the page's name and keywords.
   const [ownQueries, setOwnQueries] = useState<string | null>(() => loadStoredQueries(page.id));
+  // The country Google and ChatGPT are asked from: the owner's choice, or the site language's country.
+  const [ownCountry, setOwnCountry] = useState<string | null>(() => loadStoredCountry(page.id));
+  const country = ownCountry ?? defaultCountry(facts.language);
+  const countryNames = useMemo(() => {
+    try {
+      return new Intl.DisplayNames([i18n.language], { type: "region" });
+    } catch {
+      return null;
+    }
+  }, [i18n.language]);
   const [answer, setAnswer] = useState("");
   const [answerError, setAnswerError] = useState<string | undefined>(undefined);
 
@@ -561,6 +605,7 @@ export function VisibilityCheckPanel({ page, updatePage, updateSection, onChecke
     today: new Date().toISOString().slice(0, 10),
     delivery,
     checkId,
+    country,
   });
 
   // What the person says to Claude; host and path, so a site under a shared host is named in full.
@@ -656,10 +701,37 @@ export function VisibilityCheckPanel({ page, updatePage, updateSection, onChecke
           {t("Set the site address first (Canonical URL, under Search engine optimization): the check needs a site to look for.")}
         </PanelCallout>
       ) : null}
+      <FieldRow
+        label={t("Country for the searches")}
+        htmlFor="visibility-country"
+        help={t("Google and ChatGPT are asked from here, in the site's city when it has one.")}
+      >
+        <Select
+          value={country}
+          onValueChange={(value) => {
+            if (!value) return;
+            setOwnCountry(value);
+            storeCountry(page.id, value);
+          }}
+        >
+          <SelectTrigger id="visibility-country">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {[...new Set([country, ...SEARCH_COUNTRIES])].map((code) => (
+              <SelectItem key={code} value={code}>{countryNames?.of(code) ?? code}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </FieldRow>
       <PanelNote>
         {t("{{searches}} searches and 1 page read: about {{cents}} cents of Seltz credit.", {
           searches: cost.searches,
           cents: Math.ceil(cost.usd * 100),
+        })}{" "}
+        {t("Google and ChatGPT for all {{n}} searches: about {{cents}} cents of DataForSEO credit in total.", {
+          n: queries.length,
+          cents: Math.ceil(cost.dataForSeoUsd * 100),
         })}
       </PanelNote>
       {connectorOn ? (

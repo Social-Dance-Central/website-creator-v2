@@ -51,7 +51,7 @@ module.exports = [
     // preview, so they land in the editor's chunk graph). CI measured 1128.90 KB.
     // 2026-12-05: 1132 → 1140 KB. Festival schema 42 (#859): migration 0042 in the setup.sql
     // chunk, survey answer limits and the visible-only Stats polling. Clean local 1135.3 KB.
-    limit: "1199 KB",
+    limit: "1203 KB",
   },
   {
     name: "Total CSS",
