@@ -44,7 +44,7 @@ const sharedImportPatterns = (modules, extra = "") => [
 // Editor/client code (all of src/): the vetted pure modules.
 const EDITOR_SHARED_MODULES = [
   "announcement-kinds", "app-backend", "app-identity", "app-plugins", "base64url", "color-tokens", "css-color",
-  "html-escape", "image-variants", "localized", "page-adapter", "page-normalization", "page-visibility", "page-ydoc", "plain-text", "record", "reminder-plan",
+  "draft-fields", "html-escape", "image-variants", "localized", "page-adapter", "page-normalization", "page-visibility", "page-ydoc", "plain-text", "record", "reminder-plan",
   "save-full-page-payload", "search-setup", "section-enums", "session-reminders", "store-catalog", "sw-messages", "ticket-store", "uuid",
   "visibility-report", "website-url",
 ];

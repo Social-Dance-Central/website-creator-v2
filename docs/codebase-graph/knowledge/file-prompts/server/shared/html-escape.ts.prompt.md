@@ -37,6 +37,7 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- server/shared/draft-fields.ts::checkDraftValue (calls, medium)
 - <- server/web/routes/forms.ts::buildEmailHtml (calls, medium)
 - <- server/web/routes/forms.ts::buildFieldRows (calls, medium)
 - <- server/worker/templates/scaffold.ts::generateCrawlerFallback (calls, medium)
@@ -50,6 +51,7 @@
 - <- src/lib/public/head-serialize.ts::metaName (calls, medium)
 - <- src/lib/public/head-serialize.ts::metaProperty (calls, medium)
 - <- src/lib/public/head-serialize.ts::serializeHead (calls, medium)
+- <- server/shared/draft-fields.ts (imports, medium)
 - <- server/web/routes/forms.ts (imports, medium)
 - <- server/worker/templates/scaffold.ts (imports, medium)
 - <- src/lib/editor/app-backend-email.ts (imports, medium)

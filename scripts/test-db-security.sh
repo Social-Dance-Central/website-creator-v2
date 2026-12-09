@@ -77,6 +77,7 @@ done
 "${db_test_psql[@]}" -f - < "$db_test_repo/supabase/tests/page-visit-stats.sql"
 "${db_test_psql[@]}" -f - < "$db_test_repo/supabase/tests/page-visibility-checks.sql"
 "${db_test_psql[@]}" -f - < "$db_test_repo/supabase/tests/page-search-setup-proposals.sql"
+"${db_test_psql[@]}" -f - < "$db_test_repo/supabase/tests/page-draft-edits.sql"
 
 "${db_test_psql[@]}" -f - < "$db_test_repo/supabase/tests/concurrent-section-writer.sql" \
   >"$db_test_root/concurrent-writer.log" 2>&1 &

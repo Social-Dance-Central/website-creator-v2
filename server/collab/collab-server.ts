@@ -41,6 +41,13 @@ import {
 } from "./document-persistence.js";
 import { AUTHORITY_REPAIR_ORIGIN, guardAdminOnlyFields } from "./admin-only-fields.js";
 import { projectYDocToNormalized, type ProjectionResult } from "./projection.js";
+import {
+  DRAFT_EDITS_MAX_BODY_BYTES,
+  DRAFT_EDITS_PATH,
+  makeDraftEditsHandler,
+  parseDraftEditsBody,
+  readBody,
+} from "./draft-edits.js";
 import { captureCollabOnce } from "./telemetry.js";
 import { abortable, withDeadline, type AbortableQuery } from "../shared/deadline.js";
 import { nodeClientIpRequest, resolveClientIp, type ClientIpPolicy } from "../shared/client-ip.js";
@@ -1407,7 +1414,8 @@ export function makeOnRequest(deps: {
 
     const isFlush = url.pathname === FLUSH_PATH;
     const isSession = url.pathname === SESSION_PATH;
-    if (!isFlush && !isSession) {
+    const isDraftEdits = url.pathname === DRAFT_EDITS_PATH;
+    if (!isFlush && !isSession && !isDraftEdits) {
       return;
     }
 
@@ -1521,6 +1529,65 @@ export function makeOnRequest(deps: {
       response.end(body);
       // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors
       return Promise.reject();
+    }
+
+    // Claude's draft edits (server/collab/draft-edits.ts): a server-to-server call from the
+    // connector with the person's own token. Same gate and per-user budget as a flush.
+    if (isDraftEdits) {
+      const respond = (status: number, payload: unknown, retryAfterSeconds?: number): Promise<void> => {
+        const responseHeaders: Record<string, string> = { "Content-Type": "application/json" };
+        if (retryAfterSeconds !== undefined) responseHeaders["Retry-After"] = String(retryAfterSeconds);
+        if (allowOrigin) {
+          responseHeaders["Access-Control-Allow-Origin"] = allowOrigin;
+          responseHeaders.Vary = "Origin";
+        }
+        response.writeHead(status, responseHeaders);
+        response.end(JSON.stringify(payload));
+        // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors
+        return Promise.reject();
+      };
+      const raw = await readBody(request, DRAFT_EDITS_MAX_BODY_BYTES);
+      let edits: ReturnType<typeof parseDraftEditsBody> = null;
+      try {
+        edits = raw === null ? null : parseDraftEditsBody(JSON.parse(raw));
+      } catch {
+        edits = null;
+      }
+      if (!edits) return respond(400, { ok: false, reason: "bad-request" });
+      const applyEdits = makeDraftEditsHandler({
+        authorizePage: (payload) => withServerTimeout(authorizePage(payload), operationTimeoutMs, "draft edit authorization"),
+        resolveAuthorityEpoch: async (id) => (await withServerDeadline(
+          (signal) => resolveSessionAuthority(id, signal),
+          operationTimeoutMs,
+          "draft edit authority resolve",
+        )).authorityEpoch,
+        getActiveAuthorityEpoch: (id) => withServerDeadline(
+          (signal) => getActiveAuthorityEpoch(id, signal),
+          operationTimeoutMs,
+          "draft edit authority lookup",
+        ),
+        getDoc: (id, epoch) => withServerDeadline(
+          (signal) => resolveLiveDoc(instance, id, epoch, load, signal),
+          operationTimeoutMs,
+          "draft edit document resolution",
+        ),
+        persist: (id, update, epoch) => withServerDeadline(
+          (signal) => persist(id, update, epoch, signal),
+          operationTimeoutMs,
+          "draft edit persistence",
+        ),
+        project: async (id, doc) => (await withServerDeadline(
+          (signal) => project(id, doc, signal),
+          operationTimeoutMs,
+          "draft edit projection",
+        )).status === "written",
+        serialize,
+        limitUser,
+      });
+      const result = await applyEdits({ pageId, token, edits });
+      return result.ok
+        ? respond(200, { ok: true, results: result.results, saved: result.saved })
+        : respond(result.httpStatus, { ok: false, reason: result.reason }, result.retryAfterSeconds);
     }
 
     const authorityEpoch = Number(url.searchParams.get("authorityEpoch"));

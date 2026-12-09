@@ -42,6 +42,7 @@ The one plain-object check (`isRecord`: object, not null, not an array) shared b
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- server/shared/draft-fields.ts::listDraftFields (calls, medium)
 - <- server/shared/page-normalization.ts::isUsableSection (calls, medium)
 - <- server/shared/page-normalization.ts::positionalSectionItemIds (calls, medium)
 - <- server/shared/page-normalization.ts::quarantineSection (calls, medium)
@@ -61,6 +62,7 @@ The one plain-object check (`isRecord`: object, not null, not an array) shared b
 - <- src/lib/public/schedule.ts::withIds (calls, medium)
 - <- src/store/editor-store.yjs.ts::applyPatchToYMap (calls, medium)
 - <- src/store/editor-store.yjs.ts::createYjsEditorStore (calls, medium)
+- <- server/shared/draft-fields.ts (imports, medium)
 - <- server/shared/page-normalization.ts (imports, medium)
 - <- server/shared/page-ydoc.ts (imports, medium)
 - <- server/shared/reminder-plan.ts (imports, medium)
