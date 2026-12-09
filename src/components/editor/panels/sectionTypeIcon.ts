@@ -42,6 +42,7 @@ import {
   Vote,
   ClipboardList,
   GalleryHorizontal,
+  CalendarClock,
   // section-scaffold:icon-import
   Files,
   type LucideIcon,
@@ -85,6 +86,7 @@ const ICON_MAP = {
   Vote,
   ClipboardList,
   GalleryHorizontal,
+  CalendarClock,
   // section-scaffold:icon-entry
 } satisfies Record<SectionIconName, LucideIcon>;
 

@@ -74,7 +74,6 @@
 - <- server/web/index.ts::start (calls, medium)
 - <- server/web/mcp/tools.ts::editDraft (calls, medium)
 - <- server/web/mcp/tools.ts::handOut (calls, medium)
-- <- server/web/mcp/tools.ts::improveWebsite (calls, medium)
 - <- server/web/mcp/tools.ts::registerConnectorTools (calls, medium)
 - <- server/web/middleware/error-handler.ts::errorHandler (calls, medium)
 - <- server/web/middleware/request-context.ts::requestContext (calls, medium)
@@ -84,7 +83,8 @@
 - <- server/web/routes/exports.ts::competitionLogoUrls (calls, medium)
 - <- server/web/routes/forms.ts (calls, medium)
 - <- server/web/routes/github.ts (calls, medium)
-- …and 72 more — query the graph parts for the full list
+- <- server/web/routes/live-scores.ts (calls, medium)
+- …and 73 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

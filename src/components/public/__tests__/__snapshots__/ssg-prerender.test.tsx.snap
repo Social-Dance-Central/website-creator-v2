@@ -6,6 +6,7 @@ exports[`SSG prerender: full kitchen-sink page + child page > renders a stable s
   "sec-attributes",
   "sec-blog",
   "sec-button",
+  "sec-class_schedule",
   "sec-countdown",
   "sec-details",
   "sec-downloads",

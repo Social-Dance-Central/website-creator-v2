@@ -6,7 +6,7 @@
   "path": "src/pages/DevEditorPreview.tsx",
   "purpose": "Mount EditorLayout with an in-memory sample page for DEV-only visual inspection of editor chrome without Supabase auth.",
   "confidence": "verified",
-  "reviewed_hash": "49ff632cc616",
+  "reviewed_hash": "ea35dfae59dd",
   "symbols": {
     "DevEditorPreview": {
       "purpose": "default export dev harness component",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/DevEditorPreview.tsx" language="tsx" blast_radius="low" current_hash="49ff632cc616" review_status="verified">
+<file_context path="src/pages/DevEditorPreview.tsx" language="tsx" blast_radius="low" current_hash="ea35dfae59dd" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -40,6 +40,7 @@
 - -> src/components/editor/EditorLayout.tsx::EditorLayout (calls, medium)
 - -> src/dev/fake-festival-backend.ts::installFakeFestivalBackend (calls, medium)
 - -> src/dev/fixtures/app-harness.ts::applyAppHarness (calls, medium)
+- -> src/dev/fixtures/class-schedule-demo.ts::buildClassScheduleSection (calls, medium)
 - -> src/dev/fixtures/page-menu-demo.ts::buildPageMenuDemo (calls, medium)
 - -> src/dev/fixtures/perf-sections.ts::buildCarouselSection (calls, medium)
 - -> src/dev/fixtures/perf-sections.ts::buildGallerySection (calls, medium)
@@ -59,6 +60,7 @@
 - -> src/components/editor/EditorLayout.tsx (imports, medium)
 - -> src/dev/fake-festival-backend.ts (imports, medium)
 - -> src/dev/fixtures/app-harness.ts (imports, medium)
+- -> src/dev/fixtures/class-schedule-demo.ts (imports, medium)
 - -> src/dev/fixtures/page-menu-demo.ts (imports, medium)
 - -> src/dev/fixtures/perf-sections.ts (imports, medium)
 - -> src/dev/fixtures/sample-page.ts (imports, medium)

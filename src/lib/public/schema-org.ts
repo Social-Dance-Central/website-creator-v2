@@ -8,6 +8,7 @@
  */
 import { decodeEntities } from "@/lib/public/decode-entities";
 import { toPlainText } from "@/lib/public/rich-text";
+import { buildClassListSchema } from "@/lib/public/class-schedule-schema";
 import { toFaqItems } from "@/lib/public/section-items";
 import { normalizeWebsiteUrl } from "@shared/website-url";
 import { readArr, sectionFields } from "@/lib/public/section-fields";
@@ -180,8 +181,8 @@ export interface SchemaOrgArgs {
 
 /**
  * Build the Schema.org JSON-LD payload: an Organization block (only when a business
- * name is present), a WebSite block (always), and a FAQPage block (from the visible
- * info sections of the route's `sections`). Mirrors the v1 editor's field-presence
+ * name is present), a WebSite block (always), a FAQPage block (from the visible
+ * info sections of the route's `sections`) and an ItemList of the route's weekly classes. Mirrors the v1 editor's field-presence
  * conditions exactly.
  */
 export function buildSchemaOrgSchemas({
@@ -346,6 +347,12 @@ export function buildSchemaOrgSchemas({
   const faqSchema = buildFaqSchema(sections ?? []);
   if (faqSchema !== null) {
     schemas.push(faqSchema);
+  }
+
+  // Weekly classes — the classes of THIS route's visible timetables.
+  const classList = buildClassListSchema(sections ?? [], page.business_name ?? (page.seo_title || toPlainText(page.title)));
+  if (classList !== null) {
+    schemas.push(classList);
   }
 
   return schemas;

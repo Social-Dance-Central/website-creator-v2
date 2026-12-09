@@ -410,10 +410,12 @@ async function improveWebsite(client: SupabaseClient, userId: string, draft: Dra
     .rpc("request_page_visibility_check", { p_page_id: pageId, p_site: facts.facts.site, p_prompt: IMPROVE_RUN_NOTE, p_request_id: checkId })
     .abortSignal(timeout());
   if (opened.error) return fail((opened.error as { code?: unknown }).code === NOT_ALLOWED ? DRAFT_UNREACHABLE["not-editable"] : UNAVAILABLE);
-  const { error } = await client
+  const picked = await client
     .rpc("pick_up_page_visibility_check", { p_page_id: pageId, p_request_id: checkId })
     .abortSignal(timeout());
-  if (error) getLogger().warn({ pageId }, "mcp connector could not mark a visibility check as picked up");
+  // The searches cost money: hand out the job only while this run is still the website's check.
+  if (picked.error) return fail(UNAVAILABLE);
+  if (picked.data === false) return fail(`${RUN_GOING} It started at the same moment. Tell the person, and offer to try again when it finishes.`);
   return say(`${brief}\n\n${draftFieldList(fields.value)}`);
 }
 

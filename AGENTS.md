@@ -559,7 +559,7 @@ for `supabase-app/` (schemas 29→40 shipped in 6 days):
   HTML blocks go through `sanitizeEmbed` everywhere.
 - Module boundaries are lint-enforced: `src/` may import from `server/shared` only the
   browser-safe modules allow-listed in `eslint.config.js` (`EDITOR_SHARED_MODULES`: today
-  `announcement-kinds`, `app-backend`, `app-identity`, `app-plugins`, `base64url`, `color-tokens`, `css-color`, `draft-fields`, `html-escape`,
+  `announcement-kinds`, `app-backend`, `app-identity`, `app-plugins`, `base64url`, `bueno-classes`, `color-tokens`, `css-color`, `draft-fields`, `html-escape`,
   `image-variants`, `localized`, `page-adapter`, `page-normalization`, `page-visibility`, `page-ydoc`, `plain-text`, `record`,
   `reminder-plan`, `save-full-page-payload`, `search-setup`, `section-enums`, `session-reminders`, `store-catalog`, `sw-messages`, `ticket-store`, `uuid`, `visibility-report`, `visibility-steps` and `website-url`); public/export-safe
   directories (`src/components/public`, `src/lib/public`, `src/hooks/public`,

@@ -1033,6 +1033,20 @@ describe("editing the draft", () => {
       expect(isError).toBe(true);
       expect(rpcArgs("pick_up_page_visibility_check")).toBeUndefined();
     });
+
+    it.each([
+      ["another run took its place in the same instant", { data: false, error: null }, "already going in another chat"],
+      ["the pick-up cannot be confirmed", { data: null, error: { code: "XX000", message: "down" } }, ""],
+    ])("hands out no paid searches when %s", async (_name, pickUp: QueryResult, says) => {
+      queue(site_rows());
+      user.rpc.mockImplementation((name: string) => ({
+        abortSignal: vi.fn().mockResolvedValue(name === "pick_up_page_visibility_check" ? pickUp : { data: null, error: null }),
+      }));
+      const { text, isError } = await call("improve_website", { page: PAGE_ID });
+      expect(isError).toBe(true);
+      expect(text).toContain(says);
+      expect(text).not.toContain("## Step 2. Measure");
+    });
   });
 
   it("says when the edits are in the live draft but its saved copy is not updated yet", async () => {

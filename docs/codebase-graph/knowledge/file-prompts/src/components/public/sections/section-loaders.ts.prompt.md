@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/section-loaders.ts",
   "purpose": "Register every renderable section's typed lazy import and prefetch all public section chunks during browser idle time.",
   "confidence": "verified",
-  "reviewed_hash": "0a283986d450",
+  "reviewed_hash": "aa5a6556402d",
   "symbols": {
     "warmSectionChunks": {
       "purpose": "Prefetch every registered public section chunk once during browser idle time.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/section-loaders.ts" language="ts" blast_radius="medium" current_hash="0a283986d450" review_status="verified">
+<file_context path="src/components/public/sections/section-loaders.ts" language="ts" blast_radius="medium" current_hash="aa5a6556402d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -40,6 +40,7 @@
 - -> src/components/public/sections/AttributesSection.tsx (imports, medium)
 - -> src/components/public/sections/BlogSection.tsx (imports, medium)
 - -> src/components/public/sections/ButtonSection.tsx (imports, medium)
+- -> src/components/public/sections/ClassScheduleSection.tsx (imports, medium)
 - -> src/components/public/sections/CountdownSection.tsx (imports, medium)
 - -> src/components/public/sections/DetailsSection.tsx (imports, medium)
 - -> src/components/public/sections/DownloadsSection.tsx (imports, medium)
