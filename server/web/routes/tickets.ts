@@ -253,13 +253,17 @@ router.post(
 );
 
 // ── Free passes (owner 2026-12-03): given from the editor, extra to seats, emailed right away ──
+// ── and passes paid in cash (owner 2026-12-09): the same, but they take a seat ──
 
 const freePassPersonSchema = z.object({
   pass: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/),
   name: z.string().trim().min(1).max(120),
   email: z.email().max(320),
   role: z.enum(TICKET_DANCE_ROLES),
-});
+  /** "cash" = paid in cash at `amount` (smallest unit): takes a seat (owner 2026-12-09). */
+  payment: z.enum(["free", "cash"]).optional(),
+  amount: z.number().int().min(0).max(100_000_000).optional(),
+}).refine((p) => p.payment !== "cash" || p.amount !== undefined, { message: "A cash pass needs the amount paid", path: ["amount"] });
 const freePassIssueSchema = z.object({
   pageId: z.guid(),
   /** The email's page fields in the editor's language (as Preview email sends them). */

@@ -16,8 +16,8 @@ const base = {
   storeId: "sec-1",
   currency: "EUR",
   passes: [
-    { id: "full", name: " Full   pass ", price: 15000, passKind: "Full", capacity: 200 },
-    { id: "party", name: "Party", price: 4000, capacity: -1 },
+    { id: "full", name: " Full   pass ", price: 15000, passKind: "Full", capacity: 200, onlineCapacity: 150 },
+    { id: "party", name: "Party", price: 4000, capacity: -1, onlineCapacity: 1.5 },
   ],
 };
 
@@ -29,7 +29,7 @@ describe("ticket store config", () => {
       config: {
         storeId: "sec-1", currency: "eur", mode: "direct", title: "Fest", roles: ["Leader", "Follower", "RoleRotation"], askHolderEmail: true, maxTickets: 20, returnPath: "/tickets",
         passes: [
-          { id: "full", name: "Full pass", price: 15000, passKind: "Full", capacity: 200 },
+          { id: "full", name: "Full pass", price: 15000, passKind: "Full", capacity: 200, onlineCapacity: 150 },
           { id: "party", name: "Party", price: 4000 },
         ],
       },

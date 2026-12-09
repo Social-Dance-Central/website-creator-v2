@@ -6,7 +6,7 @@
   "path": "server/worker/templates/ticket-server-code.ts",
   "purpose": "The Ticket store code every site runs (server.js tickets block), cut from EXPRESS_SERVER_TEMPLATE between TICKETS markers and evaluated ONCE for the editor's server: renderTicketEmail (Preview email) and the promo code database helpers — the same text as the sites, so tables and rules never drift.",
   "confidence": "heuristic",
-  "reviewed_hash": "05fbabdb911a",
+  "reviewed_hash": "ff65c271e6de",
   "symbols": {
     "ticketServerCode": {
       "purpose": "Lazily evaluates server.js's ticket block (escapeHtml + readCapped + tickets part) and returns renderTicketEmail, ticketPromoCode and the promo code list/save/change helpers.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/templates/ticket-server-code.ts" language="ts" blast_radius="medium" current_hash="05fbabdb911a" review_status="verified">
+<file_context path="server/worker/templates/ticket-server-code.ts" language="ts" blast_radius="medium" current_hash="ff65c271e6de" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

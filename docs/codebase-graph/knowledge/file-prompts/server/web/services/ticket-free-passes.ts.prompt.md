@@ -4,24 +4,24 @@
 ```json
 {
   "path": "server/web/services/ticket-free-passes.ts",
-  "purpose": "A Ticket store section's free passes for the editor (owner 2026-12-03): give (paid-at-0 order + ticket each, extra to seats, ticket email sent at once with the editor's Resend key FROM the store's Sender email — the same address as the site's sales emails; unset = server.js's default), list and cancel, straight in the site's ticket database with server.js's own functions on a 5-minute full-access token. ≤25 per request.",
+  "purpose": "A Ticket store section's free and cash passes for the editor (owner 2026-12-03 / 2026-12-09): give (one paid order + ticket each: a free pass is paid-at-0 and extra to seats; a pass paid in cash records its amount and takes a seat like a web sale, refused with no_seats when the pass is full; ticket email sent at once with the editor's Resend key FROM the store's Sender email — the same address as the site's sales emails; unset = server.js's default), list and cancel, straight in the site's ticket database with server.js's own functions on a 5-minute full-access token. ≤25 per request.",
   "confidence": "heuristic",
-  "reviewed_hash": "3eeb21306b46",
+  "reviewed_hash": "256adb9de6b1",
   "symbols": {
     "depsFor": {
       "purpose": "server.js deps on the opened database plus the editor's Resend key (no RESEND_FROM_EMAIL: the store's Sender email or server.js's default, as on the site) and the uqr QR encoder.",
       "confidence": "verified"
     },
     "issueFreePasses": {
-      "purpose": "Gives each person (≤25) a free pass one after the other in the given language; one result per person.",
+      "purpose": "Gives each person (≤25) a free or cash pass one after the other in the given language; one result per person (no_seats for a cash pass on a full pass).",
       "confidence": "verified"
     },
     "listFreePasses": {
-      "purpose": "The store's free passes; throws when the database can't be read.",
+      "purpose": "The store's free and cash passes (payment + amount); throws when the database can't be read.",
       "confidence": "verified"
     },
     "voidFreePass": {
-      "purpose": "Cancels one free pass; false when already void or not a free pass.",
+      "purpose": "Cancels one free or cash pass (a cash pass frees its seat); false when already void or not one of those.",
       "confidence": "verified"
     }
   },
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/services/ticket-free-passes.ts" language="ts" blast_radius="medium" current_hash="3eeb21306b46" review_status="verified">
+<file_context path="server/web/services/ticket-free-passes.ts" language="ts" blast_radius="medium" current_hash="256adb9de6b1" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -41,9 +41,9 @@
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] depsFor — server.js deps on the opened database plus the editor's Resend key (no RESEND_FROM_EMAIL: the store's Sender email or server.js's default, as on the site) and the uqr QR encoder. [verified]
-- [fn] issueFreePasses (exported) — Gives each person (≤25) a free pass one after the other in the given language; one result per person. [verified]
-- [fn] listFreePasses (exported) — The store's free passes; throws when the database can't be read. [verified]
-- [fn] voidFreePass (exported) — Cancels one free pass; false when already void or not a free pass. [verified]
+- [fn] issueFreePasses (exported) — Gives each person (≤25) a free or cash pass one after the other in the given language; one result per person (no_seats for a cash pass on a full pass). [verified]
+- [fn] listFreePasses (exported) — The store's free and cash passes (payment + amount); throws when the database can't be read. [verified]
+- [fn] voidFreePass (exported) — Cancels one free or cash pass (a cash pass frees its seat); false when already void or not one of those. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

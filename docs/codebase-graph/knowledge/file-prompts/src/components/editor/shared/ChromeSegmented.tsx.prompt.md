@@ -66,6 +66,7 @@
 - <- src/components/editor/section-editors/SessionListEditor.tsx::SessionListEditor (calls, medium)
 - <- src/components/editor/section-editors/ShortcodeEditor.tsx::ShortcodeEditor (calls, medium)
 - <- src/components/editor/section-editors/SpotifyEditor.tsx::SpotifyEditor (calls, medium)
+- <- src/components/editor/section-editors/TicketFreePasses.tsx::TicketFreePasses (calls, medium)
 - <- src/components/editor/section-editors/TicketTailorEditor.tsx::TicketTailorEditor (calls, medium)
 - <- src/components/editor/shared/ButtonConfigEditor.tsx::ButtonConfigEditor (calls, medium)
 - <- src/components/editor/shared/ChromeUpload.tsx::ChromeUpload (calls, medium)
@@ -81,8 +82,7 @@
 - <- src/components/editor/panels/settings/app-settings-groups.tsx (imports, medium)
 - <- src/components/editor/panels/settings/ScoreboardHideField.tsx (imports, medium)
 - <- src/components/editor/section-editors/AttributesEditor.tsx (imports, medium)
-- <- src/components/editor/section-editors/ButtonEditor.tsx (imports, medium)
-- …and 15 more — query the graph parts for the full list
+- …and 17 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

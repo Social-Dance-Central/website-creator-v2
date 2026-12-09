@@ -248,6 +248,8 @@ export interface TicketStatsPass {
   passId: string;
   passName: string;
   sold: number;
+  /** Of `sold`, the passes paid in cash (given from the editor). */
+  cash: number;
   free: number;
   refunded: number;
   /** Valid tickets (paid + free) per dance role ("" = none recorded). */
@@ -255,8 +257,12 @@ export interface TicketStatsPass {
 }
 
 export interface TicketStats {
-  /** Valid paid tickets. */
+  /** Valid paid tickets (web sales and passes paid in cash). */
   sold: number;
+  /** Of `sold`, the passes paid in cash (given from the editor; they take seats). */
+  cash: number;
+  /** What the valid cash passes brought in (smallest currency unit). */
+  cashAmount: number;
   /** Valid free passes (given from the editor; not sold, no seats). */
   free: number;
   /** Paid tickets refunded since (void). */
@@ -265,7 +271,7 @@ export interface TicketStats {
   /** Valid tickets (paid + free) per dance role ("" = none recorded), most first. */
   roles: { role: string; sold: number; free: number }[];
   /**
-   * Valid PAID tickets per buyer billing country (ISO alpha-2; null = unknown: paid before the
+   * Valid tickets paid by card (not in cash) per buyer billing country (ISO alpha-2; null = unknown: paid before the
    * site recorded countries, or Stripe had none), most first, unknown last.
    */
   countries: { country: string | null; tickets: number }[];
@@ -273,6 +279,7 @@ export interface TicketStats {
 
 const STATS_TICKETS_SQL = "SELECT pass_id, pass_name, dance_role, status, order_id FROM tickets WHERE store_id = ?";
 const STATS_FREE_SQL = "SELECT f.order_id FROM ticket_free_passes f JOIN ticket_orders o ON o.id = f.order_id WHERE o.store_id = ?";
+const STATS_CASH_SQL = "SELECT c.order_id, o.amount_paid FROM ticket_cash_passes c JOIN ticket_orders o ON o.id = c.order_id WHERE o.store_id = ?";
 const STATS_COUNTRIES_SQL = "SELECT c.order_id, c.country FROM ticket_order_countries c JOIN ticket_orders o ON o.id = c.order_id WHERE o.store_id = ?";
 
 type HranaResult = { type: string; error?: { message?: string }; response?: { result?: { rows?: HranaValue[][] } } };
@@ -289,21 +296,25 @@ export function ticketStatsFrom(
   tickets: readonly (string | number | null)[][],
   freeOrders: ReadonlySet<string>,
   countries: ReadonlyMap<string, string>,
+  cashOrders: ReadonlyMap<string, number> = new Map(),
 ): TicketStats {
   const passes = new Map<string, TicketStatsPass>();
   const roles = new Map<string, { sold: number; free: number }>();
   const byCountry = new Map<string | null, number>();
   let sold = 0;
+  let cash = 0;
+  let cashAmount = 0;
   let free = 0;
   let refunded = 0;
   for (const [passId, passName, role, status, orderId] of tickets) {
     const id = String(passId ?? "");
-    const pass = passes.get(id) ?? { passId: id, passName: String(passName ?? ""), sold: 0, free: 0, refunded: 0, roles: {} };
+    const pass = passes.get(id) ?? { passId: id, passName: String(passName ?? ""), sold: 0, cash: 0, free: 0, refunded: 0, roles: {} };
     passes.set(id, pass);
     const isFree = freeOrders.has(String(orderId));
+    const cashPaid = cashOrders.get(String(orderId));
     if (status === "void") {
-      // A revoked free pass was never sold: not a refund.
-      if (!isFree) { pass.refunded++; refunded++; }
+      // A cancelled free or cash pass (given from the editor) is not a card refund.
+      if (!isFree && cashPaid === undefined) { pass.refunded++; refunded++; }
       continue;
     }
     const r = typeof role === "string" ? role : "";
@@ -314,12 +325,19 @@ export function ticketStatsFrom(
       pass.free++; free++; roleRow.free++;
     } else {
       pass.sold++; sold++; roleRow.sold++;
+      if (cashPaid !== undefined) {
+        // Paid at the door: no card, so no billing country.
+        pass.cash++; cash++; cashAmount += cashPaid;
+        continue;
+      }
       const country = countries.get(String(orderId)) ?? null;
       byCountry.set(country, (byCountry.get(country) ?? 0) + 1);
     }
   }
   return {
     sold,
+    cash,
+    cashAmount,
     free,
     refunded,
     passes: [...passes.values()].sort((a, b) => b.sold + b.free - (a.sold + a.free)),
@@ -353,15 +371,17 @@ export async function readTicketStats(
         { type: "execute", stmt: { sql: STATS_TICKETS_SQL, args: arg } },
         { type: "execute", stmt: { sql: STATS_FREE_SQL, args: arg } },
         { type: "execute", stmt: { sql: STATS_COUNTRIES_SQL, args: arg } },
+        { type: "execute", stmt: { sql: STATS_CASH_SQL, args: arg } },
         { type: "close" },
       ],
     }),
   });
   if (!res.ok) throw new TursoPlatformError(`The ticket database answered ${String(res.status)}`, 502);
   const body = await res.json() as { results?: HranaResult[] };
-  const [ticketsResult, freeResult, countriesResult] = body.results ?? [];
+  const [ticketsResult, freeResult, countriesResult, cashResult] = body.results ?? [];
   const tickets = statsRows(ticketsResult);
   const freeOrders = new Set(statsRows(freeResult).map(([orderId]) => String(orderId)));
   const countries = new Map(statsRows(countriesResult).map(([orderId, country]) => [String(orderId), String(country)] as const));
-  return ticketStatsFrom(tickets, freeOrders, countries);
+  const cashOrders = new Map(statsRows(cashResult).map(([orderId, amount]) => [String(orderId), Number(amount ?? 0)] as const));
+  return ticketStatsFrom(tickets, freeOrders, countries, cashOrders);
 }

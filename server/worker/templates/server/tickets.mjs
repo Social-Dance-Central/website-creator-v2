@@ -258,15 +258,21 @@ const TICKET_SCHEMA = [
   // the editor's sales numbers. Its own table, like languages; orders paid before it have none.
   "CREATE TABLE IF NOT EXISTS ticket_order_countries (order_id TEXT PRIMARY KEY REFERENCES ticket_orders (id), country TEXT NOT NULL)",
   "INSERT OR IGNORE INTO ticket_schema (version) VALUES (5)",
+  // v6: passes paid in cash (given from the editor, owner 2026-12-09): their orders. Unlike free
+  // passes they take a pass's seats; they never count toward its online seats.
+  "CREATE TABLE IF NOT EXISTS ticket_cash_passes (order_id TEXT PRIMARY KEY REFERENCES ticket_orders (id), created_at INTEGER NOT NULL)",
+  "INSERT OR IGNORE INTO ticket_schema (version) VALUES (6)",
 ];
 
 // ── Free passes ─────────────────────────────────────────────────────────────
 
 /**
- * One free pass as the editor sends it: a pass of the store (any, sold out or not: free passes
- * don't take seats), the person's name and email (the ticket is emailed) and dance role.
+ * One free or cash pass as the editor sends it: a pass of the store (any, even switched to Sold
+ * out: that switch only stops web sales), the person's name and email (the ticket is emailed),
+ * dance role and, for a pass paid in cash (`payment: "cash"`), the amount paid in the
+ * currency's smallest unit (whole, 0 or more).
  */
-/** @param {TicketStoreConfig} store @param {unknown} input @returns {{ ok: true, pass: TicketStoreConfig["passes"][number], name: string, email: string, role: string } | { ok: false, error: string }} */
+/** @param {TicketStoreConfig} store @param {unknown} input @returns {{ ok: true, pass: TicketStoreConfig["passes"][number], name: string, email: string, role: string, cash: number | null } | { ok: false, error: string }} */
 export function parseTicketFreePass(store, input) {
   const v = input && typeof input === "object" ? /** @type {Record<string, unknown>} */ (input) : {};
   const pass = (store.passes || []).find(function (p) { return p.id === v.pass; });
@@ -277,13 +283,20 @@ export function parseTicketFreePass(store, input) {
   if (!email) return { ok: false, error: "holder_email" };
   const role = typeof v.role === "string" ? v.role : "";
   if (TICKET_DANCE_ROLES.indexOf(role) === -1) return { ok: false, error: "role" };
-  return { ok: true, pass: pass, name: name, email: email, role: role };
+  if (v.payment === undefined || v.payment === "free") return { ok: true, pass: pass, name: name, email: email, role: role, cash: null };
+  if (v.payment !== "cash") return { ok: false, error: "payment" };
+  const amount = v.amount;
+  if (typeof amount !== "number" || !Number.isInteger(amount) || amount < 0 || amount > 100000000) return { ok: false, error: "amount" };
+  return { ok: true, pass: pass, name: name, email: email, role: role, cash: amount };
 }
 
 /**
- * Give one free pass: a paid order of 0 with its one ticket (a fresh number; a collision
- * retries), marked free so it takes no seat, then its ticket email (sent once). The email goes
- * in `language` when given. Returns the ticket number and whether the email went out.
+ * Give one free or cash pass: a paid order (of 0, or of the cash amount) with its one ticket (a
+ * fresh number; a collision retries), then its ticket email (sent once). A free pass is marked
+ * free so it takes no seat. A cash pass is marked cash: it takes a seat like a web sale (owner
+ * 2026-12-09), so it is only given while the pass has a seat left (`no_seats` otherwise; the
+ * check and the insert are one transaction), but never counts toward the online seats. The
+ * email goes in `language` when given. Returns the ticket number and whether the email went out.
  */
 /** @param {TicketStoreConfig} store @param {unknown} input @param {string} language @param {TicketDeps} deps @returns {Promise<{ ok: true, number: string, emailed: boolean } | { ok: false, error: string }>} */
 export async function issueTicketFreePass(store, input, language, deps) {
@@ -294,43 +307,52 @@ export async function issueTicketFreePass(store, input, language, deps) {
   for (let attempt = 0; attempt < 3; attempt++) {
     const now = deps.now();
     const number = newTicketNumber(deps.random);
+    const amount = person.cash === null ? 0 : person.cash;
+    const capacity = ticketCapacities(store)[person.pass.id];
+    // A cash pass takes a seat: the order is only inserted while one is left (the rest follow it).
+    const seat = person.cash !== null && capacity !== undefined;
+    const exists = " WHERE EXISTS (SELECT 1 FROM ticket_orders WHERE id = ?)";
     /** @type {TursoStmt[]} */
     const stmts = [
       tursoStmt("INSERT INTO ticket_orders (id, store_id, status, buyer_name, buyer_email, amount_total, amount_paid, currency, expires_at, paid_at, created_at, updated_at)"
-        + " VALUES (?, ?, 'paid', ?, ?, 0, 0, ?, ?, ?, ?, ?)",
-      [orderId, store.storeId, person.name, person.email, store.currency, now, now, now, now]),
-      tursoStmt("INSERT INTO ticket_order_items (order_id, position, pass_id, pass_name, pass_kind, unit_amount, holder_name, holder_email, dance_role) VALUES (?, 0, ?, ?, ?, 0, ?, ?, ?)",
-        [orderId, person.pass.id, person.pass.name, person.pass.passKind || null, person.name, person.email, person.role]),
+        + " SELECT ?, ?, 'paid', ?, ?, ?, ?, ?, ?, ?, ?, ?" + (seat ? " WHERE " + TAKEN_SQL + " + 1 <= ?" : ""),
+      /** @type {unknown[]} */ ([orderId, store.storeId, person.name, person.email, amount, amount, store.currency, now, now, now, now])
+        .concat(seat ? [store.storeId, person.pass.id, store.storeId, now, person.pass.id, capacity] : [])),
+      tursoStmt("INSERT INTO ticket_order_items (order_id, position, pass_id, pass_name, pass_kind, unit_amount, holder_name, holder_email, dance_role) SELECT ?, 0, ?, ?, ?, ?, ?, ?, ?" + exists,
+        [orderId, person.pass.id, person.pass.name, person.pass.passKind || null, amount, person.name, person.email, person.role, orderId]),
       tursoStmt("INSERT INTO tickets (number, order_id, position, store_id, pass_id, pass_name, pass_kind, holder_name, holder_email, dance_role, buyer_email, created_at)"
-        + " VALUES (?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-      [number, orderId, store.storeId, person.pass.id, person.pass.name, person.pass.passKind || null, person.name, person.email, person.role, person.email, now]),
-      tursoStmt("INSERT INTO ticket_free_passes (order_id, created_at) VALUES (?, ?)", [orderId, now]),
+        + " SELECT ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?" + exists,
+      [number, orderId, store.storeId, person.pass.id, person.pass.name, person.pass.passKind || null, person.name, person.email, person.role, person.email, now, orderId]),
+      tursoStmt("INSERT INTO " + (person.cash === null ? "ticket_free_passes" : "ticket_cash_passes") + " (order_id, created_at) SELECT ?, ?" + exists, [orderId, now, orderId]),
     ];
     if (language && TICKET_LANGUAGE_RE.test(language)) {
-      stmts.push(tursoStmt("INSERT INTO ticket_order_languages (order_id, language) VALUES (?, ?)", [orderId, language]));
+      stmts.push(tursoStmt("INSERT INTO ticket_order_languages (order_id, language) SELECT ?, ?" + exists, [orderId, language, orderId]));
     }
     const r = await tursoExecute(deps, stmts, true);
+    if (r.ok && r.results[0].affected !== 1) return { ok: false, error: "no_seats" };
     if (r.ok) {
       const summary = await ticketOrderSummary(orderId, deps);
       const emailed = summary ? await sendTicketEmailsOnce(store, summary, deps) : false;
       return { ok: true, number: number, emailed: emailed };
     }
     if (!/UNIQUE|constraint/i.test(r.error || "")) {
-      deps.log("[tickets] could not give a free pass: " + r.error);
+      deps.log("[tickets] could not give a " + (person.cash === null ? "free" : "cash") + " pass: " + r.error);
       return { ok: false, error: "unavailable" };
     }
   }
   return { ok: false, error: "unavailable" };
 }
 
-/** The store's free passes, newest first (the editor's list). */
+/** The store's free and cash passes, newest first (the editor's list). */
 /** @param {string} storeId @param {TicketDeps} deps @returns {Promise<Record<string, unknown>[] | null>} */
 export async function listTicketFreePasses(storeId, deps) {
   if (!(await ensureTicketSchema(deps))) return null;
   const r = await tursoExecute(deps, [tursoStmt(
-    "SELECT t.number, t.holder_name, t.holder_email, t.pass_id, t.pass_name, t.dance_role, t.status, t.created_at, o.email_sent_at"
-      + " FROM tickets t JOIN ticket_free_passes f ON f.order_id = t.order_id JOIN ticket_orders o ON o.id = t.order_id"
-      + " WHERE t.store_id = ? ORDER BY t.created_at DESC, t.number",
+    "SELECT t.number, t.holder_name, t.holder_email, t.pass_id, t.pass_name, t.dance_role, t.status, t.created_at, o.email_sent_at,"
+      + " c.order_id AS cash_order, o.amount_paid"
+      + " FROM tickets t JOIN ticket_orders o ON o.id = t.order_id"
+      + " LEFT JOIN ticket_free_passes f ON f.order_id = t.order_id LEFT JOIN ticket_cash_passes c ON c.order_id = t.order_id"
+      + " WHERE t.store_id = ? AND (f.order_id IS NOT NULL OR c.order_id IS NOT NULL) ORDER BY t.created_at DESC, t.number",
     [storeId])]);
   if (!r.ok) return null;
   return r.results[0].rows.map(function (row) {
@@ -338,16 +360,18 @@ export async function listTicketFreePasses(storeId, deps) {
       number: String(row.number), name: String(row.holder_name), email: row.holder_email == null ? "" : String(row.holder_email),
       passId: String(row.pass_id), passName: String(row.pass_name), role: row.dance_role == null ? "" : String(row.dance_role),
       status: row.status === "void" ? "void" : "valid", createdAt: Number(row.created_at), emailed: row.email_sent_at != null,
+      payment: row.cash_order == null ? "free" : "cash", amount: row.cash_order == null ? 0 : Number(row.amount_paid || 0),
     };
   });
 }
 
-/** Cancel a free pass (its ticket becomes void: the door refuses it). Only free passes. */
+/** Cancel a free or cash pass (its ticket becomes void: the door refuses it; a cash pass frees its seat). Only those. */
 /** @param {string} storeId @param {string} number @param {TicketDeps} deps @returns {Promise<boolean>} */
 export async function voidTicketFreePass(storeId, number, deps) {
   if (!(await ensureTicketSchema(deps))) return false;
   const r = await tursoExecute(deps, [tursoStmt(
-    "UPDATE tickets SET status = 'void' WHERE store_id = ? AND number = ? AND status = 'valid' AND order_id IN (SELECT order_id FROM ticket_free_passes)",
+    "UPDATE tickets SET status = 'void' WHERE store_id = ? AND number = ? AND status = 'valid'"
+      + " AND (order_id IN (SELECT order_id FROM ticket_free_passes) OR order_id IN (SELECT order_id FROM ticket_cash_passes))",
     [storeId, number])]);
   return r.ok && r.results[0].affected === 1;
 }
@@ -546,6 +570,17 @@ export function stripeCall(deps, store, method, path, params, idempotencyKey) {
   return ticketCall(deps, STRIPE_API + path + query, init);
 }
 
+/** {pass id: online seats} of the passes that have them: web sales stop there (cash passes don't count). */
+/** @param {TicketStoreConfig} store @returns {Record<string, number>} */
+function ticketOnlineCapacities(store) {
+  /** @type {Record<string, number>} */
+  const caps = {};
+  for (const pass of store.passes || []) {
+    if (typeof pass.onlineCapacity === "number" && Number.isInteger(pass.onlineCapacity) && pass.onlineCapacity >= 0) caps[pass.id] = pass.onlineCapacity;
+  }
+  return caps;
+}
+
 /** {pass id: capacity} of the passes that have one. */
 /** @param {TicketStoreConfig} store @returns {Record<string, number>} */
 function ticketCapacities(store) {
@@ -565,25 +600,43 @@ const TAKEN_SQL = "((SELECT count(*) FROM tickets WHERE store_id = ? AND pass_id
   + " + (SELECT count(*) FROM ticket_order_items i JOIN ticket_orders o ON o.id = i.order_id"
   + " WHERE o.store_id = ? AND o.status = 'pending' AND o.expires_at > ? AND i.pass_id = ?))";
 
-/** What is left of each pass (null = unlimited), or null when the database cannot say. */
+// Seats of one pass taken by WEB sales (same args): TAKEN_SQL without the passes paid in cash,
+// for the pass's online seats (owner 2026-12-09: e.g. 150 seats, 120 sold on the web).
+const ONLINE_TAKEN_SQL = "((SELECT count(*) FROM tickets WHERE store_id = ? AND pass_id = ? AND status = 'valid'"
+  + " AND order_id NOT IN (SELECT order_id FROM ticket_free_passes) AND order_id NOT IN (SELECT order_id FROM ticket_cash_passes))"
+  + " + (SELECT count(*) FROM ticket_order_items i JOIN ticket_orders o ON o.id = i.order_id"
+  + " WHERE o.store_id = ? AND o.status = 'pending' AND o.expires_at > ? AND i.pass_id = ?))";
+
+/**
+ * What is left of each pass on the web (null = unlimited), or null when the database cannot
+ * say: the smaller of its seats left (every sale and cash pass) and its online seats left (web
+ * sales only); 0 when switched to Sold out.
+ */
 /** @param {TicketStoreConfig} store @param {TicketDeps} deps @returns {Promise<Record<string, number | null> | null>} */
 export async function ticketAvailability(store, deps) {
   const caps = ticketCapacities(store);
+  const online = ticketOnlineCapacities(store);
   /** @type {Record<string, number | null>} */
   const left = {};
   for (const pass of store.passes || []) left[pass.id] = pass.soldOut ? 0 : null;
-  const ids = Object.keys(caps);
+  const ids = (store.passes || []).map(function (p) { return p.id; }).filter(function (id) { return id in caps || id in online; });
   if (!ids.length) return left;
   if (!(await ensureTicketSchema(deps))) return null;
   const now = deps.now();
+  const args = function (/** @type {string} */ id) { return [store.storeId, id, store.storeId, now, id]; };
   const r = await tursoExecute(deps, ids.map(function (id) {
-    return tursoStmt("SELECT " + TAKEN_SQL + " AS taken", [store.storeId, id, store.storeId, now, id]);
+    return tursoStmt("SELECT " + TAKEN_SQL + " AS taken, " + ONLINE_TAKEN_SQL + " AS online_taken", args(id).concat(args(id)));
   }));
   if (!r.ok) return null;
   ids.forEach(function (id, i) {
     const row = r.results[i] && r.results[i].rows[0];
     const taken = row && typeof row.taken === "number" ? row.taken : 0;
-    left[id] = left[id] === 0 ? 0 : Math.max(0, caps[id] - taken);
+    const onlineTaken = row && typeof row.online_taken === "number" ? row.online_taken : 0;
+    if (left[id] === 0) return;
+    let n = Infinity;
+    if (id in caps) n = Math.min(n, caps[id] - taken);
+    if (id in online) n = Math.min(n, online[id] - onlineTaken);
+    left[id] = Math.max(0, n);
   });
   return left;
 }
@@ -764,6 +817,7 @@ export function checkoutSessionParams(store, orderId, order, returnUrl, nowMs, u
 export async function createTicketOrder(store, orderId, order, deps) {
   if (!(await ensureTicketSchema(deps))) return { status: "error" };
   const caps = ticketCapacities(store);
+  const online = ticketOnlineCapacities(store);
   /** @type {Record<string, number>} */
   const wanted = {};
   for (const item of order.items) wanted[String(item.pass_id)] = (wanted[String(item.pass_id)] || 0) + 1;
@@ -776,6 +830,12 @@ export async function createTicketOrder(store, orderId, order, deps) {
     if (!(id in caps)) continue;
     checks.push(TAKEN_SQL + " + ? <= ?");
     checkArgs.push(store.storeId, id, store.storeId, now, id, wanted[id], caps[id]);
+  }
+  // The online seats (web sales only), in the same transaction.
+  for (const id of Object.keys(wanted)) {
+    if (!(id in online)) continue;
+    checks.push(ONLINE_TAKEN_SQL + " + ? <= ?");
+    checkArgs.push(store.storeId, id, store.storeId, now, id, wanted[id], online[id]);
   }
   // A code with a use limit: still a use left, in the same transaction as the seats.
   if (order.promo && order.promo.maxUses != null) {
@@ -930,6 +990,7 @@ export async function ticketOrderSummary(orderId, deps) {
   ].concat(withLanguage ? [
     tursoStmt("SELECT language FROM ticket_order_languages WHERE order_id = ?", [orderId]),
     tursoStmt("SELECT 1 AS free FROM ticket_free_passes WHERE order_id = ?", [orderId]),
+    tursoStmt("SELECT 1 AS cash FROM ticket_cash_passes WHERE order_id = ?", [orderId]),
   ] : []));
   if (!r.ok) return null;
   const o = r.results[0].rows[0];
@@ -947,6 +1008,7 @@ export async function ticketOrderSummary(orderId, deps) {
     email_sent: o.email_sent_at != null,
     language: withLanguage && r.results[2] && r.results[2].rows[0] ? String(r.results[2].rows[0].language) : "",
     free_pass: !!(withLanguage && r.results[3] && r.results[3].rows[0]),
+    cash_pass: !!(withLanguage && r.results[4] && r.results[4].rows[0]),
     tickets: r.results[1].rows.map(function (t) {
       return /** @type {TicketSummaryTicket} */ ({
         number: String(t.number), holder_name: t.holder_name, holder_email: t.holder_email, pass_id: t.pass_id,
@@ -1138,6 +1200,7 @@ const MAIL_WORDS = {
     forEvent: "for",
     paid: "paid",
     free: "free pass",
+    paidCash: "paid in cash",
     ticket: "Ticket",
     holder: "Ticket holder",
     showQr: "Show this QR code at the entrance",
@@ -1157,6 +1220,7 @@ const MAIL_WORDS = {
     forEvent: "para",
     paid: "pagado",
     free: "invitación",
+    paidCash: "pagado en efectivo",
     ticket: "Entrada",
     holder: "Titular",
     showQr: "Enseña este código QR en la entrada",
@@ -1325,6 +1389,8 @@ export function renderTicketEmail(store, summary, recipientName, tickets, qr, fo
   const total = formatTicketAmount(paid, summary.currency);
   // A free pass (given from the editor): its receipt line says so instead of "paid 0.00".
   const free = summary.free_pass === true;
+  // A pass paid in cash (given from the editor): "paid in cash" and its amount.
+  const paidWord = summary.cash_pass === true ? words.paidCash : words.paid;
   /** @type {Record<string, string>} */
   const plain = {
     name: recipientName,
@@ -1411,7 +1477,7 @@ export function renderTicketEmail(store, summary, recipientName, tickets, qr, fo
   if (forBuyer !== false) {
     rows.push("<tr><td class=\"px\" style=\"padding:0 40px 30px;\">"
       + "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border-top:1px solid " + MAIL_LINE + ";\"><tr>"
-      + "<td align=\"left\" style=\"padding:16px 0 0;font-family:" + MAIL_BODY_FONT + ";font-size:14px;color:" + MAIL_DIM + ";\">" + escapeHtml(words.tickets(count)) + " &middot; " + escapeHtml(free ? words.free : words.paid) + "</td>"
+      + "<td align=\"left\" style=\"padding:16px 0 0;font-family:" + MAIL_BODY_FONT + ";font-size:14px;color:" + MAIL_DIM + ";\">" + escapeHtml(words.tickets(count)) + " &middot; " + escapeHtml(free ? words.free : paidWord) + "</td>"
       + "<td align=\"right\" style=\"padding:16px 0 0;font-family:" + heading + ";font-size:18px;font-weight:800;letter-spacing:1px;color:#FFFFFF;white-space:nowrap;\">" + (free ? "" : escapeHtml(total)) + "</td>"
       + "</tr></table></td></tr>");
   } else {
@@ -1454,7 +1520,7 @@ export function renderTicketEmail(store, summary, recipientName, tickets, qr, fo
   const subjectTemplate = texts.subject.trim() ? texts.subject : words.subject;
   const subject = ticketText(fillTemplate(subjectTemplate, plain), 200);
   const textHead = eventName + ([when, where].filter(Boolean).length ? "\n" + [when, where].filter(Boolean).join(" · ") : "") + "\n\n";
-  const textFoot = (forBuyer !== false ? "\n\n" + words.tickets(count) + " · " + (free ? words.free : words.paid + " " + total) : "")
+  const textFoot = (forBuyer !== false ? "\n\n" + words.tickets(count) + " · " + (free ? words.free : paidWord + " " + total) : "")
     + "\n\n" + words.showQrText + (siteUrl ? "\n" + siteUrl : "") + "\n" + words.poweredBy + " Social Dance Central";
   const text = textHead + fillTemplate(withTickets, Object.assign({}, plain, { tickets: cardsText })) + textFoot;
   return { subject: subject, html: html, text: text, attachments: attachments };

@@ -6,7 +6,7 @@
   "path": "server/worker/services/ticket-stores.ts",
   "purpose": "Export: every visible ticket_store section becomes a server.js TICKET_STORES entry via buildTicketStoreServerConfig, with the site's Stripe money model / Connect account / fee and the ticket email's look (the section's own ticket_email_color else the site colour, as hex from hex or the HSL triplet, the section's own logo else the site logo, on the section's Logo background (logoBandOf: a card background under ticket_email_logo_* — theme default/transparent/solid/gradient/image, legacy ticket_email_logo_bg = solid) else the site background, a banner only when the section's ticket_email_banner is on (its ticket_email_banner_image, else the share image), the section's own dates/place else the hero's, canonical site URL, heading font, the page's default language and each other language's own subject/body/event/dates/place from the section's and page's translations — emailLanguageTexts; Spanish months via eventDatesLine); unsellable stores are logged and left out. No secrets.",
   "confidence": "heuristic",
-  "reviewed_hash": "6cda9035aa2c",
+  "reviewed_hash": "2473efa6b56d",
   "symbols": {
     "collectTicketStores": {
       "purpose": "pageData (sections + payment settings) and the site's address to {sectionId: TicketStoreServerConfig}.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/ticket-stores.ts" language="ts" blast_radius="medium" current_hash="6cda9035aa2c" review_status="verified">
+<file_context path="server/worker/services/ticket-stores.ts" language="ts" blast_radius="medium" current_hash="2473efa6b56d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -43,7 +43,7 @@
 - [fn] hexColor (exported) — A stored site colour (#rrggbb, #rgb or the editor's HSL triplet) as #rrggbb, or undefined. [verified]
 - [fn] parseDay — YYYY-MM-DD… to {year, month abbreviation, day} or null. [verified]
 - [fn] eventDatesLine (exported) — Hero start/end dates (YYYY-MM-DD) as one printed line, e.g. "27 – 29 Nov 2026"; "" without a start. [verified]
-- [fn] passesOf — Section content passes (`pass_kind`, `sold_out`) → the shared builder's shape. [docstring]
+- [fn] passesOf — Section content passes (`pass_kind`, `online_capacity`, `sold_out`) → the shared builder's shape. [docstring]
 - [fn] defaultLanguageOf — The page's default language code ("en" when unset). [docstring]
 - [fn] emailLanguageTexts (exported) — Each other language's own ticket email texts, from the section's translation (what the organizer wrote with the editor in that language) and the page's: subject, body, event name, dates (in that language's months unle… [docstring]
 - [fn] ownText — A section's own text override, or "" (then the page's value applies). [docstring]

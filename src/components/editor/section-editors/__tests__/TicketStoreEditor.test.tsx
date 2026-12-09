@@ -30,6 +30,9 @@ describe("TicketStoreEditor", () => {
     expect(onContentChange).toHaveBeenLastCalledWith({ ticket_passes: [{ id: "pass-abc123", name: "Full pass", price: 14990, capacity: null }] });
     fireEvent.change(screen.getByLabelText("Seats of pass 1"), { target: { value: "120" } });
     expect(onContentChange).toHaveBeenLastCalledWith({ ticket_passes: [{ id: "pass-abc123", name: "Full pass", price: 15000, capacity: 120 }] });
+    // Online seats: the web stops there; cash passes still count toward Seats only.
+    fireEvent.change(screen.getByLabelText("Online seats of pass 1"), { target: { value: "100" } });
+    expect(onContentChange).toHaveBeenLastCalledWith({ ticket_passes: [{ id: "pass-abc123", name: "Full pass", price: 15000, capacity: null, online_capacity: 100 }] });
   });
 
   it("passes fees on with the recommended Stripe + €0.50 value, editable", () => {

@@ -4,12 +4,16 @@
 ```json
 {
   "path": "src/lib/editor/ticket-free-passes.ts",
-  "purpose": "The editor's Free passes helpers: CSV (name, email, role, pass; English/Spanish headers, pass by name or id, role any case) → rows with problems, the template, and the calls — give in batches of 25 with progress, list, cancel.",
+  "purpose": "The editor's Free & cash passes helpers: CSV (name, email, role, pass, optional paid; English/Spanish headers, pass by name or id, role any case; paid empty = free, an amount or 'cash' = paid in cash) → rows with problems, the template, and the calls — give in batches of 25 with progress (cash rows send payment + amount in cents), list, cancel.",
   "confidence": "heuristic",
-  "reviewed_hash": "8a482b94963b",
+  "reviewed_hash": "92fcc54864ac",
   "symbols": {
     "cancelFreePass": {
       "purpose": "Cancels one free pass by ticket number.",
+      "confidence": "verified"
+    },
+    "cashAmountText": {
+      "purpose": "Cents as an amount to edit ('25', '22.50').",
       "confidence": "verified"
     },
     "fetchFreePasses": {
@@ -20,8 +24,12 @@
       "purpose": "CSV → rows to check; throws naming any missing column.",
       "confidence": "verified"
     },
+    "freePassPayment": {
+      "purpose": "A CSV 'paid' cell → free, or paid in cash at that amount (or the pass's price for 'cash'/'yes'/'efectivo').",
+      "confidence": "verified"
+    },
     "freePassProblems": {
-      "purpose": "What a row still needs: name, valid email, role, a pass of the section.",
+      "purpose": "What a row still needs: name, valid email, role, a pass of the section, and a valid amount when paid in cash.",
       "confidence": "verified"
     },
     "freePassRole": {
@@ -29,7 +37,7 @@
       "confidence": "verified"
     },
     "giveFreePasses": {
-      "purpose": "Gives the people in batches of 25, onProgress after each; one result per person.",
+      "purpose": "Gives the people in batches of 25 (cash ones with payment + amount in cents), onProgress after each; one result per person.",
       "confidence": "verified"
     },
     "post": {
@@ -43,7 +51,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/ticket-free-passes.ts" language="ts" blast_radius="medium" current_hash="8a482b94963b" review_status="verified">
+<file_context path="src/lib/editor/ticket-free-passes.ts" language="ts" blast_radius="medium" current_hash="92fcc54864ac" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -53,10 +61,12 @@
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] freePassRole (exported) — A typed role ('leader', 'Role Rotation') → Leader/Follower/RoleRotation or ''. [verified]
-- [fn] freePassProblems (exported) — What a row still needs: name, valid email, role, a pass of the section. [verified]
+- [fn] freePassProblems (exported) — What a row still needs: name, valid email, role, a pass of the section, and a valid amount when paid in cash. [verified]
+- [fn] cashAmountText (exported) — Cents as an amount to edit ('25', '22.50'). [verified]
+- [fn] freePassPayment (exported) — A CSV 'paid' cell → free, or paid in cash at that amount (or the pass's price for 'cash'/'yes'/'efectivo'). [verified]
 - [fn] freePassesFromCsv (exported) — CSV → rows to check; throws naming any missing column. [verified]
 - [fn] post — POSTs JSON with the session's bearer token (2-minute timeout); throws the server's error. [verified]
-- [fn] giveFreePasses (exported) — Gives the people in batches of 25, onProgress after each; one result per person. [verified]
+- [fn] giveFreePasses (exported) — Gives the people in batches of 25 (cash ones with payment + amount in cents), onProgress after each; one result per person. [verified]
 - [fn] fetchFreePasses (exported) — The section's given free passes. [verified]
 - [fn] cancelFreePass (exported) — Cancels one free pass by ticket number. [verified]
 <!-- AUTO:END owns -->
@@ -64,6 +74,7 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/ticket-store.ts::parsePriceToCents (calls, medium)
 - -> src/lib/editor/ticket-import.ts::parseCsv (calls, medium)
 - -> src/lib/supabase/client.ts::getSupabaseClient (calls, medium)
 - -> server/shared/ticket-store.ts (imports, medium)

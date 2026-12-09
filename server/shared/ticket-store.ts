@@ -107,6 +107,8 @@ export interface TicketPassServerConfig {
   price: number;
   passKind?: string;
   capacity?: number;
+  /** Seats the web may sell (cash passes don't count); absent = only `capacity`. */
+  onlineCapacity?: number;
   soldOut?: boolean;
 }
 
@@ -343,6 +345,7 @@ export function buildTicketStoreServerConfig(input: {
     const kind = line(p.passKind, 40);
     if (kind) pass.passKind = kind;
     if (typeof p.capacity === "number" && Number.isInteger(p.capacity) && p.capacity >= 0) pass.capacity = p.capacity;
+    if (typeof p.onlineCapacity === "number" && Number.isInteger(p.onlineCapacity) && p.onlineCapacity >= 0) pass.onlineCapacity = p.onlineCapacity;
     if (p.soldOut === true) pass.soldOut = true;
     passes.push(pass);
   }

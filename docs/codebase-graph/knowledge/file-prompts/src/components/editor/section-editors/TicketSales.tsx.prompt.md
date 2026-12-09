@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/section-editors/TicketSales.tsx",
-  "purpose": "The Ticket store section's 'Sales' block: reads the section's sales numbers on opening (Refresh reads again) and shows Sold / Free passes / Refunded tiles, each pass against its seats with its role split, the dance-role balance (paid + free; RoleRotation never translated) and buyers' billing countries (Intl.DisplayNames, unknown = paid before the site recorded countries). Single-hue chrome-accent bars, values in text.",
+  "purpose": "The Ticket store section's 'Sales' block: reads the section's sales numbers on opening (Refresh reads again) and shows Sold / Free passes / Refunded tiles (Sold includes passes paid in cash, with an 'N paid in cash (amount)' note in the store currency), each pass against its seats with its cash count and role split, the dance-role balance (paid + free; RoleRotation never translated) and card buyers' billing countries (Intl.DisplayNames, unknown = paid before the site recorded countries; cash passes excluded). Single-hue chrome-accent bars.",
   "confidence": "heuristic",
-  "reviewed_hash": "c44a06da1a8b",
+  "reviewed_hash": "ab367083bb30",
   "symbols": {
     "Bar": {
       "purpose": "Thin single-hue magnitude bar (chrome accent on surface-3), labelled for assistive tech; min 2% so a non-zero value shows.",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/TicketSales.tsx" language="tsx" blast_radius="medium" current_hash="c44a06da1a8b" review_status="verified">
+<file_context path="src/components/editor/section-editors/TicketSales.tsx" language="tsx" blast_radius="medium" current_hash="ab367083bb30" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -60,9 +60,11 @@
 - -> src/lib/editor/ticket-stats.ts::fetchTicketStats (calls, medium)
 - -> src/lib/editor/ticket-stats.ts::passRows (calls, medium)
 - -> src/lib/editor/ticket-stats.ts::percent (calls, medium)
+- -> src/lib/public/ticket-store.ts::formatTicketPrice (calls, medium)
 - -> src/components/editor/shared/PanelNote.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/lib/editor/ticket-stats.ts (imports, medium)
+- -> src/lib/public/ticket-store.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

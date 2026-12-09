@@ -7,7 +7,7 @@ const content = {
   ticket_event_name: "Tickets",
   ticket_currency: "eur",
   ticket_passes: [
-    { id: "full", name: "Full pass", price: 15000, pass_kind: "Full", capacity: 200 },
+    { id: "full", name: "Full pass", price: 15000, pass_kind: "Full", capacity: 200, online_capacity: 150 },
     { id: "party", name: "Party", price: 4000, sold_out: true, capacity: null },
   ],
   ticket_roles: ["Leader", "Follower"],
@@ -51,7 +51,7 @@ describe("collectTicketStores", () => {
       maxTickets: 6,
       bookingFee: { percent: 1.5, fixed: 75 },
       passes: [
-        { id: "full", name: "Full pass", price: 15000, passKind: "Full", capacity: 200 },
+        { id: "full", name: "Full pass", price: 15000, passKind: "Full", capacity: 200, onlineCapacity: 150 },
         { id: "party", name: "Party", price: 4000, soldOut: true },
       ],
       email: { subject: "Your tickets", body: "Hi {{name}}", fromName: "Fest", replyTo: "info@fest.test", accent: "#ff0066", logoUrl: "https://media.example/logo.png", defaultLanguage: "en" },
