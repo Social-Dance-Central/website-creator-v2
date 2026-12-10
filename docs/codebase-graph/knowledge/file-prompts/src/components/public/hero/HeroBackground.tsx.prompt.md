@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/hero/HeroBackground.tsx",
-  "purpose": "Render the hero section's layered background — image as a <picture>/<img> using precomputed variants with onError fallback (blur+overlay); video with overlay plus an optional poster still that is the mobile backdrop, the <video poster>, and the fallback on failure; or gradient fallback. When a poster exists the <video> is MOUNTED (and downloaded) only at >=md via useMinWidth — a real mount gate, not CSS-hide — so phones fetch only the poster; with no poster the video mounts at all widths. Honors hero_background_fixed to pin the backdrop to the viewport.",
+  "purpose": "Render the hero section's layered background — image as a <picture>/<img> using precomputed variants with onError fallback (blur+overlay); video with overlay plus an optional poster still that is the mobile backdrop, the <video poster>, and the fallback on failure; or gradient fallback. When a poster exists the <video> is MOUNTED (and downloaded) only at >=md via useMinWidth — a real mount gate, not CSS-hide — so phones fetch only the poster; with no poster the video mounts at all widths. Honors hero_background_fixed to pin the backdrop to the viewport. hero_image_alt and hero_video_description name the image and the video (and its still) without drawing anything.",
   "confidence": "verified",
-  "reviewed_hash": "9b300231329f",
+  "reviewed_hash": "759758a46b31",
   "symbols": {
     "HeroBackground": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/HeroBackground.tsx" language="tsx" blast_radius="medium" current_hash="9b300231329f" review_status="verified">
+<file_context path="src/components/public/hero/HeroBackground.tsx" language="tsx" blast_radius="medium" current_hash="759758a46b31" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

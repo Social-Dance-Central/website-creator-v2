@@ -55,7 +55,6 @@ const edit = (overrides: Partial<DraftEdit> = {}): DraftEdit => ({
 async function renderPanel(page: Page = makeSitePage(), isPublishing = false) {
   const props = {
     updatePage: vi.fn(),
-    updateSection: vi.fn(),
     restoreDraftFields: vi.fn((edits: { target: string; value: string; expected?: string }[]) => edits.map(() => true)),
     onPublish: vi.fn(),
     onChecked: vi.fn(),
@@ -223,11 +222,13 @@ describe("ImproveSeoPanel — reviewing", () => {
 
   it("writes every change an answer only suggests with one button, then offers Publish", async () => {
     storeReport("page-1", makeReport());
-    const { updatePage, updateSection } = await renderPanel();
+    const { updatePage } = await renderPanel();
     expect(screen.getByText("Suggested changes")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Apply all" }));
-    expect(updatePage).toHaveBeenCalledWith({ title: "Estudio Ritmo: clases de salsa y bachata en Valencia" });
-    expect(updateSection).toHaveBeenCalledWith("s-about", { label: "La escuela" });
+    expect(updatePage).toHaveBeenCalledWith({ home_seo_title: "Estudio Ritmo: clases de salsa y bachata en Valencia" });
+    expect(updatePage).toHaveBeenCalledWith({ og_title: "La escuela de salsa de Valencia" });
+    // A visible heading an older answer proposed is never offered.
+    expect(screen.queryByText("La escuela")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Publish these changes" })).toBeInTheDocument();
 
     // Reopening the group keeps the button, until the website has been published.
@@ -242,10 +243,9 @@ describe("ImproveSeoPanel — reviewing", () => {
 
   it("writes all suggestions as one step of the editor's Undo", async () => {
     storeReport("page-1", makeReport());
-    const { updatePage, updateSection } = await renderPanel();
+    const { updatePage } = await renderPanel();
     const gestures: (object | null)[] = [];
     updatePage.mockImplementation(() => { gestures.push(activeUndoGesture()); });
-    updateSection.mockImplementation(() => { gestures.push(activeUndoGesture()); });
     fireEvent.click(screen.getByRole("button", { name: "Apply all" }));
     expect(gestures).toHaveLength(2);
     expect(gestures[0]).not.toBeNull();

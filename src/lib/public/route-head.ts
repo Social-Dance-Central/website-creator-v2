@@ -199,7 +199,7 @@ export function buildRouteHead(route: string, page: Page, blogPosts: BlogPost[])
   }
 
   // ── Home: / ──────────────────────────────────────────────────────────────────
-  const title = toStr(page.title) || "Website";
+  const title = toStr(page.home_seo_title).trim() || toStr(page.title) || "Website";
   const description = toStr(page.seo_description, toStr(page.tagline));
   const ogTitle = toStr(page.og_title, title);
   const ogDescription = toStr(page.og_description, description);

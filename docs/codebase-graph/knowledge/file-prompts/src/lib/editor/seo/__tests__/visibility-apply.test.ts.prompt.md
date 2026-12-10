@@ -17,6 +17,7 @@
 
 <covers>
 <!-- AUTO:BEGIN covers -->
+- server/shared/draft-fields.ts
 - server/web/mcp/improve.ts
 - src/lib/editor/seo/visibility-apply.ts
 <!-- AUTO:END covers -->

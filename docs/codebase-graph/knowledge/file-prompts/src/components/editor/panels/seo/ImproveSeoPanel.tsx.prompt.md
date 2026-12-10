@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/seo/ImproveSeoPanel.tsx",
   "purpose": "Body of Analytics → Search & AI visibility: one button to have Claude improve the site's SEO (AskClaude), one list of its changes since the last publish with one Publish, the result in plain words, how to connect Claude once, and the closed Details (VisibilityDetails).",
   "confidence": "verified",
-  "reviewed_hash": "dbb81d7b9714",
+  "reviewed_hash": "e9b6bb6b68b5",
   "symbols": {
     "FirstTime": {
       "purpose": "How to connect Claude once: the connector address, DataForSEO, and Always allow.",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/seo/ImproveSeoPanel.tsx" language="tsx" blast_radius="medium" current_hash="dbb81d7b9714" review_status="verified">
+<file_context path="src/components/editor/panels/seo/ImproveSeoPanel.tsx" language="tsx" blast_radius="medium" current_hash="e9b6bb6b68b5" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

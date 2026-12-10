@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/panels/seo/SEOScorePanel.tsx",
-  "purpose": "Body of Analytics → SEO score & preview: the website's result in Google, 'Improve with Claude' (free: Claude edits the draft's texts), the score ring, the focus keyword's places and the checklist. The rules are scorePage / server/shared/seo-score.ts.",
+  "purpose": "Body of Analytics → SEO score & preview: the website's result in Google, 'Improve with Claude' (free: Claude edits only what search engines, assistants and screen readers read), the score ring, the focus keyword's places and the checklist. The rules are scorePage / server/shared/seo-score.ts.",
   "confidence": "verified",
-  "reviewed_hash": "d94fd6b5ecb2",
+  "reviewed_hash": "b8ab5d9cf7c4",
   "symbols": {
     "SEOScorePanel": {
       "purpose": "Score the page in the language being edited and draw it; the button shows only in the main language, and asks for the site address when there is none.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/seo/SEOScorePanel.tsx" language="tsx" blast_radius="medium" current_hash="d94fd6b5ecb2" review_status="verified">
+<file_context path="src/components/editor/panels/seo/SEOScorePanel.tsx" language="tsx" blast_radius="medium" current_hash="b8ab5d9cf7c4" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

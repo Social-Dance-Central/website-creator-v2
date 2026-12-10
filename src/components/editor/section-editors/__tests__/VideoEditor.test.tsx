@@ -37,6 +37,12 @@ function setup(content: Record<string, unknown> = {}) {
 // ── Tests ──────────────────────────────────────────────────────────────────
 
 describe("VideoEditor", () => {
+  it("has a description for screen readers and assistants, apart from the caption", async () => {
+    const { onContentChange } = setup({ caption: "Our show" });
+    await userEvent.type(screen.getByLabelText("Video description"), "A");
+    expect(onContentChange).toHaveBeenCalledWith({ videoDescription: "A" });
+  });
+
   describe("rendering", () => {
     it("renders Video Source select", () => {
       setup();
@@ -122,7 +128,7 @@ describe("VideoEditor", () => {
       const user = userEvent.setup();
       const { onContentChange } = setup({ caption: "" });
       await user.type(
-        screen.getByPlaceholderText("Add a caption or description for the video..."),
+        screen.getByPlaceholderText("Text shown under the video..."),
         "C",
       );
       expect(onContentChange).toHaveBeenCalledWith(

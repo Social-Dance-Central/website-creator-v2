@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/panels/SEOPanel.tsx",
-  "purpose": "Render the Analytics tab: Visitors, SEO score & preview (SEOScorePanel), Search & AI visibility (ImproveSeoPanel), search-engine fields (translation-aware; seo_title is labelled Site name because the home page's title is its headline), crawling and social sharing. The group's score summary comes from scorePage. Passes restoreDraftFields for Undo and the toolbar's onPublish/isPublishing to ImproveSeoPanel.",
+  "purpose": "Render the Analytics tab: Visitors, SEO score & preview (SEOScorePanel), Search & AI visibility (ImproveSeoPanel), search-engine fields (translation-aware; Title in Google = home_seo_title, the headline while empty; seo_title is labelled Site name), crawling and social sharing. The group's score summary comes from scorePage. Passes restoreDraftFields for Undo and the toolbar's onPublish/isPublishing to ImproveSeoPanel.",
   "confidence": "verified",
-  "reviewed_hash": "b0a6e7397af8",
+  "reviewed_hash": "95104f5399d5",
   "symbols": {
     "SEOPanel": {
       "purpose": "Exported panel component: reads/writes seo_title and seo_description through the active editing language; non-translatable fields write directly to page. Mounts SEOScorePanel and ImproveSeoPanel as lazy chunks (lazyWithReload + Suspense) only while their group is open; the group's summary shows the date of the last answer, read with storedCheckDate (no schema in startup code) and then kept current by the panel's onChecked, per page id.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/SEOPanel.tsx" language="tsx" blast_radius="medium" current_hash="b0a6e7397af8" review_status="verified">
+<file_context path="src/components/editor/panels/SEOPanel.tsx" language="tsx" blast_radius="medium" current_hash="95104f5399d5" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -34,6 +34,7 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/plain-text.ts::toPlainText (calls, medium)
 - -> src/components/editor/panels/FaviconDimensionHint.tsx::FaviconDimensionHint (calls, medium)
 - -> src/components/editor/panels/seo/VisitorStatsPanel.tsx::VisitorStatsPanel (calls, medium)
 - -> src/components/editor/shared/ChromeSwitchRow.tsx::ChromeSwitchRow (calls, medium)
@@ -73,8 +74,7 @@
 - -> src/components/ui/textarea.tsx (imports, medium)
 - -> src/contexts/EditorLanguageContext.tsx (imports, medium)
 - -> src/lib/editor/seo/page-score.ts (imports, medium)
-- -> src/lib/editor/seo/visibility-summary.ts (imports, medium)
-- …and 5 more — query the graph parts for the full list
+- …and 7 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 

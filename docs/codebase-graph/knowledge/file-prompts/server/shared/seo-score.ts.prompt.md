@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/shared/seo-score.ts",
-  "purpose": "The 0-100 SEO score of a website's home page as one set of rules for the editor (ring, checklist, summary) and the Claude connector (what is open, score after edits). 12 checks that add up to 100; the title graded is the published headline, and a text holds the focus keyword when it has all its meaningful words in any order, accent-blind.",
+  "purpose": "The 0-100 SEO score of a website's home page as one set of rules for the editor (ring, checklist, summary) and the Claude connector (what is open, score after edits). 12 checks that add up to 100; the title graded is the one published (Title in Google, else the headline), a separate check looks for the focus keyword in a text visitors read, and a text holds it when it has all its meaningful words in any order, accent-blind.",
   "confidence": "verified",
-  "reviewed_hash": "527637ad7360",
+  "reviewed_hash": "c391ccf3e637",
   "symbols": {
     "holdsKeyword": {
       "purpose": "True when the text has every word of the keyword longer than two letters (all its words when none is), folded; false for an empty keyword.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/seo-score.ts" language="ts" blast_radius="medium" current_hash="527637ad7360" review_status="verified">
+<file_context path="server/shared/seo-score.ts" language="ts" blast_radius="medium" current_hash="c391ccf3e637" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

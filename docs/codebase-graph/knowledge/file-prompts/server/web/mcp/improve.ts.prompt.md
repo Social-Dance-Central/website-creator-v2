@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/web/mcp/improve.ts",
-  "purpose": "The briefs behind the connector's two runs. improve_website: the whole SEO job from one sentence without questions in between (choose 4 searches, measure, one edit_draft call with what the SEO score has open, submit_visibility_report). measure_website: the same measuring and storing with no editing step, so a question never changes the website. Rules: a fixed number of paid calls with one retry after an error, every source optional, only facts the site states and none dropped, reply in the language of the person's sentence. RUN_NOTE is what the stored check says instead of the brief.",
+  "purpose": "The briefs behind the connector's two runs. improve_website: the whole SEO job from one sentence without questions in between (choose 4 searches, measure, one edit_draft call with what the SEO score has open, submit_visibility_report). measure_website: the same measuring and storing with no editing step, so a question never changes the website. Rules: a fixed number of paid calls with one retry after an error, every source optional, only facts the site states, no change to anything visitors see, at most one idea about a visible text for the owner, reply in the language of the person's sentence. RUN_NOTE is what the stored check says instead of the brief.",
   "confidence": "verified",
-  "reviewed_hash": "83fc304e5a48",
+  "reviewed_hash": "767ddc55f45e",
   "symbols": {
     "buildImproveBrief": {
       "purpose": "Assemble the improving brief from the site's facts, the run's check id and the date; the score and the draft's fields are appended by the tool. If the draft cannot be edited, only the targets the editor can apply go in the report.",
@@ -47,7 +47,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/mcp/improve.ts" language="ts" blast_radius="medium" current_hash="83fc304e5a48" review_status="verified">
+<file_context path="server/web/mcp/improve.ts" language="ts" blast_radius="medium" current_hash="767ddc55f45e" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -78,6 +78,7 @@
 - -> server/shared/visibility-steps.ts::googleStep (calls, medium)
 - -> server/shared/visibility-steps.ts::readPagesStep (calls, medium)
 - -> server/web/mcp/site-facts.ts::quoted (calls, medium)
+- -> server/shared/draft-fields.ts (imports, medium)
 - -> server/shared/search-setup.ts (imports, medium)
 - -> server/shared/visibility-report.ts (imports, medium)
 - -> server/shared/visibility-steps.ts (imports, medium)

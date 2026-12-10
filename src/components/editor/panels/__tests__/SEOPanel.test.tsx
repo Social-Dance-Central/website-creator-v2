@@ -5,7 +5,7 @@
  * Tests the four collapsible sections and their field interactions.
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { SEOPanel } from "../SEOPanel";
 import { EditorLanguageProvider } from "@/contexts/EditorLanguageContext";
@@ -38,7 +38,7 @@ function makePage(overrides: Partial<Page> = {}): Page {
 function renderPanel(page: Page = makePage(), updatePage = vi.fn()) {
   render(
     <EditorLanguageProvider>
-      <SEOPanel page={page} updatePage={updatePage} updateSection={vi.fn()} restoreDraftFields={vi.fn(() => [])} onPublish={vi.fn()} isPublishing={false} />
+      <SEOPanel page={page} updatePage={updatePage} restoreDraftFields={vi.fn(() => [])} onPublish={vi.fn()} isPublishing={false} />
     </EditorLanguageProvider>,
   );
   return { updatePage };
@@ -139,11 +139,14 @@ describe("SEOPanel", () => {
       );
     });
 
-    it("says that the home page's title in Google is its headline, and counts that one", async () => {
-      renderPanel(makePage({ title: "Salsa en Valencia", seo_title: "Hello" }));
+    it("has the title in Google apart from the headline, and counts the headline while it is empty", async () => {
+      const updatePage = renderPanel(makePage({ title: "Salsa en Valencia", seo_title: "Hello" })).updatePage;
       expect(screen.getByText(/^17 chars/)).toBeInTheDocument();
       await openSEOSection();
-      expect(screen.getByText(/The home page's title in Google is its headline/)).toBeInTheDocument();
+      const field = screen.getByLabelText("Title in Google");
+      expect(field).toHaveAttribute("placeholder", "Salsa en Valencia");
+      fireEvent.change(field, { target: { value: "Clases de salsa" } });
+      expect(updatePage).toHaveBeenCalledWith({ home_seo_title: "Clases de salsa" });
     });
   });
 

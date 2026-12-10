@@ -304,6 +304,7 @@ export function SectionRenderer({
           <VideoSection
             videoType={readStr(c, "videoType")}
             videoUrl={readStr(c, "videoUrl")}
+            description={readStr(c, "videoDescription")}
             caption={readStr(c, "caption")}
           />
         );

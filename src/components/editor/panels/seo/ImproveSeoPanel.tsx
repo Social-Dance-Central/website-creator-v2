@@ -42,7 +42,7 @@ import {
   type VisibilityOutcome,
   type VisibilityReport,
 } from "@/lib/editor/seo/visibility-report";
-import { ChangeLine, ClaudeEditList, draftTargetLabel, type RestoreDraftFields, type UpdateSection } from "./ClaudeChanges";
+import { ChangeLine, ClaudeEditList, draftTargetLabel, type RestoreDraftFields } from "./ClaudeChanges";
 import { AskClaude } from "./AskClaude";
 import { VisibilityDetails } from "./VisibilityDetails";
 import type { Page } from "@/types";
@@ -53,7 +53,6 @@ type T = TFunction<"editor">;
 export interface ImproveSeoPanelProps {
   page: Page;
   updatePage: UpdatePage;
-  updateSection: UpdateSection;
   /** Writes old values back when a change is undone (editor store `restoreDraftFields`). */
   restoreDraftFields: RestoreDraftFields;
   /** The toolbar's Publish. */
@@ -64,10 +63,9 @@ export interface ImproveSeoPanelProps {
 }
 
 /** A change an answer suggests and the editor can write. */
-type Suggestion = Extract<ResolvedChange, { kind: "page" | "section" }>;
+type Suggestion = Extract<ResolvedChange, { kind: "page" }>;
 
-const suggestionTarget = (change: Suggestion) =>
-  change.kind === "page" ? `page.${change.field}` : `section:${change.sectionId}.${change.field}`;
+const suggestionTarget = (change: Suggestion) => `page.${change.field}`;
 
 /** Connecting Claude, needed once per person. */
 function FirstTime() {
@@ -163,7 +161,7 @@ function HowPeopleFindYou({ report, outcome }: FoundProps) {
   );
 }
 
-export function ImproveSeoPanel({ page, updatePage, updateSection, restoreDraftFields, onPublish, isPublishing, onChecked }: ImproveSeoPanelProps) {
+export function ImproveSeoPanel({ page, updatePage, restoreDraftFields, onPublish, isPublishing, onChecked }: ImproveSeoPanelProps) {
   const { t } = useTranslation("editor");
   const run = useVisibilityRun(page.id);
   const { report, connector } = run;
@@ -185,7 +183,7 @@ export function ImproveSeoPanel({ page, updatePage, updateSection, restoreDraftF
     if (!report || !outcome?.siteMatches) return [];
     return report.changes.flatMap((change): Suggestion[] => {
       const resolved = resolveChange(page, change);
-      return (resolved.kind === "page" || resolved.kind === "section") && !isApplied(resolved) ? [resolved] : [];
+      return resolved.kind === "page" && !isApplied(resolved) ? [resolved] : [];
     });
   }, [report, outcome, page]);
   // When "Apply all" was pressed: those changes wait for a publish newer than that. Kept in this
@@ -194,10 +192,7 @@ export function ImproveSeoPanel({ page, updatePage, updateSection, restoreDraftF
   const applyAll = () => {
     // One press is one step of the editor's own Undo, however many fields it writes.
     createUndoGesture().run(() => {
-      for (const change of suggestions) {
-        if (change.kind === "page") updatePage({ [change.field]: change.value });
-        else updateSection(change.sectionId, { [change.field]: change.value });
-      }
+      for (const change of suggestions) updatePage({ [change.field]: change.value });
     });
     const now = Date.now();
     storeAppliedAt(page.id, now);
@@ -232,7 +227,7 @@ export function ImproveSeoPanel({ page, updatePage, updateSection, restoreDraftF
       {working || !reviewing ? (
         <>
           <PanelNote>
-            {t("Claude checks how people find this website in Google and in AI assistants, and improves its texts. You look over the changes once and publish.")}
+            {t("Claude checks how people find this website in Google and in AI assistants, and improves what they read: titles in Google, descriptions, and what images and videos show. The page looks and reads the same.")}
           </PanelNote>
           {working && connector.startedAt ? (
             <PanelCallout tone="info" role="status" lead={t("Claude is working on it")}>

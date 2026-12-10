@@ -96,6 +96,8 @@ export const imageContentSchema = z.object({
 export const videoContentSchema = z.object({
   videoType: z.string().optional(),
   videoUrl: z.string().optional(),
+  /** What the video shows: its accessible name and a line in llms.txt, never shown on the page. */
+  videoDescription: z.string().optional(),
   caption: z.string().optional(),
   title: z.string().optional(),
   alignment: alignmentSchema,

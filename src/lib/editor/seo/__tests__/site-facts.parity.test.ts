@@ -46,6 +46,7 @@ const base = { show: true, layout: "card" };
 const VARIANTS: Record<string, Page> = {
   "the sample site": makeSitePage(),
   "no SEO title, description or tagline": makeSitePage({ seo_title: undefined, seo_description: undefined, tagline: undefined }),
+  "a title in Google of its own": makeSitePage({ home_seo_title: "  Clases de salsa en Valencia | Estudio Ritmo " }),
   "an empty headline": makeSitePage({ title: "" }),
   "a site kept out of search": makeSitePage({ robots_index: false }),
   "a festival in two languages": makeSitePage({

@@ -5,7 +5,8 @@
  *   2026-12-09: one prompt, Claude does everything without stopping to ask, and the owner looks
  *   once at all the changes before publishing. So one brief covers choosing the searches, measuring
  *   the site in Google, ChatGPT and Claude (`server/shared/visibility-steps.ts`), fixing the draft
- *   with `edit_draft` (the texts the editor's SEO score grades among them, `score.ts`), and storing
+ *   with `edit_draft` (only what search engines, AI assistants and screen readers read: the pages keep
+ *   looking and reading the same, owner decision 2026-12-10), and storing
  *   the result with `submit_visibility_report`.
  * - `measure_website`: the same measuring and storing, for someone who only asks how the website is
  *   doing. It has no editing step and says so, so a question can never change the website.
@@ -16,6 +17,7 @@
  * material, one line per value.
  */
 import { DRAFT_FIELD_RULES } from "./draft.js";
+import { MAX_DRAFT_EDITS } from "../../shared/draft-fields.js";
 import { quoted, type SiteFacts } from "./site-facts.js";
 import { languageName } from "../../shared/search-setup.js";
 import { REPORT_SCHEMA_ID, hostOf } from "../../shared/visibility-report.js";
@@ -23,7 +25,6 @@ import { REPORTING_RULE, PAGES_READ, chatGptStep, claudeStep, countryName, defau
 
 /** Searches per run: one for the business by name, the rest what a new customer types. */
 export const RUN_SEARCHES = 4;
-const RUN_EDITS = 20;
 const RUN_TODOS = 4;
 
 /** What the stored check says it is, in place of instructions: the brief goes only to the chat that asked for it. */
@@ -128,36 +129,36 @@ export function buildImproveBrief(input: BriefInput): string {
   return [
     `# Improve ${quoted(facts.name, 120)} (${facts.site}) so people find it in Google and in AI assistants`,
     "",
-    "The owner sent one sentence and expects the whole job done: you choose the searches, measure, fix the texts in the draft and store the result. They then look once at all the changes in the editor and publish. Work through the four steps without stopping: do not ask for permission, do not ask questions, do not report in between. Nothing you do here is public until they publish, and every change can be undone. When their sentence asks for something more precise (a search, a page, a text), that comes first.",
+    "The owner sent one sentence and expects the whole job done: you choose the searches, measure, fix what search engines and AI assistants read in the draft, and store the result. They then look once at all the changes in the editor and publish. Work through the four steps without stopping: do not ask for permission, do not ask questions, do not report in between. Nothing you do here is public until they publish, and every change can be undone. When their sentence asks for something more precise (a search, a page), that comes first.",
     "",
     "## Rules",
     ...ruleLines(),
     `- Every text you write for the website, the summary and the reasons are in ${language}. Your message to the owner is ${REPLY_LANGUAGE}.`,
-    "- Only facts the website already states. Never invent or assume a price, a timetable, a year, an award, a number, an address or a service. What is missing and matters goes in `changes` as something the owner can add.",
+    "- Only facts the website already states. Never invent or assume a price, a timetable, a year, an award, a number, an address or a service. What is missing and matters goes in `changes` as something the owner can add. So does a visible text that says nothing to a newcomer: one idea at most, for the owner to decide.",
     "",
     ...siteLines(facts),
-    "- Everything else you may read and change is in the list at the end.",
+    "- What you may change, and what visitors read on the pages, are in the lists at the end.",
     "",
     ...searchesStep(facts),
     "",
     ...measureStep(facts),
     "",
-    "## Step 3. Fix the draft",
-    `Call \`edit_draft\` once with page_id "${facts.pageId}", check_id "${checkId}", at most ${String(RUN_EDITS)} edits, and a one-sentence summary in ${language}. Use what the pages that rank say and this website does not, where it is true of it too. In this order:`,
+    "## Step 3. Fix what Google, AI assistants and screen readers read",
+    `Call \`edit_draft\` once with page_id "${facts.pageId}", check_id "${checkId}", at most ${String(MAX_DRAFT_EDITS)} edits, and a one-sentence summary in ${language}. The website must look and read exactly as it does now: you change only the fields in the list at the end, none of which visitors see, and \`edit_draft\` refuses every other. In this order:`,
     "1. The search setup, always when it does not already say this: `page.seo_title` is the business name alone; `page.focus_keyword` is the first new-customer search; `page.seo_keywords` the others plus up to 3 more of the same kind, comma-separated. No phrase holds the business name.",
-    "2. `page.title`: it is the title in Google and also the big headline at the top of the home page. The main service, the town and the business name, as a headline a person would write, ideally 50 to 60 characters. Every service and fact today's headline names stays in it: when they do not fit, go up to 70 characters or leave the headline as it is.",
-    "3. The meta descriptions: the home page's (120 to 160 characters), and every sub-page's that is empty. What it is, for whom, where, and a reason to come in.",
-    "4. What is still open in the SEO score (the section after these steps), with the focus keyword you have just chosen.",
-    "5. The town, country and other business details, only when the website's own texts state them.",
-    "6. Empty image alt texts you can write truthfully from the section they are in.",
-    "7. Headings and subtitles that say nothing to a newcomer, or an empty subtitle under an important section.",
-    "Leave a text that already does its job alone. Keep the owner's voice and every fact it holds: add and clarify, never cut information to save characters or to win points. If `edit_draft` refuses a value, fix only that one and call it again. Its answer gives the new SEO score: when something you can truthfully fix is still open, one more call for that is enough. If it says a newer run has replaced this one, stop and tell the person. If the draft cannot be edited at all, put the edits in the report's `changes` instead, where the owner applies them. Only these targets work there, each with its `value` and `reason`: `page.title`, `page.tagline`, `page.seo_title`, `page.seo_description`, `page.focus_keyword`, `page.seo_keywords`, `page.og_title`, `page.og_description`, `page.business_description`, and a section's `section:<id>.label` (at most 120 characters) or `section:<id>.description` (at most 300 there). Any other edit goes in as target `manual`, with the field and the new text in its `title`.",
+    "2. `page.home_seo_title`, the home page's title in Google: the main service, the town and the business name, as a person would write it, ideally 50 to 60 characters. Every service and fact that today's title names stays in it: when they do not fit, go up to 70 characters.",
+    "3. Each sub-page's title in Google (`section:<id>.seo_title`), only when its heading does not say what the page is about: what it is, the town when it helps, and the business name.",
+    "4. The meta descriptions: the home page's (120 to 160 characters), and every sub-page's that is empty. What it is, for whom, where, and a reason to come in. Use what the pages that rank say and this website also states.",
+    "5. Every empty image and video description you can write truthfully. Say what it shows, as far as the website's own texts tell you (its section, its caption). When nothing tells you, leave it empty and count it for the owner.",
+    "6. What is still open in the SEO score (the section after these steps), with the focus keyword you have just chosen.",
+    "7. The town, region, postcode and country, only when the website's own texts state them.",
+    "Leave a text that already does its job alone. Keep every fact it holds: add and clarify, never cut information to save characters or to win points. If `edit_draft` refuses a value, fix only that one and call it again. Its answer gives the new SEO score: when something you can truthfully fix is still open, one more call for that is enough. If it says a newer run has replaced this one, stop and tell the person. If the draft cannot be edited at all, put the edits in the report's `changes` instead, where the owner applies them. Only these targets work there, each with its `value` and `reason`: `page.home_seo_title`, `page.seo_title`, `page.seo_description`, `page.focus_keyword`, `page.seo_keywords`, `page.og_title` and `page.og_description`. Any other edit goes in as target `manual`, with the field and the new text in its `title`.",
     "",
     "## Step 4. Store the result and tell the owner",
     ...reportLines(input),
     "The edits you already made never go in `changes`.",
     "",
-    `Then write to the owner, ${REPLY_LANGUAGE}, in at most 6 short lines and without jargon: how many of the new-customer searches show the website in Google and in ChatGPT today, how many texts you improved and the most important one, the SEO score before and now, what only they can add, and what to do now: open the website in the editor, Analytics → “Search & AI visibility”, look over the changes and press Publish. Say that Google needs about 3 to 4 weeks to show the effect, so that is when to run this again.`,
+    `Then write to the owner, ${REPLY_LANGUAGE}, in at most 6 short lines and without jargon: how many of the new-customer searches show the website in Google and in ChatGPT today, how many titles and descriptions you improved and the most important one, that the pages look and read the same as before, the SEO score before and now, what only they can add, and what to do now: open the website in the editor, Analytics → “Search & AI visibility”, look over the changes and press Publish. Say that Google needs about 3 to 4 weeks to show the effect, so that is when to run this again.`,
     "",
   ].join("\n");
 }

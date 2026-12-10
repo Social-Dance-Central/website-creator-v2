@@ -136,3 +136,16 @@ describe("VideoSection: caption", () => {
     expect(getByText("Jazz & Blues")).toBeTruthy();
   });
 });
+
+describe("VideoSection: description", () => {
+  it.each([["youtube", "https://youtu.be/dQw4w9WgXcQ", "iframe", "title"], ["upload", "https://cdn.test/clip.mp4", "video", "aria-label"]])(
+    "names a %s video for screen readers and assistants without drawing the text",
+    (videoType, videoUrl, tag, attribute) => {
+      const { container } = render(<VideoSection videoType={videoType} videoUrl={videoUrl} description="A bachata show on a stage" />);
+      expect(container.querySelector(tag)?.getAttribute(attribute)).toBe("A bachata show on a stage");
+      expect(container.textContent).not.toContain("A bachata show");
+      const plain = render(<VideoSection videoType={videoType} videoUrl={videoUrl} />);
+      expect(plain.container.querySelector(tag)?.getAttribute(attribute)).toBe("Video");
+    },
+  );
+});

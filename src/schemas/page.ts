@@ -72,6 +72,8 @@ export const pageSchema = z.object({
   /** Crop focus for hero_image_mobile (0–1, top-left origin). Unset → center. */
   hero_image_mobile_focal: focalPointSchema,
   hero_video: z.string().optional(),
+  /** What the header video shows: its accessible name, never shown on the page. */
+  hero_video_description: z.string().optional(),
   /**
    * Still image shown in place of (or before) the hero video: it is the background
    * on small screens (the video plays only ≥768px to spare mobile data/battery and
@@ -274,6 +276,8 @@ export const pageSchema = z.object({
   footer_show_bottom_divider: z.boolean().optional(),
 
   // SEO
+  /** The home page's `<title>`; unset = the headline (`title`). Never shown on the page. */
+  home_seo_title: z.string().optional(),
   seo_title: z.string().optional(),
   seo_description: z.string().optional(),
   seo_keywords: z.string().optional(),

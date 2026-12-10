@@ -1,8 +1,8 @@
 # Claude edits the draft
 
 Claude, through the editor's connector (`/mcp`, see [`claude-connector.md`](claude-connector.md)),
-can change a website's **draft**: titles and descriptions, the search setup, business details,
-image alt text and page text. A change behaves like one more co-editor. Anyone with the editor open
+can change a website's **draft**: the texts visitors do not see (titles and descriptions for Google,
+the search setup, descriptions of images and videos) and, only when the person asks for it, the texts they do. A change behaves like one more co-editor. Anyone with the editor open
 sees the text change, the change is saved like any other, and the owner can undo it in the editor.
 Claude never publishes. The owner reviews the changes and presses Publish.
 
@@ -94,10 +94,11 @@ a **kind**, a **max** length and a short description.
 
 | Group | Targets (max characters) |
 |---|---|
-| Titles and descriptions | `title` (70), `tagline` (300, paragraphs), `seo_description` (160), `og_title` (90), `og_description` (200) |
+| Titles and descriptions | `home_seo_title` (70, the home page's title in Google; empty = the headline), `seo_description` (160), `og_title` (90), `og_description` (200) |
 | Search setup | `seo_title` (60, the site name), `focus_keyword` (80), `seo_keywords` (300, comma list) |
 | Business details | `business_description` (300), `business_email` (email), `business_phone` (phone), `business_address`, `business_postal_code`, `business_locality`, `business_region`, `business_country`, `business_website` (url, made absolute), `location_text` |
-| Alt text | `hero_image_alt`, `logo_alt`, `og_image_alt` (200 each) |
+| Image and video descriptions | `hero_image_alt`, `logo_alt`, `og_image_alt` (200 each), `hero_slides.<slideId>.alt` (200), `hero_video_description` (300, when the header has a video) |
+| Page text (visible) | `title` (70, the headline), `tagline` (300, paragraphs) |
 
 **Section fields** (`section:<id>.<path>`):
 
@@ -105,6 +106,8 @@ a **kind**, a **max** length and a short description.
 |---|---|---|
 | `section:<id>.label` | line, 120 | every section (the heading) |
 | `section:<id>.description` | paragraphs, 2000 | every section (the subtitle under the heading) |
+| `section:<id>.seo_title` | line, 70 | the same sub-page sections: the title of that page in Google |
+| `section:<id>.content.videoDescription` | line, 300 | `video` sections with a video |
 | `section:<id>.seo_description` | line, 160 | sub-page sections (their own route) unless their SEO is switched off (`advanced_seo: false`) |
 | `section:<id>.content.text` / `.intro` / `.caption` | 5000 / 2000 / 500 | when the content has that key. It is **paragraphs** only where the section's editor writes HTML (`about` text, `image` caption) or the value already holds HTML; elsewhere it is plain, so `<p>` never shows literally in, say, a survey intro. |
 | `section:<id>.content.page_subtitle` | line, 300 | when present |
@@ -117,6 +120,18 @@ a **kind**, a **max** length and a short description.
 - links, images, colours, layout, ordering and visibility.
 - quarantined sections, and code or widget sections (`html_block`, `script`, `shortcode`).
 - ids that do not match `^[\w-]{1,100}$`.
+
+### Seen and unseen fields
+
+`changesWhatVisitorsSee(target)` says whether a field shows on the published page. Unseen: the titles
+and descriptions for Google and for sharing, the search setup, the town, region, postcode and country,
+and every image and video description. Everything else, and any target it does not know, counts as
+visible: the headline, the tagline, section texts, and the business details the footer prints.
+
+`edit_draft` refuses a visible field unless `visible_text` is true, and always inside an
+`improve_website` run. The collaboration endpoint does not apply the rule: it is about what Claude may
+do for a request, not about what the person's account may write. The reason is in "Nothing visitors see
+changes" in [`claude-connector.md`](claude-connector.md).
 
 ### Value rules (`checkDraftValue`)
 
@@ -216,17 +231,20 @@ be read, because the fields are the answer.
 
 ### `edit_draft`
 
-The input is `page_id`, `edits` (1–40 of `{ target, value, reason? }`) and a `summary` for the
-person. Before sending anything:
+The input is `page_id`, `edits` (1–40 of `{ target, value, reason? }`), a `summary` for the
+person, and `visible_text` when the person asked for a text on the page to change. Before sending
+anything:
 
 1. **Size check**: a batch over 128 KB is refused and Claude is told to split it.
-2. **Business name check**. This runs if the batch touches `page.title`, `page.focus_keyword` or
+2. **Visible text check** ([above](#seen-and-unseen-fields)). Refused edits are named in the answer
+   ("Left alone"); the rest of the call goes on.
+3. **Business name check**. This runs if the batch touches `page.title`, `page.focus_keyword` or
    `page.seo_keywords`. A phrase with the business name only finds people who already
    know the business, so it is refused. The name is the business name, else the home page
    headline. The phrases are checked as they will be after the batch (new values, else the current
    ones), against the name both **before and after** the batch. A headline change therefore cannot
    let a phrase slip through, even if the editor refuses that change.
-3. **Read before**: `/api/draft-fields` provides the current values.
+4. **Read before**: `/api/draft-fields` provides the current values.
 
 Then it sends `/api/draft-edits` and handles the answer:
 
@@ -327,7 +345,7 @@ No new secret is involved. The person's token is passed through per request and 
 
 ## Adding a field Claude may change
 
-1. Add it to `DRAFT_PAGE_FIELDS`, or the section rules in `listDraftFields`
+1. Add it to `DRAFT_PAGE_FIELDS` (and, if visitors never see it, to the unseen ones), or the section rules in `listDraftFields`
    (`server/shared/draft-fields.ts`), with a kind, a limit and a one-line description Claude will
    read. Use the field's real limit from the editor or export.
 2. If it is admin-only, don't. The test will fail.

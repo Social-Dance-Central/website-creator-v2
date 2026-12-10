@@ -1013,6 +1013,26 @@ function escapeMarkdownLabel(s: string): string {
   return s.replace(/([[\]()\\])/g, "\\$1");
 }
 
+/** The videos a site describes, one llms.txt line each: an assistant cannot watch them. */
+function describedVideos(pageData: Record<string, unknown>): string[] {
+  const line = (url: unknown, description: unknown): string[] => {
+    const href = llmsClean(url);
+    const label = escapeMarkdownLabel(llmsClean(description));
+    // An address with a space, a bracket or a parenthesis would end the link early.
+    return label && /^https:\/\/[^\s()<>[\]]+$/.test(href) ? [`- [${label}](${href})`] : [];
+  };
+  const sections = Array.isArray(pageData.sections) ? (pageData.sections as Array<Record<string, unknown>>) : [];
+  return [
+    ...(pageData.hero_background_type === "video" ? line(pageData.hero_video, pageData.hero_video_description) : []),
+    ...sections.flatMap((section) => {
+      const content = section.content as Record<string, unknown> | undefined;
+      // A section on a page that is not linked, or kept out of search, is not announced here either.
+      const listed = section.show !== false && section.navigation_mode !== "hidden" && content?.noindex !== true;
+      return section.type === "video" && listed ? line(content?.videoUrl, content?.videoDescription) : [];
+    }),
+  ];
+}
+
 function blogPostLlmsLine(domain: string, post: Record<string, unknown>): string {
   const slug = post.slug as string;
   const loc = domain ? `${domain}/blog/${slug}` : `/blog/${slug}`;
@@ -1084,6 +1104,9 @@ export function generateLlmsTxt(
       lines.push(`- [${label}](${loc})`);
     }
   }
+
+  const videos = describedVideos(pageData);
+  if (videos.length > 0) lines.push("", "## Videos", ...videos);
 
   const publishedPosts = blogData.filter((p) => p.published !== false && p.slug);
   if (publishedPosts.length > 0 || hasScheduledPosts) {
@@ -1503,7 +1526,7 @@ export function generateIndexHtml(
   appBuild?: AppBuildInfo,
   visitStats?: VisitStatsConfig,
 ): string {
-  const title = plainField(pageData.title) || "Website";
+  const title = plainField(pageData.home_seo_title) || plainField(pageData.title) || "Website";
   const description = toStr(pageData.seo_description, plainField(pageData.tagline));
   const ogTitle = toStr(pageData.og_title, title);
   const ogDescription = toStr(pageData.og_description, description);

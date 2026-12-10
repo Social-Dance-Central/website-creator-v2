@@ -404,6 +404,12 @@ export function HeroMediaFields({ page, storeApi }: HeroFieldsProps) {
               onChange={(f) => { up({ hero_video_poster_focal: f }); }}
             />
           )}
+          {page.hero_video && (
+            <FieldRow label={t("Video description")} htmlFor="hero-video-description" help={t("What the video shows, for screen readers and AI assistants. It is not shown on the page.")}>
+              <Input id="hero-video-description" maxLength={300} value={page.hero_video_description ?? ""}
+                onChange={(e) => { up({ hero_video_description: e.target.value }); }} />
+            </FieldRow>
+          )}
         </>
       ) : (
         <>
@@ -423,6 +429,12 @@ export function HeroMediaFields({ page, storeApi }: HeroFieldsProps) {
               value={page.hero_image_focal}
               onChange={(f) => { up({ hero_image_focal: f }); }}
             />
+          )}
+          {page.hero_image && (
+            <FieldRow label={t("Image description (alt text)")} htmlFor="hero-image-alt" help={t("What the image shows, for screen readers and AI assistants. It is not shown on the page.")}>
+              <Input id="hero-image-alt" maxLength={200} value={page.hero_image_alt ?? ""}
+                onChange={(e) => { up({ hero_image_alt: e.target.value }); }} />
+            </FieldRow>
           )}
           <ChromeUpload
             label={t("Hero image (mobile)")}

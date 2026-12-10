@@ -18,8 +18,8 @@ Code: `server/web/routes/mcp.ts` (the endpoint and its discovery document), `ser
 | `list_pages` | Lists the websites the person can open: id, slug, title, status. |
 | `measure_website` | The same measuring for a question ("how visible is example.com?"): three steps and no editing one, so a question never changes the website. |
 | `submit_visibility_report` | Both runs end with it. Stores the result (`sdc-visibility/1`, `server/shared/visibility-report.ts`) with the `check_id` the run's instructions name. A result of a run that a newer one replaced, of another person's run or for another site (host and path compared) is refused. The editor shows it by itself and computes the visibility score. |
-| `get_draft` | The fields Claude may change on a website, with their current values, limits and kind, read from the **live draft** through the collaboration server (`POST /api/draft-fields`). Grouped as titles and descriptions (including each sub-page's meta description), search setup, business details, image alt text and page text. The list is the allow-list in `server/shared/draft-fields.ts`. It also gives the draft's SEO score and what is still open in it; see [The SEO score and the Google preview](#the-seo-score-and-the-google-preview). |
-| `edit_draft` | Writes up to 40 changes into the website's draft through the collaboration server (`POST /api/draft-edits`) with the person's own token, like one more co-editor. Refused values (unknown target, too long, bad email/phone/website, a search phrase with the business name) come back with the reason; nothing is cut. Applied changes are logged with their old values (`page_draft_edits`) and the editor lists them with Undo. When they touch the SEO score, the answer gives it before and now. Never publishes. Code: `server/web/mcp/draft.ts`. |
+| `get_draft` | The fields Claude may change on a website, with their current values, limits and kind, read from the **live draft** through the collaboration server (`POST /api/draft-fields`). Grouped by what they are for; see [Nothing visitors see changes](#nothing-visitors-see-changes) for which ones it lists as editable. The list is the allow-list in `server/shared/draft-fields.ts`. It also gives the draft's SEO score and what is still open in it; see [The SEO score and the Google preview](#the-seo-score-and-the-google-preview). |
+| `edit_draft` | Writes up to 40 changes into the website's draft through the collaboration server (`POST /api/draft-edits`) with the person's own token, like one more co-editor. A text visitors read is refused unless the person asked for that text to change (`visible_text`). Refused values (unknown target, too long, bad email/phone/website, a search phrase with the business name) come back with the reason; nothing is cut. Applied changes are logged with their old values (`page_draft_edits`) and the editor lists them with Undo. When they touch the SEO score, the answer gives it before and now. Never publishes. Code: `server/web/mcp/draft.ts`. |
 
 `edit_draft` is the only tool that changes a website, and only its draft: the person reviews the
 changes in the editor and presses Publish.
@@ -44,12 +44,31 @@ rest without asking:
    connector that is off is skipped, and without Seltz Claude reads the pages with its own web fetch.
    A call that fails is made once more after the others, never with other words;
 3. it writes its changes into the draft with one `edit_draft` call, using only facts the website
-   already states and never dropping a service or a fact to make a text fit. What the editor's SEO
+   already states: titles in Google, descriptions, search phrases, and descriptions of images and
+   videos. It never changes a text visitors read. What the editor's SEO
    score still has open is part of the job. The call names the run (`check_id`), so a run that a
    newer one has replaced is refused before it writes;
 4. it stores the result with `submit_visibility_report`. The report's `changes` then hold only what
    the owner must add (prices, a timetable). Its closing message is in the language of the person's
    sentence, whatever the website's language is.
+
+#### Nothing visitors see changes
+
+Owner decision, 2026-12-10: the SEO work makes the website easier to read for Google, AI assistants
+and screen readers, and **the published page looks exactly the same afterwards**. A run had rewritten
+the headline of a website, which is why the rule is in the tools and not only in the brief:
+
+- `changesWhatVisitorsSee(target)` (`server/shared/draft-fields.ts`) splits every field in two. A
+  target it does not know counts as visible. The test pins the full list of unseen ones.
+- Inside a run (`check_id`) `edit_draft` refuses every visible text, whatever Claude sends. The unseen
+  edits of the same call still go through.
+- Outside a run a visible text needs `visible_text: true`, for a person who asks for that very text to
+  change. `get_draft` lists the visible texts as editable only with the same flag.
+- Where a visible text would help (a headline without the place), Claude may give the owner one idea
+  in its report. It never writes it.
+
+Claude cannot see the pictures or the videos. It describes one only from what the website says about it
+(the section, the caption, the event), and leaves the description empty when that is not enough.
 
 It measures before it fixes because a ranking does not move on the day a text changes, so one publish
 is enough; running it again makes sense after 3 to 4 weeks. The measuring steps are
@@ -83,9 +102,12 @@ checklist behind it. The rules are one module for both sides, `server/shared/seo
 (`src/lib/editor/seo/page-score.ts`) and the connector (`server/web/mcp/score.ts`) grade the same
 fields the same way, so Claude works on exactly what the owner sees graded.
 
-- The title shown and graded is the one the website publishes: the home page's **headline**
-  (`buildRouteHead`). The field `seo_title` is only the site's name, the end of every sub-page's
-  title; the editor labels it "Site name".
+- The title shown and graded is the one the website publishes: **Title in Google**
+  (`home_seo_title`), or the headline while that is empty (`buildRouteHead`). It has its own field so
+  that improving it leaves the headline on the page alone. The field `seo_title` is only the site's
+  name, the end of every sub-page's title; the editor labels it "Site name".
+- The check "focus keyword in the headline or tagline" is about a text visitors read, so Claude gets
+  it as an idea for the owner, not as something to fix.
 - A text holds the focus keyword when it has every word of it, in any order and accent-blind. A
   literal match would reward clumsy sentences ("clases bachata madrid").
 - `get_draft` and `improve_website` give Claude the score, each open check with the points it adds,

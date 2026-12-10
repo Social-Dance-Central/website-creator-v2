@@ -6,10 +6,10 @@
   "path": "src/lib/editor/seo/page-score.ts",
   "purpose": "The SEO score of the page being edited in the language being edited: which page fields the shared rules read. One place for the score's panel and the group's summary.",
   "confidence": "verified",
-  "reviewed_hash": "8c6173ba74fa",
+  "reviewed_hash": "33a7c51521c0",
   "symbols": {
     "scorePage": {
-      "purpose": "Read title, description and tagline through the given reader as plain text and grade them with scoreSeo, plus the page's pictures, icon, address and indexing.",
+      "purpose": "Read title, description and tagline through the given reader as plain text and grade them with scoreSeo, plus the page's pictures, icon, address and indexing. Title in Google has no translations, so it counts only in the main language.",
       "confidence": "verified"
     }
   },
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/seo/page-score.ts" language="ts" blast_radius="medium" current_hash="8c6173ba74fa" review_status="verified">
+<file_context path="src/lib/editor/seo/page-score.ts" language="ts" blast_radius="medium" current_hash="33a7c51521c0" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,7 +28,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] scorePage (exported) — Read title, description and tagline through the given reader as plain text and grade them with scoreSeo, plus the page's pictures, icon, address and indexing. [verified]
+- [fn] scorePage (exported) — Read title, description and tagline through the given reader as plain text and grade them with scoreSeo, plus the page's pictures, icon, address and indexing. Title in Google has no translations, so it counts only in the main language. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

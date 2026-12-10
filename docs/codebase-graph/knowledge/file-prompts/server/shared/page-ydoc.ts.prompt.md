@@ -122,6 +122,7 @@ Converts a Page to/from a Y.Doc. Loosely typed (Record<string, unknown> rather t
 - <- server/collab/draft-edits.ts::makeDraftFieldsHandler (calls, medium)
 - <- server/collab/projection.ts::projectYDocToNormalized (calls, medium)
 - <- server/shared/draft-fields.ts::applyDraftEdits (calls, medium)
+- <- server/shared/draft-fields.ts::locate (calls, medium)
 - <- src/lib/editor/yjs/materialize.ts::createMaterializer (calls, medium)
 - <- src/lib/editor/yjs/page-ydoc.ts::applyPageToYDoc (calls, medium)
 - <- src/lib/editor/yjs/page-ydoc.ts::pageToYDoc (calls, medium)

@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/seo/ClaudeChanges.tsx",
   "purpose": "The rows of the Search & AI visibility change lists: one change per row, new text first, old text in a quiet line, with Undo while the field still holds Claude's text. Which edits are listed is ImproveSeoPanel's choice.",
   "confidence": "verified",
-  "reviewed_hash": "b143f2f0e162",
+  "reviewed_hash": "4cbb895b3043",
   "symbols": {
     "ChangeLine": {
       "purpose": "One change: label and action on one line, the new text, and 'Before: …' clamped to two lines.",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/seo/ClaudeChanges.tsx" language="tsx" blast_radius="medium" current_hash="b143f2f0e162" review_status="verified">
+<file_context path="src/components/editor/panels/seo/ClaudeChanges.tsx" language="tsx" blast_radius="medium" current_hash="4cbb895b3043" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -66,7 +66,6 @@
 - -> src/lib/editor/seo/draft-edits.ts (imports, medium)
 - -> src/lib/public/rich-text.ts (imports, medium)
 - -> src/lib/utils.ts (imports, medium)
-- -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

@@ -6,7 +6,7 @@
   "path": "server/worker/templates/scaffold.ts",
   "purpose": "Generate static-site files with editable blog landing precedence, shared article data and unique sitemap routes.",
   "confidence": "verified",
-  "reviewed_hash": "4af08cfc9737",
+  "reviewed_hash": "cee422cd2720",
   "symbols": {
     "AppBackendServerConfig": {
       "purpose": "Public app-backend settings baked into server.js (URL, anon key, VAPID public key, notifications flag, expected schema version + tables).",
@@ -40,6 +40,10 @@
       "purpose": "Parses a site's canonical URL into its hostname (or '' for missing/relative/invalid); used to bake generateServerJs's redirect target.",
       "confidence": "verified"
     },
+    "describedVideos": {
+      "purpose": "The videos the site describes (header and video sections), one llms.txt link line each; https addresses only, and not from hidden, switched-off or noindex sections.",
+      "confidence": "verified"
+    },
     "ENTRY_SERVER_TSX": {
       "purpose": "src/entry-server.tsx template — build-time SSR entry: getRoutes() enumerates home+child+blog routes; async render() prerenders App under StaticRouter via react-dom/static prerender() AND returns { html, head, lang } where head = serializeHead(buildRouteHead(url, pageData, blogPosts)) (per-route SEO) and lang = the route's <html lang> (exported constant).",
       "confidence": "verified"
@@ -69,7 +73,7 @@
       "confidence": "verified"
     },
     "generateIndexHtml": {
-      "purpose": "Generates index.html. The per-route-variable SEO tags (title, description, canonical/og:url, OG/Twitter, JSON-LD) live inside a <!--ROUTE_HEAD:START/END--> region that the prerender overwrites per route; charset/viewport/favicon/theme-color/preconnects, the dynamic-url <script>, and analytics stay OUTSIDE. canonicalBase now runs through normalizeSiteBaseUrl.",
+      "purpose": "Generates index.html. The per-route-variable SEO tags (title, description, canonical/og:url, OG/Twitter, JSON-LD) live inside a <!--ROUTE_HEAD:START/END--> region that the prerender overwrites per route; charset/viewport/favicon/theme-color/preconnects, the dynamic-url <script>, and analytics stay OUTSIDE. canonicalBase now runs through normalizeSiteBaseUrl. The title is home_seo_title, else the headline.",
       "confidence": "verified"
     },
     "generateJsonLdSchemas": {
@@ -187,7 +191,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="4af08cfc9737" review_status="verified">
+<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="cee422cd2720" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -230,6 +234,7 @@
 - [fn] generateRobotsTxt (exported) — Generates robots.txt; includes the Sitemap URL when a base resolves via normalizeSiteBaseUrl(siteConfig.canonicalUrl ?? pageData.canonical_url). When pageData.robots_index === false, short-circuits (checked before domain resolution) to `User-agent: *\nDisallow: /\n` with no Sitemap line, so crawlers are not pointed at an intentionally empty sitemap. [verified]
 - [fn] llmsClean — Collapse whitespace in an llms.txt value so it cannot break Markdown lines. [verified]
 - [fn] escapeMarkdownLabel — Escape []()\ in an llms.txt link label so it cannot splice in another link. [verified]
+- [fn] describedVideos — The videos the site describes (header and video sections), one llms.txt link line each; https addresses only, and not from hidden, switched-off or noindex sections. [verified]
 - [fn] blogPostLlmsLine — The llms.txt Markdown link line for one blog post. [verified]
 - [fn] generateLlmsTxt (exported) — Builds llms.txt (llmstxt.org) — Markdown with an H1 title, blockquote summary, and link lists for home + indexable child pages + published blog posts; URLs/filtering mirror generateSitemapXml. Satisfies Lighthouse's agentic-browsing llms.txt audit. When pageData.robots_index === false, returns only the H1 (+ description, if any) — no Pages/Blog link lists — so the doc stays a valid non-empty Markdown file without handing LLM crawlers URLs the owner opted out of indexing. [verified]
 - [fn] scheduledBlogServerEntries (exported) — Build server.js SCHEDULED_BLOG entries for scheduled posts with the exact sitemap/llms entries a published post gets. [verified]
@@ -240,7 +245,7 @@
 - [fn] toStr — Coerces unknown to string with fallback. [verified]
 - [fn] plainField — A rich-text page field (hero title, tagline) as plain text via the shared toPlainText, for the head fallback tags, JSON-LD and the noscript fallback. [verified]
 - [fn] generateCrawlerFallback — Produces noscript HTML for crawlers with the title (as a non-heading <p><strong>, never an <h1>), tagline, nav, and copyright. Title and tagline are rich text, so they go through plainField before escapeHtml (escaping raw `<p>` showed tags as text). [verified]
-- [fn] generateIndexHtml (exported) — Generates index.html. The per-route-variable SEO tags (title, description, canonical/og:url, OG/Twitter, JSON-LD) live inside a <!--ROUTE_HEAD:START/END--> region that the prerender overwrites per route; charset/viewport/favicon/theme-color/preconnects, the dynamic-url <script>, and analytics stay OUTSIDE. canonicalBase now runs through normalizeSiteBaseUrl. [verified]
+- [fn] generateIndexHtml (exported) — Generates index.html. The per-route-variable SEO tags (title, description, canonical/og:url, OG/Twitter, JSON-LD) live inside a <!--ROUTE_HEAD:START/END--> region that the prerender overwrites per route; charset/viewport/favicon/theme-color/preconnects, the dynamic-url <script>, and analytics stay OUTSIDE. canonicalBase now runs through normalizeSiteBaseUrl. The title is home_seo_title, else the headline. [verified]
 - [fn] generateAppTsx (exported) — Generates App.tsx template; router-agnostic (Router supplied by the mounting entry), mounts ScrollManager, includes Blog routes only when hasBlog is true and /manage (its own lazyWithReload chunk under Suspense) only when hasManage is true. [verified]
 <!-- AUTO:END owns -->
 </owns>

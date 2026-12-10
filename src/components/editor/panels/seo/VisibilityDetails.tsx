@@ -25,7 +25,7 @@ function checkWording(t: TFunction<"editor">, check: OnPageCheck): { label: stri
     case "brand-in-title":
       return {
         label: t("The home page title names the business"),
-        hint: t("The home page headline is also its title tag: put the business name in it"),
+        hint: t("Put the business name in the title in Google, under Search engine optimization"),
       };
     case "business-identity":
       return {

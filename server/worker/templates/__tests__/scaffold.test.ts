@@ -1761,6 +1761,24 @@ describe("generateLlmsTxt", () => {
     expect(generateLlmsTxt({}, []).startsWith("# Website")).toBe(true);
   });
 
+  it("lists the videos that have a description, for assistants that cannot watch them", () => {
+    const video = (id: string, content: object, more: object = {}) => ({ id, type: "video", show: true, content, ...more });
+    const txt = generateLlmsTxt({
+      title: "T",
+      hero_background_type: "video", hero_video: "https://cdn.example/hero.mp4", hero_video_description: "Couples on a [terrace]",
+      sections: [
+        video("a", { videoUrl: "https://youtu.be/abc", videoDescription: "A bachata show" }),
+        video("b", { videoUrl: "https://youtu.be/none" }),
+        video("c", { videoUrl: "https://youtu.be/off", videoDescription: "Switched off" }, { show: false }),
+        video("d", { videoUrl: "https://youtu.be/hid", videoDescription: "On a page nobody links" }, { navigation_mode: "hidden" }),
+        video("e", { videoUrl: "https://x.example/a) [b](https://evil.example", videoDescription: "Bad address" }),
+      ],
+    }, []);
+    expect(txt).toContain("## Videos\n- [Couples on a \\[terrace\\]](https://cdn.example/hero.mp4)\n- [A bachata show](https://youtu.be/abc)\n");
+    for (const left of ["none", "Switched off", "nobody links", "evil"]) expect(txt).not.toContain(left);
+    expect(generateLlmsTxt({ title: "T" }, [])).not.toContain("## Videos");
+  });
+
   it("includes a blockquote summary from seo_description/tagline", () => {
     expect(generateLlmsTxt({ title: "T", seo_description: "Best classes" }, [])).toContain("> Best classes");
     expect(generateLlmsTxt({ title: "T", tagline: "Dance more" }, [])).toContain("> Dance more");

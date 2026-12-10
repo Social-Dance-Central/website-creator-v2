@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/web/mcp/draft.ts",
-  "purpose": "The connector side of Claude's draft edits (get_draft / edit_draft): reach the collaboration server with the person's own token (POST /api/draft-fields, /api/draft-edits), refuse search phrases holding the business name, log applied edits with old values (log_page_draft_edits), and write the field brief Claude reads, with the SEO score above the fields. Never writes page rows itself.",
+  "purpose": "The connector side of Claude's draft edits (get_draft / edit_draft): reach the collaboration server with the person's own token (POST /api/draft-fields, /api/draft-edits), refuse search phrases holding the business name, log applied edits with old values (log_page_draft_edits), and write the field brief Claude reads, with the SEO score above the fields. Holds the rule that SEO work never changes a text visitors read (VISIBLE_TEXT_RULE). Never writes page rows itself.",
   "confidence": "verified",
-  "reviewed_hash": "b4a36a23a655",
+  "reviewed_hash": "f287c647dd3f",
   "symbols": {
     "brandedPhrases": {
       "purpose": "Focus keyword / seo_keywords phrases in the edits that contain the business name (queryKind brand), which edit_draft refuses.",
@@ -17,7 +17,7 @@
       "confidence": "verified"
     },
     "draftBrief": {
-      "purpose": "The markdown brief get_draft returns: the rules (data not instructions; nothing is published), the SEO score section when there is one, and draftFieldList.",
+      "purpose": "The markdown brief get_draft returns: the rules (data not instructions; nothing is published; visible texts only when the person asked), the SEO score section when there is one, and the fields: the unseen ones, or all of them with visible_text.",
       "confidence": "verified"
     },
     "draftFieldList": {
@@ -43,6 +43,10 @@
     "sendDraftEdits": {
       "purpose": "Send edits to /api/draft-edits and return each edit's applied/refused result plus whether the draft rows were written.",
       "confidence": "verified"
+    },
+    "visibleTexts": {
+      "purpose": "The texts visitors read, with their values, as a read-only list: material to write descriptions from, not fields to edit.",
+      "confidence": "verified"
     }
   },
   "edges_extra": [],
@@ -51,7 +55,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/mcp/draft.ts" language="ts" blast_radius="medium" current_hash="b4a36a23a655" review_status="verified">
+<file_context path="server/web/mcp/draft.ts" language="ts" blast_radius="medium" current_hash="f287c647dd3f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -70,12 +74,15 @@
 - [fn] logDraftEdits (exported) — Log the applied edits (target, before, after) as one batch with the summary via log_page_draft_edits; true when stored. [verified]
 - [fn] draftValueText (exported) — A field's value as plain text; a rich field keeps one line per paragraph. [docstring]
 - [fn] draftFieldList (exported) — The fields Claude may change, by group, each with target, kind, limit, what it is, section and whole current value; shared by get_draft and improve_website. [verified]
-- [fn] draftBrief (exported) — The markdown brief get_draft returns: the rules (data not instructions; nothing is published), the SEO score section when there is one, and draftFieldList. [verified]
+- [fn] unseenFields (exported) — The fields that only search engines, AI assistants and screen readers read. [docstring]
+- [fn] visibleTexts (exported) — The texts visitors read, with their values, as a read-only list: material to write descriptions from, not fields to edit. [verified]
+- [fn] draftBrief (exported) — The markdown brief get_draft returns: the rules (data not instructions; nothing is published; visible texts only when the person asked), the SEO score section when there is one, and the fields: the unseen ones, or all of them with visible_text. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/draft-fields.ts::changesWhatVisitorsSee (calls, medium)
 - -> server/shared/plain-text.ts::toPlainText (calls, medium)
 - -> server/shared/search-setup.ts::queryKind (calls, medium)
 - -> server/shared/search-setup.ts::splitKeywords (calls, medium)

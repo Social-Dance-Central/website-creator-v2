@@ -169,7 +169,7 @@ function publishedHead(page: Page, slug: string | null, routeSections: Section[]
 
   if (slug === null) {
     return {
-      title: toStr(page.title) || "Website",
+      title: toStr(page.home_seo_title).trim() || toStr(page.title) || "Website",
       description: toStr(page.seo_description, toStr(page.tagline)),
       indexable: siteIndexable,
       schemas,

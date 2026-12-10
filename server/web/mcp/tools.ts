@@ -13,8 +13,10 @@
  * - `submit_visibility_report`: both runs end with it: it stores the result (the
  *   `sdc-visibility/1` shape shared with the editor, which computes the score from it).
  * - `get_draft` / `edit_draft`: Claude changes the website's draft (owner decision 2026-12-09):
- *   titles and descriptions, the search setup, business details, alt text and page text, through
- *   the collaboration server with the person's own token, like one more co-editor (`draft.ts`).
+ *   the titles and descriptions in Google, the search setup, and image and video descriptions,
+ *   through the collaboration server with the person's own token, like one more co-editor
+ *   (`draft.ts`). Texts that visitors see stay as they are (owner decision 2026-12-10): they are
+ *   refused unless the person asked to change such a text, and always inside `improve_website`.
  *   Both say what the editor's "SEO score & preview" makes of the draft (`score.ts`), so a request
  *   to raise that score or to write a better Google preview needs no paid search. Each applied edit
  *   is logged with its old value so the editor can undo it.
@@ -37,12 +39,14 @@ import { readSiteFacts, type FactsLookup } from "./site-facts.js";
 import { IMPROVE_FIELDS_HEADING, MEASURE_FIELDS_HEADING, RUN_NOTE, buildImproveBrief, buildMeasureBrief } from "./improve.js";
 import { changesScore, scoreAfterEdits, scoreBrief } from "./score.js";
 import { RUN_MAX_MS } from "../../shared/visibility-steps.js";
-import { MAX_DRAFT_EDITS, MAX_DRAFT_EDITS_BODY_BYTES, checkDraftValue, type DraftEditResult } from "../../shared/draft-fields.js";
+import { MAX_DRAFT_EDITS, MAX_DRAFT_EDITS_BODY_BYTES, changesWhatVisitorsSee, checkDraftValue, type DraftEditResult } from "../../shared/draft-fields.js";
 import {
   brandedPhrases,
   nameAfterEdits,
   draftBrief,
   draftFieldList,
+  unseenFields,
+  visibleTexts,
   logDraftEdits,
   problemText,
   readDraftFields,
@@ -222,7 +226,7 @@ async function resolvePage(client: SupabaseClient, typed: string): Promise<{ ok:
 }
 
 /** The fields Claude may change on a website, read from its live draft. */
-async function draftFields(client: SupabaseClient, draft: DraftAccess, typed: string): Promise<ToolResult> {
+async function draftFields(client: SupabaseClient, draft: DraftAccess, typed: string, visibleText: boolean): Promise<ToolResult> {
   const resolved = await resolvePage(client, typed);
   if (!resolved.ok) return resolved.result;
   const [fields, facts] = await Promise.all([
@@ -231,7 +235,7 @@ async function draftFields(client: SupabaseClient, draft: DraftAccess, typed: st
   ]);
   if (!fields.ok) return fail(DRAFT_UNREACHABLE[fields.reason]);
   // The fields are the answer; without the facts only the score is left out.
-  return say(draftBrief(resolved.pageId, fields.value, facts.ok ? scoreBrief(fields.value, facts.facts) : null));
+  return say(draftBrief(resolved.pageId, fields.value, facts.ok ? scoreBrief(fields.value, facts.facts) : null, visibleText));
 }
 
 const runningCheckSchema = z.object({
@@ -291,11 +295,10 @@ async function startRun(client: SupabaseClient, userId: string, draft: DraftAcce
   if (picked.error) return fail(UNAVAILABLE);
   if (picked.data === false) return fail(`${RUN_GOING} It started at the same moment. Tell the person, and offer to try again when it finishes.`);
   const input = { facts: facts.facts, checkId, today: new Date().toISOString().slice(0, 10) };
-  const list = draftFieldList(fields.value);
   return say(
     kind === "improve"
-      ? [buildImproveBrief(input), scoreBrief(fields.value, facts.facts), "", IMPROVE_FIELDS_HEADING, "", list].join("\n")
-      : [buildMeasureBrief(input), MEASURE_FIELDS_HEADING, "", list].join("\n"),
+      ? [buildImproveBrief(input), scoreBrief(fields.value, facts.facts), "", IMPROVE_FIELDS_HEADING, "", draftFieldList(unseenFields(fields.value)), visibleTexts(fields.value)].join("\n")
+      : [buildMeasureBrief(input), MEASURE_FIELDS_HEADING, "", draftFieldList(fields.value)].join("\n"),
   );
 }
 
@@ -306,10 +309,17 @@ async function editDraft(
   client: SupabaseClient,
   draft: DraftAccess,
   pageId: string,
-  edits: DraftEditArg[],
+  asked: DraftEditArg[],
   summary: string,
+  visibleText: boolean,
   checkId?: string,
 ): Promise<ToolResult> {
+  // SEO work never changes what visitors see: only a person who asked for exactly that opens those
+  // texts, and an improve_website run never does.
+  const mayTouchVisible = visibleText && checkId === undefined;
+  const edits = asked.filter((edit) => mayTouchVisible || !changesWhatVisitorsSee(edit.target));
+  const barred = asked.filter((edit) => !edits.includes(edit)).map((edit) => `- \`${edit.target}\`: ${problemText("visible-text")}`);
+  if (edits.length === 0) return fail(["No change was made.", ...barred].join("\n"));
   if (checkId !== undefined) {
     // An improve_website run that was started over must not write over the newer run's texts.
     const check = await findCheck(client, pageId);
@@ -373,6 +383,7 @@ async function editDraft(
   const applied = results.flatMap((r) => (r.ok && r.changed ? [{ target: r.target, before: r.before, after: r.after }] : []));
   const unchanged = results.filter((r) => r.ok && !r.changed).map((r) => r.target);
   const refused = results.flatMap((r) => (r.ok ? [] : [`- \`${r.target}\`: ${problemText(r.problem, r.max)}`]));
+  if (barred.length > 0) getLogger().info({ pageId, barred: barred.length }, "mcp connector left visible text alone");
   const logged = await logDraftEdits(client, pageId, summary, applied, timeout()).catch(() => false);
   if (!logged) getLogger().warn({ pageId }, "mcp connector could not log draft edits");
   const short = (text: string): string => {
@@ -390,6 +401,7 @@ async function editDraft(
   }
   if (unchanged.length > 0) lines.push(`Already as asked (left alone): ${unchanged.map((t) => `\`${t}\``).join(", ")}.`);
   if (refused.length > 0) lines.push("Refused:", ...refused, "Fix those values (get_draft lists the fields and limits) and call edit_draft again for them only.");
+  if (barred.length > 0) lines.push("Left alone:", ...barred);
   if (!saved && results.some((r) => r.ok)) {
     lines.push("The changes are in the live draft, but its saved copy could not be updated yet. Call edit_draft again with the same values in a minute to finish saving (nothing is changed twice).");
   }
@@ -408,6 +420,12 @@ async function editDraft(
   const text = lines.join("\n");
   return applied.length === 0 && refused.length > 0 ? fail(text) : say(text);
 }
+
+/** Opens the texts that visitors see to a change; off for every SEO job. */
+const VISIBLE_TEXT_ARG = z
+  .boolean()
+  .optional()
+  .describe("Leave it out. Only true when the person's own message asks to change words that visitors read on the page (\"change the headline to…\", \"update the phone number\"). Never for SEO, the score, the Google preview, AI assistants or accessibility.");
 
 /** What the draft tools need besides the user-scoped client. */
 export interface DraftAccess {
@@ -471,7 +489,7 @@ export function registerConnectorTools(server: McpServer, client: SupabaseClient
     {
       title: "Improve a website's SEO, start to finish",
       description:
-        "Use this when the person asks to improve or fix the SEO of one of their websites, or to make it easier to find in Google, ChatGPT or other AI assistants. It rewrites texts in the website's draft, so do not use it when they only ask how the website is doing, where it ranks or for an opinion: measure_website and get_draft look without changing anything. It is the whole job in one go: it returns the website's facts, the fields you may change and four steps (choose the searches, measure, fix the draft, store the result). Do all four without asking in between. Nothing is published: the person looks over the changes in the editor, can undo any, and presses Publish. For the SEO score or the Google preview alone, get_draft and edit_draft are enough and make no paid search.",
+        "Use this when the person asks to improve or fix the SEO of one of their websites, or to make it easier to find in Google, ChatGPT or other AI assistants. It writes in the website's draft, only what search engines, AI assistants and screen readers read (titles in Google, descriptions, search phrases, image and video descriptions): the pages keep looking and reading the same. Do not use it when they only ask how the website is doing, where it ranks or for an opinion: measure_website and get_draft look without changing anything. It is the whole job in one go: it returns the website's facts, the fields you may change and four steps (choose the searches, measure, fix the draft, store the result). Do all four without asking in between. Nothing is published: the person looks over the changes in the editor, can undo any, and presses Publish. For the SEO score or the Google preview alone, get_draft and edit_draft are enough and make no paid search.",
       inputSchema: z.object({
         page: z
           .string()
@@ -553,17 +571,18 @@ export function registerConnectorTools(server: McpServer, client: SupabaseClient
     {
       title: "Read the fields you may change on a website",
       description:
-        "Lists the fields of one of the person's websites that edit_draft can change, with their current values and limits, read from the editor's live draft: titles and descriptions (including each sub-page's meta description), the search setup (site name, focus keyword, other search phrases), business details (email, phone, street, postcode, town, website), image alt text, and page text (section headings, subtitles and text). It also gives the website's SEO score as the editor shows it (Analytics tab, “SEO score & preview”) and what is still open in it. Use it before edit_draft. When the person asks for a better SEO score or Google preview, fix everything that is open and true in one edit_draft call, without asking first: they look over the changes in the editor before publishing.",
+        "Lists the fields of one of the person's websites that edit_draft can change, with their current values and limits, read from the editor's live draft: the titles and descriptions in Google (also each sub-page's), the search setup (site name, focus keyword, other search phrases), the town and country, and image and video descriptions. Visitors see none of these. The texts that visitors do see come along to read, not to change. It also gives the website's SEO score as the editor shows it (Analytics tab, “SEO score & preview”) and what is still open in it. Use it before edit_draft. When the person asks for a better SEO score or Google preview, fix everything that is open and true in one edit_draft call, without asking first: they look over the changes in the editor before publishing.",
       inputSchema: z.object({
         page: z
           .string()
           .min(1)
           .max(200)
           .describe("Which website: its address or domain (for example example.com), or its id or slug as list_pages returns them."),
+        visible_text: VISIBLE_TEXT_ARG,
       }),
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
-    logged("get_draft", async ({ page }: { page: string }): Promise<ToolResult> => draftFields(client, draft, page.trim())),
+    logged("get_draft", async ({ page, visible_text: visibleText }: { page: string; visible_text?: boolean | undefined }): Promise<ToolResult> => draftFields(client, draft, page.trim(), visibleText === true)),
   );
 
   server.registerTool(
@@ -571,7 +590,7 @@ export function registerConnectorTools(server: McpServer, client: SupabaseClient
     {
       title: "Change fields in a website's draft",
       description:
-        "Writes changes into the editor's draft of one of the person's websites, as one more co-editor: anyone with the editor open sees them arrive, each change is listed in the editor with Undo, and nothing is published (the person reviews and presses Publish). Only the fields get_draft lists can be changed; values are plain text and are refused (never cut) when over the field's limit. When the edits touch the SEO score, the answer gives the score before and now. Make only the changes the person asked for or agreed to, and tell them what you changed.",
+        "Writes changes into the editor's draft of one of the person's websites, as one more co-editor: anyone with the editor open sees them arrive, each change is listed in the editor with Undo, and nothing is published (the person reviews and presses Publish). Only the fields get_draft lists can be changed. Texts that visitors see on the page (headline, headings, paragraphs, contact details) are refused, so the website keeps looking and reading the same; values are plain text and are refused (never cut) when over the field's limit. When the edits touch the SEO score, the answer gives the score before and now. Make only the changes the person asked for or agreed to, and tell them what you changed.",
       inputSchema: z.object({
         page_id: z.guid().describe("The website's id, as get_draft names it."),
         edits: z
@@ -583,11 +602,12 @@ export function registerConnectorTools(server: McpServer, client: SupabaseClient
           .min(1)
           .max(MAX_DRAFT_EDITS),
         summary: z.string().min(1).max(500).describe("One or two sentences for the person: what these changes are for."),
+        visible_text: VISIBLE_TEXT_ARG,
         check_id: z.guid().optional().describe("Only inside an improve_website run: the check_id its instructions name. Leave it out otherwise."),
       }),
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
-    logged("edit_draft", async ({ page_id: pageId, edits, summary, check_id: checkId }: { page_id: string; edits: DraftEditArg[]; summary: string; check_id?: string | undefined }): Promise<ToolResult> =>
-      editDraft(client, draft, pageId, edits, summary, checkId)),
+    logged("edit_draft", async ({ page_id: pageId, edits, summary, visible_text: visibleText, check_id: checkId }: { page_id: string; edits: DraftEditArg[]; summary: string; visible_text?: boolean | undefined; check_id?: string | undefined }): Promise<ToolResult> =>
+      editDraft(client, draft, pageId, edits, summary, visibleText === true, checkId)),
   );
 }
