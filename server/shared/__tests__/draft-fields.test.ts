@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type * as Y from "yjs";
-import { pageToYDoc, yDocToPage } from "../page-ydoc.js";
+import * as Y from "yjs";
+import { pageToYDoc, setStructuredMapValue, yDocToPage } from "../page-ydoc.js";
 import {
   MAX_DRAFT_EDITS,
   applyDraftEdits,
@@ -283,5 +283,19 @@ describe("descriptions of videos and of the header's images", () => {
     ]);
     applyDraftEdits(doc, [{ target: "page.hero_slides.a1.alt", value: "Old" }, { target: "page.hero_slides.a2.alt", value: "" }], ORIGIN, "restore");
     expect(yDocToPage(doc).hero_slides).toEqual(page().hero_slides);
+  });
+
+  it("keeps what a co-editor does to the carousel at the same moment", () => {
+    const doc = pageToYDoc(page());
+    const other = new Y.Doc();
+    Y.applyUpdate(other, Y.encodeStateAsUpdate(doc));
+    const slides = [...(page().hero_slides), { id: "a3", image: "/media/3.webp" }];
+    setStructuredMapValue(other.getMap("meta"), "hero_slides", slides);
+    applyDraftEdits(doc, [{ target: "page.hero_slides.a2.alt", value: "The main hall" }], ORIGIN);
+    Y.applyUpdate(doc, Y.encodeStateAsUpdate(other));
+    Y.applyUpdate(other, Y.encodeStateAsUpdate(doc));
+    const both = [page().hero_slides[0], { id: "a2", image: "/media/2.webp", alt: "The main hall" }, { id: "a3", image: "/media/3.webp" }];
+    expect(yDocToPage(doc).hero_slides).toEqual(both);
+    expect(yDocToPage(other).hero_slides).toEqual(both);
   });
 });

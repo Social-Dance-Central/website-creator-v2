@@ -24,7 +24,7 @@
  * exported sites.
  */
 import * as Y from "yjs";
-import { META_KEY, yDocToPage, yValueToJson, type PageLike } from "./page-ydoc.js";
+import { META_KEY, setStructuredMapValue, yDocToPage, yValueToJson, type PageLike } from "./page-ydoc.js";
 import { escapeHtml } from "./html-escape.js";
 import { normalizeWebsiteUrl } from "./website-url.js";
 import { isRecord } from "./record.js";
@@ -350,8 +350,8 @@ function locateKey(doc: Y.Doc, target: string): { map: Y.Map<unknown>; key: stri
 function locate(doc: Y.Doc, target: string): Place | null {
   const slideId = SLIDE_TARGET.exec(target)?.[1];
   if (slideId !== undefined) {
-    // The carousel's images are one value in the document, so a change writes the whole list,
-    // read again at that moment.
+    // Written through the editor's own list writer, which changes only this image's text in the
+    // shared list: a co-editor adding or moving images at the same moment keeps their work.
     const meta = doc.getMap<unknown>(META_KEY);
     const list = (): unknown[] => {
       const slides = yValueToJson(meta.get("hero_slides"));
@@ -362,7 +362,7 @@ function locate(doc: Y.Doc, target: string): Place | null {
     return {
       read: () => str(list().find(isIt)?.alt),
       write: (value) => {
-        meta.set("hero_slides", list().map((slide) => {
+        setStructuredMapValue(meta, "hero_slides", list().map((slide) => {
           if (!isIt(slide)) return slide;
           if (value !== "") return { ...slide, alt: value };
           return Object.fromEntries(Object.entries(slide).filter(([field]) => field !== "alt"));

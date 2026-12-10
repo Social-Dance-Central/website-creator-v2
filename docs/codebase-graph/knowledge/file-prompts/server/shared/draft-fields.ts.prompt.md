@@ -6,7 +6,7 @@
   "path": "server/shared/draft-fields.ts",
   "purpose": "The allow-list of fields Claude may change in a page's draft through the connector (edit_draft) and the one writer of those changes into the page's Y.Doc. Shared by the collab server (/api/draft-edits applies Claude's edits) and the editor (Undo writes an old value back). It also says which fields visitors see, so SEO work can be kept to the unseen ones: titles in Google, descriptions, search setup, and image and video descriptions. Admin-only fields, links, images, code sections are never listed.",
   "confidence": "verified",
-  "reviewed_hash": "89f29edb4fb0",
+  "reviewed_hash": "9fdff3713d65",
   "symbols": {
     "applyDraftEdits": {
       "purpose": "Write edits in one transaction with the caller's origin and report before/after per edit; propose mode checks values, restore mode (editor Undo) writes the old value verbatim and deletes the key when it was empty. Unlisted targets are refused; no transaction when nothing changes.",
@@ -37,7 +37,7 @@
       "confidence": "verified"
     },
     "locate": {
-      "purpose": "The place a listed target reads and writes: a key of a Y.Map, or the alt of one carousel image (hero_slides is one plain value, so the whole list is written back).",
+      "purpose": "The place a listed target reads and writes: a key of a Y.Map, or the alt of one carousel image, written in place through setStructuredMapValue so a co-editor's change to the list survives.",
       "confidence": "verified"
     },
     "locateKey": {
@@ -63,7 +63,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/draft-fields.ts" language="ts" blast_radius="high" current_hash="89f29edb4fb0" review_status="verified">
+<file_context path="server/shared/draft-fields.ts" language="ts" blast_radius="high" current_hash="9fdff3713d65" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -83,7 +83,7 @@
 - [fn] checkDraftValue (exported) — Turn proposed text into the stored value: tags dropped, whitespace tidied, several paragraphs of a rich field become escaped <p>s, email/phone shape checks, url made absolute via normalizeWebsiteUrl; over-long values are refused with the limit, never truncated. [verified]
 - [fn] sectionMap — Find a section's Y.Map by id in the sections Y.Array. [verified]
 - [fn] locateKey — Resolve a target to the Y.Map and key it writes (page meta, section map, section content, or an array item by id). [verified]
-- [fn] locate — The place a listed target reads and writes: a key of a Y.Map, or the alt of one carousel image (hero_slides is one plain value, so the whole list is written back). [verified]
+- [fn] locate — The place a listed target reads and writes: a key of a Y.Map, or the alt of one carousel image, written in place through setStructuredMapValue so a co-editor's change to the list survives. [verified]
 - [fn] applyDraftEdits (exported) — Write edits in one transaction with the caller's origin and report before/after per edit; propose mode checks values, restore mode (editor Undo) writes the old value verbatim and deletes the key when it was empty. Unlisted targets are refused; no transaction when nothing changes. [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -91,6 +91,7 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/html-escape.ts::escapeHtml (calls, medium)
+- -> server/shared/page-ydoc.ts::setStructuredMapValue (calls, medium)
 - -> server/shared/page-ydoc.ts::yDocToPage (calls, medium)
 - -> server/shared/page-ydoc.ts::yValueToJson (calls, medium)
 - -> server/shared/record.ts::isRecord (calls, medium)
