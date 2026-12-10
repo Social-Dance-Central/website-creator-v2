@@ -60,8 +60,9 @@ the headline of a website, which is why the rule is in the tools and not only in
 
 - `changesWhatVisitorsSee(target)` (`server/shared/draft-fields.ts`) splits every field in two. A
   target it does not know counts as visible. The test pins the full list of unseen ones.
-- Inside a run (`check_id`) `edit_draft` refuses every visible text, whatever Claude sends. The unseen
-  edits of the same call still go through.
+- Inside a run `edit_draft` refuses every visible text, whatever Claude sends: when the call names the run
+  (`check_id`), and also while the person's own run is going and the call leaves it out. The unseen edits
+  of the same call still go through.
 - Outside a run a visible text needs `visible_text: true`, for a person who asks for that very text to
   change. `get_draft` lists the visible texts as editable only with the same flag.
 - Where a visible text would help (a headline without the place), Claude may give the owner one idea

@@ -341,7 +341,7 @@ export function PublicLanding({
 
   const appModeMain = appOverlay ? (
     <div data-app-home="overlay" className="relative flex min-h-[100svh] flex-col overflow-hidden">
-      <div className="absolute inset-0" aria-hidden="true">
+      <div className="absolute inset-0">
         <HeroBackground
           page={page}
           effectiveHeroImage={colors.heroImage}
@@ -353,6 +353,7 @@ export function PublicLanding({
         />
         {/* Fade into the page background so the menu + footer stay readable. */}
         <div
+          aria-hidden="true"
           className="absolute inset-0"
           style={{ background: `linear-gradient(to bottom, transparent 35%, ${toCSS(colors.background)} 100%)` }}
         />

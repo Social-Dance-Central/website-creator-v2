@@ -726,6 +726,22 @@ describe("editing the draft", () => {
       expect((await call("edit_draft", { page_id: PAGE_ID, summary: "x", edits, check_id: CHECK_ID })).isError).toBe(false);
     });
 
+    it("keeps visible text closed while the person's own run is going, even when the call leaves the run out", async () => {
+      const going = (requestedBy: string) => ({ page_visibility_checks: [{ data: { ...ownCheck(), requested_by: requestedBy, requested_at: new Date().toISOString(), picked_up_at: new Date().toISOString() }, error: null }] });
+      const edits = [{ target: "page.title", value: "Otro titular" }];
+      queue(going(USER_ID));
+      const during = await call("edit_draft", { page_id: PAGE_ID, summary: "x", visible_text: true, edits });
+      expect(during.isError).toBe(true);
+      expect(during.text).toContain("No change was made.");
+      expect(received).toEqual([]);
+
+      // A colleague's run does not close this person's own request.
+      queue({ ...site_rows(), ...going("user-2") });
+      answer = { status: 200, body: { ok: true, saved: true, results: [{ target: "page.title", ok: true, before: "Old", after: "Otro titular", changed: true }] } };
+      rpcAnswer({ data: 1, error: null });
+      expect((await call("edit_draft", { page_id: PAGE_ID, summary: "x", visible_text: true, edits })).isError).toBe(false);
+    });
+
     it("leaves a run that is still going alone, unless the person wants to start over", async () => {
       const going = (overrides: Record<string, unknown> = {}) => ({
         ...site_rows(),

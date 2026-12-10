@@ -6,7 +6,7 @@
   "path": "server/web/mcp/tools.ts",
   "purpose": "Register the connector's six tools (list_pages, improve_website, measure_website, submit_visibility_report, get_draft, edit_draft), each acting through a user-scoped Supabase client (and, for the draft, the person's own token) so row-level security and the collab gate are the authorization. Instructions are written here, only the person who started a run can answer it, and nothing publishes.",
   "confidence": "verified",
-  "reviewed_hash": "074643202a3a",
+  "reviewed_hash": "a735c701541b",
   "symbols": {
     "asAddress": {
       "purpose": "Turn what a person typed into a full URL (prepend https:// when there is no scheme).",
@@ -17,7 +17,7 @@
       "confidence": "verified"
     },
     "editDraft": {
-      "purpose": "edit_draft: refuse an improve run that a newer one has replaced (check_id), refuse branded search phrases, send the edits, log the applied ones, and answer with what changed (before → after), what was already so, what was refused and why, and that nothing is published. When the edits touch the SEO score it adds the score before and now. Texts visitors read are refused unless visible_text is true, and always inside an improve run; the unseen edits of the same call still go through.",
+      "purpose": "edit_draft: refuse an improve run that a newer one has replaced (check_id), refuse branded search phrases, send the edits, log the applied ones, and answer with what changed (before → after), what was already so, what was refused and why, and that nothing is published. When the edits touch the SEO score it adds the score before and now. Texts visitors read are refused unless visible_text is true, and always while the person's own run is going; the unseen edits of the same call still go through.",
       "confidence": "verified"
     },
     "fail": {
@@ -67,7 +67,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/mcp/tools.ts" language="ts" blast_radius="medium" current_hash="074643202a3a" review_status="verified">
+<file_context path="server/web/mcp/tools.ts" language="ts" blast_radius="medium" current_hash="a735c701541b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -90,7 +90,7 @@
 - [fn] draftFields — get_draft: resolve the website and return the draft brief from the live fields with the SEO score; the score is left out when the saved website cannot be read. Lists the visible texts as editable only with visible_text. [verified]
 - [fn] runInProgress — The website's check while it waits for an answer and was picked up under RUN_MAX_MS ago; null otherwise. [verified]
 - [fn] startRun — improve_website / measure_website: resolve the website, read its facts and live draft fields, refuse while a run is going (unless the person's own and restart), open a check with a server-made id, stamp it as started, and return the brief with the fields (and the score when improving). Fails before anything is paid. [verified]
-- [fn] editDraft — edit_draft: refuse an improve run that a newer one has replaced (check_id), refuse branded search phrases, send the edits, log the applied ones, and answer with what changed (before → after), what was already so, what was refused and why, and that nothing is published. When the edits touch the SEO score it adds the score before and now. Texts visitors read are refused unless visible_text is true, and always inside an improve run; the unseen edits of the same call still go through. [verified]
+- [fn] editDraft — edit_draft: refuse an improve run that a newer one has replaced (check_id), refuse branded search phrases, send the edits, log the applied ones, and answer with what changed (before → after), what was already so, what was refused and why, and that nothing is published. When the edits touch the SEO score it adds the score before and now. Texts visitors read are refused unless visible_text is true, and always while the person's own run is going; the unseen edits of the same call still go through. [verified]
 - [fn] registerConnectorTools (exported) — Register the six tools for one person: client, user id, and DraftAccess (token + collab client). [verified]
 <!-- AUTO:END owns -->
 </owns>

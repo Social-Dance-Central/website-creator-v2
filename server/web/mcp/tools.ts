@@ -307,6 +307,7 @@ interface DraftEditArg { target: string; value: string; reason?: string | undefi
 /** Apply Claude's edits to the draft, log what changed, and say what happened to each one. */
 async function editDraft(
   client: SupabaseClient,
+  userId: string,
   draft: DraftAccess,
   pageId: string,
   asked: DraftEditArg[],
@@ -315,8 +316,13 @@ async function editDraft(
   checkId?: string,
 ): Promise<ToolResult> {
   // SEO work never changes what visitors see: only a person who asked for exactly that opens those
-  // texts, and an improve_website run never does.
-  const mayTouchVisible = visibleText && checkId === undefined;
+  // texts, and an improve_website run never does, also when its call leaves out the run's id.
+  let mayTouchVisible = visibleText && checkId === undefined;
+  if (mayTouchVisible && asked.some((edit) => changesWhatVisitorsSee(edit.target))) {
+    const running = await runInProgress(client, pageId);
+    if (running === "unavailable") return fail(UNAVAILABLE);
+    if (running?.requested_by === userId) mayTouchVisible = false;
+  }
   const edits = asked.filter((edit) => mayTouchVisible || !changesWhatVisitorsSee(edit.target));
   const barred = asked.filter((edit) => !edits.includes(edit)).map((edit) => `- \`${edit.target}\`: ${problemText("visible-text")}`);
   if (edits.length === 0) return fail(["No change was made.", ...barred].join("\n"));
@@ -608,6 +614,6 @@ export function registerConnectorTools(server: McpServer, client: SupabaseClient
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
     logged("edit_draft", async ({ page_id: pageId, edits, summary, visible_text: visibleText, check_id: checkId }: { page_id: string; edits: DraftEditArg[]; summary: string; visible_text?: boolean | undefined; check_id?: string | undefined }): Promise<ToolResult> =>
-      editDraft(client, draft, pageId, edits, summary, visibleText === true, checkId)),
+      editDraft(client, userId, draft, pageId, edits, summary, visibleText === true, checkId)),
   );
 }

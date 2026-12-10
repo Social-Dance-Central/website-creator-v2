@@ -6,7 +6,7 @@
   "path": "server/worker/templates/scaffold.ts",
   "purpose": "Generate static-site files with editable blog landing precedence, shared article data and unique sitemap routes.",
   "confidence": "verified",
-  "reviewed_hash": "47fa7ee09e01",
+  "reviewed_hash": "7570f4439da9",
   "symbols": {
     "AppBackendServerConfig": {
       "purpose": "Public app-backend settings baked into server.js (URL, anon key, VAPID public key, notifications flag, expected schema version + tables).",
@@ -41,7 +41,7 @@
       "confidence": "verified"
     },
     "describedVideos": {
-      "purpose": "The videos the site describes (header unless it is switched off, and video sections), one llms.txt link line each; https addresses only, and not from switched-off sections or pages kept out of search.",
+      "purpose": "The videos the site describes (the header's when it shows one, and video sections), one llms.txt link line each; https addresses only, and not from switched-off sections, pages kept out of search, or the home page of an app.",
       "confidence": "verified"
     },
     "ENTRY_SERVER_TSX": {
@@ -191,7 +191,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="47fa7ee09e01" review_status="verified">
+<file_context path="server/worker/templates/scaffold.ts" language="ts" blast_radius="medium" current_hash="7570f4439da9" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -234,7 +234,7 @@
 - [fn] generateRobotsTxt (exported) — Generates robots.txt; includes the Sitemap URL when a base resolves via normalizeSiteBaseUrl(siteConfig.canonicalUrl ?? pageData.canonical_url). When pageData.robots_index === false, short-circuits (checked before domain resolution) to `User-agent: *\nDisallow: /\n` with no Sitemap line, so crawlers are not pointed at an intentionally empty sitemap. [verified]
 - [fn] llmsClean — Collapse whitespace in an llms.txt value so it cannot break Markdown lines. [verified]
 - [fn] escapeMarkdownLabel — Escape []()\ in an llms.txt link label so it cannot splice in another link. [verified]
-- [fn] describedVideos — The videos the site describes (header unless it is switched off, and video sections), one llms.txt link line each; https addresses only, and not from switched-off sections or pages kept out of search. [verified]
+- [fn] describedVideos — The videos the site describes (the header's when it shows one, and video sections), one llms.txt link line each; https addresses only, and not from switched-off sections, pages kept out of search, or the home page of an app. [verified]
 - [fn] blogPostLlmsLine — The llms.txt Markdown link line for one blog post. [verified]
 - [fn] generateLlmsTxt (exported) — Builds llms.txt (llmstxt.org) — Markdown with an H1 title, blockquote summary, and link lists for home + indexable child pages + published blog posts; URLs/filtering mirror generateSitemapXml. Satisfies Lighthouse's agentic-browsing llms.txt audit. When pageData.robots_index === false, returns only the H1 (+ description, if any) — no Pages/Blog link lists — so the doc stays a valid non-empty Markdown file without handing LLM crawlers URLs the owner opted out of indexing. [verified]
 - [fn] scheduledBlogServerEntries (exported) — Build server.js SCHEDULED_BLOG entries for scheduled posts with the exact sitemap/llms entries a published post gets. [verified]

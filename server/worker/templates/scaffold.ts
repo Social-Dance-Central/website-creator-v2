@@ -1024,14 +1024,17 @@ function describedVideos(pageData: Record<string, unknown>): string[] {
   const sections = Array.isArray(pageData.sections) ? (pageData.sections as Array<Record<string, unknown>>) : [];
   const childPages = Array.isArray(pageData.child_pages) ? (pageData.child_pages as Array<{ noindex?: boolean; section?: { id?: unknown } }>) : [];
   const noindexPages = new Set(childPages.flatMap((child) => (child.noindex ? [child.section?.id] : [])));
+  const pageIds = new Set(childPages.map((child) => child.section?.id));
+  const heroShowsVideo = pageData.show_hero_section !== false && pageData.hero_layout !== "minimal" && pageData.hero_background_type === "video";
   return [
-    ...(pageData.show_hero_section !== false && pageData.hero_background_type === "video" ? line(pageData.hero_video, pageData.hero_video_description) : []),
+    ...(heroShowsVideo ? line(pageData.hero_video, pageData.hero_video_description) : []),
     ...sections.flatMap((section) => {
       const content = section.content as Record<string, unknown> | undefined;
       // "hidden" only means not in the menu: such a section still shows, on the home page, on the
       // page it is placed on, or on its own. A page kept out of search is not announced here either.
       const owner = section.navigation_mode === "hidden" && section.hidden_location === "parent" ? section.hidden_parent_id : section.id;
-      const listed = section.show !== false && !noindexPages.has(owner);
+      // In app mode the home page is the app's own, without the website's sections.
+      const listed = section.show !== false && !noindexPages.has(owner) && (pageData.app_mode !== true || pageIds.has(owner));
       return section.type === "video" && listed ? line(content?.videoUrl, content?.videoDescription) : [];
     }),
   ];

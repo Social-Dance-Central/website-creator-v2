@@ -157,12 +157,14 @@ describe("PublicLanding — app mode look options", () => {
         page={makePage({
           app_home_layout: "overlay",
           hero_image: "https://cdn.example/bg.jpg",
+          hero_image_alt: "Couples dancing on a stage",
           social_links: [{ platform: "whatsapp", url: "https://chat.whatsapp.com/x" }],
         } as Partial<Page>)}
       />,
     );
     const overlay = document.querySelector("[data-app-home='overlay']");
     expect(overlay).not.toBeNull();
+    expect(screen.getByRole("img", { name: "Couples dancing on a stage" })).toBeInTheDocument();
     expect(overlay?.querySelector("[data-app-menu]")).not.toBeNull();
     expect(overlay?.querySelector("[data-app-footer]")).not.toBeNull();
     // Badge is just the SDC logo (no "Powered by" text — it doesn't fit the compact bar).

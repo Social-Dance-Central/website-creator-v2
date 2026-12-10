@@ -1787,6 +1787,14 @@ describe("generateLlmsTxt", () => {
     expect(generateLlmsTxt({ title: "T" }, [])).not.toContain("## Videos");
     const hero = { title: "T", hero_background_type: "video", hero_video: "https://cdn.example/hero.mp4", hero_video_description: "Couples" };
     expect(generateLlmsTxt({ ...hero, show_hero_section: false }, [])).not.toContain("## Videos");
+    expect(generateLlmsTxt({ ...hero, hero_layout: "minimal" }, [])).not.toContain("## Videos");
+    const app = generateLlmsTxt({
+      title: "T", app_mode: true,
+      sections: [video("a", { videoUrl: "https://youtu.be/abc", videoDescription: "On the home page" }), video("f", { videoUrl: "https://youtu.be/f", videoDescription: "On its page" }, { navigation_mode: "page", page_slug: "f" })],
+      child_pages: [{ slug: "f", noindex: false, section: { id: "f" } }],
+    }, []);
+    expect(app).toContain("## Videos\n- [On its page](https://youtu.be/f)\n");
+    expect(app).not.toContain("On the home page");
   });
 
   it("includes a blockquote summary from seo_description/tagline", () => {
