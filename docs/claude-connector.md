@@ -67,6 +67,8 @@ the headline of a website, which is why the rule is in the tools and not only in
 - Where a visible text would help (a headline without the place), Claude may give the owner one idea
   in its report. It never writes it.
 
+An alt text is never repeated as a `title` attribute on the page: browsers show that as a tooltip.
+
 Claude cannot see the pictures or the videos. It describes one only from what the website says about it
 (the section, the caption, the event), and leaves the description empty when that is not enough.
 

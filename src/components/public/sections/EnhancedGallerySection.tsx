@@ -201,7 +201,6 @@ export default function EnhancedGallerySection({
           widths={[300, 600, 900]}
           sizes="(min-width:1024px) 33vw, 50vw"
           alt={image.altText ?? tf("chromeGalleryImage", lang, { n: index + 1 })}
-          title={image.altText}
           loading="lazy"
           decoding="async"
           width={image.width}
@@ -279,7 +278,6 @@ export default function EnhancedGallerySection({
           widths={[300, 600, 900]}
           sizes="(min-width:1024px) 33vw, 50vw"
           alt={image.altText ?? tf("chromeGalleryImage", lang, { n: index + 1 })}
-          title={image.altText}
           loading="lazy"
           decoding="async"
           width={image.width}
@@ -333,7 +331,6 @@ export default function EnhancedGallerySection({
                 widths={[360, 720]}
                 sizes="360px"
                 alt={image.altText ?? tf("chromeGalleryImage", lang, { n: index + 1 })}
-                title={image.altText}
                 loading="lazy"
                 decoding="async"
                 width={360}

@@ -1022,12 +1022,16 @@ function describedVideos(pageData: Record<string, unknown>): string[] {
     return label && /^https:\/\/[^\s()<>[\]]+$/.test(href) ? [`- [${label}](${href})`] : [];
   };
   const sections = Array.isArray(pageData.sections) ? (pageData.sections as Array<Record<string, unknown>>) : [];
+  const childPages = Array.isArray(pageData.child_pages) ? (pageData.child_pages as Array<{ noindex?: boolean; section?: { id?: unknown } }>) : [];
+  const noindexPages = new Set(childPages.flatMap((child) => (child.noindex ? [child.section?.id] : [])));
   return [
-    ...(pageData.hero_background_type === "video" ? line(pageData.hero_video, pageData.hero_video_description) : []),
+    ...(pageData.show_hero_section !== false && pageData.hero_background_type === "video" ? line(pageData.hero_video, pageData.hero_video_description) : []),
     ...sections.flatMap((section) => {
       const content = section.content as Record<string, unknown> | undefined;
-      // A section on a page that is not linked, or kept out of search, is not announced here either.
-      const listed = section.show !== false && section.navigation_mode !== "hidden" && content?.noindex !== true;
+      // "hidden" only means not in the menu: such a section still shows, on the home page, on the
+      // page it is placed on, or on its own. A page kept out of search is not announced here either.
+      const owner = section.navigation_mode === "hidden" && section.hidden_location === "parent" ? section.hidden_parent_id : section.id;
+      const listed = section.show !== false && !noindexPages.has(owner);
       return section.type === "video" && listed ? line(content?.videoUrl, content?.videoDescription) : [];
     }),
   ];

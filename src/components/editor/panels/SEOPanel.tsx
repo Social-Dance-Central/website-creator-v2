@@ -164,19 +164,22 @@ export function SEOPanel({ page, updatePage, restoreDraftFields, onPublish, isPu
             : undefined
         }
       >
-        <FieldRow
-          label={t("Title in Google")}
-          htmlFor="home-seo-title"
-          help={t("{{count}}/60 characters. The home page's title in Google and in the browser tab; it is not shown on the page. Empty: the headline is used.", { count: (page.home_seo_title ?? "").length })}
-        >
-          <Input
-            id="home-seo-title"
-            value={page.home_seo_title ?? ""}
-            onChange={(e) => { updatePage({ home_seo_title: e.target.value }); }}
-            placeholder={toPlainText(page.title)}
-            maxLength={70}
-          />
-        </FieldRow>
+        {/* The website publishes one title, in its main language. */}
+        {isDefaultLanguage && (
+          <FieldRow
+            label={t("Title in Google")}
+            htmlFor="home-seo-title"
+            help={t("{{count}}/60 characters. The home page's title in Google and in the browser tab; it is not shown on the page. Empty: the headline is used.", { count: (page.home_seo_title ?? "").length })}
+          >
+            <Input
+              id="home-seo-title"
+              value={page.home_seo_title ?? ""}
+              onChange={(e) => { updatePage({ home_seo_title: e.target.value }); }}
+              placeholder={toPlainText(page.title)}
+              maxLength={70}
+            />
+          </FieldRow>
+        )}
 
         <FieldRow
           label={t("Site name")}

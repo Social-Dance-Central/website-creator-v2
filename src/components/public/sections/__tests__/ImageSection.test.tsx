@@ -12,6 +12,12 @@ describe("ImageSection: empty / no image", () => {
 });
 
 describe("ImageSection: basic rendering", () => {
+  it("keeps the alt text out of sight: no hover tooltip", () => {
+    const { container } = render(<ImageSection image={IMG} altText="A salsa class" />);
+    expect(container.querySelector("img")?.getAttribute("alt")).toBe("A salsa class");
+    expect(container.querySelector("[title]")).toBeNull();
+  });
+
   it("renders the image inside a <figure> with no link by default", () => {
     const { container } = render(<ImageSection image={IMG} />);
     expect(container.querySelector("figure img")?.getAttribute("src")).toBe(IMG);

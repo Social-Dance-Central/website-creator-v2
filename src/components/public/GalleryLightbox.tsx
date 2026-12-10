@@ -135,7 +135,6 @@ export function GalleryLightbox({ images, index, onIndexChange }: GalleryLightbo
         <img
           src={currentImage.url}
           alt={currentImage.altText ?? tf("chromeGalleryImage", lang, { n: index + 1 })}
-          title={currentImage.altText}
           className={`max-w-full ${currentImage.description ? "max-h-[50dvh]" : "max-h-[80dvh]"} object-contain rounded-lg`}
           onClick={(e) => { e.stopPropagation(); }}
         />

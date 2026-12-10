@@ -8,7 +8,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { SEOPanel } from "../SEOPanel";
-import { EditorLanguageProvider } from "@/contexts/EditorLanguageContext";
+import { EditorLanguageProvider, useEditorLanguage } from "@/contexts/EditorLanguageContext";
 import type { Page } from "@/types";
 
 // ── Mocks ──────────────────────────────────────────────────────────────────
@@ -42,6 +42,11 @@ function renderPanel(page: Page = makePage(), updatePage = vi.fn()) {
     </EditorLanguageProvider>,
   );
   return { updatePage };
+}
+
+function ToSpanish() {
+  const { setLanguage } = useEditorLanguage();
+  return <button type="button" onClick={() => { setLanguage("es"); }}>to Spanish</button>;
 }
 
 // ── Tests ──────────────────────────────────────────────────────────────────
@@ -147,6 +152,19 @@ describe("SEOPanel", () => {
       expect(field).toHaveAttribute("placeholder", "Salsa en Valencia");
       fireEvent.change(field, { target: { value: "Clases de salsa" } });
       expect(updatePage).toHaveBeenCalledWith({ home_seo_title: "Clases de salsa" });
+    });
+
+    it("offers the title in Google only in the main language, the one it is published in", async () => {
+      render(
+        <EditorLanguageProvider>
+          <ToSpanish />
+          <SEOPanel page={makePage({ title: "Salsa in Valencia", default_language: "en", enabled_languages: ["en", "es"] })} updatePage={vi.fn()} restoreDraftFields={vi.fn(() => [])} onPublish={vi.fn()} isPublishing={false} />
+        </EditorLanguageProvider>,
+      );
+      await openSEOSection();
+      expect(screen.getByLabelText("Title in Google")).toBeInTheDocument();
+      fireEvent.click(screen.getByText("to Spanish"));
+      expect(screen.queryByLabelText("Title in Google")).toBeNull();
     });
   });
 

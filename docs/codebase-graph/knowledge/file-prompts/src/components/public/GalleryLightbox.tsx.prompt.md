@@ -6,7 +6,7 @@
   "path": "src/components/public/GalleryLightbox.tsx",
   "purpose": "Show one gallery image full screen in a modal dialog with previous / next, a counter, caption and description; shared by Gallery and Image carousel.",
   "confidence": "verified",
-  "reviewed_hash": "0b2ad21af835",
+  "reviewed_hash": "7a0d4e3c98a0",
   "symbols": {
     "GalleryLightbox": {
       "purpose": "Controlled viewer: `index` (null = closed) into `images`; `onIndexChange` is the owner's state setter (null closes, an updater steps); keys, swipe and neighbour preloading inside.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/GalleryLightbox.tsx" language="tsx" blast_radius="medium" current_hash="0b2ad21af835" review_status="verified">
+<file_context path="src/components/public/GalleryLightbox.tsx" language="tsx" blast_radius="medium" current_hash="7a0d4e3c98a0" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

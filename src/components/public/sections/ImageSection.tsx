@@ -52,7 +52,6 @@ export default function ImageSection({ image, caption, captionFaded = true, altT
         widths={[400, 800, 1200, 1600]}
         sizes="(min-width: 768px) 768px, 100vw"
         alt={altText ? decodeEntities(altText) : "Decorative image"}
-        title={altText ? decodeEntities(altText) : undefined}
         loading="lazy"
         decoding="async"
         className="w-full h-auto object-cover transition-transform duration-300 group-hover:scale-[1.02]"
