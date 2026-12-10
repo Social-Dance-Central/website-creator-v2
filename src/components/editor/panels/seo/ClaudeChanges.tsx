@@ -18,18 +18,15 @@ import { cn } from "@/lib/utils";
 import { draftEditState, type DraftEdit } from "@/lib/editor/seo/draft-edits";
 import { toPlainText } from "@/lib/public/rich-text";
 import type { DraftField } from "@shared/draft-fields";
-import type { Section } from "@/types";
 
 type T = TFunction<"editor">;
-
-/** The store's section writer, as the panel uses it. */
-export type UpdateSection = (sectionId: string, updates: Partial<Omit<Section, "type" | "id">>) => void;
 
 export type RestoreDraftFields = (edits: { target: string; value: string }[]) => boolean[];
 
 /** A page field's name, as the panel names it elsewhere. */
 function pageFieldName(t: T, key: string): string | null {
   switch (key) {
+    case "home_seo_title": return t("Title in Google");
     case "title": return t("Home page headline");
     case "tagline": return t("Home page tagline");
     case "seo_description": return t("Meta description");
@@ -48,6 +45,7 @@ function pageFieldName(t: T, key: string): string | null {
     case "business_country": return t("Country");
     case "business_website": return t("Website");
     case "location_text": return t("Location");
+    case "hero_video_description": return t("Header video description");
     case "hero_image_alt": return t("Header image alt text");
     case "logo_alt": return t("Logo alt text");
     case "og_image_alt": return t("Share image alt text");
@@ -57,6 +55,7 @@ function pageFieldName(t: T, key: string): string | null {
 
 /** What a target is, in the owner's words: "Meta description", "Schedule: subtitle". */
 export function draftTargetLabel(t: T, target: string, field: DraftField | undefined): string {
+  if (target.startsWith("page.hero_slides.")) return t("Header image alt text");
   if (target.startsWith("page.")) return pageFieldName(t, target.slice("page.".length)) ?? target;
   const section = field?.section ? toPlainText(field.section.label) || field.section.type : t("A section");
   const path = target.replace(/^section:[\w-]+\./, "");
@@ -66,9 +65,13 @@ export function draftTargetLabel(t: T, target: string, field: DraftField | undef
       ? t("subtitle")
       : path === "seo_description"
         ? t("meta description")
-        : /alt(Text)?$|_alt$/.test(path)
-          ? t("image alt text")
-          : t("text");
+        : path === "seo_title"
+          ? t("title in Google")
+          : path === "content.videoDescription"
+            ? t("video description")
+            : /alt(Text)?$|_alt$/.test(path)
+              ? t("image alt text")
+              : t("text");
   return t("{{section}}: {{part}}", { section, part });
 }
 

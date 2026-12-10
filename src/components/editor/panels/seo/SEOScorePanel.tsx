@@ -31,13 +31,13 @@ function wording(t: TFunction<"editor">, check: SeoCheck, hasKeyword: boolean): 
     case "title-length":
       return { label: t("Title is 50–60 characters"), hint: (check.length ?? 0) < TITLE_MIN ? t("Title is too short") : t("Title is too long") };
     case "title-keyword":
-      return { label: t("Focus keyword in title"), hint: keywordHint(t("Add its words to the home page headline, which is the title in Google")) };
+      return { label: t("Focus keyword in title"), hint: keywordHint(t("Add its words to the title in Google, under Search engine optimization")) };
     case "description-length":
       return { label: t("Description is 120–160 characters"), hint: (check.length ?? 0) < DESCRIPTION_MIN ? t("Description is too short") : t("Description is too long") };
     case "description-keyword":
       return { label: t("Focus keyword in description"), hint: keywordHint(t("Add keyword to meta description")) };
-    case "tagline-keyword":
-      return { label: t("Focus keyword in the line under the headline"), hint: keywordHint(t("Add its words where the sentence still reads naturally")) };
+    case "visible-keyword":
+      return { label: t("Focus keyword in the headline or the line under it"), hint: keywordHint(t("Visitors see this text, so Claude leaves it alone. Change it yourself only if it still reads naturally")) };
     case "hero-alt":
       return { label: t("Hero image has alt text"), hint: t("Add alt text for accessibility and SEO") };
     case "logo-alt":
@@ -58,7 +58,7 @@ function wording(t: TFunction<"editor">, check: SeoCheck, hasKeyword: boolean): 
 export function SEOScorePanel({ page }: { page: Page }) {
   const { t } = useTranslation("editor");
   const { isDefaultLanguage, getTranslatedValue } = useEditorLanguage();
-  const score = useMemo(() => scorePage(page, (field) => getTranslatedValue(page, field)), [page, getTranslatedValue]);
+  const score = useMemo(() => scorePage(page, (field) => getTranslatedValue(page, field), isDefaultLanguage), [page, getTranslatedValue, isDefaultLanguage]);
   const keyword = (page.focus_keyword ?? "").trim();
   const passed = (id: SeoCheck["id"]) => score.checks.some((check) => check.id === id && check.status === "pass");
   const items = score.checks.map((check): ChecklistItem => ({ status: check.status, ...wording(t, check, keyword !== "") }));
@@ -76,7 +76,7 @@ export function SEOScorePanel({ page }: { page: Page }) {
         <div className="space-y-3">
           <AskClaude
             sentence={t("Improve the SEO score and the Google preview of {{site}}", { site })}
-            note={t("Free. Claude rewrites these texts in your draft, and nothing goes online until you publish.")}
+            note={t("Free. Claude writes only what Google, AI assistants and screen readers read: the page looks and reads the same. Nothing goes online until you publish.")}
             next={t("The sentence is already typed in. The preview and the score change here as Claude writes; look over the changes, undo any and publish under Search & AI visibility.")}
             quiet
           />
@@ -98,7 +98,7 @@ export function SEOScorePanel({ page }: { page: Page }) {
         places={[
           { label: t("Keyword in Title"), found: passed("title-keyword") },
           { label: t("Keyword in Description"), found: passed("description-keyword") },
-          { label: t("Keyword in Tagline"), found: passed("tagline-keyword") },
+          { label: t("Keyword on the page"), found: passed("visible-keyword") },
         ]}
       />
       <Separator />

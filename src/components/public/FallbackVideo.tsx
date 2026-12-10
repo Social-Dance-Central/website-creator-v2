@@ -22,6 +22,8 @@ interface FallbackVideoProps {
    * lets a card size itself to the clip so it never collapses to a thin strip.
    */
   onAspectRatio?: (ratio: number) => void;
+  /** What the video shows, for screen readers and assistants; a background video without one stays unnamed. */
+  label?: string | undefined;
 }
 
 /**
@@ -36,7 +38,7 @@ interface FallbackVideoProps {
  * Failure is latched per URL: the component renders `null` for a failed URL but
  * retries automatically when `src` changes.
  */
-export function FallbackVideo({ src, poster, className, onFail, onAspectRatio }: FallbackVideoProps) {
+export function FallbackVideo({ src, poster, className, onFail, onAspectRatio, label }: FallbackVideoProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
 
@@ -91,6 +93,7 @@ export function FallbackVideo({ src, poster, className, onFail, onAspectRatio }:
       ref={videoRef}
       src={src}
       {...(poster ? { poster } : {})}
+      {...(label?.trim() ? { "aria-label": label.trim() } : {})}
       autoPlay
       loop
       muted

@@ -6,7 +6,7 @@
   "path": "server/web/mcp/score.ts",
   "purpose": "The editor's SEO score as Claude reads it: graded from the live draft's texts plus the saved website's pictures, icon and address; what is still open with the points each adds, what only the owner can add, and the score before and after an edit.",
   "confidence": "verified",
-  "reviewed_hash": "4b01aeb25d7c",
+  "reviewed_hash": "abcc3be15438",
   "symbols": {
     "changesScore": {
       "purpose": "True when one of the edited targets is part of the score.",
@@ -17,7 +17,7 @@
       "confidence": "verified"
     },
     "forTheOwner": {
-      "purpose": "What only the owner can add for a check, with where it is in the editor; null otherwise.",
+      "purpose": "What only the owner can do for a check (pictures, address, indexing, and the keyword in a text visitors read), with where it is in the editor; null otherwise.",
       "confidence": "verified"
     },
     "howToFix": {
@@ -51,7 +51,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/mcp/score.ts" language="ts" blast_radius="medium" current_hash="4b01aeb25d7c" review_status="verified">
+<file_context path="server/web/mcp/score.ts" language="ts" blast_radius="medium" current_hash="abcc3be15438" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -64,7 +64,7 @@
 - [fn] draftScore (exported) — Score a draft's field values (plain text) with scoreSeo and the site's facts. [verified]
 - [fn] range — A length range in words for the brief. [verified]
 - [fn] howToFix — How Claude closes one open check, or null when only the owner can. [verified]
-- [fn] forTheOwner — What only the owner can add for a check, with where it is in the editor; null otherwise. [verified]
+- [fn] forTheOwner — What only the owner can do for a check (pictures, address, indexing, and the keyword in a text visitors read), with where it is in the editor; null otherwise. [verified]
 - [fn] openLines — One line per open check with the points it adds; the owner's ones joined in a single line; an empty focus keyword first. [verified]
 - [fn] keywordOf — The focus keyword among the fields, as plain text. [verified]
 - [fn] scoreBrief (exported) — The score section of a brief: today's score, how the keyword is matched, and the open checks. [verified]

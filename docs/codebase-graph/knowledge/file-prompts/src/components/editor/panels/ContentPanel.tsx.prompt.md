@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/panels/ContentPanel.tsx",
-  "purpose": "Provide reusable hero-content, layout, and media field groups for the editor Content tab, with page updates and translation-aware text editing.",
+  "purpose": "Provide reusable hero-content, layout, and media field groups for the editor Content tab, with page updates and translation-aware text editing. The header image and video each have a description field that is not shown on the page.",
   "confidence": "verified",
-  "reviewed_hash": "aec07172d1bc",
+  "reviewed_hash": "d2469af22a18",
   "symbols": {
     "HeroLayoutFields": {
       "purpose": "Render hero layout, height, visibility, date, and per-text color controls.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/ContentPanel.tsx" language="tsx" blast_radius="medium" current_hash="aec07172d1bc" review_status="verified">
+<file_context path="src/components/editor/panels/ContentPanel.tsx" language="tsx" blast_radius="medium" current_hash="d2469af22a18" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

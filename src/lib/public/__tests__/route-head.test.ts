@@ -68,6 +68,12 @@ describe("buildRouteHead — home (/)", () => {
     expect(model.schemas.some((s) => s["@type"] === "WebSite")).toBe(true);
   });
 
+  it("has a title of its own when one is set, also for sharing, and the headline otherwise", () => {
+    const model = buildRouteHead("/", basePage({ home_seo_title: " Dance classes in Leeds | Home Title " }), []);
+    expect(model.title).toBe("Dance classes in Leeds | Home Title");
+    expect(buildRouteHead("/", basePage({ home_seo_title: "  " }), []).title).toBe("Home Title");
+  });
+
   it("falls back to 'Website' and leaves canonical undefined without a base", () => {
     const model = buildRouteHead("/", basePage({ title: "", canonical_url: "" }), []);
     expect(model.title).toBe("Website");

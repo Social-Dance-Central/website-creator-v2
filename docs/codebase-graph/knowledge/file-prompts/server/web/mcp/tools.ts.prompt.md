@@ -6,18 +6,18 @@
   "path": "server/web/mcp/tools.ts",
   "purpose": "Register the connector's six tools (list_pages, improve_website, measure_website, submit_visibility_report, get_draft, edit_draft), each acting through a user-scoped Supabase client (and, for the draft, the person's own token) so row-level security and the collab gate are the authorization. Instructions are written here, only the person who started a run can answer it, and nothing publishes.",
   "confidence": "verified",
-  "reviewed_hash": "f886db69a41c",
+  "reviewed_hash": "a735c701541b",
   "symbols": {
     "asAddress": {
       "purpose": "Turn what a person typed into a full URL (prepend https:// when there is no scheme).",
       "confidence": "verified"
     },
     "draftFields": {
-      "purpose": "get_draft: resolve the website and return the draft brief from the live fields with the SEO score; the score is left out when the saved website cannot be read.",
+      "purpose": "get_draft: resolve the website and return the draft brief from the live fields with the SEO score; the score is left out when the saved website cannot be read. Lists the visible texts as editable only with visible_text.",
       "confidence": "verified"
     },
     "editDraft": {
-      "purpose": "edit_draft: refuse an improve run that a newer one has replaced (check_id), refuse branded search phrases, send the edits, log the applied ones, and answer with what changed (before → after), what was already so, what was refused and why, and that nothing is published. When the edits touch the SEO score it adds the score before and now.",
+      "purpose": "edit_draft: refuse an improve run that a newer one has replaced (check_id), refuse branded search phrases, send the edits, log the applied ones, and answer with what changed (before → after), what was already so, what was refused and why, and that nothing is published. When the edits touch the SEO score it adds the score before and now. Texts visitors read are refused unless visible_text is true, and always while the person's own run is going; the unseen edits of the same call still go through.",
       "confidence": "verified"
     },
     "fail": {
@@ -67,7 +67,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/mcp/tools.ts" language="ts" blast_radius="medium" current_hash="f886db69a41c" review_status="verified">
+<file_context path="server/web/mcp/tools.ts" language="ts" blast_radius="medium" current_hash="a735c701541b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -87,16 +87,17 @@
 - [fn] failureCode — Map a failed tool message to a fixed code for the logs, so site addresses never reach the logs. [verified]
 - [fn] findPageBySite — Resolve an address to one of the person's websites by page_settings canonical_url (ilike on the host, then host+path, longest site above a sub-page); several under a bare host are listed back with ids. Saved addresses are read with normalizeSiteBaseUrl, so 'example.com' matches. [verified]
 - [fn] resolvePage — The website a person names by id, slug or address (findPage, then findPageBySite). [verified]
-- [fn] draftFields — get_draft: resolve the website and return the draft brief from the live fields with the SEO score; the score is left out when the saved website cannot be read. [verified]
+- [fn] draftFields — get_draft: resolve the website and return the draft brief from the live fields with the SEO score; the score is left out when the saved website cannot be read. Lists the visible texts as editable only with visible_text. [verified]
 - [fn] runInProgress — The website's check while it waits for an answer and was picked up under RUN_MAX_MS ago; null otherwise. [verified]
 - [fn] startRun — improve_website / measure_website: resolve the website, read its facts and live draft fields, refuse while a run is going (unless the person's own and restart), open a check with a server-made id, stamp it as started, and return the brief with the fields (and the score when improving). Fails before anything is paid. [verified]
-- [fn] editDraft — edit_draft: refuse an improve run that a newer one has replaced (check_id), refuse branded search phrases, send the edits, log the applied ones, and answer with what changed (before → after), what was already so, what was refused and why, and that nothing is published. When the edits touch the SEO score it adds the score before and now. [verified]
+- [fn] editDraft — edit_draft: refuse an improve run that a newer one has replaced (check_id), refuse branded search phrases, send the edits, log the applied ones, and answer with what changed (before → after), what was already so, what was refused and why, and that nothing is published. When the edits touch the SEO score it adds the score before and now. Texts visitors read are refused unless visible_text is true, and always while the person's own run is going; the unseen edits of the same call still go through. [verified]
 - [fn] registerConnectorTools (exported) — Register the six tools for one person: client, user id, and DraftAccess (token + collab client). [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/draft-fields.ts::changesWhatVisitorsSee (calls, medium)
 - -> server/shared/draft-fields.ts::checkDraftValue (calls, medium)
 - -> server/shared/logger.ts::getLogger (calls, medium)
 - -> server/shared/plain-text.ts::toPlainText (calls, medium)
@@ -112,6 +113,8 @@
 - -> server/web/mcp/draft.ts::problemText (calls, medium)
 - -> server/web/mcp/draft.ts::readDraftFields (calls, medium)
 - -> server/web/mcp/draft.ts::sendDraftEdits (calls, medium)
+- -> server/web/mcp/draft.ts::unseenFields (calls, medium)
+- -> server/web/mcp/draft.ts::visibleTexts (calls, medium)
 - -> server/web/mcp/improve.ts::buildImproveBrief (calls, medium)
 - -> server/web/mcp/improve.ts::buildMeasureBrief (calls, medium)
 - -> server/web/mcp/score.ts::changesScore (calls, medium)

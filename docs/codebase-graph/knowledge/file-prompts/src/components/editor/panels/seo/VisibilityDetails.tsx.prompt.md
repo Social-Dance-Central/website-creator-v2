@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/seo/VisibilityDetails.tsx",
   "purpose": "The closed Details section of the Search & AI visibility panel, to read and never to fill in: the visibility score with its parts, who shows up for the same searches, what the home page does not say, and the checks on every published page.",
   "confidence": "verified",
-  "reviewed_hash": "adc4831a5b5c",
+  "reviewed_hash": "76898841e074",
   "symbols": {
     "checkWording": {
       "purpose": "The panel's label and hint for one page check, with its number.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/seo/VisibilityDetails.tsx" language="tsx" blast_radius="medium" current_hash="adc4831a5b5c" review_status="verified">
+<file_context path="src/components/editor/panels/seo/VisibilityDetails.tsx" language="tsx" blast_radius="medium" current_hash="76898841e074" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

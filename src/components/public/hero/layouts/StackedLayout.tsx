@@ -76,6 +76,7 @@ export function StackedLayout({
                 {showVideo && page.hero_video ? (
                   <FallbackVideo
                     src={page.hero_video}
+                    label={page.hero_video_description}
                     onFail={onVideoFail}
                     className="w-full h-full object-cover"
                   />
@@ -86,7 +87,7 @@ export function StackedLayout({
                     )}
                     <img
                       src={effectiveHeroImage}
-                      alt={toPlainText(page.title) || t("chromeHeroImage", lang)}
+                      alt={page.hero_image_alt?.trim() || toPlainText(page.title) || t("chromeHeroImage", lang)}
                       className="w-full h-full object-cover"
                     />
                   </picture>

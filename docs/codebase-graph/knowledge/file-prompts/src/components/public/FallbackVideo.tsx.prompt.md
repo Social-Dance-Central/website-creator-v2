@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/FallbackVideo.tsx",
-  "purpose": "Render an autoplaying muted background video element (with an optional poster still for the buffering gap) that detects and reports codec/load failures so callers can degrade to a gradient or image.",
+  "purpose": "Render an autoplaying muted background video element (with an optional poster still for the buffering gap) that detects and reports codec/load failures so callers can degrade to a gradient or image. An optional `label` becomes its accessible name.",
   "confidence": "verified",
-  "reviewed_hash": "66d11387a2ef",
+  "reviewed_hash": "b0ec1b2958ee",
   "symbols": {
     "FallbackVideo": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/FallbackVideo.tsx" language="tsx" blast_radius="medium" current_hash="66d11387a2ef" review_status="verified">
+<file_context path="src/components/public/FallbackVideo.tsx" language="tsx" blast_radius="medium" current_hash="b0ec1b2958ee" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

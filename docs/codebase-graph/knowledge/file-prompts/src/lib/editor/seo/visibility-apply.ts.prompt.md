@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/editor/seo/visibility-apply.ts",
-  "purpose": "Define the fields a change Claude proposes in a result may write (PAGE_TARGETS, SECTION_TARGETS, manual) and validate a proposal into an applicable, manual or invalid change.",
+  "purpose": "Define the fields a change Claude proposes in a result may write (PAGE_TARGETS, none of them visible on the page, or manual) and validate a proposal into an applicable, manual or invalid change.",
   "confidence": "verified",
-  "reviewed_hash": "28372666c5b5",
+  "reviewed_hash": "2a75cdca1412",
   "symbols": {
     "checkedValue": {
       "purpose": "Reduce a proposed value to plain words (visibleText, then drop any < or > that entity decoding produced, collapse whitespace) and check it is non-empty and within the field's limit.",
@@ -14,10 +14,6 @@
     },
     "isPageTarget": {
       "purpose": "Type guard: the field is one of PAGE_TARGETS.",
-      "confidence": "verified"
-    },
-    "isSectionTarget": {
-      "purpose": "Type guard: the field is a section's label or description.",
       "confidence": "verified"
     },
     "resolveChange": {
@@ -31,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/seo/visibility-apply.ts" language="ts" blast_radius="medium" current_hash="28372666c5b5" review_status="verified">
+<file_context path="src/lib/editor/seo/visibility-apply.ts" language="ts" blast_radius="medium" current_hash="2a75cdca1412" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -41,7 +37,6 @@
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] isPageTarget — Type guard: the field is one of PAGE_TARGETS. [verified]
-- [fn] isSectionTarget — Type guard: the field is a section's label or description. [verified]
 - [fn] checkedValue — Reduce a proposed value to plain words (visibleText, then drop any < or > that entity decoding produced, collapse whitespace) and check it is non-empty and within the field's limit. [verified]
 - [fn] resolveChange (exported) — Resolve a change's target (page.<field>, section:<id>.<field>, manual) and check its value; unknown targets, missing or over-long values and missing sections are refused, never repaired. [verified]
 - [fn] isApplied (exported) — True once the page already carries the proposed value. [docstring]

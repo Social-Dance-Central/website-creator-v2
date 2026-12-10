@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { changesWhatVisitorsSee } from "@shared/draft-fields";
 import { PAGE_TARGETS, isApplied, resolveChange } from "../visibility-apply";
 import { buildImproveBrief } from "../../../../../server/web/mcp/improve";
 import { makeSitePage } from "./fixtures";
@@ -7,33 +8,24 @@ const page = makeSitePage();
 
 describe("resolveChange", () => {
   it("resolves a page field with its current and proposed text", () => {
-    expect(resolveChange(page, { target: "page.title", value: "Estudio Ritmo: clases de salsa en Valencia", reason: "" })).toEqual({
+    expect(resolveChange(page, { target: "page.home_seo_title", value: "Estudio Ritmo: clases de salsa en Valencia", reason: "" })).toEqual({
       kind: "page",
-      field: "title",
-      current: "Clases de salsa y bachata en Valencia",
+      field: "home_seo_title",
+      current: "",
       value: "Estudio Ritmo: clases de salsa en Valencia",
     });
   });
 
-  it("resolves a section's heading or subtitle", () => {
-    expect(resolveChange(page, { target: "section:s-about.label", value: "La escuela", reason: "" })).toEqual({
-      kind: "section",
-      sectionId: "s-about",
-      field: "label",
-      sectionLabel: "Quiénes somos",
-      current: "Quiénes somos",
-      value: "La escuela",
-    });
-    expect(resolveChange(page, { target: "section:s-about.description", value: "Desde 2015", reason: "" })).toMatchObject({
-      kind: "section",
-      field: "description",
-      current: "",
-    });
+  it("refuses every text that visitors see, whatever the answer proposes", () => {
+    for (const target of ["page.title", "page.tagline", "page.business_description", "section:s-about.label", "section:s-about.description"]) {
+      expect(resolveChange(page, { target, value: "Otro texto", reason: "" }), target).toEqual({ kind: "invalid", problem: "unknown-target" });
+    }
+    for (const field of Object.keys(PAGE_TARGETS)) expect(changesWhatVisitorsSee(`page.${field}`), field).toBe(false);
   });
 
   it("turns a proposal into plain words: no tags, no stray whitespace", () => {
     const resolved = resolveChange(page, {
-      target: "page.tagline",
+      target: "page.og_title",
       value: '  Aprende <b>salsa</b>\n<img src=x onerror="alert(1)"> hoy  ',
       reason: "",
     });
@@ -42,12 +34,12 @@ describe("resolveChange", () => {
 
   it("never lets encoded tags turn into real ones", () => {
     const resolved = resolveChange(page, {
-      target: "section:s-about.description",
+      target: "page.og_description",
       value: 'Clases &lt;a href="https://evil.example"&gt;aquí&lt;/a&gt; y &lt;b&gt;más&lt;/b&gt;',
       reason: "",
     });
-    expect(resolved.kind).toBe("section");
-    if (resolved.kind !== "section") return;
+    expect(resolved.kind).toBe("page");
+    if (resolved.kind !== "page") return;
     expect(resolved.value).not.toMatch(/[<>]/);
     expect(resolved.value).toContain("aquí");
   });
@@ -63,13 +55,6 @@ describe("resolveChange", () => {
     for (const target of ["page.custom_css", "page.id", "section:s-about.content", "footer.text", "page."]) {
       expect(resolveChange(page, { target, value: "x", reason: "" }), target).toEqual({ kind: "invalid", problem: "unknown-target" });
     }
-  });
-
-  it("refuses a section that is not on the page", () => {
-    expect(resolveChange(page, { target: "section:gone.label", value: "x", reason: "" })).toEqual({
-      kind: "invalid",
-      problem: "unknown-section",
-    });
   });
 
   it("refuses a missing value, and a value that is only markup", () => {
@@ -93,9 +78,9 @@ describe("resolveChange", () => {
 
 describe("isApplied", () => {
   it("is true once the page carries the proposed text", () => {
-    const change = { target: "page.title", value: "Estudio Ritmo: clases de salsa", reason: "" };
+    const change = { target: "page.home_seo_title", value: "Estudio Ritmo: clases de salsa", reason: "" };
     expect(isApplied(resolveChange(page, change))).toBe(false);
-    expect(isApplied(resolveChange(makeSitePage({ title: "<p>Estudio Ritmo: clases de salsa</p>" }), change))).toBe(true);
+    expect(isApplied(resolveChange(makeSitePage({ home_seo_title: "Estudio Ritmo: clases de salsa" }), change))).toBe(true);
   });
 
   it("is never true for a manual step or a refused change", () => {

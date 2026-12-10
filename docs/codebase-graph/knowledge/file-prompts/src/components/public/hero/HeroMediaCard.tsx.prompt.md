@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/hero/HeroMediaCard.tsx",
-  "purpose": "Render the hero split-layout media card showing a video or image with a decorative accent glow, returning null when no media is available.",
+  "purpose": "Render the hero split-layout media card showing a video or image with a decorative accent glow, returning null when no media is available. Named by hero_image_alt or hero_video_description when set.",
   "confidence": "verified",
-  "reviewed_hash": "a28c268f4e82",
+  "reviewed_hash": "17c0233a9098",
   "symbols": {
     "HeroMediaCard": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/HeroMediaCard.tsx" language="tsx" blast_radius="medium" current_hash="a28c268f4e82" review_status="verified">
+<file_context path="src/components/public/hero/HeroMediaCard.tsx" language="tsx" blast_radius="medium" current_hash="17c0233a9098" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

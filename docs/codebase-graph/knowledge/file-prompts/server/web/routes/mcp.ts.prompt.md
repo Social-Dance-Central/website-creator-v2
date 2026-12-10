@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/web/routes/mcp.ts",
-  "purpose": "Serve the Claude connector: `/mcp` (stateless MCP behind bearer auth with a 401 challenge, per-address and per-person limits; the instructions send an SEO job to improve_website, a question to measure_website and a text or the SEO score to get_draft/edit_draft; tools get the person's token and the collab HTTP base) and its RFC 9728 discovery document naming Supabase Auth as the authorization server.",
+  "purpose": "Serve the Claude connector: `/mcp` (stateless MCP behind bearer auth with a 401 challenge, per-address and per-person limits; the instructions send an SEO job to improve_website, a question to measure_website and a text or the SEO score to get_draft/edit_draft, and say SEO work never changes what visitors see; tools get the person's token and the collab HTTP base) and its RFC 9728 discovery document naming Supabase Auth as the authorization server.",
   "confidence": "verified",
-  "reviewed_hash": "7f39b29a77be",
+  "reviewed_hash": "e70d6016d41b",
   "symbols": {
     "buildRoutes": {
       "purpose": "Build the router: discovery document at both well-known paths, then ALL /mcp = address limiter → requireBearerAuth → per-person limiter → JSON body → a fresh McpServer per request with the caller's tools, registered with the caller's token and user id (authInfo.extra.userId). A browser GET that prefers text/html skips the connector (next('route')) so a page with the slug 'mcp' still loads.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/mcp.ts" language="ts" blast_radius="medium" current_hash="7f39b29a77be" review_status="verified">
+<file_context path="server/web/routes/mcp.ts" language="ts" blast_radius="medium" current_hash="e70d6016d41b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

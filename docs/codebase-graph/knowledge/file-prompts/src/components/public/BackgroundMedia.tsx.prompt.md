@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/BackgroundMedia.tsx",
-  "purpose": "The single shared cover-image background layer used by the hero, section line-backgrounds, card boxes, and the bottom CTA — a <picture>/<img object-cover> anchored by an object-position focal point, with optional stacked mobile image, overlay, blur, zoom, and an optional `fixed` mode that pins the layer (and overlay) to the viewport (fixed -z-10) as a parallax backdrop; plus BackgroundImageSizer, an invisible in-flow copy of the image that lets a grid band grow to the image's own height (\"Show the whole image\").",
+  "purpose": "The single shared cover-image background layer used by the hero, section line-backgrounds, card boxes, and the bottom CTA — a <picture>/<img object-cover> anchored by an object-position focal point, with optional stacked mobile image, overlay, blur, zoom, and an optional `fixed` mode that pins the layer (and overlay) to the viewport (fixed -z-10) as a parallax backdrop; plus BackgroundImageSizer, an invisible in-flow copy of the image that lets a grid band grow to the image's own height (\"Show the whole image\"). An `alt` names the image for screen readers; without one it stays decorative (aria-hidden).",
   "confidence": "verified",
-  "reviewed_hash": "9afeabe8139d",
+  "reviewed_hash": "3cfda883b866",
   "symbols": {
     "BackgroundImageLayer": {
       "purpose": "Render one <picture> cover layer (precomputed AVIF/WebP srcSet + onError variant fallback) with object-position from the focal point and an optional Tailwind visibility class for the mobile/desktop split.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/BackgroundMedia.tsx" language="tsx" blast_radius="high" current_hash="9afeabe8139d" review_status="verified">
+<file_context path="src/components/public/BackgroundMedia.tsx" language="tsx" blast_radius="high" current_hash="3cfda883b866" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

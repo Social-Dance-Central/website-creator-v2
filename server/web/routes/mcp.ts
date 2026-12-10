@@ -31,10 +31,11 @@ const SERVER_INFO = { name: "social-dance-central-editor", version: "1.0.0" } as
 const INSTRUCTIONS =
   "Tools for the Social Dance Central website editor, acting as the signed-in person. "
   + "When the person asks to improve or fix a website's SEO: call improve_website with its address and do its four steps "
-  + "without asking in between; the person reviews everything once, in the editor. It rewrites texts in the draft, so never call it for a question about how the website is doing or where it appears: "
+  + "without asking in between; the person reviews everything once, in the editor. It writes in the draft, so never call it for a question about how the website is doing or where it appears: "
   + "that is measure_website, which changes nothing. "
-  + "When they ask only for a better SEO score or Google preview, or to change a website's titles, descriptions, search phrases, business details, alt text or page text: call get_draft, "
-  + "then edit_draft with the changes the person asked for or agreed to; neither makes a paid search. Edits go into the editor's draft (each can be undone there) "
+  + "When they ask only for a better SEO score or Google preview, or to change a website's titles in Google, descriptions, search phrases, or image and video descriptions: call get_draft, "
+  + "then edit_draft with the changes the person asked for or agreed to; neither makes a paid search. "
+  + "None of this may change how the website looks or reads: what visitors see on the page (headline, headings, paragraphs, contact details) stays as it is, unless the person's own message asks to change exactly such a text. Edits go into the editor's draft (each can be undone there) "
   + "and are never published by these tools: the person reviews them and presses Publish.";
 
 /** What Claude reads to find out who signs people in: RFC 9728 protected resource metadata. */

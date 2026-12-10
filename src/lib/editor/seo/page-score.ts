@@ -12,22 +12,26 @@ export interface PageScore extends SeoScore {
   /** The title and description the result in Google is made of, as plain text. */
   title: string;
   description: string;
-  tagline: string;
 }
 
-/** @param read the page's value of a translatable field in the language being edited */
-export function scorePage(page: Page, read: (field: keyof Translation) => unknown): PageScore {
+/**
+ * @param read the page's value of a translatable field in the language being edited
+ * @param mainLanguage true while that is the website's main language, the one the title in Google
+ *   (`home_seo_title`) is written in
+ */
+export function scorePage(page: Page, read: (field: keyof Translation) => unknown, mainLanguage: boolean): PageScore {
   const text = (field: keyof Translation) => {
     const value = read(field);
     return typeof value === "string" ? toPlainText(value).trim() : "";
   };
-  const [title, description, tagline] = [text("title"), text("seo_description"), text("tagline")];
+  const [headline, description, tagline] = [text("title"), text("seo_description"), text("tagline")];
+  const title = (mainLanguage ? (page.home_seo_title ?? "").trim() : "") || headline;
   return {
     title,
     description,
-    tagline,
     ...scoreSeo({
       title,
+      headline,
       description,
       tagline,
       focusKeyword: page.focus_keyword ?? "",

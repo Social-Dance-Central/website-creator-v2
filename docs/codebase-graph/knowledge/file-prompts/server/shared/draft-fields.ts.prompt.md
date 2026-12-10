@@ -4,12 +4,16 @@
 ```json
 {
   "path": "server/shared/draft-fields.ts",
-  "purpose": "The allow-list of fields Claude may change in a page's draft through the connector (edit_draft) and the one writer of those changes into the page's Y.Doc. Shared by the collab server (/api/draft-edits applies Claude's edits) and the editor (Undo writes an old value back). Four areas: titles/descriptions (incl. sub-page meta), search setup, business details + alt text, page text. Admin-only fields, links, images, code sections are never listed.",
+  "purpose": "The allow-list of fields Claude may change in a page's draft through the connector (edit_draft) and the one writer of those changes into the page's Y.Doc. Shared by the collab server (/api/draft-edits applies Claude's edits) and the editor (Undo writes an old value back). It also says which fields visitors see, so SEO work can be kept to the unseen ones: titles in Google, descriptions, search setup, and image and video descriptions. Admin-only fields, links, images, code sections are never listed.",
   "confidence": "verified",
-  "reviewed_hash": "8bb952d98953",
+  "reviewed_hash": "9fdff3713d65",
   "symbols": {
     "applyDraftEdits": {
       "purpose": "Write edits in one transaction with the caller's origin and report before/after per edit; propose mode checks values, restore mode (editor Undo) writes the old value verbatim and deletes the key when it was empty. Unlisted targets are refused; no transaction when nothing changes.",
+      "confidence": "verified"
+    },
+    "changesWhatVisitorsSee": {
+      "purpose": "False only for the fields that never show on the page (UNSEEN_PAGE_FIELDS, seo_title/seo_description of a sub-page, alt texts, videoDescription, carousel image alt); any other or unknown target counts as visible.",
       "confidence": "verified"
     },
     "checkDraftValue": {
@@ -33,11 +37,19 @@
       "confidence": "verified"
     },
     "locate": {
-      "purpose": "Resolve a listed target to the Y.Map and key it writes (page meta, section map, section content, or an array item by id).",
+      "purpose": "The place a listed target reads and writes: a key of a Y.Map, or the alt of one carousel image, written in place through setStructuredMapValue so a co-editor's change to the list survives.",
+      "confidence": "verified"
+    },
+    "locateKey": {
+      "purpose": "Resolve a target to the Y.Map and key it writes (page meta, section map, section content, or an array item by id).",
       "confidence": "verified"
     },
     "sectionMap": {
       "purpose": "Find a section's Y.Map by id in the sections Y.Array.",
+      "confidence": "verified"
+    },
+    "slidesOf": {
+      "purpose": "The header carousel's images that have an id usable in a target.",
       "confidence": "verified"
     },
     "str": {
@@ -51,7 +63,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/draft-fields.ts" language="ts" blast_radius="high" current_hash="8bb952d98953" review_status="verified">
+<file_context path="server/shared/draft-fields.ts" language="ts" blast_radius="high" current_hash="9fdff3713d65" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -62,13 +74,16 @@
 <!-- AUTO:BEGIN owns -->
 - [fn] contentTextSpec — The spec of a content text field: rich (HTML paragraphs) or plain, per section type and value. [docstring]
 - [fn] isAltKey — A content key that holds an image's alt text (alt, altText, *_alt). [verified]
+- [fn] changesWhatVisitorsSee (exported) — False only for the fields that never show on the page (UNSEEN_PAGE_FIELDS, seo_title/seo_description of a sub-page, alt texts, videoDescription, carousel image alt); any other or unknown target counts as visible. [verified]
 - [fn] str — A value as a string, "" for anything else. [verified]
 - [fn] isPageNode — A section that is its own sub-page route (navigation_mode page, or hidden + hidden_location page). [verified]
 - [fn] field — Build one DraftField row from a spec and the current value. [verified]
+- [fn] slidesOf — The header carousel's images that have an id usable in a target. [verified]
 - [fn] listDraftFields (exported) — Every field Claude may change on this page with its current value: DRAFT_PAGE_FIELDS, then per section (not quarantined, not html_block/script/shortcode) heading, subtitle, sub-page meta description (unless advanced_seo is false), content text keys (text/intro/caption/page_subtitle), alt keys and the alt of array items that have an id. [verified]
 - [fn] checkDraftValue (exported) — Turn proposed text into the stored value: tags dropped, whitespace tidied, several paragraphs of a rich field become escaped <p>s, email/phone shape checks, url made absolute via normalizeWebsiteUrl; over-long values are refused with the limit, never truncated. [verified]
 - [fn] sectionMap — Find a section's Y.Map by id in the sections Y.Array. [verified]
-- [fn] locate — Resolve a listed target to the Y.Map and key it writes (page meta, section map, section content, or an array item by id). [verified]
+- [fn] locateKey — Resolve a target to the Y.Map and key it writes (page meta, section map, section content, or an array item by id). [verified]
+- [fn] locate — The place a listed target reads and writes: a key of a Y.Map, or the alt of one carousel image, written in place through setStructuredMapValue so a co-editor's change to the list survives. [verified]
 - [fn] applyDraftEdits (exported) — Write edits in one transaction with the caller's origin and report before/after per edit; propose mode checks values, restore mode (editor Undo) writes the old value verbatim and deletes the key when it was empty. Unlisted targets are refused; no transaction when nothing changes. [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -76,6 +91,7 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/html-escape.ts::escapeHtml (calls, medium)
+- -> server/shared/page-ydoc.ts::setStructuredMapValue (calls, medium)
 - -> server/shared/page-ydoc.ts::yDocToPage (calls, medium)
 - -> server/shared/page-ydoc.ts::yValueToJson (calls, medium)
 - -> server/shared/record.ts::isRecord (calls, medium)
@@ -92,11 +108,14 @@
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/collab/draft-edits.ts::makeDraftEditsHandler (calls, medium)
 - <- server/collab/draft-edits.ts::makeDraftFieldsHandler (calls, medium)
+- <- server/web/mcp/draft.ts::unseenFields (calls, medium)
+- <- server/web/mcp/draft.ts::visibleTexts (calls, medium)
 - <- server/web/mcp/tools.ts::editDraft (calls, medium)
 - <- src/lib/editor/seo/draft-edits.ts::fieldsByTarget (calls, medium)
 - <- src/store/editor-store.yjs.ts::createYjsEditorStore (calls, medium)
 - <- server/collab/draft-edits.ts (imports, medium)
 - <- server/web/mcp/draft.ts (imports, medium)
+- <- server/web/mcp/improve.ts (imports, medium)
 - <- server/web/mcp/score.ts (imports, medium)
 - <- server/web/mcp/tools.ts (imports, medium)
 - <- src/components/editor/panels/seo/ClaudeChanges.tsx (imports, medium)
@@ -125,6 +144,7 @@
 <!-- AUTO:BEGIN test-files -->
 - server/collab/__tests__/draft-edits.test.ts
 - server/shared/__tests__/draft-fields.test.ts
+- src/lib/editor/seo/__tests__/visibility-apply.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

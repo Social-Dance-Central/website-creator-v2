@@ -22,7 +22,7 @@ import type { SiteFacts } from "./site-facts.js";
 
 /** The draft fields the score is made of. */
 const SCORED_TARGETS = new Set(
-  ["title", "tagline", "seo_description", "focus_keyword", "hero_image_alt", "logo_alt", "og_title", "og_description"].map((key) => `page.${key}`),
+  ["home_seo_title", "title", "tagline", "seo_description", "focus_keyword", "hero_image_alt", "logo_alt", "og_title", "og_description"].map((key) => `page.${key}`),
 );
 
 export function changesScore(targets: readonly string[]): boolean {
@@ -34,7 +34,8 @@ export function draftScore(fields: readonly Pick<DraftField, "target" | "value">
   const values = new Map(fields.map((field) => [field.target, toPlainText(field.value)]));
   const text = (key: string) => values.get(`page.${key}`) ?? "";
   return scoreSeo({
-    title: text("title"),
+    title: text("home_seo_title") || text("title"),
+    headline: text("title"),
     description: text("seo_description"),
     tagline: text("tagline"),
     focusKeyword: text("focus_keyword"),
@@ -56,15 +57,13 @@ const range = (min: number, max: number) => `${String(min)} to ${String(max)} ch
 function howToFix(check: SeoCheck): string | null {
   switch (check.id) {
     case "title-length":
-      return `\`page.title\` has ${String(check.length ?? 0)} characters; ${range(TITLE_MIN, TITLE_MAX)} show whole in Google. Leave it longer rather than drop a service or a fact, and shorter rather than pad it.`;
+      return `The title in Google has ${String(check.length ?? 0)} characters; ${range(TITLE_MIN, TITLE_MAX)} show whole. Write it in \`page.home_seo_title\`. Leave it longer rather than drop a service or a fact, and shorter rather than pad it.`;
     case "title-keyword":
-      return "`page.title` does not hold every word of the focus keyword.";
+      return "The title in Google does not hold every word of the focus keyword. Write it in `page.home_seo_title`.";
     case "description-length":
       return `\`page.seo_description\` has ${String(check.length ?? 0)} characters; aim for ${range(DESCRIPTION_MIN, DESCRIPTION_MAX)}.`;
     case "description-keyword":
       return "`page.seo_description` does not hold every word of the focus keyword.";
-    case "tagline-keyword":
-      return "`page.tagline` does not hold every word of the focus keyword. Only where the sentence still reads naturally.";
     case "hero-alt":
       return "`page.hero_image_alt` is empty: say what the picture shows, only as far as the website's texts tell you.";
     case "logo-alt":
@@ -79,6 +78,8 @@ function howToFix(check: SeoCheck): string | null {
 /** What only the owner can do, in the words to tell them. */
 function forTheOwner(check: SeoCheck): string | null {
   switch (check.id) {
+    case "visible-keyword":
+      return "the focus keyword's words in the headline or the line under it (visitors see that text, so leave it alone; mention it only as an idea)";
     case "share-image":
       return "an image for social media (Analytics → Social media sharing)";
     case "favicon":
@@ -101,7 +102,7 @@ function openLines(score: SeoScore, focusKeyword: string): string[] {
   });
   const owners = open.flatMap((check) => forTheOwner(check) ?? []);
   return [
-    ...(focusKeyword ? [] : ["- `page.focus_keyword` is empty, and the checks on the title, the description and the tagline need it: set it first."]),
+    ...(focusKeyword ? [] : ["- `page.focus_keyword` is empty, and the checks on the title and the description need it: set it first."]),
     ...yours,
     ...(owners.length > 0 ? [`- Only the owner can add: ${owners.join("; ")}.`] : []),
   ];
@@ -116,7 +117,7 @@ export function scoreBrief(fields: readonly Pick<DraftField, "target" | "value">
   const open = openLines(score, keywordOf(fields));
   return [
     `## SEO score & preview: ${String(score.total)} of 100`,
-    "The owner sees this score in the editor (Analytics tab), with a picture of the website's result in Google made of `page.title` and `page.seo_description`. A text holds the focus keyword when it has all its words, in any order: write a natural sentence, never a list of words.",
+    "The owner sees this score in the editor (Analytics tab), with a picture of the website's result in Google made of `page.home_seo_title` (the headline while that is empty) and `page.seo_description`. A text holds the focus keyword when it has all its words, in any order: write a natural sentence, never a list of words.",
     ...(open.length > 0 ? ["Still open, with the points each adds:", ...open] : ["Nothing is open."]),
   ].join("\n");
 }

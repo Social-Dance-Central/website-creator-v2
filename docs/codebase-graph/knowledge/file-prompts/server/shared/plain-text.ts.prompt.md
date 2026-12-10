@@ -43,6 +43,7 @@
 - <- server/web/mcp/draft.ts::draftValueText (calls, medium)
 - <- server/web/mcp/draft.ts::logDraftEdits (calls, medium)
 - <- server/web/mcp/draft.ts::nameAfterEdits (calls, medium)
+- <- server/web/mcp/draft.ts::visibleTexts (calls, medium)
 - <- server/web/mcp/score.ts::draftScore (calls, medium)
 - <- server/web/mcp/score.ts::keywordOf (calls, medium)
 - <- server/web/mcp/site-facts.ts::readSiteFacts (calls, medium)
@@ -51,6 +52,7 @@
 - <- server/worker/templates/scaffold.ts::plainField (calls, medium)
 - <- src/components/editor/panels/seo/ClaudeChanges.tsx::draftTargetLabel (calls, medium)
 - <- src/components/editor/panels/seo/ClaudeChanges.tsx::shown (calls, medium)
+- <- src/components/editor/panels/SEOPanel.tsx::SEOPanel (calls, medium)
 - <- src/components/editor/section-editors/PageMenuEditor.tsx::PageMenuEditor (calls, medium)
 - <- src/components/public/FloatingCTA.tsx::FloatingCTA (calls, medium)
 - <- src/components/public/FooterSection.tsx::FooterSection (calls, medium)
@@ -75,8 +77,7 @@
 - <- server/web/mcp/site-facts.ts (imports, medium)
 - <- server/web/mcp/tools.ts (imports, medium)
 - <- server/worker/templates/scaffold.ts (imports, medium)
-- <- src/lib/public/decode-entities.ts (imports, medium)
-- <- src/lib/public/rich-text.ts (imports, medium)
+- …and 2 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

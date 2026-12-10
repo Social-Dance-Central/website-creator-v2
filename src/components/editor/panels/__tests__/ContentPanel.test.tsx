@@ -410,3 +410,18 @@ describe("ContentPanel bodies", () => {
     });
   });
 });
+
+describe("HeroMediaFields: descriptions visitors do not see", () => {
+  it.each([
+    [{ hero_background_type: "image", hero_image: "https://cdn.test/a.jpg" }, "Image description (alt text)", "hero_image_alt"],
+    [{ hero_background_type: "video", hero_video: "https://cdn.test/a.mp4" }, "Video description", "hero_video_description"],
+  ] as const)("describes the header's own media, and only when there is one", (media, label, field) => {
+    const storeApi = createEditorStore();
+    const updatePage = vi.spyOn(storeApi.getState(), "updatePage");
+    const { rerender } = render(<HeroMediaFields page={{ id: "p1", ...media } as unknown as Page} storeApi={storeApi} />, { wrapper: EditorLanguageProvider });
+    fireEvent.change(screen.getByLabelText(label), { target: { value: "A salsa class" } });
+    expect(updatePage).toHaveBeenCalledWith({ [field]: "A salsa class" });
+    rerender(<HeroMediaFields page={{ id: "p1", hero_background_type: media.hero_background_type } as unknown as Page} storeApi={storeApi} />);
+    expect(screen.queryByLabelText(label)).toBeNull();
+  });
+});

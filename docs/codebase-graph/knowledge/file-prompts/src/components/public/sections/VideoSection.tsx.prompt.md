@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/sections/VideoSection.tsx",
-  "purpose": "Render a YouTube, Vimeo, or uploaded video with 16:9 responsive iframe or native <video>, plus optional HTML-entity-decoded caption.",
+  "purpose": "Render a YouTube, Vimeo, or uploaded video with 16:9 responsive iframe or native <video>, plus optional HTML-entity-decoded caption. The description is the player's accessible name, never drawn.",
   "confidence": "verified",
-  "reviewed_hash": "22f4589bf767",
+  "reviewed_hash": "2dfd0bc44d06",
   "symbols": {
     "getVimeoEmbedUrl": {
       "purpose": "extracts numeric Vimeo video ID; returns player.vimeo.com embed URL or null",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/VideoSection.tsx" language="tsx" blast_radius="medium" current_hash="22f4589bf767" review_status="verified">
+<file_context path="src/components/public/sections/VideoSection.tsx" language="tsx" blast_radius="medium" current_hash="2dfd0bc44d06" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

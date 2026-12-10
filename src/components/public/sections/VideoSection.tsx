@@ -6,6 +6,8 @@ interface VideoSectionProps {
   videoType?: string;
   videoUrl?: string;
   caption?: string;
+  /** What the video shows, for screen readers and assistants; never drawn. */
+  description?: string;
 }
 
 function getYouTubeEmbedUrl(url: string): string | null {
@@ -28,8 +30,10 @@ export default function VideoSection({
   videoType = "youtube",
   videoUrl = "",
   caption,
+  description,
 }: VideoSectionProps) {
   const lang = usePublicLanguageCode();
+  const name = description?.trim() || t("chromeVideo", lang);
   if (!videoUrl) {
     return <p className="text-muted-foreground">{t("chromeVideoMissing", lang)}</p>;
   }
@@ -37,7 +41,7 @@ export default function VideoSection({
   function renderVideo() {
     if (videoType === "upload") {
       return (
-        <video controls className="w-full rounded-lg" style={{ maxHeight: "70vh" }}>
+        <video controls aria-label={name} className="w-full rounded-lg" style={{ maxHeight: "70vh" }}>
           <source src={videoUrl} type="video/mp4" />
           {t("chromeVideoUnsupported", lang)}
         </video>
@@ -63,7 +67,7 @@ export default function VideoSection({
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
           referrerPolicy="strict-origin-when-cross-origin"
           allowFullScreen
-          title={t("chromeVideo", lang)}
+          title={name}
         />
       </div>
     );

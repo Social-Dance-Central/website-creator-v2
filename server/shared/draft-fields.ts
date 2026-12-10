@@ -7,11 +7,14 @@
  * by writing the old value back with the same function).
  *
  * The list is an allow-list built from the page itself (`listDraftFields`): a target that
- * is not listed cannot be written. Four areas, as the owner decided (2026-12-09):
- * titles and descriptions (including each sub-page's meta description), the search setup,
- * business details and image alt text, and page text (section headings, subtitles and the
- * text fields of a section). Admin-only fields, links, images, colours, layout, embed code
- * and scripts are never listed.
+ * is not listed cannot be written. Admin-only fields, links, images, colours, layout, embed
+ * code and scripts are never listed.
+ *
+ * Most of the list is what only search engines, AI assistants and screen readers read: titles
+ * in Google, descriptions, search phrases, image and video descriptions. The rest is text that
+ * visitors see on the page. {@link changesWhatVisitorsSee} tells them apart: SEO work must
+ * never change how the website looks or reads (owner decision 2026-12-10), so the connector
+ * writes visible text only when the person asked for exactly that.
  *
  * A value is plain text: tags are dropped, whitespace is tidied, and a multi-paragraph
  * value for a rich-text field becomes escaped `<p>` paragraphs. Nothing is truncated: a
@@ -21,7 +24,7 @@
  * exported sites.
  */
 import * as Y from "yjs";
-import { META_KEY, yDocToPage, yValueToJson, type PageLike } from "./page-ydoc.js";
+import { META_KEY, setStructuredMapValue, yDocToPage, yValueToJson, type PageLike } from "./page-ydoc.js";
 import { escapeHtml } from "./html-escape.js";
 import { normalizeWebsiteUrl } from "./website-url.js";
 import { isRecord } from "./record.js";
@@ -29,7 +32,7 @@ import { isRecord } from "./record.js";
 /** Most edits Claude may send in one call. */
 export const MAX_DRAFT_EDITS = 40;
 
-/** The owner's four areas, plus image alt text (listed with business details in the brief). */
+/** How the fields are grouped in a brief. */
 export type DraftFieldGroup = "titles" | "search" | "business" | "alt" | "text";
 
 /**
@@ -67,8 +70,9 @@ interface FieldSpec {
  * (src/lib/editor/seo/visibility-apply.ts) and the search setup limits.
  */
 export const DRAFT_PAGE_FIELDS = {
-  title: { group: "titles", kind: "line", max: 70, what: "Home page headline (the H1); also the home page's <title>" },
-  tagline: { group: "titles", kind: "rich", max: 300, what: "The line under the home page headline" },
+  home_seo_title: { group: "titles", kind: "line", max: 70, what: "Home page title in Google and in the browser tab (its <title>). Visitors do not see it on the page. Empty: the headline is used" },
+  title: { group: "text", kind: "line", max: 70, what: "Home page headline (the H1)" },
+  tagline: { group: "text", kind: "rich", max: 300, what: "The line under the home page headline" },
   seo_description: { group: "titles", kind: "line", max: 160, what: "Home page meta description: the snippet under the link in search results" },
   og_title: { group: "titles", kind: "line", max: 90, what: "Title shown when the home page is shared on social media or in a chat" },
   og_description: { group: "titles", kind: "line", max: 200, what: "Description shown when the home page is shared" },
@@ -85,14 +89,29 @@ export const DRAFT_PAGE_FIELDS = {
   business_country: { group: "business", kind: "line", max: 100, what: "Country" },
   business_website: { group: "business", kind: "url", max: 300, what: "Website address (made absolute: https://…)" },
   location_text: { group: "business", kind: "line", max: 150, what: "Venue or place shown in the home page header" },
+  hero_video_description: { group: "alt", kind: "line", max: 300, what: "What the home page header video shows, for screen readers and AI assistants" },
   hero_image_alt: { group: "alt", kind: "line", max: 200, what: "Alt text of the home page header image" },
   logo_alt: { group: "alt", kind: "line", max: 200, what: "Alt text of the logo" },
   og_image_alt: { group: "alt", kind: "line", max: 200, what: "Alt text of the share image" },
 } as const satisfies Record<string, FieldSpec>;
 
+/**
+ * Page fields that never appear on the page: in the head, in structured data, or read out by a
+ * screen reader. Every other page field is text that visitors see.
+ */
+const UNSEEN_PAGE_FIELDS: ReadonlySet<string> = new Set<keyof typeof DRAFT_PAGE_FIELDS>([
+  "home_seo_title", "seo_description", "og_title", "og_description", "seo_title", "focus_keyword", "seo_keywords",
+  "business_postal_code", "business_locality", "business_region", "business_country",
+  "hero_video_description", "hero_image_alt", "logo_alt", "og_image_alt",
+]);
+
+/** The description of one image of the header's carousel (`page.hero_slides`). */
+const SLIDE_TARGET = /^page\.hero_slides\.([\w-]+)\.alt$/;
+
 const SECTION_FIELDS = {
   label: { group: "text", kind: "line", max: 120, what: "Section heading" },
   description: { group: "text", kind: "rich", max: 2000, what: "Section subtitle: text under the heading (use it to add readable text to a section)" },
+  seo_title: { group: "titles", kind: "line", max: 70, what: "This sub-page's title in Google, whole (nothing is added to it). Empty: its heading plus the site name" },
   seo_description: { group: "titles", kind: "line", max: 160, what: "This sub-page's meta description in search results" },
 } as const satisfies Record<string, FieldSpec>;
 
@@ -123,10 +142,24 @@ function contentTextSpec(type: string, key: string, value: string, spec: FieldSp
 }
 
 const ALT_SPEC: FieldSpec = { group: "alt", kind: "line", max: 200, what: "Image alt text" };
+const VIDEO_SPEC: FieldSpec = { group: "alt", kind: "line", max: 300, what: "What this video shows, for screen readers and AI assistants" };
 
 /** A content key that holds an image's alt text. */
 function isAltKey(key: string): boolean {
   return key === "alt" || key === "altText" || /_alt$/.test(key);
+}
+
+/**
+ * True when a change to this target shows on the page: a headline, a heading, a paragraph, contact
+ * details in the footer. Unknown targets count as visible, so a new field is closed to SEO work
+ * until it is listed here as unseen.
+ */
+export function changesWhatVisitorsSee(target: string): boolean {
+  if (SLIDE_TARGET.test(target)) return false;
+  if (target.startsWith("page.")) return !UNSEEN_PAGE_FIELDS.has(target.slice("page.".length));
+  const path = /^section:[\w-]+\.(.+)$/.exec(target)?.[1] ?? "";
+  if (path === "seo_title" || path === "seo_description" || path === "content.videoDescription") return false;
+  return !(path.startsWith("content.") && isAltKey(path.slice(path.lastIndexOf(".") + 1)));
 }
 
 /** Section types whose content is code or a third-party widget: never edited. */
@@ -149,6 +182,14 @@ function field(target: string, spec: FieldSpec, value: unknown, section?: DraftF
   return { target, group: spec.group, kind: spec.kind, max: spec.max, what: spec.what, value: str(value), ...(section ? { section } : {}) };
 }
 
+/** The header carousel's images that can be addressed. */
+function slidesOf(value: unknown): (Record<string, unknown> & { id: string })[] {
+  return Array.isArray(value)
+    ? value.filter((slide): slide is Record<string, unknown> & { id: string } =>
+      isRecord(slide) && typeof slide.id === "string" && SAFE_ID.test(slide.id) && str(slide.image) !== "")
+    : [];
+}
+
 /** Largest draft-edit request body, shared by the connector and the collaboration server. */
 export const MAX_DRAFT_EDITS_BODY_BYTES = 128 * 1024;
 
@@ -156,7 +197,11 @@ export const MAX_DRAFT_EDITS_BODY_BYTES = 128 * 1024;
 export function listDraftFields(page: PageLike): DraftField[] {
   const fields: DraftField[] = [];
   for (const [key, spec] of Object.entries(DRAFT_PAGE_FIELDS)) {
+    if (key === "hero_video_description" && !str(page.hero_video)) continue;
     fields.push(field(`page.${key}`, spec, page[key]));
+  }
+  for (const slide of slidesOf(page.hero_slides)) {
+    fields.push(field(`page.hero_slides.${slide.id}.alt`, { ...ALT_SPEC, what: "Alt text of an image of the home page header's carousel" }, slide.alt));
   }
   const sections = Array.isArray(page.sections) ? page.sections : [];
   for (const raw of sections) {
@@ -171,12 +216,16 @@ export function listDraftFields(page: PageLike): DraftField[] {
     fields.push(field(`${prefix}.description`, SECTION_FIELDS.description, raw.description, section));
     const content = isRecord(raw.content) ? raw.content : undefined;
     if (isPageNode(raw) && content?.advanced_seo !== false) {
+      fields.push(field(`${prefix}.seo_title`, SECTION_FIELDS.seo_title, content?.seo_title, section));
       fields.push(field(`${prefix}.seo_description`, SECTION_FIELDS.seo_description, content?.seo_description, section));
     }
     if (!content) continue;
     // An image section with a picture but no alt text yet: offer its alt field anyway.
     if (type === "image" && str(content.image) && !Object.hasOwn(content, "altText")) {
       fields.push(field(`${prefix}.content.altText`, ALT_SPEC, "", section));
+    }
+    if (type === "video" && str(content.videoUrl)) {
+      fields.push(field(`${prefix}.content.videoDescription`, VIDEO_SPEC, content.videoDescription, section));
     }
     for (const [key, value] of Object.entries(content)) {
       if (!SAFE_ID.test(key)) continue;
@@ -263,11 +312,14 @@ function sectionMap(doc: Y.Doc, id: string): Y.Map<unknown> | undefined {
   return doc.getArray<Y.Map<unknown>>("sections").toArray().find((sy) => sy.get("id") === id);
 }
 
-/**
- * The Y.Map and key a target writes to, or null when the place no longer exists. Targets
- * are only resolved after `listDraftFields` listed them, so the shapes are known.
- */
-function locate(doc: Y.Doc, target: string): { map: Y.Map<unknown>; key: string } | null {
+/** Where a target's text lives in the document. An empty text removes the field. */
+interface Place {
+  read: () => string;
+  write: (value: string) => void;
+}
+
+/** The Y.Map and key a target writes to, or null when the place no longer exists. */
+function locateKey(doc: Y.Doc, target: string): { map: Y.Map<unknown>; key: string } | null {
   if (target.startsWith("page.")) return { map: doc.getMap(META_KEY), key: target.slice("page.".length) };
   const match = /^section:([\w-]+)\.(.+)$/.exec(target);
   if (!match) return null;
@@ -277,7 +329,7 @@ function locate(doc: Y.Doc, target: string): { map: Y.Map<unknown>; key: string 
   if (path === "label" || path === "description") return { map: sy, key: path };
   const content = sy.get("content");
   if (!(content instanceof Y.Map)) return null;
-  if (path === "seo_description") return { map: content, key: "seo_description" };
+  if (path === "seo_title" || path === "seo_description") return { map: content, key: path };
   const parts = path.split(".");
   if (parts[0] !== "content") return null;
   if (parts.length === 2 && parts[1]) return { map: content, key: parts[1] };
@@ -289,6 +341,47 @@ function locate(doc: Y.Doc, target: string): { map: Y.Map<unknown>; key: string 
     return item ? { map: item, key: parts[3] } : null;
   }
   return null;
+}
+
+/**
+ * The place a target writes to, or null when it no longer exists. Targets are only resolved
+ * after `listDraftFields` listed them, so the shapes are known.
+ */
+function locate(doc: Y.Doc, target: string): Place | null {
+  const slideId = SLIDE_TARGET.exec(target)?.[1];
+  if (slideId !== undefined) {
+    // Written through the editor's own list writer, which changes only this image's text in the
+    // shared list: a co-editor adding or moving images at the same moment keeps their work.
+    const meta = doc.getMap<unknown>(META_KEY);
+    const list = (): unknown[] => {
+      const slides = yValueToJson(meta.get("hero_slides"));
+      return Array.isArray(slides) ? slides : [];
+    };
+    const isIt = (slide: unknown): slide is Record<string, unknown> => isRecord(slide) && slide.id === slideId;
+    if (!list().some(isIt)) return null;
+    return {
+      read: () => str(list().find(isIt)?.alt),
+      write: (value) => {
+        setStructuredMapValue(meta, "hero_slides", list().map((slide) => {
+          if (!isIt(slide)) return slide;
+          if (value !== "") return { ...slide, alt: value };
+          return Object.fromEntries(Object.entries(slide).filter(([field]) => field !== "alt"));
+        }));
+      },
+    };
+  }
+  const place = locateKey(doc, target);
+  if (!place) return null;
+  const { map, key } = place;
+  return {
+    read: () => str(yValueToJson(map.get(key))),
+    write: (value) => {
+      // A section heading stays a string (code reads `label` as text); other empty values
+      // remove the field, as it was before Claude wrote it.
+      if (value === "" && key !== "label") map.delete(key);
+      else map.set(key, value);
+    },
+  };
 }
 
 /**
@@ -306,7 +399,7 @@ export function applyDraftEdits(
 ): DraftEditResult[] {
   const allowed = new Map(listDraftFields(yDocToPage(doc)).map((f) => [f.target, f]));
   const results: DraftEditResult[] = [];
-  const writes: { map: Y.Map<unknown>; key: string; value: string }[] = [];
+  const writes: { place: Place; value: string }[] = [];
   const seen = new Set<string>();
   for (const edit of edits.slice(0, MAX_DRAFT_EDITS)) {
     // One change per field per batch, so Undo can put back the value from before it.
@@ -336,23 +429,18 @@ export function applyDraftEdits(
       results.push({ target: edit.target, ok: false, problem: "not-found" });
       continue;
     }
-    const before = str(yValueToJson(place.map.get(place.key)));
+    const before = place.read();
     if (mode === "restore" && edit.expected !== undefined && before !== edit.expected) {
       results.push({ target: edit.target, ok: false, problem: "changed-since" });
       continue;
     }
-    writes.push({ ...place, value });
+    writes.push({ place, value });
     results.push({ target: edit.target, ok: true, before, after: value, changed: before !== value });
   }
-  const changing = writes.filter((w) => str(yValueToJson(w.map.get(w.key))) !== w.value);
+  const changing = writes.filter(({ place, value }) => place.read() !== value);
   if (changing.length > 0) {
     doc.transact(() => {
-      for (const { map, key, value } of changing) {
-        // A section heading stays a string (code reads `label` as text); other empty values
-        // remove the field, as it was before Claude wrote it.
-        if (value === "" && key !== "label") map.delete(key);
-        else map.set(key, value);
-      }
+      for (const { place, value } of changing) place.write(value);
     }, origin);
   }
   return results;

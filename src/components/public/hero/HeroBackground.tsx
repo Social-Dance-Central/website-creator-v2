@@ -75,6 +75,7 @@ export function HeroBackground({
         <BackgroundMedia
           image={effectiveHeroImage}
           imageMobile={effectiveHeroImageMobile}
+          alt={page.hero_image_alt}
           focal={page.hero_image_focal}
           focalMobile={page.hero_image_mobile_focal}
           overlayOpacity={overlayOpacity}
@@ -109,6 +110,7 @@ export function HeroBackground({
       {bgType === "video" && posterUrl && showPoster && (
         <BackgroundMedia
           image={posterUrl}
+          alt={page.hero_video_description}
           focal={page.hero_video_poster_focal}
           blur={heroBlur}
           zoom={heroBlur > 0}
@@ -133,6 +135,7 @@ export function HeroBackground({
         >
           <FallbackVideo
             src={page.hero_video}
+            label={page.hero_video_description}
             poster={posterUrl}
             onFail={onVideoFail}
             className="w-full h-full object-cover"

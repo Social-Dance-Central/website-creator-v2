@@ -47,6 +47,8 @@ The one plain-object check (`isRecord`: object, not null, not an array) shared b
 - <- server/shared/bueno-classes.ts::readBuenoSchedule (calls, medium)
 - <- server/shared/bueno-classes.ts::toClassItem (calls, medium)
 - <- server/shared/draft-fields.ts::listDraftFields (calls, medium)
+- <- server/shared/draft-fields.ts::locate (calls, medium)
+- <- server/shared/draft-fields.ts::slidesOf (calls, medium)
 - <- server/shared/page-normalization.ts::isUsableSection (calls, medium)
 - <- server/shared/page-normalization.ts::positionalSectionItemIds (calls, medium)
 - <- server/shared/page-normalization.ts::quarantineSection (calls, medium)
@@ -80,9 +82,7 @@ The one plain-object check (`isRecord`: object, not null, not an array) shared b
 - <- server/worker/services/class-snapshots.ts (imports, medium)
 - <- src/components/editor/section-editors/ClassScheduleEditor.tsx (imports, medium)
 - <- src/lib/editor/schedule-editing.ts (imports, medium)
-- <- src/lib/public/class-schedule.ts (imports, medium)
-- <- src/lib/public/schedule.ts (imports, medium)
-- …and 1 more — query the graph parts for the full list
+- …and 3 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

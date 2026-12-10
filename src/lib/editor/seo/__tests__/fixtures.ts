@@ -120,10 +120,11 @@ export function makeReport(overrides: Partial<VisibilityReport> = {}): Visibilit
     agent_view: { fetched: true, words: 180, missing: ["precios", "horario"] },
     changes: [
       {
-        target: "page.title",
+        target: "page.home_seo_title",
         value: "Estudio Ritmo: clases de salsa y bachata en Valencia",
         reason: "El título no nombra la escuela.",
       },
+      { target: "page.og_title", value: "La escuela de salsa de Valencia", reason: "Para compartir." },
       { target: "section:s-about.label", value: "La escuela", reason: "Más claro." },
       { target: "manual", title: "Completar la ficha en el directorio", reason: "Es lo que encuentra un asistente." },
     ],

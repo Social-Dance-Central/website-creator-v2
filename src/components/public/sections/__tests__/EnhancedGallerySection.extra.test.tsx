@@ -255,6 +255,13 @@ describe("EnhancedGallerySection — masonry columns", () => {
     expect((container.firstElementChild as HTMLElement).children).toHaveLength(3);
   });
 
+  it.each(["strip", "masonry", "grid", "justified"])("keeps the alt texts out of sight in the %s layout: no hover tooltip", (layout) => {
+    const { container, getAllByAltText } = render(<EnhancedGallerySection images={IMAGES} layout={layout} columns={3} />);
+    const [photo] = getAllByAltText(/^Photo /);
+    expect(photo?.hasAttribute("title")).toBe(false);
+    expect(container.querySelector("img[title]")).toBeNull();
+  });
+
   it("opens the lightbox at the true index from a balanced column", () => {
     stubViewportWidth(700);
     const { getByAltText, getByText } = render(

@@ -28,7 +28,8 @@ import { FaviconDimensionHint } from "./FaviconDimensionHint";
 import { Search, Share2, Bot, TrendingUp, Users, ScanSearch } from "lucide-react";
 import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
 import { VisitorStatsPanel } from "./seo/VisitorStatsPanel";
-import type { RestoreDraftFields, UpdateSection } from "./seo/ClaudeChanges";
+import { toPlainText } from "@/lib/public/rich-text";
+import type { RestoreDraftFields } from "./seo/ClaudeChanges";
 import { scorePage } from "@/lib/editor/seo/page-score";
 import { storedCheckDate } from "@/lib/editor/seo/visibility-summary";
 import { lazyWithReload } from "@/lib/lazy-with-reload";
@@ -53,7 +54,6 @@ interface SEOPanelProps {
   page: Page;
   updatePage: UpdatePage;
   /** Writes a section's heading or subtitle when a proposed visibility change is applied. */
-  updateSection: UpdateSection;
   /** Undo for the "Review the changes" list (editor store `restoreDraftFields`). */
   restoreDraftFields: RestoreDraftFields;
   /** The toolbar's Publish, offered again under the list of Claude's changes. */
@@ -61,7 +61,7 @@ interface SEOPanelProps {
   isPublishing: boolean;
 }
 
-export function SEOPanel({ page, updatePage, updateSection, restoreDraftFields, onPublish, isPublishing }: SEOPanelProps) {
+export function SEOPanel({ page, updatePage, restoreDraftFields, onPublish, isPublishing }: SEOPanelProps) {
   const { t } = useTranslation("editor");
   // The date of the page's last visibility answer, for the group's summary: read from this
   // browser's storage until the (lazy) panel is open and reports it itself.
@@ -94,7 +94,7 @@ export function SEOPanel({ page, updatePage, updateSection, restoreDraftFields, 
   const canonicalValid = isValidCanonicalUrl(page.canonical_url);
 
   // The same score as the ring inside, for the collapsed group's summary.
-  const score = useMemo(() => scorePage(page, (field) => getTranslatedValue(page, field)), [page, getTranslatedValue]);
+  const score = useMemo(() => scorePage(page, (field) => getTranslatedValue(page, field), isDefaultLanguage), [page, getTranslatedValue, isDefaultLanguage]);
 
   // "N GAPS" badge — missing required optimization fields (title, description,
   // canonical URL).
@@ -143,7 +143,6 @@ export function SEOPanel({ page, updatePage, updateSection, restoreDraftFields, 
             key={page.id}
             page={page}
             updatePage={updatePage}
-            updateSection={updateSection}
             restoreDraftFields={restoreDraftFields}
             onPublish={onPublish}
             isPublishing={isPublishing}
@@ -165,10 +164,27 @@ export function SEOPanel({ page, updatePage, updateSection, restoreDraftFields, 
             : undefined
         }
       >
+        {/* The website publishes one title, in its main language. */}
+        {isDefaultLanguage && (
+          <FieldRow
+            label={t("Title in Google")}
+            htmlFor="home-seo-title"
+            help={t("{{count}}/60 characters. The home page's title in Google and in the browser tab; it is not shown on the page. Empty: the headline is used.", { count: (page.home_seo_title ?? "").length })}
+          >
+            <Input
+              id="home-seo-title"
+              value={page.home_seo_title ?? ""}
+              onChange={(e) => { updatePage({ home_seo_title: e.target.value }); }}
+              placeholder={toPlainText(page.title)}
+              maxLength={70}
+            />
+          </FieldRow>
+        )}
+
         <FieldRow
           label={t("Site name")}
           htmlFor="seo-title"
-          help={t("Shown after the title of every sub-page in Google, so the business name is best. The home page's title in Google is its headline.")}
+          help={t("Shown after the title of every sub-page in Google, so the business name is best.")}
         >
           <Input
             id="seo-title"

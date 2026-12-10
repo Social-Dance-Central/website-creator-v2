@@ -30,7 +30,7 @@ import { APP_PLUGIN_FIELDS } from "../../shared/app-plugins.js";
 const READ_BY_EXPORTED_SITE = [
   "id", "slug", "title", "tagline", "location_text", "start_date", "end_date", "attributes", "logo",
   "hero_logo", "favicon", "banner", "hero_image", "hero_image_focal", "hero_image_mobile",
-  "hero_image_mobile_focal", "hero_video", "hero_video_poster", "hero_video_poster_focal",
+  "hero_image_mobile_focal", "hero_video", "hero_video_poster", "hero_video_poster_focal", "hero_video_description",
   "hero_image_alt", "hero_background_type", "hero_background_fixed", "hero_slides", "hero_layout",
   "hero_height", "show_hero_section", "show_hero_scroll_indicator", "hero_scroll_icon", "show_media_card",
   "show_hero_logo", "show_hero_title", "show_hero_tagline", "show_hero_location", "show_hero_dates",
@@ -57,7 +57,7 @@ const READ_BY_EXPORTED_SITE = [
   "footer_social_align", "footer_bottom_align", "footer_heading_size", "footer_body_size",
   "footer_link_style", "footer_social_icon_shape", "footer_show_top_border", "footer_show_bottom_divider",
   "seo_title", "seo_description", "seo_image", "logo_alt", "robots_index", "canonical_url",
-  "robots_follow", "og_title", "og_description", "og_image_alt", "twitter_card_type",
+  "robots_follow", "og_title", "og_description", "og_image_alt", "twitter_card_type", "home_seo_title",
   "cookie_consent_enabled", "privacy_policy_url", "cookie_banner_text", "posthog_enabled",
   "posthog_api_key", "posthog_api_host", "posthog_consent_mode", "meta_pixel_enabled", "meta_pixel_id",
   "google_tags_enabled", "ga4_measurement_id", "google_ads_id", "google_ads_conversion_label",

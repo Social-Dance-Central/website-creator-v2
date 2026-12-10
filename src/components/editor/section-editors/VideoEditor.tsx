@@ -16,6 +16,7 @@ export default function VideoEditor({ content, onContentChange, pageId }: VideoE
   const { t } = useTranslation("editor");
   const videoType = typeof content.videoType === "string" ? content.videoType : "youtube";
   const videoUrl = typeof content.videoUrl === "string" ? content.videoUrl : "";
+  const description = typeof content.videoDescription === "string" ? content.videoDescription : "";
   const caption = typeof content.caption === "string" ? content.caption : "";
 
   return (
@@ -57,11 +58,21 @@ export default function VideoEditor({ content, onContentChange, pageId }: VideoE
         </FieldRow>
       )}
 
+      <FieldRow label={t("Video description")} htmlFor="video-description" help={t("What the video shows, for screen readers and AI assistants. It is not shown on the page.")}>
+        <Textarea
+          id="video-description"
+          value={description}
+          onChange={(e) => { onContentChange({ videoDescription: e.target.value }); }}
+          maxLength={300}
+          rows={2}
+        />
+      </FieldRow>
+
       <FieldRow label={t("Caption (optional)")}>
         <Textarea
           value={caption}
           onChange={(e) => { onContentChange({ caption: e.target.value }); }}
-          placeholder={t("Add a caption or description for the video...")}
+          placeholder={t("Text shown under the video...")}
           rows={2}
         />
       </FieldRow>

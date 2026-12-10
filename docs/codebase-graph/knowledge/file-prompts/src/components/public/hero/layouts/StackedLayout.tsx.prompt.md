@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/hero/layouts/StackedLayout.tsx",
-  "purpose": "Renders the stacked (centered, top-media then text) hero layout, including inline title/tagline rich-text and video/image fallback logic.",
+  "purpose": "Renders the stacked (centered, top-media then text) hero layout, including inline title/tagline rich-text and video/image fallback logic. Its media is named by hero_image_alt or hero_video_description when set.",
   "confidence": "verified",
-  "reviewed_hash": "0bf327e93001",
+  "reviewed_hash": "322e62b8273b",
   "symbols": {
     "StackedLayout": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/layouts/StackedLayout.tsx" language="tsx" blast_radius="medium" current_hash="0bf327e93001" review_status="verified">
+<file_context path="src/components/public/hero/layouts/StackedLayout.tsx" language="tsx" blast_radius="medium" current_hash="322e62b8273b" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

@@ -1761,6 +1761,42 @@ describe("generateLlmsTxt", () => {
     expect(generateLlmsTxt({}, []).startsWith("# Website")).toBe(true);
   });
 
+  it("lists the videos that have a description, for assistants that cannot watch them", () => {
+    const video = (id: string, content: object, more: object = {}) => ({ id, type: "video", show: true, content, ...more });
+    const txt = generateLlmsTxt({
+      title: "T",
+      hero_background_type: "video", hero_video: "https://cdn.example/hero.mp4", hero_video_description: "Couples on a [terrace]",
+      sections: [
+        video("a", { videoUrl: "https://youtu.be/abc", videoDescription: "A bachata show" }),
+        video("b", { videoUrl: "https://youtu.be/none" }),
+        video("c", { videoUrl: "https://youtu.be/off", videoDescription: "Switched off" }, { show: false }),
+        video("d", { videoUrl: "https://youtu.be/hid", videoDescription: "Not in the menu" }, { navigation_mode: "hidden" }),
+        video("p", { videoUrl: "https://youtu.be/sub", videoDescription: "On a page" }, { navigation_mode: "hidden", hidden_location: "parent", hidden_parent_id: "festival" }),
+        video("q", { videoUrl: "https://youtu.be/pri", videoDescription: "Kept out of search" }, { navigation_mode: "hidden", hidden_location: "parent", hidden_parent_id: "private" }),
+        video("private2", { videoUrl: "https://youtu.be/own", videoDescription: "Its own noindex page" }, { navigation_mode: "page", page_slug: "own" }),
+        video("e", { videoUrl: "https://x.example/a) [b](https://evil.example", videoDescription: "Bad address" }),
+      ],
+      child_pages: [
+        { slug: "festival", title: "Festival", noindex: false, section: { id: "festival" } },
+        { slug: "private", title: "Private", noindex: true, section: { id: "private" } },
+        { slug: "own", title: "Own", noindex: true, section: { id: "private2" } },
+      ],
+    }, []);
+    expect(txt).toContain("## Videos\n- [Couples on a \\[terrace\\]](https://cdn.example/hero.mp4)\n- [A bachata show](https://youtu.be/abc)\n- [Not in the menu](https://youtu.be/hid)\n- [On a page](https://youtu.be/sub)\n");
+    for (const left of ["none", "Switched off", "Kept out of search", "noindex", "evil"]) expect(txt).not.toContain(left);
+    expect(generateLlmsTxt({ title: "T" }, [])).not.toContain("## Videos");
+    const hero = { title: "T", hero_background_type: "video", hero_video: "https://cdn.example/hero.mp4", hero_video_description: "Couples" };
+    expect(generateLlmsTxt({ ...hero, show_hero_section: false }, [])).not.toContain("## Videos");
+    expect(generateLlmsTxt({ ...hero, hero_layout: "minimal" }, [])).not.toContain("## Videos");
+    const app = generateLlmsTxt({
+      title: "T", app_mode: true,
+      sections: [video("a", { videoUrl: "https://youtu.be/abc", videoDescription: "On the home page" }), video("f", { videoUrl: "https://youtu.be/f", videoDescription: "On its page" }, { navigation_mode: "page", page_slug: "f" })],
+      child_pages: [{ slug: "f", noindex: false, section: { id: "f" } }],
+    }, []);
+    expect(app).toContain("## Videos\n- [On its page](https://youtu.be/f)\n");
+    expect(app).not.toContain("On the home page");
+  });
+
   it("includes a blockquote summary from seo_description/tagline", () => {
     expect(generateLlmsTxt({ title: "T", seo_description: "Best classes" }, [])).toContain("> Best classes");
     expect(generateLlmsTxt({ title: "T", tagline: "Dance more" }, [])).toContain("> Dance more");

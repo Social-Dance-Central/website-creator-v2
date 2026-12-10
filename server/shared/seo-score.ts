@@ -6,8 +6,8 @@
  * tells it the new score after its edits. So what Claude improves is exactly what the owner sees
  * graded. Every point belongs to one check, and the checks add up to 100.
  *
- * The title graded is the one the site publishes: the home page's headline (`buildRouteHead`), not
- * `seo_title`, which only names the site on the sub-pages. A text holds the focus keyword when it
+ * The title graded is the one the site publishes (`buildRouteHead`): `home_seo_title`, or the home
+ * page's headline while that is empty. Not `seo_title`, which only names the site on the sub-pages. A text holds the focus keyword when it
  * has every word of it, in any order and accent-blind ("Clases de bachata en Madrid" holds "clases
  * bachata madrid"): search engines read it that way, and a literal match would reward clumsy text.
  * Pure and browser-safe: allow-listed for the editor in `eslint.config.js`
@@ -22,8 +22,10 @@ export const DESCRIPTION_MAX = 160;
 
 /** What is graded, as plain text in one language. */
 export interface SeoScoreInput {
-  /** The home page's headline, which is also its `<title>`. */
+  /** The home page's `<title>`. */
   title: string;
+  /** The big headline at the top of the home page. */
+  headline: string;
   /** The home page's meta description. */
   description: string;
   /** The line under the headline. */
@@ -47,7 +49,7 @@ export type SeoCheckId =
   | "title-keyword"
   | "description-length"
   | "description-keyword"
-  | "tagline-keyword"
+  | "visible-keyword"
   | "hero-alt"
   | "logo-alt"
   | "share-image"
@@ -120,7 +122,7 @@ export function scoreSeo(input: SeoScoreInput): SeoScore {
       length: description,
     },
     held("description-keyword", "description", input.description, 10),
-    held("tagline-keyword", "content", input.tagline, 15),
+    held("visible-keyword", "content", `${input.headline} ${input.tagline}`, 15),
     given("hero-alt", "content", !input.hasHeroImage || input.heroImageAlt.trim() !== "", 5),
     given("logo-alt", "content", !input.hasLogo || input.logoAlt.trim() !== "", 5),
     given("share-image", "technical", input.hasShareImage, 8, "fail"),

@@ -33,6 +33,8 @@ const DEFAULT_WIDTHS = [768, 1200, 1600, 2048, 2560];
 
 interface BackgroundImageLayerProps {
   url: string;
+  /** What the image shows; empty = decoration, hidden from screen readers. */
+  alt: string;
   focal: unknown;
   widths: number[];
   displayWidth: number;
@@ -45,6 +47,7 @@ interface BackgroundImageLayerProps {
 /** One `<picture>` cover layer with focal-anchored `object-position`. */
 function BackgroundImageLayer({
   url,
+  alt,
   focal,
   widths,
   displayWidth,
@@ -60,8 +63,8 @@ function BackgroundImageLayer({
       <img
         src={sources.imgSrc}
         sizes={sources.sizes}
-        alt=""
-        aria-hidden="true"
+        alt={alt}
+        aria-hidden={alt ? undefined : true}
         onError={handleImgVariantError(url)}
         ref={imgVariantRecoveryRef(url)}
         className={`absolute inset-0 w-full h-full object-cover ${visibilityClass}`.trim()}
@@ -143,6 +146,8 @@ interface BackgroundMediaProps {
   image: string;
   /** Optional mobile image; when set it swaps in below the `md` breakpoint. */
   imageMobile?: string;
+  /** What the image shows, for screen readers and assistants. Unset = decoration. */
+  alt?: string | undefined;
   /** Crop focus for `image` (0–1, top-left origin). Unset → center. */
   focal?: unknown;
   /** Crop focus for `imageMobile` (0–1, top-left origin). Unset → center. */
@@ -183,6 +188,7 @@ interface BackgroundMediaProps {
 export function BackgroundMedia({
   image,
   imageMobile,
+  alt = "",
   focal,
   focalMobile,
   overlayOpacity = 0,
@@ -217,6 +223,7 @@ export function BackgroundMedia({
           {/* Desktop layer — always shown when no mobile image, else ≥ md only. */}
           <BackgroundImageLayer
             url={image}
+            alt={alt.trim()}
             focal={focal}
             widths={widths}
             displayWidth={displayWidth}
@@ -228,6 +235,7 @@ export function BackgroundMedia({
           {hasMobile && (
             <BackgroundImageLayer
               url={imageMobile}
+              alt={alt.trim()}
               focal={focalMobile}
               widths={widths}
               displayWidth={displayWidth}

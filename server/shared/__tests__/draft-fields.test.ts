@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
-import type * as Y from "yjs";
-import { pageToYDoc, yDocToPage } from "../page-ydoc.js";
+import * as Y from "yjs";
+import { pageToYDoc, setStructuredMapValue, yDocToPage } from "../page-ydoc.js";
 import {
   MAX_DRAFT_EDITS,
   applyDraftEdits,
+  changesWhatVisitorsSee,
   checkDraftValue,
   listDraftFields,
 } from "../draft-fields.js";
@@ -225,5 +226,76 @@ describe("applyDraftEdits", () => {
     applyDraftEdits(doc, [{ target: "section:s-about.label", value: "", expected: "About" }], ORIGIN, "restore");
     const about = (yDocToPage(doc).sections as { id: string; label?: unknown }[]).find((x) => x.id === "s-about");
     expect(about?.label).toBe("");
+  });
+});
+
+describe("changesWhatVisitorsSee", () => {
+  it("is false only for what search engines, assistants and screen readers read", () => {
+    const page = { ...fixture(), hero_video: "https://cdn.example/v.mp4", hero_slides: [{ id: "a1", image: "/media/1.webp" }] };
+    const unseen = listDraftFields(page).map((f) => f.target).filter((target) => !changesWhatVisitorsSee(target));
+    // The whole list, so a field added later is a decision and not an accident.
+    expect(unseen).toEqual([
+      "page.home_seo_title", "page.seo_description", "page.og_title", "page.og_description",
+      "page.seo_title", "page.focus_keyword", "page.seo_keywords",
+      "page.business_postal_code", "page.business_locality", "page.business_region", "page.business_country",
+      "page.hero_video_description", "page.hero_image_alt", "page.logo_alt", "page.og_image_alt",
+      "page.hero_slides.a1.alt",
+      "section:s-classes.seo_title", "section:s-classes.seo_description",
+      "section:s-gallery.content.enhancedGalleryImages.img-1.altText",
+      "section:s-image.content.altText",
+    ]);
+  });
+
+  it("is true for a target it does not know", () => {
+    for (const target of ["page.new_field", "section:s1.content.new_field", "section:s1.label", "nonsense"]) expect(changesWhatVisitorsSee(target), target).toBe(true);
+  });
+});
+
+describe("descriptions of videos and of the header's images", () => {
+  const page = () => ({
+    ...fixture(),
+    hero_slides: [{ id: "a1", image: "/media/1.webp", alt: "Old" }, { id: "a2", image: "/media/2.webp" }],
+    sections: [
+      { id: "s-video", type: "video", label: "Show", show: true, sort_order: 0, content: { videoUrl: "https://youtu.be/dQw4w9WgXcQ" } },
+      { id: "s-empty", type: "video", label: "None", show: true, sort_order: 1, content: {} },
+    ],
+  });
+
+  it("offers a description only where there is a video", () => {
+    const targets = listDraftFields(page()).map((f) => f.target);
+    expect(targets).toContain("section:s-video.content.videoDescription");
+    expect(targets).not.toContain("section:s-empty.content.videoDescription");
+    expect(targets).not.toContain("page.hero_video_description");
+  });
+
+  it("writes them, two images of the carousel in one batch, and puts them back", () => {
+    const doc = pageToYDoc(page());
+    const results = applyDraftEdits(doc, [
+      { target: "section:s-video.content.videoDescription", value: "A couple dances bachata on a stage" },
+      { target: "page.hero_slides.a1.alt", value: "Dancers at the opening party" },
+      { target: "page.hero_slides.a2.alt", value: "The main hall" },
+      { target: "page.hero_slides.gone.alt", value: "x" },
+    ], ORIGIN);
+    expect(results.map((r) => r.ok)).toEqual([true, true, true, false]);
+    expect(yDocToPage(doc).hero_slides).toEqual([
+      { id: "a1", image: "/media/1.webp", alt: "Dancers at the opening party" },
+      { id: "a2", image: "/media/2.webp", alt: "The main hall" },
+    ]);
+    applyDraftEdits(doc, [{ target: "page.hero_slides.a1.alt", value: "Old" }, { target: "page.hero_slides.a2.alt", value: "" }], ORIGIN, "restore");
+    expect(yDocToPage(doc).hero_slides).toEqual(page().hero_slides);
+  });
+
+  it("keeps what a co-editor does to the carousel at the same moment", () => {
+    const doc = pageToYDoc(page());
+    const other = new Y.Doc();
+    Y.applyUpdate(other, Y.encodeStateAsUpdate(doc));
+    const slides = [...(page().hero_slides), { id: "a3", image: "/media/3.webp" }];
+    setStructuredMapValue(other.getMap("meta"), "hero_slides", slides);
+    applyDraftEdits(doc, [{ target: "page.hero_slides.a2.alt", value: "The main hall" }], ORIGIN);
+    Y.applyUpdate(doc, Y.encodeStateAsUpdate(other));
+    Y.applyUpdate(other, Y.encodeStateAsUpdate(doc));
+    const both = [page().hero_slides[0], { id: "a2", image: "/media/2.webp", alt: "The main hall" }, { id: "a3", image: "/media/3.webp" }];
+    expect(yDocToPage(doc).hero_slides).toEqual(both);
+    expect(yDocToPage(other).hero_slides).toEqual(both);
   });
 });

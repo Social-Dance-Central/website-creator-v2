@@ -88,7 +88,14 @@ describe("SEOScorePanel", () => {
     it("finds the keyword's words wherever they stand in a natural sentence", () => {
       render(<SEOScorePanel page={makePage({ title: "Clases de bachata en Madrid", focus_keyword: "bachata clases madrid" })} />);
       expect(screen.getByText("Keyword in Title")).toHaveTextContent("✓");
-      expect(screen.getByText("Keyword in Tagline")).toHaveTextContent("○");
+      expect(screen.getByText("Keyword on the page")).toHaveTextContent("✓");
+    });
+
+    it("grades the title in Google, and the headline only while there is none", () => {
+      render(<SEOScorePanel page={makePage({ title: "Estudio Ritmo", home_seo_title: "Clases de bachata en Madrid | Estudio Ritmo", focus_keyword: "bachata madrid" })} />);
+      expect(screen.getByText("Keyword in Title")).toHaveTextContent("✓");
+      expect(screen.getByText("Keyword on the page")).toHaveTextContent("○");
+      expect(screen.getByText("Clases de bachata en Madrid | Estudio Ritmo")).toBeInTheDocument();
     });
   });
 

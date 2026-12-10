@@ -4,6 +4,7 @@ import { holdsKeyword, scoreSeo, type SeoScoreInput } from "../seo-score.js";
 const perfect: SeoScoreInput = {
   title: "Clases de salsa y bachata en Valencia | Estudio Ritmo",
   description: "Clases de salsa en Valencia para empezar de cero, con grupos pequeños y profesores que bailan cada semana. Ven a probar una clase sin compromiso.",
+  headline: "Estudio Ritmo",
   tagline: "Tu escuela de salsa en Valencia, con clases todos los días",
   focusKeyword: "clases de salsa Valencia",
   hasHeroImage: true,
@@ -55,5 +56,10 @@ describe("scoreSeo", () => {
   it("holds the keyword checks open, not failed, until a keyword is chosen", () => {
     expect(check({ focusKeyword: "" }, "title-keyword")).toMatchObject({ points: 0, status: "warning" });
     expect(check({ title: "Estudio Ritmo" }, "title-keyword")).toMatchObject({ points: 0, status: "fail" });
+  });
+
+  it("finds the keyword on the page in the headline or in the line under it", () => {
+    expect(check({ headline: "Clases de salsa en Valencia", tagline: "Baila con nosotros" }, "visible-keyword")?.status).toBe("pass");
+    expect(check({ headline: "Estudio Ritmo", tagline: "Baila con nosotros" }, "visible-keyword")).toMatchObject({ points: 0, status: "fail" });
   });
 });

@@ -140,3 +140,30 @@ describe("HeroBackground — video with poster still", () => {
     expect(posterWrapperOf(container)?.className).toContain("-z-10");
   });
 });
+
+describe("HeroBackground — descriptions nobody sees", () => {
+  it("names the video, and the still that stands in for it", () => {
+    const page = { hero_video: VIDEO, hero_video_poster: POSTER, hero_video_description: "Couples dancing on a terrace" };
+    setViewport(true);
+    expect(renderVideoHero(page).container.querySelector("video")?.getAttribute("aria-label")).toBe("Couples dancing on a terrace");
+    setViewport(false);
+    expect(renderVideoHero(page).container.querySelector("img")?.getAttribute("alt")).toBe("Couples dancing on a terrace");
+  });
+
+  it("publishes the header image's alt text, and keeps an undescribed image decorative", () => {
+    const image = (alt?: string) => render(
+      <HeroBackground
+        page={{ hero_background_type: "image", hero_image_alt: alt } as unknown as Page}
+        effectiveHeroImage={POSTER}
+        effectiveColorHeroOverlay="rgba(0,0,0,0.5)"
+        effectiveColorPrimary="#000"
+        effectiveColorGradientEnd="#111"
+        getGradientStyle={(a, b) => `linear-gradient(${a}, ${b})`}
+      />,
+    ).container.querySelector("img");
+    expect(image("A salsa class")?.getAttribute("alt")).toBe("A salsa class");
+    expect(image("A salsa class")?.hasAttribute("aria-hidden")).toBe(false);
+    expect(image()?.getAttribute("alt")).toBe("");
+    expect(image()?.getAttribute("aria-hidden")).toBe("true");
+  });
+});

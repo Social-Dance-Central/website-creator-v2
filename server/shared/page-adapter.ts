@@ -173,7 +173,7 @@ export const HERO_CONTENT_FIELDS = [
   "title", "tagline", "location_text", "start_date", "end_date", "attributes",
   "logo", "hero_logo", "favicon", "banner", "hero_image", "hero_image_focal",
   "hero_image_mobile", "hero_image_mobile_focal", "hero_video",
-  "hero_video_poster", "hero_video_poster_focal",
+  "hero_video_poster", "hero_video_poster_focal", "hero_video_description",
   "hero_image_alt", "hero_background_type", "hero_background_fixed", "hero_slides", "hero_height",
   "show_hero_scroll_indicator", "hero_scroll_icon",
   "show_hero_section",
@@ -270,7 +270,7 @@ export const SETTINGS_JSONB_FIELDS = [
   "google_ads_phone_conversion_label", "visit_stats_enabled",
   "ga4_lead_event", "ga4_lead_whatsapp_event", "ga4_lead_phone_event",
   "focus_keyword", "canonical_url", "robots_follow",
-  "og_title", "og_description", "og_image_alt", "twitter_card_type",
+  "og_title", "og_description", "og_image_alt", "twitter_card_type", "home_seo_title",
 ] as const;
 
 /**

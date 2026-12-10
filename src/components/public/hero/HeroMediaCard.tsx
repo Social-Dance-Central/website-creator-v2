@@ -40,6 +40,7 @@ export function HeroMediaCard({
         {showVideo && page.hero_video ? (
           <FallbackVideo
             src={page.hero_video}
+            label={page.hero_video_description}
             onFail={onVideoFail}
             className="w-full h-full object-cover"
           />
@@ -50,7 +51,7 @@ export function HeroMediaCard({
             )}
             <img
               src={effectiveHeroImage}
-              alt={page.logo_alt ?? (toPlainText(page.title) || "Hero")}
+              alt={page.hero_image_alt?.trim() || (page.logo_alt ?? (toPlainText(page.title) || "Hero"))}
               className="w-full h-full object-cover"
             />
           </picture>

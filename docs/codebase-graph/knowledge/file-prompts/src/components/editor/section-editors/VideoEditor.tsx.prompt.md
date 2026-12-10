@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/components/editor/section-editors/VideoEditor.tsx",
-  "purpose": "Render a video section editor supporting YouTube, Vimeo URL entry, or direct file upload with an optional caption field.",
+  "purpose": "Render a video section editor supporting YouTube, Vimeo URL entry, or direct file upload, with a description for screen readers and assistants (not shown) and an optional caption (shown).",
   "confidence": "verified",
-  "reviewed_hash": "54ccb390ab9a",
+  "reviewed_hash": "24453d818bc1",
   "symbols": {
     "VideoEditor": {
-      "purpose": "Editor that stores videoType, videoUrl, and caption in section content; switches between URL input and VideoUpload based on videoType.",
+      "purpose": "Editor that stores videoType, videoUrl, videoDescription and caption in section content; switches between URL input and VideoUpload based on videoType.",
       "confidence": "verified"
     }
   },
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/VideoEditor.tsx" language="tsx" blast_radius="medium" current_hash="54ccb390ab9a" review_status="verified">
+<file_context path="src/components/editor/section-editors/VideoEditor.tsx" language="tsx" blast_radius="medium" current_hash="24453d818bc1" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -29,7 +29,7 @@ videoType controls which input is shown: "youtube" and "vimeo" show a URL text f
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] VideoEditor (exported) — Editor that stores videoType, videoUrl, and caption in section content; switches between URL input and VideoUpload based on videoType. [verified]
+- [fn] VideoEditor (exported) — Editor that stores videoType, videoUrl, videoDescription and caption in section content; switches between URL input and VideoUpload based on videoType. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
