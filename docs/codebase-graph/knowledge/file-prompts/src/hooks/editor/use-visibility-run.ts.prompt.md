@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/hooks/editor/use-visibility-run.ts",
-  "purpose": "useVisibilityRun: what the Search & AI visibility panel knows about the last result and the run in progress, shared by the one-button flow and the step-by-step check.",
+  "purpose": "useVisibilityRun: what the Search & AI visibility panel knows about the last result and the run in progress.",
   "confidence": "verified",
-  "reviewed_hash": "291076ca5640",
+  "reviewed_hash": "f1e74becb2e2",
   "symbols": {
     "useVisibilityRun": {
-      "purpose": "Combine useVisibilityReport, useVisibilityConnector (a new answer is stored with a toast) and isConnectorAvailable (null until answered).",
+      "purpose": "Combine useVisibilityReport and useVisibilityConnector; a new result is stored with a toast.",
       "confidence": "verified"
     }
   },
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-visibility-run.ts" language="ts" blast_radius="medium" current_hash="291076ca5640" review_status="verified">
+<file_context path="src/hooks/editor/use-visibility-run.ts" language="ts" blast_radius="medium" current_hash="f1e74becb2e2" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,7 +28,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] useVisibilityRun (exported) — Combine useVisibilityReport, useVisibilityConnector (a new answer is stored with a toast) and isConnectorAvailable (null until answered). [verified]
+- [fn] useVisibilityRun (exported) — Combine useVisibilityReport and useVisibilityConnector; a new result is stored with a toast. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -36,10 +36,8 @@
 <!-- AUTO:BEGIN depends_on -->
 - -> src/hooks/editor/use-visibility-connector.ts::useVisibilityConnector (calls, medium)
 - -> src/hooks/editor/use-visibility-report.ts::useVisibilityReport (calls, medium)
-- -> src/lib/editor/seo/visibility-connector.ts::isConnectorAvailable (calls, medium)
 - -> src/hooks/editor/use-visibility-connector.ts (imports, medium)
 - -> src/hooks/editor/use-visibility-report.ts (imports, medium)
-- -> src/lib/editor/seo/visibility-connector.ts (imports, medium)
 - -> src/lib/editor/seo/visibility-report.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -49,7 +47,6 @@
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/seo/ImproveSeoPanel.tsx::ImproveSeoPanel (calls, medium)
 - <- src/components/editor/panels/seo/ImproveSeoPanel.tsx (imports, medium)
-- <- src/components/editor/panels/seo/VisibilityCheckPanel.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -71,7 +68,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-- src/components/editor/panels/seo/__tests__/VisibilityCheckPanel.test.tsx
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

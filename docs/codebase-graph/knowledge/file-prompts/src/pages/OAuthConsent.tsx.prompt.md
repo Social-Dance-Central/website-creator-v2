@@ -6,7 +6,7 @@
   "path": "src/pages/OAuthConsent.tsx",
   "purpose": "Render /oauth/consent: where a signed-in person approves or refuses an app connecting to their editor account through Supabase Auth's OAuth 2.1 server. The asker is named by where the grant goes (connectorAsker): Claude, or an app on this computer; any other destination cannot be approved.",
   "confidence": "verified",
-  "reviewed_hash": "1249bb8ad57a",
+  "reviewed_hash": "44c4c513d6c5",
   "symbols": {
     "OAuthConsent": {
       "purpose": "Load the authorization by id once per id (a re-read after an earlier approval returns 'not found'; waits for a sign-in in another tab), classify its destination, and show: consent for Claude or for a local app (self-given name in quotes, warning), or a refusal with no Allow button for any other destination, also when Supabase offers to continue an earlier approval. Allow / Don't allow call supabase-js with skipBrowserRedirect and re-check the returned address before redirecting. Follows SIGNED_IN / SIGNED_OUT / USER_UPDATED: the cached request is per account, answers from an earlier round are dropped, and Allow / Don't allow re-read the session and reload instead of deciding when the signed-in account is not the one shown.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/OAuthConsent.tsx" language="tsx" blast_radius="medium" current_hash="1249bb8ad57a" review_status="verified">
+<file_context path="src/pages/OAuthConsent.tsx" language="tsx" blast_radius="medium" current_hash="44c4c513d6c5" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

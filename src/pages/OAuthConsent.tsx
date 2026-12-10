@@ -219,7 +219,8 @@ const OAuthConsent = () => {
       </p>
       <ul className="mb-4 space-y-2 text-left text-sm text-muted-foreground">
         <li>It can see the websites you can edit.</li>
-        <li>It can read the visibility check you prepare in the editor and store its result.</li>
+        <li>It can change texts in their drafts, and you can undo each change in the editor. It never publishes.</li>
+        <li>It can store how visible they are in Google and AI answers, for the editor to show.</li>
         <li>It acts as you: it can never do more than you can do in the editor.</li>
       </ul>
       <p className="mb-6 text-sm text-muted-foreground">

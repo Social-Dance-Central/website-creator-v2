@@ -4,16 +4,12 @@
 ```json
 {
   "path": "src/lib/editor/seo/on-page-checks.ts",
-  "purpose": "Grade the site facts with fixed rules: 11 checks (address, indexing, focus keyword, description, brand in title, business identity, FAQ, thin pages, duplicate titles/descriptions, alt text).",
+  "purpose": "Grade what every published page of the site states with fixed rules, for the panel's Details: 7 checks (business name in the title, business identity, FAQ, thin pages, duplicate titles/descriptions, alt text). What the SEO score grades on the home page is not repeated.",
   "confidence": "verified",
-  "reviewed_hash": "2a8e9f765a0e",
+  "reviewed_hash": "912d007362a8",
   "symbols": {
-    "paths": {
-      "purpose": "List route paths for a check's detail sentence, capped with an 'and N more' tail.",
-      "confidence": "verified"
-    },
     "runOnPageChecks": {
-      "purpose": "Run the 11 checks; each returns a status, the count behind it and an English detail sentence that goes into the prompt.",
+      "purpose": "Run the 7 checks; each returns its status and the count behind it.",
       "confidence": "verified"
     }
   },
@@ -23,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/seo/on-page-checks.ts" language="ts" blast_radius="medium" current_hash="2a8e9f765a0e" review_status="verified">
+<file_context path="src/lib/editor/seo/on-page-checks.ts" language="ts" blast_radius="medium" current_hash="912d007362a8" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -33,8 +29,8 @@
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] sharedCount — How many of `values` (ignoring empty ones) also appear on another route. [docstring]
-- [fn] paths — List route paths for a check's detail sentence, capped with an 'and N more' tail. [verified]
-- [fn] runOnPageChecks (exported) — Run the 11 checks; each returns a status, the count behind it and an English detail sentence that goes into the prompt. [verified]
+- [fn] none — A check that passes while nothing is counted against it. [docstring]
+- [fn] runOnPageChecks (exported) — Run the 7 checks; each returns its status and the count behind it. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -49,9 +45,8 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/editor/panels/seo/VisibilityCheckPanel.tsx::VisibilityCheckPanel (calls, medium)
-- <- src/components/editor/panels/seo/VisibilityCheckPanel.tsx (imports, medium)
-- <- src/lib/editor/seo/visibility-prompt.ts (imports, medium)
+- <- src/components/editor/panels/seo/VisibilityDetails.tsx::VisibilityDetails (calls, medium)
+- <- src/components/editor/panels/seo/VisibilityDetails.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -74,7 +69,6 @@
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/lib/editor/seo/__tests__/on-page-checks.test.ts
-- src/lib/editor/seo/__tests__/visibility-prompt.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

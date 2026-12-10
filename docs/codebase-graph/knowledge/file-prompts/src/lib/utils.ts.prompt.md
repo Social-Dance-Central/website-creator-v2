@@ -65,13 +65,11 @@
 - <- src/components/editor/panels/sections/SectionGroupList.tsx::GroupHeader (calls, medium)
 - <- src/components/editor/panels/sections/Segmented.tsx::Segmented (calls, medium)
 - <- src/components/editor/panels/sections/type-layout-group.tsx::buildTypeLayoutGroup (calls, medium)
+- <- src/components/editor/panels/seo/AskClaude.tsx::AskClaude (calls, medium)
 - <- src/components/editor/panels/seo/ClaudeChanges.tsx::ChangeLine (calls, medium)
-- <- src/components/editor/panels/seo/ImproveSeoPanel.tsx::AskClaude (calls, medium)
 - <- src/components/editor/panels/seo/ImproveSeoPanel.tsx::HowPeopleFindYou (calls, medium)
 - <- src/components/editor/panels/seo/SEOScore.tsx::SEOScore (calls, medium)
-- <- src/components/editor/panels/seo/VisibilityCheckPanel.tsx::SearchSetup (calls, medium)
-- <- src/components/editor/panels/seo/VisibilityCheckPanel.tsx::VisibilityCheckPanel (calls, medium)
-- <- src/components/editor/panels/seo/VisibilityCheckPanel.tsx::VisibilityResult (calls, medium)
+- <- src/components/editor/panels/seo/VisibilityDetails.tsx::VisibilityDetails (calls, medium)
 - <- src/components/editor/PresenceStack.tsx::PresenceStack (calls, medium)
 - <- src/components/editor/shared/ChromeDropBox.tsx::ChromeDropBox (calls, medium)
 - <- src/components/editor/shared/ChromeItemList.tsx::ChromeItem (calls, medium)
@@ -82,7 +80,9 @@
 - <- src/components/editor/shared/DatePair.tsx::DateBox (calls, medium)
 - <- src/components/editor/shared/DatePair.tsx::DatePair (calls, medium)
 - <- src/components/editor/shared/EditorLanguageChip.tsx::EditorLanguageChip (calls, medium)
-- …and 207 more — query the graph parts for the full list
+- <- src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
+- <- src/components/editor/shared/InlineTitleInput.tsx::InlineTitleInput (calls, medium)
+- …and 206 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

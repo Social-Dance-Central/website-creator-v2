@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/lib/editor/seo/text-utils.ts",
-  "purpose": "Provide the visibility check's shared text helpers (plain text from rich text, word count, accent-free folding) and re-export the shared hostOf, as a leaf module with no page-model imports.",
+  "purpose": "Text helpers of the Search & AI visibility panel (plain text from rich text, word count) and re-exports of the shared foldText and hostOf, as a leaf module with no page-model imports.",
   "confidence": "verified",
   "reviewed_hash": "d6ef7344d73c",
   "symbols": {},
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/seo/text-utils.ts" language="ts" blast_radius="high" current_hash="d6ef7344d73c" review_status="verified">
+<file_context path="src/lib/editor/seo/text-utils.ts" language="ts" blast_radius="medium" current_hash="d6ef7344d73c" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -45,14 +45,12 @@
 - <- src/lib/editor/seo/site-facts.ts::countImagesWithoutAlt (calls, medium)
 - <- src/lib/editor/seo/site-facts.ts::routeFacts (calls, medium)
 - <- src/lib/editor/seo/site-facts.ts::sectionBodyText (calls, medium)
-- <- src/lib/editor/seo/site-facts.ts::sectionFacts (calls, medium)
+- <- src/lib/editor/seo/site-facts.ts::sectionWords (calls, medium)
 - <- src/lib/editor/seo/visibility-apply.ts::checkedValue (calls, medium)
 - <- src/lib/editor/seo/visibility-apply.ts::resolveChange (calls, medium)
-- <- src/lib/editor/seo/visibility-prompt.ts::targetLine (calls, medium)
 - <- src/lib/editor/seo/on-page-checks.ts (imports, medium)
 - <- src/lib/editor/seo/site-facts.ts (imports, medium)
 - <- src/lib/editor/seo/visibility-apply.ts (imports, medium)
-- <- src/lib/editor/seo/visibility-prompt.ts (imports, medium)
 - <- src/lib/editor/seo/visibility-report.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

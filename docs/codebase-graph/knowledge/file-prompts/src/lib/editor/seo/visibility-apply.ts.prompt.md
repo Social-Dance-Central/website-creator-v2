@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/editor/seo/visibility-apply.ts",
-  "purpose": "Define the fields a proposed visibility change may write (PAGE_TARGETS, SECTION_TARGETS, manual) and validate a proposal into an applicable, manual or invalid change.",
+  "purpose": "Define the fields a change Claude proposes in a result may write (PAGE_TARGETS, SECTION_TARGETS, manual) and validate a proposal into an applicable, manual or invalid change.",
   "confidence": "verified",
-  "reviewed_hash": "cd2cb2c5eb03",
+  "reviewed_hash": "28372666c5b5",
   "symbols": {
     "checkedValue": {
       "purpose": "Reduce a proposed value to plain words (visibleText, then drop any < or > that entity decoding produced, collapse whitespace) and check it is non-empty and within the field's limit.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/seo/visibility-apply.ts" language="ts" blast_radius="medium" current_hash="cd2cb2c5eb03" review_status="verified">
+<file_context path="src/lib/editor/seo/visibility-apply.ts" language="ts" blast_radius="medium" current_hash="28372666c5b5" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -62,12 +62,7 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/seo/ImproveSeoPanel.tsx::ImproveSeoPanel (calls, medium)
-- <- src/components/editor/panels/seo/VisibilityCheckPanel.tsx::ChangeRow (calls, medium)
-- <- src/components/editor/panels/seo/VisibilityCheckPanel.tsx::SearchSetup (calls, medium)
-- <- src/components/editor/panels/seo/VisibilityCheckPanel.tsx::VisibilityResult (calls, medium)
 - <- src/components/editor/panels/seo/ImproveSeoPanel.tsx (imports, medium)
-- <- src/components/editor/panels/seo/VisibilityCheckPanel.tsx (imports, medium)
-- <- src/lib/editor/seo/visibility-prompt.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

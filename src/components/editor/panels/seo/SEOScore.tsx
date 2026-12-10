@@ -1,4 +1,3 @@
-import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 
 export interface SEOScoreCategory {
@@ -9,20 +8,11 @@ export interface SEOScoreCategory {
 
 interface SEOScoreProps {
   score: number;
-  /** The on-page SEO breakdown (Title / Description / Content / Technical, 25 each). */
-  breakdown?: {
-    title: number;
-    description: number;
-    content: number;
-    technical: number;
-  };
-  /** Bars for a score with its own parts (labels already translated); replaces `breakdown`. */
-  categories?: SEOScoreCategory[];
+  /** The bars beside the ring, one per part of the score; labels already in the editor's language. */
+  categories: SEOScoreCategory[];
 }
 
-export const SEOScore = ({ score, breakdown, categories: ownCategories }: SEOScoreProps) => {
-  const { t } = useTranslation("editor");
-
+export const SEOScore = ({ score, categories }: SEOScoreProps) => {
   const getScoreColor = (s: number) => {
     if (s >= 80) return "text-green-600";
     if (s >= 60) return "text-yellow-600";
@@ -36,17 +26,6 @@ export const SEOScore = ({ score, breakdown, categories: ownCategories }: SEOSco
     if (s >= 40) return "bg-orange-500";
     return "bg-red-500";
   };
-
-  const categories: SEOScoreCategory[] =
-    ownCategories ??
-    (breakdown
-      ? [
-          { label: t("Title"), score: breakdown.title, max: 25 },
-          { label: t("Description"), score: breakdown.description, max: 25 },
-          { label: t("Content"), score: breakdown.content, max: 25 },
-          { label: t("Technical"), score: breakdown.technical, max: 25 },
-        ]
-      : []);
 
   const circumference = 220;
 

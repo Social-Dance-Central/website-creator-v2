@@ -74,7 +74,6 @@
 - <- src/components/editor/panels/schedule/ScheduleDisplayGroup.tsx::DisplayGroupBody (calls, medium)
 - <- src/components/editor/panels/schedule/ScheduleTeamsGroup.tsx::TeamsGroupBody (calls, medium)
 - <- src/components/editor/panels/schedule/SessionDetail.tsx::SessionDetail (calls, medium)
-- <- src/components/editor/panels/seo/VisibilityCheckPanel.tsx::VisibilityCheckPanel (calls, medium)
 - <- src/components/editor/panels/SEOPanel.tsx::SEOPanel (calls, medium)
 - <- src/components/editor/panels/settings/app-settings-groups.tsx::buildAppSettingsGroups (calls, medium)
 - <- src/components/editor/panels/settings/ScoreboardHideField.tsx::ScoreboardHideField (calls, medium)
@@ -82,7 +81,8 @@
 - <- src/components/editor/panels/TypographyEditor.tsx::TypographyEditor (calls, medium)
 - <- src/components/editor/section-editors/AboutEditor.tsx::AboutEditor (calls, medium)
 - <- src/components/editor/section-editors/AppHighlightEditor.tsx::AppHighlightEditor (calls, medium)
-- …and 121 more — query the graph parts for the full list
+- <- src/components/editor/section-editors/AttributesEditor.tsx::AttributesEditor (calls, medium)
+- …and 119 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

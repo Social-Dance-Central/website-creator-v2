@@ -63,7 +63,7 @@ interface FieldSpec {
 }
 
 /**
- * Page-level fields. Limits match the visibility check's Apply targets
+ * Page-level fields. Limits match the editor's Apply targets
  * (src/lib/editor/seo/visibility-apply.ts) and the search setup limits.
  */
 export const DRAFT_PAGE_FIELDS = {

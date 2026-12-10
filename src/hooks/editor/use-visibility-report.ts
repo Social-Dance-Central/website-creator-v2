@@ -2,7 +2,7 @@
  * @file use-visibility-report.ts
  * @description `useVisibilityReport`: the last Search & AI visibility answer read for a page, kept
  * in this browser (`visibility-storage.ts`). It is used by the group's body
- * (`VisibilityCheckPanel`, a lazy chunk), so the answer's schema is not part of the editor's
+ * (`ImproveSeoPanel`, a lazy chunk), so the answer's schema is not part of the editor's
  * startup code: the group's summary line needs only the date and reads it through
  * `visibility-summary.ts`. The state follows the page id, so switching pages never shows another
  * site's answer. Editor-only.

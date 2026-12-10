@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/seo/SEOChecklist.tsx",
   "purpose": "Renders a pass/fail/warning checklist of SEO criteria as a styled icon+label list.",
   "confidence": "verified",
-  "reviewed_hash": "addafa0a1787",
+  "reviewed_hash": "a381f931fd55",
   "symbols": {
     "SEOChecklist": {
       "purpose": "Pure display component; accepts pre-computed ChecklistItem array and renders status icons with hint text. Labels and hints are translated here unless `translated` says they already are (they carry numbers).",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/seo/SEOChecklist.tsx" language="tsx" blast_radius="medium" current_hash="addafa0a1787" review_status="verified">
+<file_context path="src/components/editor/panels/seo/SEOChecklist.tsx" language="tsx" blast_radius="medium" current_hash="a381f931fd55" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -42,9 +42,9 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/seo/SEOScorePanel.tsx::SEOScorePanel (calls, medium)
-- <- src/components/editor/panels/seo/VisibilityCheckPanel.tsx::VisibilityCheckPanel (calls, medium)
+- <- src/components/editor/panels/seo/VisibilityDetails.tsx::VisibilityDetails (calls, medium)
 - <- src/components/editor/panels/seo/SEOScorePanel.tsx (imports, medium)
-- <- src/components/editor/panels/seo/VisibilityCheckPanel.tsx (imports, medium)
+- <- src/components/editor/panels/seo/VisibilityDetails.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

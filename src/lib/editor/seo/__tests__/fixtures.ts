@@ -4,7 +4,8 @@
  * describes a real business or a real search result.
  */
 import type { Page } from "@/types";
-import { REPORT_SCHEMA_ID, type VisibilityReport } from "../visibility-report";
+import { REPORT_SCHEMA_ID } from "@shared/visibility-report";
+import type { VisibilityReport } from "../visibility-report";
 
 export const SITE = "https://www.estudioritmo.example";
 export const DOMAIN = "estudioritmo.example";
@@ -96,33 +97,27 @@ export function makeReport(overrides: Partial<VisibilityReport> = {}): Visibilit
     schema: REPORT_SCHEMA_ID,
     site: SITE,
     checked_at: "2026-12-06",
-    index: {
-      results: [`${SITE}/`, `https://${DOMAIN}/precios`],
-      newest_fetched_at: "2026-11-20T10:00:00Z",
-    },
     queries: [
       {
         query: "Estudio Ritmo Valencia",
-        results: ["https://directorio.example/estudio-ritmo", `${SITE}/`],
-        about_us: [1],
+        google: { results: ["https://directorio.example/estudio-ritmo", `${SITE}/`] },
       },
       {
         query: "clases de salsa Valencia",
-        results: [
-          "https://otraescuela.example/salsa",
-          "https://directorio.example/valencia/salsa",
-          "https://directorio.example/estudio-ritmo",
-        ],
-        about_us: [3],
+        google: {
+          results: [
+            "https://otraescuela.example/salsa",
+            "https://directorio.example/valencia/salsa",
+            "https://directorio.example/estudio-ritmo",
+          ],
+        },
       },
       {
         query: "clases de bachata Valencia",
-        results: ["https://otraescuela.example/bachata", "https://bailes.example/"],
-        about_us: [],
+        google: { results: ["https://otraescuela.example/bachata", "https://bailes.example/"] },
       },
     ],
     agent_view: { fetched: true, words: 180, missing: ["precios", "horario"] },
-    crawlers: { checked: true, blocked: ["GPTBot", "ClaudeBot"] },
     changes: [
       {
         target: "page.title",
@@ -135,9 +130,4 @@ export function makeReport(overrides: Partial<VisibilityReport> = {}): Visibilit
     summary: "La escuela aparece por su nombre, pero no por lo que enseña.",
     ...overrides,
   };
-}
-
-/** The answer as Claude would write it: a few sentences, then the JSON in a fenced block. */
-export function asAnswer(report: unknown): string {
-  return `La escuela aparece por su nombre.\n\n\`\`\`json\n${JSON.stringify(report, null, 2)}\n\`\`\``;
 }

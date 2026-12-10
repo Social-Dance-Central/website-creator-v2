@@ -97,6 +97,7 @@
 - <- src/store/editor-store.yjs.ts::createYjsEditorStore (calls, medium)
 - <- server/collab/draft-edits.ts (imports, medium)
 - <- server/web/mcp/draft.ts (imports, medium)
+- <- server/web/mcp/score.ts (imports, medium)
 - <- server/web/mcp/tools.ts (imports, medium)
 - <- src/components/editor/panels/seo/ClaudeChanges.tsx (imports, medium)
 - <- src/lib/editor/seo/draft-edits.ts (imports, medium)

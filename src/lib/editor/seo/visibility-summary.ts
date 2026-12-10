@@ -3,8 +3,8 @@
  * @description The one thing the Analytics tab needs from a stored Search & AI visibility answer
  * before its group is opened: the date it was made, for the group's summary line. It reads that
  * date straight from this browser's storage without the answer's schema, so the tab's startup
- * code does not carry the check's reading and scoring code (that loads with the group, see
- * `VisibilityCheckPanel`). The answer itself is always read through `visibility-storage.ts`,
+ * code does not carry the code that reads and scores it (that loads with the group, see
+ * `ImproveSeoPanel`). The answer itself is always read through `visibility-storage.ts`,
  * which validates it.
  */
 import { readStorageString } from "@/lib/storage";

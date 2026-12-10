@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/editor/seo/visibility-storage.ts",
-  "purpose": "Keep the last visibility answer, the owner's edited search list and chosen country the last connector answer taken over and when its suggestions were applied, per page, in localStorage (never in the page document); a stored answer is re-validated on every read. The answer's key comes from visibility-summary.ts.",
+  "purpose": "Keep the last visibility result, the last connector answer taken over and when its suggestions were applied, per page, in localStorage (never in the page document); a stored result is re-validated on every read. The result's key comes from visibility-summary.ts.",
   "confidence": "verified",
-  "reviewed_hash": "8205c327fc10",
+  "reviewed_hash": "9df921a9f55f",
   "symbols": {
     "adoptedKey": {
       "purpose": "localStorage key of the last connector answer this browser took over.",
@@ -16,16 +16,8 @@
       "purpose": "localStorage key of when an answer's suggestions were applied on a page.",
       "confidence": "verified"
     },
-    "countryKey": {
-      "purpose": "localStorage key of the country chosen for a page's searches.",
-      "confidence": "verified"
-    },
     "loadStoredReport": {
       "purpose": "Read and validate a page's stored answer; null when absent or no longer valid.",
-      "confidence": "verified"
-    },
-    "queriesKey": {
-      "purpose": "localStorage key of a page's edited search list.",
       "confidence": "verified"
     },
     "storeAdoptedAnswer": {
@@ -35,10 +27,6 @@
     "storeAppliedAt": {
       "purpose": "Remember when Apply all was pressed, so the Publish button is still there when the group is reopened.",
       "confidence": "verified"
-    },
-    "storeCountry": {
-      "purpose": "Remember the country chosen for a page's searches.",
-      "confidence": "verified"
     }
   },
   "edges_extra": [],
@@ -47,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/seo/visibility-storage.ts" language="ts" blast_radius="medium" current_hash="8205c327fc10" review_status="verified">
+<file_context path="src/lib/editor/seo/visibility-storage.ts" language="ts" blast_radius="medium" current_hash="9df921a9f55f" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -56,18 +44,12 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] queriesKey — localStorage key of a page's edited search list. [verified]
 - [fn] adoptedKey — localStorage key of the last connector answer this browser took over. [verified]
 - [fn] appliedKey — localStorage key of when an answer's suggestions were applied on a page. [verified]
-- [fn] countryKey — localStorage key of the country chosen for a page's searches. [verified]
-- [fn] loadStoredCountry (exported) — The country chosen for this page's searches, or null while the default (from the language) applies. [docstring]
-- [fn] storeCountry (exported) — Remember the country chosen for a page's searches. [verified]
 - [fn] loadStoredReport (exported) — Read and validate a page's stored answer; null when absent or no longer valid. [verified]
 - [fn] loadAppliedAt (exported) — When "Apply all" last wrote an answer's suggestions into this page (ms), or null when never. [docstring]
 - [fn] storeAppliedAt (exported) — Remember when Apply all was pressed, so the Publish button is still there when the group is reopened. [verified]
 - [fn] storeReport (exported) — Stores the answer, or removes it when `report` is null. [docstring]
-- [fn] loadStoredQueries (exported) — The owner's own list of searches, or null while they have not changed the suggested one. [docstring]
-- [fn] storeQueries (exported) — Stores the edited list, or goes back to the suggested one when `text` is null. [docstring]
 - [fn] loadAdoptedAnswer (exported) — The `answered_at` of the last answer this browser took over from the Claude connector. [docstring]
 - [fn] storeAdoptedAnswer (exported) — Remember the answered_at of the connector answer just taken over. [verified]
 <!-- AUTO:END owns -->
@@ -91,11 +73,9 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/seo/ImproveSeoPanel.tsx::ImproveSeoPanel (calls, medium)
-- <- src/components/editor/panels/seo/VisibilityCheckPanel.tsx::VisibilityCheckPanel (calls, medium)
 - <- src/hooks/editor/use-visibility-connector.ts::useVisibilityConnector (calls, medium)
 - <- src/hooks/editor/use-visibility-report.ts::useVisibilityReport (calls, medium)
 - <- src/components/editor/panels/seo/ImproveSeoPanel.tsx (imports, medium)
-- <- src/components/editor/panels/seo/VisibilityCheckPanel.tsx (imports, medium)
 - <- src/hooks/editor/use-visibility-connector.ts (imports, medium)
 - <- src/hooks/editor/use-visibility-report.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
@@ -120,7 +100,6 @@
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/editor/panels/seo/__tests__/ImproveSeoPanel.test.tsx
-- src/components/editor/panels/seo/__tests__/VisibilityCheckPanel.test.tsx
 - src/lib/editor/seo/__tests__/visibility-summary.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

@@ -1,18 +1,17 @@
 /**
  * @file server/shared/visibility-steps.ts
- * @description How an assistant measures a website in Google, ChatGPT and its own web search, and
- * reads the pages that matter, as
- * one copy for both prompts that ask for it: the check the owner sends from the editor
- * (`src/lib/editor/seo/visibility-prompt.ts`) and the connector's one-go run
- * (`server/web/mcp/improve.ts`). Each function returns one step's text, without its number. The
- * parameters were tried against the live DataForSEO tools on 2026-12-09 (docs/claude-connector.md
- * lists what they really return): Google's own `url` is an opaque redirect, so addresses are read
- * from `breadcrumb`, and two result pages are asked for. Also here: the country a site's searches
- * come from. Browser-safe, no dependencies; allow-listed for the editor in `eslint.config.js`.
+ * @description How Claude measures a website in Google, ChatGPT and its own web search, and reads
+ * the pages that matter: each function returns one step's text for the connector's briefs
+ * (`server/web/mcp/improve.ts`). The parameters were tried against the live DataForSEO tools on
+ * 2026-12-09 (docs/claude-connector.md lists what they really return): Google's own `url` is an
+ * opaque redirect, so addresses are read from `breadcrumb`, and two result pages are asked for.
+ * Also here: the country a site's searches come from, and how long a run may take (`RUN_MAX_MS`,
+ * which the editor's panel uses too). Browser-safe, no dependencies; allow-listed for the editor
+ * in `eslint.config.js`.
  */
 
-/** Countries the searches can be made from (ISO 3166-1 alpha-2), the editor's customers first. */
-export const SEARCH_COUNTRIES = [
+/** Countries a regional language may name (ISO 3166-1 alpha-2), the editor's customers first. */
+const SEARCH_COUNTRIES = [
   "ES", "GB", "IE", "US", "FR", "PT", "IT", "DE", "NL", "BE", "CH", "AT", "DK", "SE", "NO", "PL",
   "MX", "AR", "CO", "CL", "PE", "BR", "CA", "AU",
 ] as const;
@@ -39,18 +38,18 @@ export function countryName(code: string): string {
   }
 }
 
-/** What a report may hold, whichever prompt asked for it. */
+/** What a report may hold. */
 export const REPORTING_RULE =
-  "Report only what the tools return. Copy each URL without its query string (from `?`) and fragment (from `#`), otherwise exactly, and cut any URL longer than 200 characters at 200 (this keeps the whole answer far below the editor's size limit). If a search returns nothing, its list is empty. If a call fails, leave that search's part out (`google`, `chat_gpt` or `claude`) instead of writing an empty list. Never guess a rank.";
+  "Report only what the tools return. Copy each URL without its query string (from `?`) and fragment (from `#`), otherwise exactly, and cut any URL longer than 200 characters at 200 (this keeps the whole answer far below the editor's size limit). If a search returns nothing, its list is empty. If a call fails, make that same call once more after the others have finished; if it fails again, leave that search's part out (`google`, `chat_gpt` or `claude`) instead of writing an empty list. Never guess a rank.";
 
 export interface StepContext {
   /** The site's domain, without "www.". */
   domain: string;
   /** The site's language code, as the tools take it ("es"). */
   language: string;
-  /** Which searches the step runs, in the prompt's words ("each line of step 2"). */
+  /** Which searches the step runs, in the brief's words ("each of the searches"). */
   searches: string;
-  /** One of those searches, in the prompt's words ("the line"). */
+  /** One of those searches, in the brief's words ("the search"). */
   search: string;
 }
 
@@ -63,7 +62,7 @@ export function chatGptStep({ domain, language, searches, search, country }: Ste
 }
 
 export function claudeStep({ domain, searches }: Pick<StepContext, "domain" | "searches">): string {
-  return `Claude: for ${searches}, answer it yourself as you would answer a person who asked it, using your own web search (not Seltz, not DataForSEO). Copy the URLs you would cite in that answer, at most 10 (every URL on ${domain} first). Do not favour the site: answer as if you had never seen this check.`;
+  return `Claude: for ${searches}, answer it yourself as you would answer a person who asked it, using your own web search (not Seltz, not DataForSEO). Copy the URLs you would cite in that answer, at most 10 (every URL on ${domain} first). Do not favour the site: answer as if you had never seen this website.`;
 }
 
 /** Pages read in one check with Seltz `fetch`, which bills per page: the home page and the best of the others. */

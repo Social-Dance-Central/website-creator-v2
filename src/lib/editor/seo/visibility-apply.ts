@@ -1,15 +1,14 @@
 /**
  * @file visibility-apply.ts
- * @description Which fields a proposed change from the Search & AI visibility check may write,
+ * @description Which fields a proposed change from the Search & AI visibility panel may write,
  * and how a proposal is checked before the owner can apply it. A change names its target as
  * `page.<field>` (the fields in `PAGE_TARGETS`), `section:<id>.label` / `section:<id>.description`
  * (a section's heading or subtitle) or `manual` (an edit the owner makes by hand in the editor:
- * a new section, an FAQ, a new page; the prompt forbids advice outside the editor, such as
- * listings on other sites). `resolveChange` turns one into
+ * a new section, an FAQ, a new page). `resolveChange` turns one into
  * something the panel can show and apply, or says why it cannot: an unknown target, a missing
- * or over-long value, a section that no longer exists. Nothing is truncated or guessed. The
- * same table is printed into the prompt (`visibility-prompt.ts`) so the assistant only proposes
- * targets that exist.
+ * or over-long value, a section that no longer exists. Nothing is truncated or guessed.
+ * Claude normally edits the draft itself; a result carries proposals only when it could not. The
+ * connector's brief (server/web/mcp/improve.ts) names the same targets.
  */
 import type { Page, Section } from "@/types";
 import { SEARCH_SETUP_LIMITS } from "@shared/search-setup";
@@ -19,8 +18,6 @@ import { visibleText } from "./text-utils";
 interface PageTarget {
   /** Longest value accepted, in characters. */
   max: number;
-  /** What the field is, in the prompt's words. */
-  what: string;
 }
 
 /**
@@ -28,25 +25,22 @@ interface PageTarget {
  * headline itself (`buildRouteHead`), not `seo_title`.
  */
 export const PAGE_TARGETS = {
-  seo_description: { max: 160, what: "Meta description of the home page: the snippet under the link in search results" },
-  title: { max: 70, what: "Home page headline (the H1). It is also the home page's <title>" },
-  tagline: { max: 300, what: "The line under the home page headline" },
-  seo_title: {
-    max: SEARCH_SETUP_LIMITS.seo_title,
-    what: 'Site name: the suffix of every sub-page title ("Page | Site name"), the heading of llms.txt and the name in structured data. It does NOT change the home page <title>',
-  },
-  og_title: { max: 90, what: "Title shown when the home page is shared on social media or in a chat" },
-  og_description: { max: 200, what: "Description shown when the home page is shared" },
-  focus_keyword: { max: SEARCH_SETUP_LIMITS.focus_keyword, what: "The main search phrase the site wants to be found for" },
-  seo_keywords: { max: SEARCH_SETUP_LIMITS.seo_keywords, what: "Other search phrases, comma-separated" },
-  business_description: { max: 300, what: "Business description, shown in the footer and in structured data" },
+  seo_description: { max: 160 },
+  title: { max: 70 },
+  tagline: { max: 300 },
+  seo_title: { max: SEARCH_SETUP_LIMITS.seo_title },
+  og_title: { max: 90 },
+  og_description: { max: 200 },
+  focus_keyword: { max: SEARCH_SETUP_LIMITS.focus_keyword },
+  seo_keywords: { max: SEARCH_SETUP_LIMITS.seo_keywords },
+  business_description: { max: 300 },
 } as const satisfies Record<string, PageTarget>;
 
 export type PageTargetField = keyof typeof PAGE_TARGETS;
 
 export const SECTION_TARGETS = {
-  label: { max: 120, what: "the section's heading" },
-  description: { max: 300, what: "the section's subtitle" },
+  label: { max: 120 },
+  description: { max: 300 },
 } as const satisfies Record<string, PageTarget>;
 
 export type SectionTargetField = keyof typeof SECTION_TARGETS;
@@ -70,8 +64,8 @@ function isSectionTarget(field: string): field is SectionTargetField {
 }
 
 /**
- * The proposed text as plain words: markup is stripped and whitespace collapsed, so a pasted
- * answer can never put tags into a field, whatever page the assistant read them on.
+ * The proposed text as plain words: markup is stripped and whitespace collapsed, so a
+ * result can never put tags into a field, whatever page the assistant read them on.
  */
 function checkedValue(change: ReportChange, max: number): { value: string } | { problem: ChangeProblem; max?: number } {
   // `visibleText` strips tags, then decodes entities, so "&lt;a&gt;" would come out as a real tag.

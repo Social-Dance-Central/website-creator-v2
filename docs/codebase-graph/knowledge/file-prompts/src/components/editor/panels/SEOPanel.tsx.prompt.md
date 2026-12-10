@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/components/editor/panels/SEOPanel.tsx",
-  "purpose": "Render the Analytics tab: Visitors (stats + visit_stats_enabled switch), SEO score preview, Search & AI visibility (ImproveSeoPanel), search-engine optimization fields (translation-aware title/description), crawling toggles, and social-sharing metadata. Passes restoreDraftFields (store) for Undo, and the toolbar's onPublish/isPublishing, to ImproveSeoPanel.",
+  "purpose": "Render the Analytics tab: Visitors, SEO score & preview (SEOScorePanel), Search & AI visibility (ImproveSeoPanel), search-engine fields (translation-aware; seo_title is labelled Site name because the home page's title is its headline), crawling and social sharing. The group's score summary comes from scorePage. Passes restoreDraftFields for Undo and the toolbar's onPublish/isPublishing to ImproveSeoPanel.",
   "confidence": "verified",
-  "reviewed_hash": "f8ff34e565c8",
+  "reviewed_hash": "b0a6e7397af8",
   "symbols": {
     "SEOPanel": {
-      "purpose": "Exported panel component: reads/writes seo_title and seo_description through the active editing language; non-translatable fields write directly to page. Mounts ImproveSeoPanel as a lazy chunk (lazyWithReload + Suspense) only while its group is open; the group's summary shows the date of the last answer, read with storedCheckDate (no schema in startup code) and then kept current by the panel's onChecked, per page id.",
+      "purpose": "Exported panel component: reads/writes seo_title and seo_description through the active editing language; non-translatable fields write directly to page. Mounts SEOScorePanel and ImproveSeoPanel as lazy chunks (lazyWithReload + Suspense) only while their group is open; the group's summary shows the date of the last answer, read with storedCheckDate (no schema in startup code) and then kept current by the panel's onChecked, per page id.",
       "confidence": "verified"
     }
   },
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/SEOPanel.tsx" language="tsx" blast_radius="medium" current_hash="f8ff34e565c8" review_status="verified">
+<file_context path="src/components/editor/panels/SEOPanel.tsx" language="tsx" blast_radius="medium" current_hash="b0a6e7397af8" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,14 +28,13 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] SEOPanel (exported) — Exported panel component: reads/writes seo_title and seo_description through the active editing language; non-translatable fields write directly to page. Mounts ImproveSeoPanel as a lazy chunk (lazyWithReload + Suspense) only while its group is open; the group's summary shows the date of the last answer, read with storedCheckDate (no schema in startup code) and then kept current by the panel's onChecked, per page id. [verified]
+- [fn] SEOPanel (exported) — Exported panel component: reads/writes seo_title and seo_description through the active editing language; non-translatable fields write directly to page. Mounts SEOScorePanel and ImproveSeoPanel as lazy chunks (lazyWithReload + Suspense) only while their group is open; the group's summary shows the date of the last answer, read with storedCheckDate (no schema in startup code) and then kept current by the panel's onChecked, per page id. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/editor/panels/FaviconDimensionHint.tsx::FaviconDimensionHint (calls, medium)
-- -> src/components/editor/panels/seo/SEOScorePanel.tsx::SEOScorePanel (calls, medium)
 - -> src/components/editor/panels/seo/VisitorStatsPanel.tsx::VisitorStatsPanel (calls, medium)
 - -> src/components/editor/shared/ChromeSwitchRow.tsx::ChromeSwitchRow (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
@@ -52,6 +51,7 @@
 - -> src/components/ui/select.tsx::SelectValue (calls, medium)
 - -> src/components/ui/textarea.tsx::Textarea (calls, medium)
 - -> src/contexts/EditorLanguageContext.tsx::useEditorLanguage (calls, medium)
+- -> src/lib/editor/seo/page-score.ts::scorePage (calls, medium)
 - -> src/lib/editor/seo/visibility-summary.ts::storedCheckDate (calls, medium)
 - -> src/lib/lazy-with-reload.ts::lazyWithReload (calls, medium)
 - -> src/lib/public/normalize-site-base-url.ts::normalizeSiteBaseUrl (calls, medium)
@@ -60,7 +60,6 @@
 - -> src/components/editor/panels/seo/ClaudeChanges.tsx (imports, medium)
 - -> src/components/editor/panels/seo/ImproveSeoPanel.tsx (imports, medium)
 - -> src/components/editor/panels/seo/SEOScorePanel.tsx (imports, medium)
-- -> src/components/editor/panels/seo/VisibilityCheckPanel.tsx (imports, medium)
 - -> src/components/editor/panels/seo/VisitorStatsPanel.tsx (imports, medium)
 - -> src/components/editor/shared/ChromeSwitchRow.tsx (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
@@ -73,6 +72,7 @@
 - -> src/components/ui/select.tsx (imports, medium)
 - -> src/components/ui/textarea.tsx (imports, medium)
 - -> src/contexts/EditorLanguageContext.tsx (imports, medium)
+- -> src/lib/editor/seo/page-score.ts (imports, medium)
 - -> src/lib/editor/seo/visibility-summary.ts (imports, medium)
 - …and 5 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->

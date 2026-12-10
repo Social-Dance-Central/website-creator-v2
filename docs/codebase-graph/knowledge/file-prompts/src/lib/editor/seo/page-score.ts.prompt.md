@@ -3,13 +3,13 @@
 <!-- META:BEGIN -->
 ```json
 {
-  "path": "src/hooks/editor/use-search-setup-proposal.ts",
-  "purpose": "Hook for the panel's Search setup block: read Claude's stored proposal on mount and on window focus, poll every 5 s for up to 10 min after the person asks Claude (watch) until a newer one arrives, and remove it.",
+  "path": "src/lib/editor/seo/page-score.ts",
+  "purpose": "The SEO score of the page being edited in the language being edited: which page fields the shared rules read. One place for the score's panel and the group's summary.",
   "confidence": "verified",
-  "reviewed_hash": "eb5c341cb20a",
+  "reviewed_hash": "8c6173ba74fa",
   "symbols": {
-    "useSearchSetupProposal": {
-      "purpose": "Return the stored proposal, whether it is watching, watch/stopWatching and remove; every await re-checks the panel is still mounted. remove deletes only the proposal on screen and reads the newer one when it was replaced.",
+    "scorePage": {
+      "purpose": "Read title, description and tagline through the given reader as plain text and grade them with scoreSeo, plus the page's pictures, icon, address and indexing.",
       "confidence": "verified"
     }
   },
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-search-setup-proposal.ts" language="ts" blast_radius="medium" current_hash="eb5c341cb20a" review_status="verified">
+<file_context path="src/lib/editor/seo/page-score.ts" language="ts" blast_radius="medium" current_hash="8c6173ba74fa" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,23 +28,27 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] useSearchSetupProposal (exported) — Return the stored proposal, whether it is watching, watch/stopWatching and remove; every await re-checks the panel is still mounted. remove deletes only the proposal on screen and reads the newer one when it was replaced. [verified]
+- [fn] scorePage (exported) — Read title, description and tagline through the given reader as plain text and grade them with scoreSeo, plus the page's pictures, icon, address and indexing. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/lib/editor/seo/search-setup.ts::fetchSearchSetupProposal (calls, medium)
-- -> src/lib/editor/seo/search-setup.ts::removeSearchSetupProposal (calls, medium)
-- -> src/lib/editor/seo/search-setup.ts (imports, medium)
+- -> server/shared/plain-text.ts::toPlainText (calls, medium)
+- -> server/shared/seo-score.ts::scoreSeo (calls, medium)
+- -> server/shared/seo-score.ts (imports, medium)
+- -> src/lib/public/rich-text.ts (imports, medium)
+- -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/editor/panels/seo/VisibilityCheckPanel.tsx::SearchSetup (calls, medium)
-- <- src/components/editor/panels/seo/VisibilityCheckPanel.tsx (imports, medium)
+- <- src/components/editor/panels/seo/SEOScorePanel.tsx::SEOScorePanel (calls, medium)
+- <- src/components/editor/panels/SEOPanel.tsx::SEOPanel (calls, medium)
+- <- src/components/editor/panels/seo/SEOScorePanel.tsx (imports, medium)
+- <- src/components/editor/panels/SEOPanel.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -66,7 +70,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-- src/components/editor/panels/seo/__tests__/VisibilityCheckPanel.test.tsx
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

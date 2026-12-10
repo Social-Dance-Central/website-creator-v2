@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/hooks/editor/use-visibility-connector.ts",
-  "purpose": "Send a visibility check to Claude through the connector and bring the answer back: stores the check, polls every 5 s while waiting, and hands each new answer over exactly once. While idle it looks every 15 s and on window focus for a run started in Claude (improve_website).",
+  "purpose": "Follow the runs Claude makes through the connector (improve_website or measure_website) for the Analytics panel: look every 15 s and on window focus while idle, every 5 s while one is going, and hand each new result over exactly once.",
   "confidence": "verified",
-  "reviewed_hash": "8fe859e70ea3",
+  "reviewed_hash": "c1774d700719",
   "symbols": {
     "useVisibilityConnector": {
-      "purpose": "Send a check (site, prompt, requestId), poll every 5 s while waiting, hand each new answer to adopt exactly once, and expose pickedUpAt (from the stored check) and notAskedYet (ASK_HINT_MS after the request without a pick-up) and stalled (picked up over RUN_MAX_MS ago without an answer). A request the person stopped waiting for is not resumed.",
+      "purpose": "Return {startedAt, stalled, stop}: when the run now going started, whether it passed RUN_MAX_MS, and a way to stop waiting (a later result is still taken over).",
       "confidence": "verified"
     }
   },
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-visibility-connector.ts" language="ts" blast_radius="medium" current_hash="8fe859e70ea3" review_status="verified">
+<file_context path="src/hooks/editor/use-visibility-connector.ts" language="ts" blast_radius="medium" current_hash="c1774d700719" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,14 +28,13 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] useVisibilityConnector (exported) — Send a check (site, prompt, requestId), poll every 5 s while waiting, hand each new answer to adopt exactly once, and expose pickedUpAt (from the stored check) and notAskedYet (ASK_HINT_MS after the request without a pick-up) and stalled (picked up over RUN_MAX_MS ago without an answer). A request the person stopped waiting for is not resumed. [verified]
+- [fn] useVisibilityConnector (exported) — Return {startedAt, stalled, stop}: when the run now going started, whether it passed RUN_MAX_MS, and a way to stop waiting (a later result is still taken over). [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/lib/editor/seo/visibility-connector.ts::fetchVisibilityCheck (calls, medium)
-- -> src/lib/editor/seo/visibility-connector.ts::requestVisibilityCheck (calls, medium)
 - -> src/lib/editor/seo/visibility-storage.ts::loadAdoptedAnswer (calls, medium)
 - -> src/lib/editor/seo/visibility-storage.ts::storeAdoptedAnswer (calls, medium)
 - -> server/shared/visibility-steps.ts (imports, medium)
@@ -48,7 +47,6 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/editor/panels/seo/VisibilityCheckPanel.tsx::VisibilityCheckPanel (calls, medium)
 - <- src/hooks/editor/use-visibility-run.ts::useVisibilityRun (calls, medium)
 - <- src/hooks/editor/use-visibility-run.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
@@ -72,7 +70,6 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-- src/components/editor/panels/seo/__tests__/VisibilityCheckPanel.test.tsx
 - src/hooks/editor/__tests__/use-visibility-connector.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

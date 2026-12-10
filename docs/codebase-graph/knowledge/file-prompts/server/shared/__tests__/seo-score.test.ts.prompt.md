@@ -3,8 +3,8 @@
 <!-- META:BEGIN -->
 ```json
 {
-  "path": "src/lib/editor/seo/__tests__/visibility-queries.test.ts",
-  "purpose": "Cover brand/keyword classification, the suggested searches, the edited-list parser with its cap, and the cost estimate.",
+  "path": "server/shared/__tests__/seo-score.test.ts",
+  "purpose": "The SEO score's rules: points add up to 100, length ranges, the keyword by words in any order and accent-blind, pictures that are not there.",
   "confidence": "verified",
   "symbols": {},
   "edges_extra": [],
@@ -13,12 +13,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/seo/__tests__/visibility-queries.test.ts" language="ts" template="light">
+<file_context path="server/shared/__tests__/seo-score.test.ts" language="ts" template="light">
 
 <covers>
 <!-- AUTO:BEGIN covers -->
-- src/lib/editor/seo/site-facts.ts
-- src/lib/editor/seo/visibility-queries.ts
+- server/shared/seo-score.ts
 <!-- AUTO:END covers -->
 </covers>
 

@@ -88,7 +88,7 @@ describe("SEOPanel", () => {
     it("shows Page Title input after opening the section", async () => {
       renderPanel();
       await openSEOSection();
-      expect(screen.getByLabelText("Page title")).toBeInTheDocument();
+      expect(screen.getByLabelText("Site name")).toBeInTheDocument();
     });
 
     it("shows Meta Description textarea after opening the section", async () => {
@@ -119,11 +119,11 @@ describe("SEOPanel", () => {
       ).not.toBeInTheDocument();
     });
 
-    it("calls updatePage with seo_title when Page Title is changed", async () => {
+    it("calls updatePage with seo_title when the site name is changed", async () => {
       const user = userEvent.setup();
       const { updatePage } = renderPanel();
       await user.click(screen.getByText("Search engine optimization"));
-      await user.type(screen.getByLabelText("Page title"), "A");
+      await user.type(screen.getByLabelText("Site name"), "A");
       expect(updatePage).toHaveBeenCalledWith(
         expect.objectContaining({ seo_title: expect.stringContaining("A") }),
       );
@@ -139,10 +139,11 @@ describe("SEOPanel", () => {
       );
     });
 
-    it("shows character count for seo_title", async () => {
-      renderPanel(makePage({ seo_title: "Hello" }));
+    it("says that the home page's title in Google is its headline, and counts that one", async () => {
+      renderPanel(makePage({ title: "Salsa en Valencia", seo_title: "Hello" }));
+      expect(screen.getByText(/^17 chars/)).toBeInTheDocument();
       await openSEOSection();
-      expect(screen.getByText(/5\/60 chars/)).toBeInTheDocument();
+      expect(screen.getByText(/The home page's title in Google is its headline/)).toBeInTheDocument();
     });
   });
 

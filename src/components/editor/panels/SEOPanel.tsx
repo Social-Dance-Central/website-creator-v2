@@ -2,9 +2,9 @@
  * @file SEOPanel.tsx
  * @description Analytics/SEO tab — a <PanelList> of six flat <PanelGroup>s:
  * Visitors (the published site's visitor statistics, VisitorStatsPanel; its header
- * switch is `visit_stats_enabled`), SEO score & preview, Search & AI visibility
- * (ImproveSeoPanel: one button to have Claude improve the site's SEO, one list of its changes to
- * review and publish; the step-by-step check folds under "More options"), Search engine
+ * switch is `visit_stats_enabled`), SEO score & preview (SEOScorePanel: Google's preview and the
+ * score, which Claude can improve), Search & AI visibility (ImproveSeoPanel: one button to have
+ * Claude improve the site's SEO, one list of its changes to review and publish), Search engine
  * optimization, Search engine crawling, Social media sharing. seo_title / seo_description are
  * translation-aware (per active editing language). All group summaries are computed inline.
  */
@@ -27,10 +27,9 @@ import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { FaviconDimensionHint } from "./FaviconDimensionHint";
 import { Search, Share2, Bot, TrendingUp, Users, ScanSearch } from "lucide-react";
 import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
-import { SEOScorePanel } from "./seo/SEOScorePanel";
 import { VisitorStatsPanel } from "./seo/VisitorStatsPanel";
-import type { UpdateSection } from "./seo/VisibilityCheckPanel";
-import type { RestoreDraftFields } from "./seo/ClaudeChanges";
+import type { RestoreDraftFields, UpdateSection } from "./seo/ClaudeChanges";
+import { scorePage } from "@/lib/editor/seo/page-score";
 import { storedCheckDate } from "@/lib/editor/seo/visibility-summary";
 import { lazyWithReload } from "@/lib/lazy-with-reload";
 import { isValidCanonicalUrl } from "@/lib/public/url-utils";
@@ -41,8 +40,11 @@ import type { UpdatePage } from "@/store";
 import { PanelNote } from "@/components/editor/shared/PanelNote";
 import { PanelCallout } from "@/components/editor/shared/PanelCallout";
 
-// Opened now and then, and it carries the whole page analysis: its own chunk, requested when the
-// group is opened, keeps it out of the editor's startup bundle.
+// Opened now and then, so their bodies are their own chunks, requested when the group is opened:
+// that keeps them (and the page analysis) out of the editor's startup bundle.
+const SEOScorePanel = lazyWithReload(() =>
+  import("./seo/SEOScorePanel").then((m) => ({ default: m.SEOScorePanel })),
+);
 const ImproveSeoPanel = lazyWithReload(() =>
   import("./seo/ImproveSeoPanel").then((m) => ({ default: m.ImproveSeoPanel })),
 );
@@ -91,44 +93,8 @@ export function SEOPanel({ page, updatePage, updateSection, restoreDraftFields, 
   const seoDesc = tv("seo_description");
   const canonicalValid = isValidCanonicalUrl(page.canonical_url);
 
-  // Inline 0–100 score for the group summary — mirrors SEOScorePanel's own
-  // scoring so the collapsed summary matches the ring inside.
-  const seoScore = useMemo(() => {
-    const rawTv = (field: keyof Translation) =>
-      getTranslatedValue(page, field) as string | undefined;
-    const keyword = (page.focus_keyword ?? "").toLowerCase();
-    const title = rawTv("seo_title") ?? rawTv("title") ?? "";
-    const description = rawTv("seo_description") ?? "";
-    const heroTitle = rawTv("title") ?? "";
-    const tagline = rawTv("tagline") ?? "";
-
-    let titleScore = 0;
-    if (title.length >= 50 && title.length <= 60) titleScore += 10;
-    else if (title.length > 30) titleScore += 5;
-    if (keyword && title.toLowerCase().includes(keyword)) titleScore += 10;
-    if (title.length > 0) titleScore += 5;
-
-    let descriptionScore = 0;
-    if (description.length >= 120 && description.length <= 160) descriptionScore += 10;
-    else if (description.length >= 80) descriptionScore += 5;
-    if (keyword && description.toLowerCase().includes(keyword)) descriptionScore += 10;
-    if (description.length > 0) descriptionScore += 5;
-
-    let contentScore = 0;
-    if (keyword && heroTitle.toLowerCase().includes(keyword)) contentScore += 10;
-    if (keyword && tagline.toLowerCase().includes(keyword)) contentScore += 5;
-    if (page.hero_image_alt) contentScore += 5;
-    if (page.logo_alt) contentScore += 5;
-
-    let technicalScore = 0;
-    if (page.seo_image) technicalScore += 8;
-    if (page.favicon) technicalScore += 5;
-    if (page.canonical_url) technicalScore += 4;
-    if (page.robots_index !== false) technicalScore += 4;
-    if (page.og_title || page.og_description) technicalScore += 4;
-
-    return Math.min(100, titleScore + descriptionScore + contentScore + technicalScore);
-  }, [page, getTranslatedValue]);
+  // The same score as the ring inside, for the collapsed group's summary.
+  const score = useMemo(() => scorePage(page, (field) => getTranslatedValue(page, field)), [page, getTranslatedValue]);
 
   // "N GAPS" badge — missing required optimization fields (title, description,
   // canonical URL).
@@ -154,10 +120,12 @@ export function SEOPanel({ page, updatePage, updateSection, restoreDraftFields, 
 
       <PanelGroup id="seo-score-and-preview"
         title={t("SEO score & preview")}
-        summary={t("{{score}} / 100", { score: seoScore })}
+        summary={t("{{score}} / 100", { score: score.total })}
         icon={TrendingUp}
       >
-        <SEOScorePanel page={page} />
+        <Suspense fallback={<PanelNote>{t("Loading…")}</PanelNote>}>
+          <SEOScorePanel page={page} />
+        </Suspense>
       </PanelGroup>
 
       <PanelGroup id="search-and-ai-visibility"
@@ -170,7 +138,7 @@ export function SEOPanel({ page, updatePage, updateSection, restoreDraftFields, 
         icon={ScanSearch}
       >
         <Suspense fallback={<PanelNote>{t("Loading…")}</PanelNote>}>
-          {/* Keyed by page so the edited search list and a half-pasted answer never carry over. */}
+          {/* Keyed by page, so one page's run and its changes never show under another. */}
           <ImproveSeoPanel
             key={page.id}
             page={page}
@@ -187,7 +155,7 @@ export function SEOPanel({ page, updatePage, updateSection, restoreDraftFields, 
       <PanelGroup id="search-engine-optimization"
         title={t("Search engine optimization")}
         summary={t("{{count}} chars · {{status}}", {
-          count: seoTitle.length,
+          count: score.title.length,
           status: seoDesc.trim() ? t("description set") : t("no description"),
         })}
         icon={Search}
@@ -198,15 +166,15 @@ export function SEOPanel({ page, updatePage, updateSection, restoreDraftFields, 
         }
       >
         <FieldRow
-          label={t("Page title")}
+          label={t("Site name")}
           htmlFor="seo-title"
-          help={t("{{count}}/60 chars • Recommended: 50–60", { count: seoTitle.length })}
+          help={t("Shown after the title of every sub-page in Google, so the business name is best. The home page's title in Google is its headline.")}
         >
           <Input
             id="seo-title"
             value={seoTitle}
             onChange={(e) => { setT("seo_title", e.target.value); }}
-            placeholder={page.title ?? t("Your Page Title")}
+            placeholder={page.business_name || page.title}
             maxLength={60}
           />
         </FieldRow>

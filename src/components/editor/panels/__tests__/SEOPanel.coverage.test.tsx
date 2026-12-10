@@ -224,7 +224,7 @@ describe("SEOPanel coverage gaps", () => {
       renderPanel();
       // Groups start collapsed; open "SEO score & preview" before asserting its body.
       await userEvent.click(screen.getByText("SEO score & preview"));
-      expect(screen.getByTestId("seo-score-panel")).toBeInTheDocument();
+      expect(await screen.findByTestId("seo-score-panel")).toBeInTheDocument();
     });
   });
 

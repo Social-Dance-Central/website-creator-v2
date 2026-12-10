@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/hooks/editor/use-visibility-report.ts",
-  "purpose": "Expose the stored visibility answer of the current page id as React state for the group's body (VisibilityCheckPanel).",
+  "purpose": "Expose the stored visibility result of the current page id as React state for useVisibilityRun.",
   "confidence": "verified",
   "reviewed_hash": "6f172fb9e45c",
   "symbols": {
@@ -67,7 +67,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-- src/components/editor/panels/seo/__tests__/VisibilityCheckPanel.test.tsx
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

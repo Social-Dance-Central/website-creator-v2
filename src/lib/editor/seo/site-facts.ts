@@ -1,12 +1,10 @@
 /**
  * @file site-facts.ts
- * @description Deterministic read of what a page publishes, for the Search & AI visibility
- * check (Analytics tab). For the home page and every published sub-page it reports the `<head>`
- * the export prerender bakes (the title here is the title that ships) and an outline of the
- * text that renders there: headings, word count, FAQ entries, images without alt text.
- * `on-page-checks.ts` grades these facts and `visibility-prompt.ts` hands them to the
- * assistant, so no paid search is spent rediscovering what the editor already knows. Blog
- * posts are not part of the page model and are left out. Pure: no React, no network, no store.
+ * @description Deterministic read of what a page publishes, for the Search & AI visibility panel
+ * (Analytics tab). For the home page and every published sub-page it reports the `<head>` the
+ * export prerender bakes (the title here is the title that ships) and what renders there: word
+ * count, FAQ entries, images without alt text. `on-page-checks.ts` grades these facts. Blog posts
+ * are not part of the page model and are left out. Pure: no React, no network, no store.
  *
  * The head follows `buildRouteHead` (src/lib/public/route-head.ts) field for field without
  * importing it: that module also carries the staff app's strings (about 50 kB of source),
@@ -24,17 +22,6 @@ import { isAdvancedSeoEnabled, subPageHeadFields } from "@/lib/public/subpage-he
 import { withRenderableTypes } from "@/lib/public/app-config";
 import { countWords, hostOf, visibleText } from "./text-utils";
 
-export interface SectionFacts {
-  id: string;
-  type: Section["type"];
-  /** The section's heading (its label) as plain text; "" when it has none. */
-  heading: string;
-  /** Words of text a visitor reads in this section, heading included. */
-  words: number;
-  /** The start of the section's body text, for the prompt. */
-  excerpt: string;
-}
-
 export interface RouteFacts {
   /** "/" for the home page, "/<slug>" for a sub-page. */
   path: string;
@@ -46,13 +33,10 @@ export interface RouteFacts {
   indexable: boolean;
   /** JSON-LD `@type` values emitted on this route. */
   schemaTypes: string[];
-  /** Headings in render order as plain text (the home page starts with the hero headline). */
-  headings: string[];
   words: number;
   /** Question-and-answer entries published as FAQPage structured data on this route. */
   faqItems: number;
   imagesWithoutAlt: number;
-  sections: SectionFacts[];
 }
 
 /** What the home page's business block (Organization / LocalBusiness JSON-LD) carries. */
@@ -69,12 +53,6 @@ export interface SiteFacts {
   domain: string;
   /** Business name, falling back to the page title. */
   name: string;
-  language: string;
-  languages: string[];
-  /** Town or city the business or event is in; "" when unknown. */
-  locality: string;
-  focusKeyword: string;
-  keywords: string[];
   identity: IdentityFacts;
   /** Home first, then every published sub-page. */
   routes: RouteFacts[];
@@ -97,7 +75,6 @@ const TEXT_KEY =
 const NOT_TEXT_KEY = /(alttext|alt_text|filename|scriptcontent|shortcodecontent)$/i;
 /** A value that is a single address, anchor or colour rather than words. */
 const DATA_TOKEN = /^(https?:\/\/\S+|\/\S*|#[\w-]*|mailto:\S+|tel:\S+)$/i;
-const EXCERPT_LENGTH = 160;
 /** The staff app's route: the export serves the organizer screen there, never a content page. */
 const STAFF_ROUTE_SLUG = "manage";
 
@@ -138,16 +115,8 @@ function countImagesWithoutAlt(section: Section): number {
   return 0;
 }
 
-function sectionFacts(section: Section): SectionFacts {
-  const heading = visibleText(section.label);
-  const body = sectionBodyText(section);
-  return {
-    id: section.id,
-    type: section.type,
-    heading,
-    words: countWords(heading) + countWords(body),
-    excerpt: body.length > EXCERPT_LENGTH ? `${body.slice(0, EXCERPT_LENGTH).trimEnd()}…` : body,
-  };
+function sectionWords(section: Section): number {
+  return countWords(visibleText(section.label)) + countWords(sectionBodyText(section));
 }
 
 function schemaTypes(schemas: Record<string, unknown>[]): string[] {
@@ -227,21 +196,13 @@ function routeFacts(page: Page, slug: string | null, baseUrl: string): { facts: 
   const routeSections = sectionsForRoute(page.sections ?? [], slug);
   const head = publishedHead(page, slug, routeSections, baseUrl);
   // What visitors see: app-only sections render nothing while app mode (or their plugin) is off,
-  // so they count neither words nor headings. The head above keeps the export's own inputs.
-  const sections = withRenderableTypes(routeSections, page).map((section) => ({
-    section,
-    facts: sectionFacts(section),
-  }));
-
-  const headings = sections.map(({ facts }) => facts.heading).filter(Boolean);
-  let words = sections.reduce((sum, { facts }) => sum + facts.words, 0);
-  let imagesWithoutAlt = sections.reduce((sum, { section }) => sum + countImagesWithoutAlt(section), 0);
+  // so they count no words. The head above keeps the export's own inputs.
+  const sections = withRenderableTypes(routeSections, page);
+  let words = sections.reduce((sum, section) => sum + sectionWords(section), 0);
+  let imagesWithoutAlt = sections.reduce((sum, section) => sum + countImagesWithoutAlt(section), 0);
 
   if (slug === null) {
-    // The home page opens with the hero: its headline is the page's H1.
-    const headline = visibleText(page.title);
-    if (headline) headings.unshift(headline);
-    words += countWords(headline) + countWords(visibleText(page.tagline));
+    words += countWords(visibleText(page.title)) + countWords(visibleText(page.tagline));
     if (page.hero_image && !visibleText(page.hero_image_alt)) imagesWithoutAlt += 1;
     if (page.logo && !visibleText(page.logo_alt)) imagesWithoutAlt += 1;
   }
@@ -253,11 +214,9 @@ function routeFacts(page: Page, slug: string | null, baseUrl: string): { facts: 
       description: head.description,
       indexable: head.indexable,
       schemaTypes: schemaTypes(head.schemas),
-      headings,
       words,
       faqItems: faqItemCount(head.schemas),
       imagesWithoutAlt,
-      sections: sections.map(({ facts }) => facts),
     },
     schemas: head.schemas,
   };
@@ -275,24 +234,12 @@ function subPageSlugs(sections: Section[]): string[] {
 
 export function collectSiteFacts(page: Page): SiteFacts {
   const baseUrl = normalizeSiteBaseUrl(page.canonical_url);
-  const language = page.default_language || "en";
   const home = routeFacts(page, null, baseUrl);
   const subPages = subPageSlugs(page.sections ?? []).map((slug) => routeFacts(page, slug, baseUrl).facts);
-  // "Valencia, Spain" → "Valencia": the town is what people add to a search.
-  const locality = (page.business_locality ?? page.location_text ?? "").split(",")[0]?.trim() ?? "";
-
   return {
     baseUrl,
     domain: baseUrl ? hostOf(baseUrl) : "",
     name: (page.business_name ?? "").trim() || visibleText(page.title),
-    language,
-    languages: page.enabled_languages?.length ? page.enabled_languages : [language],
-    locality,
-    focusKeyword: (page.focus_keyword ?? "").trim(),
-    keywords: (page.seo_keywords ?? "")
-      .split(",")
-      .map((keyword) => keyword.trim())
-      .filter(Boolean),
     identity: identityFacts(home.schemas),
     routes: [home.facts, ...subPages],
   };

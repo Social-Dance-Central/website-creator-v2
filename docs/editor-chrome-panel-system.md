@@ -626,7 +626,7 @@ Four groups, its real ones. `SEO score & preview` (default open, summary
 `-90°`, score number `text-xl font-bold` centred, colour thresholds
 `≥80 green-600 · ≥60 yellow-600 · ≥40 orange-500 · else red-500`, followed by the
 four `/25` category bars (Title, Description, Content, Technical) — then
-`SERPPreview`, `KeywordAnalysis`, `SEOChecklist` as today. Do not replace the
+`KeywordAnalysis`, `SEOChecklist` as today (`SERPPreview` and "Improve with Claude" come first). Do not replace the
 ring with a linear bar. Then `Search engine optimization` (summary = title
 length + description state, `2 GAPS` warning badge when fields are missing),
 `Search engine crawling` ("Index · follow"), `Social media sharing`

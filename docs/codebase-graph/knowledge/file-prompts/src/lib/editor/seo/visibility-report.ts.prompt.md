@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/editor/seo/visibility-report.ts",
-  "purpose": "Parse a pasted visibility answer with the shared sdc-visibility/1 schema and derive ranks, third-party mentions, competing hosts, blocked crawlers and the 0-100 score with fixed rules.",
+  "purpose": "Derive from a stored sdc-visibility/1 result the Google rank and AI citations per search, competing hosts, the counts for new customers, and the 0-100 visibility score (Google, AI answers, readable by an assistant) with fixed rules.",
   "confidence": "verified",
-  "reviewed_hash": "cc6ca162822a",
+  "reviewed_hash": "1cb59613dcc4",
   "symbols": {
     "aiPart": {
       "purpose": "Score part for AI answers: share of the answers given (AI Overviews shown, ChatGPT, Claude) that cite the site; max 0 when none was reported or none was given.",
@@ -21,7 +21,7 @@
       "confidence": "verified"
     },
     "evaluateReport": {
-      "purpose": "Compute the outcome of an answer for this site: own rank and mentions per search, Google rank and AI citations per search, competing hosts, the four-part 0-100 score, blocked crawlers, and siteMatches (same host and path via siteKeyOf). Since the check stopped searching Seltz's index (agent_index_checked false) the index, name and keyword parts are left out of the score.",
+      "purpose": "Compute the outcome of a result for this site: rank and citations per search, competitors, the three-part score (null when no part has data) and whether the result is for this site.",
       "confidence": "verified"
     },
     "foundByNewCustomers": {
@@ -40,12 +40,8 @@
       "purpose": "A search's kind as noted in the answer, else queryKind from the business name.",
       "confidence": "verified"
     },
-    "parseVisibilityReport": {
-      "purpose": "Find the JSON in a pasted answer (last fenced block, else outermost braces), validate it, and return the report or a typed problem with field details.",
-      "confidence": "verified"
-    },
     "queryOutcome": {
-      "purpose": "Derive one search's own rank and the valid third-party mentions from its ordered result URLs.",
+      "purpose": "Derive one search's kind, Google rank and AI citations.",
       "confidence": "verified"
     },
     "readingPart": {
@@ -63,7 +59,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/seo/visibility-report.ts" language="ts" blast_radius="high" current_hash="cc6ca162822a" review_status="verified">
+<file_context path="src/lib/editor/seo/visibility-report.ts" language="ts" blast_radius="high" current_hash="1cb59613dcc4" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -72,20 +68,17 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] extractJson — The JSON object inside a pasted answer: the last fenced block, else the outermost braces. [docstring]
-- [fn] parseVisibilityReport (exported) — Find the JSON in a pasted answer (last fenced block, else outermost braces), validate it, and return the report or a typed problem with field details. [verified]
 - [fn] isOwn — A result URL is the site's own when its host is the domain or a sub-domain and its path is the site's path or below it (a sibling site under the same host is not). [verified]
 - [fn] citation — Turn one reported AI answer into {answered, citesUs}: cites the site when answered and any cited URL is the site's own; null when not reported. [verified]
 - [fn] usableGoogle — Google's results for a search, or undefined when every one is a google.com redirect link (they hide which sites ranked, so the site would wrongly show as absent). [verified]
 - [fn] kindOf — A search's kind as noted in the answer, else queryKind from the business name. [verified]
-- [fn] queryOutcome — Derive one search's own rank and the valid third-party mentions from its ordered result URLs. [verified]
-- [fn] rankFraction (exported) — How well one search went, 0-1: the site in the top three, on the first page, further down, absent but described by another site on the first page, or nowhere. [docstring]
+- [fn] queryOutcome — Derive one search's kind, Google rank and AI citations. [verified]
 - [fn] competitorsOf — Rank the other hosts on the first page of the keyword searches by appearances, then best rank. [verified]
 - [fn] readingPart — Score what the assistant could read on the home page (text volume, missing facts); max 0 when the answer has no agent_view. [verified]
 - [fn] googlePart — Score part for Google: average rank fraction (top 3, first page, second page, beyond) over searches with Google data; max 0 without any. [verified]
 - [fn] aiPart — Score part for AI answers: share of the answers given (AI Overviews shown, ChatGPT, Claude) that cite the site; max 0 when none was reported or none was given. [verified]
 - [fn] foundByNewCustomers (exported) — In how many keyword searches the site is on Google's first page and is cited by ChatGPT and by Claude; null for a source that was not asked or did not answer. [verified]
-- [fn] evaluateReport (exported) — Compute the outcome of an answer for this site: own rank and mentions per search, Google rank and AI citations per search, competing hosts, the four-part 0-100 score, blocked crawlers, and siteMatches (same host and path via siteKeyOf). Since the check stopped searching Seltz's index (agent_index_checked false) the index, name and keyword parts are left out of the score. [verified]
+- [fn] evaluateReport (exported) — Compute the outcome of a result for this site: rank and citations per search, competitors, the three-part score (null when no part has data) and whether the result is for this site. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -94,9 +87,9 @@
 - -> server/shared/search-setup.ts::queryKind (calls, medium)
 - -> server/shared/visibility-report.ts::hostOf (calls, medium)
 - -> server/shared/visibility-report.ts::siteKeyOf (calls, medium)
+- -> server/shared/search-setup.ts (imports, medium)
 - -> server/shared/visibility-report.ts (imports, medium)
 - -> src/lib/editor/seo/text-utils.ts (imports, medium)
-- -> src/lib/editor/seo/visibility-queries.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -105,16 +98,13 @@
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/seo/ImproveSeoPanel.tsx::HowPeopleFindYou (calls, medium)
 - <- src/components/editor/panels/seo/ImproveSeoPanel.tsx::ImproveSeoPanel (calls, medium)
-- <- src/components/editor/panels/seo/VisibilityCheckPanel.tsx::VisibilityCheckPanel (calls, medium)
 - <- src/components/editor/panels/seo/ImproveSeoPanel.tsx (imports, medium)
-- <- src/components/editor/panels/seo/VisibilityCheckPanel.tsx (imports, medium)
+- <- src/components/editor/panels/seo/VisibilityDetails.tsx (imports, medium)
 - <- src/hooks/editor/use-visibility-connector.ts (imports, medium)
 - <- src/hooks/editor/use-visibility-report.ts (imports, medium)
 - <- src/hooks/editor/use-visibility-run.ts (imports, medium)
-- <- src/lib/editor/seo/search-setup.ts (imports, medium)
 - <- src/lib/editor/seo/visibility-apply.ts (imports, medium)
 - <- src/lib/editor/seo/visibility-connector.ts (imports, medium)
-- <- src/lib/editor/seo/visibility-prompt.ts (imports, medium)
 - <- src/lib/editor/seo/visibility-storage.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
@@ -138,7 +128,6 @@
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/lib/editor/seo/__tests__/fixtures.ts
-- src/lib/editor/seo/__tests__/visibility-prompt.test.ts
 - src/lib/editor/seo/__tests__/visibility-report.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
