@@ -66,7 +66,7 @@
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx::WristbandAddress (calls, medium)
 - <- src/components/editor/panels/notifications/TicketImport.tsx::TicketImport (calls, medium)
 - <- src/components/editor/panels/pages/advanced-seo-group.tsx::buildAdvancedSeoGroup (calls, medium)
-- <- src/components/editor/panels/pages/event-details-group.tsx::buildEventDetailsGroup (calls, medium)
+- <- src/components/editor/panels/pages/event-details-group.tsx::EventInput (calls, medium)
 - <- src/components/editor/panels/pages/NodeSlugInput.tsx::NodeSlugInput (calls, medium)
 - <- src/components/editor/panels/pages/page-settings-group.tsx::buildPageSettingsGroup (calls, medium)
 - <- src/components/editor/panels/pages/page-title-group.tsx::buildPageTitleGroup (calls, medium)

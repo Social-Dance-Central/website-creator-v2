@@ -6,6 +6,7 @@ import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { PageDetail } from "../PageDetail";
+import { activeUndoGesture } from "@/lib/editor/undo-gesture";
 import { EditorLanguageProvider } from "@/contexts/EditorLanguageContext";
 import type { Page, Section } from "@/types";
 import type { EditorStoreApi } from "@/store";
@@ -55,6 +56,20 @@ describe("PageDetail — Event details", () => {
     expect(screen.queryByText(/Still missing/)).toBeNull();
     await user.type(await screen.findByLabelText("City"), "M");
     expect(updateSection).toHaveBeenCalledWith("spring", { content: { ...content, event_city: "M" } });
+  });
+
+  it("groups the typing of one field into one undo step", async () => {
+    const user = userEvent.setup();
+    const { updateSection } = renderDetail(node({ event_enabled: true }));
+    const steps: unknown[] = [];
+    updateSection.mockImplementation(() => { steps.push(activeUndoGesture()); });
+    await user.click(screen.getByText("Event details"));
+    await user.type(await screen.findByLabelText("City"), "Ma");
+    await user.type(screen.getByLabelText("Country"), "E");
+    expect(steps).toHaveLength(3);
+    expect(steps[0]).not.toBeNull();
+    expect(steps[1]).toBe(steps[0]);
+    expect(steps[2]).not.toBe(steps[0]);
   });
 
   it("flags a price it cannot read", async () => {

@@ -77,6 +77,18 @@ const VARIANTS: Record<string, Page> = {
       content: { items: [{ title: "¿Hasta cuándo?", content: "<p>Hasta noviembre.</p>" }] },
     },
   ]),
+  "a festival with a page about one event": withSections(makeSitePage({ business_type: "dance_event", start_date: "2027-03-05" }), [
+    {
+      ...base,
+      id: "s-event",
+      type: "metadata",
+      label: "Fiesta de primavera",
+      sort_order: 10,
+      navigation_mode: "page",
+      page_slug: "fiesta",
+      content: { event_enabled: true, event_start_date: "2027-03-06", event_city: "Madrid" },
+    },
+  ]),
   "a page node whose own SEO is switched off": withSections(makeSitePage(), [
     {
       ...base,

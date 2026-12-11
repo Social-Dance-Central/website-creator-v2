@@ -6,10 +6,14 @@
   "path": "src/components/editor/panels/pages/event-details-group.tsx",
   "purpose": "PageDetail's \"Event details\" group: date, place and price of the one event a page is about.",
   "confidence": "verified",
-  "reviewed_hash": "283c44462c2f",
+  "reviewed_hash": "8396508b5fe2",
   "symbols": {
     "buildEventDetailsGroup": {
       "purpose": "returns the PanelGroup element; writes event_* keys through updateContent",
+      "confidence": "verified"
+    },
+    "EventInput": {
+      "purpose": "text box whose whole edit is one undo step",
       "confidence": "verified"
     }
   },
@@ -19,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/pages/event-details-group.tsx" language="tsx" blast_radius="medium" current_hash="283c44462c2f" review_status="verified">
+<file_context path="src/components/editor/panels/pages/event-details-group.tsx" language="tsx" blast_radius="medium" current_hash="8396508b5fe2" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -28,6 +32,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
+- [fn] EventInput — text box whose whole edit is one undo step [verified]
 - [fn] buildEventDetailsGroup (exported) — returns the PanelGroup element; writes event_* keys through updateContent [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -45,7 +50,9 @@
 - -> src/components/ui/select.tsx::SelectItem (calls, medium)
 - -> src/components/ui/select.tsx::SelectTrigger (calls, medium)
 - -> src/components/ui/select.tsx::SelectValue (calls, medium)
+- -> src/hooks/editor/use-undo-gesture.ts::useInputUndoGesture (calls, medium)
 - -> src/lib/editor/panel-summaries.ts::eventDetailsSummary (calls, medium)
+- -> src/lib/editor/undo-gesture.ts (calls, medium)
 - -> src/lib/public/event-page-schema.ts::missingEventFields (calls, medium)
 - -> src/lib/public/event-page-schema.ts::parseEventPrice (calls, medium)
 - -> src/components/editor/shared/DatePair.tsx (imports, medium)
@@ -55,6 +62,7 @@
 - -> src/components/editor/shared/PanelNote.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/select.tsx (imports, medium)
+- -> src/hooks/editor/use-undo-gesture.ts (imports, medium)
 - -> src/i18n/i18n.ts (imports, medium)
 - -> src/lib/editor/panel-summaries.ts (imports, medium)
 - -> src/lib/public/event-page-schema.ts (imports, medium)

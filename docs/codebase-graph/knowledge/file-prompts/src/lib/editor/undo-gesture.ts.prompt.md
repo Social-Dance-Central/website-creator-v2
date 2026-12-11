@@ -47,6 +47,7 @@ The control side of undo grouping. A native colour picker reports a change per p
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/editor/panels/pages/event-details-group.tsx::EventInput (calls, medium)
 - <- src/components/editor/panels/seo/ImproveSeoPanel.tsx::ImproveSeoPanel (calls, medium)
 - <- src/components/editor/shared/ColorField.tsx::ColorField (calls, medium)
 - <- src/components/editor/shared/ColorPickerPopover.tsx::ColorPickerPopover (calls, medium)
@@ -82,6 +83,7 @@ The control side of undo grouping. A native colour picker reports a change per p
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/editor/panels/pages/__tests__/PageDetail.event-details.test.tsx
 - src/components/editor/panels/seo/__tests__/ImproveSeoPanel.test.tsx
 - src/store/__tests__/editor-store.yjs.collab.test.ts
 - src/store/__tests__/editor-store.yjs.test.ts

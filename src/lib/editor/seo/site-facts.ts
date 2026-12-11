@@ -157,9 +157,16 @@ interface PublishedHead {
  */
 function publishedHead(page: Page, slug: string | null, routeSections: Section[], baseUrl: string): PublishedHead {
   const language = page.default_language || "en";
+  // The sub-page's "main" section: the shown section that claims the slug as its own page.
+  const mainSection = slug === null
+    ? undefined
+    : (page.sections ?? []).find(
+        (section) => section.page_slug === slug && section.show && sectionOwnsPageUrl(section),
+      );
   const schemas = buildSchemaOrgSchemas({
     page,
     sections: routeSections,
+    pageNode: mainSection,
     logo: page.logo ?? SDC_DEFAULTS.logo,
     currentLanguage: language,
     enabledLanguages: page.enabled_languages?.length ? page.enabled_languages : [language],
@@ -176,10 +183,6 @@ function publishedHead(page: Page, slug: string | null, routeSections: Section[]
     };
   }
 
-  // The sub-page's "main" section: the shown section that claims the slug as its own page.
-  const mainSection = (page.sections ?? []).find(
-    (section) => section.page_slug === slug && section.show && sectionOwnsPageUrl(section),
-  );
   const fields = subPageHeadFields(page, mainSection);
   const pageNode = mainSection?.type === "metadata" ? mainSection.content : undefined;
   const ownNoindex = isAdvancedSeoEnabled(pageNode) && pageNode?.noindex === true;

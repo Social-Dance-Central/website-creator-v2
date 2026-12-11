@@ -19,6 +19,7 @@
 <!-- AUTO:BEGIN covers -->
 - src/components/editor/panels/pages/PageDetail.tsx
 - src/contexts/EditorLanguageContext.tsx
+- src/lib/editor/undo-gesture.ts
 - src/store/index.ts
 - src/types/index.ts
 <!-- AUTO:END covers -->
