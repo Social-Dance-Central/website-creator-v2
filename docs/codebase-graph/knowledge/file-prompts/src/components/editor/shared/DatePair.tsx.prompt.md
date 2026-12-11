@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/DatePair.tsx" language="tsx" blast_radius="medium" current_hash="b87038ee3f27" review_status="verified">
+<file_context path="src/components/editor/shared/DatePair.tsx" language="tsx" blast_radius="high" current_hash="b87038ee3f27" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -40,10 +40,12 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/ContentPanel.tsx::HeroMainFields (calls, medium)
+- <- src/components/editor/panels/pages/event-details-group.tsx::buildEventDetailsGroup (calls, medium)
 - <- src/components/editor/panels/schedule/ScheduleStructureGroups.tsx::DaysGroupBody (calls, medium)
 - <- src/components/editor/section-editors/CountdownEditor.tsx::CountdownEditor (calls, medium)
 - <- src/components/editor/section-editors/HeroSectionEditor.tsx::HeroSectionEditor (calls, medium)
 - <- src/components/editor/panels/ContentPanel.tsx (imports, medium)
+- <- src/components/editor/panels/pages/event-details-group.tsx (imports, medium)
 - <- src/components/editor/panels/schedule/ScheduleStructureGroups.tsx (imports, medium)
 - <- src/components/editor/section-editors/CountdownEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/HeroSectionEditor.tsx (imports, medium)

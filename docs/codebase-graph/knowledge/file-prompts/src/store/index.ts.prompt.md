@@ -130,6 +130,7 @@
 - src/components/editor/panels/__tests__/SectionsPanel.test.tsx
 - src/components/editor/panels/__tests__/SocialLinksEditor.test.tsx
 - src/components/editor/panels/__tests__/TypographyEditor.test.tsx
+- src/components/editor/panels/pages/__tests__/PageDetail.event-details.test.tsx
 - src/components/editor/panels/pages/__tests__/PageDetail.floating-cta.test.tsx
 - src/components/editor/panels/pages/__tests__/PageDetail.page-title.test.tsx
 - src/components/editor/panels/pages/__tests__/PageDetail.page-type.test.tsx

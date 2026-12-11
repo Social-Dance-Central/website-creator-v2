@@ -9,6 +9,7 @@
 import { decodeEntities } from "@/lib/public/decode-entities";
 import { toPlainText } from "@/lib/public/rich-text";
 import { buildClassListSchema } from "@/lib/public/class-schedule-schema";
+import { buildEventPageSchema } from "@/lib/public/event-page-schema";
 import { toFaqItems } from "@/lib/public/section-items";
 import { normalizeWebsiteUrl } from "@shared/website-url";
 import { readArr, sectionFields } from "@/lib/public/section-fields";
@@ -172,6 +173,8 @@ export interface SchemaOrgArgs {
    * is what blog routes pass.
    */
   sections?: Section[];
+  /** The sub-page's own node: its "Event details" become this route's Event. */
+  pageNode?: Section;
   logo?: string;
   currentLanguage?: string;
   enabledLanguages?: string[];
@@ -188,6 +191,7 @@ export interface SchemaOrgArgs {
 export function buildSchemaOrgSchemas({
   page,
   sections,
+  pageNode,
   logo,
   currentLanguage,
   enabledLanguages,
@@ -279,7 +283,12 @@ export function buildSchemaOrgSchemas({
   // DanceEvent schema — emitted when an event business type is chosen and the page
   // carries a start date. Populated from the hero/page event fields (title, dates,
   // location) the editor already exposes.
-  if (isEvent && page.start_date) {
+  // A page about its own event carries that one instead: search engines want a single
+  // event per page.
+  const pageEvent = buildEventPageSchema(page, pageNode, origin);
+  if (pageEvent !== null) {
+    schemas.push(pageEvent);
+  } else if (isEvent && page.start_date) {
     const eventSchema: Record<string, unknown> = {
       "@context": "https://schema.org",
       "@type": page.business_type

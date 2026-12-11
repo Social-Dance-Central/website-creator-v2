@@ -706,6 +706,23 @@ export const metadataContentSchema = z.object({
    *  page canonical to a specific URL (e.g. a cross-domain duplicate). Blank falls back
    *  to the derived canonical — see resolveSubPageCanonical in lib/public/subpage-head. */
   canonical_url: z.string().optional(),
+  /** "Event details": this page is about one event. Published only as that page's
+   *  schema.org Event (lib/public/event-page-schema), never as visible text. Dates are
+   *  `YYYY-MM-DD` and times `HH:MM`, both local to the venue; the price is as typed. */
+  event_enabled: z.boolean().optional(),
+  event_name: z.string().optional(),
+  event_start_date: z.string().optional(),
+  event_start_time: z.string().optional(),
+  event_end_date: z.string().optional(),
+  event_end_time: z.string().optional(),
+  event_venue: z.string().optional(),
+  event_street: z.string().optional(),
+  event_postal_code: z.string().optional(),
+  event_city: z.string().optional(),
+  event_country: z.string().optional(),
+  event_price: z.string().optional(),
+  event_currency: z.string().optional(),
+  event_ticket_url: z.string().optional(),
   /** Master opt-in for a per-sub-page floating CTA button. When true, this page
    *  renders its OWN floating button (from the floating_cta_* fields below) instead
    *  of the site-wide one, with its own visibility (floating_cta_show) — independent

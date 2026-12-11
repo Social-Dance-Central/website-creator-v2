@@ -43,9 +43,11 @@
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/shared/draft-fields.ts::checkDraftValue (calls, medium)
 - <- server/worker/templates/scaffold.ts::generateJsonLdSchemas (calls, medium)
+- <- src/lib/public/event-page-schema.ts::buildEventPageSchema (calls, medium)
 - <- src/lib/public/schema-org.ts::buildSchemaOrgSchemas (calls, medium)
 - <- server/shared/draft-fields.ts (imports, medium)
 - <- server/worker/templates/scaffold.ts (imports, medium)
+- <- src/lib/public/event-page-schema.ts (imports, medium)
 - <- src/lib/public/schema-org.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

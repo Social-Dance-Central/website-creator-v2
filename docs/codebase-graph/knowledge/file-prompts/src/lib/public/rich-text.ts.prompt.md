@@ -85,6 +85,7 @@
 - <- src/components/shared/RichTextContent.tsx (imports, medium)
 - <- src/lib/editor/seo/page-score.ts (imports, medium)
 - <- src/lib/editor/seo/text-utils.ts (imports, medium)
+- <- src/lib/public/event-page-schema.ts (imports, medium)
 - <- src/lib/public/page-h1.ts (imports, medium)
 - <- src/lib/public/schema-org.ts (imports, medium)
 - <- src/lib/public/subpage-head.ts (imports, medium)

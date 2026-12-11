@@ -76,6 +76,7 @@
 - <- src/components/editor/panels/notifications/TicketImport.tsx::ImportPreview (calls, medium)
 - <- src/components/editor/panels/notifications/TicketImport.tsx::TicketImport (calls, medium)
 - <- src/components/editor/panels/pages/advanced-seo-group.tsx::buildAdvancedSeoGroup (calls, medium)
+- <- src/components/editor/panels/pages/event-details-group.tsx::buildEventDetailsGroup (calls, medium)
 - <- src/components/editor/panels/pages/page-settings-group.tsx::buildPageSettingsGroup (calls, medium)
 - <- src/components/editor/panels/pages/PageTreeList.tsx::ListTitle (calls, medium)
 - <- src/components/editor/panels/pages/PageTreeList.tsx::PageTreeList (calls, medium)
@@ -86,8 +87,7 @@
 - <- src/components/editor/panels/schedule/ScheduleSessionsGroup.tsx::SessionsGroupBody (calls, medium)
 - <- src/components/editor/panels/schedule/ScheduleStructureGroups.tsx::DaysGroupBody (calls, medium)
 - <- src/components/editor/panels/schedule/ScheduleStructureGroups.tsx::LevelsGroupBody (calls, medium)
-- <- src/components/editor/panels/schedule/ScheduleStructureGroups.tsx::RoomsGroupBody (calls, medium)
-- …and 91 more — query the graph parts for the full list
+- …and 93 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

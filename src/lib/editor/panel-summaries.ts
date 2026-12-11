@@ -132,6 +132,12 @@ export function advancedSeoSummary(enabled: boolean): string {
   return enabled ? i18nextEditor.t("On") : i18nextEditor.t("Off");
 }
 
+/** Per-page event details: "Incomplete" while a required detail keeps them unpublished. */
+export function eventDetailsSummary(enabled: boolean, incomplete: boolean): string {
+  if (!enabled) return i18nextEditor.t("Off");
+  return incomplete ? i18nextEditor.t("Incomplete") : i18nextEditor.t("On");
+}
+
 /** Per-page floating-button override: "Custom" when the page owns its own floating
  *  button, else "Inherits site" (uses the site-wide floating CTA + gate). */
 export function floatingCtaOverrideSummary(enabled: boolean): string {
