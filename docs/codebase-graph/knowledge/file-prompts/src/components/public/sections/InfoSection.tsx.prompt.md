@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/InfoSection.tsx",
   "purpose": "Render a FAQ-style accordion section where each item has a title (simple-markdown) and rich-text content body.",
   "confidence": "verified",
-  "reviewed_hash": "ec273908ba12",
+  "reviewed_hash": "6f4e88547389",
   "symbols": {
     "InfoSection": {
       "purpose": "default export; accordion list, keys on defaultValue to force remount on toggle change",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/InfoSection.tsx" language="tsx" blast_radius="medium" current_hash="ec273908ba12" review_status="verified">
+<file_context path="src/components/public/sections/InfoSection.tsx" language="tsx" blast_radius="medium" current_hash="6f4e88547389" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -65,6 +65,7 @@
 - Items arrive already normalised: `toFaqItems` (SectionRenderer boundary) silently drops any element missing a string `title` or `content` — never throws.
 - The Accordion is keyed on `defaultValue[0]` so changing the `openByDefault` flag in the editor forces a remount and re-applies the default open state.
 - Accordion is uncontrolled (`defaultValue`) — after mount the user can freely open/close items; the live-preview remount pattern is intentional.
+- Closed answers stay in the HTML (`hiddenUntilFound`), so crawlers that run no script read them; `AccordionContent` needs `h-auto` with it or the opening slide stops short. Held by `ssg-prerender.test.tsx`.
 - Item content is rendered via `SafeHtml mode="permissive"` — rich HTML including links and headings is allowed.
 - Item titles are rendered via `parseSimpleMarkdown` (bold/italic only), not full rich-text.
 <!-- SEMANTIC:END invariants -->
@@ -79,6 +80,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/public/__tests__/ssg-prerender.test.tsx
 - src/components/public/sections/__tests__/InfoSection.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

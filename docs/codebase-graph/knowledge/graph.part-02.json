@@ -820,6 +820,7 @@
   {"source": "src/components/public/__tests__/ssg-hydration.test.tsx", "target": "src/types/index.ts", "relationship": "imports", "criticality": "low"},
   {"source": "src/components/public/__tests__/ssg-prerender.test.tsx", "target": "src/components/public/PublicLanding.tsx", "relationship": "imports", "criticality": "low"},
   {"source": "src/components/public/__tests__/ssg-prerender.test.tsx", "target": "src/components/public/SectionPagePreview.tsx", "relationship": "imports", "criticality": "low"},
+  {"source": "src/components/public/__tests__/ssg-prerender.test.tsx", "target": "src/components/public/sections/InfoSection.tsx", "relationship": "imports", "criticality": "low"},
   {"source": "src/components/public/__tests__/ssg-prerender.test.tsx", "target": "src/test/fixtures/all-sections-page.ts", "relationship": "imports", "criticality": "low"},
   {"source": "src/components/public/__tests__/ThemedSelect.test.tsx", "target": "src/components/public/ThemedSelect.tsx", "relationship": "imports", "criticality": "low"},
   {"source": "src/components/public/__tests__/ThemedSelect.test.tsx", "target": "src/test/themed-select.ts", "relationship": "imports", "criticality": "low"},

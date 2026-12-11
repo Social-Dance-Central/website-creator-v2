@@ -25,7 +25,15 @@ export default function InfoSection({ items: validItems = [] }: InfoSectionProps
     // `defaultValue` is uncontrolled (applied only at mount). Keying on it forces
     // a remount when the chosen default changes so the live editor preview reflects
     // the toggle, while keeping the accordion interactive on the published page.
-    <Accordion key={defaultValue[0] ?? "none"} defaultValue={defaultValue} className="w-full gap-4">
+    // `hiddenUntilFound` keeps closed answers in the HTML. Without it they are absent from
+    // the prerendered page, so crawlers that run no script never read them; it also lets
+    // the browser's find-in-page open the matching answer.
+    <Accordion
+      key={defaultValue[0] ?? "none"}
+      defaultValue={defaultValue}
+      hiddenUntilFound
+      className="w-full gap-4"
+    >
       {validItems.map((item, index) => (
         <AccordionItem
           key={index}
@@ -38,7 +46,9 @@ export default function InfoSection({ items: validItems = [] }: InfoSectionProps
               className="font-semibold text-sm"
             />
           </AccordionTrigger>
-          <AccordionContent className="px-4 pb-3">
+          {/* `h-auto`: the wrapper's default height is the panel's measured height, which is
+              stale in a panel that stays mounted and makes the opening slide stop short. */}
+          <AccordionContent className="h-auto px-4 pb-3">
             <SafeHtml
               html={item.content}
               mode="permissive"
