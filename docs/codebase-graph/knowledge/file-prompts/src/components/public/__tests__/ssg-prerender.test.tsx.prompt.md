@@ -19,6 +19,7 @@
 <!-- AUTO:BEGIN covers -->
 - src/components/public/PublicLanding.tsx
 - src/components/public/SectionPagePreview.tsx
+- src/components/public/sections/InfoSection.tsx
 - src/test/fixtures/all-sections-page.ts
 <!-- AUTO:END covers -->
 </covers>

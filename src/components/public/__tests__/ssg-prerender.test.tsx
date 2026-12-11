@@ -25,6 +25,7 @@ import { prerender } from "react-dom/static";
 import { StaticRouter } from "react-router";
 import type { ReactElement } from "react";
 import { PublicLanding } from "@/components/public/PublicLanding";
+import InfoSection from "@/components/public/sections/InfoSection";
 import { SectionPagePreview } from "@/components/public/SectionPagePreview";
 import {
   ALL_SECTION_TYPES,
@@ -56,6 +57,25 @@ describe("SSG prerender: every section type renders server-side", () => {
       expect(html.length).toBeGreaterThan(0);
     },
   );
+});
+
+describe("SSG prerender: collapsed content", () => {
+  it("ships the answers of closed FAQ items in the HTML, hidden", async () => {
+    const html = await prerenderToHtml(
+      <InfoSection
+        items={[
+          { title: "Open question", content: "<p>Open answer</p>", openByDefault: true },
+          { title: "Closed question", content: "<p>Closed answer</p>" },
+        ]}
+      />,
+    );
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    const [open, closed] = [...doc.querySelectorAll('[data-slot="accordion-content"]')];
+    expect(open?.textContent).toBe("Open answer");
+    expect(open?.hasAttribute("hidden")).toBe(false);
+    expect(closed?.textContent).toBe("Closed answer");
+    expect(closed?.hasAttribute("hidden")).toBe(true);
+  });
 });
 
 describe("SSG prerender: full kitchen-sink page + child page", () => {
