@@ -196,6 +196,7 @@ export function SectionPagePreview({
   useSchemaOrg({
     page,
     routeSections,
+    pageNode: mainSection,
     logo: colors.logo,
     currentLanguage,
     enabledLanguages,

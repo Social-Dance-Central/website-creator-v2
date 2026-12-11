@@ -65,6 +65,7 @@
 - <- src/components/public/sections/VideoSection.tsx::VideoSection (calls, medium)
 - <- src/lib/editor/seo/page-score.ts::scorePage (calls, medium)
 - <- src/lib/editor/seo/text-utils.ts::visibleText (calls, medium)
+- <- src/lib/public/event-page-schema.ts::eventName (calls, medium)
 - <- src/lib/public/rich-text.ts::hasPlainText (calls, medium)
 - <- src/lib/public/schema-org.ts::buildSchemaOrgSchemas (calls, medium)
 - <- src/lib/public/schema-org.ts::stripHtmlTags (calls, medium)
@@ -76,7 +77,7 @@
 - <- server/web/mcp/tools.ts (imports, medium)
 - <- server/worker/templates/scaffold.ts (imports, medium)
 - <- src/lib/public/decode-entities.ts (imports, medium)
-- <- src/lib/public/rich-text.ts (imports, medium)
+- …and 1 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

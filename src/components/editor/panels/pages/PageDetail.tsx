@@ -4,8 +4,8 @@
  * display overrides, with duplicate and confirmed-delete actions.
  *
  * The PanelGroup bodies (Page settings / Advanced SEO / Sections on this page)
- * are built by `./page-settings-group.tsx`, `./advanced-seo-group.tsx` and
- * `./sections-on-page-group.tsx` — this file owns the header, the translated-SEO
+ * are built by `./page-settings-group.tsx`, `./advanced-seo-group.tsx`,
+ * `./event-details-group.tsx` and `./sections-on-page-group.tsx` — this file owns the header, the translated-SEO
  * field derivation and the PanelList assembly.
  */
 import { useState } from "react";
@@ -35,6 +35,7 @@ import { PageDeleteDialog } from "./PageDeleteDialog";
 import { buildPageSettingsGroup } from "./page-settings-group";
 import { buildAdvancedSeoGroup } from "./advanced-seo-group";
 import { buildPageTitleGroup } from "./page-title-group";
+import { buildEventDetailsGroup } from "./event-details-group";
 import { buildFloatingCtaGroup } from "./floating-cta-group";
 import { buildSectionsOnPageGroup } from "./sections-on-page-group";
 
@@ -254,6 +255,8 @@ export function PageDetail({
               nodeLabel: node.label,
               pageId: page?.id,
             })}
+
+          {hasUrl && buildEventDetailsGroup({ node, updateContent })}
 
           {hasUrl &&
             buildFloatingCtaGroup({

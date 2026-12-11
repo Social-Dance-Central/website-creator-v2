@@ -6,7 +6,7 @@
   "path": "src/hooks/public/use-schema-org.ts",
   "purpose": "Injects and maintains a single JSON-LD <script> tag with Organization, WebSite, and optional FAQPage schemas derived from page fields.",
   "confidence": "verified",
-  "reviewed_hash": "6d736449bf8a",
+  "reviewed_hash": "9917baf6985d",
   "symbols": {
     "useSchemaOrg": {
       "purpose": "effect hook: builds the JSON-LD payload via the shared buildSchemaOrgSchemas (@/lib/public/schema-org) — Organization (only when business_name present), WebSite (always), FAQPage (from the visible info sections in the `routeSections` the caller passes — none passed = no FAQPage) — passing window.location.origin; upserts a single [data-schema-org='true'] script; skipped when enabled=false or page=null; script removed on cleanup",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-schema-org.ts" language="ts" blast_radius="medium" current_hash="6d736449bf8a" review_status="verified">
+<file_context path="src/hooks/public/use-schema-org.ts" language="ts" blast_radius="medium" current_hash="9917baf6985d" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

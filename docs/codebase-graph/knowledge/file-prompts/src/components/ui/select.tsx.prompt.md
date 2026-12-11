@@ -106,6 +106,7 @@
 - <- src/components/editor/panels/NavbarEditor.tsx::NavbarEditor (calls, medium)
 - <- src/components/editor/panels/notifications/Announcements.tsx::Compose (calls, medium)
 - <- src/components/editor/panels/notifications/TicketImport.tsx::TicketImport (calls, medium)
+- <- src/components/editor/panels/pages/event-details-group.tsx::buildEventDetailsGroup (calls, medium)
 - <- src/components/editor/panels/pages/page-settings-group.tsx::buildPageSettingsGroup (calls, medium)
 - <- src/components/editor/panels/schedule/SessionDetail.tsx::SessionDetail (calls, medium)
 - <- src/components/editor/panels/sections/type-layout-group.tsx::buildTypeLayoutGroup (calls, medium)
@@ -128,8 +129,7 @@
 - <- src/components/editor/shared/LinkTargetField.tsx::LinkTargetField (calls, medium)
 - <- src/components/editor/shared/SectionBackgroundEditor.tsx::SectionBackgroundEditor (calls, medium)
 - <- src/components/public/sections/schedule/ScheduleFilterBar.tsx::FilterSelect (calls, medium)
-- <- src/components/public/ThemedSelect.tsx::ThemedSelect (calls, medium)
-- …and 37 more — query the graph parts for the full list
+- …and 39 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

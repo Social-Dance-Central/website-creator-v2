@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/pages/PageDetail.tsx",
   "purpose": "Page-node detail view: header + PanelList assembly of the Page settings/Advanced SEO/Sections groups; switches the node's kind (page type).",
   "confidence": "verified",
-  "reviewed_hash": "a99181225698",
+  "reviewed_hash": "277d119e74a9",
   "symbols": {
     "PageDetail": {
       "purpose": "Page-node detail view: header + PanelList assembly of the Page settings/Advanced SEO/Sections groups; switches the node's kind (page type).",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/pages/PageDetail.tsx" language="tsx" blast_radius="medium" current_hash="a99181225698" review_status="verified">
+<file_context path="src/components/editor/panels/pages/PageDetail.tsx" language="tsx" blast_radius="medium" current_hash="277d119e74a9" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -35,6 +35,7 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/editor/panels/pages/advanced-seo-group.tsx::buildAdvancedSeoGroup (calls, medium)
+- -> src/components/editor/panels/pages/event-details-group.tsx::buildEventDetailsGroup (calls, medium)
 - -> src/components/editor/panels/pages/floating-cta-group.tsx::buildFloatingCtaGroup (calls, medium)
 - -> src/components/editor/panels/pages/page-node-presentation.ts::notifyPagesMovedUp (calls, medium)
 - -> src/components/editor/panels/pages/page-settings-group.tsx::buildPageSettingsGroup (calls, medium)
@@ -57,6 +58,7 @@
 - -> src/store/editor-store.shared.ts (calls, medium)
 - -> src/store/ui-store.ts (calls, medium)
 - -> src/components/editor/panels/pages/advanced-seo-group.tsx (imports, medium)
+- -> src/components/editor/panels/pages/event-details-group.tsx (imports, medium)
 - -> src/components/editor/panels/pages/floating-cta-group.tsx (imports, medium)
 - -> src/components/editor/panels/pages/page-node-presentation.ts (imports, medium)
 - -> src/components/editor/panels/pages/page-settings-group.tsx (imports, medium)
@@ -105,6 +107,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/editor/panels/pages/__tests__/PageDetail.event-details.test.tsx
 - src/components/editor/panels/pages/__tests__/PageDetail.floating-cta.test.tsx
 - src/components/editor/panels/pages/__tests__/PageDetail.page-title.test.tsx
 - src/components/editor/panels/pages/__tests__/PageDetail.page-type.test.tsx

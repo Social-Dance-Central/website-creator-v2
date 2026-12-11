@@ -101,10 +101,11 @@ export function buildRouteHead(route: string, page: Page, blogPosts: BlogPost[])
   // the home page's FAQ and a route without info sections emits none. Blog routes pass
   // `[]` (no FAQPage). Must match what PublicLanding / SectionPagePreview pass to
   // useSchemaOrg on hydration.
-  const schemasFor = (routeSections: Section[]) =>
+  const schemasFor = (routeSections: Section[], pageNode?: Section) =>
     buildSchemaOrgSchemas({
       page,
       sections: routeSections,
+      pageNode,
       logo,
       currentLanguage,
       enabledLanguages,
@@ -194,7 +195,7 @@ export function buildRouteHead(route: string, page: Page, blogPosts: BlogPost[])
         ? mainSectionContent.canonical_url.trim()
         : joinCanonical(base, `/${slug}`),
       robotsIndex: subPageNoindex ? false : baseModel.robotsIndex,
-      schemas: schemasFor(sectionsForRoute(page.sections ?? [], slug)),
+      schemas: schemasFor(sectionsForRoute(page.sections ?? [], slug), mainSection),
     };
   }
 

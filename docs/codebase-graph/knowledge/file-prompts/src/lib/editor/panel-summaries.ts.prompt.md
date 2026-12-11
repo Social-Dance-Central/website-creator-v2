@@ -6,7 +6,7 @@
   "path": "src/lib/editor/panel-summaries.ts",
   "purpose": "Pure, unit-tested builders for the collapsed-state `summary` strings shown by every <PanelGroup> — derived from `page` on render (never stored) and reusing the real domain constants so a summary can't disagree with the control it describes.",
   "confidence": "heuristic",
-  "reviewed_hash": "525caea85a3e",
+  "reviewed_hash": "0837d1ce0b33",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/panel-summaries.ts" language="ts" blast_radius="high" current_hash="525caea85a3e" review_status="verified">
+<file_context path="src/lib/editor/panel-summaries.ts" language="ts" blast_radius="high" current_hash="0837d1ce0b33" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->
@@ -31,6 +31,7 @@
 - [fn] assignedSectionsSummary (exported) — "4 assigned" / "1 assigned" / "None". [docstring]
 - [fn] pageSettingsSummary (exported) — A page node's URL (e.g. [docstring]
 - [fn] advancedSeoSummary (exported) — Per-page Advanced SEO on/off state. [docstring]
+- [fn] eventDetailsSummary (exported) — Per-page event details: "Incomplete" while a required detail keeps them unpublished. [docstring]
 - [fn] floatingCtaOverrideSummary (exported) — Per-page floating-button override: "Custom" when the page owns its own floating button, else "Inherits site" (uses the site-wide floating CTA + gate). [docstring]
 - [fn] sectionTypeSummary (exported) — Type + layout summary for a content section, e.g. [docstring]
 - [fn] sectionContentSummary (exported) — Collapsed-state summary for a section's Content group. [docstring]
@@ -59,6 +60,7 @@
 - <- src/components/editor/panels/advanced/tracking-settings-groups.tsx::buildTrackingSettingsGroups (calls, medium)
 - <- src/components/editor/panels/DesignPanel.tsx::DesignPanel (calls, medium)
 - <- src/components/editor/panels/pages/advanced-seo-group.tsx::buildAdvancedSeoGroup (calls, medium)
+- <- src/components/editor/panels/pages/event-details-group.tsx::buildEventDetailsGroup (calls, medium)
 - <- src/components/editor/panels/pages/floating-cta-group.tsx::buildFloatingCtaGroup (calls, medium)
 - <- src/components/editor/panels/pages/page-settings-group.tsx::buildPageSettingsGroup (calls, medium)
 - <- src/components/editor/panels/pages/sections-on-page-group.tsx::buildSectionsOnPageGroup (calls, medium)
@@ -70,6 +72,7 @@
 - <- src/components/editor/panels/advanced/tracking-settings-groups.tsx (imports, medium)
 - <- src/components/editor/panels/DesignPanel.tsx (imports, medium)
 - <- src/components/editor/panels/pages/advanced-seo-group.tsx (imports, medium)
+- <- src/components/editor/panels/pages/event-details-group.tsx (imports, medium)
 - <- src/components/editor/panels/pages/floating-cta-group.tsx (imports, medium)
 - <- src/components/editor/panels/pages/page-settings-group.tsx (imports, medium)
 - <- src/components/editor/panels/pages/sections-on-page-group.tsx (imports, medium)

@@ -6,7 +6,7 @@
   "path": "src/lib/editor/seo/site-facts.ts",
   "purpose": "Read what a page publishes per route (the head the export bakes, word count, FAQ entries, images without alt) for the checks on the pages; follows buildRouteHead without importing it. Words count only section types that render (withRenderableTypes: app-only types drop out while app mode is off); the head keeps the export's inputs.",
   "confidence": "verified",
-  "reviewed_hash": "34ee85a36c8f",
+  "reviewed_hash": "cab1f943f9dc",
   "symbols": {
     "collectSiteFacts": {
       "purpose": "Build the whole SiteFacts: address, domain, name, business identity, and home plus every published sub-page.",
@@ -51,7 +51,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/seo/site-facts.ts" language="ts" blast_radius="medium" current_hash="34ee85a36c8f" review_status="verified">
+<file_context path="src/lib/editor/seo/site-facts.ts" language="ts" blast_radius="medium" current_hash="cab1f943f9dc" review_status="verified">
 
 <purpose>
 <!-- SEMANTIC:BEGIN purpose-notes -->

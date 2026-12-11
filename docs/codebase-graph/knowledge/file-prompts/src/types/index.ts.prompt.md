@@ -71,6 +71,7 @@
 - <- src/components/editor/panels/MediaMigrationSection.tsx (imports, medium)
 - <- src/components/editor/panels/NavbarEditor.tsx (imports, medium)
 - <- src/components/editor/panels/notifications/NotificationsPanel.tsx (imports, medium)
+- <- src/components/editor/panels/pages/event-details-group.tsx (imports, medium)
 - <- src/components/editor/panels/pages/page-node-presentation.ts (imports, medium)
 - <- src/components/editor/panels/pages/page-settings-group.tsx (imports, medium)
 - <- src/components/editor/panels/pages/page-title-group.tsx (imports, medium)
@@ -78,8 +79,7 @@
 - <- src/components/editor/panels/pages/PageTreeList.tsx (imports, medium)
 - <- src/components/editor/panels/pages/sections-on-page-group.tsx (imports, medium)
 - <- src/components/editor/panels/pages/SortablePageRow.tsx (imports, medium)
-- <- src/components/editor/panels/pages/use-page-actions.ts (imports, medium)
-- …and 175 more — query the graph parts for the full list
+- …and 177 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -151,6 +151,7 @@
 - src/components/editor/panels/notifications/__tests__/NotificationsPanel.refetch.test.tsx
 - src/components/editor/panels/notifications/__tests__/NotificationsPanel.reminders.test.tsx
 - src/components/editor/panels/notifications/__tests__/NotificationsPanel.test.tsx
+- src/components/editor/panels/pages/__tests__/PageDetail.event-details.test.tsx
 - src/components/editor/panels/pages/__tests__/PageDetail.floating-cta.test.tsx
 - src/components/editor/panels/pages/__tests__/PageDetail.page-title.test.tsx
 - src/components/editor/panels/pages/__tests__/PageDetail.page-type.test.tsx
@@ -259,6 +260,7 @@
 - src/lib/public/__tests__/class-schedule.test.ts
 - src/lib/public/__tests__/cta-link.test.ts
 - src/lib/public/__tests__/cta-props.social-icon.test.ts
+- src/lib/public/__tests__/event-page-schema.test.ts
 - src/lib/public/__tests__/head-serialize.test.ts
 - src/lib/public/__tests__/hero-visibility.test.ts
 - src/lib/public/__tests__/install-banner.parity.test.ts

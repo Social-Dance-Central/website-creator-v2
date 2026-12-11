@@ -6,6 +6,8 @@ interface UseSchemaOrgArgs {
   page: Page | null;
   /** Sections rendered on the current route (drives the route-scoped FAQPage block). */
   routeSections?: Section[];
+  /** The sub-page's node (its "Event details"). Omit on the home page. */
+  pageNode?: Section;
   logo?: string;
   currentLanguage?: string;
   enabledLanguages?: string[];
@@ -34,6 +36,7 @@ const SCHEMA_ORG_SELECTOR = '[data-schema-org="true"]';
 export function useSchemaOrg({
   page,
   routeSections,
+  pageNode,
   logo,
   currentLanguage,
   enabledLanguages,
@@ -46,6 +49,7 @@ export function useSchemaOrg({
     const schemas = buildSchemaOrgSchemas({
       page,
       sections: routeSections,
+      pageNode,
       logo,
       currentLanguage,
       enabledLanguages,
@@ -67,5 +71,5 @@ export function useSchemaOrg({
     return () => {
       document.querySelector(SCHEMA_ORG_SELECTOR)?.remove();
     };
-  }, [page, routeSections, logo, currentLanguage, enabledLanguages, enabled]);
+  }, [page, routeSections, pageNode, logo, currentLanguage, enabledLanguages, enabled]);
 }
